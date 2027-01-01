@@ -13,6 +13,7 @@ import JModelExpressions
 import JModelClassFiles
 import JModelReactions
 import JModelContexts
+import JModelInvocations
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -158,3 +159,16 @@ import JModelContexts
 #print axioms JsProof.JSCert.Registered.Files.decoded
 #print axioms JsProof.JSCert.Registered.Files.decoder_complete
 #print axioms JsProof.JSCert.Registered.Files.calendar_move
+#print axioms JsProof.JSCert.Registered.Files.constructor_return
+#print axioms JsProof.JSCert.Registered.Files.class_binding
+#print axioms JsProof.JSCert.Registered.Files.arguments_flow
+#print axioms JsProof.JSCert.Registered.Files.async_returned
+#print axioms JsProof.JSCert.Registered.Files.async_yield_star
+#print axioms JsProof.JSCert.Registered.Files.method_generator
+#print axioms JsProof.JSCert.Registered.Files.intrinsic_verify
+#print axioms JsProof.JSCert.Registered.Files.intrinsic_integrity
+#print axioms JsProof.JSCert.Registered.Files.intrinsic_presence
+#print axioms JsProof.JSCert.Registered.Files.own_check
+#print axioms JsProof.JSCert.Registered.Files.temporal_types
+#print axioms JsProof.JSCert.Registered.Files.private_eval
+#print axioms JsProof.JSCert.Registered.Files.binding_checked

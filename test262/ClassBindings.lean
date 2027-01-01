@@ -14,6 +14,11 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, ClassBindings.Pass strict (script strict raw) :=
   ClassBindings.pass bind comment lex parse evaluated
 
+-- CheckedPass additionally rules out structural comparison of closures.
+theorem composed : ∀ strict, ClassBindings.BindingFlow.CheckedPass strict (script strict raw) :=
+  ClassBindings.BindingFlow.checked_pass bind comment lex parse evaluated
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

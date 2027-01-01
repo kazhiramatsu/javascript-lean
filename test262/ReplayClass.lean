@@ -17,6 +17,7 @@ import FlowClassScopeFile
 import FlowClassFreshFile
 import FlowClassFactoryFile
 import FlowClassStampFile
+import FlowClassPrivateEvalFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

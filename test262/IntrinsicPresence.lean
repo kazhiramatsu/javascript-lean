@@ -13,6 +13,10 @@ theorem accepted : IntrinsicPresence.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, IntrinsicPresence.Pass strict (script strict raw) :=
   IntrinsicPresence.pass bind comment lex parse accepted
 
+theorem composed : ∀ strict, IntrinsicPresenceComposition.Pass strict (script strict raw) :=
+  fun mode => IntrinsicPresenceComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

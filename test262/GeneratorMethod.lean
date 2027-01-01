@@ -15,6 +15,10 @@ theorem evaluated : GeneratorMethod.check required proposal.2 = true := by kerne
 theorem proved : ∀ strict, required.includes strict = true → GeneratorMethod.Pass strict (script strict raw) :=
   GeneratorMethod.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, required.includes strict = true → GeneratorMethodComposition.Pass strict (script strict raw) :=
+  fun mode allowed => GeneratorMethodComposition.pass_iff.mpr (proved mode allowed)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

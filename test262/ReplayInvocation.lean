@@ -20,6 +20,7 @@ import Test262AsyncGeneratorQueueRules
 import Test262SyncEvalParams
 import Test262AsyncEvalParams
 import Test262AsyncReturned
+import FlowAsyncReturnedFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

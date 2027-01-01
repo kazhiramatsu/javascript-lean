@@ -26,7 +26,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelExpressions",
          "JModelClassFiles",
          "JModelReactions",
-         "JModelContexts")
+         "JModelContexts",
+         "JModelInvocations")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -440,6 +441,54 @@ def mapped(r):
         return "script-context", NAMESPACE + "Files.intrinsic_type", (
             "property reads, typeof, length and repeated observations"), (
             "live object path and writable global when declaring an alias")
+    if r.judgment == "Classes.Derived.Pass":
+        return "invocation-file", NAMESPACE + "Files.constructor_return", (
+            "parent and child completions, this binding, cleanup and receiver assertions"), (
+            "closed constructor grammar and matching parent sites")
+    if r.judgment == "ClassBindings.Pass":
+        return "invocation-file", NAMESPACE + "Files.class_binding", (
+            "outer and inner bindings, class creation, evaluation effects and same-value assertions"), (
+            "typed profile relation, with the separate checked projection excluding structural closure comparisons")
+    if r.judgment == "Classes.PrivateEval.Pass":
+        return "invocation-file", NAMESPACE + "Files.private_eval", (
+            "nested eval parse, captured owners, private access, resolution failures and event order"), (
+            "valid inner source for the direct eval grammar")
+    if r.judgment == "ArgumentCalls.Pass":
+        return "invocation-file", NAMESPACE + "Files.arguments_flow", (
+            "argument creation, receiver and callee, environment changes and async job schedule"), (
+            "selected sync or async script and accepted argument expressions")
+    if r.judgment == "AsyncReturned.Pass":
+        return "invocation-file", NAMESPACE + "Files.async_returned", (
+            "return adoption, job order, reaction delivery and observed result"), (
+            "supported async return grammar")
+    if r.judgment == "AsyncYieldStar.Pass":
+        return "invocation-file", NAMESPACE + "Files.async_yield_star", (
+            "iterator delegation, requests, queue draining and delivery trace"), (
+            "closed delegated iterator grammar with initial event log")
+    if r.judgment == "GeneratorMethod.Pass":
+        return "invocation-file", NAMESPACE + "Files.method_generator", (
+            "command trace, nested requests, reentry and final generator state"), (
+            "selected script mode and finite execution of the defined generator program")
+    if r.judgment == "IntrinsicVerify.Pass":
+        return "invocation-file", NAMESPACE + "Files.intrinsic_verify", (
+            "intrinsic descriptors, reads, update attempts and restoration"), (
+            "approved site, initial descriptor and compatible heap")
+    if r.judgment == "IntrinsicIntegrity.Pass":
+        return "invocation-file", NAMESPACE + "Files.intrinsic_integrity", (
+            "integrity operation, descriptor observations and resulting object state"), (
+            "admissible intrinsic site and expected integrity outcome")
+    if r.judgment == "IntrinsicPresence.Pass":
+        return "invocation-file", NAMESPACE + "Files.intrinsic_presence", (
+            "intrinsic lookup, visible key and own-property observations without getter invocation"), (
+            "registered direct owner and conforming intrinsic descriptors")
+    if r.judgment == "OwnCheck.Pass":
+        return "invocation-file", NAMESPACE + "Files.own_check", (
+            "declarations, descriptor operations, own-property queries and exception states"), (
+            "own-check grammar with at least one observation")
+    if r.judgment == "TemporalTypes.Pass":
+        return "invocation-file", NAMESPACE + "Files.temporal_types", (
+            "sample creation, arguments, option validation, error selection and final heap"), (
+            "checked receiver and initial Temporal realm")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -522,6 +571,7 @@ def ledgers(rows, definitions):
                        "class-traits": "supply the corresponding class environment or built-in heap",
                        "construction-jobs": "connect the profile-specific parser, library and scheduler to the enclosing machine",
                        "script-context": "Validate host choices and connect the selected final store to further code.",
+                       "invocation-file": "Supply the caller state, actual invocation behavior and continuation outside this closed script.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -593,7 +643,8 @@ def verify_tables(ledger, judgments, names):
             and counts["class-traits"] == 12
             and counts["construction-jobs"] == 16
             and counts["script-context"] == 22
-            and counts[""] == 2089, "program adapters")
+            and counts["invocation-file"] == 13
+            and counts[""] == 2076, "program adapters")
     return counts
 
 

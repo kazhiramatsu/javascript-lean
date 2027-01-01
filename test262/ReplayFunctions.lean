@@ -9,6 +9,7 @@ import Test262ArgumentCalls
 import Test262FunctionMetadata
 import FlowMetadataFile
 import Test262FunctionForbidden
+import FlowArgumentCallsFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

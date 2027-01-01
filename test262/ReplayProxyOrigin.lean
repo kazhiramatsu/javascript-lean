@@ -17,6 +17,9 @@ import Test262ProxyEffects
 import Test262ProxyOrigin
 import FlowIntrinsicOwnFile
 import FlowIntrinsicTypeFile
+import FlowIntrinsicVerifyFile
+import FlowIntrinsicIntegrityFile
+import FlowOwnCheckFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

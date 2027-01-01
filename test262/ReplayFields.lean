@@ -7,6 +7,8 @@ import Test262ComputedAbrupt
 import FlowClassForbiddenFile
 import FlowClassGrammarFile
 import FlowClassAbruptFile
+import FlowClassReturnFile
+import FlowClassBindingsFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
