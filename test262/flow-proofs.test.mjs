@@ -348,8 +348,8 @@ test("Computed super properties, module metadata and calendar tables follow the 
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
-test("failed imports and rejected promises keep both diagnostic gates and earn no positive credit", () => {
-  for (const profile of ["promiseStaticRejected", "dynamicDiagnostic", "dynamicDiagnosticSloppy"]) {
+test("failed imports, rejected promises and unhandled rejections keep both diagnostic gates and earn no positive credit", () => {
+  for (const profile of ["promiseFlowRejected", "promiseStaticRejected", "dynamicDiagnostic", "dynamicDiagnosticSloppy"]) {
     const row = { ...source, profile, audit: { "Case31.diagnostic": [], "Case31.composed": ["propext"] } };
     assert.deepEqual(theoremNames(row, 31, "diagnostics", profile), Object.keys(row.audit));
     assert.throws(() => theoremNames(row, 31, "proofs", profile));
@@ -635,6 +635,38 @@ test("class access, object boxing, promise inputs and calendar spans carry compo
     "classAccessorKeys", "superPoison", "proxyOrigin", "proxyOriginRealm", "objectBox",
     "asyncPromiseInputs", "asyncPromiseInputsHelper", "asyncPromiseMixed",
     "asyncPromiseMixedHelper", "asyncPromiseDispatch", "temporalSpanSeries",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("creation, inherited properties, temporal shifts and promise notifications carry ordered executions", () => {
+  const profiles = [
+    "objectCreate", "objectLineage", "promiseFlow", "asyncPromiseInvoke", "asyncPromiseResolve",
+    "asyncPromiseResolveHelper", "asyncPromiseReaction", "asyncPromiseReactionHelper",
+    "temporalShiftSeries",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("duration operands preserve allocation positions and helper modes", () => {
+  const profiles = [
+    "temporalDurationOperand", "temporalDurationOperandHelper",
   ];
   const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
   for (const row of rows) {

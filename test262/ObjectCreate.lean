@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, ObjectCreate.Pass strict (script strict raw) :=
   ObjectCreate.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ObjectCreate.CreateFlow.Pass strict (script strict raw) :=
+  fun mode => ObjectCreate.CreateFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,0 +1,32 @@
+import FlowTemporalDurationOperandFile
+
+#print axioms JsProof.Test262.TemporalDurationGraphComposition.slot_epoch_iff
+#print axioms JsProof.Test262.TemporalDurationGraphComposition.responds_iff
+#print axioms JsProof.Test262.TemporalDurationGraphComposition.epoch_iff
+#print axioms JsProof.Test262.TemporalDurationGraphComposition.object_iff
+#print axioms JsProof.Test262.TemporalDurationGraphComposition.observe_iff
+#print axioms JsProof.Test262.TemporalDurationGraphComposition.allocate_iff
+#print axioms JsProof.Test262.TemporalDurationGraphComposition.copy_iff
+#print axioms JsProof.Test262.TemporalDurationGraphComposition.copied_iff
+#print axioms JsProof.Test262.TemporalDurationGraphComposition.convert_iff
+#print axioms JsProof.Test262.TemporalDurationGraphComposition.converted
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.prepare_iff
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.dispatch_iff
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.finish_iff
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.performed_iff
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.distinct
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.observation_iff
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.program_iff
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.execution_iff
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.computed
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.appended
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.positions
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.frame
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.post
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.unique
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.file_iff
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.canonical_result
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.pass_iff
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.certify
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.certified_iff
+#print axioms JsProof.Test262.TemporalDurationOperandComposition.pass

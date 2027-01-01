@@ -16,6 +16,8 @@ import FlowPromiseStaticFile
 import FlowAsyncPromiseTryFile
 import FlowPromiseStaticRejected
 import FlowAsyncPromiseMixedFile
+import FlowPromiseFlowFile
+import FlowPromiseFlowRejected
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

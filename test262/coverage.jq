@@ -32,6 +32,7 @@ def checkedDiagnostic:
   ($id | test("^Case[0-9]+$")) and
   ($keys == ((if .profile == "asyncChainRejected" then ["diagnostic","reactions"]
               elif .profile == "dynamicDiagnostic" or .profile == "dynamicDiagnosticSloppy"
+                or .profile == "promiseFlowRejected"
                 or .profile == "promiseStaticRejected"
               then ["composed","diagnostic"]
               else ["diagnostic"] end) | map($id + "." + .))) and
