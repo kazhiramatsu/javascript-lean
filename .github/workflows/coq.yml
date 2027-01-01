@@ -6,6 +6,7 @@ on:
     paths:
       - 'jscert/coq/**'
       - 'jscert/JSourceCheck.v'
+      - 'jscert/JSourceBits.v'
       - 'jscert/source_language.py'
       - 'jscert/source_render.py'
       - 'jscert/audit_coq.py'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'jscert/coq/**'
       - 'jscert/JSourceCheck.v'
+      - 'jscert/JSourceBits.v'
       - 'jscert/source_language.py'
       - 'jscert/source_render.py'
       - 'jscert/audit_coq.py'
@@ -32,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        release: ['85', '86']
+        release: ['84', '85']
     env:
       COQ_RELEASE: ${{ matrix.release }}
     runs-on: ubuntu-24.04
@@ -73,5 +75,7 @@ jobs:
             ${{ runner.temp }}/replay/deps.mk
             ${{ runner.temp }}/replay/coq/JInventory.v
             ${{ runner.temp }}/replay/coq/JSourceCheck.v
+            ${{ runner.temp }}/replay/coq/JSourceBits.v
+            ${{ runner.temp }}/replay/compile.sh
           retention-days: 30
           if-no-files-found: error

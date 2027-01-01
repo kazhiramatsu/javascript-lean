@@ -75,7 +75,10 @@ if [[ "$version" != "8.4pl4" ]]; then
   sed -i '98s/destruct\* O/destruct O; constructor; eauto/;152s/destruct\* O/destruct O as [[Re Tr An] To]; constructor; assumption/;258s/antisym_elim/antisym_elim x y/;259s/intros_all\. subst\. applys\* antisym_elim/intros E. subst. applys* antisym_elim y z/' tlc/LibOrder.v
   sed -i '630,654s/Proof\. constructor\./Proof. intros [Packed]. constructor./' tlc/LibOrder.v
   sed -i '3414s/intuition eauto/intuition eauto | dintuition eauto/' tlc/LibTactics.v
-  for file in LibTactics LibRelation LibOrder; do
+  # Use the primitive unfold tactic. Arguments to the tactic
+  # notation "unfolds" otherwise elaborate implicit types too early.
+  perl -0777 -i -pe 's/\bunfolds (\w+(?:,\s*\w+)*)\./unfold $1 in *./g' tlc/Lib{Set,Heap}.v
+  for file in LibTactics LibRelation LibOrder LibSet LibHeap; do
     diff -u "$tlc/src/$file.v" "tlc/$file.v" >> tlc.diff.txt || test "$?" = 1
   done
 fi
@@ -95,32 +98,53 @@ language.require(Path("JSourceCheck.v").read_bytes() == expected.encode(), "Coq 
 language.require(expected.count("Print Assumptions ") == 24, "Coq projection inventory")
 PY
 )
-cp "$here/../JSourceCheck.v" coq/
-flags=(-coqlib "$COQLIB" -R coq "" -R tlc "" -R flocq/src Flocq)
+cp "$here"/../JSource{Check,Bits}.v coq/
+if [[ "$version" == "8.4pl4" ]]; then
+  flags=(-coqlib "$COQLIB" -I coq -I tlc -R flocq/src Flocq)
+  compat=()
+else
+  flags=(-coqlib "$COQLIB" -R coq "" -R tlc "" -R flocq/src Flocq)
+  compat=(-compat 8.4)
+fi
+printf 'exec coqc -q' > compile.sh
+printf ' %q' "${compat[@]}" "${flags[@]}" >> compile.sh
+printf ' "$@"\n' >> compile.sh
 coqdep "${flags[@]}" tlc/*.v flocq/src/*.v flocq/src/*/*.v coq/*.v > deps.mk
 cat >> deps.mk <<'RULES'
 %.vo: %.v
-	coqc -q -compat 8.4 -coqlib "$(COQLIB)" -R coq "" -R tlc "" -R flocq/src Flocq "$<"
+	bash compile.sh "$<"
 RULES
 # Use the dependency graph, bypassing the upstream fast target which
 # strips proofs. The input hash check also covers all compiled .v files.
 make -k -j2 -f deps.mk coq/JsPrettyRules.vo
-coqc -q -compat 8.4 "${flags[@]}" coq/JInventory.v > inventory.txt
+bash compile.sh coq/JInventory.v > inventory.txt
 check=(JsPrettyRules JInventory)
 status=0
-if coqc -q -compat 8.4 "${flags[@]}" coq/JSourceCheck.v > projected.txt 2>&1; then
+if bash compile.sh coq/JSourceCheck.v > projected.txt 2>&1; then
   check+=(JSourceCheck)
 else
   tail -60 projected.txt
   status=1
 fi
-# Keep the full checking trace. The separate verifier must also succeed.
-coqchk "${flags[@]}" -o "${check[@]}" > assumptions.txt 2>&1 || {
-  tail -35 assumptions.txt
+if bash compile.sh coq/JSourceBits.v > bits.txt 2>&1; then
+  check+=(JSourceBits)
+else
+  tail -35 bits.txt
   status=1
-}
+fi
+# Replay the unmodified historical development with coqc 8.4. The
+# independent checker runs on the second build with newer universe
+# handling. The joint workflow requires both jobs.
+if [[ "$version" == "8.4pl4" ]]; then
+  echo "Historical compiler replay only. See the 8.5 job for coqchk."
+else
+  coqchk "${flags[@]}" -o "${check[@]}" > assumptions.txt 2>&1 || {
+    tail -35 assumptions.txt
+    status=1
+  }
+fi
 sha256sum --check --quiet inputs.sha256
 find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
-wc -l compiled.txt inventory.txt projected.txt assumptions.txt
+wc -l compiled.txt inventory.txt projected.txt bits.txt
 if ((status)); then exit "$status"; fi
-echo "Checked JsPrettyRules, five judgments, 938 constructor queries and 24 helper bodies"
+echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies and 10 binary64 checks"
