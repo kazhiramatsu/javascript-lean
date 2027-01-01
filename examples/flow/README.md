@@ -48,6 +48,8 @@ Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 | [map](map.mjs) | [Map](Map.lean) | Each present value `x` yields `120n / x` at its original index. Holes remain holes, the output is fresh and all old objects are unchanged. |
 | [counter](counter.mjs) | [Counter](Counter.lean) | For any initial BigInt and any finite list of calls to the returned arrow, the values are consecutive and the shared binding holds the last result. |
 | [sum](sum.mjs) | [Sum](Sum.lean) | The factory returns a self-recursive closure. For any nonnegative BigInt `n`, the client terminates and returns a value `v` satisfying `2n * v === n * (n + 1n)`. |
+| [receiver](receiver.mjs) | [Receiver](Receiver.lean) | For any subsequent call, the arrow retains its creator's `this`. An ordinary function or concise method returns the supplied receiver. |
+| [forward](forward.mjs) | [Forward](Forward.lean) | For every nonzero BigInt, `viaCall` returns the truncated quotient of 120. Both list entries do the same for a single argument read from own or inherited data. All four functions preserve the heap. |
 | [parity](parity.mjs) | [Parity](Parity.lean) | `even` and `odd` call one another. Both terminate for every nonnegative BigInt and classify the input by the remainder modulo two. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
@@ -180,7 +182,7 @@ bindings can be captured directly.
 available before the initializer runs. A self-recursive arrow can refer
 to itself once initialized. An earlier call that actually reads that
 location gets a `ReferenceError`. This includes reads by `typeof` and
-shadowing declarations named `Array` or `Object`. [The proof rules](../../lean/FlowLexicalFacts.lean)
+shadowing declarations named `Array`, `Object` or `Reflect`. [The proof rules](../../lean/FlowLexicalFacts.lean)
 distinguish the uninitialized state from a binding containing `undefined`.
 [Sum.lean](Sum.lean) uses this rule to reserve `sum`, allocate its arrow,
 initialize its own captured location, and call the result from another
@@ -188,7 +190,14 @@ function. Induction over the input proves termination and the arithmetic
 identity for every nonnegative BigInt. The model has unbounded logical
 call depth. A host engine may hit its physical stack limit.
 
-An arrow with a known name has real own `length` and `name` descriptors.
+[Ordinary functions](../../lean/FlowOrdinaryFunction.lean) take their
+receiver from each call. A named expression adds an immutable private
+binding. Its prototype initially points back to the function through
+`constructor`. A concise method records its home object and has no own
+`prototype`. A getter or setter can call other functions and perform
+writes. Both halves of an accessor pair survive either definition order.
+
+A closure with a known name has real own `length` and `name` descriptors.
 Both start non-writable, non-enumerable and configurable. [Field
 proofs](../../lean/FlowFunctionData.lean) cover reads, redefinition and
 preservation of the executable. Replacing the length descriptor changes
@@ -366,19 +375,48 @@ proof uses the Test262 grammar and primitive hooks for that profile.
 The CLI reads closed modules with a different reader. This comparison
 does not expand the CLI grammar to the whole Test262 language.
 
+## Function forwarding
+
+The [forwarding algorithm](../../lean/FlowForwardProgram.lean) follows
+[call](https://tc39.es/ecma262/multipage/fundamental-objects.html#sec-function.prototype.call),
+[apply](https://tc39.es/ecma262/multipage/fundamental-objects.html#sec-function.prototype.apply)
+and [Reflect.apply](https://tc39.es/ecma262/multipage/reflection.html#sec-reflect.apply).
+Once argument expressions finish, the target has to be callable.
+An array-like object supplies its length once. Indexed getters run in
+order and can change later values. An exception preserves prior effects
+and prevents the final target call. Only the function method accepts
+`null` or `undefined` as an empty list.
+
+[CallableMeets.applyMethod](../../lean/FlowForwardContracts.lean)
+uses the post-collection heap for the callee's contract. In the
+[example](Forward.lean), `One` restricts the list to an ordinary
+non-callable object with data descriptors for `length` and index 0.
+The result covers every nonzero BigInt there. The `zero_refused`
+theorem rules out a guarded call when the element is zero. An actual
+unguarded execution can still throw a RangeError.
+
+[Agreement](../../lean/FlowForwardExact.lean) covers the exits that
+the reference profile can represent, including TypeErrors and explicitly
+thrown values. The [Test262 file proof](../../lean/FlowApplyFile.lean)
+preserves the profile's realm, mode and dynamic compilation flag. The
+[method grammar](https://tc39.es/ecma262/multipage/ecmascript-language-functions-and-classes.html#sec-method-definitions)
+requires one formal parameter in a setter. Node 25.2.1 also accepts
+`set x(a,) {}`. The differential harness reports that case separately.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
-parameters, expression and block arrows, optional named exports, block-scoped `let` and `const`,
+parameters, ordinary function expressions, expression and block arrows,
+optional named exports, block-scoped `let` and `const`,
 single-statement and braced control flow, ordinary calls through values, `this`, data record literals
-(including shorthand, computed keys and a prototype setter), property
+(including shorthand, computed keys, concise methods, getters, setters and a prototype setter), property
 reads, `delete`, simple and compound assignments, prefix and postfix updates,
 arithmetic, strict comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
 uses a restricted lexical grammar and rejects unresolved names.
 Accessing a lexical binding before initialization throws at run time. The heap can contain externally supplied ordinary objects
 with data or accessor descriptors. The fresh realm reserves slot zero for
 the ordinary object prototype and subsequent slots for module functions,
-the array methods and Array.prototype. Array literals support holes.
+array methods, function methods and Array.prototype. Array literals support holes.
 The internal array tag used by `Array.isArray` survives prototype changes.
 
 Direct calls to `Object.assign`, `Object.create`,
@@ -404,7 +442,7 @@ A missing semantics rule blocks the computation. It cannot count as a JS
 throw or as successful verification. Examples include conversion hooks on
 objects, most intrinsic properties, primitive boxing beyond String
 length and indexed code-unit hits, and materialization of
-a caught native error object. Mutable exports, re-exports, dynamic imports, classes, Proxy, promises,
+a caught native error object. Nested function declarations, `super`, mutable exports, re-exports, dynamic imports, classes, Proxy, promises,
 generators and the full ECMAScript grammar require additional semantics.
 The [Test262 profiles](../../test262/README.md) and the
 [JSCert port](../../jscert/STATUS.md) have their own coverage boundaries.

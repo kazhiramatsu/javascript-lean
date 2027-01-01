@@ -208,6 +208,8 @@ const MODEL: &[Module] = embedded!(
     FlowForwardProfile,
     FlowForwardAgreement,
     FlowForwardExact,
+    FlowForwardRules,
+    FlowForwardContracts,
     FlowSpecs,
     Test262Reflexivity,
 );

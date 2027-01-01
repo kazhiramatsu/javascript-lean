@@ -3,12 +3,20 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 8207,
-    "variants": 16286,
+    "files": 8213,
+    "variants": 16298,
     "profiles": {
       "functionMetadata": {
         "files": 69,
         "variants": 138
+      },
+      "applyEffects": {
+        "files": 5,
+        "variants": 10
+      },
+      "applyEffectsRest": {
+        "files": 1,
+        "variants": 2
       },
       "deleteReference": {
         "files": 9,
