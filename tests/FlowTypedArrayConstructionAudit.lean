@@ -1,0 +1,44 @@
+import FlowTypedArrayConstructorFile
+import FlowTypedArrayConcreteFile
+
+#print axioms JsProof.Test262.TypedIntrinsic.dispatches
+#print axioms JsProof.Test262.TypedIntrinsic.read_iff
+#print axioms JsProof.Test262.TypedIntrinsic.trace_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.argument_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.arguments_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.arguments_trace
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.arguments_append
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.setup_runs
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.locate_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.inherited_runs
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.target_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.attempt_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.construct_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.new_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.rejects
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.probe_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.launch_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.checked_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.rejected
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.pass_iff
+#print axioms JsProof.Test262.TypedArrayConstructorComposition.pass
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.dispatch
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.retrieved_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.raised_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.slot_error
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.throw_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.type_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.prototype_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.create_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.ordinary_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.reflected_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.exercise_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.confirm_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.examined_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.compare_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.compared_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.ran_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.pass_with_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.pass_iff
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.pass_with_cut
+#print axioms JsProof.Test262.TypedArrayConcreteComposition.pass_cut

@@ -27,6 +27,9 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "typedArrayConstructor", "typedArrayConcrete", "typedArrayConcreteProperty",
+  "typedArrayConcreteConstructor", "bufferView", "bufferViewTyped", "bufferResize",
+  "bufferUnbound", "regExpContext", "regExpModeError", "regExpInvalid",
   "bufferSlice", "bufferMove", "regExpArray",
   "typedSpeciesRegionArgs", "typedSpeciesCount", "typedSpeciesIdentity", "bufferAttempt",
   "bufferAttemptDetach", "bufferSpecies",

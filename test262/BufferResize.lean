@@ -14,6 +14,10 @@ theorem evaluated : BufferBoundary.approved false proposal.2 = true := by kernel
 theorem proved : ∀ strict, BufferBoundary.Verified false strict (script strict raw) :=
   BufferBoundary.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, BufferBoundaryComposition.Verified false strict (script strict raw) :=
+  fun mode => BufferBoundaryComposition.verified_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
