@@ -343,6 +343,13 @@ import JPreservationBridgeMutableEach
 import JPreservationBridgeMutableEvidence
 import JPreservationBridgeMutableExamples
 import JPreservationBridgeMutableUse
+import JPreservationPropertyView
+import JPreservationPropertySelect
+import JPreservationPropertyField
+import JPreservationPropertyCan
+import JPreservationPropertyPost
+import JPreservationPropertyBranch
+import JPreservationPropertyPut
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2433,3 +2440,55 @@ import JPreservationBridgeMutableUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.checked_history
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.replay_all
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.repeated
+#print axioms JsProof.JSCert.Typed.Invariant.Property.project
+#print axioms JsProof.JSCert.Typed.Invariant.Property.family12
+#print axioms JsProof.JSCert.Typed.Invariant.Property.family13
+#print axioms JsProof.JSCert.Typed.Invariant.Property.family14
+#print axioms JsProof.JSCert.Typed.Invariant.Property.family15
+#print axioms JsProof.JSCert.Typed.Invariant.Property.family17
+#print axioms JsProof.JSCert.Typed.Invariant.Property.family18
+#print axioms JsProof.JSCert.Typed.Invariant.Property.select
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_can_put
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_can_put_1
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_can_put_2
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_put
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_put_1
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_put_2
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_put_3
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_put_5
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_define_own_prop_3
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_define_own_prop_4
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_define_own_prop_5
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_define_own_prop_6b
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_object_define_own_prop_write
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_env_record_create_mutable_binding_2
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_env_record_create_mutable_binding_3
+#print axioms JsProof.JSCert.Typed.Invariant.Property.at_spec_env_record_get_binding_value_2
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Present.pointer
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Present.name
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Present.own
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Present.reply
+#print axioms JsProof.JSCert.Typed.Invariant.Property.exact_data
+#print axioms JsProof.JSCert.Typed.Invariant.Property.no_accessor
+#print axioms JsProof.JSCert.Typed.Invariant.Property.no_missing
+#print axioms JsProof.JSCert.Typed.Invariant.Property.writable
+#print axioms JsProof.JSCert.Typed.Invariant.Property.result_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Property.can_result
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Present.can_default
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Present.can_put
+#print axioms JsProof.JSCert.Typed.Invariant.Property.on
+#print axioms JsProof.JSCert.Typed.Invariant.Property.on_normal
+#print axioms JsProof.JSCert.Typed.Invariant.Property.on_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Property.on_read
+#print axioms JsProof.JSCert.Typed.Invariant.Property.off_rejected
+#print axioms JsProof.JSCert.Typed.Invariant.Property.read_answer
+#print axioms JsProof.JSCert.Typed.Invariant.Property.receiver
+#print axioms JsProof.JSCert.Typed.Invariant.Property.not_primitive
+#print axioms JsProof.JSCert.Typed.Invariant.Property.put_tail
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Update.witness
+#print axioms JsProof.JSCert.Typed.Invariant.Property.six_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Update.data
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Update.permitted
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Update.issue
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Update.default_put
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Update.put

@@ -622,6 +622,11 @@ DOMAIN_UNITS = {
 }
 
 
+DATA_UNITS = {
+    "JSiteDataAudit": ("Invariant", ("JSiteData", "JSiteDataExact", "JSiteDataTyped")),
+}
+
+
 def append_audits(groups, sources, audits):
     for audit, (namespace, units) in groups.items():
         names = ["JsProof.JSCert.Typed." + namespace + "." + n for unit in units
@@ -931,6 +936,7 @@ def artifacts():
     sources.update(stores)
     indexes[sites_reach.TABLE] = reached
     audits[sites_reach.AUDIT] = names
+    append_audits(DATA_UNITS, sources, audits)
     return sources, indexes, audits
 
 
@@ -981,7 +987,7 @@ def main():
                 if name == sites_plain.BASE + "00.lean":
                     for unit in sites_plain.SUPPORT:
                         print(unit)
-                if name == sites_reach.SLOTS + "0.lean":
+                if name == sites_reach.BASE + "Buckets.lean":
                     for unit in sites_reach.MANUAL:
                         print(unit)
                 if name == sites_reach.AUDIT + ".lean":
@@ -1022,7 +1028,7 @@ def main():
                 if name == sites_guards.NEGATIVE + ".lean":
                     for unit in sites_guards.UNITS:
                         print(unit)
-                if extra := (SIDE_UNITS | DOMAIN_UNITS).get(name.removesuffix(".lean")):
+                if extra := (SIDE_UNITS | DOMAIN_UNITS | DATA_UNITS).get(name.removesuffix(".lean")):
                     for unit in extra[1]:
                         print(unit)
                 if name == "JSiteEntryAudit.lean":
