@@ -40,6 +40,7 @@ import JModelIteratorOrder
 import JModelPropertySamples
 import JModelCallbackSites
 import JModelArrayRange
+import JModelTypedFrames
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -394,3 +395,9 @@ import JModelArrayRange
 #print axioms JsProof.JSCert.Registered.Files.typed_detachment
 #print axioms JsProof.JSCert.Registered.Files.array_attempt
 #print axioms JsProof.JSCert.Registered.Files.typed_buffer
+#print axioms JsProof.JSCert.Registered.Files.forwarded_array
+#print axioms JsProof.JSCert.Registered.Files.typed_ordinary
+#print axioms JsProof.JSCert.Registered.Files.typed_callback
+#print axioms JsProof.JSCert.Registered.Files.typed_receiver
+#print axioms JsProof.JSCert.Registered.Files.typed_extras
+#print axioms JsProof.JSCert.Registered.Files.typed_length

@@ -53,7 +53,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelIteratorOrder",
          "JModelPropertySamples",
          "JModelCallbackSites",
-         "JModelArrayRange")
+         "JModelArrayRange",
+         "JModelTypedFrames")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1243,6 +1244,30 @@ def mapped(r):
         return "range-order", NAMESPACE + "Files.typed_detachment", (
             "argument order, buffer access and detachment"), (
             "a trace allowing the explicit host detach operation")
+    if r.judgment == "ForwardScripts.Pass":
+        return "typed-frames", NAMESPACE + "Files.forwarded_array", (
+            "the forwarded arguments object and callback visits"), (
+            "completed wrapper and callback observations")
+    if r.judgment == "TypedArrayOrdinary.Pass":
+        return "typed-frames", NAMESPACE + "Files.typed_ordinary", (
+            "typed indexed reads in ordinary and detached states"), (
+            "matching buffer policy and completed element traversal")
+    if r.judgment == "TypedCallback.Pass":
+        return "typed-frames", NAMESPACE + "Files.typed_callback", (
+            "the callback receiver, inputs and visited indices"), (
+            "a completed typed traversal in the selected mode")
+    if r.judgment == "TypedCallbackThis.Pass":
+        return "typed-frames", NAMESPACE + "Files.typed_receiver", (
+            "explicit and implicit typed callback receivers"), (
+            "the source mode and matching receiver assertions")
+    if r.judgment == "TypedCallbackExtra.Pass":
+        return "typed-frames", NAMESPACE + "Files.typed_extras", (
+            "preserved extra properties during typed calls"), (
+            "the array observations in the original receiver")
+    if r.judgment == "TypedCallbackLength.Pass":
+        return "typed-frames", NAMESPACE + "Files.typed_length", (
+            "captured length and suppressed getter effects"), (
+            "a length trace using internal bounds")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1352,6 +1377,7 @@ def ledgers(rows, definitions):
                        "property-samples": "source equality, observed membership and typed property selection",
                        "callback-sites": "the dispatched closure, frame and heap at each indexed access",
                        "range-order": "the retained range actions and the constructor buffer state",
+                       "typed-frames": "receiver identity and call arguments for each typed or forwarded traversal",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1450,7 +1476,8 @@ def verify_tables(ledger, judgments, names):
             and counts["property-samples"] == 3
             and counts["callback-sites"] == 3
             and counts["range-order"] == 5
-            and counts[""] == 1803, "program adapters")
+            and counts["typed-frames"] == 8
+            and counts[""] == 1795, "program adapters")
     return counts
 
 
