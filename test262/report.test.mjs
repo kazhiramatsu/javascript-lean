@@ -13,6 +13,7 @@ import { bindingPath, typedPath } from "./binding-resolution.mjs";
 import { uninitializedDelete } from "./delete-reference.mjs";
 import { rejectedClosePath } from "./inventory.mjs";
 import { temporalProfile } from "./temporal.mjs";
+import { compositionCoverage } from "./flow-proofs.mjs";
 import { cyclePath } from "./import-cycle.mjs";
 
 const coverage = new URL("./coverage.jq", import.meta.url);
@@ -128,18 +129,29 @@ test("publication lists every eval, deleted binding, receiver and unobserved cyc
 // Negative templates instead emit one theorem for each requested mode.
 test("the CI gate checks universal and per-mode disagreement receipts", () => {
   const script = readFileSync(coverage, "utf8");
-  const gate = script.match(/^  and (all\(\.differences\.proofs\[\];\n[\s\S]*?)(?=\n  and )/m);
+  const gate = script.match(/^  and (\(\.summary\.composition\.profiles as \$flow \| all\(\.differences\.proofs\[\];\n[\s\S]*?)(?=\n  and )/m);
   assert.ok(gate, "missing CI disagreement check");
+  const composition = compositionCoverage([], []);
   const check = (...proofs) => execFileSync("jq", ["-e", gate[1]], {
-    input: JSON.stringify({ differences: { proofs } }), stdio: "pipe", encoding: "utf8",
+    input: JSON.stringify({ summary: { composition }, differences: { proofs } }), stdio: "pipe", encoding: "utf8",
   });
   const both = { path: "test/x.js", modes: ["sloppy", "strict"], audit: { "Case42.proved": ["propext"] } };
   const split = { "Case42.sloppy": [], "Case42.strict": [] };
+  const pair = { ...both.audit, "Case42.composed": [] };
   const universal = ["dynamicDeferredDormant","dynamicDeferredClosure","dynamicDeferredLeaf","asyncDeferredAbrupt",
-    "classElements", "arrayConcat", "throwType", "throwTypeHelper", "deleteReference", "typedSpeciesRegionArgs", "evalSpread"]
-    .map(profile => ({ ...both, profile }));
+    "classElements", "arrayConcat", "throwType", "throwTypeHelper", "deleteReference", "typedSpeciesRegionArgs", "evalSpread",
+    "compoundAccess", "editionMetadata", "methodConstructors"]
+    .map(profile => ({ ...both, profile, audit: Object.hasOwn(composition.profiles, profile) ? pair : both.audit }));
   assert.equal(check(...universal, { ...both, profile: "imports", audit: split }), "true\n");
   for (const receipt of universal) {
+    if (receipt.audit === pair) {
+      for (const audit of [both.audit, { "Case42.composed": [] }, { ...both.audit, "Case43.composed": [] },
+        { ...pair, "Case42.extra": [] }, { ...pair, "Case42.composed": ["Classical.choice"] },
+        { ...pair, "Case42.proved": ["Quot.sound"] }])
+        assert.throws(() => check({ ...receipt, audit }), /unexpected disagreement audit/);
+    } else {
+      assert.throws(() => check({ ...receipt, audit: pair }), /unexpected disagreement audit/);
+    }
     for (const invalid of [{ audit: split }, { audit: {} }, { audit: { "Case42.strict": [] } },
       { modes: ["strict"] }, { modes: ["strict", "sloppy"] }]) {
       assert.throws(() => check({ ...receipt, ...invalid }), /unexpected disagreement audit/);

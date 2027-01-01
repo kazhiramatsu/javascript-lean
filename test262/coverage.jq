@@ -4316,7 +4316,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "unicodeDeclarations")] | length) == 8
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
-  and all(.differences.proofs[];
+  and (.summary.composition.profiles as $flow | all(.differences.proofs[];
     (if (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
          .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlKeywordDifference" or .profile == "intlTagAliasYes" or .profile == "intlDurationMixed" or .profile == "intlNamedZoneDifference" or .profile == "intlDurationSplit" or .profile == "intlDurationPrecision" or .profile == "intlDurationSeparator" or .profile == "intlDateOffsetDifference" or .profile == "intlUnicodeKeysDifference" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "smSuperOrder" or .profile == "smSuperSequence" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalISOResolution" or .profile == "functionClassThrowRealm" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
@@ -4363,8 +4363,19 @@ def comparisonsAndAudits:
          .profile == "stackAccessPair" or
          .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "shadowGlobalsOrdinary" or .profile == "shadowExport" or .profile == "usingConstantAsync" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
-       .modes == ["sloppy","strict"] and (.audit | length) == 1 and
-         (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
+       .modes == ["sloppy","strict"] and
+       # A second proof never changes the mode policy. Both theorem names
+       # must use the same source case, with no additional trusted axioms.
+       (.profile as $family |
+         if ($flow | has($family)) then
+           (.audit | keys) as $keys |
+           ($keys | length) == 2 and
+           ($keys[0] | test("^Case[0-9]+[.]composed$")) and
+           $keys[1] == ($keys[0] | sub("[.]composed$"; ".proved")) and
+           all(.audit[]; . == [] or . == ["propext"])
+         else (.audit | length) == 1 and
+           (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
+         end)
      elif .profile == "callTailStrict" or .profile == "tailPositionStrict" or .profile == "smTypedSeal" then
        .modes == ["strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
@@ -4373,7 +4384,7 @@ def comparisonsAndAudits:
        .modes == ["sloppy"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      else (.modes | length) == (.audit | length) end)
-    or error("unexpected disagreement audit for " + .profile + " in " + .path))
+    or error("unexpected disagreement audit for " + .profile + " in " + .path)))
   and all(.profiles[]; .files > 0 and .variants >= .files and .replayMs >= 0)
   and ([.profiles[].files] | add) == .summary.totals.proved
   and ([.profiles[].variants] | add) == .observations
