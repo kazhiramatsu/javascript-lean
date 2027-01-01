@@ -263,10 +263,63 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **21,814 files** (43,153 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **22,856 files** (45,065 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `yieldSpread` | 24 | 48 |
+| `yieldSpreadCompare` | 12 | 24 |
+| `temporalPairDate` | 20 | 40 |
+| `temporalPairTime` | 20 | 40 |
+| `temporalPairMonth` | 20 | 40 |
+| `temporalPairZoned` | 20 | 40 |
+| `asyncGeneratorRequests` | 3 | 6 |
+| `asyncGeneratorAwaitRequests` | 1 | 2 |
+| `asyncGeneratorBrand` | 6 | 12 |
+| `asyncGeneratorQueue` | 17 | 34 |
+| `asyncSpread` | 24 | 48 |
+| `asyncSpreadCompare` | 12 | 24 |
+| `superErrors` | 14 | 28 |
+| `superErrorsSloppy` | 2 | 2 |
+| `superErrorsStrict` | 2 | 2 |
+| `superCalls` | 7 | 14 |
+| `superCallsRealm` | 1 | 2 |
+| `classSuper` | 8 | 16 |
+| `dynamicOptionAbrupt` | 2 | 4 |
+| `asyncDynamicOptionFault` | 8 | 16 |
+| `asyncDynamicOptionLoad` | 9 | 18 |
+| `asyncDynamicOptionLoadSloppy` | 1 | 1 |
+| `dynamicOptionOrder` | 1 | 2 |
+| `temporalDistance` | 24 | 48 |
+| `temporalWrap` | 90 | 180 |
+| `superMethod` | 17 | 34 |
+| `temporalBoundary` | 96 | 192 |
+| `asyncDynamicArgument` | 22 | 44 |
+| `asyncDynamicArgumentSloppy` | 2 | 2 |
+| `superCopy` | 12 | 24 |
+| `superProperty` | 4 | 8 |
+| `superCompare` | 1 | 2 |
+| `moduleMeta` | 10 | 10 |
+| `temporalMatrixDate` | 46 | 92 |
+| `temporalMatrixTime` | 46 | 92 |
+| `temporalMatrixZoned` | 46 | 92 |
+| `temporalMatrixMonth` | 36 | 72 |
+| `computedHome` | 3 | 6 |
+| `spread` | 72 | 144 |
+| `superItems` | 24 | 48 |
+| `copy` | 36 | 72 |
+| `copyProperty` | 12 | 24 |
+| `copyCompare` | 3 | 6 |
+| `dynamicLeaf` | 27 | 54 |
+| `dynamicLeafSloppy` | 6 | 6 |
+| `dynamicSourceObject` | 18 | 36 |
+| `dynamicSourceObjectSloppy` | 4 | 4 |
+| `moduleLive` | 69 | 69 |
+| `moduleNamespace` | 32 | 32 |
+| `moduleGlobal` | 19 | 19 |
+| `moduleNames` | 10 | 10 |
+| `moduleBindings` | 14 | 14 |
+| `moduleHashbang` | 1 | 1 |
 | `temporalInfinity` | 31 | 62 |
 | `classPrivateOrder` | 9 | 18 |
 | `computedOrder` | 17 | 34 |
@@ -331,6 +384,7 @@ For **21,814 files** (43,153 mode variants), Lean also checked a [Flow stack mac
 | `computedAbrupt` | 29 | 58 |
 | `computedYield` | 9 | 18 |
 | `temporalFrom` | 32 | 64 |
+| `temporalMoveISO` | 6 | 12 |
 | `temporalMoveDate` | 108 | 216 |
 | `temporalMoveTime` | 108 | 216 |
 | `temporalMoveZoned` | 108 | 216 |
@@ -439,6 +493,32 @@ For **21,814 files** (43,153 mode variants), Lean also checked a [Flow stack mac
 | `completionUsingDraft` | 1 | 2 |
 | `completionFlow` | 65 | 130 |
 | `completionFlowSloppy` | 2 | 2 |
+
+## Syntax errors before execution
+
+For **4,754 files** (8,859 mode variants), Lean checked both the syntax violation and the [VM halt](../../lean/FlowEarly.lean) on the same input. The evaluation plan cannot issue a request or change state. These files count toward parse rejections only.
+
+| Test262 profile | Files | Mode variants |
+| --- | ---: | ---: |
+| `blocks` | 310 | 596 |
+| `unicodeSets` | 191 | 382 |
+| `iterations` | 238 | 388 |
+| `functions` | 274 | 475 |
+| `control` | 196 | 384 |
+| `lexicalErrors` | 50 | 99 |
+| `resourceErrors` | 20 | 40 |
+| `scopes` | 87 | 142 |
+| `rawErrors` | 22 | 22 |
+| `moduleErrors` | 205 | 205 |
+| `classErrors` | 523 | 1,046 |
+| `imports` | 335 | 639 |
+| `regexp` | 193 | 386 |
+| `bindings` | 1,326 | 2,599 |
+| `strings` | 53 | 91 |
+| `numerics` | 95 | 180 |
+| `names` | 273 | 504 |
+| `parse` | 23 | 40 |
+| `assignment` | 340 | 641 |
 
 ## Promise queue semantics
 

@@ -246,6 +246,12 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Syntax violations before execution](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53185053623) | `90fa799d` | 4,754 files and 8,859 modes across 612 batches. Four kernel-only files and 98 differing modes are excluded. |
+| [Module graphs, super, property transfer and calendar traces](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53179315205) | `8f36428c` | 688 files and 1,209 modes in 345 batches. Five differing modes and 40 diagnostic observations stay separate. |
+| [Class errors, calendars and generator queues](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53182082098) | `bf8d6f0c` | 348 files and 691 modes across 223 batches, all matching. |
+| [Inherited proxies](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53182301723) | `7eece86d` | 22 source-bound clients, 1,010 audit entries, 40 Rust tests and 2,812 Node observations. The descriptor lookup order difference is tracked separately. |
+| [ISO calendar aliases](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53181879153) | `d8f8af39` | Six files and 12 modes in six batches. Both ISO profile names require the same two judgments. |
+| [Callable and constructible proxies](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53178396253) | `ba5adee8` | 21 source-bound clients, 984 audit entries, 40 Rust tests and 2,692 Node observations. |
 | [Dynamic imports, computed methods and calendar arguments](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53176239430) | `470e127e` | 810 files and 1,592 mode variants across 143 batches, including 338 Temporal files. The 20 deferred-import disagreements (40 modes) are excluded from the composed totals. |
 | [Proxy internal methods and revocation](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53176273063) | `b2642b59` | 20 source-bound clients, 963 audit entries, 40 Rust tests and 2,556 Node observations. The 162 additional controls exercise ordinary and revoked targets, reflective access, descriptors, key order and post-trap invariants. |
 | [Private receivers, generator metadata and precision](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53173606151) | `f734bb93` | 560 files and 1,010 modes in 252 batches, all matching. Precision, accessors and differences account for 315 Temporal files. |

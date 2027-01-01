@@ -3,9 +3,221 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 21814,
-    "variants": 43153,
+    "files": 22856,
+    "variants": 45065,
     "profiles": {
+      "yieldSpread": {
+        "files": 24,
+        "variants": 48
+      },
+      "yieldSpreadCompare": {
+        "files": 12,
+        "variants": 24
+      },
+      "temporalPairDate": {
+        "files": 20,
+        "variants": 40
+      },
+      "temporalPairTime": {
+        "files": 20,
+        "variants": 40
+      },
+      "temporalPairMonth": {
+        "files": 20,
+        "variants": 40
+      },
+      "temporalPairZoned": {
+        "files": 20,
+        "variants": 40
+      },
+      "asyncGeneratorRequests": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncGeneratorAwaitRequests": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncGeneratorBrand": {
+        "files": 6,
+        "variants": 12
+      },
+      "asyncGeneratorQueue": {
+        "files": 17,
+        "variants": 34
+      },
+      "asyncSpread": {
+        "files": 24,
+        "variants": 48
+      },
+      "asyncSpreadCompare": {
+        "files": 12,
+        "variants": 24
+      },
+      "superErrors": {
+        "files": 14,
+        "variants": 28
+      },
+      "superErrorsSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "superErrorsStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "superCalls": {
+        "files": 7,
+        "variants": 14
+      },
+      "superCallsRealm": {
+        "files": 1,
+        "variants": 2
+      },
+      "classSuper": {
+        "files": 8,
+        "variants": 16
+      },
+      "dynamicOptionAbrupt": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncDynamicOptionFault": {
+        "files": 8,
+        "variants": 16
+      },
+      "asyncDynamicOptionLoad": {
+        "files": 9,
+        "variants": 18
+      },
+      "asyncDynamicOptionLoadSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "dynamicOptionOrder": {
+        "files": 1,
+        "variants": 2
+      },
+      "temporalDistance": {
+        "files": 24,
+        "variants": 48
+      },
+      "temporalWrap": {
+        "files": 90,
+        "variants": 180
+      },
+      "superMethod": {
+        "files": 17,
+        "variants": 34
+      },
+      "temporalBoundary": {
+        "files": 96,
+        "variants": 192
+      },
+      "asyncDynamicArgument": {
+        "files": 22,
+        "variants": 44
+      },
+      "asyncDynamicArgumentSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "superCopy": {
+        "files": 12,
+        "variants": 24
+      },
+      "superProperty": {
+        "files": 4,
+        "variants": 8
+      },
+      "superCompare": {
+        "files": 1,
+        "variants": 2
+      },
+      "moduleMeta": {
+        "files": 10,
+        "variants": 10
+      },
+      "temporalMatrixDate": {
+        "files": 46,
+        "variants": 92
+      },
+      "temporalMatrixTime": {
+        "files": 46,
+        "variants": 92
+      },
+      "temporalMatrixZoned": {
+        "files": 46,
+        "variants": 92
+      },
+      "temporalMatrixMonth": {
+        "files": 36,
+        "variants": 72
+      },
+      "computedHome": {
+        "files": 3,
+        "variants": 6
+      },
+      "spread": {
+        "files": 72,
+        "variants": 144
+      },
+      "superItems": {
+        "files": 24,
+        "variants": 48
+      },
+      "copy": {
+        "files": 36,
+        "variants": 72
+      },
+      "copyProperty": {
+        "files": 12,
+        "variants": 24
+      },
+      "copyCompare": {
+        "files": 3,
+        "variants": 6
+      },
+      "dynamicLeaf": {
+        "files": 27,
+        "variants": 54
+      },
+      "dynamicLeafSloppy": {
+        "files": 6,
+        "variants": 6
+      },
+      "dynamicSourceObject": {
+        "files": 18,
+        "variants": 36
+      },
+      "dynamicSourceObjectSloppy": {
+        "files": 4,
+        "variants": 4
+      },
+      "moduleLive": {
+        "files": 69,
+        "variants": 69
+      },
+      "moduleNamespace": {
+        "files": 32,
+        "variants": 32
+      },
+      "moduleGlobal": {
+        "files": 19,
+        "variants": 19
+      },
+      "moduleNames": {
+        "files": 10,
+        "variants": 10
+      },
+      "moduleBindings": {
+        "files": 14,
+        "variants": 14
+      },
+      "moduleHashbang": {
+        "files": 1,
+        "variants": 1
+      },
       "temporalInfinity": {
         "files": 31,
         "variants": 62
@@ -261,6 +473,10 @@
       "temporalFrom": {
         "files": 32,
         "variants": 64
+      },
+      "temporalMoveISO": {
+        "files": 6,
+        "variants": 12
       },
       "temporalMoveDate": {
         "files": 108,
@@ -693,6 +909,88 @@
       "completionFlowSloppy": {
         "files": 2,
         "variants": 2
+      }
+    }
+  },
+  "earlyErrors": {
+    "files": 4754,
+    "variants": 8859,
+    "profiles": {
+      "blocks": {
+        "files": 310,
+        "variants": 596
+      },
+      "unicodeSets": {
+        "files": 191,
+        "variants": 382
+      },
+      "iterations": {
+        "files": 238,
+        "variants": 388
+      },
+      "functions": {
+        "files": 274,
+        "variants": 475
+      },
+      "control": {
+        "files": 196,
+        "variants": 384
+      },
+      "lexicalErrors": {
+        "files": 50,
+        "variants": 99
+      },
+      "resourceErrors": {
+        "files": 20,
+        "variants": 40
+      },
+      "scopes": {
+        "files": 87,
+        "variants": 142
+      },
+      "rawErrors": {
+        "files": 22,
+        "variants": 22
+      },
+      "moduleErrors": {
+        "files": 205,
+        "variants": 205
+      },
+      "classErrors": {
+        "files": 523,
+        "variants": 1046
+      },
+      "imports": {
+        "files": 335,
+        "variants": 639
+      },
+      "regexp": {
+        "files": 193,
+        "variants": 386
+      },
+      "bindings": {
+        "files": 1326,
+        "variants": 2599
+      },
+      "strings": {
+        "files": 53,
+        "variants": 91
+      },
+      "numerics": {
+        "files": 95,
+        "variants": 180
+      },
+      "names": {
+        "files": 273,
+        "variants": 504
+      },
+      "parse": {
+        "files": 23,
+        "variants": 40
+      },
+      "assignment": {
+        "files": 340,
+        "variants": 641
       }
     }
   },
