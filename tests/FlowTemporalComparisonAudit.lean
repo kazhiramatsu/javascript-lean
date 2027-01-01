@@ -1,0 +1,31 @@
+import FlowTemporalNumericFile
+
+#print axioms JsProof.Test262.TemporalNumericComposition.plainTime_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.bag_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.entry_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.entry_frame
+#print axioms JsProof.Test262.TemporalNumericComposition.reject_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.conversion_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.call_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.caught_frame
+#print axioms JsProof.Test262.TemporalNumericComposition.call_frame
+#print axioms JsProof.Test262.TemporalNumericComposition.calls
+#print axioms JsProof.Test262.TemporalNumericComposition.attempts_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.append
+#print axioms JsProof.Test262.TemporalNumericComposition.number_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.body_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.body_frame
+#print axioms JsProof.Test262.TemporalNumericComposition.setup_growth
+#print axioms JsProof.Test262.TemporalNumericComposition.operand_growth
+#print axioms JsProof.Test262.TemporalNumericComposition.prior_growth
+#print axioms JsProof.Test262.TemporalNumericComposition.entry_growth
+#print axioms JsProof.Test262.TemporalNumericComposition.series_growth
+#print axioms JsProof.Test262.TemporalNumericComposition.body_growth
+#print axioms JsProof.Test262.TemporalNumericComposition.walk_growth
+#print axioms JsProof.Test262.TemporalNumericComposition.executed_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.growth
+#print axioms JsProof.Test262.TemporalNumericComposition.unique
+#print axioms JsProof.Test262.TemporalNumericComposition.file_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.realized
+#print axioms JsProof.Test262.TemporalNumericComposition.pass_iff
+#print axioms JsProof.Test262.TemporalNumericComposition.pass

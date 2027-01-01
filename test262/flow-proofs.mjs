@@ -27,6 +27,9 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "proxyWith", "proxyWithLog", "proxyWithProperty", "symbolRealm", "symbolRegistry",
+  "symbolRegistryRealm", "asyncIteratorReject", "asyncIteratorClose", "asyncIteratorWait",
+  "temporalNumeric",
   "proxyCall", "proxyCallHelper", "asyncFromSync", "syncAdapterPromise", "temporalParameters",
   "argumentEscape", "reflectData", "reflectDataHelper", "reflectDataCompare", "moduleAwait",
   "moduleAsyncKeys", "temporalIncrement",

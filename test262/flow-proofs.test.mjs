@@ -846,6 +846,23 @@ test("proxy trap calls, async-from-sync jobs and Temporal parameter bindings pre
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("with bindings, symbol registries, async iterator closure and Temporal comparison traces", () => {
+  const profiles = [
+    "proxyWith", "proxyWithLog", "proxyWithProperty", "symbolRealm", "symbolRegistry",
+    "symbolRegistryRealm", "asyncIteratorReject", "asyncIteratorClose", "asyncIteratorWait",
+    "temporalNumeric",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

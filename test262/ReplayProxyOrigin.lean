@@ -25,6 +25,7 @@ import FlowClassTrapFile
 import FlowClassProxyNewFile
 import FlowClassProxyLinkFile
 import FlowClassTrapFrameFile
+import FlowClassWithFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

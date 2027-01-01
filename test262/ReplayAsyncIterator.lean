@@ -9,6 +9,9 @@ import Test262AsyncIteratorWait
 import Test262AsyncIteratorClose
 import Test262AsyncIteratorReject
 import Test262AsyncIteratorCopy
+import FlowAsyncIteratorRejectFile
+import FlowAsyncIteratorCloseFile
+import FlowAsyncIteratorWaitFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

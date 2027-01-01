@@ -16,6 +16,10 @@ theorem evaluated : proposal.2.check helper = true := by kernel_rfl
 theorem proved : ProxyWith.Pass helper false (script false raw) :=
   ProxyWith.pass bind comment lex parse evaluated
 
+theorem composed : ProxyWith.ScopeFlow.Pass helper false (script false raw) :=
+  ProxyWith.ScopeFlow.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

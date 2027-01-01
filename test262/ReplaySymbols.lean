@@ -9,6 +9,8 @@ import Test262SymbolRealm
 import Test262SymbolRegistry
 import Test262SymbolRegistryRealm
 import Test262SymbolMethod
+import FlowClassSymbolRealmFile
+import FlowClassSymbolRegistryFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

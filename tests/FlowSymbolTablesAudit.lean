@@ -1,0 +1,41 @@
+import FlowClassSymbolRealmFile
+import FlowClassSymbolRegistryFile
+
+#print axioms JsProof.Test262.SymbolRealm.RealmFlow.get_iff
+#print axioms JsProof.Test262.SymbolRealm.RealmFlow.global_effect
+#print axioms JsProof.Test262.SymbolRealm.RealmFlow.member_effect
+#print axioms JsProof.Test262.SymbolRealm.RealmFlow.member_trace
+#print axioms JsProof.Test262.SymbolRealm.RealmFlow.compare_effect
+#print axioms JsProof.Test262.SymbolRealm.RealmFlow.checked
+#print axioms JsProof.Test262.SymbolRealm.RealmFlow.executed_iff
+#print axioms JsProof.Test262.SymbolRealm.RealmFlow.append
+#print axioms JsProof.Test262.SymbolRealm.RealmFlow.verified_iff
+#print axioms JsProof.Test262.SymbolRealm.RealmFlow.pass_iff
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.callee_effect
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.models
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.convert_effect
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.text_read
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.issued
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.submitted
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.call_effect
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.description_effect
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.key_without_conversion
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.no_allocation_on_throw
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.next_effect
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.expr_effect
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.failed_argument
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.equal_effect
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.checked_equal
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.normal_effect
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.command_effect
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.resolved
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.realized
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.replayed_iff
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.reuses
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.fresh
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.evidence_iff
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.executed_iff
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.append
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.verified_iff
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.pass_iff
+#print axioms JsProof.Test262.SymbolRegistryScript.RegistryFlow.realm_pass_iff
