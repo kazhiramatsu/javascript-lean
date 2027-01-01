@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Check the public metadata, private call slots, getter order and first abrupt exit. -/
 set_option maxHeartbeats 36000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.BoundTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 768 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 768
 
 theorem bind_identity :
     observe "function go(){const a=()=>0;const b=function(){};return a.bind===b.bind&&a.bind.name==='bind'&&a.bind.length===1&&a.bind!==a.call}" =
@@ -152,7 +139,7 @@ theorem fractional :
 
 theorem getters :
     observe "function go(){let n=0n;const f=function(){};Object.defineProperty(f,'length',{get(){n+=1n;return this===f?5:1}});Object.defineProperty(f,'name',{get(){n+=2n;return n===3n&&this===f?'ok':'bad'}});const g=f.bind(null,1);return n===3n&&g.length===4&&g.name==='bound ok'}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem replace_name :
     observe "function go(){const f=function(){};Object.defineProperty(f,'length',{get(){Object.defineProperty(this,'name',{value:'after'});return 2}});const g=f.bind(null,1);return g.name==='bound after'&&g.length===1}" =

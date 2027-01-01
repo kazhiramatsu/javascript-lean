@@ -108,6 +108,7 @@ check_driver() {
     examples/flow/fallback.mjs --trusted-proof examples/flow/Fallback.lean \
     examples/flow/maybe.mjs --trusted-proof examples/flow/Maybe.lean \
     examples/flow/power.mjs --trusted-proof examples/flow/Power.lean \
+    examples/flow/bits.mjs --trusted-proof examples/flow/Bits.lean \
     examples/flow/linked.mjs --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
       --trusted-proof examples/flow/Linked.lean \
     --json > "$artifacts/flow-batch.json" \

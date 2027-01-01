@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Closed source-to-execution controls. In particular a missing derivation,
 an incomplete search and an abrupt JavaScript completion are distinct. -/
@@ -9,23 +8,11 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.ArrayTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 96 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 96
 
 theorem sparse :
     observe "function f(x,k,a){return a[k]===x && this.x===1n?x+1n:0n} function go(){let a=[,3n,,];let r=a.map(f,{x:1n});return Array.isArray(r) && r!==a && r.length===3 && !Object.hasOwn(r,0) && r[1]===4n && !Object.hasOwn(r,2)}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem filter_dense :
     observe "function ok(x){return x>1n} function go(){let a=[3n,,1n,2n];let b=a.filter(ok);return b.length===2 && b[0]===3n && b[1]===2n}" =
@@ -85,7 +72,7 @@ theorem detached :
 
 theorem native_value :
     observe "function f(x,k,r){return this===undefined && r[k]===x} function go(){let o={map:[].map,length:1,0:7n};let a=o.map(f);return Array.isArray(a) && a[0] && o.map===[].map && o.map.length===1 && typeof o.map==='function'}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem getter_first :
     observe "function g(){throw 17n} function go(){let o={map:[].map};Object.defineProperty(o,'length',{get:g});try{o.map(null)}catch(e){return e===17n}return false}" =
@@ -113,7 +100,7 @@ theorem lock_length :
 
 theorem partial_shrink :
     observe "function go(){let a=[1n,2n,3n];Object.defineProperty(a,1,{configurable:false});try{Object.defineProperty(a,'length',{value:0,writable:false})}catch{return a.length===2 && !Object.hasOwn(a,2) && !Object.getOwnPropertyDescriptor(a,'length').writable}return false}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem range :
     observe "function go(){let a=[];a.length=-1}" =

@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Forwarded writes, descriptor conversion, deletion and partial effects. -/
 set_option maxHeartbeats 64000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.ProxyWriteTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 2100 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 2100
 
 theorem strict_visible :
     observe "function go(){const t={x:1};const p=new Proxy(t,{set(t,k,v,r){t[k]=v+1;return false}});try{p.x=4}catch{return t.x===5}return false}" =
@@ -76,11 +63,11 @@ theorem soft_locked :
 
 theorem proxy_receiver :
     observe "function go(){let seen=0;const a=new Proxy({},{getOwnPropertyDescriptor(t,k){seen=seen*10+1},defineProperty(t,k,d){seen=seen*10+2;return d.value===4&&d.writable&&d.configurable&&d.enumerable}});return Reflect.set({x:1},'x',4,a)&&seen===12}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem partial_receiver :
     observe "function go(){const t={x:1};let right=false;const p=new Proxy(t,{defineProperty(t,k,d){right=!('writable'in d)&&!('configurable'in d)&&!('enumerable'in d);return Reflect.defineProperty(t,k,d)}});p.x=4;return right&&t.x===4}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem after_locked :
     observe "function go(){const t={};const p=new Proxy(t,{set(t,k){Object.defineProperty(t,k,{value:1});return true}});return Reflect.set(p,'x',2)}" =
@@ -172,7 +159,7 @@ theorem def_partial :
 
 theorem def_descriptor_order :
     observe "function go(){let ok=false;const p=new Proxy({},{defineProperty(t,k,d){const v=Reflect.ownKeys(d);ok=v[0]==='value'&&v[1]==='writable'&&v[2]==='enumerable'&&v[3]==='configurable';return true}});Reflect.defineProperty(p,'x',{configurable:true,writable:false,value:3,enumerable:true});return ok}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem def_permanent :
     observe "function go(){const p=new Proxy({},{defineProperty(){return true}});return Reflect.defineProperty(p,'a',{configurable:false})}" =
@@ -192,7 +179,7 @@ theorem def_writable :
 
 theorem def_close_after :
     observe "function go(){const t=Object.defineProperty({},'a',{writable:true});const p=new Proxy(t,{defineProperty(t,k,d){return Reflect.defineProperty(t,k,d)}});return Reflect.defineProperty(p,'a',{writable:false})&&!Object.getOwnPropertyDescriptor(t,'a').writable}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem def_first :
     observe "function go(){let n=0;const p=new Proxy({},{get defineProperty(){n++;return ()=>true}});try{Reflect.defineProperty(p,'x',{value:1,get(){}})}catch{return n===0}return false}" =
@@ -200,11 +187,11 @@ theorem def_first :
 
 theorem def_proxy_input :
     observe "function go(){let s='';const d=new Proxy({value:3},{has(t,k){s=s+k;return k in t},get(t,k){s=s+'!';return t[k]}});const a={};Object.defineProperty(a,'x',d);return a.x===3&&s==='enumerableconfigurablevalue!writablegetset'}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem def_many :
     observe "function go(){const t={};const p=new Proxy(t,{defineProperty(t,k,d){if(k==='b')return false;return Reflect.defineProperty(t,k,d)}});try{Object.defineProperties(p,{a:{value:1},b:{value:2}})}catch{return t.a===1&&t.b===undefined}return false}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem def_conversion_abrupt :
     observe "function go(){let n=0;const p=new Proxy({},{defineProperty(){n++;return true}});try{Object.defineProperties(p,{a:{value:2},get b(){throw 0}})}catch(e){return n===0&&e===0}return false}" =

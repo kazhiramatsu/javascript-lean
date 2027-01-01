@@ -15,7 +15,7 @@ inductive Kind where
   | op (b : Binary)
   | modify (b : Binary)
   | update (increment : Bool)
-  | eq | arrow | bang | dot | optional | question | colon | comma | semi
+  | eq | arrow | bang | tilde | dot | optional | question | colon | comma | semi
   | lp | rp | lb | rb | lc | rc
   deriving Repr, DecidableEq, Lean.ToExpr
 
@@ -81,6 +81,15 @@ private def token (p : Nat) (c : Char) (cs : List Char) :
   | '!', '=' :: '=' :: xs => return (.op .ne, p+3, xs)
   | '=', '=' :: xs => return (.op (.loose false), p+2, xs)
   | '!', '=' :: xs => return (.op (.loose true), p+2, xs)
+  | '>', '>' :: '>' :: '=' :: xs => return (.modify .ushr, p+4, xs)
+  | '<', '<' :: '=' :: xs => return (.modify .shl, p+3, xs)
+  | '>', '>' :: '=' :: xs => return (.modify .shr, p+3, xs)
+  | '>', '>' :: '>' :: xs => return (.op .ushr, p+3, xs)
+  | '<', '<' :: xs => return (.op .shl, p+2, xs)
+  | '>', '>' :: xs => return (.op .shr, p+2, xs)
+  | '&', '=' :: xs => return (.modify .band, p+2, xs)
+  | '^', '=' :: xs => return (.modify .bxor, p+2, xs)
+  | '|', '=' :: xs => return (.modify .bor, p+2, xs)
   | '<', '=' :: xs => return (.op .le, p+2, xs)
   | '>', '=' :: xs => return (.op .ge, p+2, xs)
   | '&', '&' :: '=' :: xs => return (.modify .andOp, p+3, xs)
@@ -115,6 +124,10 @@ private def token (p : Nat) (c : Char) (cs : List Char) :
       | '>' => pure (.op .gt)
       | '=' => pure .eq
       | '!' => pure .bang
+      | '~' => pure .tilde
+      | '&' => pure (.op .band)
+      | '^' => pure (.op .bxor)
+      | '|' => pure (.op .bor)
       | '.' => pure .dot
       | '?' => pure .question
       | ':' => pure .colon

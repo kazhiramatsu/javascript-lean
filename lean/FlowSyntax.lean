@@ -185,11 +185,12 @@ theorem recognized (k : ErrorKind) : named k.label = some k := by cases k <;> rf
 end ErrorKind
 
 inductive Unary where
-  | neg | pos | not | voidOp
+  | neg | pos | not | complement | voidOp
   deriving Repr, DecidableEq, Lean.ToExpr
 
 inductive Binary where
   | add | sub | mul | div | rem | exp
+  | shl | shr | ushr | band | bxor | bor
   | eq | ne | lt | le | gt | ge
   | loose (invert : Bool)
   | andOp | orOp | coalesce

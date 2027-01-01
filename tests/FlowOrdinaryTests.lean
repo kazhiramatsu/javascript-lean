@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Function expressions, method calls, home objects and accessors. -/
 set_option maxHeartbeats 22000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.OrdinaryTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 384 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 384
 
 theorem strict_receiver :
     observe "function go(){const f=function(){return this};const o={f};return o.f()===o&&f()===undefined}" =
@@ -76,7 +63,7 @@ theorem function_length :
 
 theorem constructor :
     observe "function go(){const f=function(){};const d=Object.getOwnPropertyDescriptor(f,'prototype');const c=Object.getOwnPropertyDescriptor(f.prototype,'constructor');return d.value===f.prototype&&d.writable&&!d.enumerable&&!d.configurable&&c.value===f&&c.writable&&!c.enumerable&&c.configurable}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem replace_prototype :
     observe "function go(){const f=function(){return 1n};const p=f.prototype;f.prototype=null;return p.constructor===f&&f.prototype===null&&f()===1n}" =
@@ -88,7 +75,7 @@ theorem fixed_prototype :
 
 theorem method_shape :
     observe "function go(){const a={m(x,y){return x}};const d=Object.getOwnPropertyDescriptor(a,'m');return d.value===a.m&&d.enumerable&&d.configurable&&d.writable&&a.m.name==='m'&&a.m.length===2&&!Object.hasOwn(a.m,'prototype')}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem method_keys :
     observe "function go(){const k='pick';const a={[k](x){return x}, ['other']:function(){return this}};return a.pick.name==='pick'&&a.pick(3n)===3n&&a.other.name==='other'&&a.other()===a}" =
@@ -120,7 +107,7 @@ theorem interrupted :
 
 theorem computed_accessor :
     observe "function go(){let n=0n;const o={get [++n](){return n},set [n++](x){n=x}};const d=Object.getOwnPropertyDescriptor(o,'1');o[1]=3n;return n===3n&&o[1]===3n&&d.get.name==='get 1'&&d.set.name==='set 1'&&d.get.length===0&&d.set.length===1}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem getter_only :
     observe "function go(){const o={get p(){return 0}};o.p=1}" =

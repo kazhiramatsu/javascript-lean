@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Construction, bound wrappers, classes, new.target and abrupt completion. -/
 set_option maxHeartbeats 64000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.ProxyConstructTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 1800 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 1800
 
 theorem construct_args :
     observe "function go(){const p=new Proxy(function(x){this.x=x},{});const o=new p(8);return o.x===8&&Object.getPrototypeOf(o)===p.prototype}" =
@@ -100,7 +87,7 @@ theorem fallback_proto :
 
 theorem new_target_trap :
     observe "function go(){let n=0;const t=function(){this.nt=new.target};const ctor=new Proxy(t,{construct(f,a,x){return Reflect.construct(f,a,x)}});const fake=new Proxy(t,{get(o,k,r){n=n+1;return o.prototype}});const obj=Reflect.construct(ctor,[],fake);return n===1&&obj.nt===fake&&Object.getPrototypeOf(obj)===t.prototype}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem new_target_order :
     observe "function go(){let n=0;const p=new Proxy(function(){},{get construct(){n=1;return null}});try{Reflect.construct(p,{get length(){n=2;return 0}},()=>{})}catch{return n===0}return false}" =
@@ -140,7 +127,7 @@ theorem primitive_throw :
 
 theorem class_parent :
     observe "function go(){const base=class A{constructor(x){this.x=x;this.nt=new.target}};const p=new Proxy(base,{construct(t,a,n){a[0]=a[0]+1;return Reflect.construct(t,a,n)}});class C extends p{}const o=new C(4);return o.x===5&&o.nt===C&&Object.getPrototypeOf(o)===C.prototype}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem private_brand :
     observe "function go(){class C{#x=3;read(){return this.#x}}const p=new Proxy(C,{});return new p().read()===3}" =
@@ -152,7 +139,7 @@ theorem private_replacement :
 
 theorem bound_inner :
     observe "function go(){const f=function(a,b){this.t=new.target;this.sum=a+b};const g=f.bind(null,4);const p=new Proxy(g,{});const x=new p(2);return x.t===p&&x.sum===6&&Object.getPrototypeOf(x)===Object.getPrototypeOf({})}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem bound_outer :
     observe "function go(){const f=function(a,b){this.t=new.target;this.sum=a+b};const p=new Proxy(f,{construct(t,a,n){return {t:n,v:a[0]+a[1]}}});const g=p.bind(null,4);const x=new g(5);return x.t===p&&x.v===9}" =
@@ -168,7 +155,7 @@ theorem construct_prototype_throw :
 
 theorem construct_order :
     observe "function go(){let log='';const p=new Proxy(function(){log=log+'b'},{get construct(){log=log+'c';return null},get(t,k,r){log=log+'p';return t[k]}});Reflect.construct(p,{get length(){log=log+'l';return 1},get 0(){log=log+'0';return 5}});return log==='l0cpb'}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem no_constructor_method :
     observe "function go(){let n=0;const p=new Proxy({f(){}}.f,{get construct(){n=1}});try{new p()}catch{return n===0}return false}" =

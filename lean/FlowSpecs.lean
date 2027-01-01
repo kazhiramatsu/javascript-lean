@@ -2,7 +2,7 @@ import FlowShortRules
 import FlowGlobalRules
 import FlowCommaRules
 import FlowChainWitness
-import FlowEagerRules
+import FlowBitValue
 import FlowConversionRules
 import FlowLooseMatch
 import FlowNumeralRules

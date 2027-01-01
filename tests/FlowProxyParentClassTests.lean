@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Inherited static members, super, construction, descriptor conversion and indexed reads. -/
 set_option maxHeartbeats 64000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.ProxyParentClassTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 2000 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 2000
 
 theorem class_static_read :
     observe "function go(){class A{static x=3}const p=new Proxy(A,{get(t,k,r){if(k==='x')return r;return t[k]}});class D extends p{}return D.x===D}" =
@@ -104,7 +91,7 @@ theorem revoked_holder :
 
 theorem getter_rechecks :
     observe "function go(){let trace='';const p=new Proxy({},{has(t,k){trace=trace+k+'/';if(k==='value'){Object.setPrototypeOf(d,{value:8});return true}return false},get(t,k,r){if(k==='value'&&r===d){trace=trace+'get';return 9}throw 1}});const d=Object.create(p);const o={};Object.defineProperty(o,'x',d);if(trace==='enumerable/configurable/value/'&&o.x===8)return 8;if(trace==='enumerable/configurable/value/get'&&o.x===9)return 9;return 0}" =
-      .done (.ok (num 8)) := by kernel_rfl
+      .done (.ok (num 8)) := by kernel_staged
 
 theorem descriptor_overrides :
     observe "function go(){let n=0;const p=new Proxy({},{has(t,k){n=n+1;return false}});const d={__proto__:p,value:9};const o={};Reflect.defineProperty(o,'x',d);return o.x===9&&n===5}" =
@@ -116,7 +103,7 @@ theorem descriptor_throws :
 
 theorem map_inherited :
     observe "function go(){let log='';const p=new Proxy({0:5},{has(t,k){log=log+'h';return k==='0'},get(t,k,r){log=log+'g';return t[k]}});const a={__proto__:p,length:2};const b=[].map.call(a,x=>x+1);return b[0]===6&&!(1 in b)&&log==='hgh'}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem array_custom_constructor :
     observe "function go(){let n=0;const p=new Proxy({},{get(t,k,r){if(k==='constructor')n=n+1;return undefined}});const a=[2];Object.setPrototypeOf(a,p);const b=[].map.call(a,x=>x+1);return n===1&&b[0]===3}" =
@@ -132,7 +119,7 @@ theorem new_target_class :
 
 theorem first_link_only :
     observe "function go(){let n=0;const parent=new Proxy({},{get(){n=n+1;return 5}});const t=Object.create(parent);const p=new Proxy(t,{get(){return 9}});class B{}Object.setPrototypeOf(B.prototype,p);return new B().x===9&&n===0}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 end JsProof.Flow.ProxyParentClassTests
 

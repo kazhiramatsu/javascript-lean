@@ -1,4 +1,5 @@
 import FlowNumber
+import Test262BinaryBits
 import Correspondence
 
 /-!
@@ -11,6 +12,7 @@ set_option Elab.async false
 
 namespace JsProof.Flow
 open Values (Datum Number Text)
+open Test262.BinaryScript.Big (complement band bxor bor shift)
 
 def truth : Val → Bool
   | .primitive x => x.truth
@@ -51,6 +53,11 @@ def unary (op : Unary) (v : Val) : Option (Exit Val) :=
     | .object _ => none
     | .symbol _ | .primitive (.big _) => some (.error .typeError)
     | .primitive d => (numeric d).map fun n => .ok (number n)
+  | .complement => match v with
+    | .object _ => none
+    | .symbol _ => some (.error .typeError)
+    | .primitive (.big z) => some (.ok (big (complement z)))
+    | .primitive d => (numeric d).map fun n => .ok (number (Numeric.complement n))
   | .neg => match v with
     | .object _ => none
     | .symbol _ => some (.error .typeError)
@@ -73,6 +80,12 @@ private def integers (op : Binary) (x y : Int) : Option (Exit Val) :=
   | .sub => some (.ok (big (x-y)))
   | .mul => some (.ok (big (x*y)))
   | .exp => powerBig x y
+  | .shl => (shift x y).map fun z => .ok (big z)
+  | .shr => (shift x (-y)).map fun z => .ok (big z)
+  | .ushr => some (.error .typeError)
+  | .band => some (.ok (big (band x y)))
+  | .bxor => some (.ok (big (bxor x y)))
+  | .bor => some (.ok (big (bor x y)))
   | .div => if y = 0 then some (.error .rangeError) else some (.ok (big (x.tdiv y)))
   | .rem => if y = 0 then some (.error .rangeError) else some (.ok (big (x.tmod y)))
   | .lt => some (.ok (flag (decide (x < y))))

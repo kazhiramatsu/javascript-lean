@@ -30,25 +30,10 @@ theorem object_left (matched : Operator op code) (i : Nat) (y : Val) :
   all_goals
     rename_i d
     cases d <;> try rfl
-  case sub.primitive.text units =>
+  all_goals
+    rename_i units
     change ((Test262.NumericText.toNumber units).map number >>= fun n =>
-      binary .sub (.object i) n) = none
-    cases Test262.NumericText.toNumber units <;> rfl
-  case mul.primitive.text units =>
-    change ((Test262.NumericText.toNumber units).map number >>= fun n =>
-      binary .mul (.object i) n) = none
-    cases Test262.NumericText.toNumber units <;> rfl
-  case div.primitive.text units =>
-    change ((Test262.NumericText.toNumber units).map number >>= fun n =>
-      binary .div (.object i) n) = none
-    cases Test262.NumericText.toNumber units <;> rfl
-  case rem.primitive.text units =>
-    change ((Test262.NumericText.toNumber units).map number >>= fun n =>
-      binary .rem (.object i) n) = none
-    cases Test262.NumericText.toNumber units <;> rfl
-  case exp.primitive.text units =>
-    change ((Test262.NumericText.toNumber units).map number >>= fun n =>
-      binary .exp (.object i) n) = none
+      binary _ (.object i) n) = none
     cases Test262.NumericText.toNumber units <;> rfl
 
 theorem object_right (matched : Operator op code) (x : Val) (i : Nat) :
@@ -57,25 +42,10 @@ theorem object_right (matched : Operator op code) (x : Val) (i : Nat) :
   all_goals
     rename_i d
     cases d <;> try rfl
-  case sub.primitive.text units =>
+  all_goals
+    rename_i units
     change ((Test262.NumericText.toNumber units).map number >>= fun n =>
-      binary .sub n (.object i)) = none
-    cases Test262.NumericText.toNumber units <;> rfl
-  case mul.primitive.text units =>
-    change ((Test262.NumericText.toNumber units).map number >>= fun n =>
-      binary .mul n (.object i)) = none
-    cases Test262.NumericText.toNumber units <;> rfl
-  case div.primitive.text units =>
-    change ((Test262.NumericText.toNumber units).map number >>= fun n =>
-      binary .div n (.object i)) = none
-    cases Test262.NumericText.toNumber units <;> rfl
-  case rem.primitive.text units =>
-    change ((Test262.NumericText.toNumber units).map number >>= fun n =>
-      binary .rem n (.object i)) = none
-    cases Test262.NumericText.toNumber units <;> rfl
-  case exp.primitive.text units =>
-    change ((Test262.NumericText.toNumber units).map number >>= fun n =>
-      binary .exp n (.object i)) = none
+      some (.object i) >>= fun v => binary _ n v) = none
     cases Test262.NumericText.toNumber units <;> rfl
 
 theorem addition_plan (m : Module) (x y : Val) :

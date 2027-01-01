@@ -1,4 +1,4 @@
-import Test262BinaryEquality
+import NumberArithmetic
 
 /-!
 ECMA-262 2025 §6.1.6.2. Infinite sign extension for BigInt bitwise
@@ -9,12 +9,8 @@ set_option backward.match.sparseCases false
 set_option maxRecDepth 14000
 set_option exponentiation.threshold 4096
 namespace JsProof.Test262.BinaryScript
-open Values Objects
-open GeneratorMeta (V key str flag num unpack repack guarded)
-open Objects.Compound (Binary)
-
 namespace Big
-open Compound.ArithmeticNumber (bitwise)
+open Compound.BinaryArithmetic (bitwise)
 
 def digit : Nat → Nat → Bool
   | n, 0 => n % 2 == 1
@@ -108,6 +104,14 @@ theorem sign_extension (k : Nat) : bit (-1) k = true := by
   change (digit 0 k ^^ true) = true
   rw [zero]
   rfl
+
+/-- Bound the shift count before materializing the power of two. Negative
+counts take the floor of the quotient, also for negative operands. -/
+def shift (x y : Int) : Option Int :=
+  if y.natAbs ≤ 4096 then
+    if y < 0 then some (x / (2 : Int)^y.natAbs)
+    else some (x * (2 : Int)^y.natAbs)
+  else none
 
 end Big
 

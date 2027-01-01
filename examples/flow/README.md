@@ -808,6 +808,23 @@ before the observable tag lookup. A revoked proxy fails at that first step.
 A string-valued getter can override the tag. A different value leaves the
 original tag in place.
 
+## Bitwise expressions and updates
+
+[Bits](bits.mjs) covers every BigInt input. Its [three contracts](Bits.lean)
+prove that `~~x` returns the input, `x >>= 1n` returns the floor of half
+the input, and `x >>> 0n` throws `TypeError`. In particular, `-3n >> 1n`
+is `-2n` even though BigInt division by two would yield `-1n`.
+
+The [rules](../../lean/FlowBitValue.lean) use the same
+[infinite sign extension](../../lean/Test262BinaryBits.lean) as Test262.
+For `&`, `^` and `|` the proof identifies one result and covers every bit
+of that result, including positions above the input magnitudes.
+Signed BigInt shifts accept counts from −4,096 through 4,096. A larger
+absolute count blocks verification. Unsigned BigInt shifts always throw.
+[Number operations](../../lean/NumberArithmetic.lean) use 32 bits and
+reduce the converted shift count modulo 32. Both the eager expressions
+and their compound assignments use the [same conversion order](../../lean/FlowCoercionArithmetic.lean).
+
 ## Exponentiation and assignment
 
 [Power](power.mjs) has two functions. The [contracts](Power.lean) prove that

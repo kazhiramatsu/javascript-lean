@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Callable targets, handler selection, argument arrays and revocation. -/
 set_option maxHeartbeats 64000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.ProxyCallTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 1800 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 1800
 
 theorem call_identity :
     observe "function go(){const f=function(a){return a};const p=new Proxy(f,{});return p!==f&&typeof p==='function'&&p(7)===7}" =
@@ -124,7 +111,7 @@ theorem class_type_error :
 
 theorem array_shape :
     observe "function go(){const p=new Proxy(()=>false,{apply(t,r,a){const d=Reflect.getOwnPropertyDescriptor(a,'length');const e=Object.getOwnPropertyDescriptor(a,'0');return a.length===1&&d.writable&&!d.configurable&&!d.enumerable&&e.writable&&e.enumerable&&e.configurable&&e.value===5}});return p(5)}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem array_prototype :
     observe "function go(){const p=new Proxy(()=>false,{apply(t,r,a){return Object.getPrototypeOf(a)===Object.getPrototypeOf([])}});return p()}" =
@@ -172,7 +159,7 @@ theorem trap_calls_target :
 
 theorem method_order :
     observe "function go(){let log='';const p=new Proxy(x=>x,{get apply(){log=log+'g';return (t,r,a)=>{log=log+'a';return t(a[0])}}});const list={get length(){log=log+'l';return 1},get 0(){log=log+'e';return 3}};return Reflect.apply(p,null,list)===3&&log==='lega'}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem get_trap_then_call :
     observe "function go(){const f=function(x){return x};const p=new Proxy(f,{get(t,k,r){return Reflect.get(t,k,r)},apply(t,r,a){return a[0]}});return p.call({},7)===7}" =

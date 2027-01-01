@@ -22,6 +22,12 @@ inductive Operator : Binary → Objects.Compound.Binary → Prop where
   | div : Operator .div .div
   | rem : Operator .rem .mod
   | exp : Operator .exp .exp
+  | shl : Operator .shl .shl
+  | shr : Operator .shr .shr
+  | ushr : Operator .ushr .ushr
+  | band : Operator .band .band
+  | bxor : Operator .bxor .bxor
+  | bor : Operator .bor .bor
 
 def numeric : Val → Option (Objects.Completion Val)
   | .object _ => none
@@ -77,7 +83,7 @@ theorem operand_agrees (matched : Operator op code) (codec : a.numeric = numeric
     Agrees sys (operands m op x) s (Objects.Compound.convert a code s.heap x) := by
   cases matched with
   | add => rw [add_convert]; exact agrees ready
-  | sub | mul | div | rem | exp =>
+  | sub | mul | div | rem | exp | shl | shr | ushr | band | bxor | bor =>
     rw [operands,number_plan,Objects.Compound.convert,Objects.Compound.chain]
     apply Agrees.chain (agrees ready)
     intro v h _

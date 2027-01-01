@@ -114,6 +114,11 @@ In [keyedInput](examples/flow/keyedinput.mjs), a user-defined
 after that write and preserves the symbol it returns as a property key.
 It covers every argument list in the initial realm.
 
+[Bits](examples/flow/bits.mjs) has [proofs](examples/flow/Bits.lean) for
+every BigInt input. Two complements recover the input, a right shift by
+one rounds down, and an unsigned shift by zero throws `TypeError`.
+All three leave the caller's heap unchanged.
+
 [Power](examples/flow/power.mjs) checks `(-1n) ** n` for every BigInt
 exponent, including the `RangeError` for negative inputs. Its
 [second contract](examples/flow/Power.lean) checks `x **= 2n` for BigInts

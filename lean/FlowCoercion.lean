@@ -60,13 +60,14 @@ def unaryOp (m : Module) (op : Unary) (x : Val) : Action Val :=
       Act.lift "unary conversion" (primitiveUnary op v)
 
 /-- Relational comparisons and addition perform both ToPrimitive calls
-before numeric conversion. Numeric arithmetic, including exponentiation,
+before numeric conversion. Numeric arithmetic, including powers and bit operations,
 must complete ToNumeric on the left before touching the right. -/
 def operands (m : Module) (op : Binary) : Val → Action Val :=
   match op with
   | .add | .loose _ => primitive m none
   | .lt | .gt | .le | .ge => primitive m (some .number)
-  | .sub | .mul | .div | .rem | .exp => numberOf m
+  | .sub | .mul | .div | .rem | .exp
+  | .shl | .shr | .ushr | .band | .bxor | .bor => numberOf m
   | .eq | .ne | .orOp | .andOp | .coalesce => Act.pure
 
 def binaryOp (m : Module) (op : Binary) (x y : Val) : Action Val :=

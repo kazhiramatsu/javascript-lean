@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Observable bound metadata and prototype operations on callable proxies. -/
 set_option maxHeartbeats 64000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.ProxyBindTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 1800 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 1800
 
 theorem bound :
     observe "function go(){const p=new Proxy(function f(x,y){return this.n+x+y},{});const b=p.bind({n:2},3);return b.length===1&&b.name==='bound f'&&b(4)===9}" =
@@ -32,11 +19,11 @@ theorem inherited_prototype :
 
 theorem order :
     observe "function go(){let log='';const f=function g(a,b){};const p=new Proxy(f,{getPrototypeOf(t){log=log+'p';return null},getOwnPropertyDescriptor(t,k){log=log+'o';return Reflect.getOwnPropertyDescriptor(t,k)},get(t,k,r){log=log+k;return Reflect.get(t,k,r)}});const b=p.bind(null,1);return log==='bindpolengthname'&&b.length===1&&b.name==='bound g'&&Object.getPrototypeOf(b)===null}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem absent_length :
     observe "function go(){let log='';const f=function g(x,y){};const p=new Proxy(f,{get(t,k,r){log=log+k;return t[k]},getOwnPropertyDescriptor(t,k){return undefined}});const b=p.bind(null);return b.length===0&&b.name==='bound g'&&log==='bindname'}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem fresh_length :
     observe "function go(){const f=function g(){};const p=new Proxy(f,{get(t,k,r){if(k==='length')return 39/5;if(k==='name')return 'h';return t[k]}});const b=p.bind(null,2,3);return b.length===5&&b.name==='bound h'}" =
@@ -104,7 +91,7 @@ theorem descriptor_frozen :
 
 theorem proxy_function_descriptor :
     observe "function go(){const p=new Proxy(f,{});const l=Reflect.getOwnPropertyDescriptor(p,'length');const n=Reflect.getOwnPropertyDescriptor(p,'name');return l.value===1&&n.value==='f'&&!l.enumerable&&!n.writable&&n.configurable}function f(x){}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem module_bind :
     observe "function go(){const p=new Proxy(f,{});const b=p.bind(5,3);return b.name==='bound f'&&b.length===1&&b(2)===10}function f(a,b){return this+a+b}" =

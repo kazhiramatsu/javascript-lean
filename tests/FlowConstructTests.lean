@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Construction, argument order, lexical new.target and explicit newTarget. -/
 set_option maxHeartbeats 52000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.ConstructTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 1280 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 1280
 
 theorem fresh_receiver :
     observe "function go(){const C=function(x){this.x=x};const a=new C(1n);const b=new C(2n);return a!==b&&a.x===1n&&b.x===2n&&Object.getPrototypeOf(a)===C.prototype}" =
@@ -128,7 +115,7 @@ theorem nested_method :
 
 theorem target_restore :
     observe "function go(){const C=function(){this.outer=new.target;const f=function(){this.inner=new.target};this.i=new f;this.after=new.target};const c=new C;return c.outer===C&&c.after===C&&c.i.inner!==C&&new.target===undefined}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem target_as_constructor :
     observe "function go(){const C=function(x){if(x)return new new.target(false);this.x=1};return new C(true).x===1}" =
@@ -184,7 +171,7 @@ theorem bound_target :
 
 theorem bound_prefix :
     observe "function go(){const C=function(a,b,c){this.x=a+b+c;this.t=new.target};const A=C.bind(null,'a');const B=A.bind(null,'b');B.prototype={};const o=new B('c');return o.x==='abc'&&o.t===C&&Object.getPrototypeOf(o)===C.prototype}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem reflect_default :
     observe "function go(){const C=function(x){this.x=x;this.t=new.target};const a=Reflect.construct(C,[8n]);return a.x===8n&&a.t===C&&Object.getPrototypeOf(a)===C.prototype}" =
@@ -200,11 +187,11 @@ theorem reflect_mid :
 
 theorem reflect_foreign_bound :
     observe "function go(){const C=function(){this.t=new.target};const A=C.bind(null);const D=(function(){}).bind(null);const a=Reflect.construct(A,[],D);return a.t===D&&Object.getPrototypeOf(a)===Object.getPrototypeOf({})}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem reflect_order :
     observe "function go(){let s='';const C=function(x){s=s+'c';this.x=x};const D=C.bind(null);const p={};Object.defineProperty(D,'prototype',{get(){s=s+'p';return p}});const args={get length(){s=s+'l';return 1},get 0(){s=s+'i';return 2n}};const a=Reflect.construct(C,args,D);return s==='lipc'&&a.x===2n&&Object.getPrototypeOf(a)===p}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem reflect_proto_throw :
     observe "function go(){let n=0;const C=function(){n=1};const D=C.bind(null);Object.defineProperty(D,'prototype',{get(){throw 7n}});try{Reflect.construct(C,[],D)}catch(e){return e===7n&&n===0}return false}" =
@@ -212,7 +199,7 @@ theorem reflect_proto_throw :
 
 theorem reflect_list_throw :
     observe "function go(){let n=0;const C=function(){n=1};const D=C.bind(null);Object.defineProperty(D,'prototype',{get(){n=2;return {}}});const args={get length(){throw 3n}};try{Reflect.construct(C,args,D)}catch(e){return e===3n&&n===0}return false}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem reflect_invalid_target :
     observe "function go(){let n=0;const args={get length(){n++}};try{Reflect.construct(()=>1,args)}catch{return n===0}return false}" =

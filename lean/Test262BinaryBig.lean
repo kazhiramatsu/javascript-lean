@@ -1,3 +1,4 @@
+import Test262BinaryEquality
 import Test262BinaryBits
 import Test262BigIntRadix
 
@@ -23,12 +24,6 @@ inductive Fault where
 abbrev Result (α : Type) := Option (Except Fault α)
 
 namespace Big
-
-def shift (x y : Int) : Option Int :=
-  if y.natAbs ≤ 4096 then
-    if y < 0 then some (x / (2 : Int)^y.natAbs)
-    else some (x * (2 : Int)^y.natAbs)
-  else none
 
 def run (op : Binary) (x y : Int) : Option (Except Fault Int) := do
   match op with

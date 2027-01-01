@@ -236,7 +236,16 @@ fn every_fixture_is_checked_once_and_errors_propagate() -> Result<()> {
 // per-job path with a shared build so the negative controls stay cheap.
 #[test]
 fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
-    let build = Build::for_modules(Duration::from_secs(90), MODEL, AUDIT, &gates(AUDIT)?)?;
+    let mut build = Build::for_modules(Duration::from_secs(90), MODEL, AUDIT, &gates(AUDIT)?)?;
+    // Long fixtures use two closed kernel equalities. The staging tactic is
+    // test-only and the equality that joins them is audited once per build.
+    const STAGING_AUDIT: &str =
+        "import FlowStaging\n#print axioms JsProof.Flow.TestStage.checked\n";
+    build.add_modules(
+        &[("FlowStaging", include_str!("../tests/FlowStaging.lean"))],
+        STAGING_AUDIT,
+        &gates(STAGING_AUDIT)?,
+    )?;
     let fixtures = [
         (
             "FlowPrimitiveTests",
@@ -446,6 +455,15 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         (
             "FlowPowerSyntaxTests",
             include_str!("../tests/FlowPowerSyntaxTests.lean"),
+        ),
+        ("FlowBitTests", include_str!("../tests/FlowBitTests.lean")),
+        (
+            "FlowBitEffectsTests",
+            include_str!("../tests/FlowBitEffectsTests.lean"),
+        ),
+        (
+            "FlowBitSyntaxTests",
+            include_str!("../tests/FlowBitSyntaxTests.lean"),
         ),
         (
             "FlowDescriptorTests",

@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Class heritage, binding order, replacement objects and strict early errors. -/
 set_option maxHeartbeats 60000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.HeritageTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 1800 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 1800
 
 theorem empty :
     observe "function go(){class A{}const a=new A();return a.constructor===A}" =
@@ -68,7 +55,7 @@ theorem proto_pair :
 
 theorem ctor_flags :
     observe "function go(){class A{}const p=Object.getOwnPropertyDescriptor(A,'prototype');const c=Object.getOwnPropertyDescriptor(A.prototype,'constructor');return !p.configurable&&!p.writable&&!p.enumerable&&p.value===A.prototype&&c.configurable&&c.writable&&!c.enumerable&&c.value===A}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem field_flags :
     observe "function go(){class A{x}const a=new A();const p=Object.getOwnPropertyDescriptor(a,'x');return p.configurable&&p.writable&&p.enumerable&&p.value===undefined}" =
@@ -168,7 +155,7 @@ theorem getter_pair :
 
 theorem committed :
     observe "function go(){let n=0;const o={};class A{constructor(){return o}}class B extends A{x=++n;y=(()=>{throw 5}) ();z=++n}try{new B()}catch(e){return e===5&&n===1&&o.x===1&&!Object.hasOwn(o,'y')&&!Object.hasOwn(o,'z')}return false}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem failed_binding :
     observe "function go(){let getter;class A{}class B extends A{y=7;z=(()=>{throw 3})();constructor(){getter=()=>this;super()}}try{new B()}catch(e){return e===3&&getter().y===7}return false}" =

@@ -43,6 +43,8 @@ def primitiveUnary (op : Unary) (v : Val) : Option Reply :=
   match op,v with
   | .pos,.primitive (.text s) =>
     (Test262.NumericText.toNumber s).map fun n => .ok (number n)
+  | .complement,.primitive (.text s) =>
+    (Test262.NumericText.toNumber s).map fun n => .ok (number (Numeric.complement n))
   | .neg,.primitive (.text s) =>
     (Test262.NumericText.toNumber s).map fun n => .ok (number n.negate)
   | _,_ => unary op v
@@ -74,7 +76,8 @@ def primitiveBinary (op : Binary) (x y : Val) : Option Reply :=
     | .primitive (.big n),.primitive (.text s) => compareInteger op true n s
     | .primitive (.text s),.primitive (.big n) => compareInteger op false n s
     | _,_ => do binary op (← converted x) (← converted y)
-  | .sub | .mul | .div | .rem | .exp => do binary op (← converted x) (← converted y)
+  | .sub | .mul | .div | .rem | .exp
+  | .shl | .shr | .ushr | .band | .bxor | .bor => do binary op (← converted x) (← converted y)
 
 def incremented (increment : Bool) (v : Val) : Option Reply :=
   let one := match v with

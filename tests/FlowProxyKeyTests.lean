@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Own-key validation order, descriptor snapshots and revocation. -/
 set_option maxHeartbeats 64000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.ProxyKeyTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 2100 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 2100
 
 theorem plain_keys :
     observe "function go(){const a=Reflect.ownKeys({y:4,3:5,x:2,1:9});return a.length===4&&a[0]==='1'&&a[1]==='3'&&a[2]==='y'&&a[3]==='x'}" =
@@ -84,15 +71,15 @@ theorem post_list :
 
 theorem nested_order :
     observe "function go(){let s='';const inner=new Proxy({a:0},{isExtensible(){s=s+'e';return true},ownKeys(){s=s+'k';return ['a']},getOwnPropertyDescriptor(t,k){s=s+'d';return Reflect.getOwnPropertyDescriptor(t,k)}});const p=new Proxy(inner,{ownKeys(){s=s+'o';return []}});Reflect.ownKeys(p);return s==='oekd'}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem all_descriptors :
     observe "function go(){const t=Object.defineProperty({y:1},'1',{value:1});const a=new Proxy(t,{getOwnPropertyDescriptor(t,k){if(k==='y')throw 8;return Reflect.getOwnPropertyDescriptor(t,k)}});const p=new Proxy(a,{ownKeys(){return []}});try{Reflect.ownKeys(p)}catch(e){return e===8}return false}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem virtual_descriptor :
     observe "function go(){const p=new Proxy({},{getOwnPropertyDescriptor(t,k){return {value:3,configurable:true}}});const d=Reflect.getOwnPropertyDescriptor(p,'x');return Object.hasOwn(p,'x')&&!d.writable&&!d.enumerable&&d.configurable&&d.value===3}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem bad_descriptor :
     observe "function go(){const p=new Proxy({},{getOwnPropertyDescriptor(){return false}});return Object.hasOwn(p,'x')}" =
@@ -116,7 +103,7 @@ theorem own_after :
 
 theorem conversion_snapshot :
     observe "function go(){const t={};const p=new Proxy(t,{getOwnPropertyDescriptor(){return {get configurable(){Object.preventExtensions(t);return true},value:4}}});return Reflect.getOwnPropertyDescriptor(p,'x').value===4&&!Object.isExtensible(t)}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem descriptor_before :
     observe "function go(){const t={};const p=new Proxy(t,{getOwnPropertyDescriptor(){return {get configurable(){Object.defineProperty(t,'x',{value:4});return false},value:4}}});return Object.hasOwn(p,'x')}" =
@@ -132,7 +119,7 @@ theorem own_all :
 
 theorem own_all_mutate :
     observe "function go(){const t={a:1,b:2};const p=new Proxy(t,{getOwnPropertyDescriptor(t,k){if(k==='a')delete t.b;return Reflect.getOwnPropertyDescriptor(t,k)}});const all=Object.getOwnPropertyDescriptors(p);return all.a.value===1&&!('b'in all)}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem lookup_revoked :
     observe "function go(){let r;r=Proxy.revocable({x:3},{ownKeys(){r.revoke();return ['x']}});const v=Reflect.ownKeys(r.proxy)[0];try{Object.assign({},r.proxy)}catch{return v==='x'}return false}" =

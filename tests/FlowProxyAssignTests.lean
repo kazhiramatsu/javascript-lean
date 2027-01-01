@@ -1,49 +1,13 @@
-import FlowSpecs
-import Lean.Elab.Term
-import Test262Reflexivity
+import FlowStaging
 
-/-! Keep the parser's reduction cache separate from the execution
-cache. A proposed AST must pass its own kernel equality to the
-source. The second equality checks the entire execution. -/
+/-! Proxy effects while copying properties with Object.assign. -/
 set_option maxHeartbeats 64000000
 set_option maxRecDepth 28000
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.ProxyAssignTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def replay (m : Module) : Observation :=
-  match execute m 2100 "go" [] with
-  | .done out _ => .done out
-  | .blocked reason => .blocked reason
-  | .exhausted => .exhausted
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => replay m
-
-private theorem checked {src : String} {m : Module} {out : Observation}
-    (parsed : parse src = .ok m) (ran : replay m = out) : observe src = out := by
-  rw [observe,parsed]
-  exact ran
-
-elab "assignmentInput% " s:str : term => do
-  match parse s.getString with
-  | .ok m => return Lean.toExpr m
-  | .error e => throwError "{e.code} {e.message}"
-
-open Lean.Elab.Tactic in
-elab "kernel_staged" : tactic => withMainContext do
-  let some (_,lhs,_) := (← getMainTarget).eq? | throwError "expected equality"
-  let .lit (.strVal source) := lhs.appArg! | throwError "expected source literal"
-  let text := Lean.Syntax.mkStrLit source
-  evalTactic (← `(tactic| exact checked (m := assignmentInput% $text) (by kernel_rfl) (by kernel_rfl)))
+private abbrev observe := TestStage.observe 2100
 
 theorem assign_read :
     observe "function go(){const p=new Proxy({a:5,b:6},{ownKeys(){return ['b','a']},get(t,k){return t[k]+1}});const y=Object.assign({},p);return y.a===6&&y.b===7&&Reflect.ownKeys(y)[0]==='b'}" =

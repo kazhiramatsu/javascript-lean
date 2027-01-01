@@ -17,6 +17,7 @@ import { captureThis, makeFunction, makeObject } from "../examples/flow/receiver
 import { inherited } from "../examples/flow/inherited.mjs";
 import { privateItem } from "../examples/flow/privateitem.mjs";
 import { relay } from "../examples/flow/relay.mjs";
+import { twice, half, unsigned } from "../examples/flow/bits.mjs";
 import { power, squared } from "../examples/flow/power.mjs";
 import { maybe, owner as maybeOwner } from "../examples/flow/maybe.mjs";
 import { limit, fallback, substitute } from "../examples/flow/fallback.mjs";
@@ -60,7 +61,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "KeyedInput", "RoundedKey", "Present", "Exact", "Detached", "Fallback", "Maybe", "Power", "Linked"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "KeyedInput", "RoundedKey", "Present", "Exact", "Detached", "Fallback", "Maybe", "Power", "Bits", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -94,6 +95,7 @@ const arbitrary = [undefined, null, true, false, 0, -0, NaN, Infinity, -Infinity
   0n, 10n ** 200n, "", "\ud800", Symbol("x"), {}, id];
 for (const x of arbitrary) {
   assert(Object.is(x, id(x)));
+  if (typeof x === "bigint") assert.equal(twice(x), x);
   if (typeof x === "bigint") assert.equal(squared(x), x * x);
   assert(Object.is(maybeOwner.call(x, 0), x));
   assert.equal(maybe.call(x, null, 1), undefined);
@@ -139,6 +141,12 @@ for (const x of arbitrary) {
 assert.equal(inherited(), undefined);
 assert.equal(privateItem(), undefined);
 assert.equal(relay(), undefined);
+for (const x of [0n, -1n, 1n, -3n, -4n, 7n, 2n ** 4200n, -(2n ** 4200n) - 1n]) {
+  assert.equal(twice(x), x);
+  const floor = x < 0n && x % 2n !== 0n ? x / 2n - 1n : x / 2n;
+  assert.equal(half(x), floor);
+  assert.throws(() => unsigned(x), TypeError);
+}
 for (const x of [-1n, -10n, -(10n ** 200n)]) assert.throws(() => power(x), RangeError);
 for (const x of [0n, 1n, 2n, 3n, 10n ** 200n, 10n ** 200n + 1n])
   assert.equal(power(x), x % 2n === 0n ? 1n : -1n);
@@ -302,6 +310,7 @@ const controls = [
   "FlowGlobalValueTests", "FlowGlobalShadowTests",
   "FlowChainTests", "FlowChainCallTests", "FlowChainDeleteTests",
   "FlowPowerTests", "FlowPowerEffectsTests", "FlowPowerSyntaxTests",
+  "FlowBitTests", "FlowBitEffectsTests", "FlowBitSyntaxTests",
 ].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
@@ -420,7 +429,7 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared + conversionDifferences.length + syntaxDifferences.length + superDifferences.length + descriptorDifferences.length, 1683);
+assert.equal(compared + conversionDifferences.length + syntaxDifferences.length + superDifferences.length + descriptorDifferences.length, 1752);
 console.log("Flow conversion differences", conversionDifferences);
 console.log("Flow super differences", superDifferences);
 console.log("Flow descriptor differences", descriptorDifferences);

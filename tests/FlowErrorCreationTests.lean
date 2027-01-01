@@ -1,5 +1,4 @@
-import FlowSpecs
-import Test262Reflexivity
+import FlowStaging
 
 /-! Error construction, inheritance, message conversion and ordered cause inspection. -/
 set_option maxHeartbeats 64000000
@@ -8,19 +7,7 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.ErrorCreationTests
 
-private inductive Observation where
-  | parsedError
-  | blocked (reason : String)
-  | exhausted
-  | done (out : Reply)
-
-private def observe (s : String) : Observation :=
-  match parse s with
-  | .error _ => .parsedError
-  | .ok m => match execute m 2000 "go" [] with
-    | .done out _ => .done out
-    | .blocked reason => .blocked reason
-    | .exhausted => .exhausted
+private abbrev observe := TestStage.observe 2000
 
 theorem built_new :
     observe "function go(){const e=new TypeError('bad',{cause:7});return e.cause===7&&e.message==='bad'&&e.toString()==='TypeError: bad'}" =
@@ -56,11 +43,11 @@ theorem build_RangeError :
 
 theorem build_ReferenceError :
     observe "function go(){const e=ReferenceError();return e instanceof ReferenceError&&e instanceof Error&&e.name==='ReferenceError'&&e.message===''&&e.constructor===ReferenceError&&Error.isError(e)&&!Error.isError(ReferenceError.prototype)}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem build_SyntaxError :
     observe "function go(){const e=SyntaxError();return e instanceof SyntaxError&&e instanceof Error&&e.name==='SyntaxError'&&e.message===''&&e.constructor===SyntaxError&&Error.isError(e)&&!Error.isError(SyntaxError.prototype)}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem build_TypeError :
     observe "function go(){const e=TypeError();return e instanceof TypeError&&e instanceof Error&&e.name==='TypeError'&&e.message===''&&e.constructor===TypeError&&Error.isError(e)&&!Error.isError(TypeError.prototype)}" =
@@ -144,7 +131,7 @@ theorem build_fallback :
 
 theorem build_target_proxy :
     observe "function go(){let n=0;const p={};const f=new Proxy(function(){},{get(t,k){if(k==='prototype'){n++;return p}return t[k]}});const e=Reflect.construct(Error,[3],f);return n===1&&Object.getPrototypeOf(e)===p&&Error.isError(e)}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem build_proto_abrupt :
     observe "function go(){let n=0;const f=new Proxy(function(){},{get(){n++;throw 2}});try{Reflect.construct(Error,[0,{get cause(){n++}}],f)}catch(e){return n===1&&e===2}return false}" =
@@ -152,7 +139,7 @@ theorem build_proto_abrupt :
 
 theorem build_class :
     observe "function go(){class Bad extends SyntaxError{code=42;constructor(x){super('unexpected',{cause:x})}}const v={};const e=new Bad(v);return e.code===42&&e.cause===v&&e instanceof Bad&&e instanceof SyntaxError&&e instanceof Error&&e.toString()==='SyntaxError: unexpected'}" =
-      .done (.ok (flag true)) := by kernel_rfl
+      .done (.ok (flag true)) := by kernel_staged
 
 theorem build_bound_cause :
     observe "function go(){const c={};const B=RangeError.bind(null,'oops',{cause:c});const e=B();return e.cause===c&&e instanceof B&&e.message==='oops'}" =
