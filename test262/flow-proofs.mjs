@@ -27,6 +27,8 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "argumentEscape", "reflectData", "reflectDataHelper", "reflectDataCompare", "moduleAwait",
+  "moduleAsyncKeys", "temporalIncrement",
   "argumentProbes", "argumentProbesProperties", "argumentContexts", "argumentContextsProperties",
   "moduleAsyncTicks", "moduleAsyncLoop", "moduleAsyncTree", "temporalZoneBag",
   "argumentMap", "argumentMapProperties", "argumentDefaults", "moduleAsync", "temporalTransfer",

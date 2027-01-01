@@ -16,6 +16,7 @@ import Test262Unmapped
 import FlowClassSlotFile
 import FlowClassProbeAccess
 import FlowClassSlotContext
+import FlowClassEscapeFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

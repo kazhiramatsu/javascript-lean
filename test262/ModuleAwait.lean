@@ -12,6 +12,10 @@ theorem parse : ModuleAwait.parse proposal.1 = some proposal.2 := by kernel_rfl
 theorem evaluated : ModuleAwait.check proposal.2 = true := by kernel_rfl
 theorem proved : ModuleAwait.Pass raw := ModuleAwait.pass bind comment lex parse evaluated
 
+theorem composed : TlaComposition.Pass raw :=
+  TlaComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
