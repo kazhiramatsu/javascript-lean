@@ -68,6 +68,7 @@ if [[ "$version" != "8.4pl4" ]]; then
   # Specify the right-hand operand level on this auxiliary TLC notation.
   grep -F 'arguments at next level' tlc/LibTactics.v
   sed -i '565s/arguments at next level/y at next level/' tlc/LibTactics.v
+  sed -i -E 's/reference\((F[1-8])\)/constr(\1)/g;s/constr:\(K,N\)/constr:((K,N))/' tlc/LibTactics.v
   diff -u "$tlc/src/LibTactics.v" tlc/LibTactics.v > tlc.diff.txt || test "$?" = 1
 fi
 sha256sum coq/*.v tlc/*.v flocq/src/**/*.v flocq/src/*.v > inputs.sha256
