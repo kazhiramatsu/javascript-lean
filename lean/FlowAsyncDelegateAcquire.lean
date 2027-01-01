@@ -79,10 +79,3 @@ theorem started (q : Setup) {mode : Motion} :
     (iteratorLookup (sys:=sys) q) (fun _ => loaded _)
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.next_exact
-#print axioms JsProof.Test262.AsyncDelegateComposition.iterator_exact
-#print axioms JsProof.Test262.AsyncDelegateComposition.method_exact
-#print axioms JsProof.Test262.AsyncDelegateComposition.sync_exact
-#print axioms JsProof.Test262.AsyncDelegateComposition.iteratorLookup
-#print axioms JsProof.Test262.AsyncDelegateComposition.started

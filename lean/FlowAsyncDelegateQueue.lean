@@ -130,11 +130,3 @@ theorem drained_fifo (ran : Drains h s xs t) :
   (drains_iff.mp ran).1.fifo (drains_iff.mp ran).2.2
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.turns_empty
-#print axioms JsProof.Test262.AsyncDelegateComposition.at_head
-#print axioms JsProof.Test262.AsyncDelegateComposition.turn_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.fifo_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.drains_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.generic_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.drained_fifo

@@ -86,10 +86,3 @@ theorem pass (table : Table) {src header body : String} {ts : Values.Source.Toke
   ⟨ts,ss,lexed bind comment tokens strict,parsed,nonempty,check_iff.mp ok⟩
 
 end JsProof.Test262.PropertyComposition
-
-#print axioms JsProof.Test262.PropertyComposition.realized
-#print axioms JsProof.Test262.PropertyComposition.normal_iff
-#print axioms JsProof.Test262.PropertyComposition.success_iff
-#print axioms JsProof.Test262.PropertyComposition.check_iff
-#print axioms JsProof.Test262.PropertyComposition.pass_iff
-#print axioms JsProof.Test262.PropertyComposition.pass

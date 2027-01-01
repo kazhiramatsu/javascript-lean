@@ -77,10 +77,3 @@ theorem stable (run : Evaluates p r w) :
   (Flow.VM.execution_iff.mp run).complete
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.execution_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.complete_queue
-#print axioms JsProof.Test262.AsyncDelegateComposition.post
-#print axioms JsProof.Test262.AsyncDelegateComposition.unique
-#print axioms JsProof.Test262.AsyncDelegateComposition.executable
-#print axioms JsProof.Test262.AsyncDelegateComposition.stable

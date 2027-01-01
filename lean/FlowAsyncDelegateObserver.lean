@@ -71,7 +71,3 @@ theorem notification_iff :
   rfl
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.observe_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.notifications
-#print axioms JsProof.Test262.AsyncDelegateComposition.notification_iff

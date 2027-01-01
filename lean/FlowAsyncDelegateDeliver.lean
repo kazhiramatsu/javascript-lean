@@ -45,5 +45,3 @@ theorem delivery_iff {answer : Client × List Turn} :
       conclude_iff.mpr ⟨rfl,cleaned,notification_iff.mpr ok,rfl,rfl⟩⟩
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.delivery_iff

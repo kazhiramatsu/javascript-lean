@@ -103,10 +103,3 @@ theorem Issued.unique {other : Calls S} (first : Issued call table h q t)
   exact done.trans last.symm
 
 end JsProof.Test262.PropertyComposition
-
-#print axioms JsProof.Test262.PropertyComposition.expect_step
-#print axioms JsProof.Test262.PropertyComposition.expect_iff
-#print axioms JsProof.Test262.PropertyComposition.expand_iff
-#print axioms JsProof.Test262.PropertyComposition.send_iff
-#print axioms JsProof.Test262.PropertyComposition.Issued.frame
-#print axioms JsProof.Test262.PropertyComposition.Issued.unique

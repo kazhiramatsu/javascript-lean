@@ -101,8 +101,3 @@ theorem delay_then_response {p : AsyncDelegate.Program} {c : Client}
     exact steps.join run
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.process_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.arrival_unique
-#print axioms JsProof.Test262.AsyncDelegateComposition.split
-#print axioms JsProof.Test262.AsyncDelegateComposition.delay_then_response

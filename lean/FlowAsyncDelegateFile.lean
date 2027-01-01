@@ -60,10 +60,3 @@ theorem Pass.effects {strict : Bool} {source : String} (h : Pass strict source) 
   exact ⟨ts,p,r,w,lex,read,run,post run,complete_queue run,(execution_iff.mp run).2.2⟩
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.success_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.check_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.impossible
-#print axioms JsProof.Test262.AsyncDelegateComposition.pass_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.pass
-#print axioms JsProof.Test262.AsyncDelegateComposition.Pass.effects

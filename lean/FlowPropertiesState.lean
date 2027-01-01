@@ -100,8 +100,3 @@ theorem final_heap (run : Probed call h i k old trial w t) :
   exact ⟨obj,node,own,congrArg Prod.snd (Option.some.inj (deleted.symm.trans expected))⟩
 
 end JsProof.Test262.PropertyComposition
-
-#print axioms JsProof.Test262.PropertyComposition.restore_entry
-#print axioms JsProof.Test262.PropertyComposition.unchanged
-#print axioms JsProof.Test262.PropertyComposition.restored
-#print axioms JsProof.Test262.PropertyComposition.final_heap

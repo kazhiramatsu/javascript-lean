@@ -90,9 +90,3 @@ theorem pure_model (v : Option A) : Models sys (pureStep v)
     exact ⟨rfl,rfl⟩
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.loaded
-#print axioms JsProof.Test262.AsyncDelegateComposition.Models.bind
-#print axioms JsProof.Test262.AsyncDelegateComposition.Models.agrees
-#print axioms JsProof.Test262.AsyncDelegateComposition.pure_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.pure_model

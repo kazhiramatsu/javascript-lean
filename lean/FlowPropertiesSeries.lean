@@ -124,15 +124,3 @@ theorem unknown (absent : Properties.lookup table q.statement = none) :
   cases site
 
 end JsProof.Test262.PropertyComposition
-
-#print axioms JsProof.Test262.PropertyComposition.empty_iff
-#print axioms JsProof.Test262.PropertyComposition.cons_iff
-#print axioms JsProof.Test262.PropertyComposition.single_iff
-#print axioms JsProof.Test262.PropertyComposition.append_iff
-#print axioms JsProof.Test262.PropertyComposition.unique
-#print axioms JsProof.Test262.PropertyComposition.preserves_extra
-#print axioms JsProof.Test262.PropertyComposition.Issued.removed
-#print axioms JsProof.Test262.PropertyComposition.Issued.kept
-#print axioms JsProof.Test262.PropertyComposition.stays_absent
-#print axioms JsProof.Test262.PropertyComposition.stale
-#print axioms JsProof.Test262.PropertyComposition.unknown

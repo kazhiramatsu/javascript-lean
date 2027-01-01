@@ -69,6 +69,3 @@ theorem first_iff :
         Flow.Runs.bind_iff.mpr ⟨proc,_,process_iff.mpr ⟨advanced,_,steps,rfl⟩,.done⟩⟩⟩
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.sync_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.first_iff

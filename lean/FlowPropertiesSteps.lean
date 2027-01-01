@@ -88,8 +88,3 @@ theorem probe_iff :
       ⟨ready,(write_iff node own).mpr wrote,finish_iff.mpr ⟨restored,final,last⟩⟩⟩
 
 end JsProof.Test262.PropertyComposition
-
-#print axioms JsProof.Test262.PropertyComposition.nonEnumerable_iff
-#print axioms JsProof.Test262.PropertyComposition.initial_iff
-#print axioms JsProof.Test262.PropertyComposition.finish_iff
-#print axioms JsProof.Test262.PropertyComposition.probe_iff

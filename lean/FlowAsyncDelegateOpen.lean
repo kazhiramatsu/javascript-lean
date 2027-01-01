@@ -92,7 +92,3 @@ theorem opening_agrees (a : Advanced p.setup o proc) :
   | immediate mode | awaiting mode _ | deferred mode _ _ => rw [mode]; rfl
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.invoke_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.opening_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.opening_agrees

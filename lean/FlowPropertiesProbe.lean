@@ -96,9 +96,3 @@ theorem collision (node : h.node i = some o)
   cases ((same_iff _ _).mpr eq).symm.trans bad
 
 end JsProof.Test262.PropertyComposition
-
-#print axioms JsProof.Test262.PropertyComposition.ordinary_read
-#print axioms JsProof.Test262.PropertyComposition.trial_entry
-#print axioms JsProof.Test262.PropertyComposition.restore_iff
-#print axioms JsProof.Test262.PropertyComposition.write_iff
-#print axioms JsProof.Test262.PropertyComposition.collision

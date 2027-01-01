@@ -81,8 +81,3 @@ theorem conclude_iff {v : World} {answer : Client × List Turn} :
     exact ⟨fun h => (by cases h),fun h => False.elim (bad (List.isEmpty_iff.mpr h.1))⟩
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.chosen
-#print axioms JsProof.Test262.AsyncDelegateComposition.consumed
-#print axioms JsProof.Test262.AsyncDelegateComposition.drain_complete
-#print axioms JsProof.Test262.AsyncDelegateComposition.conclude_iff

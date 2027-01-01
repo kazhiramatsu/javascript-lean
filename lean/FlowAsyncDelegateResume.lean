@@ -79,7 +79,3 @@ theorem resume_exact (q : Setup) (r : Ready) :
     exact Models.bind (g:=fromDone q) (loaded (fun h => read q h .done)) (done_exact q)
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.deferred_exact
-#print axioms JsProof.Test262.AsyncDelegateComposition.done_exact
-#print axioms JsProof.Test262.AsyncDelegateComposition.resume_exact

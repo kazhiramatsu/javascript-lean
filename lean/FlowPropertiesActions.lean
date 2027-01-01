@@ -126,10 +126,3 @@ theorem remove_iff :
     exact ⟨true,t,Runs.action_iff.mpr done,require_iff.mpr ⟨rfl,rfl⟩⟩
 
 end JsProof.Test262.PropertyComposition
-
-#print axioms JsProof.Test262.PropertyComposition.seq_iff
-#print axioms JsProof.Test262.PropertyComposition.descriptor_iff
-#print axioms JsProof.Test262.PropertyComposition.missing_iff
-#print axioms JsProof.Test262.PropertyComposition.observe_iff
-#print axioms JsProof.Test262.PropertyComposition.assign_iff
-#print axioms JsProof.Test262.PropertyComposition.remove_iff

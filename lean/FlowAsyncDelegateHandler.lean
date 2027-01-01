@@ -95,7 +95,3 @@ theorem one_turn :
     exact ⟨fun h => (by cases h),fun h => False.elim (bad ⟨rfl,h.1⟩)⟩
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.job_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.compatible
-#print axioms JsProof.Test262.AsyncDelegateComposition.one_turn

@@ -86,7 +86,3 @@ theorem wakeup_iff {r : Ready} {d : Delay} {proc : Process} {q : Setup} :
     exact ⟨a,_,(turn_iff_live (resume_exact q r)).mpr ⟨g,t,ready,move,rfl⟩,.read .done⟩
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.move_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.turn_iff_live
-#print axioms JsProof.Test262.AsyncDelegateComposition.wakeup_iff

@@ -76,7 +76,3 @@ theorem issue_append {cs ds : List Command} {v : World} :
   Flow.Series.append
 
 end JsProof.Test262.AsyncDelegateComposition
-
-#print axioms JsProof.Test262.AsyncDelegateComposition.command_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.issue_iff
-#print axioms JsProof.Test262.AsyncDelegateComposition.issue_append
