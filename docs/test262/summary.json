@@ -3,9 +3,41 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 28280,
-    "variants": 55432,
+    "files": 28432,
+    "variants": 55736,
     "profiles": {
+      "typedCallbackGate": {
+        "files": 22,
+        "variants": 44
+      },
+      "typedCallbackCount": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedSearch": {
+        "files": 63,
+        "variants": 126
+      },
+      "typedSearchDetach": {
+        "files": 12,
+        "variants": 24
+      },
+      "typedCallbackChange": {
+        "files": 28,
+        "variants": 56
+      },
+      "typedCallbackDetach": {
+        "files": 12,
+        "variants": 24
+      },
+      "typedCallbackPredicate": {
+        "files": 8,
+        "variants": 16
+      },
+      "typedSearchNaN": {
+        "files": 3,
+        "variants": 6
+      },
       "arrayForward": {
         "files": 40,
         "variants": 80
