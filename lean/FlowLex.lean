@@ -1,4 +1,4 @@
-import FlowSyntax
+import FlowNumeral
 
 /-!
 Tokenize the strict module fragment. Token offsets count UTF-8 bytes.
@@ -10,8 +10,7 @@ namespace JsProof.Flow.Reader
 inductive Kind where
   | word (name : String)
   | privateId (name : String)
-  | decimal (n : Nat)
-  | bigint (n : Nat)
+  | numeric (n : Numeric.TokenValue)
   | str (units : Values.Text)
   | op (b : Binary)
   | modify (b : Binary)
@@ -58,14 +57,6 @@ private def trivia : Gap → Bool → Nat → List Char → Result (Bool × Nat 
       trivia mode line (p+1) cs
     else .ok (line, p, c :: cs)
 
-private def numeral (pos : Nat) (chars rest : List Char) : Result Kind := do
-  if let some n := decimalBigInt chars then return .bigint n.toNat
-  -- Keep DecimalLiteral within the unambiguous part of RoundMVResult.
-  if !chars.all digit || chars.length > 20 || (chars.head? == some '0' && chars.length > 1)
-      || rest.head? == some '.' then
-    reject "flow-number" "expected a decimal integer of at most 20 digits or a BigInt" pos
-  return .decimal (chars.foldl (fun n c => n * 10 + (c.toNat - 48)) 0)
-
 private def token (p : Nat) (c : Char) (cs : List Char) :
     Result (Kind × Nat × List Char) := do
   if c = '#' then
@@ -73,12 +64,14 @@ private def token (p : Nat) (c : Char) (cs : List Char) :
     if !idStart first then reject "flow-private" "expected a private identifier" p
     let name := first :: rest.takeWhile idPart
     return (.privateId (String.ofList name),p + 1 + name.length,rest.dropWhile idPart)
-  if idPart c then
-    -- Take the whole word, including an invalid suffix after a digit.
+  if Test262.Numeral.Scanner.start c cs then
+    let (digits,rest) := Numeric.take c cs
+    let some lit := Numeric.parse digits
+      | reject "flow-number" "invalid or unsupported numeric literal" p
+    return (.numeric lit,p + digits.length,rest)
+  if idStart c then
     let chars := c :: cs.takeWhile idPart
-    let rest := cs.dropWhile idPart
-    let k ← if digit c then numeral p chars rest else pure (.word (String.ofList chars))
-    return (k, p + chars.length, rest)
+    return (.word (String.ofList chars), p + chars.length, cs.dropWhile idPart)
   if c = '\'' ∨ c = '"' then
     let some (s, rest) := Values.Text.quoted c cs
       | reject "flow-string" "invalid strict string literal" p

@@ -68,10 +68,9 @@ private def property (ts : Tokens) : Result (Key × Tokens) := do
   let k ← match t.kind with
     | .word name => pure (key name)
     | .str s => pure (.string s)
-    | .decimal n =>
-      if n ≤ 9007199254740991 then pure (key (toString n))
-      else failAt ts "numeric property key outside the safe integer range"
-    | .bigint n => pure (key (toString n))
+    | .numeric n => do
+      let some k := n.property | failAt ts "numeric property name cannot be rendered"
+      pure k
     | _ => failAt ts "expected an explicit data property name"
   return (k, rest)
 
@@ -120,7 +119,7 @@ data field or shorthand. Look ahead for a separate property name. -/
 private def accessorHead : Tokens → Option (MethodKind × Tokens)
   | ⟨.word x,_,_⟩ :: t :: tail =>
     match t.kind with
-    | .word _ | .privateId _ | .str _ | .decimal _ | .bigint _ | .lb =>
+    | .word _ | .privateId _ | .str _ | .numeric _ | .lb =>
       if x = "get" then some (.getter, t :: tail)
       else if x = "set" then some (.setter, t :: tail) else none
     | _ => none
@@ -149,7 +148,7 @@ named static, or an initialized field of that name, has no modifier. -/
 private def staticHead : Tokens → Bool × Tokens
   | ts@(⟨.word "static",_,_⟩ :: t :: rest) =>
     match t.kind with
-    | .word _ | .privateId _ | .str _ | .decimal _ | .bigint _ | .lb => (true,t :: rest)
+    | .word _ | .privateId _ | .str _ | .numeric _ | .lb => (true,t :: rest)
     | _ => (false,ts)
   | ts => (false,ts)
 
@@ -203,7 +202,7 @@ private def classExpression (block : Read (List Stmt)) (parse : Parse)
     | ⟨.word "extends",_,_⟩ :: more => do
       match more with
       | ⟨.word "void",_,_⟩ :: _ | ⟨.word "typeof",_,_⟩ :: _ | ⟨.word "delete",_,_⟩ :: _
-      | ⟨.bang,_,_⟩ :: _ | ⟨.op .sub,_,_⟩ :: _ | ⟨.update _,_,_⟩ :: _ =>
+      | ⟨.bang,_,_⟩ :: _ | ⟨.op .sub,_,_⟩ :: _ | ⟨.op .add,_,_⟩ :: _ | ⟨.update _,_,_⟩ :: _ =>
         failAt more "expected left-hand side expression after extends"
       | _ =>
         let (p,tail) ← parse 11 more
@@ -264,8 +263,7 @@ private def unary (parse : Parse) (op : Unary) (ts : Tokens) : Result (Expr × T
 private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × Tokens) := do
   let t :: rest := ts | failAt ts "expected an expression"
   match t.kind with
-  | .decimal n => return (.lit (num n), rest)
-  | .bigint n => return (.lit (big (.ofNat n)), rest)
+  | .numeric n => return (.lit n.value, rest)
   | .str s => return (.lit (text s), rest)
   | .word "true" => return (.lit (flag true), rest)
   | .word "false" => return (.lit (flag false), rest)
@@ -290,7 +288,7 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
     match rest with
     | ⟨.dot,_,_⟩ :: ⟨.word "target",_,_⟩ :: more => return (.newTarget,more)
     | ⟨.word "void",_,_⟩ :: _ | ⟨.word "typeof",_,_⟩ :: _ | ⟨.word "delete",_,_⟩ :: _
-    | ⟨.bang,_,_⟩ :: _ | ⟨.op .sub,_,_⟩ :: _ | ⟨.update _,_,_⟩ :: _ =>
+    | ⟨.bang,_,_⟩ :: _ | ⟨.op .sub,_,_⟩ :: _ | ⟨.op .add,_,_⟩ :: _ | ⟨.update _,_,_⟩ :: _ =>
       failAt rest "expected a constructor expression"
     | _ =>
       -- Floor 10 includes computed and dotted names, leaving this new's
@@ -317,6 +315,7 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
     if !target operand.value then failAt ts "invalid update target"
     return (.update increment false operand.value, tail)
   | .op .sub => unary parse .neg rest
+  | .op .add => unary parse .pos rest
   | .bang => unary parse .not rest
   | .word name =>
     if identifier name then return (.ident name, rest)

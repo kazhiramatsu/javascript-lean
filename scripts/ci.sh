@@ -101,6 +101,7 @@ check_driver() {
     examples/flow/throughbound.mjs --trusted-proof examples/flow/ThroughBound.lean \
     examples/flow/wrapfailure.mjs --trusted-proof examples/flow/WrapFailure.lean \
     examples/flow/keyedinput.mjs --trusted-proof examples/flow/KeyedInput.lean \
+    examples/flow/roundedkey.mjs --trusted-proof examples/flow/RoundedKey.lean \
     examples/flow/linked.mjs --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
       --trusted-proof examples/flow/Linked.lean \
     --json > "$artifacts/flow-batch.json" \

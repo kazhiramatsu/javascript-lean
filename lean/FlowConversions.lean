@@ -41,6 +41,8 @@ def numericValue : Val → Option Reply
 
 def primitiveUnary (op : Unary) (v : Val) : Option Reply :=
   match op,v with
+  | .pos,.primitive (.text s) =>
+    (Test262.NumericText.toNumber s).map fun n => .ok (number n)
   | .neg,.primitive (.text s) =>
     (Test262.NumericText.toNumber s).map fun n => .ok (number n.negate)
   | _,_ => unary op v

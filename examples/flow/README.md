@@ -808,6 +808,34 @@ before the observable tag lookup. A revoked proxy fails at that first step.
 A string-valued getter can override the tag. A different value leaves the
 original tag in place.
 
+## Numeric literals and unary plus
+
+[RoundedKey](roundedkey.mjs) uses two distinct integer keys. The Number
+literal `9_007_199_254_740_993` rounds to 9,007,199,254,740,992. The
+BigInt with the same digits retains its final bit. The
+[contract](RoundedKey.lean) proves that a lookup by the lower integer
+returns the first argument for every receiver and argument list in the
+initial realm. A missing argument yields `undefined`. The other two
+descriptors hold negative zero and exactly one half.
+
+The [strict reader](../../lean/FlowNumeral.lean) accepts decimal fractions
+and exponents, binary, octal and hexadecimal integers, numeric separators
+and BigInt suffixes. [The proofs](../../lean/FlowNumeralRules.lean)
+relate the integer fast path to binary64 rounding and recover the Test262
+numeral judgment wherever both yield a value. After removing excess
+trailing zeros, a decimal coefficient must have at most 40 digits and the
+absolute exponent must be at most 4,096. The reader accepts long decimals
+only if every permitted [rounding choice](../../lean/Test262RoundMV.lean)
+agrees with the exact coefficient. A spelling outside these bounds or
+with conflicting results cannot produce a checked program.
+
+[Unary plus](../../lean/FlowCoercionPlus.lean) follows the
+[ToNumber](https://tc39.es/ecma262/multipage/abstract-operations.html#sec-tonumber)
+judgment with the numeric string parser fixed. Conversion first obtains
+a primitive with the number hint. A BigInt or symbol raises TypeError,
+including when returned by a hook. The correspondence preserves the heap
+at the point of an exception.
+
 ## Scope
 
 The current parser accepts named function declarations with simple

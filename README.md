@@ -114,6 +114,11 @@ In [keyedInput](examples/flow/keyedinput.mjs), a user-defined
 after that write and preserves the symbol it returns as a property key.
 It covers every argument list in the initial realm.
 
+In [roundedKey](examples/flow/roundedkey.mjs) a Number literal rounds down
+while the corresponding BigInt stays exact. The
+[proof](examples/flow/RoundedKey.lean) recovers the input for every argument
+list and checks the stored values, including a negative zero.
+
 The [counter proof](examples/flow/Counter.lean) follows an escaping
 [arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
 call returns the next value. The result covers any finite sequence of

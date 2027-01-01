@@ -123,7 +123,7 @@ theorem recognized (k : ErrorKind) : named k.label = some k := by cases k <;> rf
 end ErrorKind
 
 inductive Unary where
-  | neg | not | voidOp
+  | neg | pos | not | voidOp
   deriving Repr, DecidableEq, Lean.ToExpr
 
 inductive Binary where

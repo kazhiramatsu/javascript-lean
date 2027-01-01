@@ -47,6 +47,10 @@ def unary (op : Unary) (v : Val) : Option (Exit Val) :=
   match op with
   | .not => some (.ok (flag (!truth v)))
   | .voidOp => some (.ok .undef)
+  | .pos => match v with
+    | .object _ => none
+    | .symbol _ | .primitive (.big _) => some (.error .typeError)
+    | .primitive d => (numeric d).map fun n => .ok (number n)
   | .neg => match v with
     | .object _ => none
     | .symbol _ => some (.error .typeError)
