@@ -43,7 +43,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelResumptions",
          "JModelInitialization",
          "JModelArgumentLinks",
-         "JModelPendingJobs")
+         "JModelPendingJobs",
+         "JModelContinuations")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1049,6 +1050,26 @@ def mapped(r):
         return "pending-jobs", NAMESPACE + "Files.module_tree", (
             "each input file, direct dependencies and the pending root"), (
             "JavaScript entries parsed and scanned in source order")
+    if r.judgment == "ArgumentEscape.Pass":
+        return "source-continuation", NAMESPACE + "Files.escaped_arguments", (
+            "publication and reads of escaped arguments through the selected scanner cut"), (
+            "an admitted cut and a complete argument trace")
+    if r.judgment == "ReflectData.Pass":
+        return "source-continuation", NAMESPACE + "Files.reflected_data", (
+            "reflection, receiver updates and descriptor effects in evaluation order"), (
+            "the selected helper, its obligation and a complete store trace")
+    if r.judgment == "ModuleAwait.Pass":
+        return "source-continuation", NAMESPACE + "Files.top_level_continuation", (
+            "module instantiation, suspension and continuation delivery"), (
+            "a parsed module with a complete clock trace")
+    if r.judgment == "ModuleAwaitKeys.Pass":
+        return "source-continuation", NAMESPACE + "Files.awaited_keys", (
+            "linked module with suspended computed class keys"), (
+            "a single JavaScript file with a ready link and a successful class trace")
+    if r.judgment == "TemporalIncrement.Pass":
+        return "source-continuation", NAMESPACE + "Files.temporal_increment", (
+            "rounding increment option reads, calls and observations"), (
+            "a complete option and receiver trace")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1148,6 +1169,7 @@ def ledgers(rows, definitions):
                        "initialization-effect": "Relate binding and temporal state to the selected programs",
                        "argument-links": "Keep argument links, initialization and module delivery observable",
                        "pending-jobs": "Recover argument state and the finite trace of the pending module graph",
+                       "source-continuation": "Connect the selected scanner, saved receiver and resumed computation to the caller.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1236,7 +1258,8 @@ def verify_tables(ledger, judgments, names):
             and counts["initialization-effect"] == 5
             and counts["argument-links"] == 4
             and counts["pending-jobs"] == 7
-            and counts[""] == 1865, "program adapters")
+            and counts["source-continuation"] == 7
+            and counts[""] == 1858, "program adapters")
     return counts
 
 

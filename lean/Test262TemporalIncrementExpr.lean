@@ -1,7 +1,7 @@
 import ObjectTemporalIncrement
 import Test262TemporalOptions
 import Test262Decimal
-import Test262CompoundNumbers
+import NumberArithmetic
 
 /-!
 Expressions in the roundingIncrement slot. Names refer to the
@@ -19,7 +19,7 @@ open TemporalInvalid (Realm Site Ready Live Fixture Op)
 open TemporalOptions (Clean fieldKey)
 open Values (Number Text)
 
-open Compound.ArithmeticNumber (sum)
+open Compound.BinaryArithmetic (sum)
 
 inductive Expr where
   | nan
