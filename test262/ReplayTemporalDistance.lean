@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262TemporalDistance
 import Test262ReplayFragments
+import FlowTemporalDistanceFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

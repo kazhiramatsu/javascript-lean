@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.strictOnly = true := by kernel_rfl
 theorem proved : SuperErrors.Pass true (script true raw) :=
   SuperErrors.passStrict bind comment lex parse evaluated
 
+theorem composed : SuperErrors.ErrorFlow.Pass true (script true raw) :=
+  SuperErrors.ErrorFlow.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

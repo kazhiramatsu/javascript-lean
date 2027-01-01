@@ -21,6 +21,7 @@ import FlowAsyncGenFile
 import FlowAsyncPromiseMethodFile
 import FlowAsyncYieldStarFile
 import FlowAsyncForbiddenFile
+import FlowAsyncSpreadFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -11,6 +11,10 @@ theorem comment : headerOK header = true := by kernel_rfl
 theorem proved : ∀ strict, TemporalPair.Staged.Pass strict (script strict raw) :=
   TemporalPair.Staged.pass proposal bind comment
 
+theorem composed : ∀ strict, TemporalPairComposition.Pass strict (script strict raw) :=
+  fun mode => TemporalPairComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

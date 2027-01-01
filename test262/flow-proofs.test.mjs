@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { extraTheorems, compositionCoverage } from "./flow-proofs.mjs";
+import { queueCoverage } from "./queue-proofs.mjs";
 import { theoremNames } from "./parts.mjs";
 
 import { checkTemplateAudits } from "./check.mjs";
@@ -396,6 +397,129 @@ test("Calendar boundaries retain both loop directions and the final state", () =
 test("A super method invocation preserves the computed base and receiver", () => {
   const profiles = [
     "superMethod",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("class failures, import options and calendar ranges require composed runs", () => {
+  const profiles = [
+    "superErrors", "superErrorsSloppy", "superErrorsStrict", "superCalls", "superCallsRealm",
+    "classSuper", "dynamicOptionAbrupt", "asyncDynamicOptionFault", "asyncDynamicOptionLoad",
+    "asyncDynamicOptionLoadSloppy", "dynamicOptionOrder", "temporalDistance", "temporalWrap",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("async spread covers expression effects, request ordering and final observation", () => {
+  const profiles = [
+    "asyncSpread", "asyncSpreadCompare",
+  ];
+  const rows = profiles.map(profile => ({
+    ...source, profile, path: profile + ".js",
+    audit: { ...source.audit, "Case31.queue": [], "Case31.reactions": ["propext"] },
+  }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+    for (const key of Object.keys(row.audit)) {
+      const audit = { ...row.audit };
+      delete audit[key];
+      assert.throws(() => compositionCoverage([{ ...row, audit }], []));
+      assert.throws(() => queueCoverage([{ ...row, audit }], []));
+      const corrupt = { ...row.audit, [key]: ["Quot.sound"] };
+      assert.throws(() => compositionCoverage([{ ...row, audit: corrupt }], []));
+      assert.throws(() => queueCoverage([{ ...row, audit: corrupt }], []));
+    }
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+  const queue = queueCoverage(rows, []);
+  for (const group of [queue.native, queue.reactions])
+    assert.deepEqual(group, { files: profiles.length, variants: 2 * profiles.length });
+});
+
+test("async generator request queues preserve the observed history", () => {
+  const profiles = [
+    "asyncGeneratorQueue",
+  ];
+  const rows = profiles.map(profile => ({
+    ...source, profile, path: profile + ".js",
+    audit: { ...source.audit, "Case31.queue": [], "Case31.reactions": ["propext"] },
+  }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+    for (const key of Object.keys(row.audit)) {
+      const audit = { ...row.audit };
+      delete audit[key];
+      assert.throws(() => compositionCoverage([{ ...row, audit }], []));
+      assert.throws(() => queueCoverage([{ ...row, audit }], []));
+      const corrupt = { ...row.audit, [key]: ["Quot.sound"] };
+      assert.throws(() => compositionCoverage([{ ...row, audit: corrupt }], []));
+      assert.throws(() => queueCoverage([{ ...row, audit: corrupt }], []));
+    }
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+  const queue = queueCoverage(rows, []);
+  for (const group of [queue.native, queue.reactions])
+    assert.deepEqual(group, { files: profiles.length, variants: 2 * profiles.length });
+});
+
+test("async generator requests and incompatible receivers retain queue observations", () => {
+  const profiles = [
+    "asyncGeneratorRequests", "asyncGeneratorAwaitRequests", "asyncGeneratorBrand",
+  ];
+  const rows = profiles.map(profile => ({
+    ...source, profile, path: profile + ".js",
+    audit: { ...source.audit, "Case31.queue": [], "Case31.reactions": ["propext"] },
+  }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+    for (const key of Object.keys(row.audit)) {
+      const audit = { ...row.audit };
+      delete audit[key];
+      assert.throws(() => compositionCoverage([{ ...row, audit }], []));
+      assert.throws(() => queueCoverage([{ ...row, audit }], []));
+      const corrupt = { ...row.audit, [key]: ["Quot.sound"] };
+      assert.throws(() => compositionCoverage([{ ...row, audit: corrupt }], []));
+      assert.throws(() => queueCoverage([{ ...row, audit: corrupt }], []));
+    }
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+  const queue = queueCoverage(rows, []);
+  for (const group of [queue.native, queue.reactions])
+    assert.deepEqual(group, { files: profiles.length, variants: 2 * profiles.length });
+});
+
+test("suspended spread and calendar differences preserve each source checkpoint", () => {
+  const profiles = [
+    "yieldSpread", "yieldSpreadCompare", "temporalPairDate", "temporalPairTime",
+    "temporalPairMonth", "temporalPairZoned",
   ];
   const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
   for (const row of rows) {

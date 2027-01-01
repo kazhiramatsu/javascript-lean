@@ -225,6 +225,10 @@ theorem decoder_complete (grammar : Spells read initial xs raw) :
     rw [decodeChunks]
     exact first.bind (last.bind .done)
 
+theorem fragments_iff :
+    (∃ tree, Runs sys (decodeChunks read initial tree) s (xs,raw) s) ↔ Spells read initial xs raw :=
+  ⟨fun ⟨_,run⟩ => (decoded run).1,decoder_complete⟩
+
 theorem calendar_move :
     TemporalMove.Staged.Pass mode src ↔
       ∃ header body c tree, src = script mode (header ++ body) ∧ headerGrammar header = true ∧

@@ -1,9 +1,40 @@
 // Secondary theorems use the same CaseN and the same source echo as
 // the existing Test262 verdict. Keep queue and Flow counts independent.
 import assert from "node:assert/strict";
-import { queueTheorems } from "./queue-proofs.mjs";
+
+// The printer order is part of the receipt. Both counters must reject
+// stale snapshots missing any theorem required by the other counter.
+const native = new Set([
+  "asyncChainAwait", "asyncChainReturn", "asyncOptionalAwait", "asyncHead", "asyncNull",
+  "asyncGeneratorQueue", "asyncGeneratorBrand", "asyncGeneratorRequests", "asyncGeneratorAwaitRequests",
+  "asyncGeneratorConstruct", "asyncGeneratorReentry", "generatorSyncPromise", "asyncYieldMethod",
+  "asyncYieldTicks", "asyncSpread", "asyncSpreadCompare", "asyncYieldFlow", "asyncYieldFlowConstructor",
+  "asyncYieldIdentifierSloppy",
+]);
+
+export function queueTheorems(profile, diagnostic) {
+  if (profile === "asyncChainRejected") {
+    assert.equal(diagnostic, true, "rejection is diagnostic only");
+    return ["reactions"];
+  }
+  if (profile === "asyncGeneratorGetter") {
+    assert.equal(diagnostic, false, profile);
+    return ["returnProtocol"];
+  }
+  if (!native.has(profile)) return [];
+  assert.equal(diagnostic, false, profile);
+  return ["queue", "reactions"];
+}
 
 const composed = new Set([
+  "yieldSpread", "yieldSpreadCompare", "temporalPairDate", "temporalPairTime",
+  "temporalPairMonth", "temporalPairZoned",
+  "asyncGeneratorRequests", "asyncGeneratorAwaitRequests", "asyncGeneratorBrand",
+  "asyncGeneratorQueue",
+  "asyncSpread", "asyncSpreadCompare",
+  "superErrors", "superErrorsSloppy", "superErrorsStrict", "superCalls", "superCallsRealm",
+  "classSuper", "dynamicOptionAbrupt", "asyncDynamicOptionFault", "asyncDynamicOptionLoad",
+  "asyncDynamicOptionLoadSloppy", "dynamicOptionOrder", "temporalDistance", "temporalWrap",
   "superMethod",
   "temporalBoundary",
   "asyncDynamicArgument", "asyncDynamicArgumentSloppy",
@@ -71,9 +102,21 @@ export function extraTheorems(profile, diagnostic) {
     assert.equal(diagnostic, true, profile);
     return ["composed"];
   }
-  if (!composed.has(profile)) return queueTheorems(profile, diagnostic);
+  const queue = queueTheorems(profile, diagnostic);
+  if (!composed.has(profile)) return queue;
   assert.equal(diagnostic, false, profile);
-  return ["composed"];
+  return ["composed", ...queue];
+}
+
+export function checkEvidence({ path, profile, audit }, diagnostic) {
+  const keys = Object.keys(audit);
+  const id = keys[0]?.split(".")[0];
+  assert.match(id, /^Case[0-9]+$/, path);
+  const primary = diagnostic ? "diagnostic" : "proved";
+  const names = [primary, ...extraTheorems(profile, diagnostic)];
+  assert.deepEqual(keys, names.map(name => id + "." + name), path);
+  for (const key of keys)
+    assert.deepEqual(audit[key], audit[key].length ? ["propext"] : [], key);
 }
 
 export function compositionCoverage(proofs, diagnostics) {
@@ -81,24 +124,20 @@ export function compositionCoverage(proofs, diagnostics) {
   const profiles = Object.fromEntries([...composed].map(name => [name, count()]));
   const result = { ...count(), profiles };
   const paths = new Set();
-  function check(path, audit, primary) {
-    assert(!paths.has(path), "duplicate composed source " + path);
-    paths.add(path);
-    const keys = Object.keys(audit);
-    const id = keys[0]?.split(".")[0];
-    assert.match(id, /^Case[0-9]+$/, path);
-    assert.deepEqual(keys, [id + "." + primary, id + ".composed"], path);
-    for (const key of keys)
-      assert.deepEqual(audit[key], audit[key].length ? ["propext"] : [], key);
+  function check(row, diagnostic) {
+    assert(!paths.has(row.path), "duplicate composed source " + row.path);
+    paths.add(row.path);
+    checkEvidence(row, diagnostic);
   }
-  for (const { path, profile, audit } of diagnostics) {
-    assert.ok(!composed.has(profile), path);
-    if (refusals.has(profile)) check(path, audit, "diagnostic");
+  for (const row of diagnostics) {
+    assert.ok(!composed.has(row.profile), row.path);
+    if (refusals.has(row.profile)) check(row, true);
   }
-  for (const { path, modes, profile, audit } of proofs) {
+  for (const row of proofs) {
+    const { path, modes, profile } = row;
     assert.ok(!refusals.has(profile), path);
     if (!composed.has(profile)) continue;
-    check(path, audit, "proved");
+    check(row, false);
     for (const total of [result, profiles[profile]]) {
       ++total.files;
       total.variants += modes.length;

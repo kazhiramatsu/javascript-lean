@@ -23,8 +23,12 @@ theorem queue : ∀ strict, PromiseSpec.Source AsyncGeneratorQueue.lexAll AsyncG
 theorem reactions : ∀ strict, AsyncGeneratorQueue.Interpreted strict (script strict raw) :=
   fun strict => AsyncGeneratorQueue.interpreted_iff.mpr (proved strict)
 
+theorem composed : ∀ strict, AsyncQueueComposition.Pass strict (script strict raw) :=
+  fun mode => AsyncQueueComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #print axioms Case0.queue
 #print axioms Case0.reactions
 #eval echo Case0.raw

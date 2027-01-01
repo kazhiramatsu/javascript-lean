@@ -11,6 +11,7 @@ import Test262GeneratorMethod
 import FlowGeneratorMethodFile
 import FlowGeneratorMetaFile
 import FlowAsyncMetaFile
+import FlowClassYieldSpreadFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

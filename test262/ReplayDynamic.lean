@@ -33,6 +33,10 @@ import FlowDynamicLeafFile
 import FlowDynamicSourceObjectFile
 import FlowDynamicDiagnosticCompare
 import FlowDynamicArgumentFile
+import FlowDynamicOptionAbrupt
+import FlowDynamicOptionFaultFile
+import FlowDynamicOptionLoadFile
+import FlowDynamicOptionOrderFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

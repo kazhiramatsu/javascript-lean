@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.both = true := by kernel_rfl
 theorem proved : ∀ strict, SuperCalls.Pass strict (script strict raw) :=
   SuperCalls.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, SuperCalls.CallFlow.Pass strict (script strict raw) :=
+  fun mode => SuperCalls.CallFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

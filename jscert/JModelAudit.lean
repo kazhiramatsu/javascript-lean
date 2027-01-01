@@ -17,6 +17,7 @@ import JModelInvocations
 import JModelElementFiles
 import JModelRequests
 import JModelGraphs
+import JModelFragments
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -161,6 +162,7 @@ import JModelGraphs
 #print axioms JsProof.JSCert.Registered.Files.yield_keys
 #print axioms JsProof.JSCert.Registered.Files.decoded
 #print axioms JsProof.JSCert.Registered.Files.decoder_complete
+#print axioms JsProof.JSCert.Registered.Files.fragments_iff
 #print axioms JsProof.JSCert.Registered.Files.calendar_move
 #print axioms JsProof.JSCert.Registered.Files.constructor_return
 #print axioms JsProof.JSCert.Registered.Files.class_binding
@@ -222,3 +224,18 @@ import JModelGraphs
 #print axioms JsProof.JSCert.Registered.Files.temporal_matrix
 #print axioms JsProof.JSCert.Registered.Files.dynamic_argument
 #print axioms JsProof.JSCert.Registered.Files.temporal_boundary
+#print axioms JsProof.JSCert.Registered.Files.super_failure
+#print axioms JsProof.JSCert.Registered.Files.super_dispatch
+#print axioms JsProof.JSCert.Registered.Files.class_parent
+#print axioms JsProof.JSCert.Registered.Files.async_spread
+#print axioms JsProof.JSCert.Registered.Files.async_queue
+#print axioms JsProof.JSCert.Registered.Files.async_requests
+#print axioms JsProof.JSCert.Registered.Files.async_brand
+#print axioms JsProof.JSCert.Registered.Files.yield_spread
+#print axioms JsProof.JSCert.Registered.Files.temporal_distance
+#print axioms JsProof.JSCert.Registered.Files.temporal_wrap
+#print axioms JsProof.JSCert.Registered.Files.temporal_pair
+#print axioms JsProof.JSCert.Registered.Files.option_abrupt
+#print axioms JsProof.JSCert.Registered.Files.option_fault
+#print axioms JsProof.JSCert.Registered.Files.option_load
+#print axioms JsProof.JSCert.Registered.Files.option_order

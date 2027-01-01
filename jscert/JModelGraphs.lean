@@ -1,4 +1,5 @@
 import JModelRequests
+import JModelContexts
 import FlowClassHomeFile
 import FlowClassSpreadFile
 import FlowClassSuperItemsFile
@@ -170,13 +171,13 @@ theorem hashbang_module :
 theorem temporal_matrix :
     TemporalMatrix.Staged.Pass mode src ↔
       ∃ header body c items p, src = script mode (header ++ body) ∧ headerOK header = true ∧
-        IteratorFragments.Spells (TemporalMatrix.read c) true items body ∧
+        (∃ tree, Runs sys (decodeChunks (TemporalMatrix.read c) true tree) s (items,body) s) ∧
         Runs sys (resolveInput (TemporalMatrix.assemble items)) s p s ∧
         TemporalMatrixComposition.File mode c p := by
   rw [← TemporalMatrixComposition.pass_iff]
   exact exists_congr fun _ => exists_congr fun _ => exists_congr fun _ =>
     exists_congr fun _ => exists_congr fun _ => and_congr Iff.rfl (and_congr Iff.rfl
-      (and_congr Iff.rfl (and_congr resolve_iff.symm Iff.rfl)))
+      (and_congr fragments_iff.symm (and_congr resolve_iff.symm Iff.rfl)))
 
 theorem dynamic_argument :
     DynamicArgument.Pass mode files ↔
@@ -190,12 +191,12 @@ theorem dynamic_argument :
 theorem temporal_boundary :
     TemporalBoundary.Fragments.Pass mode src ↔
       ∃ header body tokens p, src = script mode (header ++ body) ∧ headerOK header = true ∧
-        IteratorFragments.Spells TemporalBoundary.Fragments.read true tokens body ∧
+        (∃ tree, Runs sys (decodeChunks TemporalBoundary.Fragments.read true tree) s (tokens,body) s) ∧
         Runs sys (resolveInput (TemporalBoundary.Fragments.assemble tokens)) s p s ∧
         TemporalBoundaryComposition.File mode p := by
   rw [← TemporalBoundaryComposition.pass_iff]
   exact exists_congr fun _ => exists_congr fun _ => exists_congr fun _ =>
     exists_congr fun _ => and_congr Iff.rfl (and_congr Iff.rfl
-      (and_congr Iff.rfl (and_congr resolve_iff.symm Iff.rfl)))
+      (and_congr fragments_iff.symm (and_congr resolve_iff.symm Iff.rfl)))
 
 end JsProof.JSCert.Registered.Files

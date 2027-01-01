@@ -30,7 +30,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelInvocations",
          "JModelElementFiles",
          "JModelRequests",
-         "JModelGraphs")
+         "JModelGraphs",
+         "JModelFragments")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -664,6 +665,66 @@ def mapped(r):
         return "graph-program", NAMESPACE + "Files.temporal_boundary", (
             "argument effects, both calendar traversals and observed end state"), (
             "calendar domain and ordered source fragments with the original input checks")
+    if r.judgment == "SuperErrors.Pass":
+        return "fragment-file", NAMESPACE + "Files.super_failure", (
+            "super reference lookup, side effects, caught exception and strict-mode behavior"), (
+            "recognized class error clients for the requested mode")
+    if r.judgment == "SuperCalls.Pass":
+        return "fragment-file", NAMESPACE + "Files.super_dispatch", (
+            "super property references, call receivers, realm and recorded effects"), (
+            "class clients with the selected parent and call form")
+    if r.judgment == "ClassSuper.Pass":
+        return "fragment-file", NAMESPACE + "Files.class_parent", (
+            "parent initialization, method invocation, property access and resulting world"), (
+            "accepted parent layouts and complete method observations")
+    if r.judgment == "DynamicOption.Abrupt.Pass":
+        return "fragment-file", NAMESPACE + "Files.option_abrupt", (
+            "operand reading, counters and abrupt completion before promise formation"), (
+            "recognized throwing or generator-return operand")
+    if r.judgment == "DynamicOption.Fault.Pass":
+        return "fragment-file", NAMESPACE + "Files.option_fault", (
+            "rejection reason, call trace, pending queue and final state"), (
+            "recognized failing options and promise observer")
+    if r.judgment == "DynamicOption.Load.Pass":
+        return "fragment-file", NAMESPACE + "Files.option_load", (
+            "options conversion, graph request, default binding and observer"), (
+            "exact root and single dependency")
+    if r.judgment == "DynamicOption.Order.Pass":
+        return "fragment-file", NAMESPACE + "Files.option_order", (
+            "specifier effects, options access order and reaction notifications"), (
+            "single-entry graph with the captured event sequence")
+    if r.judgment == "TemporalDistance.Staged.Pass":
+        return "fragment-file", NAMESPACE + "Files.temporal_distance", (
+            "checked source fragments and distance traversal in each admitted realm"), (
+            "supported calendar and successful source checks")
+    if r.judgment == "TemporalWrap.Staged.Pass":
+        return "fragment-file", NAMESPACE + "Files.temporal_wrap", (
+            "fragment assembly, argument evaluation and ordered calendar operations"), (
+            "calendar inputs with the original static restrictions")
+    if r.judgment == "AsyncSpread.Pass":
+        return "fragment-file", NAMESPACE + "Files.async_spread", (
+            "spread iteration, suspension, promise reactions and final observations"), (
+            "accepted async spread and assertion helper forms")
+    if r.judgment == "AsyncGeneratorQueue.Pass":
+        return "fragment-file", NAMESPACE + "Files.async_queue", (
+            "generator requests, promise jobs, completion order and retained history"), (
+            "supported client with complete queue evidence")
+    if r.judgment == "AsyncGeneratorRequests.Pass":
+        return "fragment-file", NAMESPACE + "Files.async_requests", (
+            "suspended requests, response order and every intermediate job prefix"), (
+            "recognized queue and await forms with exact request lists")
+    if r.judgment == "AsyncGeneratorBrand.Pass":
+        return "fragment-file", NAMESPACE + "Files.async_brand", (
+            "incompatible receivers, rejection jobs and error identity"), (
+            "brand tests for supported asynchronous generator methods")
+    if r.judgment == "YieldSpread.Pass":
+        return "fragment-file", NAMESPACE + "Files.yield_spread", (
+            "suspended copying, resume values, observed events and final data"), (
+            "well-formed iterator and comparison controls")
+    if r.judgment == "TemporalPair.Staged.Pass":
+        return "fragment-file", NAMESPACE + "Files.temporal_pair", (
+            "table traversal, calendar differences, comparisons and final state"), (
+            "accepted table rows, labels and supported calendar methods")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -750,6 +811,7 @@ def ledgers(rows, definitions):
                        "element-file": "preserve receiver identity and connect the profile heap to the caller on every exit",
                        "graph-request": "connect host goals, cross-module bindings and the consumer state after each actual operation",
                        "graph-program": "Verify a caller in a shared realm and compose its live store, heap and pending requests with the next program",
+                       "fragment-file": "full source grammar, host resources and programs outside the class, async and calendar profiles",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -825,7 +887,8 @@ def verify_tables(ledger, judgments, names):
             and counts["element-file"] == 18
             and counts["graph-request"] == 25
             and counts["graph-program"] == 28
-            and counts[""] == 2005, "program adapters")
+            and counts["fragment-file"] == 25
+            and counts[""] == 1980, "program adapters")
     return counts
 
 

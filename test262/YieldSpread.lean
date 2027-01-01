@@ -16,6 +16,11 @@ theorem proved : ∀ strict, YieldSpread.Pass strict (script strict raw) ∧
     proposal.2.usesCompare = COMPARE_HELPER :=
   fun strict => ⟨YieldSpread.pass bind comment lex parse evaluated strict,used⟩
 
+theorem composed : ∀ strict, YieldSpread.YieldFlow.Pass strict (script strict raw) ∧
+    proposal.2.usesCompare = COMPARE_HELPER :=
+  fun mode => ⟨YieldSpread.YieldFlow.pass_iff.mpr (proved mode).1,(proved mode).2⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
