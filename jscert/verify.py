@@ -82,3 +82,7 @@ more=['rejected_iff','unrestricted_false','boolValueClean','descriptorExample','
 assert len(ac)==1025 and set(ac)=={'JsProof.JSCert.Typed.Total.'+k for k in more+['Checked.'+n for n in checked]}
 assert Path('JUse.lean').read_text().count('#check_failure ')==2
 print('checked audits',len(ac),'negative type checks 2')
+
+# Additional proof obligations have their own exact inventories.
+import audit_decls
+audit_decls.check(audit)

@@ -2,7 +2,7 @@
 set -euo pipefail
 build_proof() {
   echo "$1"
-  lean -s 65536 -DwarningAsError=true -o "out/$1.olean" "$1.lean" >"$1.log" 2>&1 || { head -30 "$1.log"|cut -c1-240; return 1; }
+  lean -j1 -s 65536 -DwarningAsError=true -o "out/$1.olean" "$1.lean" >"$1.log" 2>&1 || { head -30 "$1.log"|cut -c1-240; return 1; }
 }
 batch() {
  local pids=()
@@ -20,3 +20,8 @@ build_proof JTotalAudit
 cp JTotalAudit.log totality.audit
 build_proof JCheckedAudit
 cp JCheckedAudit.log checked.audit
+python3 audit_decls.py modules > modules.list
+while IFS= read -r m; do
+  echo "$m"
+  build_proof "$m"
+done < modules.list

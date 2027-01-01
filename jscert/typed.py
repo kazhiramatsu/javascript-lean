@@ -400,8 +400,9 @@ for fam in sorted(set(r['family'] for r in lookup)):out.append('  | use'+fam+' :
 out.append('''inductive Derives (cfg : Input) : Judgment → Prop where
   | infer : Applies cfg g xs → (∀ x ∈ xs, Derives cfg x) → Derives cfg g
 ''')
-Path('JTyped.lean').write_text('\n'.join(out)+end)
-code=Path('JTyped.lean').read_text().splitlines()
+resolved='\n'.join(out)+end
+Path('JTyped.lean').write_text(resolved)
+code=resolved.splitlines()
 byname={m[1]:i for i,line in enumerate(code) if (m:=re.match(r"  \| (red_[\w']+) ",line))}
 assert len(byname)==938
 intro=['import JTyped',ns,'''variable {cfg : Input} {g x y : Judgment}
@@ -412,6 +413,10 @@ theorem one (r : Applies cfg g [x]) (a : Derives cfg x) : Derives cfg g :=
 theorem two (r : Applies cfg g [x,y]) (a : Derives cfg x) (b : Derives cfg y) : Derives cfg g :=
   .infer r (by simpa using And.intro a b)
 namespace Derives''']
+# Retain the resolved expressions before the introduction theorems regroup
+# premises. calls.py joins this temporary snapshot with the totality proofs.
+from calls import observation
+resolved_sites=[]
 audit=['import JTIntro']
 with open('typed-rules.csv','w') as fp:
  w=csv.writer(fp);w.writerow(['coq_line','constructor','lean_line','intro_line','judgement','guards','children','binders'])
@@ -424,6 +429,7 @@ with open('typed-rules.csv','w') as fp:
   c,xs=code[j].strip().split(fam+' cfg ')[1].split(') [',1)
   c+=')';xs=[] if xs==']' else re.split(r', (?=\(\.(?:javascript|stat|prog|spec|expr) )',xs[:-1])
   assert len(gs)==int(r['guards']) and len(xs)+len(gs)==int(r['premises'])
+  resolved_sites.append(observation(k,vs,gs,c,xs))
   hs=['(h'+str(a)+' : '+e+')' for a,e in enumerate(gs)]
   args+=['h'+str(a) for a in range(len(gs))]
   ds=['(d'+str(a)+' : Derives cfg '+e+')' for a,e in enumerate(xs)]
@@ -437,3 +443,4 @@ with open('typed-ops.csv','w') as f:
  for fn,k,ts in ops:w.writerow([k,len(ts)-1,fn,';'.join(ts[:-1]),ts[-1]])
  for k,n in rows:
   if k in ['asType','int','value','@nil','@specret_out']:w.writerow([k,n,'elaborated', '',{'asType':'show','int':'Ty.t_int','value':'Ty.t_value','@nil':'seq value','@specret_out':'reply α'}[k]])
+Path('typed-sites.json').write_text(json.dumps(resolved_sites,ensure_ascii=False)+'\n')

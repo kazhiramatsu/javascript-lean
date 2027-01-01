@@ -13,7 +13,46 @@ inductive T where
   | obj (o : Object)
   | node (tag : String) (args : List T)
   | fault (name : String)
-  deriving BEq, Inhabited
+  deriving Inhabited
+
+/- Lean derives a partial, opaque comparison for nested inductives. Give
+the kernel the same structural comparison used in execution. In particular
+a failed comparison must not be assumed to exclude an exception handler. -/
+mutual
+  def T.same : T → T → Bool
+    | .val a, .val b => decide (a = b)
+    | .z a, .z b => decide (a = b)
+    | .attr a, .attr b => decide (a = b)
+    | .fields a, .fields b => decide (a = b)
+    | .obj a, .obj b => decide (a = b)
+    | .node k xs, .node l ys => decide (k = l) && T.sameList xs ys
+    | .fault a, .fault b => decide (a = b)
+    | _, _ => false
+  termination_by structural x _ => x
+
+  def T.sameList : List T → List T → Bool
+    | [], [] => true
+    | a::xs, b::ys => T.same a b && T.sameList xs ys
+    | _, _ => false
+  termination_by structural xs _ => xs
+end
+
+instance : BEq T := ⟨T.same⟩
+
+mutual
+  theorem T.same_iff (a b : T) : T.same a b = true ↔ a = b := by
+    cases a <;> cases b <;> simp only [T.same,decide_eq_true_eq,Bool.and_eq_true,
+      T.sameList_iff,T.val.injEq,T.z.injEq,T.attr.injEq,T.fields.injEq,T.obj.injEq,
+      T.node.injEq,T.fault.injEq,Bool.false_eq_true,reduceCtorEq]
+  termination_by structural a
+
+  theorem T.sameList_iff (xs ys : List T) : T.sameList xs ys = true ↔ xs = ys := by
+    cases xs <;> cases ys <;> simp only [T.sameList,T.same_iff,T.sameList_iff,
+      Bool.and_eq_true,List.cons.injEq,Bool.false_eq_true,reduceCtorEq]
+  termination_by structural xs
+end
+
+theorem T.beq_iff (a b : T) : (a == b) = true ↔ a = b := same_iff a b
 
 def atom (k : String) := T.node k []
 def flag (b : Bool) := T.val (.primitive (.flag b))

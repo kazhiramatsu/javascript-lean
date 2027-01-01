@@ -1,4 +1,27 @@
-# JSCert の Lean 移植
+# JSCert in Lean
+
+This directory carries the pinned ES5 port and a separately named execution
+relation. See [verification status](STATUS.md), [rule review](risks.md)
+and [the composition API](JComposition.lean). The original Japanese design
+notes are preserved below for provenance.
+
+Import `JSequence` and open `JsProof.JSCert.Typed.Execution`. An
+`Open cfg need goal` proof may use judgments from the interface `need`.
+`Open.plug` replaces each use with a proof that may have its own interface.
+`Open.discharge` requires actual derivations for all remaining holes.
+The resulting `Derives cfg goal` witnesses one finite execution in this
+relation. Neither termination for arbitrary JavaScript nor uniqueness is
+implied. See `nestedCleanup` for a composition that preserves an exception
+when the outer finalizer completes normally.
+
+Use the [GitHub workflow](../.github/workflows/jscert.yml) for a fresh
+replay. With the pinned source trees available the equivalent command is
+`bash jscert/replay.sh /path/to/javascript-lean /path/to/jscert`. It
+regenerates declarations and ledgers in an isolated directory, compares
+them byte for byte, checks the supplied and repaired relations separately,
+and tests the audits against deliberately corrupted inputs.
+
+## Original port notes
 
 > **第24章を追加**　補助操作1,020組を照合し、型付き関数1,019件について定義域上の安全性と全域性を証明した。124件に追加条件があり、旧APIの無条件の成功には反例がある。
 

@@ -11,6 +11,10 @@ open Concrete
 set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
 open Values Objects
+private theorem picked {z : T} {w : Option T} {k : String}
+    (ok : z.ok = true) (route : w = some z) : (w.getD (.fault k)).ok = true := by
+  rw [route]
+  exact ok
 theorem total_callable_3 (x0 : E .t_state) (x1 : E .t_value) (x2 : E (.opt .t_call)) (h0 : x0.val.ok = true) (h1 : x1.val.ok = true) (h2 : x2.val.ok = true) : Safe (@F.callable_3 x0 x1 x2) := by
   apply safe
   apply calcOp (k:="callable") (xs:=[x0.val, x1.val, x2.val]) r142 (by simp [h0, h1, h2])
@@ -127,7 +131,8 @@ theorem total_object_extensible_3 (x0 : E .t_state) (x1 : E .t_object_loc) (x2 :
 theorem total_object_for_args_object_6 (x0 : E .t_object) (x1 : E .t_object_loc) (x2 : E .t_builtin_get) (x3 : E .t_builtin_get_own_prop) (x4 : E .t_builtin_define_own_prop) (x5 : E .t_builtin_delete) (h0 : x0.val.ok = true) (h1 : x1.val.ok = true) (h2 : x2.val.ok = true) (h3 : x3.val.ok = true) (h4 : x4.val.ok = true) (h5 : x5.val.ok = true) (obj : IsObj x0.val) : Safe (@F.object_for_args_object_6 x0 x1 x2 x3 x4 x5) := by
   apply safe
   apply calcOp (k:="object_for_args_object") (xs:=[x0.val, x1.val, x2.val, x3.val, x4.val, x5.val]) r339 (by simp [h0, h1, h2, h3, h4, h5])
-  exact (obj.slots [("object_parameter_map_",present x1.val), ("object_get_",x2.val), ("object_get_own_prop_",x3.val), ("object_define_own_prop_",x4.val), ("object_delete_",x5.val)] (by simp [present,T.ok,h1, h2, h3, h4, h5])).clean
+  refine picked ((obj.slots [("object_parameter_map_",present x1.val), ("object_get_",x2.val), ("object_get_own_prop_",x3.val), ("object_define_own_prop_",x4.val), ("object_delete_",x5.val)] (by simp [present,T.ok,h1, h2, h3, h4, h5])).clean) ?_
+  rfl
 theorem total_object_for_array_2 (x0 : E .t_object) (x1 : E .t_builtin_define_own_prop) (h0 : x0.val.ok = true) (h1 : x1.val.ok = true) (obj : IsObj x0.val) : Safe (@F.object_for_array_2 x0 x1) := by
   apply safe
   apply calcOp (k:="object_for_array") (xs:=[x0.val, x1.val]) r340 (by simp [h0, h1])
@@ -204,7 +209,8 @@ theorem total_object_with_primitive_value_2 (x0 : E .t_object) (x1 : E .t_value)
 theorem total_object_with_details_8 (x0 : E .t_object) (x1 : E (.opt (.seq .t_env_loc))) (x2 : E (.opt (.seq .t_string))) (x3 : E (.opt .t_funcbody)) (x4 : E (.opt .t_object_loc)) (x5 : E (.opt .t_value)) (x6 : E (.opt (.seq .t_value))) (x7 : E (.opt .t_object_loc)) (h0 : x0.val.ok = true) (h1 : x1.val.ok = true) (h2 : x2.val.ok = true) (h3 : x3.val.ok = true) (h4 : x4.val.ok = true) (h5 : x5.val.ok = true) (h6 : x6.val.ok = true) (h7 : x7.val.ok = true) (obj : IsObj x0.val) : Safe (@F.object_with_details_8 x0 x1 x2 x3 x4 x5 x6 x7) := by
   apply safe
   apply calcOp (k:="object_with_details") (xs:=[x0.val, x1.val, x2.val, x3.val, x4.val, x5.val, x6.val, x7.val]) r367 (by simp [h0, h1, h2, h3, h4, h5, h6, h7])
-  exact (obj.slots [("object_scope_",x1.val), ("object_formal_parameters_",x2.val), ("object_code_",x3.val), ("object_target_function_",x4.val), ("object_bound_this_",x5.val), ("object_bound_args_",x6.val), ("object_parameter_map_",x7.val)] (by simp [h1, h2, h3, h4, h5, h6, h7])).clean
+  refine picked ((obj.slots [("object_scope_",x1.val), ("object_formal_parameters_",x2.val), ("object_code_",x3.val), ("object_target_function_",x4.val), ("object_bound_this_",x5.val), ("object_bound_args_",x6.val), ("object_parameter_map_",x7.val)] (by simp [h1, h2, h3, h4, h5, h6, h7])).clean) ?_
+  rfl
 theorem total_object_with_get_2 (x0 : E .t_object) (x1 : E .t_builtin_get) (h0 : x0.val.ok = true) (h1 : x1.val.ok = true) (obj : IsObj x0.val) : Safe (@F.object_with_get_2 x0 x1) := by
   apply safe
   apply calcOp (k:="object_with_get") (xs:=[x0.val, x1.val]) r369 (by simp [h0, h1])
@@ -216,7 +222,8 @@ theorem total_object_with_get_own_property_2 (x0 : E .t_object) (x1 : E .t_built
 theorem total_object_with_invokation_4 (x0 : E .t_object) (x1 : E (.opt .t_construct)) (x2 : E (.opt .t_call)) (x3 : E (.opt .t_builtin_has_instance)) (h0 : x0.val.ok = true) (h1 : x1.val.ok = true) (h2 : x2.val.ok = true) (h3 : x3.val.ok = true) (obj : IsObj x0.val) : Safe (@F.object_with_invokation_4 x0 x1 x2 x3) := by
   apply safe
   apply calcOp (k:="object_with_invokation") (xs:=[x0.val, x1.val, x2.val, x3.val]) r371 (by simp [h0, h1, h2, h3])
-  exact (obj.slots [("object_construct_",x1.val), ("object_call_",x2.val), ("object_has_instance_",x3.val)] (by simp [h1, h2, h3])).clean
+  refine picked ((obj.slots [("object_construct_",x1.val), ("object_call_",x2.val), ("object_has_instance_",x3.val)] (by simp [h1, h2, h3])).clean) ?_
+  rfl
 theorem total_object_write_3 (x0 : E .t_state) (x1 : E .t_object_loc) (x2 : E .t_object) (h0 : x0.val.ok = true) (h1 : x1.val.ok = true) (h2 : x2.val.ok = true) (len : 0 < x0.val.args.length) : Safe (@F.object_write_3 x0 x1 x2) := by
   apply safe
   apply calcOp (k:="object_write") (xs:=[x0.val, x1.val, x2.val]) r373 (by simp [h0, h1, h2])

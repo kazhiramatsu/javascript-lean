@@ -1,0 +1,2 @@
+symbol,arity,function,arguments,result,route,domain,module,lean_line,theorem,statement,references
+parse,3,parse_3,.t_string;.t_bool;.t_prog,.t_bool,compute,clean,JProofSyntaxOps,64,total_parse_3,theorem total_parse_3 (x0 : E .t_string) (x1 : E .t_bool) (x2 : E .t_prog) (h0 : x0.val.ok = true) (h1 : x1.val.ok = true) (h2 : x2.val.ok = true) : Safe (@F.parse_3 x0 x1 x2),0

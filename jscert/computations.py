@@ -22,6 +22,10 @@ def make(r):
   form(i,*a[z[3:]])
  def prove(s):
   pre=prefix(r,extra)
+  # Match the outer option constructor first. Reducing .ok on a symbolic
+  # fold over setSlots can otherwise cause a large definitional comparison.
+  if s.startswith('exact (obj.slots '):
+   s='refine picked ('+s.removeprefix('exact ')+') ?_\nrfl'
   if rw:pre+='  rw ['+', '.join(rw)+']\n'
   if group=='Fields' and 'getD _' in s:
    term=s.split('change ((')[1].split(').getD _')[0]
@@ -182,7 +186,11 @@ def make(r):
 for r in typed:
  if r['function']!='elaborated' and params(r)[4]=='compute':make(r)
 for group,pfs1 in pfs.items():
- Path('JProof'+group+'.lean').write_text(imports+'import JSyntaxProof\n'+ns+'open Values Objects\n'+('theorem dropFast (s : String) : (s.drop 13).toString = String.ofList (s.toList.drop 13) := by\n  change (s.drop 13).copy = _\n  rw [← String.toList_copy_drop, String.ofList_toList]\n' if group=='SyntaxOps' else '')+''.join(pfs1)+end)
+ Path('JProof'+group+'.lean').write_text(imports+'import JSyntaxProof\n'+ns+'open Values Objects\n'+('''private theorem picked {z : T} {w : Option T} {k : String}
+    (ok : z.ok = true) (route : w = some z) : (w.getD (.fault k)).ok = true := by
+  rw [route]
+  exact ok
+''' if group=='Store' else '')+('theorem dropFast (s : String) : (s.drop 13).toString = String.ofList (s.toList.drop 13) := by\n  change (s.drop 13).copy = _\n  rw [← String.toList_copy_drop, String.ofList_toList]\n' if group=='SyntaxOps' else '')+''.join(pfs1)+end)
 print(len(manifest))
 special={'int':'int','value':'value','@nil':'nil_explicit','@specret_out':'abnormal','asType':'asType'}
 index={fn:(group,extra) for k,n,fn,group,extra in manifest}
