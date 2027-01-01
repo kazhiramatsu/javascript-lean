@@ -106,13 +106,29 @@ theorem put_compared (cfg : JsProof.JSCert.Concrete.Input)
     (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
     JsProof.JSCert.Source.StringAdd.Comparison cfg cx mode EXPECT_HELPER program :=
   JsProof.JSCert.Source.StringAdd.compare cfg cx mode lex parse evaluated
+theorem earlier (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
+    JsProof.JSCert.Source.StringWrite.Earlier cfg cx mode EXPECT_HELPER program :=
+  JsProof.JSCert.Source.StringWrite.paired (put_compared cfg cx mode) domain
+theorem earlier_setup :
+    JsProof.JSCert.Source.StringWrite.start program.setup =
+      program.setup.write.map (fun _ => true) :=
+  (JsProof.JSCert.Source.StringWrite.covered
+    (put_compared {{}} (JsProof.JSCert.Typed.F.execution_ctx_initial_1 JsProof.JSCert.Typed.F.false_0)
+      false) domain).1
+theorem earlier_reads :
+    JsProof.JSCert.Source.StringWrite.reads program = List.replicate {n} true := by
+  rw [← arity]
+  exact (JsProof.JSCert.Source.StringWrite.covered
+    (put_compared {{}} (JsProof.JSCert.Typed.F.execution_ctx_initial_1 JsProof.JSCert.Typed.F.false_0)
+      false) domain).2
 """
 
 
 CMP = "JsProof.JSCert.Typed.Invariant.Script.Comparison"
 
 
-STRICT_ONLY = frozenset({
+COUNTERS = frozenset({
     "test/language/statements/for/cptn-decl-expr-iter.js",
     "test/language/statements/for/cptn-decl-expr-no-iter.js",
     "test/language/statements/for/cptn-expr-expr-iter.js",
@@ -120,9 +136,11 @@ STRICT_ONLY = frozenset({
 
 
 def mutable(case):
-    # The same pinned Case0.proved still covers both modes. The additional
-    # derivation relies on the fresh declarative environment of strict eval.
+    # Use a fresh declarative environment in strict mode and carry
+    # global writes between the non-strict evaluations of this file.
     bridge = f"{CMP}.Mutable"
+    persistent = f"{CMP}.Persistent"
+    other = ", ".join("some true" if b == "T" else "some false" for b in case["sloppy"])
     values = ", ".join("some true" if b == "T" else "some false" for b in case["strict"])
     return f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) :
     ∃ events target, {bridge}.Evidence cfg (script true raw) proposal.2 events target :=
@@ -144,6 +162,25 @@ theorem strict_sequence (cfg : JsProof.JSCert.Concrete.Input) :
   obtain ⟨last,chain⟩ := evidence.chain strict_scope
   obtain ⟨closed,fresh,heap,_⟩ := chain.frame
   exact ⟨events,target,last,evidence,chain,chain.each,closed,fresh,heap⟩
+theorem sloppy_replay (cfg : JsProof.JSCert.Concrete.Input) :
+    ∃ events target, {persistent}.Evidence cfg (script false raw) proposal.2 events target :=
+  {persistent}.replay_all cfg bind comment lex parse evaluated
+theorem sloppy_scope :
+    {persistent}.covered false proposal.2 = true := by kernel_rfl
+theorem sloppy_verdicts :
+    proposal.2.map ({persistent}.allAgreement false) = [{other}] := by kernel_rfl
+theorem sloppy_sequence (cfg : JsProof.JSCert.Concrete.Input) :
+    ∃ events target last, {persistent}.Evidence cfg (script false raw) proposal.2 events target ∧
+      {persistent}.History ({persistent}.configuration cfg proposal.2)
+        JsProof.JSCert.Typed.F.state_initial_0 {{}} proposal.2 events target last ∧
+      {persistent}.Each ({persistent}.configuration cfg proposal.2)
+        JsProof.JSCert.Typed.F.state_initial_0 proposal.2 events last ∧
+      {persistent}.Mirror last target ∧
+      last.val.atN 1 = JsProof.JSCert.Typed.F.state_initial_0.val.atN 1 ∧
+      last.val.atN 2 = JsProof.JSCert.Typed.F.state_initial_0.val.atN 2 := by
+  obtain ⟨events,target,evidence⟩ := sloppy_replay cfg
+  obtain ⟨last,chain⟩ := evidence.chain sloppy_scope
+  exact ⟨events,target,last,evidence,chain,chain.each,chain.frame⟩
 """
 
 
@@ -192,21 +229,21 @@ class Adapter:
 
 
 ADAPTERS = {
-    name: Adapter("JSourceAddSource", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
+    name: Adapter("JSourceWriteSource", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
 ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
-                                     "completionComparisons", completions, 41 + len(STRICT_ONLY))
+                                     "completionComparisons", completions, 41 + len(COUNTERS))
 ADAPTERS["completionFlowSloppy"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
                                            "completionComparisons", completions, 2, MODES[:1])
 
 
-MUTABLE = Adapter("JPreservationBridgeMutableUse", "ReplayInvocation",
-                  "completionComparisons", mutable, len(STRICT_ONLY), MODES[1:])
+MUTABLE = Adapter("JPreservationBridgePersistentUse", "ReplayInvocation",
+                  "completionComparisons", mutable, len(COUNTERS))
 
 
 def comparison(case):
-    if case["path"] in STRICT_ONLY:
+    if case["path"] in COUNTERS:
         require(case["profile"] == "completionFlow", "unexpected profile for strict comparison")
         return MUTABLE
     return ADAPTERS[case["profile"]]
@@ -218,7 +255,7 @@ def manifest(path):
     require(Counter(c["profile"] for c in rows) == {k: v.count for k, v in ADAPTERS.items()},
             "wrong profile totals")
     require(len(set(c["path"] for c in rows)) == len(rows), "repeated Test262 input")
-    require(STRICT_ONLY.issubset(c["path"] for c in rows), "missing strict-only comparison")
+    require(COUNTERS.issubset(c["path"] for c in rows), "missing mutable counter comparison")
     for c in rows:
         modes = dict(comparison(c).modes)
         require(set(c) == {"profile", "path", "sha256", "sloppy", "strict"} and
@@ -288,13 +325,13 @@ def failure_vectors(work, cmd, source):
     if not sep:
         return ""
     output = [prefix]
-    if f"{CMP}.Mutable.Evidence" in source:
-        bridge, modes = f"{CMP}.Mutable", MUTABLE.modes
+    if f"{CMP}.Persistent.Evidence" in source:
+        probes = [(f"{CMP}.Persistent", *MODES[0]), (f"{CMP}.Mutable", *MODES[1])]
     elif f"{CMP}.WithScopes.complete.Each" in source:
-        bridge, modes = f"{CMP}.WithScopes", MODES[:1]
+        probes = [(f"{CMP}.WithScopes", *MODES[0])]
     else:
-        bridge, modes = f"{CMP}.Counted", MODES
-    for label, strict in modes:
+        probes = [(f"{CMP}.Counted", *mode) for mode in MODES]
+    for bridge, label, strict in probes:
         expr = f"proposal.2.map ({bridge}.allAgreement {strict})"
         _, found, suffix = source.partition(f"theorem {label}_verdicts :\n    {expr} = ")
         if not found:
@@ -339,7 +376,7 @@ def run(js, suite):
         checked(suite / "harness" / name, digest)
     rows = manifest(HERE / "source-cases.csv")
     registry = registrations()
-    results, partial = [], []
+    results = []
     with TemporaryDirectory(dir=HERE) as directory, (HERE / "source-cases.log").open("w", encoding="utf-8") as log:
         work = Path(directory)
         for row in rows:
@@ -353,15 +390,15 @@ def run(js, suite):
             log.write(f"{profile} {path} {digest}\n{audits}")
             adapter = comparison(row)
             pinned_modes = ADAPTERS[profile].modes
-            dest = partial if adapter.modes != pinned_modes else results
+            require(adapter.modes == pinned_modes, f"missing a pinned mode for {path}")
             for mode, _ in adapter.modes:
                 vector = row[mode]
                 # The pinned theorem certifies each modern assertion. Its
                 # legacy comparison is a separate, kernel-checked vector.
-                dest.append([profile, path, row["sha256"], mode, "T" * len(vector),
-                             vector, len(vector), vector.count("T"), vector.count("F"), digest])
-    require({r[1] for r in partial} == STRICT_ONLY and len(partial) == len(STRICT_ONLY)
-            and all(r[3] == "strict" for r in partial), "wrong strict-only comparison scope")
+                results.append([profile, path, row["sha256"], mode, "T" * len(vector),
+                                vector, len(vector), vector.count("T"), vector.count("F"), digest])
+    require(len(results) == sum(len(ADAPTERS[r["profile"]].modes) for r in rows),
+            "incomplete source comparison")
     columns = ["profile", "path", "sha256", "mode", "modern", "legacy",
                "modern_agreements", "legacy_agreements", "legacy_differences", "case_sha256"]
     with (HERE / "source-cases-results.csv").open("w", encoding="utf-8", newline="") as f:
@@ -371,16 +408,10 @@ def run(js, suite):
     with (HERE / "source-cases-partial-results.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow([*columns, "pinned_modes", "comparison_scope", "uncompared_mode"])
-        for result in partial:
-            writer.writerow([*result, "sloppy strict", "strict only", "sloppy"])
     print("Test262 paired sources", len({r[1] for r in results}), "modes", len(results),
           "modern agreements", sum(r[6] for r in results),
           "legacy agreements", sum(r[7] for r in results),
           "legacy differences", sum(r[8] for r in results))
-    print("Test262 partial sources", len(partial), "pinned modes both, paired strict only",
-          "modern agreements", sum(r[6] for r in partial),
-          "legacy agreements", sum(r[7] for r in partial),
-          "legacy differences", sum(r[8] for r in partial))
 
 
 if __name__ == "__main__":

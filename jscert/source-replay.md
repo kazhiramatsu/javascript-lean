@@ -96,20 +96,34 @@ between the observed values in that proof and the companion ES5 model.
 The two columns follow source order. The separate totals count assertions
 in each mode. They do not count files.
 
-For StringExotic the arity, domain and universal line proof certify all
-`T` entries. For CompletionFlow the parser and evaluator provide a single
-assertion list. The `Counted` and `WithScopes` bridges' `complete.covered` and complete
-`List (Option Bool)` are checked by kernel reduction for each mode.
-Every `F` therefore requires an actual `some false` on a covered comparison
-and the accompanying indexed semantics. An original Test262 assertion
-must still pass. The manifest requests 15 StringExotic and 41 CompletionFlow
-files in two modes, plus two `completionFlowSloppy` files in a single
-mode. These two `with` inputs have the `noStrict` flag. Their strict
-manifest field is required to be empty and there is no strict result
-row. The expected totals for 58 files and 114 modes are 372 modern
-successes, 193 ES5 agreements and 179 ES5 differences. Only a successful Actions replay of
-the pinned sources confirms these totals. This replay uses no native JS
-engine and adds no new JS conformance count.
+The [String comparison](source-write.md) adds an optional setup bit and
+a read vector in source order. For these inputs the existing gate
+implies that all reads and any attempted write agree on the same
+post-state. Only the original assertions contribute to the totals.
+
+CompletionFlow uses the same parsed assertion list in both models.
+The `Counted` and `WithScopes` bridges check their domain and the
+complete `List (Option Bool)` by kernel reduction. Three additional
+`for` files use `Mutable` in strict mode, with a fresh declarative
+environment, and `Persistent` in non-strict mode, retaining global
+writes between evaluations. Both modes require their own domain
+and result-vector proofs. The non-strict receipt also proves the
+final global correspondence and preservation of the environment and
+allocation cursor.
+
+A legacy `F` requires `some false` on a covered comparison and the
+corresponding indexed semantics. The modern assertion must still pass.
+The manifest requests 15 StringExotic and 44 CompletionFlow files in
+two modes, plus two `completionFlowSloppy` files with the `noStrict`
+flag. Those two rows must have empty strict fields. The three
+formerly strict-only comparisons now require both modes in
+`source-cases-results.csv`. The previous
+`source-cases-partial-results.csv` remains as a header-only output.
+
+The expected totals for 61 files and 120 modes are 384 modern successes,
+197 historical agreements and 187 historical differences. Only a
+successful Actions replay of the pinned sources confirms these totals.
+This job uses no native JS engine and adds no new JS conformance count.
 
 If a CompletionFlow certificate fails, a separate diagnostic run evaluates
 the comparison vectors for each registered mode on the same parsed input. The
