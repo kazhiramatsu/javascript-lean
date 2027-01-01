@@ -43,6 +43,7 @@ import JModelArrayRange
 import JModelTypedFrames
 import JModelTypedMutation
 import JModelArrayUpdates
+import JModelTypedStorage
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -415,3 +416,7 @@ import JModelArrayUpdates
 #print axioms JsProof.JSCert.Registered.Files.typed_index
 #print axioms JsProof.JSCert.Registered.Files.typed_update
 #print axioms JsProof.JSCert.Registered.Files.typed_detach
+#print axioms JsProof.JSCert.Registered.Files.species_calls
+#print axioms JsProof.JSCert.Registered.Files.typed_detached_store
+#print axioms JsProof.JSCert.Registered.Files.typed_delete
+#print axioms JsProof.JSCert.Registered.Files.typed_resize

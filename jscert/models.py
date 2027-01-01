@@ -56,7 +56,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelArrayRange",
          "JModelTypedFrames",
          "JModelTypedMutation",
-         "JModelArrayUpdates")
+         "JModelArrayUpdates",
+         "JModelTypedStorage")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1318,6 +1319,22 @@ def mapped(r):
         return "array-updates", NAMESPACE + "Files.typed_detach", (
             "detachment with constructor and method lookups"), (
             "the selected operation and remaining observed effects")
+    if r.judgment == "SpeciesScripts.Pass":
+        return "typed-storage", NAMESPACE + "Files.species_calls", (
+            "array callbacks and flattening after species lookup"), (
+            "an admitted callback sequence in the selected realm")
+    if r.judgment == "TypedArrayUpdateDetach.Pass":
+        return "typed-storage", NAMESPACE + "Files.typed_detached_store", (
+            "the trigger and continuation of a detached write"), (
+            "matching capture, detachment and final observations")
+    if r.judgment == "TypedArrayDelete.Pass":
+        return "typed-storage", NAMESPACE + "Files.typed_delete", (
+            "deletion with the source mode and detach host"), (
+            "a verified deletion trace in the chosen mode")
+    if r.judgment == "TypedArrayResize.Pass":
+        return "typed-storage", NAMESPACE + "Files.typed_resize", (
+            "typed resize decisions, updates and resulting bytes"), (
+            "a file trace for every selected policy and byte order")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1430,6 +1447,7 @@ def ledgers(rows, definitions):
                        "typed-frames": "receiver identity and call arguments for each typed or forwarded traversal",
                        "typed-mutation": "typed array callback and search traces",
                        "array-updates": "array species edit and typed store traces",
+                       "typed-storage": "array callbacks, typed deletion, storage and resizing",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1531,7 +1549,8 @@ def verify_tables(ledger, judgments, names):
             and counts["typed-frames"] == 8
             and counts["typed-mutation"] == 8
             and counts["array-updates"] == 6
-            and counts[""] == 1781, "program adapters")
+            and counts["typed-storage"] == 8
+            and counts[""] == 1773, "program adapters")
     return counts
 
 
