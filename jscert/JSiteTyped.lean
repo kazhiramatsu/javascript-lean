@@ -1,4 +1,4 @@
-import JSiteTypedAddress
+import JSiteTypedDeclarations
 
 /-!
 Only typed operations producing a tracked type require a transfer rule.
@@ -42,6 +42,7 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group1 h =>
     cases h with
+    | add_infos_prog_2 => exact markProgram
     | String_length_1 => exact textLength
     | None_0 => exact noneRule
     | Some_1 => exact someRule
@@ -89,6 +90,7 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group5 h =>
     cases h with
+    | prog_funcdecl_1 => exact programFunctions
     | object_with_primitive_value_2 => exact objectPrimitive
     | object_with_details_8 => exact objectDetails
     | object_with_get_2 => exact objectSlot r369 "object_get_" (fun _ _ => rfl)
@@ -119,6 +121,8 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group3 h =>
     cases h with
+    | funcbody_prog_1 => exact bodyProgram
+    | funcdecl_body_1 => exact declarationBody
     | env_record_write_3 => exact writeEnv
     | env_record_write_decl_env_5 => exact writeDeclaration
     | execution_ctx_initial_1 => exact initialContext
@@ -130,6 +134,8 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
   | group9 h => cases h <;> exact unrelated rfl
   | group10 h =>
     cases h with
+    | element_stat_1 => exact elementStatement
+    | element_func_decl_3 => exact elementFunction
     | env_record_decl_1 => exact decl
     | env_record_object_2 => exact envObject
     | _ => exact unrelated rfl
@@ -137,6 +143,8 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
   | group12 h => cases h <;> exact unrelated rfl
   | group13 h =>
     cases h with
+    | funcbody_intro_2 => exact buildBody
+    | literal_string_1 => exact literalText
     | native_error_range_0 => exact simple (s:=.t_native_error) r315 (fun _ => ⟨"native_error_range",rfl,by decide⟩)
     | native_error_ref_0 => exact simple (s:=.t_native_error) r316 (fun _ => ⟨"native_error_ref",rfl,by decide⟩)
     | native_error_syntax_0 => exact simple (s:=.t_native_error) r317 (fun _ => ⟨"native_error_syntax",rfl,by decide⟩)
@@ -195,6 +203,7 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | prealloc_string_proto_to_string_0 => exact preset r430
   | group15 h =>
     cases h with
+    | prog_intro_2 => exact programRule
     | prealloc_string_proto_value_of_0 => exact preset r431
     | prealloc_throw_type_error_0 => exact preset r432
     | _ => exact unrelated rfl
@@ -238,6 +247,10 @@ theorem typed {a x} (h : Has a x) : Stable a x := by
   | unbox _ h => exact h _ (List.mem_singleton_self _)
   | member _ pos h => exact h.2 _ pos
     -- The sequence stores its elements even if the full list isn't clean.
+  | astBool _ => exact fun _ => .inr rfl
+  | astNumber _ _ => exact fun _ => .inr rfl
+  | astNull => exact fun _ => .inl rfl
+  | decl _ _ _ _ _ body => exact declaration _ _ _ body
   | readObj _ _ found state _ => exact fun _ => Frame.objectAt state found
   | readEnv _ _ found state _ => exact Frame.envAt state found
   | objPart _ row => exact fun _ => fromEnv row

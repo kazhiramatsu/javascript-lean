@@ -211,6 +211,22 @@ class Safety(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "positive guard"):
             sites.sites_guards.accepted(sites.Solver({}), negated, {"z"})
 
+    def test_strict_and_accessors(self):
+        rows = self.indexes["sites-conditional.csv"] + self.indexes["sites-local.csv"]
+        strict = [r for r in rows if r["function"] == "funcbody_is_strict_1"]
+        self.assertEqual(Counter(sites.key(r) for r in strict),
+                         Counter(sites.key(r) for r in self.rows if r["function"] == "funcbody_is_strict_1"))
+        annotated, = [r for r in rows if r["function"] == "prog_intro_strictness_1"
+                      and r["constructor"] == "red_javascript_intro"]
+        self.assertEqual((annotated["premise"], annotated["assumptions"]), ("3", "g2;i1"))
+        accessor, = [r for r in rows if r["function"] == "attributes_accessor_intro_4"
+                     and r["constructor"] == "red_spec_arguments_object_map_6"]
+        self.assertEqual(accessor["assumptions"], "i3")
+        # The after-bind inputs are known value lists. The array split
+        # introduces two witnesses, whose cleanliness is not yet available.
+        pending = [r for r in self.indexes["sites-open.csv"] if r["function"] == "LibList_append_2"]
+        self.assertEqual({r["constructor"] for r in pending}, {"red_expr_array_1", "red_expr_array_3_none"})
+
     def test_heap_operands(self):
         tracked = {"object_alloc_2", "object_write_3", "env_record_write_decl_env_5",
                    "prealloc_native_error_proto_1"}

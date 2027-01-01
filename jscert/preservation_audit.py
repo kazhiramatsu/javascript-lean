@@ -55,6 +55,10 @@ MODULES = (
     "JPreservationCanonicalExample", "JPreservationCanonicalUse",
     "JPreservationGlobalView", "JPreservationGlobalSelect", "JPreservationGlobalLayout",
     "JPreservationGlobalOwn",
+    "JPreservationGlobalRead", "JPreservationGlobalNext", "JPreservationGlobalHas",
+    "JPreservationGlobalEnv", "JPreservationGlobalWitness", "JPreservationGlobalInitial",
+    "JPreservationGlobalSetup", "JPreservationGlobalDecl", "JPreservationGlobalProbe",
+    "JPreservationGlobalBinding",
 )
 
 

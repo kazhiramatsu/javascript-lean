@@ -14,6 +14,7 @@ import JInvariant
 import JPreservation
 import JAccessorSite
 import JGuardTests
+import JSourceLengths
 import JTryReview
 import JTryExecution
 import JCounterExamples
@@ -210,6 +211,10 @@ import JComposeChecks
 #print axioms JsProof.JSCert.Typed.Execution.GuardTests.rejected_fault
 #print axioms JsProof.JSCert.Typed.Execution.GuardTests.caller_controls
 #print axioms JsProof.JSCert.Typed.Execution.GuardTests.caller_hidden_lookup
+#print axioms JsProof.JSCert.Source.Width.list_guard
+#print axioms JsProof.JSCert.Source.Width.string_guard
+#print axioms JsProof.JSCert.Source.Width.elision_length
+#print axioms JsProof.JSCert.Source.Width.string_length
 #print axioms JsProof.JSCert.Typed.ReferenceTry.throwLiteral
 #print axioms JsProof.JSCert.Typed.ReferenceTry.rawThrow
 #print axioms JsProof.JSCert.Typed.ReferenceTry.goodThrow

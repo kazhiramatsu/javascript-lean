@@ -14,7 +14,7 @@ MODULES = (
     "JComposition", "JOpenIntro", "JOpenAudit",
     "JHeapKeys", "JHeapThrower", "JHeapObject", "JHeapInventory", "JHeapDomain",
     "JHeapReferences", "JHeapAllocation", "JHeapInvariant", "JInvariant", "JPreservation",
-    "JAccessorSite", "JGuardTests",
+    "JAccessorSite", "JGuardTests", "JSourceLengths",
     "JTryReview", "JTryExecution", "JCounterExamples", "JSequence", "JComposeChecks",
 )
 GENERATED = {"JExecution", "JExecutionIntro", "JExecutionAudit", "JOpenIntro", "JOpenAudit"}

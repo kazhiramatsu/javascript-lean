@@ -14,10 +14,13 @@ else:
     import erase_audit
     import erase_rules
 
-MODULES = ("JSourceGlobal", "JSourceGlobalRun")
+MODULES = tuple("JSourceGlobal" + suffix for suffix in (
+    "", "Run", "Finish", "Dispatch", "Only"))
 AUDIT = "JSourceGlobalAudit"
 NS = "JsProof.JSCert.Source.Global."
-REQUIRED = ("getter", "setter", "extensible", "property", "own", "accepted", "pair", "preserved")
+REQUIRED = ("getter", "setter", "extensible", "property", "own", "accepted", "pair", "preserved",
+            "finish", "choose_default", "exclusive", "unchanged", "all_outcomes", "never_false",
+            "no_rejection")
 COQ = ["global_binding", "nan_binding", "property", "own", "rejected", "accepted", "some_rejection"]
 
 
@@ -32,7 +35,7 @@ def inventory(write=False):
     erase_rules.require(headers == prints == COQ, "unexpected global theorem or assumption inventory")
     erase_rules.require(not re.search(r"\b(?:[Aa]dmitted|[Aa]dmit|[Aa]xiom|Parameter|Conjecture)\b", coq),
                         "unchecked Coq declaration in global branch")
-    source = "import JSourceGlobalRun\n\n" + "".join(
+    source = "import JSourceGlobalOnly\n\n" + "".join(
         "#print axioms " + name + "\n" for name in names)
     if write:
         (erase_rules.HERE / (AUDIT + ".lean")).write_bytes(source.encode())

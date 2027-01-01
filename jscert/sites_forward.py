@@ -101,7 +101,27 @@ CLEAN_ARGS = {
     "prealloc_native_error_1": "Stored.safeError",
     "prealloc_native_error_proto_1": "Stored.safeErrorProto",
     "env_record_write_decl_env_5": "Stored.safeDeclare",
+    "prog_intro_strictness_1": "Stored.readStrict",
+    "prog_funcdecl_1": "Stored.readFunctions",
+    "funcbody_prog_1": "Stored.readProgram",
+    "funcbody_is_strict_1": "Stored.readBodyStrict",
+    "funcdecl_name_1": "Stored.readName",
+    "funcdecl_parameters_1": "Stored.readParams",
+    "funcdecl_body_1": "Stored.readBody",
+    "convert_literal_to_prim_1": "Stored.readLiteral",
 }
+
+def typed_rule(expr):
+    if expr.fn == "LibList_append_2" and tuple(expr.types) == (".t_value",):
+        return "Stored.appendValues", expr.children
+    if expr.fn == "attributes_accessor_intro_4":
+        g, s, e, c = expr.children
+        if g.fn == s.fn == "value_object_1":
+            return "Stored.installAccessors", [g.children[0], s.children[0], e, c]
+    if name := CLEAN_ARGS.get(expr.fn):
+        return name, expr.children
+    return None
+
 
 # Each listed theorem takes a typed term and *independent* evidence that
 # it is clean. No representation can be manufactured from typing alone.

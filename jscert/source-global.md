@@ -23,6 +23,20 @@ continuation with known attributes. The following checks start at
   comparison uses the decoded JavaScript Number. The independent
   ordinary-object update returns the original object, and the included
   descriptor continuation has only the true outcome.
+* [JSourceGlobalFinish.lean](JSourceGlobalFinish.lean) and
+  [JSourceGlobalDispatch.lean](JSourceGlobalDispatch.lean) invert each
+  method call. They use the execution-head classification and
+  [the known-property read](JPreservationGlobalOwn.lean) to rule out
+  an alternative state, an unrelated read result and an accidental
+  dispatch to an array or arguments method. [Global.unchanged](JSourceGlobalOnly.lean)
+  gives both existence and uniqueness, from the method entry to the
+  final result, for any well-formed state and existing descriptor with
+  ordinary slots and a contained patch. The input location and Throw
+  argument must be free of internal faults, and the key must encode a
+  string. The result is independent of the object's extensibility.
+  Applied to the initial state, `Global.no_rejection` excludes the exact
+  two-word disjunction that `SourceGlobal.some_rejection` derives on the
+  original side.
 
 This is a difference at the interface accepting raw binary64 inputs.
 The [projection to binary64 words](source-bits.md) explains why the

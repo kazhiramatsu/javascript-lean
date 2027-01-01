@@ -376,10 +376,11 @@ class Composition(Solver):
 
     def forward(self, expr):
         super().forward(expr)
-        if name := sites_forward.CLEAN_ARGS.get(expr.fn):
-            proofs = [self.known.get(x.text) for x in expr.children]
+        if rule := sites_forward.typed_rule(expr):
+            name, operands = rule
+            proofs = [self.known.get(x.text) for x in operands]
             if all(proofs):
-                term = apply(name, [*(x.text for x in expr.children), *(p.proof for p in proofs)])
+                term = apply(name, [*(x.text for x in operands), *(p.proof for p in proofs)])
                 self.offer(expr, derived(term + ".2", *proofs))
         if expr.fn.startswith("descriptor_with_"):
             self.descriptor(expr)
@@ -487,9 +488,9 @@ HEADER = [f"namespace {NS}", "open Concrete Objects Values",
           "set_option maxRecDepth 16000", "set_option maxHeartbeats 4000000"]
 CHUNK = 360
 TYPED_UNITS = (
-    "JSiteTypedLayout", "JSiteTypedShape", "JSiteTypedSteps", "JSiteTypedFields",
+    "JSiteTypedLayout", "JSiteTypedProgram", "JSiteTypedShape", "JSiteTypedSteps", "JSiteTypedFields",
     "JSiteTypedNumbers", "JSiteTypedObjects", "JSiteTypedState", "JSiteTypedAddress",
-    "JSiteTyped", "JSiteTypedRecord",
+    "JSiteTypedDeclarations", "JSiteTyped", "JSiteTypedRecord", "JSiteTypedReads",
 )
 SIDE_UNITS = {
     "JSiteCallerAudit": ("CallerSite", ("JSiteCaller", "JSiteCallerExamples")),
@@ -629,7 +630,7 @@ def modules(uniques):
             if level == "Representation":
                 imports = ["import JSiteForms", "import JProofSyntaxOps", "import JProofStore"]
             if level == "Derived":
-                imports = ["import JSiteConvert", "import JSiteTypedRecord"]
+                imports = ["import JSiteConvert", "import JSiteTypedReads"]
             sources[title] = [*imports, "", *HEADER]
             for name, statement, proof in ordinary[offset:offset + CHUNK]:
                 positions[name] = title, len(sources[title]) + 1

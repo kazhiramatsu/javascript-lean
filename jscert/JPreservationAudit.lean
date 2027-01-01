@@ -112,6 +112,16 @@ import JPreservationGlobalView
 import JPreservationGlobalSelect
 import JPreservationGlobalLayout
 import JPreservationGlobalOwn
+import JPreservationGlobalRead
+import JPreservationGlobalNext
+import JPreservationGlobalHas
+import JPreservationGlobalEnv
+import JPreservationGlobalWitness
+import JPreservationGlobalInitial
+import JPreservationGlobalSetup
+import JPreservationGlobalDecl
+import JPreservationGlobalProbe
+import JPreservationGlobalBinding
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -912,3 +922,61 @@ import JPreservationGlobalOwn
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Global.own_selected
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Global.own_known
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Global.own_missing
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.follow_missing
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.follow_default
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.follow
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.null_value
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.null_impossible
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.prototype_done
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.prototype_next
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.lookup_missing
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.bit_out
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.false_bit
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.has_result
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.has_default
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.has_missing
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.object_binding
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.globalEnv_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.globalRecord_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.identifier_missing
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.same_reply
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.has_method
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.own_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.follow_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.lookup_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.location
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.spelling
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.notFound_result
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.has_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.identifier_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.read_key
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.initial_checks
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.initial_miss
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.initial_scope
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.global_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.global_ct
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.nil_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.not_function
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.differ
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.not_eval
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.cons_nonempty
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.cons_root
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.initial_root
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.variable_head
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.void_result
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.six
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.seven
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.eight
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.functions_empty
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.variables_empty
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.variables
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.after_probe
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.guard8
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.probe_arguments
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.after_functions
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.setup_functions
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.not_a_call
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.binding_result
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.invocation
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.binding_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.binding_iff

@@ -27,8 +27,8 @@ Proof. intros x y H. unfold packL in H. inversion H. reflexivity. Qed.
 
 Theorem move_Anew : forall (bconfig : bool) (d : descriptor),
   d = packA (attributes_data_intro undef true true bconfig) <->
-  exists Anew : attributes_data,
-    Anew = attributes_data_intro undef true true bconfig /\ d = packA Anew.
+  @ex attributes_data (fun Anew =>
+    Anew = attributes_data_intro undef true true bconfig /\ d = packA Anew).
 Proof.
   intros bconfig d. split.
   intro H. exists (attributes_data_intro undef true true bconfig). split. reflexivity. exact H.
@@ -36,7 +36,7 @@ Proof.
 Qed.
 
 Theorem move_lv : forall (lo : object_loc) (v : value),
-  v = packL lo <-> exists lv : object_loc, lv = lo /\ v = packL lv.
+  v = packL lo <-> @ex object_loc (fun lv => lv = lo /\ v = packL lv).
 Proof.
   intros lo v. split.
   intro H. exists lo. split. reflexivity. exact H.

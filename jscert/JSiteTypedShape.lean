@@ -1,4 +1,4 @@
-import JSiteTypedLayout
+import JSiteTypedProgram
 
 /-!
 A fragment of shape information already follows from the *construction*
@@ -20,6 +20,7 @@ def valueList : Ty → Bool
   | _ => false
 
 def tracked : Ty → Bool
+  | .t_prog | .t_element | .t_funcbody | .t_funcdecl | .t_literal => true
   | .t_state | .t_object | .t_execution_ctx | .t_env_record => true
   | .t_object_loc | .t_prealloc | .t_native_error => true
   | .t_int | .t_number | .t_unary | .t_math | .t_bits | .t_specfn | .t_conv => true
@@ -35,6 +36,11 @@ def Stable : Ty → T → Prop
       ∀ y ∈ x.args, Stable a y
   | .opt a, x => ∀ y ∈ x.args, Stable a y
   | .pair a b, x => ∀ y z, x = pair y z → Stable a y ∧ Stable b z
+  | .t_prog, x => x.ok = true → Program x
+  | .t_element, x => x.ok = true → Item x
+  | .t_funcbody, x => x.ok = true → Body x
+  | .t_funcdecl, x => x.ok = true → Declaration x
+  | .t_literal, x => x.ok = true → x = atom "literal_null" ∨ x.args.length = 1
   | .t_state, x => Frame x
   | .t_object, x => x.ok = true → Record x
   | .t_execution_ctx, x => x.ok = true → ∃ l v t b, x = ctx l v t b
