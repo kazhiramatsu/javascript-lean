@@ -373,6 +373,8 @@ const MODEL: &[Module] = embedded!(
     FlowChainLink,
     FlowChainCons,
     FlowChainWitness,
+    FlowPowerValue,
+    FlowEagerRules,
     FlowProxyMatch,
     FlowCoercionAttempt,
     FlowCoercionOrdinary,

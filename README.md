@@ -114,6 +114,11 @@ In [keyedInput](examples/flow/keyedinput.mjs), a user-defined
 after that write and preserves the symbol it returns as a property key.
 It covers every argument list in the initial realm.
 
+[Power](examples/flow/power.mjs) checks `(-1n) ** n` for every BigInt
+exponent, including the `RangeError` for negative inputs. Its
+[second contract](examples/flow/Power.lean) checks `x **= 2n` for BigInts
+with at most 4,096 magnitude bits. Both functions preserve the caller's heap.
+
 [Maybe](examples/flow/maybe.mjs) calls `obj?.f?.()`. The
 [proof](examples/flow/Maybe.lean) covers a nullish object or an ordinary
 object with its own data property `f` holding a nullish value or the

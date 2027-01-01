@@ -24,6 +24,7 @@ def arithmetic (op : Binary) (x y : Number) : Option Number :=
   | .mul => BinaryArithmetic.product x y
   | .div => BinaryArithmetic.quotient x y
   | .rem => BinaryArithmetic.remainder x y
+  | .exp => NumberExponent.run x y
   | _ => none
 
 def binary (op : Binary) (x y : Number) : Option (Exit Val) :=
@@ -50,7 +51,7 @@ def mixed (op : Binary) (bigFirst : Bool) (z : Int) (x : Number) : Option (Exit 
   | .gt => some (.ok (flag (decide (mixedLess (!bigFirst) z x = some true))))
   | .le => some (.ok (flag (decide (mixedLess (!bigFirst) z x = some false))))
   | .ge => some (.ok (flag (decide (mixedLess bigFirst z x = some false))))
-  | .add | .sub | .mul | .div | .rem => some (.error .typeError)
+  | .add | .sub | .mul | .div | .rem | .exp => some (.error .typeError)
   | _ => none
 
 variable {x y out : Number} {n d : Int}

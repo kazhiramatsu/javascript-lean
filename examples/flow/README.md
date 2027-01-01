@@ -808,6 +808,31 @@ before the observable tag lookup. A revoked proxy fails at that first step.
 A string-valued getter can override the tag. A different value leaves the
 original tag in place.
 
+## Exponentiation and assignment
+
+[Power](power.mjs) has two functions. The [contracts](Power.lean) prove that
+`(-1n) ** n` raises `RangeError` for every negative BigInt exponent and
+returns the integer power for all nonnegative BigInt exponents. The other
+function returns the value of `x **= 2n`. The changed parameter is local
+and the heap remains unchanged.
+
+The reader groups `a ** b ** c` as `a ** (b ** c)`. A unary expression
+on the left needs parentheses under [ECMA-262 §13.6](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-exp-operator).
+The [evaluation rules](../../lean/FlowEagerRules.lean) include both directions
+of the correspondence. Compound assignment saves its reference before the
+read. It evaluates the right side, converts the operands in order and
+performs the write only on success. Each failure keeps that stage's heap.
+
+[BigInt powers](../../lean/FlowPowerValue.lean) use the same bound as the
+Test262 BigInt profile. For a base other than `0n`, `1n` or `-1n`,
+the magnitude bit count times the exponent must be at most 8,192.
+For the square this admits every magnitude of at most 4,096 bits.
+A negative exponent raises `RangeError` before any size check. The
+[Number model](../../lean/Test262NumberExponent.lean) covers the specified
+boundary cases, including signed zero, NaN and infinity. Ordinary finite
+powers such as `2 ** 3` still need an implementation-specific approximation
+rule. A missing rule or an exceeded budget blocks verification.
+
 ## Optional chains
 
 [Maybe](maybe.mjs) checks `obj?.f?.()`. The [contracts](Maybe.lean)

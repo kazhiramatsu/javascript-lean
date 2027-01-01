@@ -74,7 +74,7 @@ def primitiveBinary (op : Binary) (x y : Val) : Option Reply :=
     | .primitive (.big n),.primitive (.text s) => compareInteger op true n s
     | .primitive (.text s),.primitive (.big n) => compareInteger op false n s
     | _,_ => do binary op (← converted x) (← converted y)
-  | .sub | .mul | .div | .rem => do binary op (← converted x) (← converted y)
+  | .sub | .mul | .div | .rem | .exp => do binary op (← converted x) (← converted y)
 
 def incremented (increment : Bool) (v : Val) : Option Reply :=
   let one := match v with

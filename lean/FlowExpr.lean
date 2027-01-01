@@ -25,6 +25,7 @@ private def precedence : Binary → Nat
   | .lt | .le | .gt | .ge => 6
   | .add | .sub => 7
   | .mul | .div | .rem => 8
+  | .exp => 9
 
 private def target : Expr → Bool
   | .ident _ | .get .. | .index .. | .superGet .. | .privateGet .. | .fixed _ => true
@@ -227,7 +228,7 @@ private def classExpression (block : Read (List Stmt)) (parse : Parse)
       | ⟨.bang,_,_⟩ :: _ | ⟨.op .sub,_,_⟩ :: _ | ⟨.op .add,_,_⟩ :: _ | ⟨.update _,_,_⟩ :: _ =>
         failAt more "expected left-hand side expression after extends"
       | _ =>
-        let (p,tail) ← parse 11 more
+        let (p,tail) ← parse 12 more
         pure (some p.value,tail)
     | _ => pure (none,rest)
   let ((ctor,members),more) ← classBody block parse budget (← expect .lc "expected class body" tail)
@@ -279,7 +280,7 @@ private def fields (block : Read (List Stmt)) (parse : Parse) (hasProto : Bool) 
     | _ => failAt tail "expected ',' or '}' in object literal"
 
 private def unary (parse : Parse) (op : Unary) (ts : Tokens) : Result (Expr × Tokens) := do
-  let (arg, rest) ← parse 9 ts
+  let (arg, rest) ← parse 10 ts
   return (.unary op arg.value, rest)
 
 private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × Tokens) := do
@@ -312,9 +313,9 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
     | ⟨.bang,_,_⟩ :: _ | ⟨.op .sub,_,_⟩ :: _ | ⟨.op .add,_,_⟩ :: _ | ⟨.update _,_,_⟩ :: _ =>
       failAt rest "expected a constructor expression"
     | _ =>
-      -- Floor 10 includes computed and dotted names, leaving this new's
+      -- Floor 11 includes computed and dotted names, leaving this new's
       -- arguments outside its operand. A grouped call can still be a target.
-      let (ctor, tail) ← parse 10 rest
+      let (ctor, tail) ← parse 11 rest
       match tail with
       | ⟨.lp,_,_⟩ :: after =>
         let (args, more) ← arguments parse budget after
@@ -322,17 +323,17 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
       | _ => return (.construction ctor.value [],tail)
   | .word "void" => unary parse .voidOp rest
   | .word "delete" =>
-    let (arg, tail) ← parse 9 rest
+    let (arg, tail) ← parse 10 rest
     if arg.value.privateTarget then failAt ts "private references cannot be deleted"
     match arg.value with
     | .ident _ =>
       failAt ts "cannot delete an unqualified name in a module"
     | _ => return (.delete arg.value, tail)
   | .word "typeof" =>
-    let (arg, tail) ← parse 9 rest
+    let (arg, tail) ← parse 10 rest
     return (.typeOf arg.value, tail)
   | .update increment =>
-    let (operand, tail) ← parse 9 rest
+    let (operand, tail) ← parse 10 rest
     if !target operand.value then failAt ts "invalid update target"
     return (.update increment false operand.value, tail)
   | .op .sub => unary parse .neg rest
@@ -391,7 +392,7 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
   | n+1, left, t :: ts => do
     match t.kind with
     | .optional =>
-      if floor = 10 then failAt (t :: ts) "parenthesize an optional constructor"
+      if floor = 11 then failAt (t :: ts) "parenthesize an optional constructor"
       let (links, rest) ← chainTail parse n [] (t :: ts)
       more parse floor false n ⟨.chain left.value links, none⟩ rest
     | .dot =>
@@ -418,7 +419,7 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
         | _, _ => .index left.value field
       more parse floor false n ⟨member, none⟩ rest
     | .lp =>
-      if floor = 10 then return (left, t :: ts)
+      if floor = 11 then return (left, t :: ts)
       let (args, tail) ← arguments parse n ts
       more parse floor false n ⟨Expr.application left.value args, none⟩ tail
     | .word "instanceof" =>
@@ -432,7 +433,8 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
     | .op op =>
       let power := precedence op
       if power < floor then return (left, t :: ts)
-      let (right, rest) ← parse (power+1) ts
+      -- The right operand of ** is itself an ExponentiationExpression.
+      let (right, rest) ← parse (if op = .exp then power else power+1) ts
       let tag := family op
       if conflicts tag left.nullish || conflicts tag right.nullish then
         failAt (t :: ts) "parenthesize a mix of '??' and '&&' or '||'"
@@ -443,7 +445,7 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
       let (no, rest) ← parse 1 (← expect .colon "expected ':' in conditional" tail)
       return (⟨.choose left.value yes.value no.value, none⟩, rest)
     | .update increment =>
-      if floor ≥ 10 || t.line then return (left, t :: ts)
+      if floor ≥ 11 || t.line then return (left, t :: ts)
       if !target left.value then failAt (t :: ts) "invalid update target"
       let out := Part.mk (.update increment true left.value) none
       match ts with
@@ -485,6 +487,13 @@ private def concise (block : Read (List Stmt)) (parse : Parse) : Read (List Stmt
     let (e, tail) ← parse 1 ts
     return ([.ret e.value], tail)
 
+-- Exponentiation accepts an UpdateExpression on the left. Grouping
+-- admits a unary expression by making it a PrimaryExpression.
+private def unaryStart : Tokens → Bool
+  | ⟨.bang,_,_⟩ :: _ | ⟨.op .sub,_,_⟩ :: _ | ⟨.op .add,_,_⟩ :: _
+  | ⟨.word "void",_,_⟩ :: _ | ⟨.word "typeof",_,_⟩ :: _ | ⟨.word "delete",_,_⟩ :: _ => true
+  | _ => false
+
 private def climb (block : Read (List Stmt)) : Nat → Parse
   | 0, _, ts => failAt ts "expression nesting limit"
   | n+1, floor, ts => do
@@ -497,6 +506,8 @@ private def climb (block : Read (List Stmt)) : Nat → Parse
         let (right,rest) ← climb block n 7 tail
         return ← more (climb block n) floor false (n+1) ⟨.privateIn name right.value,none⟩ rest
     let (first, rest) ← atom block (climb block n) (n+1) ts
+    if let ⟨.op .exp,_,_⟩ :: _ := rest then
+      if unaryStart ts then failAt rest "parenthesize a unary expression before '**'"
     let direct := match ts with
       | ⟨.word _,_,_⟩ :: _ => true
       | _ => false

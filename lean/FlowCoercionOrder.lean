@@ -46,6 +46,10 @@ theorem object_left (matched : Operator op code) (i : Nat) (y : Val) :
     change ((Test262.NumericText.toNumber units).map number >>= fun n =>
       binary .rem (.object i) n) = none
     cases Test262.NumericText.toNumber units <;> rfl
+  case exp.primitive.text units =>
+    change ((Test262.NumericText.toNumber units).map number >>= fun n =>
+      binary .exp (.object i) n) = none
+    cases Test262.NumericText.toNumber units <;> rfl
 
 theorem object_right (matched : Operator op code) (x : Val) (i : Nat) :
     primitiveBinary op x (.object i) = none := by
@@ -68,6 +72,10 @@ theorem object_right (matched : Operator op code) (x : Val) (i : Nat) :
   case rem.primitive.text units =>
     change ((Test262.NumericText.toNumber units).map number >>= fun n =>
       binary .rem n (.object i)) = none
+    cases Test262.NumericText.toNumber units <;> rfl
+  case exp.primitive.text units =>
+    change ((Test262.NumericText.toNumber units).map number >>= fun n =>
+      binary .exp n (.object i)) = none
     cases Test262.NumericText.toNumber units <;> rfl
 
 theorem addition_plan (m : Module) (x y : Val) :

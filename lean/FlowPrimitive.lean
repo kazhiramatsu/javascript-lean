@@ -57,11 +57,22 @@ def unary (op : Unary) (v : Val) : Option (Exit Val) :=
     | .primitive (.big z) => some (.ok (big (-z)))
     | .primitive d => (numeric d).map fun n => .ok (number n.negate)
 
+/-- ECMA-262 §6.1.6.2.3. As in the BigInt profile, only materialization
+has a size budget. It cannot mask the negative exponent exception. -/
+def powerBig (x y : Int) : Option (Exit Val) :=
+  if y < 0 then some (.error .rangeError)
+  else if x = 0 then some (.ok (big (if y = 0 then 1 else 0)))
+  else if x = 1 then some (.ok (big 1))
+  else if x = -1 then some (.ok (big (if y % 2 = 0 then 1 else -1)))
+  else if (x.natAbs.log2+1) * y.toNat ≤ 8192 then some (.ok (big (x^y.toNat)))
+  else none
+
 private def integers (op : Binary) (x y : Int) : Option (Exit Val) :=
   match op with
   | .add => some (.ok (big (x+y)))
   | .sub => some (.ok (big (x-y)))
   | .mul => some (.ok (big (x*y)))
+  | .exp => powerBig x y
   | .div => if y = 0 then some (.error .rangeError) else some (.ok (big (x.tdiv y)))
   | .rem => if y = 0 then some (.error .rangeError) else some (.ok (big (x.tmod y)))
   | .lt => some (.ok (flag (decide (x < y))))
