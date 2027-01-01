@@ -30,6 +30,6 @@ completionFlow,test/language/statements/try/cptn-catch.js,f7de3b6dc00c3891ad10fb
 completionFlow,test/language/statements/try/cptn-finally-from-catch.js,1c9053ba0c444224b5f65a65f2746b920eb9d63cae14dc9c7c7e5dcd493644e2,FTFT,FTFT
 completionFlow,test/language/statements/try/cptn-finally-skip-catch.js,0bb64a4a5a88dd339275edd2e62b35b881f6162603b970917f55aaf2bdbbfb54,FFFFTTTT,FFFFTTTT
 completionFlow,test/language/statements/try/cptn-finally-wo-catch.js,3844e060a9048b34e23104a57b378844bf32e5da68928201ec4db35bd9894fb9,FTFT,FTFT
-completionFlow,test/language/statements/try/cptn-try.js,840c745028e71d1cf845971b7c7f231df014d3de32bd036805e88174976da155,FFTT,FFTT
+completionFlow,test/language/statements/try/cptn-try.js,840c745028e71d1cf845971b7c7f231df014d3de32bd036805e88174976da155,FTFT,FTFT
 completionFlow,test/language/statements/while/cptn-abrupt-empty.js,e676d38fd1a72d464080175d65a68400b623953b7366f407047e8fad20c775a0,FTFT,FTFT
 completionFlow,test/language/statements/while/cptn-no-iter.js,52c3ac99999652e3272aee32c479396bc8f12970df930a58752cd743d447baed,FF,FF
