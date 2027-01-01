@@ -62,7 +62,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelViewCreation",
          "JModelViewUpdates",
          "JModelArrayBrand",
-         "JModelBufferAttempts")
+         "JModelBufferAttempts",
+         "JModelBufferWindow")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1428,6 +1429,18 @@ def mapped(r):
         return "buffer-attempts", NAMESPACE + "Files.typed_species_identity", (
             "the identity of typed species arguments"), (
             "all returned views and identity assertions")
+    if r.judgment == "RegExpArray.Pass":
+        return "buffer-regions", NAMESPACE + "Files.reg_exp_array", (
+            "comparison of a regular expression result and its expected array"), (
+            "a matching array with every property observation checked")
+    if r.judgment == "BufferSlice.Pass":
+        return "buffer-regions", NAMESPACE + "Files.buffer_slice", (
+            "region selection and reentrant species construction"), (
+            "all observed bytes and object slots")
+    if r.judgment == "BufferMove.Pass":
+        return "buffer-regions", NAMESPACE + "Files.buffer_move", (
+            "buffer transfer and detachment"), (
+            "all observed bytes and object slots")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1546,6 +1559,7 @@ def ledgers(rows, definitions):
                        "view-access": "typed species lookup, view changes and array shadowing",
                        "array-brands": "array branding, typed species bounds and buffer creation",
                        "buffer-attempts": "Buffer reentry and species arguments",
+                       "buffer-regions": "Buffer observations and regular expression result comparisons",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1653,7 +1667,8 @@ def verify_tables(ledger, judgments, names):
             and counts["view-access"] == 6
             and counts["array-brands"] == 7
             and counts["buffer-attempts"] == 6
-            and counts[""] == 1745, "program adapters")
+            and counts["buffer-regions"] == 3
+            and counts[""] == 1742, "program adapters")
     return counts
 
 
