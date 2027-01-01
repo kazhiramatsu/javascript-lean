@@ -3,9 +3,53 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 23797,
-    "variants": 46852,
+    "files": 24074,
+    "variants": 47406,
     "profiles": {
+      "classAccessorKeys": {
+        "files": 10,
+        "variants": 20
+      },
+      "superPoison": {
+        "files": 4,
+        "variants": 8
+      },
+      "proxyOrigin": {
+        "files": 65,
+        "variants": 130
+      },
+      "proxyOriginRealm": {
+        "files": 32,
+        "variants": 64
+      },
+      "objectBox": {
+        "files": 69,
+        "variants": 138
+      },
+      "asyncPromiseInputs": {
+        "files": 21,
+        "variants": 42
+      },
+      "asyncPromiseInputsHelper": {
+        "files": 5,
+        "variants": 10
+      },
+      "asyncPromiseMixed": {
+        "files": 4,
+        "variants": 8
+      },
+      "asyncPromiseMixedHelper": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncPromiseDispatch": {
+        "files": 18,
+        "variants": 36
+      },
+      "temporalSpanSeries": {
+        "files": 48,
+        "variants": 96
+      },
       "classFieldKeys": {
         "files": 4,
         "variants": 8

@@ -263,6 +263,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Boxing, proxy realms, promise inputs and calendar spans](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53190636802) | `6b885bd7` | 277 files and 554 modes across 84 batches. No observed differences or diagnostic findings. |
 | [Promise settlement, calendar records and computed fields](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53188995878) | `b71b8599` | 440 files, 880 modes and 120 batches. Six diagnostic findings are separate. No observed mode differences. |
 | [Native errors and catch bindings](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53188818058) | `f7c93d24` | 24 source-bound clients, 1,082 Flow audit entries, 3,024 Node observations and 40 Rust tests. |
 | [Class initialization, generator reentry and module jobs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53186312216) | `f079c67b` | 501 files and 907 modes across 316 batches. Two observed mode differences remain separate. |

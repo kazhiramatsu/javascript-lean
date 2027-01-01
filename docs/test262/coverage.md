@@ -263,10 +263,21 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **23,797 files** (46,852 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **24,074 files** (47,406 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `classAccessorKeys` | 10 | 20 |
+| `superPoison` | 4 | 8 |
+| `proxyOrigin` | 65 | 130 |
+| `proxyOriginRealm` | 32 | 64 |
+| `objectBox` | 69 | 138 |
+| `asyncPromiseInputs` | 21 | 42 |
+| `asyncPromiseInputsHelper` | 5 | 10 |
+| `asyncPromiseMixed` | 4 | 8 |
+| `asyncPromiseMixedHelper` | 1 | 2 |
+| `asyncPromiseDispatch` | 18 | 36 |
+| `temporalSpanSeries` | 48 | 96 |
 | `classFieldKeys` | 4 | 8 |
 | `classFieldKeysLog` | 4 | 8 |
 | `classFieldValue` | 14 | 28 |
