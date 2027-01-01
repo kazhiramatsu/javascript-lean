@@ -22,7 +22,7 @@ def inner (name : Option String) (id : Nat) (frames : List Frame) : List Frame :
 def bind (s : World) (binding : Option String) (ps : List String) (body : List Stmt)
     (name : Option Values.Text) (mode : ClosureMode) : Closure :=
   ⟨ps,body,name,.undef,inner binding s.heap.nodes.length
-    (Env.share s.frames s.heap.extra.cells).1,mode⟩
+    (Env.targetFrame .undef :: (Env.share s.frames s.heap.extra.cells).1),mode⟩
 
 def register (s : World) (fn : Closure) (objects : Heap) : World :=
   let shared := Env.share s.frames s.heap.extra.cells
@@ -30,10 +30,6 @@ def register (s : World) (fn : Closure) (objects : Heap) : World :=
     closures := (s.heap.nodes.length,fn) :: s.heap.extra.closures
     cells := shared.2}
   {s with heap := {objects with extra := slots},frames := shared.1}
-
-def prototype (id : Nat) : Object :=
-  {prototype := some 0, properties :=
-    [(key "constructor",.data (.object id) true false true)]}
 
 def constructor (ps : List String) (name : Option Values.Text) (proto : Nat) : Object :=
   (surface ps name).put (key "prototype") (.data (.object proto) true false false)

@@ -39,7 +39,7 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
   | n+1, e => do
     let visit := expression nested env n
     match e with
-    | .lit _ | .self => return ()
+    | .lit _ | .self | .newTarget => return ()
     | .ident name => reference name false env
     | .arrow params body _ => nested env params body
     | .function inner params body _ =>
@@ -59,11 +59,11 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .delete a | .typeOf a | .unary _ a | .get a _ => visit a
     | .binary _ a b | .index a b => visit a; visit b
     | .choose test yes no => visit test; visit yes; visit no
-    | .call fn args => visit fn; args.forM visit
+    | .call fn args | .construct fn args => visit fn; args.forM visit
     | .objectCall _ args =>
       if env.any (fun p => p.1 == "Object") then reference "Object" false env
       args.forM visit
-    | .reflectApply args =>
+    | .reflectApply args | .reflectConstruct args =>
       if env.any (fun p => p.1 == "Reflect") then reference "Reflect" false env
       args.forM visit
     | .isArrayCall args =>

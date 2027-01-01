@@ -83,6 +83,33 @@ def iteration (m : Module) (test : Expr) (body : Stmt) (update : Option Expr) : 
       | .error .breakLoop => Act.pure .undef
       | .error e => Act.stop e
 
+namespace Construction
+
+/-- Save and restore the caller even on an abrupt exit. Only the new
+instance and the constructor's heap effects survive this boundary. -/
+def start (h : Heap) (fresh nt : Nat) (params : List String) (args : List Val)
+    (captured : List Frame) : World :=
+  ⟨h,Env.params params args :: Env.targetFrame (.object nt) :: captured,.object fresh⟩
+
+def enter (fresh nt : Nat) (params : List String) (args : List Val)
+    (captured : List Frame) (body : Action Val) : Action Val :=
+  .read fun s =>
+    .write (start s.heap fresh nt params args captured) (body.bind fun out =>
+      .read fun t => .write {s with heap := t.heap} (.done out))
+
+def initializeBody (m : Module) (i fresh nt : Nat) (args : List Val) : Action Val :=
+  match Module.functionAt m i with
+  | some fn => enter fresh nt fn.params args [] (Act.finishCall (execList m fn.body))
+  | none => .read fun s =>
+    match Module.nativeAt m i, closureAt s.heap i with
+    | none, some fn =>
+      match fn.mode with
+      | .ordinary => enter fresh nt fn.params args fn.frames (Act.finishCall (execList m fn.body))
+      | _ => .blocked "non-constructor body"
+    | _, _ => .blocked "missing constructor body"
+
+end Construction
+
 def expand (m : Module) : Request → Action Val
   | .invoke id receiver args =>
     match Module.functionAt m id with
@@ -98,6 +125,7 @@ def expand (m : Module) : Request → Action Val
           | some b => Act.enter [] receiver (.send (.invoke b.target b.receiver (b.args ++ args)))
           | none =>
             if (s.heap.node id).isSome then Act.stop .typeError else .blocked "dangling call target"
+  | .enterNew i fresh nt args => Construction.initializeBody m i fresh nt args
   | .iterate test body update => iteration m test body update
 
 def system (m : Module) (permit : Permission := fun _ _ => True) : Machine :=

@@ -35,34 +35,34 @@ theorem Module.root_valid (m : Module) : (Module.initial m).heap.Valid (some 0) 
 theorem Extension.initial (m : Module) : Extension m (Module.initial m).heap := by
   refine ⟨⟨[],(List.append_nil _).symm⟩,?_,?_,?_,?_,?_,.head _,?_,rfl,rfl,rfl⟩
   · intro i a node
-    rcases Module.initial_member (m := m) (heap_member node) with rfl | rfl | rfl
+    rcases Module.initial_member (m := m) (heap_member node) with rfl | ⟨parent,_⟩
     · trivial
-    · exact Module.root_valid m
-    · exact Module.root_valid m
+    · rw [parent]
+      exact Module.root_valid m
   · apply Objects.Heap.acyclic_of_rank (fun i => i)
     intro i j a node edge
     cases i with
     | zero => cases Option.some.inj node; cases edge
     | succ i =>
-      rcases Module.initial_member (m := m) (heap_member node) with rfl | rfl | rfl
+      rcases Module.initial_member (m := m) (heap_member node) with rfl | ⟨parent,_⟩
       · cases edge
-      · cases edge; exact Nat.succ_pos _
-      · cases edge; exact Nat.succ_pos _
+      · rw [parent] at edge
+        cases edge
+        exact Nat.succ_pos _
   · intro a mem i eq
-    rcases Module.initial_member (m := m) mem with rfl | rfl | rfl
+    rcases Module.initial_member (m := m) mem with rfl | ⟨parent,_⟩
     · cases eq
-    · cases eq; rfl
-    · cases eq; rfl
+    · rw [parent] at eq
+      cases eq
+      rfl
   · intro a mem
-    rcases Module.initial_member (m := m) mem with rfl | rfl | rfl
+    rcases Module.initial_member (m := m) mem with rfl | ⟨_,unique,_⟩
     · exact List.nodup_nil
-    · exact List.nodup_nil
-    · exact Module.prototype_unique m
+    · exact unique
   · intro a mem k d pair
-    rcases Module.initial_member (m := m) mem with rfl | rfl | rfl
+    rcases Module.initial_member (m := m) mem with rfl | ⟨_,_,valid⟩
     · cases pair
-    · cases pair
-    · exact Module.prototype_fields m k d pair
+    · exact valid _ _ pair
   · intro i mem
     cases List.mem_singleton.mp mem
     exact ⟨Nat.succ_ne_zero _,Module.past_builtins (Nat.le_refl _),_,0,true,

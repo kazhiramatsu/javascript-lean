@@ -118,7 +118,8 @@ theorem createStatic (before : Extension m s.heap)
     apply Nat.lt_of_not_ge
     intro large
     have below : m.length < i := Nat.lt_of_lt_of_le
-      (Nat.lt_of_le_of_lt (Nat.le_trans (Nat.le_succ _) (Nat.le_add_right _ _))
+      (Nat.lt_of_le_of_lt (Nat.le_trans (Nat.le_succ _)
+        (Nat.le_trans (Nat.le_add_right _ _) (Module.native_end m)))
         before.after_intrinsics) large
     rw [Module.past_functions below] at hit
     cases hit

@@ -19,6 +19,7 @@ structure World where
 /-- The caller saves its lexical environment but shares the object store. -/
 inductive Request where
   | invoke (id : Nat) (receiver : Val) (args : List Val)
+  | enterNew (id fresh newTarget : Nat) (args : List Val)
   | iterate (test : Expr) (body : Stmt) (update : Option Expr)
   deriving Repr, Lean.ToExpr
 
@@ -28,6 +29,10 @@ abbrev Machine := System World Request Reply
 abbrev Permission := Request → World → Prop
 
 namespace Env
+
+/-- Internal lexical slot. A dot cannot occur in a source identifier.
+An arrow captures the slot, whereas a nested ordinary function masks it. -/
+def targetFrame (v : Val) : Frame := [⟨"new.target",.direct v,false⟩]
 
 def params : List String → List Val → Frame
   | [], _ => []
@@ -139,6 +144,13 @@ def invoke (fn receiver : Val) (args : List Val) : Action Val :=
   match fn with
   | .object id => .send (.invoke id receiver args)
   | _ => stop .typeError
+
+def newTarget : Action Val :=
+  .read fun s =>
+    match Env.find "new.target" s.frames with
+    | some ⟨_,.direct v,false⟩ => pure v
+    | none => pure .undef
+    | _ => .blocked "invalid new.target slot"
 
 def localValue (m : Module) (x : String) : Action Val :=
   .read fun s =>

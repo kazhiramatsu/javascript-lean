@@ -58,6 +58,12 @@ creates a function. [The proof](examples/flow/Bound.lean) shows that
 calling it would violate the contract even if the caller changed
 `this` or passed more arguments. For every nonzero BigInt, calling the
 returned function computes the quotient and preserves the new heap.
+In [construct.mjs](examples/flow/construct.mjs) a plain call to `Box`
+returns its argument. Construction stores the argument on a fresh receiver.
+[The two proofs](examples/flow/Construct.lean) distinguish these outcomes
+using `new.target`. They show that `unpack(x)` returns the original value
+and describe the exact new heap for every admitted input.
+
 The [counter proof](examples/flow/Counter.lean) follows an escaping
 [arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
 call returns the next value. The result covers any finite sequence of

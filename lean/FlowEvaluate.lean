@@ -1,7 +1,7 @@
 import FlowObject
 import FlowOrdinaryFunction
 import FlowDelete
-import FlowForward
+import FlowConstruct
 
 /-!
 An expression can yield a reference until its enclosing operation
@@ -94,6 +94,13 @@ def reflectApply (m : Module) (args : Action (List Val)) : Action Val :=
     | some none => Act.stop .referenceError
     | some (some v) => callTarget m (.ref (.member v (keyValue (key "apply")))) args
 
+def reflectConstruct (m : Module) (args : Action (List Val)) : Action Val :=
+  .read fun s =>
+    match Module.reference m s "Reflect" with
+    | none => Act.bind args (Construction.reflect m)
+    | some none => Act.stop .referenceError
+    | some (some v) => callTarget m (.ref (.member v (keyValue (key "construct")))) args
+
 def checkArray (m : Module) (args : Action (List Val)) : Action Val :=
   .read fun s =>
     match Module.reference m s "Array" with
@@ -136,6 +143,7 @@ mutual
       | none => .blocked "missing loop binding"
       | some t => .write t (evaluate m update)
     | .self => .read fun s => Act.pure (.value s.receiver)
+    | .newTarget => rvalue Act.newTarget
     | .ident x => Act.pure (.ref (.localVar x))
     | .delete e =>
       Act.bind (evaluate m e) fun operand => rvalue (operand.delete m)
@@ -168,8 +176,12 @@ mutual
       Act.bind (evaluate m lhs) fun ref => rvalue (update m ref increment returnOld)
     | .call fn xs =>
       Act.bind (evaluate m fn) fun target => rvalue (callTarget m target (arguments m xs))
+    | .construct fn xs =>
+      Act.bind (force m (evaluate m fn)) fun target =>
+        rvalue (Act.bind (arguments m xs) (Construction.direct m target))
     | .objectCall method xs => rvalue (objectCall m method (arguments m xs))
     | .reflectApply xs => rvalue (reflectApply m (arguments m xs))
+    | .reflectConstruct xs => rvalue (reflectConstruct m (arguments m xs))
     | .isArrayCall xs => rvalue (checkArray m (arguments m xs))
     | .array items =>
       Act.bind (ArrayStore.allocate m 0) fun id =>

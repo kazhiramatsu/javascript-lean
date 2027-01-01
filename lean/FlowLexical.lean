@@ -12,7 +12,7 @@ namespace JsProof.Flow.Lexical
 
 mutual
   def mentions (x : String) : Expr → Bool
-    | .lit _ | .self => false
+    | .lit _ | .self | .newTarget => false
     | .ident y => x == y
     | .arrow _ body _ | .function _ _ body _ | .method _ _ body => inBlock x body
     | .nextBinding y e => x == y || mentions x e
@@ -20,8 +20,8 @@ mutual
     | .binary _ a b | .index a b | .assign a b | .modify _ a b =>
       mentions x a || mentions x b
     | .choose e a b => mentions x e || mentions x a || mentions x b
-    | .call e args => mentions x e || inArgs x args
-    | .reflectApply args => x == "Reflect" || inArgs x args
+    | .call e args | .construct e args => mentions x e || inArgs x args
+    | .reflectApply args | .reflectConstruct args => x == "Reflect" || inArgs x args
     | .isArrayCall args => x == "Array" || inArgs x args
     | .objectCall _ args => x == "Object" || inArgs x args
     | .array items => inItems x items

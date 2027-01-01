@@ -117,6 +117,7 @@ def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
         | some name => pure (text name)
         | none => .blocked "unknown function name"
       else if k = key "length" then pure (num fn.arity)
+      else if k = key "prototype" then ordinary
       else inheritedMethod m k
 
 def changeProto (m : Module) (s : World) (id : Nat) (v : Val) : Action Val :=
@@ -133,8 +134,8 @@ def writeAt (m : Module) (id : Nat) (k : Key) (v : Val) : Action Val :=
   .read fun s =>
     let hidden := match Module.callableIn m s.heap id with
       | none => false
-      | some fn => (Module.callableAt m id).isSome || fn.functionName.isNone ||
-          hiddenFunctionKey s.heap id k
+      | some fn => ((Module.callableAt m id).isSome || fn.functionName.isNone) &&
+          k != key "prototype" || hiddenFunctionKey s.heap id k
     if hidden then
       if !Module.opaqueFunction m s.heap id && (k == key "name" || k == key "length") then
         stop .typeError

@@ -101,6 +101,10 @@ structure Callable where
   arity : Nat
   deriving Repr, DecidableEq
 
+def Closure.prototype (id : Nat) : Objects.Object :=
+  {prototype := some 0, properties :=
+    [(key "constructor",.data (.object id) true false true)]}
+
 namespace Module
 
 /-- Slot zero is the intrinsic Object.prototype. Slots 1 through the
@@ -143,7 +147,25 @@ def functionMethod (m : Module) (k : Key) : Option Nat :=
   else if k = key "bind" then some (builtin m (methodTable.length + 2))
   else none
 
-def arrayProto (m : Module) := builtin m nativeTable.length
+/-- Each declaration has one writable, non-configurable prototype.
+These objects follow native methods. Their own constructor property
+points back to the stable module address. -/
+def prototypeBase (m : Module) := m.length + nativeTable.length + 1
+
+def arrayProto (m : Module) := m.length + nativeTable.length + m.length + 1
+
+def functionObject (prototypeId : Nat) : Objects.Object :=
+  {prototype := some 0, properties :=
+    [(key "prototype",.data (.object prototypeId) true false false)]}
+
+def sequence (make : Nat → Objects.Object) : Nat → Nat → List Objects.Object
+  | _, 0 => []
+  | i, n+1 => make i :: sequence make (i+1) n
+
+def registry (m : Module) : List Objects.Object :=
+  sequence functionObject (prototypeBase m) m.length ++
+  List.replicate nativeTable.length {prototype := some 0} ++
+  sequence Closure.prototype 1 m.length
 
 def nativeAt (m : Module) (id : Nat) : Option (String × Native) :=
   if id ≤ m.length then none else entryAt nativeTable (id - (m.length + 1))
@@ -187,8 +209,7 @@ def arrayObject (m : Module) : Objects.Object :=
 
 def initialHeap (m : Module) : Heap :=
   { extra := { arrays := [arrayProto m] }
-    nodes := ({} : Objects.Object) ::
-      (List.replicate (m.length + nativeTable.length) {prototype := some 0} ++ [arrayObject m]) }
+    nodes := ({} : Objects.Object) :: (registry m ++ [arrayObject m]) }
 
 end Module
 end JsProof.Flow

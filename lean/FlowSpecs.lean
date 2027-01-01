@@ -9,6 +9,7 @@ import FlowLexicalFacts
 import FlowMethodFacts
 import FlowBindStatic
 import FlowBindProfile
+import FlowConstructionFields
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
 set_option Elab.async false

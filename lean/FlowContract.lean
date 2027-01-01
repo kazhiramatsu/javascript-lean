@@ -67,6 +67,11 @@ def contractAt (cs : Contracts) : Nat → Option Contract
 
 def permit (m : Module) (cs : Contracts) : Permission
   | .iterate .., _ => True
+  | .enterNew id fresh _ args, s =>
+    match Module.functionAt m id with
+    | none => True
+    | some fn =>
+      ∃ c, contractAt cs id = some c ∧ c.name = fn.name ∧ c.pre s.heap (.object fresh) args
   | .invoke id receiver args, s =>
     match Module.functionAt m id with
     | none => True
@@ -167,6 +172,29 @@ theorem Verified.reached (h : Verified m cs)
   obtain ⟨other,eq,sat⟩ := h.lookup target
   cases Option.some.inj (eq.symm.trans recorded)
   exact (permit_iff target eq sat.named).mp
+    ((wp.policy_iff.mp (h.invocation found listed pre)).2 _ _ visit)
+
+theorem permit_new_iff {fresh nt : Nat} (found : Module.functionAt m id = some fn)
+    (listed : contractAt cs id = some c) (named : c.name = fn.name) :
+    permit m cs (.enterNew id fresh nt args) s ↔ c.pre s.heap (.object fresh) args := by
+  rw [permit,found]
+  constructor
+  · rintro ⟨other,eq,_,pre⟩
+    cases Option.some.inj (eq.symm.trans listed)
+    exact pre
+  · intro pre
+    exact ⟨c,listed,named,pre⟩
+
+theorem Verified.reachedNew (h : Verified m cs)
+    (found : Module.functionAt m id = some fn) (listed : contractAt cs id = some c)
+    (pre : c.pre s.heap r args)
+    {i fresh nt : Nat} {d : Decl} {callee : Contract} {xs : List Val} {t : World}
+    (visit : Visits (expand m) (.send (.invoke id r args)) s (.enterNew i fresh nt xs) t)
+    (target : Module.functionAt m i = some d) (recorded : contractAt cs i = some callee) :
+    callee.pre t.heap (.object fresh) xs := by
+  obtain ⟨other,eq,sat⟩ := h.lookup target
+  cases Option.some.inj (eq.symm.trans recorded)
+  exact (permit_new_iff (nt := nt) target eq sat.named).mp
     ((wp.policy_iff.mp (h.invocation found listed pre)).2 _ _ visit)
 
 end JsProof.Flow

@@ -64,6 +64,11 @@ export function sync(write = false) {
       "Module.Native.execute", "Forward.provide", "Forward.collect", "Forward.run",
       "Forward.applyWith", "Forward.active", "Forward.reference", "Forward.referenceApply",
       "Forward.Profile.arrayLike", "Forward.reflect", "reflectApply",
+      "Act.newTarget", "Env.targetFrame", "Module.registry", "Module.functionObject",
+      "Construction.classify", "Construction.route", "Construction.resolve",
+      "Construction.allocate", "Construction.call", "Construction.build",
+      "Construction.direct", "Construction.reflect", "reflectConstruct",
+      "Construction.initializeBody", "Construction.enter", "Construction.Meets",
       "ArrayStore.modify", "ArrayStore.fresh", "Callback.execute", "Callback.opsFor",
       "Callback.Algorithm.execute", "Callback.active", "Callback.Profile.hooks",
       "Callback.Profile.execute", "Callback.Profile.bounded", "Callback.Profile.reference"]

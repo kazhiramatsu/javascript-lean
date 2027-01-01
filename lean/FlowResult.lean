@@ -17,6 +17,13 @@ structure CorrectCall (m : Module) (cs : Contracts) (id : Nat) (s : World)
     ∀ fn, Module.functionAt m i = some fn →
       ∃ d, contractAt cs i = some d ∧ d.name = fn.name ∧ d.pre t.heap recv xs
 
+  /-- Calls and constructor bodies can observe different new.target values.
+  Require a precondition on the actual fresh instance before every body. -/
+  constructions : ∀ i fresh nt xs t,
+    Visits (expand m) (.send (.invoke id r args)) s (.enterNew i fresh nt xs) t →
+    ∀ fn, Module.functionAt m i = some fn →
+      ∃ d, contractAt cs i = some d ∧ d.name = fn.name ∧ d.pre t.heap (.object fresh) xs
+
 /-- The module is precisely the parsed source. Every declaration has its
 own live contract in source order. Preconditions can describe properties
 of ordinary objects, aliases and receivers as well as primitive values. -/
@@ -32,14 +39,23 @@ structure ModuleResult (source : String) (m : Module) (cs : Contracts) : Prop wh
 variable {m : Module} {cs : Contracts} {fn : Decl} {c : Contract}
   {id : Nat} {s : World} {r : Val} {args : List Val}
 
+theorem CorrectCall.of_wp
+    (w : wp (guarded m cs) (.send (.invoke id r args)) (c.ensures s r args) s) :
+    CorrectCall m cs id s r args c := by
+  refine ⟨w.executable.1,fun _ _ ran => w.result ran,?_,?_⟩
+  · intro i recv xs t visit d target
+    have allowed : permit m cs (.invoke i recv xs) t := (wp.policy_iff.mp w).2 _ _ visit
+    rw [permit,target] at allowed
+    exact allowed
+  · intro i fresh nt xs t visit d target
+    have allowed : permit m cs (.enterNew i fresh nt xs) t := (wp.policy_iff.mp w).2 _ _ visit
+    rw [permit,target] at allowed
+    exact allowed
+
 theorem Verified.correct (h : Verified m cs)
     (found : Module.functionAt m id = some fn) (listed : contractAt cs id = some c)
-    (pre : c.pre s.heap r args) : CorrectCall m cs id s r args c := by
-  have w := h.invocation found listed pre
-  refine ⟨w.executable.1,fun _ _ ran => w.result ran,?_⟩
-  intro i recv xs t visit d target
-  obtain ⟨callee,lookup,sat⟩ := h.lookup target
-  exact ⟨callee,lookup,sat.named,h.reached found listed pre visit target lookup⟩
+    (pre : c.pre s.heap r args) : CorrectCall m cs id s r args c :=
+  CorrectCall.of_wp (h.invocation found listed pre)
 
 theorem Verified.result {source : String} (h : Verified m cs)
     (binding : parse source = .ok m) : ModuleResult source m cs := by

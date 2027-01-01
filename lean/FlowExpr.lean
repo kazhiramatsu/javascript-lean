@@ -196,6 +196,21 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
   | .word "undefined" => return (.lit .undef, rest)
   | .word "this" => return (.self, rest)
   | .word "function" => functionExpression block budget rest
+  | .word "new" =>
+    match rest with
+    | ⟨.dot,_,_⟩ :: ⟨.word "target",_,_⟩ :: more => return (.newTarget,more)
+    | ⟨.word "void",_,_⟩ :: _ | ⟨.word "typeof",_,_⟩ :: _ | ⟨.word "delete",_,_⟩ :: _
+    | ⟨.bang,_,_⟩ :: _ | ⟨.op .sub,_,_⟩ :: _ | ⟨.update _,_,_⟩ :: _ =>
+      failAt rest "expected a constructor expression"
+    | _ =>
+      -- Floor 10 includes computed and dotted names, leaving this new's
+      -- arguments outside its operand. A grouped call can still be a target.
+      let (ctor, tail) ← parse 10 rest
+      match tail with
+      | ⟨.lp,_,_⟩ :: after =>
+        let (args, more) ← arguments parse budget after
+        return (.construct ctor.value args,more)
+      | _ => return (.construct ctor.value [],tail)
   | .word "void" => unary parse .voidOp rest
   | .word "delete" =>
     let (arg, tail) ← parse 9 rest
@@ -246,6 +261,7 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
       let rest ← expect .rb "expected ']' after property expression" tail
       more parse floor false n ⟨.index left.value field.value, none⟩ rest
     | .lp =>
+      if floor = 10 then return (left, t :: ts)
       let (args, tail) ← arguments parse n ts
       more parse floor false n ⟨Expr.application left.value args, none⟩ tail
     | .op op =>
@@ -262,7 +278,7 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
       let (no, rest) ← parse 1 (← expect .colon "expected ':' in conditional" tail)
       return (⟨.choose left.value yes.value no.value, none⟩, rest)
     | .update increment =>
-      if t.line then return (left, t :: ts)
+      if floor = 10 || t.line then return (left, t :: ts)
       if !target left.value then failAt (t :: ts) "invalid update target"
       let out := Part.mk (.update increment true left.value) none
       match ts with

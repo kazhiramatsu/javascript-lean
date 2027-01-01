@@ -427,12 +427,51 @@ target contract. In an unguarded JavaScript call the division throws
   object model. The profile stores the public descriptors. Source execution
   also records the internal call slots.
 
+## Base constructors
+
+[construct.mjs](construct.mjs) calls `new Box(value)` and reads back
+`value`. [Construct.lean](Construct.lean) proves that `unpack` returns
+the argument itself. The final heap appends one ordinary object with
+the original value and a link to `Box.prototype`. The input may be any
+valid value in any admitted extension of the initial heap.
+
+* [Construction paths](../../lean/FlowConstructionPath.lean) prepend
+  bound arguments in order. At each link the wrapper is replaced as
+  `new.target` only on identity. The bound receiver is ignored. The
+  address decreases on a well-ordered chain, and installing a link to
+  an older address preserves this property.
+* [Expression evaluation](../../lean/FlowConstructionRun.lean) performs
+  GetValue on the target before evaluating arguments. [EvaluateNew](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-evaluatenew)
+  checks constructibility after those expressions. [Reflect.construct](https://tc39.es/ecma262/multipage/reflection.html#sec-reflect.construct)
+  validates the target and any supplied new target before reading the
+  array-like argument list. A missing new target defaults to the target.
+  Explicit `undefined` causes a TypeError.
+* The [entry rule](../../lean/FlowConstructionEntry.lean) checks the
+  declared precondition on the allocated instance and the arguments
+  reaching the body. The caller uses a separate constructor postcondition
+  proved with `Construction.Meets.static`. Returning an object replaces the
+  instance. Primitive returns keep it. An abrupt exit preserves prior writes.
+* [Lexical capture](../../lean/FlowConstructionTarget.lean) preserves
+  `new.target` in escaping arrows. A nested plain call starts with
+  `undefined`. The [field rule](../../lean/FlowConstructionFields.lean)
+  requires a search of the prototype chain before it can prove a fresh
+  assignment creates an own data property.
+
+The supported constructors are module declarations, ordinary function
+expressions and their bound wrappers. Arrow functions, methods and the
+modeled native methods reject construction. A callable used as the
+instance prototype remains outside the current heap model. Static
+declarations expose their writable `prototype` and the initial back
+reference through `prototype.constructor`. Other descriptor operations
+on those declarations remain restricted.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
 parameters, ordinary function expressions, expression and block arrows,
 optional named exports, block-scoped `let` and `const`,
-single-statement and braced control flow, ordinary calls through values, `this`, data record literals
+single-statement and braced control flow, ordinary calls through values, `this`,
+`new`, `new.target`, `Reflect.construct`, data record literals
 (including shorthand, computed keys, concise methods, getters, setters and a prototype setter), property
 reads, `delete`, simple and compound assignments, prefix and postfix updates,
 arithmetic, strict comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
@@ -440,7 +479,7 @@ uses a restricted lexical grammar and rejects unresolved names.
 Accessing a lexical binding before initialization throws at run time. The heap can contain externally supplied ordinary objects
 with data or accessor descriptors. The fresh realm reserves slot zero for
 the ordinary object prototype and subsequent slots for module functions,
-array methods, function methods and Array.prototype. Array literals support holes.
+array methods, function methods, declaration prototypes and Array.prototype. Array literals support holes.
 The internal array tag used by `Array.isArray` survives prototype changes.
 
 Direct calls to `Object.assign`, `Object.create`,

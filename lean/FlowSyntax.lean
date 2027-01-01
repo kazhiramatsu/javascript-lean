@@ -63,6 +63,7 @@ mutual
     | lit (v : Val)
     | ident (name : String)
     | self
+    | newTarget
     | arrow (params : List String) (body : List Stmt) (name : Option Values.Text)
     /-- The inner binding of a named expression is independent of the
     inferred display name of an anonymous function. -/
@@ -80,9 +81,11 @@ mutual
     | get (base : Expr) (field : Key)
     | index (base field : Expr)
     | call (target : Expr) (args : List Expr)
+    | construct (target : Expr) (args : List Expr)
     | objectCall (method : ObjectMethod) (args : List Expr)
     | isArrayCall (args : List Expr)
     | reflectApply (args : List Expr)
+    | reflectConstruct (args : List Expr)
     | array (items : List (Option Expr))
     | assign (target value : Expr)
     | modify (op : Binary) (target value : Expr)
@@ -126,7 +129,8 @@ def Expr.namedLocal (name : String) (e : Expr) :=
 def Expr.application (callee : Expr) (args : List Expr) : Expr :=
   match callee with
   | .get (.ident "Reflect") k =>
-    if k = key "apply" then .reflectApply args else .call callee args
+    if k = key "apply" then .reflectApply args
+    else if k = key "construct" then .reflectConstruct args else .call callee args
   | .get (.ident "Array") k =>
     if k = key "isArray" then .isArrayCall args else .call callee args
   | .get (.ident "Object") k =>

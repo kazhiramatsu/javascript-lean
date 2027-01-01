@@ -39,11 +39,17 @@ theorem past_functions (large : m.length < i) : functionAt m i = none := by
   | zero => rfl
   | succ j => exact past m j (Nat.le_of_lt_succ large)
 
+theorem native_end (m : Module) :
+    m.length + 1 + nativeTable.length ≤ arrayProto m := by
+  rw [Nat.add_right_comm]
+  exact Nat.succ_le_succ (Nat.le_add_right _ _)
+
 theorem past_builtins (large : arrayProto m ≤ i) : callableAt m i = none := by
+  have endAt := Nat.le_trans (native_end m) large
   have low : m.length + 1 ≤ i :=
-    Nat.le_trans (Nat.le_add_right (m.length + 1) nativeTable.length) large
+    Nat.le_trans (Nat.le_add_right (m.length + 1) nativeTable.length) endAt
   have after : nativeTable.length ≤ i - (m.length + 1) := by
-    exact (Nat.le_sub_iff_add_le low).mpr (by rw [Nat.add_comm]; exact large)
+    exact (Nat.le_sub_iff_add_le low).mpr (by rw [Nat.add_comm]; exact endAt)
   rw [callableAt,past_functions low,nativeAt,ite_eq_right (Nat.not_le_of_gt low),
     past nativeTable _ after]
   rfl
@@ -70,32 +76,40 @@ theorem builtin_hit {offset : Nat} {p : String × Objects.ArrayCallback.Method}
     functionAt m (builtin m offset) = none ∧ nativeAt m (builtin m offset) = some (asNative p) :=
   native_hit m (mapped asNative functionTable hit)
 
-theorem initial_length (m : Module) :
-    (initial m).heap.nodes.length = arrayProto m + 1 := by
-  change (({} : Object) :: (List.replicate (m.length + nativeTable.length)
-    ({prototype := some 0} : Object) ++ [arrayObject m])).length = _
-  rw [List.length_cons, List.length_append, List.length_replicate]
+theorem sequence_length (f : Nat → Object) (i n : Nat) :
+    (sequence f i n).length = n := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih => exact congrArg Nat.succ (ih (i+1))
+
+theorem sequence_member {f : Nat → Object} {n : Nat} (mem : o ∈ sequence f i n) :
+    ∃ j, j < i + n ∧ o = f j := by
+  induction n generalizing i with
+  | zero => cases mem
+  | succ n ih =>
+    cases mem with
+    | head => exact ⟨i,Nat.lt_succ_of_le (Nat.le_add_right _ _),rfl⟩
+    | tail _ rest =>
+      obtain ⟨j,lt,eq⟩ := ih rest
+      rw [Nat.succ_add] at lt
+      exact ⟨j,lt,eq⟩
+
+theorem registry_length (m : Module) :
+    (registry m).length + 1 = arrayProto m := by
+  rw [registry,List.length_append,List.length_append,sequence_length,
+    List.length_replicate,sequence_length]
   rfl
 
-theorem initial_member (mem : o ∈ (initial m).heap.nodes) :
-    o = {} ∨ o = {prototype := some 0} ∨ o = arrayObject m := by
-  cases mem with
-  | head => exact .inl rfl
-  | tail _ tail =>
-    right
-    rcases List.mem_append.mp tail with hit | hit
-    · exact .inl (List.mem_replicate.mp hit).2
-    · exact .inr (List.mem_singleton.mp hit)
+theorem initial_length (m : Module) :
+    (initial m).heap.nodes.length = arrayProto m + 1 := by
+  change (({} : Object) :: (registry m ++ [arrayObject m])).length = _
+  rw [List.length_cons, List.length_append, List.length_singleton, registry_length]
 
 theorem initial_array (m : Module) :
     (initial m).heap.node (arrayProto m) = some (arrayObject m) := by
   let pre : Heap := { extra := {arrays := [arrayProto m]}, nodes :=
-    ({} : Object) :: List.replicate (m.length + nativeTable.length) {prototype := some 0} }
-  have same : (pre.allocate (arrayObject m)).1 = arrayProto m := by
-    change (({} : Object) :: List.replicate (m.length + nativeTable.length)
-      ({prototype := some 0} : Object)).length = _
-    rw [List.length_cons, List.length_replicate]
-    rfl
+    ({} : Object) :: registry m }
+  have same : (pre.allocate (arrayObject m)).1 = arrayProto m := registry_length m
   rw [← same]
   exact Objects.Heap.node_allocate pre (arrayObject m)
 
@@ -159,8 +173,47 @@ theorem prototype_fields (m : Module) (k : Key) (d : Descriptor)
     apply heap_valid_of_lt
     rw [initial_length]
     apply Nat.lt_succ_of_lt
-    exact Nat.lt_of_lt_of_le lt (Nat.add_le_add_left
-      (show methodTable.length ≤ nativeTable.length from by decide) _)
+    exact Nat.lt_of_lt_of_le lt (Nat.le_trans (Nat.add_le_add_left
+      (show methodTable.length ≤ nativeTable.length from by decide) _) (native_end m))
+
+/-- The new constructor and prototype nodes have only data properties.
+A constructor points forwards to a prototype and its prototype points
+backwards to the constructor. Neither edge is a prototype-chain edge. -/
+theorem initial_member (mem : o ∈ (initial m).heap.nodes) :
+    o = {} ∨ (o.prototype = some 0 ∧ o.Unique ∧
+      ∀ k d, (k,d) ∈ o.properties → k.Valid ∧ validDescriptor m (initial m).heap d) := by
+  cases mem with
+  | head => exact .inl rfl
+  | tail _ tail =>
+    right
+    rcases List.mem_append.mp tail with hit | hit
+    · rcases List.mem_append.mp hit with first | last
+      · rcases List.mem_append.mp first with fs | native
+        · obtain ⟨j,lt,rfl⟩ := sequence_member fs
+          refine ⟨rfl,?_,?_⟩
+          · change [key "prototype"].Nodup
+            decide
+          · intro k d pair
+            cases List.mem_singleton.mp pair
+            refine ⟨key_ok (by rfl),heap_valid_of_lt ?_⟩
+            rw [initial_length]
+            rw [prototypeBase,Nat.succ_add] at lt
+            exact Nat.lt_succ_of_lt lt
+        · cases (List.mem_replicate.mp native).2
+          exact ⟨rfl,List.nodup_nil,fun _ _ h => by cases h⟩
+      · obtain ⟨j,lt,rfl⟩ := sequence_member last
+        refine ⟨rfl,?_,?_⟩
+        · change [key "constructor"].Nodup
+          decide
+        · intro k d pair
+          cases List.mem_singleton.mp pair
+          refine ⟨key_ok (by rfl),heap_valid_of_lt ?_⟩
+          rw [initial_length]
+          rw [Nat.add_comm 1] at lt
+          exact Nat.lt_succ_of_lt (Nat.lt_of_lt_of_le lt
+            (Nat.le_trans (Nat.le_add_right _ nativeTable.length) (native_end m)))
+    · cases List.mem_singleton.mp hit
+      exact ⟨rfl,prototype_unique m,prototype_fields m⟩
 
 end Module
 end JsProof.Flow

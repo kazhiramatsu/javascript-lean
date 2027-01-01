@@ -37,13 +37,8 @@ theorem CallableMeets.closure
     (Runs.guarded_closure fresh found).mpr ⟨u,ran,rfl⟩,ok,rfl,rfl⟩
 
 theorem CallableMeets.correct (h : CallableMeets m cs id c) (pre : c.pre s.heap r args) :
-    CorrectCall m cs id s r args c := by
-  have w := h s r args pre
-  refine ⟨w.executable.1,fun _ _ ran => w.result ran,?_⟩
-  intro i recv xs t visit d target
-  have allowed : permit m cs (.invoke i recv xs) t := (wp.policy_iff.mp w).2 _ _ visit
-  rw [permit,target] at allowed
-  exact allowed
+    CorrectCall m cs id s r args c :=
+  CorrectCall.of_wp (h s r args pre)
 
 theorem CallableMeets.apply {post : Post World Reply} (h : CallableMeets m cs id c)
     (pre : c.pre s.heap r args)
