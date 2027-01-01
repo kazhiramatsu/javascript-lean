@@ -266,6 +266,14 @@ Test262 Number realm and the Math constants to checked decimal rounding.
 Source reads first resolve any lexical binding, including an uninitialized
 one. The realm comparison explicitly requires an unshadowed name.
 
+[JFlowPower](JFlowPower.lean) proves agreement of `**` on operand
+expressions that return Number or BigInt on success. The theorem
+preserves effects before exceptions, covers the size and approximation
+boundaries and proves that the result remains suitable for either
+operand of an enclosing power. Its source-side [assignment rules](../lean/FlowEagerRules.lean)
+also split compound updates at reference preparation, read, RHS,
+calculation and write, preserving the failure state at each stage.
+
 [JFlowComma](JFlowComma.lean) projects both the return or error and the
 final world of each finite run to the Test262 binary-expression VM.
 The composition lemmas propagate this agreement across sequencing,

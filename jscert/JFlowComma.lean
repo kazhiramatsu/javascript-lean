@@ -44,7 +44,10 @@ theorem pure (x : Val) : Same sys view (Act.pure x) (fun h => BinaryScript.done 
     cases eq
     exact ⟨_,.done,rfl⟩
 
-theorem forward (first : Same sys view p f) (rest : ∀ x, Same sys view (k x) (g x)) :
+/-- The continuation needs a correspondence only at returned values.
+The witness includes the projected state that supplied the value. -/
+theorem forward_on_results (first : Same sys view p f)
+    (rest : ∀ x, (∃ s h, f (view s) = some (.ok x,h)) → Same sys view (k x) (g x)) :
     Same sys view (Act.bind p k) (fun h => BinaryScript.forward (f h) g) := by
   intro s r h
   dsimp only
@@ -55,7 +58,7 @@ theorem forward (first : Same sys view p f) (rest : ∀ x, Same sys view (k x) (
     rw [eq]
     cases c with
     | error e => cases right; exact ⟨_,rfl,rfl⟩
-    | ok x => exact (rest x u r (view t)).mp ⟨_,right,rfl⟩
+    | ok x => exact (rest x ⟨_,_,eq⟩ u r (view t)).mp ⟨_,right,rfl⟩
   · rintro ⟨c,done,rfl⟩
     cases hit : f (view s) with
     | none => rw [hit] at done; cases done
@@ -68,8 +71,12 @@ theorem forward (first : Same sys view p f) (rest : ∀ x, Same sys view (k x) (
         cases done
         exact ⟨_,.aborted left,rfl⟩
       | ok x =>
-        obtain ⟨t,right,same⟩ := (rest x w (reply c) h).mpr ⟨c,done,rfl⟩
+        obtain ⟨t,right,same⟩ := (rest x ⟨_,_,hit⟩ w (reply c) h).mpr ⟨c,done,rfl⟩
         exact ⟨_,left.thenDo right,same⟩
+
+theorem forward (first : Same sys view p f) (rest : ∀ x, Same sys view (k x) (g x)) :
+    Same sys view (Act.bind p k) (fun h => BinaryScript.forward (f h) g) :=
+  forward_on_results first (fun x _ => rest x)
 
 def Matches (sys : Machine) (view : View) (m : Module) (a : Flow.Expr)
     (x : BinaryScript.Expr) := Same sys view (eval m a) (BinaryScript.evaluate true x)
