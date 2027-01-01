@@ -263,10 +263,69 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **8,215 files** (16,300 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **18,115 files** (35,923 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `classElements` | 64 | 128 |
+| `classForbidden` | 50 | 50 |
+| `classGrammar` | 38 | 76 |
+| `classGrammarProperties` | 6 | 12 |
+| `temporalInvalid` | 278 | 556 |
+| `temporalBuiltin` | 129 | 258 |
+| `constructors` | 318 | 636 |
+| `annexConstructors` | 16 | 32 |
+| `methodConstructors` | 2 | 4 |
+| `directConstructors` | 4 | 8 |
+| `temporalConstructor` | 123 | 246 |
+| `asyncElements` | 288 | 576 |
+| `asyncForWrite` | 148 | 267 |
+| `asyncForWriteProperties` | 40 | 80 |
+| `asyncParams` | 129 | 258 |
+| `generatorParamThrow` | 24 | 48 |
+| `privateScope` | 95 | 190 |
+| `privateGenerator` | 8 | 16 |
+| `privateGeneratorProperties` | 44 | 88 |
+| `classes` | 172 | 344 |
+| `computedDecimal` | 19 | 38 |
+| `classEval` | 164 | 320 |
+| `temporalProperty` | 397 | 794 |
+| `resourceMetadata` | 39 | 78 |
+| `editionMetadata` | 25 | 50 |
+| `atomicsMetadata` | 3 | 6 |
+| `intlProperty` | 150 | 300 |
+| `fieldProperties` | 142 | 284 |
+| `temporalBrand` | 201 | 402 |
+| `classComputed` | 525 | 1,050 |
+| `compoundMissing` | 34 | 68 |
+| `compoundMissingStrict` | 3 | 3 |
+| `classProperties` | 638 | 1,276 |
+| `generatorPatternThrow` | 416 | 832 |
+| `asyncGen` | 388 | 776 |
+| `compound` | 210 | 420 |
+| `compoundPrivate` | 67 | 134 |
+| `compoundWrite` | 48 | 48 |
+| `compoundAccess` | 36 | 72 |
+| `binary` | 638 | 1,276 |
+| `binarySloppy` | 21 | 21 |
+| `valueScripts` | 296 | 592 |
+| `binaryEffects` | 19 | 38 |
+| `longLiteral` | 2 | 4 |
+| `operatorSequence` | 12 | 24 |
+| `operatorGroups` | 39 | 78 |
+| `asyncDelegate` | 588 | 1,176 |
+| `annexMethods` | 56 | 112 |
+| `regExpCompileTraits` | 3 | 6 |
+| `boundInvocation` | 29 | 58 |
+| `boundMetadata` | 5 | 10 |
+| `boundMetadataHelper` | 4 | 8 |
+| `boundSurface` | 25 | 50 |
+| `boundDispatch` | 4 | 8 |
+| `boundIntrinsic` | 6 | 12 |
+| `boundNewTarget` | 4 | 8 |
+| `properties` | 893 | 1,786 |
+| `descriptor` | 1,197 | 2,378 |
+| `descriptorProperties` | 578 | 1,154 |
 | `functionCallVectors` | 1 | 1 |
 | `functionApplyVectors` | 1 | 1 |
 | `functionMetadata` | 69 | 138 |

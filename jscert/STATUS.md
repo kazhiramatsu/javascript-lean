@@ -1,6 +1,6 @@
 # JSCert port verification status
 
-This snapshot describes `6ece8de018ab22ad7437d1f03192e1b4e0b40a60`.
+The latest driver evidence covers `f8cc7179133e16df7d3a71e5ba2892dccb160a49`.
 Evidence is tied to the revisions in the run table. The latest extensions
 are awaiting the combined replay. [Earlier results and failure
 diagnoses](REPLAY-HISTORY.md) include the initial bundle and the first
@@ -180,6 +180,11 @@ Flocq or the other four former floating-point operations is assumed.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Derived constructors](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53168194504) | `f8cc7179` | 40 Rust tests, 844 model audit entries and 18 checked examples. Of 465 source controls, 461 match Node 25.2.1. One setter syntax case and three changes to a super reference or parent are recorded separately. |
+| [Operators, descriptors and bound functions](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53162308630) | `70823201` | 4,419 files and 8,799 modes passed in 875 proof batches. |
+| [Construction, classes and jobs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53162455120) | `05aeea79` | 3,116 files and 6,145 modes passed. The 48 differing modes are excluded. |
+| [Private access and class execution](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53158430644) | `7d6e366c` | 2,365 files and 4,679 modes passed. The 14 differing files are excluded. |
+| [Main port replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53162252492) | `d04ce6da` | 1,189 extension modules and 62 paired sources in 122 modes. The modern model agreed in 388 observations, the ES5 model in 199 with 189 differences. |
 | [Original replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53093995269) | `5bc09536` | Exit 0, all 938 introductions and both checked APIs |
 | [Repaired replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53115428808) | `af8ccd84` | Exit 0 on this earlier revision |
 | [Full Test262](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53114646586) | `c5fb58cc` | Exit 0, 50,750 of 54,112 files and 97,707 modes |

@@ -3,9 +3,245 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 8215,
-    "variants": 16300,
+    "files": 18115,
+    "variants": 35923,
     "profiles": {
+      "classElements": {
+        "files": 64,
+        "variants": 128
+      },
+      "classForbidden": {
+        "files": 50,
+        "variants": 50
+      },
+      "classGrammar": {
+        "files": 38,
+        "variants": 76
+      },
+      "classGrammarProperties": {
+        "files": 6,
+        "variants": 12
+      },
+      "temporalInvalid": {
+        "files": 278,
+        "variants": 556
+      },
+      "temporalBuiltin": {
+        "files": 129,
+        "variants": 258
+      },
+      "constructors": {
+        "files": 318,
+        "variants": 636
+      },
+      "annexConstructors": {
+        "files": 16,
+        "variants": 32
+      },
+      "methodConstructors": {
+        "files": 2,
+        "variants": 4
+      },
+      "directConstructors": {
+        "files": 4,
+        "variants": 8
+      },
+      "temporalConstructor": {
+        "files": 123,
+        "variants": 246
+      },
+      "asyncElements": {
+        "files": 288,
+        "variants": 576
+      },
+      "asyncForWrite": {
+        "files": 148,
+        "variants": 267
+      },
+      "asyncForWriteProperties": {
+        "files": 40,
+        "variants": 80
+      },
+      "asyncParams": {
+        "files": 129,
+        "variants": 258
+      },
+      "generatorParamThrow": {
+        "files": 24,
+        "variants": 48
+      },
+      "privateScope": {
+        "files": 95,
+        "variants": 190
+      },
+      "privateGenerator": {
+        "files": 8,
+        "variants": 16
+      },
+      "privateGeneratorProperties": {
+        "files": 44,
+        "variants": 88
+      },
+      "classes": {
+        "files": 172,
+        "variants": 344
+      },
+      "computedDecimal": {
+        "files": 19,
+        "variants": 38
+      },
+      "classEval": {
+        "files": 164,
+        "variants": 320
+      },
+      "temporalProperty": {
+        "files": 397,
+        "variants": 794
+      },
+      "resourceMetadata": {
+        "files": 39,
+        "variants": 78
+      },
+      "editionMetadata": {
+        "files": 25,
+        "variants": 50
+      },
+      "atomicsMetadata": {
+        "files": 3,
+        "variants": 6
+      },
+      "intlProperty": {
+        "files": 150,
+        "variants": 300
+      },
+      "fieldProperties": {
+        "files": 142,
+        "variants": 284
+      },
+      "temporalBrand": {
+        "files": 201,
+        "variants": 402
+      },
+      "classComputed": {
+        "files": 525,
+        "variants": 1050
+      },
+      "compoundMissing": {
+        "files": 34,
+        "variants": 68
+      },
+      "compoundMissingStrict": {
+        "files": 3,
+        "variants": 3
+      },
+      "classProperties": {
+        "files": 638,
+        "variants": 1276
+      },
+      "generatorPatternThrow": {
+        "files": 416,
+        "variants": 832
+      },
+      "asyncGen": {
+        "files": 388,
+        "variants": 776
+      },
+      "compound": {
+        "files": 210,
+        "variants": 420
+      },
+      "compoundPrivate": {
+        "files": 67,
+        "variants": 134
+      },
+      "compoundWrite": {
+        "files": 48,
+        "variants": 48
+      },
+      "compoundAccess": {
+        "files": 36,
+        "variants": 72
+      },
+      "binary": {
+        "files": 638,
+        "variants": 1276
+      },
+      "binarySloppy": {
+        "files": 21,
+        "variants": 21
+      },
+      "valueScripts": {
+        "files": 296,
+        "variants": 592
+      },
+      "binaryEffects": {
+        "files": 19,
+        "variants": 38
+      },
+      "longLiteral": {
+        "files": 2,
+        "variants": 4
+      },
+      "operatorSequence": {
+        "files": 12,
+        "variants": 24
+      },
+      "operatorGroups": {
+        "files": 39,
+        "variants": 78
+      },
+      "asyncDelegate": {
+        "files": 588,
+        "variants": 1176
+      },
+      "annexMethods": {
+        "files": 56,
+        "variants": 112
+      },
+      "regExpCompileTraits": {
+        "files": 3,
+        "variants": 6
+      },
+      "boundInvocation": {
+        "files": 29,
+        "variants": 58
+      },
+      "boundMetadata": {
+        "files": 5,
+        "variants": 10
+      },
+      "boundMetadataHelper": {
+        "files": 4,
+        "variants": 8
+      },
+      "boundSurface": {
+        "files": 25,
+        "variants": 50
+      },
+      "boundDispatch": {
+        "files": 4,
+        "variants": 8
+      },
+      "boundIntrinsic": {
+        "files": 6,
+        "variants": 12
+      },
+      "boundNewTarget": {
+        "files": 4,
+        "variants": 8
+      },
+      "properties": {
+        "files": 893,
+        "variants": 1786
+      },
+      "descriptor": {
+        "files": 1197,
+        "variants": 2378
+      },
+      "descriptorProperties": {
+        "files": 578,
+        "variants": 1154
+      },
       "functionCallVectors": {
         "files": 1,
         "variants": 1
