@@ -3,9 +3,25 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 24710,
-    "variants": 48670,
+    "files": 24813,
+    "variants": 48876,
     "profiles": {
+      "proxyPrototype": {
+        "files": 28,
+        "variants": 56
+      },
+      "reflectAbrupt": {
+        "files": 31,
+        "variants": 62
+      },
+      "promiseTail": {
+        "files": 1,
+        "variants": 2
+      },
+      "temporalCalendarInput": {
+        "files": 43,
+        "variants": 86
+      },
       "objectLiteralProperties": {
         "files": 3,
         "variants": 6
