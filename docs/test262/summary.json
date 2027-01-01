@@ -3,9 +3,105 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 23357,
-    "variants": 45972,
+    "files": 23797,
+    "variants": 46852,
     "profiles": {
+      "classFieldKeys": {
+        "files": 4,
+        "variants": 8
+      },
+      "classFieldKeysLog": {
+        "files": 4,
+        "variants": 8
+      },
+      "classFieldValue": {
+        "files": 14,
+        "variants": 28
+      },
+      "classSpecial": {
+        "files": 8,
+        "variants": 16
+      },
+      "classSpecialProperties": {
+        "files": 4,
+        "variants": 8
+      },
+      "classShape": {
+        "files": 12,
+        "variants": 24
+      },
+      "superKey": {
+        "files": 4,
+        "variants": 8
+      },
+      "superUnbound": {
+        "files": 4,
+        "variants": 8
+      },
+      "temporalStringOption": {
+        "files": 82,
+        "variants": 164
+      },
+      "temporalDurationReject": {
+        "files": 60,
+        "variants": 120
+      },
+      "temporalRecord": {
+        "files": 40,
+        "variants": 80
+      },
+      "temporalRecordHelper": {
+        "files": 48,
+        "variants": 96
+      },
+      "promiseCallable": {
+        "files": 27,
+        "variants": 54
+      },
+      "promiseCallableConstructor": {
+        "files": 1,
+        "variants": 2
+      },
+      "promiseCallableProperty": {
+        "files": 14,
+        "variants": 28
+      },
+      "promiseBarrier": {
+        "files": 19,
+        "variants": 38
+      },
+      "promiseBarrierHelper": {
+        "files": 9,
+        "variants": 18
+      },
+      "promiseExecutor": {
+        "files": 18,
+        "variants": 36
+      },
+      "promiseTry": {
+        "files": 5,
+        "variants": 10
+      },
+      "promiseStatic": {
+        "files": 37,
+        "variants": 74
+      },
+      "asyncPromiseTry": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncPromiseOrder": {
+        "files": 20,
+        "variants": 40
+      },
+      "asyncPromiseTryArgs": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncPromiseOrderCompare": {
+        "files": 2,
+        "variants": 4
+      },
       "asyncGeneratorConstruct": {
         "files": 6,
         "variants": 12

@@ -20,6 +20,7 @@ import JModelGraphs
 import JModelFragments
 import JModelDeclarations
 import JModelPromises
+import JModelPromiseInputs
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -270,3 +271,10 @@ import JModelPromises
 #print axioms JsProof.JSCert.Registered.Files.promise_static
 #print axioms JsProof.JSCert.Registered.Files.async_promise_try
 #print axioms JsProof.JSCert.Registered.Files.async_promise_order
+#print axioms JsProof.JSCert.Registered.Files.accessor_keys
+#print axioms JsProof.JSCert.Registered.Files.super_poison
+#print axioms JsProof.JSCert.Registered.Files.proxy_origin
+#print axioms JsProof.JSCert.Registered.Files.object_box
+#print axioms JsProof.JSCert.Registered.Files.async_promise_inputs
+#print axioms JsProof.JSCert.Registered.Files.async_promise_mixed
+#print axioms JsProof.JSCert.Registered.Files.async_promise_dispatch

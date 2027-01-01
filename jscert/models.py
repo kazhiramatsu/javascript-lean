@@ -33,7 +33,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelGraphs",
          "JModelFragments",
          "JModelDeclarations",
-         "JModelPromises")
+         "JModelPromises",
+         "JModelPromiseInputs")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -851,6 +852,34 @@ def mapped(r):
         return "promise-programs", NAMESPACE + "Files.async_promise_order", (
             "registration, launch, callback ordering and the complete FIFO trace"), (
             "matching comparison grammar and modeled handlers")
+    if r.judgment == "ClassAccessorKeys.Pass":
+        return "promise-input-files", NAMESPACE + "Files.accessor_keys", (
+            "accessor key evaluation, suspension, resumption and later access"), (
+            "supported computed accessor programs")
+    if r.judgment == "SuperPoison.Pass":
+        return "promise-input-files", NAMESPACE + "Files.super_poison", (
+            "both annex layouts and all receiver-dependent calls"), (
+            "programs with an admitted super and inherited method chain")
+    if r.judgment == "ProxyOrigin.Pass":
+        return "promise-input-files", NAMESPACE + "Files.proxy_origin", (
+            "proxy construction, saved descriptors, realm and post-trap state"), (
+            "the recorded host count and supported trap scripts")
+    if r.judgment == "ObjectBox.Pass":
+        return "promise-input-files", NAMESPACE + "Files.object_box", (
+            "object wrapping, conversions, aliased mutations and readback"), (
+            "a non-vacuous supported sequence of boxing operations")
+    if r.judgment == "AsyncPromiseInputs.Pass":
+        return "promise-input-files", NAMESPACE + "Files.async_promise_inputs", (
+            "input acquisition, iterator termination and subsequent observers"), (
+            "admitted input schedules under the selected helper mode")
+    if r.judgment == "AsyncPromiseMixed.Pass":
+        return "promise-input-files", NAMESPACE + "Files.async_promise_mixed", (
+            "mixed registrations, native jobs and ordered rejection reasons"), (
+            "the supported sources and observer grammar")
+    if r.judgment == "AsyncPromiseDispatch.Pass":
+        return "promise-input-files", NAMESPACE + "Files.async_promise_dispatch", (
+            "resolve lookup, callback dispatch and the complete queue trace"), (
+            "recognized dispatch programs")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -940,6 +969,7 @@ def ledgers(rows, definitions):
                        "fragment-file": "full source grammar, host resources and programs outside the class, async and calendar profiles",
                        "initialization-files": "extend declaration, job and dependency execution beyond recognized clients",
                        "promise-programs": "compose property callbacks and jobs with an external calling context",
+                       "promise-input-files": "other operand, wrapper, queue, realm and proxy programs",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1018,7 +1048,8 @@ def verify_tables(ledger, judgments, names):
             and counts["fragment-file"] == 25
             and counts["initialization-files"] == 24
             and counts["promise-programs"] == 24
-            and counts[""] == 1932, "program adapters")
+            and counts["promise-input-files"] == 10
+            and counts[""] == 1922, "program adapters")
     return counts
 
 

@@ -263,10 +263,34 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **23,357 files** (45,972 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **23,797 files** (46,852 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `classFieldKeys` | 4 | 8 |
+| `classFieldKeysLog` | 4 | 8 |
+| `classFieldValue` | 14 | 28 |
+| `classSpecial` | 8 | 16 |
+| `classSpecialProperties` | 4 | 8 |
+| `classShape` | 12 | 24 |
+| `superKey` | 4 | 8 |
+| `superUnbound` | 4 | 8 |
+| `temporalStringOption` | 82 | 164 |
+| `temporalDurationReject` | 60 | 120 |
+| `temporalRecord` | 40 | 80 |
+| `temporalRecordHelper` | 48 | 96 |
+| `promiseCallable` | 27 | 54 |
+| `promiseCallableConstructor` | 1 | 2 |
+| `promiseCallableProperty` | 14 | 28 |
+| `promiseBarrier` | 19 | 38 |
+| `promiseBarrierHelper` | 9 | 18 |
+| `promiseExecutor` | 18 | 36 |
+| `promiseTry` | 5 | 10 |
+| `promiseStatic` | 37 | 74 |
+| `asyncPromiseTry` | 3 | 6 |
+| `asyncPromiseOrder` | 20 | 40 |
+| `asyncPromiseTryArgs` | 1 | 2 |
+| `asyncPromiseOrderCompare` | 2 | 4 |
 | `asyncGeneratorConstruct` | 6 | 12 |
 | `asyncGeneratorReentry` | 5 | 10 |
 | `generatorSyncPromise` | 2 | 4 |

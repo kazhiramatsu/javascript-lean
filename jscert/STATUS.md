@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 297 local projections, 1,932 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 307 local projections, 1,922 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -108,7 +108,7 @@ pinned tree. A new direct dependency on the old module fails this check.
 None of these transfers
 arbitrary property hooks to every profile.
 
-The 297 registry projections include 19 isolated parse violations and 278
+The 307 registry projections include 19 isolated parse violations and 288
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -241,6 +241,11 @@ bridge](JModelFunctions.lean) checks that the fresh address has no
 earlier internal-method registration. A search in the ordinary-object
 model alone cannot establish either fact.
 
+[JModelPromiseInputs](JModelPromiseInputs.lean) preserves mixed promise jobs, iterator failures,
+proxy realms and retained descriptors. It also connects suspended accessors, inherited methods and
+object boxing to their source-bound executions. Only selected callback and object operations enter
+the registered projections.
+
 [JArithmetic](JArithmetic.lean) selects total instances of the five
 numeric operations from the pinned Test262 model. The arithmetic
 [comparison](JModelNumbers.lean) relates that implementation to the current
@@ -258,6 +263,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Promise settlement, calendar records and computed fields](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53188995878) | `b71b8599` | 440 files, 880 modes and 120 batches. Six diagnostic findings are separate. No observed mode differences. |
 | [Native errors and catch bindings](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53188818058) | `f7c93d24` | 24 source-bound clients, 1,082 Flow audit entries, 3,024 Node observations and 40 Rust tests. |
 | [Class initialization, generator reentry and module jobs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53186312216) | `f079c67b` | 501 files and 907 modes across 316 batches. Two observed mode differences remain separate. |
 | [Bound instance checks and prototype walks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53185481505) | `33091fcf` | 23 source-bound clients, 1,041 audit entries, 40 Rust tests and 2,918 Node observations. |
