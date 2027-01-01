@@ -134,6 +134,28 @@ test("publication lists every eval, deleted binding, receiver and unobserved cyc
 // The final controller gate is an independent check on the receipts.
 // Positive templates certify both Script modes with a universal theorem.
 // Syntax errors require a violation and a VM halt for every requested mode.
+test("the kernel-only gate keeps the composed iterator-close proof outside the match total", () => {
+  const filter = readFileSync(coverage, "utf8");
+  const prelude = filter.slice(filter.indexOf("def stopsBeforeEntry:"), filter.indexOf("def checkedEarlyErrors:"));
+  const rule = "kernelEvidence(.summary.composition.profiles)";
+  assert.ok(filter.includes("and " + rule));
+  const composition = compositionCoverage([], []);
+  assert(Object.hasOwn(composition.profiles, "asyncIteratorClose"));
+  const base = { "Case3.proved": [] };
+  const pair = { ...base, "Case3.composed": ["propext"] };
+  const row = { path: rejectedClosePath, profile: "asyncIteratorClose", audit: pair };
+  const cycle = { path: cyclePath, profile: "asyncDynamicCycle",
+    audit: Object.hasOwn(composition.profiles, "asyncDynamicCycle") ? pair : base };
+  const check = (...proofs) => execFileSync("jq", ["-e", prelude + rule], {
+    input: JSON.stringify({ summary: { composition }, kernelOnly: { proofs } }),
+    stdio: "pipe", encoding: "utf8",
+  });
+  assert.equal(check(row, cycle), "true\n");
+  for (const audit of [base, { ...base, "Case4.composed": [] }, { ...pair, "Case3.proved": ["sorryAx"] },
+    { ...pair, "Case3.extra": [] }, { "Case3.composed": [] }])
+    assert.throws(() => check({ ...row, audit }), /unexpected kernel-only audit/);
+});
+
 test("the CI gate checks universal and per-mode disagreement receipts", () => {
   const script = readFileSync(coverage, "utf8");
   const gate = script.match(/^  and (\(\.summary\.composition\.profiles as \$flow \| all\(\.differences\.proofs\[\];\n[\s\S]*?)(?=\n  and )/m);

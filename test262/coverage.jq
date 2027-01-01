@@ -12,15 +12,23 @@ def stopsBeforeEntry:
   ($keys == ([$modes[] | ($id + "." + .), ($id + "." + . + "Stop")] | sort)) and
   all(.audit[]; . == [] or . == ["propext"]);
 
-# A composed disagreement is still an engine difference. Its two
-# theorems share one source index, independent of the number of modes.
-def disagreementEvidence($flow):
+# Neither a composed disagreement nor a kernel-only file counts as a
+# match. Both theorems share a source index, regardless of mode count.
+def sourceEvidence($flow):
   .profile as $family | (.audit | keys) as $keys |
   ($keys[0] | split(".")[0]) as $id |
   ($id | test("^Case[0-9]+$")) and
   (if ($flow | has($family)) then $keys == [($id + ".composed"), ($id + ".proved")]
    else $keys == [($id + ".proved")] end) and
   all(.audit[]; . == [] or . == ["propext"]);
+
+# Unobserved programs have the same proof obligations. The per-profile
+# clauses below pin the mode, path, count and dependency restrictions.
+def kernelEvidence($flow):
+  all(.kernelOnly.proofs[];
+    (if .profile == "resourceErrors" then stopsBeforeEntry
+     else sourceEvidence($flow) end)
+    or error("unexpected kernel-only audit for " + .profile + " in " + .path));
 
 def checkedEarlyErrors:
   .summary.earlyErrors as $early |
@@ -524,102 +532,104 @@ def summaryAndTools:
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
   and .summary.unobserved.files == 203 and .summary.unobserved.variants == 406
-  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleVariants" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] | sort) ==
+  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleVariants" and .modes == ["sloppy","strict"]) | [.path,.sha256]] | sort) ==
     [
       ["test/intl402/Locale/constructor-options-variants-valid.js","3f636ca71f4f6a75e8f818b341707ac17ead7ba0e432c3a12877e3dd1cbdaf07"],
       ["test/intl402/Locale/getters-grandfathered.js","ceeed7dae8982cff3e72b1e7dd4a1418f9d2bcea232db883eaf6364a73b7845a"],
       ["test/intl402/Locale/getters-missing.js","c2240161788e4a0deffadaff24efc3c43cc031703b4999c9779d5270061ba5e3"]
     ]
-  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleVariantsFull" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] | sort) ==
+  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleVariantsFull" and .modes == ["sloppy","strict"]) | [.path,.sha256]] | sort) ==
     [
       ["test/intl402/Locale/getters.js","8e0b947b19c9ba9b376341462d97391acd7d570dd7143c4c9fcb9b2a2646a615"]
     ]
-  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleGetterOrder" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleGetterOrder" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/Locale/constructor-getter-order.js","ee7935bd44614b4c2095766bfc328b02c28264e04ac036bc6d93223db32b8044"]])
-  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleRangeVariants" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleRangeVariants" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/Locale/constructor-options-variants-invalid.js","b2c1b4589959a1c94ab97ab3049489289a649ef9324e021541250063654a991f"]])
-  and ([.kernelOnly.proofs[] | select(.profile == "intlOptionsLocale" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+  and ([.kernelOnly.proofs[] | select(.profile == "intlOptionsLocale" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/Locale/constructor-options-throwing-getters.js","c2b93ea685d76e9d43a1dc4339b298323d1cf8809e1ddf66e2b9e20d07eab882"]])
-  and ([.kernelOnly.proofs[] | select(.profile == "shadowGlobalsConfig" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+  and ([.kernelOnly.proofs[] | select(.profile == "shadowGlobalsConfig" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js","5f4f5c48f98d7d21d33d19de64f450f5eacda6fd43c9b896aa8671c2e0c16051"]])
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryProperties" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryProperties"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/result-property-descriptors.js","test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryRecords" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryRecords"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/arg-is-function.js","test/built-ins/Promise/allKeyed/getownproperty-not-enumerable.js","test/built-ins/Promise/allKeyed/getownproperty-returns-undefined.js","test/built-ins/Promise/allKeyed/non-enumerable-properties-only.js","test/built-ins/Promise/allKeyed/symbol-keys.js","test/built-ins/Promise/allSettledKeyed/arg-is-function.js","test/built-ins/Promise/allSettledKeyed/getownproperty-not-enumerable.js","test/built-ins/Promise/allSettledKeyed/getownproperty-returns-undefined.js","test/built-ins/Promise/allSettledKeyed/non-enumerable-properties-only.js","test/built-ins/Promise/allSettledKeyed/symbol-keys.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryRecordsArray" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryRecordsArray"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/get-value-not-called-for-non-enumerable.js","test/built-ins/Promise/allKeyed/non-enumerable-properties-ignored.js","test/built-ins/Promise/allKeyed/prototype-keys-ignored.js","test/built-ins/Promise/allKeyed/resolves-empty-object.js","test/built-ins/Promise/allSettledKeyed/get-value-not-called-for-non-enumerable.js","test/built-ins/Promise/allSettledKeyed/non-enumerable-properties-ignored.js","test/built-ins/Promise/allSettledKeyed/prototype-keys-ignored.js","test/built-ins/Promise/allSettledKeyed/resolved-all-fulfilled.js","test/built-ins/Promise/allSettledKeyed/resolved-all-mixed.js","test/built-ins/Promise/allSettledKeyed/resolved-all-rejected.js","test/built-ins/Promise/allSettledKeyed/resolves-empty-object.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryPending" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryPending"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/reject-deferred.js","test/built-ins/Promise/allKeyed/reject-first.js","test/built-ins/Promise/allKeyed/reject-immed.js","test/built-ins/Promise/allKeyed/reject-last.js","test/built-ins/Promise/allKeyed/reject-second.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryPendingArray" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryPendingArray"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/key-order-preserved.js","test/built-ins/Promise/allSettledKeyed/key-order-preserved.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryResolver" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryResolver"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/invoke-resolve-get-once.js","test/built-ins/Promise/allKeyed/invoke-resolve-return.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-once.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-return.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryCallbacks" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryCallbacks"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/invoke-resolve-custom.js","test/built-ins/Promise/allKeyed/resolve-before-loop-exit.js","test/built-ins/Promise/allKeyed/resolve-from-same-thenable.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-custom.js","test/built-ins/Promise/allSettledKeyed/reject-from-same-thenable.js","test/built-ins/Promise/allSettledKeyed/resolve-before-loop-exit.js","test/built-ins/Promise/allSettledKeyed/resolve-from-same-thenable.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryElements" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryElements"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/resolve-element-function-properties.js","test/built-ins/Promise/allSettledKeyed/element-function-properties.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryTypes" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryTypes"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/arg-not-object-reject-bigint.js","test/built-ins/Promise/allKeyed/arg-not-object-reject.js","test/built-ins/Promise/allKeyed/invoke-then-not-callable-reject.js","test/built-ins/Promise/allKeyed/resolve-missing-reject-with-typeerror.js","test/built-ins/Promise/allKeyed/resolve-not-callable-reject-with-typeerror.js","test/built-ins/Promise/allSettledKeyed/arg-not-object-reject-bigint.js","test/built-ins/Promise/allSettledKeyed/arg-not-object-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-then-not-callable-reject.js","test/built-ins/Promise/allSettledKeyed/resolve-missing-reject-with-typeerror.js","test/built-ins/Promise/allSettledKeyed/resolve-not-callable-reject-with-typeerror.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryAbrupt" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryAbrupt"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/capability-resolve-throws-reject.js","test/built-ins/Promise/allKeyed/get-value-throws-reject.js","test/built-ins/Promise/allKeyed/getownproperty-throws.js","test/built-ins/Promise/allKeyed/invoke-resolve-error-reject.js","test/built-ins/Promise/allKeyed/invoke-resolve-get-error-reject.js","test/built-ins/Promise/allKeyed/invoke-then-error-reject.js","test/built-ins/Promise/allKeyed/invoke-then-get-error-reject.js","test/built-ins/Promise/allKeyed/ownkeys-throws.js","test/built-ins/Promise/allSettledKeyed/capability-resolve-throws-reject.js","test/built-ins/Promise/allSettledKeyed/get-value-throws-reject.js","test/built-ins/Promise/allSettledKeyed/getownproperty-throws.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-error-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-error-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-then-error-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-then-get-error-reject.js","test/built-ins/Promise/allSettledKeyed/ownkeys-throws.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryGate" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryGate"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/capability-executor-not-callable.js","test/built-ins/Promise/allKeyed/ctx-ctor-constructed.js","test/built-ins/Promise/allKeyed/ctx-ctor-throws.js","test/built-ins/Promise/allKeyed/ctx-non-ctor.js","test/built-ins/Promise/allSettledKeyed/capability-executor-not-callable.js","test/built-ins/Promise/allSettledKeyed/ctx-ctor-constructed.js","test/built-ins/Promise/allSettledKeyed/ctx-ctor-throws.js","test/built-ins/Promise/allSettledKeyed/ctx-non-ctor.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurface" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurface"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/extensible.js","test/built-ins/Promise/allKeyed/proto.js","test/built-ins/Promise/allSettledKeyed/extensible.js","test/built-ins/Promise/allSettledKeyed/proto.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurfaceProperty" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurfaceProperty"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/length.js","test/built-ins/Promise/allKeyed/name.js","test/built-ins/Promise/allKeyed/prop-desc.js","test/built-ins/Promise/allSettledKeyed/length.js","test/built-ins/Promise/allSettledKeyed/name.js","test/built-ins/Promise/allSettledKeyed/prop-desc.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurfaceConstruct" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurfaceConstruct"
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/not-a-constructor.js","test/built-ins/Promise/allSettledKeyed/not-a-constructor.js"]
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipBasic" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipBasic"
     and .modes == ["sloppy","strict"])] | length) == 6
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipPadding" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipPadding"
     and .modes == ["sloppy","strict"])] | length) == 2
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipProxy" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipProxy"
     and .modes == ["sloppy","strict"])] | length) == 3
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipResult" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipResult"
     and .modes == ["sloppy","strict"])] | length) == 2
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRows" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRows"
     and .modes == ["sloppy","strict"])] | length) == 3
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRowsArray" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRowsArray"
     and .modes == ["sloppy","strict"])] | length) == 8
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRowsProperties" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRowsProperties"
     and .modes == ["sloppy","strict"])] | length) == 1
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipOpen" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipOpen"
     and .modes == ["sloppy","strict"])] | length) == 10
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipGate" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipGate"
     and .modes == ["sloppy","strict"])] | length) == 15
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipIntrinsic" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipIntrinsic"
     and .modes == ["sloppy","strict"])] | length) == 2
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZip" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZip"
     and .modes == ["sloppy","strict"])] | length) == 6
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipArray" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipArray"
     and .modes == ["sloppy","strict"])] | length) == 18
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorJoin" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorJoin"
     and .modes == ["sloppy","strict"])] | length) == 14
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorDraftMethods" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorDraftMethods"
     and .modes == ["sloppy","strict"])] | length) == 9
-  and ([.kernelOnly.proofs[] | select(.profile == "iteratorJoinConstructor" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorJoinConstructor"
     and .modes == ["sloppy","strict"])] | length) == 1
+  and kernelEvidence(.summary.composition.profiles)
+  and (.summary.composition.profiles | has("asyncIteratorClose"))
   and (.kernelOnly.proofs | length) == .summary.unobserved.files
   and ([.kernelOnly.proofs[].modes | length] | add) == .summary.unobserved.variants
   and ([.kernelOnly.proofs[] | select(.profile == "resourceErrors" and .modes == ["sloppy","strict"] and stopsBeforeEntry)] | length) == 4
-  and ([.kernelOnly.proofs[] | select(.profile == "asyncDynamicCycle" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "asyncDynamicCycle"
     and (.dependencies | length) == 5 and .modes == ["sloppy","strict"])] | length) == 1
-  and ([.kernelOnly.proofs[] | select(.profile == "asyncIteratorClose" and (.audit | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "asyncIteratorClose"
     and .modes == ["sloppy","strict"] and .path == "test/built-ins/Array/fromAsync/mapfn-throws-close-rejection-not-masked.js")] | length) == 1
   and .summary.kernel.files == (.summary.totals.proved + .summary.divergences.files + .summary.unobserved.files)
   and .summary.kernel.variants == (.observations + .differences.observations + .summary.unobserved.variants)
@@ -4369,11 +4379,11 @@ def comparisonsAndAudits:
     (if (.profile == "imports" or .profile == "iterations" or .profile == "resourceErrors") then
        stopsBeforeEntry
      elif (.profile == "moduleLive" or .profile == "moduleNamespace" or .profile == "moduleDeferred") then
-       .modes == ["module"] and (.profile as $key | $flow | has($key)) and disagreementEvidence($flow)
+       .modes == ["module"] and (.profile as $key | $flow | has($key)) and sourceEvidence($flow)
      elif (.profile == "moduleSourceExport" or .profile == "moduleDeferredIdentity"
            or .profile == "moduleDeferredComponent" or .profile == "moduleDeferredDelivery"
            or .profile == "moduleResourceHook") then
-       .modes == ["module"] and disagreementEvidence($flow)
+       .modes == ["module"] and sourceEvidence($flow)
      elif (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
          .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlKeywordDifference" or .profile == "intlTagAliasYes" or .profile == "intlDurationMixed" or .profile == "intlNamedZoneDifference" or .profile == "intlDurationSplit" or .profile == "intlDurationPrecision" or .profile == "intlDurationSeparator" or .profile == "intlDateOffsetDifference" or .profile == "intlUnicodeKeysDifference" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "smSuperOrder" or .profile == "smSuperSequence" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalISOResolution" or .profile == "functionClassThrowRealm" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
@@ -4420,16 +4430,16 @@ def comparisonsAndAudits:
          .profile == "stackAccessPair" or
          .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "shadowGlobalsOrdinary" or .profile == "shadowExport" or .profile == "usingConstantAsync" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
-       .modes == ["sloppy","strict"] and disagreementEvidence($flow)
+       .modes == ["sloppy","strict"] and sourceEvidence($flow)
      elif (.profile == "callTailStrict" or .profile == "tailPositionStrict"
            or .profile == "smTypedSeal" or .profile == "templateTailStrict") then
-       .modes == ["strict"] and disagreementEvidence($flow)
+       .modes == ["strict"] and sourceEvidence($flow)
      elif (.profile == "asyncEvalParams" or .profile == "generatorEvalParams") then
-       .modes == ["sloppy"] and (.profile as $key | $flow | has($key)) and disagreementEvidence($flow)
+       .modes == ["sloppy"] and (.profile as $key | $flow | has($key)) and sourceEvidence($flow)
      elif (.profile == "dynamicDeferredLeafSloppy" or .profile == "callTailSloppy" or .profile == "evalPreflightSloppy" or .profile == "withCapture" or .profile == "withTyped" or .profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
            or .profile == "syncEvalParams" or .profile == "proxyWith" or .profile == "proxyWithLog"
            or .profile == "annexNested") then
-       .modes == ["sloppy"] and disagreementEvidence($flow)
+       .modes == ["sloppy"] and sourceEvidence($flow)
      elif .profile == "runtime" then
        .modes == ["strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]strict$"))
