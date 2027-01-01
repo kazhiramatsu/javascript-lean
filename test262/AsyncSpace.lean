@@ -12,6 +12,10 @@ theorem strictResult :
 theorem proved : ∀ b, ModuleImportSpace.Observes (.script b) graph count :=
   ModuleImportSpace.fromCount_both scanned evaluated strictResult
 
+theorem composed : ∀ b, ModuleSpaceComposition.Observes (.script b) graph count :=
+  fun mode => ModuleSpaceComposition.observes_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echoGraph Case0.graph

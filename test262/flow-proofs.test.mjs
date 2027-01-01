@@ -532,6 +532,84 @@ test("suspended spread and calendar differences preserve each source checkpoint"
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("class declarations, Temporal updates and module jobs require composition", () => {
+  const profiles = [
+    "classDefault", "classExtends", "classOverride", "classStatic", "classSchedule", "classAsi",
+    "classStaticOrder", "classScheduleProperties", "temporalDay", "temporalMerge",
+    "temporalChain", "temporalStringPrecision", "asyncSpace", "asyncSpaceSloppy",
+    "asyncSpaceStrict", "moduleDeferred", "moduleDeferredPrivate", "moduleDeferredAsync",
+    "moduleDeferredOrder", "moduleDeferredSyntax",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("return protocol getter effects require both composition and the return protocol", () => {
+  const profiles = [
+    "asyncGeneratorGetter",
+  ];
+  const rows = profiles.map(profile => ({
+    ...source, profile, path: profile + ".js",
+    audit: { ...source.audit, "Case31.returnProtocol": ["propext"] },
+  }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+    for (const key of Object.keys(row.audit)) {
+      const audit = { ...row.audit };
+      delete audit[key];
+      assert.throws(() => compositionCoverage([{ ...row, audit }], []));
+      assert.throws(() => queueCoverage([{ ...row, audit }], []));
+      const corrupt = { ...row.audit, [key]: ["Quot.sound"] };
+      assert.throws(() => compositionCoverage([{ ...row, audit: corrupt }], []));
+      assert.throws(() => queueCoverage([{ ...row, audit: corrupt }], []));
+    }
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+  const queue = queueCoverage(rows, []);
+  assert.deepEqual(queue.returnProtocol, { files: profiles.length, variants: 2 * profiles.length });
+});
+
+test("generator reentry and invalid constructions require both queue theorems", () => {
+  const profiles = [
+    "asyncGeneratorConstruct", "asyncGeneratorReentry", "generatorSyncPromise",
+  ];
+  const rows = profiles.map(profile => ({
+    ...source, profile, path: profile + ".js",
+    audit: { ...source.audit, "Case31.queue": [], "Case31.reactions": ["propext"] },
+  }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+    for (const key of Object.keys(row.audit)) {
+      const audit = { ...row.audit };
+      delete audit[key];
+      assert.throws(() => compositionCoverage([{ ...row, audit }], []));
+      assert.throws(() => queueCoverage([{ ...row, audit }], []));
+      const corrupt = { ...row.audit, [key]: ["Quot.sound"] };
+      assert.throws(() => compositionCoverage([{ ...row, audit: corrupt }], []));
+      assert.throws(() => queueCoverage([{ ...row, audit: corrupt }], []));
+    }
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+  const queue = queueCoverage(rows, []);
+  for (const group of [queue.native, queue.reactions])
+    assert.deepEqual(group, { files: profiles.length, variants: 2 * profiles.length });
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

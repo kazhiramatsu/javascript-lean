@@ -24,6 +24,7 @@ import FlowAsyncReturnedFile
 import FlowAsyncQueueFile
 import FlowAsyncRequestsFile
 import FlowAsyncBrandFile
+import FlowAsyncGetterFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

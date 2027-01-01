@@ -24,8 +24,12 @@ theorem queue : ∀ strict, PromiseSpec.Source AsyncReentry.lexAll AsyncReentry.
 theorem reactions : ∀ strict, AsyncReentry.Interpreted true strict (script strict raw) :=
   fun strict => AsyncReentry.interpreted_iff.mpr (proved strict)
 
+theorem composed : ∀ strict, AsyncReentryComposition.Pass true strict (script strict raw) :=
+  fun mode => AsyncReentryComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #print axioms Case0.queue
 #print axioms Case0.reactions
 #eval echo Case0.raw

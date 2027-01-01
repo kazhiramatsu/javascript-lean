@@ -1,5 +1,6 @@
 import ReplayBasis
 import Test262ModuleImportSpaceReplay
+import FlowModuleSpaceFile
 
 set_option backward.match.sparseCases false
 set_option maxRecDepth 32000

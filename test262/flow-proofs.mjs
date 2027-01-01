@@ -27,6 +27,13 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "asyncGeneratorConstruct", "asyncGeneratorReentry", "generatorSyncPromise",
+  "asyncGeneratorGetter",
+  "classDefault", "classExtends", "classOverride", "classStatic", "classSchedule", "classAsi",
+  "classStaticOrder", "classScheduleProperties", "temporalDay", "temporalMerge", "temporalChain",
+  "temporalStringPrecision", "asyncSpace", "asyncSpaceSloppy", "asyncSpaceStrict",
+  "moduleDeferred", "moduleDeferredPrivate", "moduleDeferredAsync", "moduleDeferredOrder",
+  "moduleDeferredSyntax",
   "yieldSpread", "yieldSpreadCompare", "temporalPairDate", "temporalPairTime",
   "temporalPairMonth", "temporalPairZoned",
   "asyncGeneratorRequests", "asyncGeneratorAwaitRequests", "asyncGeneratorBrand",

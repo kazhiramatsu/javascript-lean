@@ -13,6 +13,10 @@ theorem evaluated : TemporalStringPrecision.check proposal.2 = true := by kernel
 theorem proved : ∀ strict, TemporalStringPrecision.Certified strict (script strict raw) :=
   TemporalStringPrecision.prove bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TemporalStringPrecisionComposition.Pass strict (script strict raw) :=
+  fun mode => TemporalStringPrecisionComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

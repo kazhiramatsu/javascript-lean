@@ -1,0 +1,32 @@
+import FlowAsyncGetterFile
+
+#print axioms JsProof.Test262.AsyncGetterComposition.command_exact
+#print axioms JsProof.Test262.AsyncGetterComposition.exact_ops
+#print axioms JsProof.Test262.AsyncGetterComposition.sequence_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.sequence_append
+#print axioms JsProof.Test262.AsyncGetterComposition.segment
+#print axioms JsProof.Test262.AsyncGetterComposition.accessor
+#print axioms JsProof.Test262.AsyncGetterComposition.readback
+#print axioms JsProof.Test262.AsyncGetterComposition.reject_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.caught_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.verify_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.first_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.prevented
+#print axioms JsProof.Test262.AsyncGetterComposition.rejectCheck_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.catch_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.route_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.reply_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.install_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.next_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.begin_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.start_eq
+#print axioms JsProof.Test262.AsyncGetterComposition.returned_iff
+#print axioms JsProof.Test262.AsyncGetterComposition.accepted_iff
+#print axioms JsProof.Test262.AsyncGetterComposition.trace_iff
+#print axioms JsProof.Test262.AsyncGetterComposition.unobserved
+#print axioms JsProof.Test262.AsyncGetterComposition.total
+#print axioms JsProof.Test262.AsyncGetterComposition.passes_iff
+#print axioms JsProof.Test262.AsyncGetterComposition.expects
+#print axioms JsProof.Test262.AsyncGetterComposition.pass_iff
+#print axioms JsProof.Test262.AsyncGetterComposition.pass
+#print axioms JsProof.Test262.AsyncGetterComposition.Pass.evidence

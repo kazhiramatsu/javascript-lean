@@ -47,6 +47,12 @@ import FlowClassMethodFile
 import FlowClassErrorFile
 import FlowClassCallFile
 import FlowClassParentFile
+import FlowClassDefaultFile
+import FlowClassExtendsFile
+import FlowClassOverrideFile
+import FlowClassStaticFile
+import FlowClassScheduleFile
+import FlowClassAsiFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

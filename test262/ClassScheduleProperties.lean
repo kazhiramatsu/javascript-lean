@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.helpers = true := by kernel_rfl
 theorem proved : ∀ strict, ClassSchedule.Pass true strict (script strict raw) :=
   ClassSchedule.passBoth (helpers := true) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ClassSchedule.ScheduleFlow.Pass true strict (script strict raw) :=
+  fun mode => ClassSchedule.ScheduleFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

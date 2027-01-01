@@ -17,7 +17,11 @@ theorem proved : ∀ strict, AsyncGeneratorGetter.Pass strict (script strict raw
 theorem returnProtocol : ∀ strict, AsyncGeneratorDrain.Checked strict (script strict raw) :=
   fun strict => AsyncGeneratorDrain.checked_iff.mpr (proved strict)
 
+theorem composed : ∀ strict, AsyncGetterComposition.Pass strict (script strict raw) :=
+  fun mode => AsyncGetterComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #print axioms Case0.returnProtocol
 #eval echo Case0.raw

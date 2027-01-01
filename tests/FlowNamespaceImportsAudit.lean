@@ -1,0 +1,29 @@
+import FlowModuleSpaceFile
+
+#print axioms JsProof.Test262.ModuleSpaceComposition.reference_eq
+#print axioms JsProof.Test262.ModuleSpaceComposition.operand_eq
+#print axioms JsProof.Test262.ModuleSpaceComposition.assignment
+#print axioms JsProof.Test262.ModuleSpaceComposition.reflectSet
+#print axioms JsProof.Test262.ModuleSpaceComposition.judge_eq
+#print axioms JsProof.Test262.ModuleSpaceComposition.step_eq
+#print axioms JsProof.Test262.ModuleSpaceComposition.observed
+#print axioms JsProof.Test262.ModuleSpaceComposition.body_eq
+#print axioms JsProof.Test262.ModuleSpaceComposition.body_iff
+#print axioms JsProof.Test262.ModuleSpaceComposition.checked_iff
+#print axioms JsProof.Test262.ModuleSpaceComposition.append
+#print axioms JsProof.Test262.ModuleSpaceComposition.last_check
+#print axioms JsProof.Test262.ModuleSpaceComposition.declare_iff
+#print axioms JsProof.Test262.ModuleSpaceComposition.prepare_iff
+#print axioms JsProof.Test262.ModuleSpaceComposition.bindSpace_eq
+#print axioms JsProof.Test262.ModuleSpaceComposition.bindSpace_iff
+#print axioms JsProof.Test262.ModuleSpaceComposition.entered
+#print axioms JsProof.Test262.ModuleSpaceComposition.callback_iff
+#print axioms JsProof.Test262.ModuleSpaceComposition.delivery
+#print axioms JsProof.Test262.ModuleSpaceComposition.Delivered.report
+#print axioms JsProof.Test262.ModuleSpaceComposition.trace_iff
+#print axioms JsProof.Test262.ModuleSpaceComposition.Trace.unique
+#print axioms JsProof.Test262.ModuleSpaceComposition.Trace.failure
+#print axioms JsProof.Test262.ModuleSpaceComposition.pass_iff
+#print axioms JsProof.Test262.ModuleSpaceComposition.observes_iff
+#print axioms JsProof.Test262.ModuleSpaceComposition.fromCount_sound
+#print axioms JsProof.Test262.ModuleSpaceComposition.fromCount_both

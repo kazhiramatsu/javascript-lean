@@ -13,6 +13,10 @@ theorem evaluated : TemporalChain.ready proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TemporalChain.Pass strict (script strict raw) :=
   TemporalChain.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TemporalChainComposition.Pass strict (script strict raw) :=
+  fun mode => TemporalChainComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

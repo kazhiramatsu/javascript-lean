@@ -5,6 +5,10 @@ def graph : List Modules.File := [GRAPH]
 theorem proved : ModuleDeferredGraph.Pass true true graph :=
   ModuleDeferredGraph.sound (by kernel_rfl)
 
+theorem composed : ModuleDeferredGraphComposition.Pass true true graph :=
+  ModuleDeferredGraphComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echoGraph Case0.graph
