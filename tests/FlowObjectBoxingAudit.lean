@@ -1,0 +1,41 @@
+import FlowClassBoxFile
+import FlowClassBoxAlias
+
+#print axioms JsProof.Flow.ObjectWrapper.wrap_effect
+#print axioms JsProof.Flow.ObjectWrapper.handles
+#print axioms JsProof.Flow.ObjectWrapper.compiled
+#print axioms JsProof.Flow.ObjectWrapper.execution_iff
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.converted
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.conversion_iff
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.apply_effect
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.applied
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.nullish
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.target_effect
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.hasPrototype_effect
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.unbox_effect
+#print axioms JsProof.Flow.Linear.Query.Reads.bind
+#print axioms JsProof.Flow.Linear.Query.Reads.insist
+#print axioms JsProof.Flow.Linear.Query.Reads.fetch
+#print axioms JsProof.Flow.Linear.Query.Reads.trace
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.rendered
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.shows
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.readonly_query
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.query_effect
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.comma_effect
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.skipped
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.expression_effect
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.evaluated
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.declared
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.instruction_effect
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.stepped
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.install_effect
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.commands_effect
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.prepared
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.ran
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.append
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.compiled
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.executed_iff
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.pass_iff
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.alias
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.nullish_only
+#print axioms JsProof.Test262.ObjectBox.BoxFlow.push_alias

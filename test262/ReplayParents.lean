@@ -59,6 +59,8 @@ import FlowClassSpecial
 import FlowClassShapeFile
 import FlowClassKeyResult
 import FlowClassUnboundFile
+import FlowClassAccessorFile
+import FlowClassPoisonFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

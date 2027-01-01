@@ -14,6 +14,10 @@ theorem evaluated : proposal.2.check HOSTS = true := by kernel_rfl
 theorem proved : ∀ strict, ProxyOrigin.Pass HOSTS strict (script strict raw) :=
   ProxyOrigin.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ProxyOrigin.OriginFlow.Pass HOSTS strict (script strict raw) :=
+  fun mode => ProxyOrigin.OriginFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,0 +1,33 @@
+import FlowClassProxyOriginFile
+
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.initialized
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.built
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.edited
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.prepared
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.revoked
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.proposed_effect
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.looked
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.forward_effect
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.routed
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.resolved
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.revoked_before_lookup
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.result_effect
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.rejected_capture
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.body_effect
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.finished
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.performed
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.invoked
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.saved_on_failure
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.origin_preserved
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.step_effect
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.stepped
+#print axioms JsProof.Flow.Linear.Journal.exact_run
+#print axioms JsProof.Flow.Linear.Journal.append
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.commands_effect
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.ran
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.append
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.compiled
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.executed_iff
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.count
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.success_iff
+#print axioms JsProof.Test262.ProxyOrigin.OriginFlow.pass_iff

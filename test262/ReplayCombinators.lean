@@ -3,6 +3,7 @@ import Test262AsyncPromiseIter
 import Test262AsyncPromiseInvoke
 import Test262AsyncPromiseDispatch
 import FlowAsyncPromiseIterFile
+import FlowAsyncPromiseDispatchFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -13,6 +13,10 @@ theorem evaluated : TemporalSpanSeries.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TemporalSpanSeries.Certified strict (script strict raw) :=
   TemporalSpanSeries.prove bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TemporalSpanSeriesComposition.Certified strict (script strict raw) :=
+  fun mode => TemporalSpanSeriesComposition.certified_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

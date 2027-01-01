@@ -27,6 +27,9 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "classAccessorKeys", "superPoison", "proxyOrigin", "proxyOriginRealm", "objectBox",
+  "asyncPromiseInputs", "asyncPromiseInputsHelper", "asyncPromiseMixed",
+  "asyncPromiseMixedHelper", "asyncPromiseDispatch", "temporalSpanSeries",
   "classFieldKeys", "classFieldKeysLog", "classFieldValue", "classSpecial",
   "classSpecialProperties", "classShape", "superKey", "superUnbound", "temporalStringOption",
   "temporalDurationReject", "temporalRecord", "temporalRecordHelper", "promiseCallable",
