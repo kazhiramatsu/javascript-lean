@@ -55,3 +55,5 @@ completionFlow,test/language/statements/try/cptn-finally-wo-catch.js,3844e060a90
 completionFlow,test/language/statements/try/cptn-try.js,840c745028e71d1cf845971b7c7f231df014d3de32bd036805e88174976da155,FTFT,FTFT
 completionFlow,test/language/statements/while/cptn-abrupt-empty.js,e676d38fd1a72d464080175d65a68400b623953b7366f407047e8fad20c775a0,FTFT,FTFT
 completionFlow,test/language/statements/while/cptn-no-iter.js,52c3ac99999652e3272aee32c479396bc8f12970df930a58752cd743d447baed,FF,FF
+completionFlowSloppy,test/language/statements/with/cptn-abrupt-empty.js,70306dbbbc2f57a3b104c7c039e16e9f64491461c9c8a282a6d2213690c6f804,TFTF,
+completionFlowSloppy,test/language/statements/with/cptn-nrml.js,331dcede2fe28dc88e7c44cf0e1fb4dd63f6276c2366335b9c0d21d1a2dde4f7,FT,

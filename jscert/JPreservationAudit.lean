@@ -253,6 +253,15 @@ import JPreservationWithConvert
 import JPreservationWithReady
 import JPreservationWithEnvironment
 import JPreservationWithCompose
+import JPreservationBridgeStateful
+import JPreservationBridgeStatefulGrammar
+import JPreservationBridgeStatefulFile
+import JPreservationBridgeWithSyntax
+import JPreservationBridgeWithLegacy
+import JPreservationBridgeWithModern
+import JPreservationBridgeWithRead
+import JPreservationBridgeWithExamples
+import JPreservationBridgeWithUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1875,3 +1884,39 @@ import JPreservationWithCompose
 #print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.exact
 #print axioms JsProof.JSCert.Typed.Invariant.WithStmt.command_source
 #print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.compose
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.Law.alignment
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.Law.plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.Law.legacy_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.Law.legacy_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.Law.runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.Law.compare
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.translated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.Law.paired
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.sound
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.Sound.sequence
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Stateful.replay
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.prepared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.Breakout.layout
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.Body.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.Breakout.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.Breakout.loop
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.Body.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.initial
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.updated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.Body.raw
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.protected_result
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.Breakout.inside
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.Breakout.run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.Body.run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.Body.law
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.complete_sound
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.strict_rejected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.expected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.compared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.tested
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.skipped
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.reject_init
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.reject_skipped
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.reject_loop
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.all_agreement
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.replay_all

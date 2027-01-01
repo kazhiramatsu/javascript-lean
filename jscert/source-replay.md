@@ -98,17 +98,20 @@ in each mode. They do not count files.
 
 For StringExotic the arity, domain and universal line proof certify all
 `T` entries. For CompletionFlow the parser and evaluator provide a single
-assertion list. The `Counted` bridge's `complete.covered` and complete
+assertion list. The `Counted` and `WithScopes` bridges' `complete.covered` and complete
 `List (Option Bool)` are checked by kernel reduction for each mode.
 Every `F` therefore requires an actual `some false` on a covered comparison
 and the accompanying indexed semantics. An original Test262 assertion
 must still pass. The manifest requests 15 StringExotic and 41 CompletionFlow
-files in two modes. Its expected totals are 366 modern successes, 190 ES5
-agreements and 176 ES5 differences. Only a successful Actions replay of
+files in two modes, plus two `completionFlowSloppy` files in a single
+mode. These two `with` inputs have the `noStrict` flag. Their strict
+manifest field is required to be empty and there is no strict result
+row. The expected totals for 58 files and 114 modes are 372 modern
+successes, 193 ES5 agreements and 179 ES5 differences. Only a successful Actions replay of
 the pinned sources confirms these totals. This replay uses no native JS
 engine and adds no new JS conformance count.
 
 If a CompletionFlow certificate fails, a separate diagnostic run evaluates
-the comparison vectors for both modes on the same parsed input. The
+the comparison vectors for each registered mode on the same parsed input. The
 diagnostic only reports the expected and computed lists. A failure of
 the original Lean command is final, irrespective of the diagnostic.

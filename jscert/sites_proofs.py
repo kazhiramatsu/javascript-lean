@@ -613,6 +613,23 @@ SIDE_UNITS = {
 }
 
 
+DOMAIN_UNITS = {
+    "JSitePlainAudit": ("NoSymbols", (
+        "JSitePlain", "JSitePlainInput", "JSitePlainTerms", "JSitePlainHeap", "JSitePlainRead", "JSitePlainWrite")),
+    "JSiteStringAudit": ("NoSymbols.StringBox", ("JSiteStringSeed", "JSiteStringAlloc", "JSiteStringLeak")),
+}
+
+
+def append_audits(groups, sources, audits):
+    for audit, (namespace, units) in groups.items():
+        names = ["JsProof.JSCert.Typed." + namespace + "." + n for unit in units
+                 for n in re.findall(r"^theorem ([\w.]+)\b", Path(unit + ".lean").read_text(), re.M)]
+        calls.require(names and len(names) == len(set(names)), f"invalid {namespace} names")
+        audits[audit] = names
+        sources[audit + ".lean"] = f"import {units[-1]}\n" + "".join(
+            "#print axioms " + n + "\n" for n in names)
+
+
 def compile_sites():
     """A shared lemma can cover several identical calls, never a stronger goal."""
     rows = calls.check()
@@ -861,13 +878,7 @@ def artifacts():
     audits["JSiteBindingAudit"] = names
     sources["JSiteBindingAudit.lean"] = "import " + sites_bindings.MODULE + "\n" + "".join(
         "#print axioms " + n + "\n" for n in names)
-    for audit, (namespace, units) in SIDE_UNITS.items():
-        names = ["JsProof.JSCert.Typed." + namespace + "." + n for unit in units
-                 for n in re.findall(r"^theorem ([\w.]+)\b", Path(unit + ".lean").read_text(), re.M)]
-        calls.require(names and len(names) == len(set(names)), f"invalid {namespace} names")
-        audits[audit] = names
-        sources[audit + ".lean"] = f"import {units[-1]}\n" + "".join(
-            "#print axioms " + n + "\n" for n in names)
+    append_audits(SIDE_UNITS, sources, audits)
     checks, ledgers, tests = sites_guards.build(
         rows, ops, calls.coercions(ops), {r["function"]: r for r in entries},
         TermMap, Solver, variable_names, indexes["sites-open.csv"])
@@ -909,6 +920,7 @@ def artifacts():
     sources.update(arguments)
     indexes[sites_arguments.TABLE] = domains
     audits[sites_arguments.AUDIT] = names
+    append_audits(DOMAIN_UNITS, sources, audits)
     return sources, indexes, audits
 
 
@@ -986,7 +998,7 @@ def main():
                 if name == sites_guards.NEGATIVE + ".lean":
                     for unit in sites_guards.UNITS:
                         print(unit)
-                if extra := SIDE_UNITS.get(name.removesuffix(".lean")):
+                if extra := (SIDE_UNITS | DOMAIN_UNITS).get(name.removesuffix(".lean")):
                     for unit in extra[1]:
                         print(unit)
                 if name == "JSiteEntryAudit.lean":

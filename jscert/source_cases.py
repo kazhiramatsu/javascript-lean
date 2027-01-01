@@ -27,6 +27,7 @@ PINNED = {
     "Replay.lean": "537a4577377bbe1406d7ffb5f07393b9b25d46de662519458946d0c61dcf7e53",
     "ReplayOrdinary.lean": "dac3970c9b63e58cf897fe1b2cdb300e9d88ab3edb0c79db4a5faa95573c79ac",
     "ReplayInvocation.lean": "0effff91d134dcb2ff04e0a35daa82b2db9f608d78290725a6f6549b196bed68",
+    "ReplayTypedSetPrimitive.lean": "919d850a628c17dd21aee5508b1fe591c1c3cc3b6be5d9f1420e817eab309713",
     "ReplayCallback.lean": "d16669b6965e63a0f310ec532fac1f3fc272aeb8cca81916431dcbe8cb59a888",
 }
 HELPERS = {
@@ -66,17 +67,27 @@ CMP = "JsProof.JSCert.Typed.Invariant.Script.Comparison"
 def completions(case):
     # The expected vectors are observations to be proved by reduction.
     # A missing comparison cannot be counted as either true or false.
-    lines = [f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) (mode : Bool) :
+    if case["profile"] == "completionFlowSloppy":
+        bridge = f"{CMP}.WithScopes"
+        replay = f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) :
+    ∃ events target, {CMP}.Stateful.Evidence true false (script false raw)
+      proposal.2 events target ∧ {bridge}.complete.Each cfg false proposal.2 events :=
+  {bridge}.replay_all cfg bind comment lex parse evaluated
+"""
+    else:
+        bridge = f"{CMP}.Counted"
+        replay = f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) (mode : Bool) :
     ∃ events target, {CMP}.FileEvidence cfg mode (script mode raw) proposal.2 events target ∧
-      {CMP}.Counted.complete.Each cfg mode proposal.2 events :=
-  {CMP}.Counted.replay_all cfg bind comment lex parse evaluated mode
-"""]
-    for label, strict in MODES:
+      {bridge}.complete.Each cfg mode proposal.2 events :=
+  {bridge}.replay_all cfg bind comment lex parse evaluated mode
+"""
+    lines = [replay]
+    for label, strict in ADAPTERS[case["profile"]].modes:
         values = ", ".join("some true" if b == "T" else "some false" for b in case[label])
         lines.append(f"""theorem {label}_scope :
-    {CMP}.Counted.complete.covered {strict} proposal.2 = true := by kernel_rfl
+    {bridge}.complete.covered {strict} proposal.2 = true := by kernel_rfl
 theorem {label}_verdicts :
-    proposal.2.map ({CMP}.Counted.allAgreement {strict}) = [{values}] := by kernel_rfl
+    proposal.2.map ({bridge}.allAgreement {strict}) = [{values}] := by kernel_rfl
 """)
     return "".join(lines)
 
@@ -88,6 +99,7 @@ class Adapter:
     elaborator: str
     supplement: Callable[[dict[str, str]], str]
     count: int
+    modes: tuple = MODES
 
 
 ADAPTERS = {
@@ -96,6 +108,8 @@ ADAPTERS = {
 }
 ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeForUse", "ReplayInvocation",
                                      "completionComparisons", completions, 41)
+ADAPTERS["completionFlowSloppy"] = Adapter("JPreservationBridgeWithUse", "ReplayInvocation",
+                                           "completionComparisons", completions, 2, MODES[:1])
 
 
 def manifest(path):
@@ -105,11 +119,13 @@ def manifest(path):
             "wrong profile totals")
     require(len(set(c["path"] for c in rows)) == len(rows), "repeated Test262 input")
     for c in rows:
+        modes = dict(ADAPTERS[c["profile"]].modes)
         require(set(c) == {"profile", "path", "sha256", "sloppy", "strict"} and
                 re.fullmatch(r"test/[\w./-]+\.js", c["path"]) and ".." not in c["path"] and
                 re.fullmatch("[0-9a-f]{64}", c["sha256"]) and
-                all(re.fullmatch("[TF]+", c[m]) for m, _ in MODES) and
-                len(c["sloppy"]) == len(c["strict"]), f"invalid case: {c}")
+                all(re.fullmatch("[TF]+", c[m]) for m in modes) and
+                all(c[m] == "" for m, _ in MODES if m not in modes) and
+                len({len(c[m]) for m in modes}) == 1, f"invalid case: {c}")
     return rows
 
 
@@ -121,10 +137,10 @@ def snapshot(root, adapter):
     return block[0].rstrip()
 
 
-def generate(root, registration, case):
+def generate(root, registration, case, *, adapter=None):
     """Instantiate the pinned template and append a separately audited proof."""
     profile = case["profile"]
-    a = ADAPTERS[profile]
+    a = adapter if adapter is not None else ADAPTERS[profile]
     require(registration["phase"] == "positive" and registration["template_audits"] == "proved",
             f"unexpected source theorem for {profile}")
     template = checked(root / (registration["template"] + ".lean"), registration["template_sha256"])
@@ -171,8 +187,10 @@ def failure_vectors(work, cmd, source):
     if not sep:
         return ""
     output = [prefix]
-    for label, strict in MODES:
-        expr = f"proposal.2.map ({CMP}.Counted.allAgreement {strict})"
+    sloppy_only = "import JPreservationBridgeWithUse\n" in prefix
+    bridge = f"{CMP}.WithScopes" if sloppy_only else f"{CMP}.Counted"
+    for label, strict in (MODES[:1] if sloppy_only else MODES):
+        expr = f"proposal.2.map ({bridge}.allAgreement {strict})"
         _, found, suffix = source.partition(f"theorem {label}_verdicts :\n    {expr} = ")
         if not found:
             return ""
@@ -228,7 +246,7 @@ def run(js, suite):
             audits = check_case(work, text, names, raw)
             digest = sha256(text.encode("utf-8")).hexdigest()
             log.write(f"{profile} {path} {digest}\n{audits}")
-            for mode, _ in MODES:
+            for mode, _ in ADAPTERS[profile].modes:
                 vector = row[mode]
                 # The pinned theorem certifies each modern assertion. Its
                 # legacy comparison is a separate, kernel-checked vector.

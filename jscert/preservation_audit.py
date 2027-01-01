@@ -108,6 +108,9 @@ MODULES = (
     "JPreservationWithChoice", "JPreservationWithConstruct", "JPreservationWithLiteral",
     "JPreservationWithGet", "JPreservationWithConvert", "JPreservationWithReady",
     "JPreservationWithEnvironment", "JPreservationWithCompose",
+    "JPreservationBridgeStateful", "JPreservationBridgeStatefulGrammar", "JPreservationBridgeStatefulFile",
+    "JPreservationBridgeWithSyntax", "JPreservationBridgeWithLegacy", "JPreservationBridgeWithModern",
+    "JPreservationBridgeWithRead", "JPreservationBridgeWithExamples", "JPreservationBridgeWithUse",
 )
 
 
