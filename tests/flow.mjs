@@ -254,7 +254,7 @@ const controls = [
   "FlowArrayTests", "FlowClosureTests", "FlowLexicalTests", "FlowFunctionDataTests",
   "FlowDeleteTests", "FlowOrdinaryTests", "FlowForwardTests", "FlowBoundTests", "FlowConstructTests",
   "FlowSuperTests", "FlowHeritageTests", "FlowPrivateTests", "FlowPrivateInstallTests",
-  "FlowProxyTests", "FlowProxyWriteTests", "FlowProxyKeyTests", "FlowProxyProtoTests",
+  "FlowProxyTests", "FlowProxyWriteTests", "FlowProxyKeyTests", "FlowProxyAssignTests", "FlowProxyProtoTests",
   "FlowProxyCallTests", "FlowProxyConstructTests", "FlowProxyBindTests",
   "FlowProxyParentTests", "FlowProxyParentWriteTests", "FlowProxyParentClassTests",
   "FlowInstanceTests", "FlowInstanceTrapTests",
@@ -280,7 +280,7 @@ const repeatedKeys = new Map([
   ["keyscoerce_super_count", ["function go(){let i=0;const p={x:2};const k={toString(){i++;return 'x'}};const a={__proto__:p,f(){super[k]+=3}};a.f();return i}", 1, 2]],
 ]);
 for (const [, name, quoted, result] of controls.matchAll(
-  /^theorem (\w+) :\n    observe (".*") =\n      (.*?) := by kernel_rfl$/gm,
+  /^theorem (\w+) :\n    observe (".*") =\n      (.*?) := by kernel_(?:rfl|staged)$/gm,
 )) {
   if (result.startsWith(".blocked ")) continue;
   const source = '"use strict";\n' + JSON.parse(quoted) + "\nreturn go();";
