@@ -404,6 +404,14 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
             include_str!("../tests/FlowConversionHookTests.lean"),
         ),
         (
+            "FlowCommaTests",
+            include_str!("../tests/FlowCommaTests.lean"),
+        ),
+        (
+            "FlowCommaEffectTests",
+            include_str!("../tests/FlowCommaEffectTests.lean"),
+        ),
+        (
             "FlowDescriptorTests",
             include_str!("../tests/FlowDescriptorTests.lean"),
         ),

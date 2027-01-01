@@ -4,6 +4,7 @@ import JFlowSource
 import JFlowSymbols
 import JFlowConversion
 import JFlowEquality
+import JFlowComma
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -37,3 +38,11 @@ import JFlowEquality
 #print axioms JsProof.JSCert.FlowBridge.Equality.projection
 #print axioms JsProof.JSCert.FlowBridge.Equality.comparison
 #print axioms JsProof.JSCert.FlowBridge.Equality.equal_execution
+#print axioms JsProof.JSCert.FlowBridge.Comma.pure
+#print axioms JsProof.JSCert.FlowBridge.Comma.forward
+#print axioms JsProof.JSCert.FlowBridge.Comma.literal
+#print axioms JsProof.JSCert.FlowBridge.Comma.grouped
+#print axioms JsProof.JSCert.FlowBridge.Comma.comma
+#print axioms JsProof.JSCert.FlowBridge.Comma.truth
+#print axioms JsProof.JSCert.FlowBridge.Comma.logical
+#print axioms JsProof.JSCert.FlowBridge.Comma.trace

@@ -32,11 +32,11 @@ private def simple (expr : Read Expr) : Read Stmt
   | ⟨.word "let",_,_⟩ :: ts => localDecl expr true ts
   | ⟨.word "const",_,_⟩ :: ts => localDecl expr false ts
   | ts => do
-    let (value, rest) ← expr ts
+    let (value, rest) ← fullExpression expr ts
     return (.expr value, rest)
 
 private def condition (expr : Read Expr) (ts : Tokens) : Result (Expr × Tokens) := do
-  let (test, rest) ← expr (← expect .lp "expected '(' before condition" ts)
+  let (test, rest) ← fullExpression expr (← expect .lp "expected '(' before condition" ts)
   return (test, ← expect .rp "expected ')' after condition" rest)
 
 private def branch (expr : Read Expr) (block : Read Stmt) (ts : Tokens) :
@@ -77,12 +77,12 @@ private def forHeader (expr : Read Expr) (ts : Tokens) :
   let (test, rest) ← match rest with
     | ⟨.semi,_,_⟩ :: tail => pure (Expr.lit (flag true), tail)
     | _ => do
-      let (test, tail) ← expr rest
+      let (test, tail) ← fullExpression expr rest
       pure (test, ← expect .semi "expected ';' after loop test" tail)
   match rest with
   | ⟨.rp,_,_⟩ :: more => return (init, test, .lit .undef, more)
   | _ =>
-    let (update, more) ← expr rest
+    let (update, more) ← fullExpression expr rest
     return (init, test, update, ← expect .rp "expected ')' after loop update" more)
 
 private def forStmt (expr : Read Expr) (block : Read Stmt) (ts : Tokens) :
@@ -133,11 +133,11 @@ private def statement (expr : Read Expr) (block sub : Read Stmt) : Read Stmt
   | ⟨.word "continue",_,_⟩ :: ts => do return (.nextLoop, ← terminate ts)
   | ⟨.word "return",_,_⟩ :: ts => do
     if endHere ts then return (.ret (.lit .undef), ← terminate ts)
-    let (x, rest) ← expr ts
+    let (x, rest) ← fullExpression expr ts
     return (.ret x, ← terminate rest)
   | ⟨.word "throw",_,_⟩ :: ts => do
     if endHere ts then failAt ts "throw needs an expression on the same line"
-    let (x, rest) ← expr ts
+    let (x, rest) ← fullExpression expr ts
     return (.raise x, ← terminate rest)
   | ts => do
     if let ⟨.lc,_,_⟩ :: _ := ts then return ← block ts

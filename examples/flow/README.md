@@ -808,6 +808,23 @@ before the observable tag lookup. A revoked proxy fails at that first step.
 A string-valued getter can override the tag. A different value leaves the
 original tag in place.
 
+## Preserving or dropping a method receiver
+
+[Detached](detached.mjs) calls the same strict function in two ways.
+`(obj.f)()` passes `obj` as the receiver. `(0, obj.f)()` passes
+`undefined`. The [proof](Detached.lean) covers any caller and any extra
+arguments when `obj` has an ordinary own data property `f` containing
+the module's `owner` function, for every combination of descriptor flags.
+Both calls leave the heap intact.
+
+[The comma rules](../../lean/FlowCommaRules.lean) evaluate both
+operands as values, propagate abrupt exits with their state and prove
+associativity. Deleting a comma expression still reads its last operand.
+A normal result of that read gives `true` without deleting a property.
+The [Test262 correspondence](../../jscert/JFlowComma.lean) composes
+agreement for subexpressions under a shared state projection. The same
+argument covers short-circuiting `&&` and `||`.
+
 ## Converting a value under a guard
 
 [Exact](exact.mjs) accepts any arguments in any modeled heap. Its
@@ -897,7 +914,7 @@ single-statement and braced control flow, ordinary calls through values, `this`,
 `super()` in derived constructors, `super.x` and `super[k]` inside methods, data record literals
 (including shorthand, computed keys, concise methods, getters, setters and a prototype setter), property
 reads, `delete`, simple and compound assignments, prefix and postfix updates,
-arithmetic, strict and loose equality, relational comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
+arithmetic, strict and loose equality, relational comparisons, short-circuit operators, comma expressions, `typeof`, conditionals, loops, exceptions and cleanup. The reader
 uses a restricted lexical grammar and rejects unresolved names.
 Accessing a lexical binding before initialization throws at run time. The heap can contain externally supplied ordinary objects
 with data or accessor descriptors. The fresh realm reserves slot zero for

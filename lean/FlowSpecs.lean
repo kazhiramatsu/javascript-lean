@@ -1,3 +1,4 @@
+import FlowCommaRules
 import FlowConversionRules
 import FlowLooseMatch
 import FlowNumeralRules

@@ -34,6 +34,28 @@ private def target : Expr → Bool
 -- list or suffix loop consumes at least one token per recursive step.
 private abbrev Parse := Nat → Read Part
 
+/-- AssignmentExpression occurs in arguments, initializers, elements,
+computed names and both conditional arms. Only an Expression consumes
+the comma operator. Build a left-associated chain without changing
+the precedence parser's handling of arrows and assignments. -/
+private def commaTail (one : Read Expr) : Nat → Expr → Read Expr
+  | 0, _, ts => failAt ts "comma expression limit"
+  | n+1, left, ⟨.comma,_,_⟩ :: rest => do
+    let (right, tail) ← one rest
+    commaTail one n (.comma left right) tail
+  | _+1, left, ts => .ok (left, ts)
+
+def fullExpression (one : Read Expr) (ts : Tokens) : Result (Expr × Tokens) := do
+  let (first, rest) ← one ts
+  match rest with
+  | ⟨.comma,_,_⟩ :: _ => commaTail one (rest.length+1) first rest
+  | _ => return (first, rest)
+
+private def grouped (parse : Parse) : Read Expr :=
+  fullExpression fun ts => do
+    let (e, tail) ← parse 1 ts
+    return (e.value, tail)
+
 private def arguments (parse : Parse) : Nat → Read (List Expr)
   | 0, ts => failAt ts "argument list limit"
   | _+1, ⟨.rp,_,_⟩ :: rest => .ok ([], rest)
@@ -280,9 +302,9 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
     | ⟨.dot,_,_⟩ :: ⟨.word name,_,_⟩ :: more =>
       return (.superGet (.lit (keyValue (key name))),more)
     | ⟨.lb,_,_⟩ :: tail =>
-      let (field,after) ← parse 1 tail
+      let (field,after) ← grouped parse tail
       let more ← expect .rb "expected ']' after super property expression" after
-      return (.superGet field.value,more)
+      return (.superGet field,more)
     | _ => failAt rest "expected a super property"
   | .word "new" =>
     match rest with
@@ -321,8 +343,8 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
     if identifier name then return (.ident name, rest)
     failAt ts "invalid expression identifier"
   | .lp =>
-    let (inner, tail) ← parse 1 rest
-    return (inner.value, ← expect .rp "expected ')' after expression" tail)
+    let (inner, tail) ← grouped parse rest
+    return (inner, ← expect .rp "expected ')' after expression" tail)
   | .lb =>
     let (xs, tail) ← elements parse budget rest
     return (.array xs, tail)
@@ -357,14 +379,14 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
         more parse floor false n ⟨.privateGet left.value name, none⟩ rest
       | _ => failAt ts "expected a property name after '.'"
     | .lb =>
-      let (field, tail) ← parse 1 ts
+      let (field, tail) ← grouped parse ts
       let rest ← expect .rb "expected ']' after property expression" tail
-      let member := match left.value, field.value with
+      let member := match left.value, field with
         | .ident baseName, .lit (.primitive (.text s)) =>
           match Fixed.read baseName (.string s) with
           | some w => Expr.fixed w
-          | none => .index left.value field.value
-        | _, _ => .index left.value field.value
+          | none => .index left.value field
+        | _, _ => .index left.value field
       more parse floor false n ⟨member, none⟩ rest
     | .lp =>
       if floor = 10 then return (left, t :: ts)

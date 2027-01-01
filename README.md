@@ -114,6 +114,10 @@ In [keyedInput](examples/flow/keyedinput.mjs), a user-defined
 after that write and preserves the symbol it returns as a property key.
 It covers every argument list in the initial realm.
 
+[Detached](examples/flow/detached.mjs) shows why a compiler emits
+`(0, obj.f)()` for an unbound call. [The proof](examples/flow/Detached.lean)
+compares it with `(obj.f)()` and checks the receiver and final heap.
+
 The [exact proof](examples/flow/Exact.lean) covers every input to
 [a guarded BigInt conversion](examples/flow/exact.mjs). A Number equal
 to an integer in the safe range returns that integer as a BigInt. All

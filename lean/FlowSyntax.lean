@@ -263,6 +263,7 @@ mutual
     | delete (arg : Expr)
     | unary (op : Unary) (arg : Expr)
     | binary (op : Binary) (left right : Expr)
+    | comma (left right : Expr)
     | choose (test yes no : Expr)
     | get (base : Expr) (field : Key)
     | index (base field : Expr)

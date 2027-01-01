@@ -253,6 +253,12 @@ source projections. A required execution mode remains part of the selected input
 against each other for matching primitive observations. A successful conversion or a thrown
 value must agree on the post-heap and preserve the caller's frames and receiver.
 
+[JFlowComma](JFlowComma.lean) projects both the return or error and the
+final world of each finite run to the Test262 binary-expression VM.
+The composition lemmas propagate this agreement across sequencing,
+grouping and logical short-circuit operators. They quantify over arbitrary
+aligned operands, including those that leave effects before throwing.
+
 [JFlowEquality](JFlowEquality.lean) compares source equality against the
 Test262 binary-expression machine. The primitive result is unconditional.
 For object conversions the heap projection must preserve the selected

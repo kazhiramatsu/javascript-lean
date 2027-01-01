@@ -244,6 +244,9 @@ mutual
     | .binary op a b =>
       Act.bind (force m (evaluate m a)) fun x =>
         rvalue (combine m op x (force m (evaluate m b)))
+    | .comma a b =>
+      Act.bind (force m (evaluate m a)) fun _ =>
+        rvalue (force m (evaluate m b))
     | .choose test yes no =>
       Act.bind (force m (evaluate m test)) fun x =>
         rvalue (force m (if truth x then evaluate m yes else evaluate m no))

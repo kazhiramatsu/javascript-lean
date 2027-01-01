@@ -11,7 +11,7 @@ import audit_decls
 import build as modules
 
 UNITS = ("JFlowOrdinary", "JFlowFinally", "JFlowSource", "JFlowSymbols",
-         "JFlowConversion", "JFlowEquality")
+         "JFlowConversion", "JFlowEquality", "JFlowComma")
 AUDIT = "JFlowAudit"
 
 
