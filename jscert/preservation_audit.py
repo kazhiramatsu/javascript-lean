@@ -48,6 +48,8 @@ MODULES = (
     "JPreservationLoopCount", "JPreservationLoopExample", "JPreservationLoopUse",
     "JPreservationLoopFinite", "JPreservationLoopRecurrent",
     "JPreservationLoopAlways", "JPreservationLoopAlwaysUse",
+    "JPreservationProgram", "JPreservationProgramVisit", "JPreservationProgramFinish",
+    "JPreservationProgramUse",
     "JPreservationCanonical", "JPreservationCanonicalBranch",
     "JPreservationCanonicalExample", "JPreservationCanonicalUse",
 )

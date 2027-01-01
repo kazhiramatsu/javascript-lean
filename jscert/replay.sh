@@ -9,7 +9,7 @@ unset PYTHONOPTIMIZE
 python3 -c 'import sys; sys.exit(not __debug__)'
 stage=$(mktemp -d "$PWD/run.XXXXXX")
 echo "$stage"
-cp *.py *.lean JSourceBits.v source.sha256 "$stage/"
+cp *.py *.lean JSource{Bits,Fields}.v source.sha256 "$stage/"
 cd "$stage"
 python3 generate.py "$js"
 python3 intro.py
@@ -48,6 +48,7 @@ python3 restore_rules.py --write
 python3 restore_strings.py --write
 python3 source_projection.py "$js" --write
 python3 source_bits.py --write
+python3 source_fields.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"
 python3 flow_audit.py

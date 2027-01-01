@@ -100,6 +100,10 @@ import JPreservationLoopFinite
 import JPreservationLoopRecurrent
 import JPreservationLoopAlways
 import JPreservationLoopAlwaysUse
+import JPreservationProgram
+import JPreservationProgramVisit
+import JPreservationProgramFinish
+import JPreservationProgramUse
 import JPreservationCanonical
 import JPreservationCanonicalBranch
 import JPreservationCanonicalExample
@@ -807,6 +811,26 @@ import JPreservationCanonicalUse
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.repeating
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.no_while_answer
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.initial_repeats
+#print axioms JsProof.JSCert.Typed.Invariant.Script.view
+#print axioms JsProof.JSCert.Typed.Invariant.Script.AbruptAt.observed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.AbruptAt.empty
+#print axioms JsProof.JSCert.Typed.Invariant.Script.AbruptAt.normal
+#print axioms JsProof.JSCert.Typed.Invariant.Script.elem_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.one_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.read_last
+#print axioms JsProof.JSCert.Typed.Invariant.Script.nil_code
+#print axioms JsProof.JSCert.Typed.Invariant.Script.empty_slot
+#print axioms JsProof.JSCert.Typed.Invariant.Script.step
+#print axioms JsProof.JSCert.Typed.Invariant.Script.visit
+#print axioms JsProof.JSCert.Typed.Invariant.Script.finish
+#print axioms JsProof.JSCert.Typed.Invariant.Script.completed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.statement_entry
+#print axioms JsProof.JSCert.Typed.Invariant.Script.at_entry
+#print axioms JsProof.JSCert.Typed.Invariant.Script.execution_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.certify
+#print axioms JsProof.JSCert.Typed.Invariant.Script.one_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.one_preserved
+#print axioms JsProof.JSCert.Typed.Invariant.Script.one_repeats
 #print axioms JsProof.JSCert.Typed.Invariant.Catch.all_canonical
 #print axioms JsProof.JSCert.Typed.Invariant.Window.reply_typed
 #print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.exact_all
