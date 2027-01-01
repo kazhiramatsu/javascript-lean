@@ -15,6 +15,10 @@ theorem evaluated : TypedCallbackLength.verify proposal.2 = true := by kernel_rf
 theorem proved : ∀ strict, TypedCallbackLength.Pass strict (script strict raw) :=
   TypedCallbackLength.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedCallbackLengthComposition.Pass strict (script strict raw) :=
+  fun mode => TypedCallbackLengthComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

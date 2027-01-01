@@ -27,6 +27,8 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "arrayForward", "typedCallback", "typedCallbackThisSloppy", "typedCallbackThisStrict",
+  "typedArrayOrdinary", "typedArrayOrdinaryDetach", "typedCallbackExtra", "typedCallbackLength",
   "arrayRange", "arrayRangeCompare", "arrayScript", "typedCtorBuffer", "typedCtorDetach",
   "arrayCallbackFrames", "inheritedCallback", "typedArrayInheritance",
   "propertyEscapes", "typedArrayProperty", "typedArrayPropertyReverse",

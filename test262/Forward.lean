@@ -33,6 +33,10 @@ theorem evaluated : ForwardScripts.check program = true := by
 theorem proved : ∀ strict, ForwardScripts.Pass strict (script strict raw) :=
   ForwardScripts.pass_cut bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ForwardScripts.ForwardFlow.Pass strict (script strict raw) :=
+  fun mode => ForwardScripts.ForwardFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

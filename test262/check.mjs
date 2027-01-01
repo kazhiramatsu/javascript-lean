@@ -8994,6 +8994,15 @@ const modules = [
   "FlowTypedCtorBufferClaim", "FlowTypedCtorBufferStep", "FlowTypedCtorBufferHistory",
   "FlowTypedCtorBufferEarly", "FlowTypedCtorBufferBody", "FlowTypedCtorBufferScript",
   "FlowTypedCtorBufferFile",
+  "FlowClassArrayForwardFrame", "FlowClassArrayForwardPublish", "FlowClassArrayForwardResolve",
+  "FlowClassArrayForwardSearch", "FlowClassArrayForwardDispatch", "FlowClassArrayForwardVisit",
+  "FlowClassArrayForwardReturn", "FlowClassArrayForwardWrapper", "FlowClassArrayForwardFile",
+  "FlowTypedCallbackPosition", "FlowTypedCallbackCursor", "FlowTypedCallbackTrace",
+  "FlowTypedCallbackCalled", "FlowTypedCallbackBounded", "FlowTypedCallbackBody",
+  "FlowTypedCallbackCheck", "FlowTypedCallbackRun", "FlowIndependent", "FlowTypedCallbackVisit",
+  "FlowTypedCallbackFile", "FlowTypedCallbackThis", "FlowTypedOrdinaryOperation",
+  "FlowTypedOrdinarySteps", "FlowTypedOrdinaryBatch", "FlowTypedOrdinaryFile",
+  "FlowTypedCallbackExtra", "FlowTypedCallbackLengthRun", "FlowTypedCallbackLengthFile",
   "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
@@ -9065,6 +9074,7 @@ const checks = [
   "FlowUnicodePropertyAudit", "FlowTypedLocationsAudit",
   "FlowFrameInvocationAudit", "FlowInheritedCallbackAudit", "FlowTypedVisitsAudit",
   "FlowRangeChangesAudit", "FlowTypedBufferBuildAudit",
+  "FlowArrayForwardingAudit", "FlowTypedCallInputsAudit",
   "FlowEarlyAudit", "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",

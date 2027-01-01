@@ -7,6 +7,7 @@ import Test262Accessor
 import Test262Forward
 import FlowClassLiteralSplit
 import FlowClassParamHolder
+import FlowClassArrayForwardFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

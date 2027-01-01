@@ -15,6 +15,10 @@ theorem evaluated : TypedCallbackThis.verify false proposal.2 = true := by kerne
 theorem proved : TypedCallbackThis.Pass false (script false raw) :=
   TypedCallbackThis.passOne bind comment lex parse evaluated
 
+theorem composed : TypedCallbackThisComposition.Pass false (script false raw) :=
+  TypedCallbackThisComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

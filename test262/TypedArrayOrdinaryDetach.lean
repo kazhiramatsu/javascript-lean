@@ -30,6 +30,10 @@ theorem evaluated : TypedArrayOrdinary.check program = true := by kernel_rfl
 theorem proved : ∀ strict, TypedArrayOrdinary.Pass true strict (script strict raw) :=
   TypedArrayOrdinary.pass_cut bind comment lex parse cap evaluated
 
+theorem composed : ∀ strict, TypedArrayOrdinaryComposition.Pass true strict (script strict raw) :=
+  fun mode => TypedArrayOrdinaryComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

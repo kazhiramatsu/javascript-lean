@@ -15,6 +15,10 @@ theorem evaluated : TypedCallbackThis.verify true proposal.2 = true := by kernel
 theorem proved : TypedCallbackThis.Pass true (script true raw) :=
   TypedCallbackThis.passOne bind comment lex parse evaluated
 
+theorem composed : TypedCallbackThisComposition.Pass true (script true raw) :=
+  TypedCallbackThisComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
