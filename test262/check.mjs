@@ -416,6 +416,7 @@ import { distribute } from "./builds.mjs";
 import { literalReplay } from "./long-literal.mjs";
 import { operatorReplay } from "./operator-groups.mjs";
 import { extraTheorems } from "./flow-proofs.mjs";
+import { earlyNames, scriptRejection } from "./early-proofs.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, isolateBatches, plan, theoremNames, validate } from "./parts.mjs";
 import { componentReplay, liveReplay, overlapReplay } from "./live-replay.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
@@ -8270,7 +8271,7 @@ const modules = [
   "FlowRealm", "FlowWorld", "FlowCompletion", "FlowCallbackProgram",
   "FlowProfile", "FlowProfileActions", "FlowProfileTick", "FlowProfileScan",
   "FlowProfileAgreement", "FlowProfileCompose", "FlowCallbackScript", "FlowCallbackStatements",
-  "FlowMachine", "FlowCallbackFile", "FlowCallbackVariants",
+  "FlowMachine", "FlowVisit", "FlowEarly", "FlowCallbackFile", "FlowCallbackVariants",
   "FlowCompletionStep", "FlowCompletionFile",
   "FlowEffect", "FlowBindingSteps", "FlowBindingPattern", "FlowBindingMachine",
   "FlowBindingDispatch", "FlowBindingFile",
@@ -8638,7 +8639,7 @@ const checks = [
   "FlowAsyncQueueRunsAudit",
   "FlowAsyncQueuePrefixAudit",
   "FlowSpreadResumeAudit", "FlowTemporalPairAudit",
-  "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
+  "FlowEarlyAudit", "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
   "Test262IntlLunarCompareTests",
@@ -18981,8 +18982,19 @@ export function checkTemplateAudits() {
     const expected = [diagnostic ? "diagnostic" : "proved", ...extraTheorems(profile, diagnostic)];
     assert.deepEqual(cached.get(name), expected, profile + " via " + name);
   }
-  for (const [profile, spec] of Object.entries(profiles))
+  for (const [profile, spec] of Object.entries(profiles)) {
     if (spec.phase === "positive") checked(profile, false);
+    if (spec.phase !== "parse") continue;
+    const name = templateFor(profile);
+    const source = readFileSync(new URL("./" + name + ".lean", import.meta.url), "utf8");
+    const variants = name === "Negative" ? [["sloppy"], ["strict"], ["sloppy", "strict"]]
+      : [name === "RawErrors" ? ["raw"] : ["module"]];
+    for (const modes of variants) {
+      const code = name === "Negative" ? scriptRejection(source, profile, spec.namespace, modes) : source;
+      const printed = [...code.matchAll(/^#print axioms Case0\.(\w+)$/gm)].map(m => m[1]);
+      assert.deepEqual(printed, earlyNames(profile, modes), profile);
+    }
+  }
   for (const profile of Object.keys(diagnosticTemplates)) checked(profile, true);
 }
 
@@ -19045,7 +19057,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       audits.push(theoremNames(row,offset+i,"review",profile));
     } else if (profile === "moduleErrors" || profile === "rawErrors") {
       statements.push(src("test262/" + profiles[profile].template + ".lean").replaceAll("Case0", id));
-      audits.push([id + "." + row.modes[0]]);
+      audits.push(theoremNames(row, offset + i, "review", profile));
     } else if (row.phase === "positive") {
       const [header, body] = split(source);
       writeFileSync(join(dir, id + ".header"), header);
@@ -19104,19 +19116,10 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       statements.push(template.join("\n").replaceAll("Case0", id).replaceAll("EXPECTED", errors[row.type]));
       audits.push(row.modes.map(m => id + "." + m));
     } else {
-      const code = src("test262/Negative.lean").split("\n").filter(line =>
-        !["sloppy", "strict"].some(m => !row.modes.includes(m) &&
-          (line.startsWith("theorem " + m + " ") || line === "#print axioms Case0." + m)));
-      // A proven violation in the unmodified Script also witnesses a
-      // violation after insertion of the strict directive. Strict-only
-      // cases still require an independent check of the effective text.
-      let template = code.join("\n");
-      if (row.modes.length === 2) {
-        template = template.replace("true raw := Negative.rejects_sound (by kernel_rfl)", "true raw := sloppy.strict");
-      }
-      statements.push(template.replaceAll("Case0", id)
-        .replaceAll("Negative.", profiles[profile].namespace + "."));
-      audits.push(row.modes.map(m => id + "." + m));
+      const template = scriptRejection(src("test262/Negative.lean"), profile,
+        profiles[profile].namespace, row.modes);
+      statements.push(template.replaceAll("Case0", id));
+      audits.push(theoremNames(row, offset + i, "review", profile));
     }
   }
   // Offsets and Case IDs are unique across all lanes in the worker.
@@ -19131,13 +19134,10 @@ export function receipts(cases, audits, output) {
   const rows = cases.map(({ row, source, profile, dependencies }, index) => {
     const gates = audits[index];
     const diagnostic = Object.hasOwn(diagnosticTemplates, profile);
-    const extra = extraTheorems(profile,diagnostic);
-    assert.equal(gates.length, row.phase === "positive" ? 1 + extra.length : row.modes.length, row.path);
-    if (extra.length) {
-      const id = gates[0].split(".")[0];
-      assert.match(id,/^Case[0-9]+$/,row.path);
-      assert.deepEqual(gates,[diagnostic ? "diagnostic" : "proved",...extra].map(k => id + "." + k),row.path);
-    }
+    const id = gates[0]?.split(".")[0];
+    assert.match(id, /^Case[0-9]+$/, row.path);
+    const names = theoremNames(row, Number(id.slice(4)), diagnostic ? "diagnostics" : "review", profile);
+    assert.deepEqual(gates, names, row.path);
     const audit = Object.fromEntries(gates.map(k => [k, axiomList(k, output[cursor++])]));
     const line = output[cursor++];
     assert.ok(line?.startsWith("source "), row.path);

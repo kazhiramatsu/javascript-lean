@@ -27,192 +27,192 @@ open Test262
 
 theorem rejects_blocks {strict : Bool} {src : String}
     (h : Negative.BlockErrors.rejects strict src = true) :
-    Rejected (Negative.BlockErrors.SyntaxError strict src) (Negative.BlockErrors.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.BlockErrors.SyntaxError strict src) (Negative.BlockErrors.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.BlockErrors.Isolated mode s claim → Negative.BlockErrors.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.BlockErrors.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_unicodeSets {strict : Bool} {src : String}
     (h : Negative.UnicodeSets.rejects strict src = true) :
-    Rejected (Negative.UnicodeSets.SyntaxError strict src) (Negative.UnicodeSets.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.UnicodeSets.SyntaxError strict src) (Negative.UnicodeSets.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.UnicodeSets.Isolated mode s claim → Negative.UnicodeSets.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.UnicodeSets.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_iterations {strict : Bool} {src : String}
     (h : Negative.IterationErrors.rejects strict src = true) :
-    Rejected (Negative.IterationErrors.SyntaxError strict src) (Negative.IterationErrors.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.IterationErrors.SyntaxError strict src) (Negative.IterationErrors.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.IterationErrors.Isolated mode s claim → Negative.IterationErrors.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.IterationErrors.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_functions {strict : Bool} {src : String}
     (h : Negative.FunctionErrors.rejects strict src = true) :
-    Rejected (Negative.FunctionErrors.SyntaxError strict src) (Negative.FunctionErrors.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.FunctionErrors.SyntaxError strict src) (Negative.FunctionErrors.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.FunctionErrors.Isolated mode s claim → Negative.FunctionErrors.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.FunctionErrors.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_control {strict : Bool} {src : String}
     (h : Negative.ControlErrors.rejects strict src = true) :
-    Rejected (Negative.ControlErrors.SyntaxError strict src) (Negative.ControlErrors.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.ControlErrors.SyntaxError strict src) (Negative.ControlErrors.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.ControlErrors.Isolated mode s claim → Negative.ControlErrors.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.ControlErrors.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_lexicalErrors {strict : Bool} {src : String}
     (h : Negative.LexicalErrors.rejects strict src = true) :
-    Rejected (Negative.LexicalErrors.SyntaxError strict src) (Negative.LexicalErrors.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.LexicalErrors.SyntaxError strict src) (Negative.LexicalErrors.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.LexicalErrors.Isolated mode s claim → Negative.LexicalErrors.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.LexicalErrors.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_resourceErrors {strict : Bool} {src : String}
     (h : Negative.ResourceErrors.rejects strict src = true) :
-    Rejected (Negative.ResourceErrors.SyntaxError strict src) (Negative.ResourceErrors.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.ResourceErrors.SyntaxError strict src) (Negative.ResourceErrors.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.ResourceErrors.Isolated mode s claim → Negative.ResourceErrors.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.ResourceErrors.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_scopes {strict : Bool} {src : String}
     (h : Negative.Scopes.rejects strict src = true) :
-    Rejected (Negative.Scopes.SyntaxError strict src) (Negative.Scopes.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.Scopes.SyntaxError strict src) (Negative.Scopes.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.Scopes.Isolated mode s claim → Negative.Scopes.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.Scopes.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_rawErrors {src : String}
     (h : Negative.RawErrors.rejects src = true) :
-    Rejected (Negative.RawErrors.SyntaxError src) (Negative.RawErrors.rejects src) ∧
+    Flow.Early.NoEntry (Negative.RawErrors.SyntaxError src) (Negative.RawErrors.rejects src) ∧
     ∀ grammar : String → Prop,
       (∀ s claim, grammar s →
         Negative.RawErrors.Isolated s claim → Negative.RawErrors.Permitted claim) →
       ¬ grammar src := by
   have bad := Negative.RawErrors.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_moduleErrors {src : String}
     (h : Negative.ModuleErrors.rejects src = true) :
-    Rejected (Negative.ModuleErrors.SyntaxError src) (Negative.ModuleErrors.rejects src) ∧
+    Flow.Early.NoEntry (Negative.ModuleErrors.SyntaxError src) (Negative.ModuleErrors.rejects src) ∧
     ∀ grammar : String → Prop,
       (∀ s claim, grammar s →
         Negative.ModuleErrors.Isolated s claim → Negative.ModuleErrors.Permitted claim) →
       ¬ grammar src := by
   have bad := Negative.ModuleErrors.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_classErrors {strict : Bool} {src : String}
     (h : Negative.Classes.rejects strict src = true) :
-    Rejected (Negative.Classes.SyntaxError strict src) (Negative.Classes.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.Classes.SyntaxError strict src) (Negative.Classes.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.Classes.Isolated mode s claim → Negative.Classes.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.Classes.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_imports {strict : Bool} {src : String}
     (h : Negative.Imports.rejects strict src = true) :
-    Rejected (Negative.Imports.SyntaxError strict src) (Negative.Imports.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.Imports.SyntaxError strict src) (Negative.Imports.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.Imports.Isolated mode s claim → Negative.Imports.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.Imports.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_regexp {strict : Bool} {src : String}
     (h : Negative.RegExp.rejects strict src = true) :
-    Rejected (Negative.RegExp.SyntaxError strict src) (Negative.RegExp.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.RegExp.SyntaxError strict src) (Negative.RegExp.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.RegExp.Isolated mode s claim → Negative.RegExp.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.RegExp.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_bindings {strict : Bool} {src : String}
     (h : Negative.Bindings.rejects strict src = true) :
-    Rejected (Negative.Bindings.SyntaxError strict src) (Negative.Bindings.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.Bindings.SyntaxError strict src) (Negative.Bindings.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.Bindings.Isolated mode s claim → Negative.Bindings.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.Bindings.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_strings {strict : Bool} {src : String}
     (h : Negative.Strings.rejects strict src = true) :
-    Rejected (Negative.Strings.SyntaxError strict src) (Negative.Strings.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.Strings.SyntaxError strict src) (Negative.Strings.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.Strings.Isolated mode s claim → Negative.Strings.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.Strings.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_numerics {strict : Bool} {src : String}
     (h : Negative.Numerics.rejects strict src = true) :
-    Rejected (Negative.Numerics.SyntaxError strict src) (Negative.Numerics.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.Numerics.SyntaxError strict src) (Negative.Numerics.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.Numerics.Isolated mode s claim → Negative.Numerics.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.Numerics.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_names {strict : Bool} {src : String}
     (h : Negative.Names.rejects strict src = true) :
-    Rejected (Negative.Names.SyntaxError strict src) (Negative.Names.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.Names.SyntaxError strict src) (Negative.Names.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.Names.Isolated mode s claim → Negative.Names.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.Names.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_parse {strict : Bool} {src : String}
     (h : Negative.rejects strict src = true) :
-    Rejected (Negative.SyntaxError strict src) (Negative.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.SyntaxError strict src) (Negative.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s claim, grammar mode s →
         Negative.Isolated mode s claim → Negative.Permitted mode claim) →
       ¬ grammar strict src := by
   have bad := Negative.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 theorem rejects_assignment {strict : Bool} {src : String}
     (h : Negative.Targets.rejects strict src = true) :
-    Rejected (Negative.Targets.SyntaxError strict src) (Negative.Targets.rejects strict src) ∧
+    Flow.Early.NoEntry (Negative.Targets.SyntaxError strict src) (Negative.Targets.rejects strict src) ∧
     ∀ grammar : Bool → String → Prop,
       (∀ mode s use target, grammar mode s →
         Negative.Targets.Isolated mode s use target → Negative.Targets.Permitted mode use target) →
       ¬ grammar strict src := by
   have bad := Negative.Targets.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 
 end JsProof.JSCert.Registered

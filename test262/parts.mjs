@@ -2,6 +2,7 @@
 // partitioning so serial and distributed replays have identical names.
 import assert from "node:assert/strict";
 import { extraTheorems } from "./flow-proofs.mjs";
+import { earlyNames } from "./early-proofs.mjs";
 import { importNames, modelImport, slots } from "../tests/lean-schedule.mjs";
 import { auditManifest, auditShare, mergeAudits } from "./audits.mjs";
 import { readFileSync, readdirSync } from "node:fs";
@@ -1358,6 +1359,10 @@ export function buildFor(plan, expected, worker) {
 }
 
 export function theoremNames(row, index, lane, profile) {
+  if (row.phase === "parse") {
+    assert.notEqual(lane, "diagnostics", profile);
+    return earlyNames(profile, row.modes).map(name => "Case" + index + "." + name);
+  }
   const names = lane === "diagnostics" ? ["diagnostic"] : row.phase === "positive" ? ["proved"] : row.modes;
   const more = extraTheorems(profile,lane === "diagnostics");
   if (more.length) assert.equal(row.phase,"positive",row.path);

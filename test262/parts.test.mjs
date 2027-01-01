@@ -173,7 +173,7 @@ test("disagreements and unobserved cases keep distinct lanes for the same proof 
   const { work, parts } = fixture(3, [sample(35,"parse","imports")]);
   const result = collect(work, env, parts);
   assert.deepEqual(result.kernelOnly.proofs.map(p => p.path), ["test/language/35.js"]);
-  assert.deepEqual(Object.keys(result.kernelOnly.proofs[0].audit), ["Case35.sloppy", "Case35.strict"]);
+  assert.deepEqual(Object.keys(result.kernelOnly.proofs[0].audit), ["Case35.sloppy", "Case35.strict", "Case35.sloppyStop", "Case35.strictStop"]);
   assert.equal(result.kernelOnly.replayMs, 7);
   assert.equal(result.differences.proofs.length, 2);
   assert.equal(result.proofs.length, cases.length);
@@ -188,8 +188,8 @@ test("serial and striped replay have the same source order, theorem names and mo
     assert.deepEqual(result.proofs.map(p => p.path), cases.map(x => x.row.path));
     assert.deepEqual(result.differences.proofs.map(p => p.path), separate.map(x => x.row.path));
     assert.deepEqual(Object.keys(result.proofs[18].audit), ["Case18.proved"]);
-    assert.deepEqual(Object.keys(result.proofs[19].audit), ["Case19.sloppy","Case19.strict"]);
-    assert.deepEqual(Object.keys(result.differences.proofs[0].audit), ["Case33.strict"]);
+    assert.deepEqual(Object.keys(result.proofs[19].audit), ["Case19.sloppy","Case19.strict","Case19.sloppyStop","Case19.strictStop"]);
+    assert.deepEqual(Object.keys(result.differences.proofs[0].audit), ["Case33.strict", "Case33.strictStop"]);
     assert.equal(result.replayMs,35);
     assert.equal(result.differences.replayMs,7);
     first ??= result;

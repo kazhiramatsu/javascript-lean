@@ -29,7 +29,7 @@ def check(audit):
     audit_decls.exact(audit, AUDIT + ".log", names())
 
 
-TARGETS = ("FlowSpecs", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile",
+TARGETS = ("FlowSpecs", "FlowEarly", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile",
            "FlowBindingFile", "FlowBindingAsyncFile", "FlowIterationFile", "FlowWriteFile",
            "FlowMetadataFile", "FlowDeleteReference", "FlowDeleteScriptFile",
            "FlowDeleteArguments", "FlowDeleteFinalFile", "FlowVariableFile", "FlowApplyFile",

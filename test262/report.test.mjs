@@ -126,13 +126,14 @@ test("publication lists every eval, deleted binding, receiver and unobserved cyc
 
 // The final controller gate is an independent check on the receipts.
 // Positive templates certify both Script modes with a universal theorem.
-// Negative templates instead emit one theorem for each requested mode.
+// Syntax errors require a violation and a VM halt for every requested mode.
 test("the CI gate checks universal and per-mode disagreement receipts", () => {
   const script = readFileSync(coverage, "utf8");
   const gate = script.match(/^  and (\(\.summary\.composition\.profiles as \$flow \| all\(\.differences\.proofs\[\];\n[\s\S]*?)(?=\n  and )/m);
   assert.ok(gate, "missing CI disagreement check");
   const composition = compositionCoverage([], []);
-  const check = (...proofs) => execFileSync("jq", ["-e", gate[1]], {
+  const prelude = script.slice(script.indexOf("def stopsBeforeEntry:"), script.indexOf("def checkedEarlyErrors:"));
+  const check = (...proofs) => execFileSync("jq", ["-e", prelude + gate[1]], {
     input: JSON.stringify({ summary: { composition }, differences: { proofs } }), stdio: "pipe", encoding: "utf8",
   });
   const both = { path: "test/x.js", modes: ["sloppy", "strict"], audit: { "Case42.proved": ["propext"] } };
@@ -142,7 +143,21 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
     "classElements", "arrayConcat", "throwType", "throwTypeHelper", "deleteReference", "typedSpeciesRegionArgs", "evalSpread",
     "compoundAccess", "editionMetadata", "methodConstructors"]
     .map(profile => ({ ...both, profile, audit: Object.hasOwn(composition.profiles, profile) ? pair : both.audit }));
-  assert.equal(check(...universal, { ...both, profile: "imports", audit: split }), "true\n");
+  const stopped = { ...split, "Case42.sloppyStop": [], "Case42.strictStop": ["propext"] };
+  assert.equal(check(...universal, { ...both, profile: "imports", audit: stopped }), "true\n");
+  for (const profile of ["imports", "resourceErrors", "iterations"]) {
+    const row = { ...both, profile, audit: stopped };
+    for (const audit of [split, { ...stopped, "Case42.strictStop": ["sorryAx"] },
+      { ...stopped, "Case52.strictStop": [] }, { ...stopped, "Case42.proved": [] }])
+      assert.throws(() => check({ ...row, audit }), /unexpected disagreement audit/);
+  }
+  for (const profile of ["moduleLive", "moduleNamespace"]) {
+    const row = { ...both, profile, modes: ["module"], audit: pair };
+    assert.equal(check(row), "true\n");
+    for (const changed of [{ modes: ["strict"] }, { audit: both.audit },
+      { audit: { ...pair, "Case42.composed": ["Quot.sound"] } }])
+      assert.throws(() => check({ ...row, ...changed }), /unexpected disagreement audit/);
+  }
   for (const receipt of universal) {
     if (receipt.audit === pair) {
       for (const audit of [both.audit, { "Case42.composed": [] }, { ...both.audit, "Case43.composed": [] },

@@ -1,4 +1,5 @@
-import FlowVisit
+import FlowEarly
+import FlowLaws
 import Test262Source
 
 /-!
@@ -74,38 +75,7 @@ theorem Accepted.bind {next : P → Plan W Q R A} {post : Flow.Post W A}
   rintro p _ ⟨rfl,fact⟩
   exact cont p fact
 
-/-- Check a local syntax violation before attempting any evaluation.
-An unsupported grammar without a certificate is handled separately. -/
-def screen (rejects : Bool) (p : Plan W Q R A) : Plan W Q R (Option A) :=
-  if rejects then .done none else p.bind fun a => .done (some a)
-
-def Rejected (violation : Prop) (check : Bool) : Prop :=
-  violation ∧ ∀ (W Q R A : Type) (sys : System W Q R) (s : W) (p : Plan W Q R A),
-    Runs sys (screen check p) s none s ∧
-    (∀ a t, Runs sys (screen check p) s a t → a = none ∧ t = s) ∧
-    ∀ q t, ¬ Visits sys.expand (screen check p) s q t
-
-theorem rejected {violation : Prop} {check : Bool}
-    (found : check = true) (witness : violation) : Rejected violation check := by
-  subst check
-  refine ⟨witness,?_⟩
-  intro W Q R A machine initial p
-  have no : Runs machine (screen true p) initial none initial := .done
-  refine ⟨no,fun _ _ run => run.deterministic no,?_⟩
-  intro q t seen
-  change Visits _ (.done _) _ _ _ at seen
-  cases seen
-
-theorem proceed {p : Plan W Q R A} {a : A} :
-    Runs sys (screen false p) s (some a) t ↔ Runs sys p s a t := by
-  change Runs sys (p.bind _) _ _ _ ↔ _
-  constructor
-  · intro h
-    obtain ⟨v,w,run,done⟩ := Runs.bind_iff.mp h
-    have same : Runs sys (.done (some v)) w (some a) t := done
-    cases same
-    exact run
-  · intro h
-    exact h.bind .done
+-- The conformance runner and the port share the same pre-execution gate.
+export JsProof.Flow.Early (screen Rejected rejected proceed)
 
 end JsProof.JSCert.Registered

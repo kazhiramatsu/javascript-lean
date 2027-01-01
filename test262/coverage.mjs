@@ -5,6 +5,7 @@ import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred
 import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { compositionCoverage } from "./flow-proofs.mjs";
+import { earlyCoverage } from "./early-proofs.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { superSequencePath, validateSuperSequence } from "./sm-super-sequence.mjs";
 import { superOrderPath, validateSuperOrder } from "./sm-super-order.mjs";
@@ -953,6 +954,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     composition: compositionCoverage(proofs,diagnostics),
+    earlyErrors: earlyCoverage(proofs),
     queue: queueCoverage(proofs,diagnostics),
     helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, casePlane, collatorResolution, localeMinimize, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };

@@ -1,5 +1,41 @@
 # Compile each group separately to stay below jq’s per-function bytecode limit.
 # Every group runs against the same receipt and must succeed.
+# The parser and the VM must agree on the same case and every goal.
+# Canonical order at the Lean boundary is checked before serialization.
+def stopsBeforeEntry:
+  .modes as $modes | (.audit | keys) as $keys |
+  ($keys[0] | split(".")[0]) as $id |
+  ($id | test("^Case[0-9]+$")) and
+  (if .profile == "moduleErrors" then $modes == ["module"]
+   elif .profile == "rawErrors" then $modes == ["raw"]
+   else $modes == ["sloppy"] or $modes == ["strict"] or $modes == ["sloppy","strict"] end) and
+  ($keys == ([$modes[] | ($id + "." + .), ($id + "." + . + "Stop")] | sort)) and
+  all(.audit[]; . == [] or . == ["propext"]);
+
+def checkedEarlyErrors:
+  .summary.earlyErrors as $early |
+  ($early.profiles | length) == 19 and
+  $early.files == .summary.phases.parse.proved and
+  $early.variants == .summary.phases.parse.provedVariants and
+  ([.proofs[] | select(.profile as $key | $early.profiles | has($key))] as $rows |
+    ($rows | length) == $early.files and
+    ([$rows[].modes | length] | add) == $early.variants and
+    all($rows[]; stopsBeforeEntry) and
+    all($rows | group_by(.profile)[]; . as $group |
+      $early.profiles[$group[0].profile] ==
+        {files: ($group | length), variants: ([$group[].modes | length] | add)})) and
+  all((.kernelOnly.proofs[], .differences.proofs[]);
+    if (.profile as $key | $early.profiles | has($key)) then stopsBeforeEntry else true end);
+
+def checkedDiagnostic:
+  (.audit | keys) as $keys | ($keys[0] | split(".")[0]) as $id |
+  ($id | test("^Case[0-9]+$")) and
+  ($keys == ((if .profile == "asyncChainRejected" then ["diagnostic","reactions"]
+              elif .profile == "dynamicDiagnostic" or .profile == "dynamicDiagnosticSloppy"
+              then ["composed","diagnostic"]
+              else ["diagnostic"] end) | map($id + "." + .))) and
+  all(.audit[]; . == [] or . == ["propext"]);
+
 def summaryAndTools:
   def temporalGroup:
     startswith("temporal") or . == "intlDurationTemporal" or . == "intlTemporalEra" or . == "intlTemporalOverlap" or . == "intlTemporalStyle" or . == "intlTemporalZoneParts" or . == "intlTemporalZone" or . == "intlTemporalLongDay" or . == "intlCalendarFuture" or . == "intlCalendarOverride" or . == "intlLunarFieldsTemporal" or . == "intlLunarCompare" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
@@ -565,7 +601,7 @@ def summaryAndTools:
     and .modes == ["sloppy","strict"])] | length) == 1
   and (.kernelOnly.proofs | length) == .summary.unobserved.files
   and ([.kernelOnly.proofs[].modes | length] | add) == .summary.unobserved.variants
-  and ([.kernelOnly.proofs[] | select(.profile == "resourceErrors" and (.audit | length) == 2)] | length) == 4
+  and ([.kernelOnly.proofs[] | select(.profile == "resourceErrors" and .modes == ["sloppy","strict"] and stopsBeforeEntry)] | length) == 4
   and ([.kernelOnly.proofs[] | select(.profile == "asyncDynamicCycle" and (.audit | length) == 1
     and (.dependencies | length) == 5 and .modes == ["sloppy","strict"])] | length) == 1
   and ([.kernelOnly.proofs[] | select(.profile == "asyncIteratorClose" and (.audit | length) == 1
@@ -574,6 +610,7 @@ def summaryAndTools:
   and .summary.kernel.variants == (.observations + .differences.observations + .summary.unobserved.variants)
   and (.summary | all(["parse", "resolution", "runtime"][] as $p | .kernel.phases[$p].files == .phases[$p].files and .kernel.phases[$p].variants == .phases[$p].variants; .))
   and .summary.phases.parse.files == 4813 and .summary.phases.parse.remaining == 59
+  and checkedEarlyErrors
   and .summary.phases.resolution.remaining == 1 and .summary.phases.runtime.remaining == 1;
 
 def syntaxAndObjects:
@@ -4201,10 +4238,7 @@ def modesAndDiagnostics:
         and .dependencies[0].specifier == "./empty_FIXTURE.js" and (.dependencies[0].sha256 | test("^[a-f0-9]{64}$"))
        else (.path | endswith("-empty-str-is-valid-assign-expr.js")) and .dependencies == [] end)
      else .dependencies == null end)
-    and (if .profile == "asyncChainRejected" then
-           (.audit | keys | length) == 2 and (.audit | keys[1] | endswith(".reactions"))
-         else (.audit | keys | length) == 1 end)
-    and (.audit | keys[0] | endswith(".diagnostic")))
+    and checkedDiagnostic)
   and (.summary.queue.native.files >= 111 and .summary.queue.native.variants >= 214)
   and .summary.queue.reactions == .summary.queue.native
   and (.summary.queue.returnProtocol.files >= 3 and .summary.queue.returnProtocol.variants >= 6)
@@ -4317,7 +4351,15 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and (.summary.composition.profiles as $flow | all(.differences.proofs[];
-    (if (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
+    (if (.profile == "imports" or .profile == "iterations" or .profile == "resourceErrors") then
+       stopsBeforeEntry
+     elif (.profile == "moduleLive" or .profile == "moduleNamespace") then
+       .modes == ["module"] and (.profile as $key | $flow | has($key)) and
+       ((.audit | keys) as $keys | ($keys | length) == 2 and
+         ($keys[0] | test("^Case[0-9]+[.]composed$")) and
+         $keys[1] == ($keys[0] | sub("[.]composed$"; ".proved")) and
+         all(.audit[]; . == [] or . == ["propext"]))
+     elif (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
          .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlKeywordDifference" or .profile == "intlTagAliasYes" or .profile == "intlDurationMixed" or .profile == "intlNamedZoneDifference" or .profile == "intlDurationSplit" or .profile == "intlDurationPrecision" or .profile == "intlDurationSeparator" or .profile == "intlDateOffsetDifference" or .profile == "intlUnicodeKeysDifference" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "smSuperOrder" or .profile == "smSuperSequence" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalISOResolution" or .profile == "functionClassThrowRealm" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or

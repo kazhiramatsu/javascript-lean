@@ -229,6 +229,12 @@ module evaluator. The additional [remainder proof](JPreservationRemainder.lean)
 compares the former formula on all inputs. No general correspondence to
 Flocq or the other four former floating-point operations is assumed.
 
+The 19 syntax families share [Flow's early error check](../lean/FlowEarly.lean)
+with the Test262 templates. Each [adapter](JModelRejects.lean) derives
+an immediate VM halt for any continuation and retains its exclusion
+theorem for grammars that enforce the local rule. This check gives no
+completeness result for the rest of the grammar.
+
 ## Recorded GitHub Actions results
 
 | Run | Revision | Result |

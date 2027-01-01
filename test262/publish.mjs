@@ -683,6 +683,16 @@ export function markdown(summary, series, pages) {
       ...Object.entries(summary.composition.profiles).map(([label,n]) =>
         "| `" + label + "` | " + format(n.files) + " | " + format(n.variants) + " |"),
       ""] : []),
+    ...(summary.earlyErrors?.files ? [
+      "## Syntax errors before execution", "",
+      "For **" + format(summary.earlyErrors.files) + " files** (" + format(summary.earlyErrors.variants) +
+        " mode variants), Lean checked both the syntax violation and the " +
+        "[VM halt](../../lean/FlowEarly.lean) on the same input. The evaluation plan cannot issue " +
+        "a request or change state. These files count toward parse rejections only.", "",
+      "| Test262 profile | Files | Mode variants |", "| --- | ---: | ---: |",
+      ...Object.entries(summary.earlyErrors.profiles).map(([label,n]) =>
+        "| `" + label + "` | " + format(n.files) + " | " + format(n.variants) + " |"),
+      ""] : []),
     ...(summary.queue?.native.files ? [
       "## Promise queue semantics", "",
       "These [additional proofs](../../test262/README.md#promise-queue-semantics) share their sources with the conformance totals. " +

@@ -160,13 +160,13 @@ def reject_rule(r):
     return f"""
 theorem rejects_{r.name} {parameters}
     (h : {ns}.rejects {args} = true) :
-    Rejected ({ns}.SyntaxError {args}) ({ns}.rejects {args}) ∧
+    Flow.Early.NoEntry ({ns}.SyntaxError {args}) ({ns}.rejects {args}) ∧
     ∀ grammar : {goal},
       (∀ {inputs} {claim}, grammar {inputs} →
         {ns}.Isolated {inputs} {claim} → {ns}.Permitted {permits}) →
       ¬ grammar {args} := by
   have bad := {ns}.rejects_sound h
-  exact ⟨rejected h bad, bad.excludes⟩
+  exact ⟨Flow.Early.noEntry h bad, bad.excludes⟩
 """
 
 
@@ -186,7 +186,7 @@ open Test262
 def mapped(r):
     if r.phase == "parse":
         return "screen", NAMESPACE + "rejects_" + r.name, (
-            "isolated violation; excludes any grammar satisfying the necessary condition; no evaluation"), (
+            "isolated violation, no accepted parse under the necessary rule and immediate VM halt"), (
             "the grammar must entail the local Permitted rule")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (

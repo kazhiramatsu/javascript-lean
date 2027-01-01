@@ -39,6 +39,22 @@ The milestone graph requires both an audited Lean proof and a matching engine ob
 
 The two denominators answer different questions. File coverage counts a test once after all required modes pass. Variant coverage counts each required mode separately. The pending groups assign a file to the first applicable category for planning. A file can depend on other missing features as well.
 
+## Syntax errors before execution
+
+[Early error checks](early-proofs.mjs) record both a syntax violation
+and a [machine halt](../lean/FlowEarly.lean) for every required mode.
+On rejection, even a nonterminating evaluation plan cannot issue a
+request. The first VM instruction stops with the initial state. The
+Script templates can reuse an error found before a strict directive
+only through the grammar's strictness theorem. Strict-only files must
+pass the strict checker directly. Modules and raw Scripts each have
+a separate template.
+
+Each halt shares the original source echo and the case identifier of
+its syntax proof. The report counts these files only in the parse
+phase. A separate parser can use `NoEntry.reject_parser` by showing
+that every successful parse meets the necessary static rule.
+
 ## Promise queue semantics
 
 The [reference rules](../lean/Test262PromiseSpec.lean) describe native promise cells with a partial function, ordered subscriptions, a FIFO job queue and a predicate on rejected identities. The [executable driver](../lean/Test262AsyncEdgeQueue.lean) uses a list of table entries and a list of unhandled promises. [Representation lemmas](../lean/Test262PromiseRepresentation.lean) connect these data structures after each command.

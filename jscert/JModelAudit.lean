@@ -21,8 +21,6 @@ import JModelFragments
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
-#print axioms JsProof.JSCert.Registered.rejected
-#print axioms JsProof.JSCert.Registered.proceed
 #print axioms JsProof.JSCert.Registered.Assertions.verify_iff
 #print axioms JsProof.JSCert.Registered.Assertions.nonempty_iff
 #print axioms JsProof.JSCert.Registered.Assertions.positive
