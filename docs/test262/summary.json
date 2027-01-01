@@ -3,9 +3,29 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 24926,
-    "variants": 49070,
+    "files": 25111,
+    "variants": 49440,
     "profiles": {
+      "defaults": {
+        "files": 117,
+        "variants": 234
+      },
+      "objectDefaults": {
+        "files": 18,
+        "variants": 36
+      },
+      "asyncThenable": {
+        "files": 26,
+        "variants": 52
+      },
+      "asyncThenableHelper": {
+        "files": 2,
+        "variants": 4
+      },
+      "temporalZone": {
+        "files": 22,
+        "variants": 44
+      },
       "boxedMethod": {
         "files": 26,
         "variants": 52

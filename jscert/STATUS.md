@@ -316,6 +316,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Parameter bindings, thenable assimilation and zone labels](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53199122413) | `ccf5c5d3` | 185 files in 370 modes, 370 observations with no differences. These include 56 asynchronous observations and 44 Temporal observations. |
 | [Borrowed methods, generator completion, parameter eval and future calendars](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53198334413) | `1bdda17c` | 113 files in 194 modes, 194 matching observations. Separately replayed 64 pinned engine differences for direct eval during async function and async generator parameter initialization (32 each). Those differences are excluded from composition totals. |
 | [Prototype changes, abrupt Reflect calls, Promise tails and calendar input](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53197342896) | `e534da77` | 103 files in 206 modes, 206 observations with no disagreement. Six diagnostic findings remain excluded. |
 | [Abstract equality with default-hint conversion](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53196131092) | `31836ac1` | 27 source-bound clients, 1,165 kernel audit entries, 40 Rust tests and 3,345 Node observations. The 1,375 source controls include the eight pinned differences. |
