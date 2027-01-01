@@ -25,7 +25,10 @@ def ratio : Graph.Bindings := [("quotient",2)]
 def invoke : Graph.Bindings := [("apply",3)]
 def client : Graph.Bindings := [("inverse",2),("apply",3),("safe",1)]
 
-def first : Decl := ⟨"ratio.mjs:quotient",["x"],true,Graph.install ratio ++ [.ret (.binary .div (.lit (big 120)) (.ident "x"))]⟩
+-- Fix the list element type before elaborating the recursive statement
+-- literals. This avoids the costly overloaded append search in the driver.
+def first : Decl := ⟨"ratio.mjs:quotient",["x"],true,List.append (Graph.install ratio)
+  [.ret (.binary .div (.lit (big 120)) (.ident "x"))]⟩
 
 theorem goodFirst : Satisfies m contracts first quotient := by
   refine ⟨rfl,bigint_live (z := 1) (by decide),?_⟩
@@ -36,7 +39,7 @@ theorem goodFirst : Satisfies m contracts first quotient := by
   exact Runs.binary (x := big 120) (y := big x) (u := ⟨h,[Graph.extend ratio (Env.params ["x"] [big x])],r⟩)
     .done rfl (.localValue rfl) (div_big _ _ nz)
 
-def second : Decl := ⟨"invoke.mjs:apply", ["fn","x"], true, Graph.install invoke ++
+def second : Decl := ⟨"invoke.mjs:apply", ["fn","x"], true, List.append (Graph.install invoke)
   [.ret (.call (.ident "fn") [.ident "x"])]⟩
 
 abbrev sys := guarded m contracts
@@ -74,7 +77,7 @@ theorem goodApply : Satisfies m contracts second applySpec := by
     cases eq
     rfl
 
-def third : Decl := ⟨"linked.mjs:safe",["x"],true,Graph.install client ++ [
+def third : Decl := ⟨"linked.mjs:safe",["x"],true,List.append (Graph.install client) [
   .branch (.binary .eq (.ident "x") (.lit (big 0))) (.block [.ret (.lit (big 0))]) .skip,
   .ret (.call (.ident "apply") [.ident "inverse",.ident "x"])]⟩
 
