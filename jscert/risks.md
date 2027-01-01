@@ -44,9 +44,9 @@ columns of the original-rule audit.
 | `risk_status` | `defect` identifies a rule implicated in a demonstrated guard or result defect. `empty` denotes an intentionally empty predicate. `review` records a manual check with conditions. `screened` means that the syntactic pass has no further case note. |
 | `risk_evidence` | Declaration lines in JIntro and JTIntro, implicated variables or guard numbers and a case link. |
 
-The 938 rows comprise 894 screened rows, 26 defect cases, 16 reviewed
-cases and two intentionally empty predicates. The 23 cases correspond
-to changed execution clauses. R695 is a correct competing rule under
+The 938 rows comprise 893 screened rows, 27 defect cases, 16 reviewed
+cases and two intentionally empty predicates. Each of the 27 defect cases has a
+separate execution repair. R695 is a correct competing rule under
 review. The 938 conclusions are conditional introductions. The scan sees **no**
 literal child equal to its parent judgment, directly opposed guards, or
 self-disequality. This is a bounded syntactic check. It does not solve
@@ -97,6 +97,18 @@ their environments and allocation counters. We hold the context fixed.
   different types before taking this branch, as in the interpreter.
 
 ## Outcome and control defects
+
+### string-wrapper
+
+**R4461–4472.** The five tests on the proposed object leave its own
+properties and unrelated internal slots unconstrained. An object with a
+pre-existing extra property can pass them all. I1055–1064 creates a
+fresh object, installs the string method and sets the primitive value
+before allocation. The added `canonicalStringBox` guard enforces equality
+to this whole object. `JStringBoxGuard.lean` proves that both slot writes
+receive objects of the required shape and that the result is safe when the
+input string is safe. The corresponding Coq proof sketch (C2665–2682)
+ends in an admission at the end of the enclosing lemma.
 
 ### boolean-result
 

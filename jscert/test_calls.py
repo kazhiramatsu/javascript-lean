@@ -86,6 +86,15 @@ class Sites(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "accessor guards"):
             calls.check_site(exprs)
 
+    def test_box_guard(self):
+        rule = "      Family32 cfg (.expr v0 v4 (F.spec_construct_string_2_1"
+        self.assertEqual(self.source.count(rule), 1)
+        check = "      (canonicalStringBox v6 v7) →\n"
+        self.assertEqual(calls.scan(self.source.replace(rule, check + rule)), self.rows)
+        for wrong in ("v7 v6", "v6 v5", "v6", "(F.lit1) v7", "v6 v7 v0"):
+            with self.assertRaises(ValueError):
+                calls.scan(self.source.replace(rule, check.replace("v6 v7", wrong) + rule))
+
     def test_checked_accessors(self):
         intro = "      (v3 = (F.descriptor_intro_6 (F.None_0) (F.None_0) "
         loc = "      (∃ i, v6.val = Concrete.loc i) →\n"

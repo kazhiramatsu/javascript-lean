@@ -361,6 +361,8 @@ class Resolve:
             types, args, result = [], [], "Prop"
         elif isinstance(op, str) and op in self.predicates:
             require(all(isinstance(arg, str) and arg in env for arg in args), x)
+            if op == "canonicalStringBox":
+                require([env[a] for a in args] == [".t_string", ".t_object"], x)
             if op == "validEvalFlag":
                 require([env[a] for a in args] == [".t_bool", ".t_execution_ctx", ".t_bool"], x)
             types, args, result = [], [], "Prop"
@@ -555,7 +557,12 @@ def entry_id(row):
     return row["function"]
 
 
-def scan(source, *, rules=None, revised=True, predicates=("canPropagate", "validEvalFlag"), snapshot=None):
+# Opaque rule guards. Their definitions are proved separately. No calls
+# nested in the argument list may escape the occurrence inventory.
+EXECUTION_PREDICATES = ("canPropagate", "validEvalFlag", "canonicalStringBox")
+
+
+def scan(source, *, rules=None, revised=True, predicates=EXECUTION_PREDICATES, snapshot=None):
     """Return rows for Family declarations supplied as Lean text or a path.
 
     With revised=True, compare each guard list with the pinned JTyped.lean.

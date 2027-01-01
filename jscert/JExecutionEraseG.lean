@@ -158,7 +158,7 @@ theorem family32 {cfg : Input} {g xs}
     exact .inl (.useFamily32 (Typed.Family32.red_spec_construct_string_empty v0 v1 v2))
   | red_spec_construct_string_1 v0 v1 v2 v3 v4 =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_construct_string_1 v0 v1 v2 v3 v4))
-  | red_spec_construct_string_2 v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 h2 h3 h4 h5 h6 =>
+  | red_spec_construct_string_2 v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 h2 h3 h4 h5 h6 _ =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_construct_string_2 v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 h2 h3 h4 h5 h6))
   | red_spec_call_string_proto_to_string v0 v1 v2 v3 v4 =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_string_proto_to_string v0 v1 v2 v3 v4))

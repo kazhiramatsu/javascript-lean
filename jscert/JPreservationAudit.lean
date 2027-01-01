@@ -242,6 +242,17 @@ import JPreservationBridgeForRun
 import JPreservationBridgeForRead
 import JPreservationBridgeForExamples
 import JPreservationBridgeForUse
+import JPreservationWithView
+import JPreservationWithSelect
+import JPreservationWithLayout
+import JPreservationWithChoice
+import JPreservationWithConstruct
+import JPreservationWithLiteral
+import JPreservationWithGet
+import JPreservationWithConvert
+import JPreservationWithReady
+import JPreservationWithEnvironment
+import JPreservationWithCompose
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1773,3 +1784,94 @@ import JPreservationBridgeForUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.no_unreachable
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.all_agreement
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.replay_all
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.project
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.family06
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.family11
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.family12
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.family24
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.family30
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.family32
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.family33
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.family34
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.family35
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.family37
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.select
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_spec_construct_prealloc
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_spec_call_object_new_1
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_expr_object
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_expr_object_0
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_expr_object_1
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_spec_expr_get_value
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_spec_expr_get_value_1
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_spec_expr_get_value_conv
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_spec_expr_get_value_conv_1
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_spec_expr_get_value_conv_2
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.at_spec_to_object
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.pointer_clean
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.boxed_value
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.shape_eq
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.shape_fresh
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.final
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.later
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.read
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.live
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.value
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.alloc_pair
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.typed
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.allocate
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.preset
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.constructor_address
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.distinct
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.no_native
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.nil_eq
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.no_cons
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.argument_guard
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.undef_value
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.arguments
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.out_eq
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.new_object
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.constructed
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.constructor_eq
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.create
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.literal_eq
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.literal_source
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.same_address
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.read_as
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.read_out
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.nil_only
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.initialized
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.literal_only
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.literal_iff
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.read_only
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.fetch_only
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.fetch
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.callable
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.invoked
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.no_primitive
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.convert_only
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.convert
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.receipt_eq
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.returned
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.converted
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.request_eq
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.evaluated
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.evaluate
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.receipt_injective
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.request_iff
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.second
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.environment
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.entered
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.preserved
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.context
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.recorded
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.provide
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.lex
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.allocate_env
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.context_eq
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.typed_pair
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.typed_ctx
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.environment_eq
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.active
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.exact
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.command_source
+#print axioms JsProof.JSCert.Typed.Invariant.WithStmt.Prepared.compose

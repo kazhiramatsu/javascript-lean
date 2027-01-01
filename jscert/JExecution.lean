@@ -2154,6 +2154,7 @@ inductive Family32 (cfg : Input) : Judgment → List Judgment → Prop where
       ((F.object_get_own_prop__1 v7) = (F.builtin_get_own_prop_string_0)) →
       ((F.sym42 v5 v2) = (F.object_alloc_2 v1 v7)) →
       (holds (F.object_set_property_5 v2 v5 (F.lit27) (F.attributes_data_intro_constant_1 (F.JsNumber_of_int_1 (F.String_length_1 v6))) v3)) →
+      (canonicalStringBox v6 v7) →
       Family32 cfg (.expr v0 v4 (F.spec_construct_string_2_1 (F.out_ter_2 v1 v6)) (F.out_ter_2 v3 v5)) []
   | red_spec_call_string_proto_to_string (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E (.seq .t_value)) (v4 : E .t_out) :
       Family32 cfg (.expr v0 v1 (F.spec_call_prealloc_3 (F.prealloc_string_proto_to_string_0) v2 v3) v4) [(.expr v0 v1 (F.spec_call_prealloc_3 (F.prealloc_string_proto_value_of_0) v2 v3) v4)]

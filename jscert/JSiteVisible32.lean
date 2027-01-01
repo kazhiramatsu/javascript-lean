@@ -144,7 +144,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Inputs (.expr v0 v1 (F.spec_construct_string_2_1 v3) v4) := ⟨i1, i2, (@total_spec_construct_string_2_1 v3 d1).2⟩
     have d2 : v4.val.ok = true := second prior h2
     exact ⟨d2, twoReady h1 h2⟩)
-  (fun _v0 _v1 v2 v3 _v4 v5 v6 _v7 _g1 _g2 _g3 _g4 _g5 _g6 g7 _scope _entry _prior => by
+  (fun _v0 _v1 v2 v3 _v4 v5 v6 _v7 _g1 _g2 _g3 _g4 _g5 _g6 g7 _gextra1 _scope _entry _prior => by
     exact ⟨(@total_out_ter_2 v3 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v5))) (first (rest (rest (rest (rest (inputs "object_set_property" [v2.val,v5.val,(@F.lit27).val,(@F.attributes_data_of_1 (@F.attributes_data_intro_constant_1 (@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v6)))))).val,v3.val] (positive g7))))))) (@total_res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v5)) (@total_resvalue_value_1 (@F.value_object_1 v5) (@total_value_object_1 v5 (Witness.total v5 rfl)).2).2).2).2, noneReady⟩)
   (fun v0 v1 v2 v3 v4 _scope entry prior => by
     have i1 : v0.val.ok = true := entry.1

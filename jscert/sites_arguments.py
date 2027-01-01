@@ -146,7 +146,7 @@ def claims(api, ledger, rejections, revised=Path("JExecution.lean")):
         if name not in wanted:
             continue
         env = calls.bind({}, binders)
-        terms = api.TermMap(ops, edges, env, ("canPropagate", "validEvalFlag"))
+        terms = api.TermMap(ops, edges, env, calls.EXECUTION_PREDICATES)
         solver = api.Composition(totals, projection, closure, env)
         solver.execution = True
         schedule = list(calls.schedule(rule, args, reference[name]))

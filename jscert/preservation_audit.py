@@ -11,6 +11,7 @@ import audit_decls
 import preservation_controls as controls
 import preservation_window as window
 import preservation_global as startup
+import preservation_with as with_statement
 
 AUDIT = "JPreservationAudit"
 CASES = tuple(f"JPreservationCases{i:02}" for i in range(0, 40, 4))
@@ -103,6 +104,10 @@ MODULES = (
     "JPreservationForUse",
     "JPreservationBridgeForFrame", "JPreservationBridgeForRun", "JPreservationBridgeForRead",
     "JPreservationBridgeForExamples", "JPreservationBridgeForUse",
+    "JPreservationWithView", "JPreservationWithSelect", "JPreservationWithLayout",
+    "JPreservationWithChoice", "JPreservationWithConstruct", "JPreservationWithLiteral",
+    "JPreservationWithGet", "JPreservationWithConvert", "JPreservationWithReady",
+    "JPreservationWithEnvironment", "JPreservationWithCompose",
 )
 
 
@@ -119,6 +124,9 @@ def inventory():
     for unit, source in startup.artifacts().items():
         if window.read(unit) != source:
             raise ValueError(f"stale {unit}.lean, run preservation_global.py")
+    for unit, source in with_statement.artifacts().items():
+        if window.read(unit) != source:
+            raise ValueError(f"stale {unit}.lean, run preservation_with.py")
     names = [name for unit in MODULES if unit != "JPreservationAction"
              for name in audit_decls.public(unit)]
     if len(names) != len(set(names)):

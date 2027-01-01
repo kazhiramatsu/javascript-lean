@@ -72,6 +72,7 @@ jobs:
           path: snapshots/test262
           sparse-checkout: |
             test/built-ins/String
+            test/built-ins/TypedArray/prototype/set
             test/language/statements/for
             test/language/statements/if
             test/language/statements/labeled

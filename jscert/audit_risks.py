@@ -155,6 +155,7 @@ _CASES = {
     "properties-result": ("defect", [3520]),
     "array-class": ("defect", [4220]),
     "finally": ("defect", [124]),
+    "string-wrapper": ("defect", [4461]),
     "string-index": ("defect", [5104, 5108]),
     "accessor-result": ("defect", [923, 936]),
     "equality-type": ("defect", [1400]),

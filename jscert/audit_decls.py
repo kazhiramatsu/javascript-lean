@@ -10,7 +10,7 @@ import repair
 
 # Module order is also the replay order after the reference proofs.
 MODULES = (
-    "JGuardFacts", "JRouting", "JExecution", "JExecutionIntro", "JExecutionAudit",
+    "JGuardFacts", "JRouting", "JStringBoxGuard", "JExecution", "JExecutionIntro", "JExecutionAudit",
     "JComposition", "JOpenIntro", "JOpenAudit",
     "JHeapKeys", "JHeapThrower", "JHeapObject", "JHeapInventory", "JHeapDomain",
     "JHeapReferences", "JHeapAllocation", "JHeapInvariant", "JInvariant", "JPreservation",

@@ -566,7 +566,7 @@ def candidates(rows, closure=None, *, execution=None):
     reference, predicates = {}, ()
     if execution is not None:
         reference = {clause[0]: clause[2] for _, clause, _ in calls.constructors(original)}
-        predicates = ("canPropagate", "validEvalFlag")
+        predicates = calls.EXECUTION_PREDICATES
     for rule, (_, expressions, _) in zip(calls.table("rules.csv"), source, strict=True):
         name, binders, _, _, _ = expressions
         terms = TermMap(ops, edges, calls.bind({}, binders), predicates)

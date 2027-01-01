@@ -39,6 +39,22 @@ attribute [local irreducible] JsProof.JSCert.Concrete.op
 END = f"\nend {NS}\n"
 
 
+def without_abort(source, idx="34"):
+    """Exclude the root abort case only under a proved non-bypass hypothesis."""
+    before, start, after = source.partition(f"theorem family{idx} ")
+    call = f"family{idx} act children code"
+    if not start or call not in after:
+        raise ValueError(f"missing abort family {idx}")
+    after = after.replace("= .node k args) :", "= .node k args)\n"
+                          "    (quiet : ¬ Bypass (.node k args)) :", 1)
+    after = after.replace("  cases rule with\n", """  cases rule with
+  | red_spec_abort _ _ _ req out seen abrupt _ =>
+    rw [← code] at quiet
+    exact False.elim (quiet ⟨out,(OutSelection.spec req out seen).2.2,abrupt⟩)
+""", 1)
+    return before + start + after.replace(call, call + " quiet")
+
+
 def artifacts(heads=HEADS):
     ops, routes = window.operations()
     selected, rows = [], []

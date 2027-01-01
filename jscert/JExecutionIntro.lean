@@ -3165,9 +3165,9 @@ theorem red_spec_construct_string_1 (v0 : E .t_state) (v1 : E .t_execution_ctx) 
     Derives cfg (.expr v0 v1 (F.spec_construct_string_1_1 v2) v4) :=
   two (Applies.useFamily32 (Family32.red_spec_construct_string_1 v0 v1 v2 v3 v4)) d0 d1
 theorem red_spec_construct_string_2 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_state) (v4 : E .t_execution_ctx) (v5 : E .t_object_loc) (v6 : E .t_string) (v7 : E .t_object)
-    (h0 : ((F.object_proto__1 v7) = (F.prealloc_string_proto_0))) (h1 : ((F.object_class__1 v7) = (F.lit13))) (h2 : ((F.object_extensible__1 v7) = (F.true_0))) (h3 : ((F.object_prim_value__1 v7) = (F.Some_1 (show E .t_value from v6)))) (h4 : ((F.object_get_own_prop__1 v7) = (F.builtin_get_own_prop_string_0))) (h5 : ((F.sym42 v5 v2) = (F.object_alloc_2 v1 v7))) (h6 : (holds (F.object_set_property_5 v2 v5 (F.lit27) (F.attributes_data_intro_constant_1 (F.JsNumber_of_int_1 (F.String_length_1 v6))) v3))) :
+    (h0 : ((F.object_proto__1 v7) = (F.prealloc_string_proto_0))) (h1 : ((F.object_class__1 v7) = (F.lit13))) (h2 : ((F.object_extensible__1 v7) = (F.true_0))) (h3 : ((F.object_prim_value__1 v7) = (F.Some_1 (show E .t_value from v6)))) (h4 : ((F.object_get_own_prop__1 v7) = (F.builtin_get_own_prop_string_0))) (h5 : ((F.sym42 v5 v2) = (F.object_alloc_2 v1 v7))) (h6 : (holds (F.object_set_property_5 v2 v5 (F.lit27) (F.attributes_data_intro_constant_1 (F.JsNumber_of_int_1 (F.String_length_1 v6))) v3))) (h7 : (canonicalStringBox v6 v7)) :
     Derives cfg (.expr v0 v4 (F.spec_construct_string_2_1 (F.out_ter_2 v1 v6)) (F.out_ter_2 v3 v5)) :=
-  leaf (Applies.useFamily32 (Family32.red_spec_construct_string_2 v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 h2 h3 h4 h5 h6))
+  leaf (Applies.useFamily32 (Family32.red_spec_construct_string_2 v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 h2 h3 h4 h5 h6 h7))
 theorem red_spec_call_string_proto_to_string (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E (.seq .t_value)) (v4 : E .t_out)
     (d0 : Derives cfg (.expr v0 v1 (F.spec_call_prealloc_3 (F.prealloc_string_proto_value_of_0) v2 v3) v4)) :
     Derives cfg (.expr v0 v1 (F.spec_call_prealloc_3 (F.prealloc_string_proto_to_string_0) v2 v3) v4) :=

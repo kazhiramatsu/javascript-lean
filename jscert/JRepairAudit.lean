@@ -1,6 +1,7 @@
 import JData
 import JGuardFacts
 import JRouting
+import JStringBoxGuard
 import JComposition
 import JHeapKeys
 import JHeapThrower
@@ -28,8 +29,13 @@ import JComposeChecks
 #print axioms JsProof.JSCert.Typed.Execution.Guard.singleItem_not_number
 #print axioms JsProof.JSCert.Typed.Execution.Guard.lengthMatch_iff
 #print axioms JsProof.JSCert.Typed.Execution.Guard.generic_preserves_kind
+#print axioms JsProof.JSCert.Typed.Execution.box_unique
 #print axioms JsProof.JSCert.Typed.Execution.evalMode_unique
 #print axioms JsProof.JSCert.Typed.Execution.eval_exclusive
+#print axioms JsProof.JSCert.Typed.Execution.boxBase
+#print axioms JsProof.JSCert.Typed.Execution.boxMethod
+#print axioms JsProof.JSCert.Typed.Execution.boxShape
+#print axioms JsProof.JSCert.Typed.Execution.canonical_safe
 #print axioms JsProof.JSCert.Typed.Execution.Open.discharge
 #print axioms JsProof.JSCert.Typed.Execution.Open.embed
 #print axioms JsProof.JSCert.Typed.Execution.Open.plug

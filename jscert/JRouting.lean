@@ -12,6 +12,20 @@ def canPropagate (p : E .t_ext_stat) : Prop :=
   ¬ ((p.val.tag = "stat_try_1" ∧ (p.val.atN 0).tag = "out_ter") ∨
      (p.val.tag = "stat_for_5" ∧ (p.val.atN 3).tag = "out_ter"))
 
+/-- The interpreter builds a fresh String wrapper (JsInterpreter.v 1055–1064).
+The five projections in the source rule do not characterize the entire object.
+In particular they cannot exclude an arbitrary prior property or internal slot. -/
+def stringBox (s : E .t_string) : E .t_object :=
+  F.object_with_primitive_value_2
+    (F.object_with_get_own_property_2 (F.object_new_2 F.prealloc_string_proto_0 F.lit13)
+      F.builtin_get_own_prop_string_0) s
+
+def canonicalStringBox (s : E .t_string) (obj : E .t_object) : Prop :=
+  obj = stringBox s
+
+theorem box_unique {s a b} (ha : canonicalStringBox s a) (hb : canonicalStringBox s b) :
+    a = b := ha.trans hb.symm
+
 /-- The mode passed to the parser by run_eval (JsInterpreter.v 1969).
 Badly formed input or context data cannot select either mode. -/
 def evalMode (direct : E .t_bool) (context : E .t_execution_ctx) : Option T := do

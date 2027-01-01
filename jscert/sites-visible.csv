@@ -787,7 +787,7 @@ Family32,red_spec_call_string_empty,,,0,,construct,i1,,JsProof.JSCert.Typed.Tota
 Family32,red_spec_construct_string_non_empty,guard;guard;expr,g1;g2;d3,1,3.1=i1;3.2=i2;3.3=g2,return_child,d3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_construct_string_empty,expr,d1,1,1.1=i1;1.2=i2;1.3=i1,return_child,d1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_construct_string_1,expr;expr,d1;d2,2,1.1=i1;1.2=i2;1.3=i3;2.1=i1;2.2=i2;2.3=d1,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
-Family32,red_spec_construct_string_2,guard;guard;guard;guard;guard;guard;guard,g1;g2;g3;g4;g5;g6;g7,0,,construct,g7,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
+Family32,red_spec_construct_string_2,guard;guard;guard;guard;guard;guard;guard,g1;g2;g3;g4;g5;g6;g7;gextra1,0,,construct,g7,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_string_proto_to_string,expr,d1,1,1.1=i1;1.2=i2;1.3=i3,return_child,d1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_string_proto_value_of_prim_string,guard,g1,0,,construct,g1;i1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_string_proto_value_of_obj_string,guard;guard,g1;g2,0,,construct,g2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
