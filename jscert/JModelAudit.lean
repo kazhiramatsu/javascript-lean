@@ -41,6 +41,7 @@ import JModelPropertySamples
 import JModelCallbackSites
 import JModelArrayRange
 import JModelTypedFrames
+import JModelTypedMutation
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -401,3 +402,11 @@ import JModelTypedFrames
 #print axioms JsProof.JSCert.Registered.Files.typed_receiver
 #print axioms JsProof.JSCert.Registered.Files.typed_extras
 #print axioms JsProof.JSCert.Registered.Files.typed_length
+#print axioms JsProof.JSCert.Registered.Files.typed_callback_gate
+#print axioms JsProof.JSCert.Registered.Files.typed_callback_count
+#print axioms JsProof.JSCert.Registered.Files.typed_search
+#print axioms JsProof.JSCert.Registered.Files.typed_search_detach
+#print axioms JsProof.JSCert.Registered.Files.typed_callback_change
+#print axioms JsProof.JSCert.Registered.Files.typed_callback_detach
+#print axioms JsProof.JSCert.Registered.Files.typed_callback_predicate
+#print axioms JsProof.JSCert.Registered.Files.typed_search_nan

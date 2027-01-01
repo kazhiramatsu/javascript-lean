@@ -54,7 +54,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelPropertySamples",
          "JModelCallbackSites",
          "JModelArrayRange",
-         "JModelTypedFrames")
+         "JModelTypedFrames",
+         "JModelTypedMutation")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1268,6 +1269,38 @@ def mapped(r):
         return "typed-frames", NAMESPACE + "Files.typed_length", (
             "captured length and suppressed getter effects"), (
             "a length trace using internal bounds")
+    if r.judgment == "TypedCallbackGate.Pass":
+        return "typed-mutation", NAMESPACE + "Files.typed_callback_gate", (
+            "typed callback receiver checks before traversal"), (
+            "matching checks and all selected factory visits")
+    if r.judgment == "TypedCallbackCount.Pass":
+        return "typed-mutation", NAMESPACE + "Files.typed_callback_count", (
+            "typed callback count before termination"), (
+            "both runs at each selected element and factory")
+    if r.judgment == "TypedSearch.Pass":
+        return "typed-mutation", NAMESPACE + "Files.typed_search", (
+            "typed search windows after argument conversion"), (
+            "a prepared buffer and a complete search trace")
+    if r.judgment == "TypedSearchDetach.Pass":
+        return "typed-mutation", NAMESPACE + "Files.typed_search_detach", (
+            "detachment during typed search"), (
+            "a trace with the detach host enabled")
+    if r.judgment == "TypedCallbackChange.Pass":
+        return "typed-mutation", NAMESPACE + "Files.typed_callback_change", (
+            "byte writes from a typed callback"), (
+            "a completed mutation trace with the observed result")
+    if r.judgment == "TypedCallbackDetach.Pass":
+        return "typed-mutation", NAMESPACE + "Files.typed_callback_detach", (
+            "detachment inside a typed callback"), (
+            "matching callback indices and post-detachment reads")
+    if r.judgment == "TypedCallbackPredicate.Pass":
+        return "typed-mutation", NAMESPACE + "Files.typed_callback_predicate", (
+            "short circuiting on a typed callback predicate"), (
+            "matching visits for the copy and each direct trial")
+    if r.judgment == "TypedSearchNaN.Pass":
+        return "typed-mutation", NAMESPACE + "Files.typed_search_nan", (
+            "NaN searches over stored bytes"), (
+            "the query result for every permitted encoding and byte order")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1378,6 +1411,7 @@ def ledgers(rows, definitions):
                        "callback-sites": "the dispatched closure, frame and heap at each indexed access",
                        "range-order": "the retained range actions and the constructor buffer state",
                        "typed-frames": "receiver identity and call arguments for each typed or forwarded traversal",
+                       "typed-mutation": "typed array callback and search traces",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1477,7 +1511,8 @@ def verify_tables(ledger, judgments, names):
             and counts["callback-sites"] == 3
             and counts["range-order"] == 5
             and counts["typed-frames"] == 8
-            and counts[""] == 1795, "program adapters")
+            and counts["typed-mutation"] == 8
+            and counts[""] == 1787, "program adapters")
     return counts
 
 
