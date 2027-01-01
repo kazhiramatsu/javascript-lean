@@ -95,6 +95,15 @@ theorem bound_receiver (cfg : JsProof.JSCert.Concrete.Input)
   · rw [job]
     change ([102,111,111] : List Nat) ≠ JsProof.JSCert.Restore.decimalUnits
     decide
+theorem same_receiver :
+    tokens.map Lex.Token.kind = {source}.Named.pattern "s" "foo" program.setup.text 1
+      ({source}.Named.message tokens) := by kernel_rfl
+theorem named_receiver (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : {typed}.E .t_execution_ctx) (mode : Bool) :
+    {source}.Named.Linked cfg mode tokens program "s" "foo" 1 :=
+  {source}.Named.script_alias (receiver_compared cfg cx mode) parse same_receiver
+    (by kernel_rfl) ⟨write_operand,same_written_value⟩
+    {source}.Named.label {source}.Named.accepted (by decide +kernel)
 """
 
 
@@ -323,7 +332,7 @@ class Adapter:
 
 
 ADAPTERS = {
-    name: Adapter("JSourceAccessUse", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
+    name: Adapter("JSourceNamedUse", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
 ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
