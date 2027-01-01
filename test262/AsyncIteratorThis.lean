@@ -16,6 +16,10 @@ theorem proved : ∀ strict, AsyncIteratorThis.Pass strict (script strict raw) :
   | false => exact AsyncIteratorThis.pass defaultMode bind comment
   | true => exact AsyncIteratorThis.pass exactMode bind comment
 
+theorem composed : ∀ strict, AsyncIteratorThisComposition.Pass strict (script strict raw) :=
+  fun mode => AsyncIteratorThisComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

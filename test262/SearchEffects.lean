@@ -26,6 +26,10 @@ theorem evaluated : SearchEffects.check proposal.statements = true := by kernel_
 theorem proved : ∀ strict, SearchEffects.Pass strict (script strict raw) :=
   SearchEffects.pass bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, SearchEffects.HookFlow.Pass strict (script strict raw) :=
+  fun mode => SearchEffects.HookFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

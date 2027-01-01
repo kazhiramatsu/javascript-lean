@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262ReplayFragments
 import Test262AsyncIteratorThis
+import FlowAsyncIteratorThisFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

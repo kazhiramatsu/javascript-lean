@@ -12,6 +12,9 @@ import Test262DataViewBytes
 import Test262DataViewDetach
 import Test262DataViewRange
 import Test262DataViewBrand
+import FlowDataViewRangeFile
+import FlowDataViewDetachFile
+import FlowDataViewBytesFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
