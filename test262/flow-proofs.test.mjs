@@ -11,14 +11,15 @@ const source = {
 
 test("both kernel judgments refer to the same source in every required mode", () => {
   const rows = [source, { ...source, path: "b", profile: "callbackBranch", modes: ["strict"] },
-    { ...source, path: "c", profile: "arrayAccessor" }];
+    { ...source, path: "c", profile: "arrayAccessor" },
+    { ...source, path: "d", profile: "functionMetadata" }];
   for (const row of rows) {
     assert.deepEqual(theoremNames(row, 31, "proofs", row.profile), Object.keys(row.audit));
     assert.throws(() => extraTheorems(row.profile, true));
   }
   const totals = compositionCoverage([...rows, { ...source, profile: "other" }], []);
-  assert.equal(totals.files, 3);
-  assert.equal(totals.variants, 5);
+  assert.equal(totals.files, 4);
+  assert.equal(totals.variants, 7);
   assert.deepEqual(totals.profiles.callbackBranch, { files: 1, variants: 1 });
   assert.deepEqual(extraTheorems("asyncHead", false), ["queue", "reactions"]);
 });

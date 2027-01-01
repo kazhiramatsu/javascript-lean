@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { queueTheorems } from "./queue-proofs.mjs";
 
 const composed = new Set([
+  "functionMetadata",
   "binding", "bindingCompare", "bindingProperties",
   "write", "writeCompare", "writeProperties", "writeCompareProperties",
   "asyncBinding", "asyncBindingCompare", "asyncBindingProperties",

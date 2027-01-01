@@ -7,6 +7,7 @@ import Test262ParameterScope
 import Test262ScopeEval
 import Test262ArgumentCalls
 import Test262FunctionMetadata
+import FlowMetadataFile
 import Test262FunctionForbidden
 
 set_option Elab.async false
