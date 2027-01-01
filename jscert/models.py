@@ -48,7 +48,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelTrapJobs",
          "JModelScopeJobs",
          "JModelObservedIterators",
-         "JModelOptionalSearch")
+         "JModelOptionalSearch",
+         "JModelViewAccess")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1154,6 +1155,26 @@ def mapped(r):
         return "optional-search", NAMESPACE + "Files.async_array_construct", (
             "async array constructor and final length effects"), (
             "the requested construction order and an observed termination")
+    if r.judgment == "SearchEffects.Pass":
+        return "view-effects", NAMESPACE + "Files.search_hooks", (
+            "receiver effects and the prefix of completed indexed accesses"), (
+            "the saved bindings and the ordered search assertions")
+    if r.judgment == "DataViewRange.Pass":
+        return "view-effects", NAMESPACE + "Files.view_range", (
+            "offset coercions and in-range or rejected accesses"), (
+            "a completed script and the event log without host detachments")
+    if r.judgment == "DataViewDetach.Pass":
+        return "view-effects", NAMESPACE + "Files.view_detach", (
+            "access order across buffer detachments"), (
+            "a trace permitting the host detachment operation")
+    if r.judgment == "DataViewBytes.Pass":
+        return "view-effects", NAMESPACE + "Files.view_bytes", (
+            "ordered byte reads, mutations and aliases"), (
+            "the observed events and final view store")
+    if r.judgment == "AsyncIteratorThis.Pass":
+        return "view-effects", NAMESPACE + "Files.iterator_this", (
+            "strict and sloppy mapper receivers"), (
+            "a script split and assembled loop sequence in the selected mode")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1258,6 +1279,7 @@ def ledgers(rows, definitions):
                        "lookup-jobs": "Connect the active scope, registry or execution queue to the enclosing realm.",
                        "observed-iterators": "Provide the surrounding job queue, parameter state or shared registry before composing another call.",
                        "optional-search": "Link the reached query, receiver or queue to a source expression with a matching state.",
+                       "view-effects": "the exact receiver, event order and final state for the chosen script mode",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1351,7 +1373,8 @@ def verify_tables(ledger, judgments, names):
             and counts["lookup-jobs"] == 10
             and counts["observed-iterators"] == 8
             and counts["optional-search"] == 8
-            and counts[""] == 1828, "program adapters")
+            and counts["view-effects"] == 7
+            and counts[""] == 1821, "program adapters")
     return counts
 
 
