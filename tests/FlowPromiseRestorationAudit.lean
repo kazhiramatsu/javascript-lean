@@ -1,0 +1,30 @@
+import FlowPromiseLiftFile
+
+#print axioms JsProof.Test262.PromiseLiftComposition.dispatches
+#print axioms JsProof.Test262.PromiseLiftComposition.access_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.next_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.select_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.lookup_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.subscribe_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.spawn_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.then_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.poison_no_registration
+#print axioms JsProof.Test262.PromiseLiftComposition.enter_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.send_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.wrap_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.finally_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.getterCall_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.missing_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.method_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.restore_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.reset_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.trial_eq
+#print axioms JsProof.Test262.PromiseLiftComposition.checks_iff
+#print axioms JsProof.Test262.PromiseLiftComposition.judge_iff
+#print axioms JsProof.Test262.PromiseLiftComposition.trials_iff
+#print axioms JsProof.Test262.PromiseLiftComposition.append
+#print axioms JsProof.Test262.PromiseLiftComposition.trace_iff
+#print axioms JsProof.Test262.PromiseLiftComposition.Trace.post
+#print axioms JsProof.Test262.PromiseLiftComposition.check_iff
+#print axioms JsProof.Test262.PromiseLiftComposition.pass_iff
+#print axioms JsProof.Test262.PromiseLiftComposition.pass

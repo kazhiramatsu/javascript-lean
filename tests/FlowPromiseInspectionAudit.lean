@@ -1,0 +1,37 @@
+import FlowPromiseSurfaceFile
+
+#print axioms JsProof.Flow.Linear.Query.result
+#print axioms JsProof.Flow.Linear.Query.bind
+#print axioms JsProof.Flow.Linear.Query.lookup
+#print axioms JsProof.Flow.Linear.Query.read
+#print axioms JsProof.Flow.Linear.Query.test
+#print axioms JsProof.Flow.Linear.Query.run
+#print axioms JsProof.Flow.Linear.Query.trace
+#print axioms JsProof.Test262.PromiseSurfaceComposition.dispatches
+#print axioms JsProof.Test262.PromiseSurfaceComposition.read_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.slot_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.construct_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.fresh_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.pending_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.ready_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.begin_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.term_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.compare_iff
+#print axioms JsProof.Test262.PromiseSurfaceComposition.check_iff
+#print axioms JsProof.Test262.PromiseSurfaceComposition.write_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.rejected_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.projected
+#print axioms JsProof.Test262.PromiseSurfaceComposition.erase_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.getter_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.value_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.data_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.probe_eq
+#print axioms JsProof.Test262.PromiseSurfaceComposition.probes_iff
+#print axioms JsProof.Test262.PromiseSurfaceComposition.append
+#print axioms JsProof.Test262.PromiseSurfaceComposition.assertions
+#print axioms JsProof.Test262.PromiseSurfaceComposition.accepted_iff
+#print axioms JsProof.Test262.PromiseSurfaceComposition.trace_iff
+#print axioms JsProof.Test262.PromiseSurfaceComposition.Trace.post
+#print axioms JsProof.Test262.PromiseSurfaceComposition.file_iff
+#print axioms JsProof.Test262.PromiseSurfaceComposition.pass_iff
+#print axioms JsProof.Test262.PromiseSurfaceComposition.pass

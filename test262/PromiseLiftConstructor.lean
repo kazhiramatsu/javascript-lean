@@ -13,6 +13,10 @@ theorem evaluated : proposal.2.check true = true := by kernel_rfl
 theorem proved : ∀ strict, PromiseLift.Pass true strict (script strict raw) :=
   PromiseLift.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, PromiseLiftComposition.Pass true strict (script strict raw) :=
+  fun mode => PromiseLiftComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
