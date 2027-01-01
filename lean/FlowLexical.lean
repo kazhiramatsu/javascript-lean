@@ -23,6 +23,7 @@ mutual
     | .binary _ a b | .comma a b | .hasKey a b | .instanceOf a b | .index a b | .assign a b | .modify _ a b =>
       mentions x a || mentions x b
     | .choose e a b => mentions x e || mentions x a || mentions x b
+    | .chain e links => mentions x e || inChain x links
     | .call e args | .construct e args => mentions x e || inArgs x args
     | .superCall args => inArgs x args
     | .classDef _ parent ctor members _ =>
@@ -35,6 +36,13 @@ mutual
     | .array items => inItems x items
     | .record fields => inFields x fields
   termination_by structural e => e
+
+  def inChain (x : String) : List ChainLink → Bool
+    | [] => false
+    | .index _ e :: rest => mentions x e || inChain x rest
+    | .call _ args :: rest => inArgs x args || inChain x rest
+    | _ :: rest => inChain x rest
+  termination_by structural xs => xs
 
   def inArgs (x : String) : List Expr → Bool
     | [] => false

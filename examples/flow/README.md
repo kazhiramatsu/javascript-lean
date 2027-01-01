@@ -808,6 +808,35 @@ before the observable tag lookup. A revoked proxy fails at that first step.
 A string-valued getter can override the tag. A different value leaves the
 original tag in place.
 
+## Optional chains
+
+[Maybe](maybe.mjs) checks `obj?.f?.()`. The [contracts](Maybe.lean)
+admit a nullish argument, including an omitted one, or a plain object
+whose own data property `f` contains `null`, `undefined` or the module's
+`owner` function. The return value is `undefined` on either short circuit.
+On the method path it is exactly the original object, even if the
+outer caller supplies a different receiver. The proof supplies a
+concrete heap where this invocation happens and checks all three
+descriptor flags universally.
+
+The [source rules](../../lean/FlowChainRules.lean) cover more than this
+contract. In `x?.[key()].f(arg())`, a nullish `x` skips the entire suffix.
+In `(x?.[key()]).f(arg())`, the same input skips the key and then fails
+on the ordinary access to `f`. A chain can yield a reference, so
+`(obj?.f)()` retains its receiver and `delete obj?.x` can delete a property
+without calling its getter. A short-circuited delete returns true.
+The reader checks assignment targets, private names and ungrouped
+constructor restrictions even when a guard will short-circuit.
+
+[Aligned.runs_iff](../../lean/FlowChainCons.lean) compares continuous
+public chains with the [Test262 machine](../../lean/Test262ChainFlowRun.lean).
+Supply the shared view of the heap and match the reads, keys, arguments
+and calls that are reached. The theorem transports the completion and
+projected heap in both directions. [Special cases](../../lean/FlowChainWitness.lean)
+cover a nullish literal with an arbitrary skipped suffix and a method
+obtained before argument effects. The Test262 machine has public keys
+and calls. Private names use the source class model separately.
+
 ## Global values and local names
 
 [Fallback](fallback.mjs) checks three ways of choosing a fallback for

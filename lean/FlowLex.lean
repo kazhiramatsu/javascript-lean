@@ -15,7 +15,7 @@ inductive Kind where
   | op (b : Binary)
   | modify (b : Binary)
   | update (increment : Bool)
-  | eq | arrow | bang | dot | question | colon | comma | semi
+  | eq | arrow | bang | dot | optional | question | colon | comma | semi
   | lp | rp | lb | rb | lc | rc
   deriving Repr, DecidableEq, Lean.ToExpr
 
@@ -95,6 +95,11 @@ private def token (p : Nat) (c : Char) (cs : List Char) :
   | '-', '-' :: xs => return (.update false, p+2, xs)
   | '&', '&' :: xs => return (.op .andOp, p+2, xs)
   | '|', '|' :: xs => return (.op .orOp, p+2, xs)
+  | '?', '.' :: xs =>
+    -- A following DecimalDigit makes this a conditional followed by
+    -- a numeric literal, as in x?.3:4.
+    if xs.head?.any Char.isDigit then return (.question, p+1, cs)
+    return (.optional, p+2, xs)
   | '?', '?' :: xs => return (.op .coalesce, p+2, xs)
   | '=', '>' :: xs => return (.arrow, p+2, xs)
   | '*', '*' :: _ =>

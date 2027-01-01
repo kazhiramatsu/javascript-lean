@@ -114,6 +114,12 @@ In [keyedInput](examples/flow/keyedinput.mjs), a user-defined
 after that write and preserves the symbol it returns as a property key.
 It covers every argument list in the initial realm.
 
+[Maybe](examples/flow/maybe.mjs) calls `obj?.f?.()`. The
+[proof](examples/flow/Maybe.lean) covers a nullish object or an ordinary
+object with its own data property `f` holding a nullish value or the
+module's `owner` function. It proves both short circuits and the receiver
+on the method path. All three paths preserve the heap.
+
 [Fallback](examples/flow/fallback.mjs) combines `??` with a Number property,
 a global name and a parameter called `undefined`. [The proof](examples/flow/Fallback.lean)
 covers all three functions for arbitrary arguments, including omitted values.

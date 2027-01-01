@@ -329,6 +329,9 @@ mutual
     | choose (test yes no : Expr)
     | get (base : Expr) (field : Key)
     | index (base field : Expr)
+    /-- Parentheses terminate the current optional chain. Its last
+    operation can still supply a reference to a surrounding call or delete. -/
+    | chain (base : Expr) (links : List ChainLink)
     | call (target : Expr) (args : List Expr)
     | construct (target : Expr) (args : List Expr)
     | objectCall (method : ObjectMethod) (args : List Expr)
@@ -345,6 +348,13 @@ mutual
     /-- None denotes the literal prototype setter. Even a computed key
     that evaluates to "__proto__" still creates a data property. -/
     | record (fields : List (Option Expr × Expr))
+    deriving Repr, Lean.ToExpr, Inhabited
+
+  inductive ChainLink where
+    | get (optional : Bool) (name : Key)
+    | index (optional : Bool) (field : Expr)
+    | privateGet (optional : Bool) (name : String)
+    | call (optional : Bool) (args : List Expr)
     deriving Repr, Lean.ToExpr, Inhabited
 
   inductive Stmt where
@@ -367,6 +377,18 @@ mutual
     | nextLoop
     deriving Repr, Lean.ToExpr, Inhabited
 end
+
+def ChainLink.guarded : ChainLink → Bool
+  | .get b _ | .index b _ | .privateGet b _ | .call b _ => b
+
+/-- Deleting a private field is a syntax error even when the base
+would short-circuit. An outer public property is a separate target. -/
+def Expr.privateTarget : Expr → Bool
+  | .privateGet .. => true
+  | .chain _ links => match links.getLast? with
+    | some (.privateGet ..) => true
+    | _ => false
+  | _ => false
 
 /-- Infer a name only for an anonymous definition, never for an
 expression that happens to produce a function object. -/

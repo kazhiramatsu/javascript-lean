@@ -323,8 +323,8 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
   | .word "void" => unary parse .voidOp rest
   | .word "delete" =>
     let (arg, tail) ← parse 9 rest
+    if arg.value.privateTarget then failAt ts "private references cannot be deleted"
     match arg.value with
-    | .privateGet .. => failAt ts "private references cannot be deleted"
     | .ident _ =>
       failAt ts "cannot delete an unqualified name in a module"
     | _ => return (.delete arg.value, tail)
@@ -359,11 +359,41 @@ private def inferLocal (direct : Bool) (left right : Expr) : Expr :=
   | true, .ident x => right.namedLocal x
   | _, _ => right
 
+private def chainName (guarded : Bool) : Read ChainLink
+  | ⟨.word name,_,_⟩ :: tail => .ok (.get guarded (key name), tail)
+  | ⟨.privateId name,_,_⟩ :: tail => .ok (.privateGet guarded name, tail)
+  | ts => failAt ts "expected a property name"
+
+private def chainLink (parse : Parse) (budget : Nat) (guarded : Bool) : Read ChainLink
+  | ⟨.lb,_,_⟩ :: rest => do
+    let (e, tail) ← grouped parse rest
+    return (.index guarded e, ← expect .rb "expected ']' after property expression" tail)
+  | ⟨.lp,_,_⟩ :: rest => do
+    let (args, tail) ← arguments parse budget rest
+    return (.call guarded args, tail)
+  | ts => chainName guarded ts
+
+/-- A continuous chain includes ordinary accesses and calls that
+follow its first optional link. Grouping returns to the outer parser. -/
+private def chainTail (parse : Parse) : Nat → List ChainLink → Read (List ChainLink)
+  | 0, _, ts => failAt ts "optional chain limit"
+  | n+1, acc, ts => do
+    let (link, tail) ← match ts with
+      | ⟨.optional,_,_⟩ :: rest => chainLink parse n true rest
+      | ⟨.dot,_,_⟩ :: rest => chainName false rest
+      | ⟨.lb,_,_⟩ :: _ | ⟨.lp,_,_⟩ :: _ => chainLink parse n false ts
+      | _ => return (acc.reverse, ts)
+    chainTail parse n (link :: acc) tail
+
 private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part → Read Part
   | 0, _, ts => failAt ts "expression limit"
   | _+1, left, [] => .ok (left, [])
   | n+1, left, t :: ts => do
     match t.kind with
+    | .optional =>
+      if floor = 10 then failAt (t :: ts) "parenthesize an optional constructor"
+      let (links, rest) ← chainTail parse n [] (t :: ts)
+      more parse floor false n ⟨.chain left.value links, none⟩ rest
     | .dot =>
       match ts with
       | ⟨.word name,_,_⟩ :: rest =>
@@ -417,7 +447,8 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
       if !target left.value then failAt (t :: ts) "invalid update target"
       let out := Part.mk (.update increment true left.value) none
       match ts with
-      | ⟨.dot,_,_⟩ :: _ | ⟨.lp,_,_⟩ :: _ | ⟨.lb,_,_⟩ :: _ => return (out, ts)
+      | ⟨.dot,_,_⟩ :: _ | ⟨.lp,_,_⟩ :: _ | ⟨.lb,_,_⟩ :: _
+      | ⟨.optional,_,_⟩ :: _ => return (out, ts)
       | _ => more parse floor false n out ts
     | .modify op =>
       if 1 < floor then return (left, t :: ts)

@@ -200,6 +200,15 @@ def installField (id : Nat) (k : Key) (e : Expr) (v : Val) : Action Unit :=
   | .method kind .. => Act.defineMethod id k kind v
   | _ => Act.defineField id k v
 
+/-- GetValue runs once, before a computed key or any argument. A
+nullish guard returns from the whole suffix. Keeping the original
+operand supplies this even when an argument replaces the callee. -/
+def chainStep (m : Module) (base : Operand) (guarded : Bool)
+    (perform : Val → Action Operand) (rest : Operand → Action Operand) : Action Operand :=
+  Act.bind (base.get m) fun v =>
+    if guarded && nullish v then Act.pure (.value .undef)
+    else Act.bind (perform v) rest
+
 mutual
   def evaluate (m : Module) : Expr → Action Operand
     | .lit v => Act.pure (.value v)
@@ -265,6 +274,8 @@ mutual
         rvalue (compound m ref op (force m (evaluate m rhs)))
     | .update increment returnOld lhs =>
       Act.bind (evaluate m lhs) fun ref => rvalue (update m ref increment returnOld)
+    | .chain base links =>
+      Act.bind (evaluate m base) fun initial => chainLinks m initial links
     | .call fn xs =>
       Act.bind (evaluate m fn) fun target => rvalue (callTarget m target (arguments m xs))
     | .construct fn xs =>
@@ -284,6 +295,23 @@ mutual
       Act.bind Act.allocate fun id =>
         Act.bind (members m id fields) fun _ => Act.pure (.value (.object id))
   termination_by structural e => e
+
+  def chainLinks (m : Module) (base : Operand) : List ChainLink → Action Operand
+    | [] => Act.pure base
+    | link :: tail =>
+      chainStep m base link.guarded (chainAction m base.receiver link)
+        (fun next => chainLinks m next tail)
+  termination_by structural links => links
+
+  def chainAction (m : Module) (self : Val) : ChainLink → Val → Action Operand
+    | .get _ k, v => Act.pure (.ref (.member v (keyValue k)))
+    | .index _ index, v =>
+      Act.bind (force m (evaluate m index)) fun k => Act.pure (.ref (.member v k))
+    | .privateGet _ name, v =>
+      Act.bind (Brand.owner name) fun id => Act.pure (.ref (.hidden v id name))
+    | .call _ args, fn =>
+      rvalue (Act.bind (arguments m args) fun vs => Act.invoke fn self vs)
+  termination_by structural link _ => link
 
   def classParent (m : Module) : Option Expr → Option (Action Val)
     | none => none

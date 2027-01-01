@@ -134,10 +134,20 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
       | .plain => pure ()
       nested (methodEnv env) params body
     | .nextBinding name update => reference name true env; visit update
-    | .delete (.privateGet ..) => reject "flow-private" "private references cannot be deleted"
     | .delete (.ident _) | .delete (.lit (.primitive .undef)) =>
       reject "flow-delete" "cannot delete an unqualified name in a module"
-    | .delete a | .typeOf a | .unary _ a | .get a _ => visit a
+    | .delete a =>
+      if a.privateTarget then reject "flow-private" "private references cannot be deleted"
+      visit a
+    | .chain base links =>
+      visit base
+      for link in links do
+        match link with
+        | .get .. => pure ()
+        | .index _ e => visit e
+        | .privateGet _ x => reference ("#" ++ x) false env
+        | .call _ args => args.forM visit
+    | .typeOf a | .unary _ a | .get a _ => visit a
     | .binary _ a b | .comma a b | .hasKey a b | .instanceOf a b | .index a b => visit a; visit b
     | .choose test yes no => visit test; visit yes; visit no
     | .call fn args | .construct fn args => visit fn; args.forM visit
