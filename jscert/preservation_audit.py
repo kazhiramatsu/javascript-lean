@@ -165,6 +165,9 @@ MODULES = (
     "JPreservationNumericView", "JPreservationNumericSelect", "JPreservationNumericCast",
     "JPreservationNumericTwice", "JPreservationNumericOpcode", "JPreservationNumericDispatch",
     "JPreservationNumericPairs", "JPreservationNumericApply", "JPreservationNumericResult",
+    "JPreservationNumericStore", "JPreservationNumericRead", "JPreservationNumericCompound",
+    "JPreservationNumericAccess", "JPreservationNumericGlobal", "JPreservationNumericCounter",
+    "JPreservationNumericWhile",
 )
 
 

@@ -394,6 +394,13 @@ import JPreservationNumericDispatch
 import JPreservationNumericPairs
 import JPreservationNumericApply
 import JPreservationNumericResult
+import JPreservationNumericStore
+import JPreservationNumericRead
+import JPreservationNumericCompound
+import JPreservationNumericAccess
+import JPreservationNumericGlobal
+import JPreservationNumericCounter
+import JPreservationNumericWhile
 #print axioms JsProof.JSCert.ExactArithmetic.fraction
 #print axioms JsProof.JSCert.ExactArithmetic.positive
 #print axioms JsProof.JSCert.ExactArithmetic.finite_numeric
@@ -2754,3 +2761,25 @@ import JPreservationNumericResult
 #print axioms JsProof.JSCert.Typed.Invariant.Numeric.MathCode.enabled
 #print axioms JsProof.JSCert.Typed.Invariant.Numeric.MathCode.evaluate
 #print axioms JsProof.JSCert.Typed.Invariant.Numeric.MathCode.total
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.store_result
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.after_binary
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.after_right
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Loaded.tail
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.compound_source
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.compound_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Loaded.respond
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Loaded.assign
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Loaded.numeric
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.local_access
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.loaded
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.read
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.global_access
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.literal_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.declare_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.change_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.initialize
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.update
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.count
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Count.ready
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Count.schedule
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Count.effect

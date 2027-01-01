@@ -53,6 +53,8 @@ def strings(case):
     require(case["sloppy"] == case["strict"] and set(case["strict"]) == {"T"},
             "StringExotic expects identical matching reads in both modes")
     n = len(case["strict"])
+    write = ("some ([102,111,111],.number (JsProof.Values.Number.ofNat 1))"
+             if case["path"] == "test/built-ins/String/15.5.5.5.2-1-1.js" else "none")
     return f"""theorem arity : program.tests.length = {n} := by kernel_rfl
 theorem domain : JsProof.JSCert.Source.StringReplay.gate program = true := by kernel_rfl
 theorem replay : ∀ mode, JsProof.JSCert.Source.StringReplay.Pass
@@ -106,6 +108,11 @@ theorem put_compared (cfg : JsProof.JSCert.Concrete.Input)
     (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
     JsProof.JSCert.Source.StringAdd.Comparison cfg cx mode EXPECT_HELPER program :=
   JsProof.JSCert.Source.StringAdd.compare cfg cx mode lex parse evaluated
+theorem write_operand : program.setup.write = {write} := by kernel_rfl
+theorem reference_compared (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
+    JsProof.JSCert.Source.StringRef.Compared cfg cx mode EXPECT_HELPER program :=
+  JsProof.JSCert.Source.StringRef.compared_iff.mpr (put_compared cfg cx mode)
 theorem earlier (cfg : JsProof.JSCert.Concrete.Input)
     (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
     JsProof.JSCert.Source.StringWrite.Earlier cfg cx mode EXPECT_HELPER program :=
@@ -229,7 +236,7 @@ class Adapter:
 
 
 ADAPTERS = {
-    name: Adapter("JSourceWriteSource", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
+    name: Adapter("JSourceRefFrame", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
 ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",

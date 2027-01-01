@@ -100,6 +100,12 @@ The [String comparison](source-write.md) adds an optional setup bit and
 a read vector in source order. For these inputs the existing gate
 implies that all reads and any attempted write agree on the same
 post-state. Only the original assertions contribute to the totals.
+Each [reference comparison](source-ref.md) also checks the parsed
+optional write. It is the key `foo` with numeric value 1 in
+`15.5.5.5.2-1-1.js` and absent from the other fourteen files. The
+proof for the write starts with the bound property reference and
+the evaluated right operand, and determines the result of the
+assignment as well as the subsequent property read.
 
 CompletionFlow uses the same parsed assertion list in both models.
 The `Counted` and `WithScopes` bridges check their domain and the
