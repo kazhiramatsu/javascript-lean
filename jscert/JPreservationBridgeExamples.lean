@@ -58,6 +58,15 @@ theorem demo_break : agreement false (sample "null;while(true){true;break;}" (.b
 theorem demo_choice : agreement true (sample "8;if(false){4;}else{}" .undef) =
     some false := by kernel_rfl
 
+theorem demo_skipped : agreement false
+    (sample "true;try{}catch(err){6;}finally{1;}" .undef) = some false := by kernel_rfl
+
+theorem demo_ignores_handler : agreement true
+    (sample "8;try{6;}catch(e){null;}" (.num 6)) = some true := by kernel_rfl
+
+theorem demo_wrong_binding : agreement true
+    (sample "8;try{6;}catch(e2){null;}" (.num 6)) = none := by kernel_rfl
+
 theorem demo_changed_keyword :
     agreement false (sample "8;for(;false;){}" .undef) = none := by kernel_rfl
 

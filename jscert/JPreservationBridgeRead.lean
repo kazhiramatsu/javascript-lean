@@ -88,6 +88,11 @@ def construct (key : Binder) : (x : Statement) → Option (Image Construct.state
     let h ← braced body
     let f ← possible after
     return ⟨.caught r.val key h.val f.val,by (conv => lhs; rw [r.property,h.property,f.property]); rfl⟩
+  | .attempt body (some handler) after => do
+    let a ← braced body
+    let h ← braced handler
+    let f ← possible after
+    return ⟨.skipped a.val key h.val f.val,by (conv => lhs; rw [a.property,h.property,f.property]); rfl⟩
   | _ => none
 
 def inspect (key : Binder) : (s : Completions.Flow.Script) →

@@ -767,6 +767,12 @@ import JSiteDerived02
 #print axioms JsProof.JSCert.Typed.Total.Site.derived_0764
 #print axioms JsProof.JSCert.Typed.Total.Site.derived_0765
 #print axioms JsProof.JSCert.Typed.Total.Site.derived_0766
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0767
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0768
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0769
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0770
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0771
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0772
 #print axioms JsProof.JSCert.Typed.Total.Site.represented
 #print axioms JsProof.JSCert.Typed.Total.Site.flagRep
 #print axioms JsProof.JSCert.Typed.Total.Site.numberRep
@@ -842,6 +848,9 @@ import JSiteDerived02
 #print axioms JsProof.JSCert.Typed.Total.Site.descriptorBool
 #print axioms JsProof.JSCert.Typed.Total.Site.branchAnd
 #print axioms JsProof.JSCert.Typed.Total.Site.branchValue
+#print axioms JsProof.JSCert.Typed.Total.Site.onlyValue
+#print axioms JsProof.JSCert.Typed.Total.Site.formalBinding
+#print axioms JsProof.JSCert.Typed.Total.Site.freezeFields
 #print axioms JsProof.JSCert.Typed.Stored.Record.valid
 #print axioms JsProof.JSCert.Typed.Stored.Record.modified
 #print axioms JsProof.JSCert.Typed.Stored.Record.write
@@ -1122,6 +1131,7 @@ import JSiteDerived02
 #print axioms JsProof.JSCert.Typed.Stored.signatures30
 #print axioms JsProof.JSCert.Typed.Stored.signatures31
 #print axioms JsProof.JSCert.Typed.Stored.signatures
+#print axioms JsProof.JSCert.Typed.Stored.changedRecord
 #print axioms JsProof.JSCert.Typed.Stored.typed
 #print axioms JsProof.JSCert.Typed.Stored.stringFits
 #print axioms JsProof.JSCert.Typed.Stored.primitiveFits

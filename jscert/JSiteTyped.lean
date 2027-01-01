@@ -540,6 +540,13 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
   | group30 h => exact signatures30 h
   | group31 h => exact signatures31 h
 
+theorem changedRecord {o p : Objects.Object} {c m : T}
+    (old : Stable .t_object (.node "object" [.obj o,c,m])) :
+    Stable .t_object (.node "object" [.obj p,c,m]) := by
+  intro clean
+  have ok : (T.node "object" [.obj o,c,m]).ok = true := by simpa [T.ok] using clean
+  exact (old ok).modified (fun _ => p)
+
 theorem typed {a x} (h : Has a x) : Stable a x := by
   induction h using Has.rec (motive_2 := fun ts xs _ => Many ts xs) with
   | apply sig _ h => exact signatures sig h
@@ -570,6 +577,8 @@ theorem typed {a x} (h : Has a x) : Stable a x := by
   | native s seen =>
     simp at seen
     rcases seen with rfl|rfl <;> exact fun _ => ⟨_,rfl,by decide⟩
+  | objectUpdate _ _ _ h _ _ => exact changedRecord h
+  | objectRemove _ _ h _ => exact changedRecord h
   | own _ _ _ => exact makeAttr _
   | fields f => exact field f
   | integer i => exact integer i

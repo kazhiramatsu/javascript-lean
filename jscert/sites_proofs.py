@@ -373,6 +373,13 @@ class Composition(Solver):
     def accept_guard(self, guard, evidence):
         if guard.kind == "choose":
             self.split_guard(*guard.children, evidence)
+        elif case := sites_forward.branch_outputs(guard):
+            name, source, outputs = case
+            if ok := self.known.get(source.text):
+                term = apply(name, [source.text, *(x.text for x in outputs), ok.proof, evidence.proof])
+                for i, x in enumerate(outputs, 1):
+                    part = term if len(outputs) == 1 else f"{term}.{i}"
+                    self.offer(x, derived(part, ok, evidence))
         else:
             super().accept_guard(guard, evidence)
 
@@ -470,9 +477,13 @@ def obligation(site, terms, solver, binders):
         calls.require(all(k[0] in ("i", "r", "e") or int(k[1:]) < int(site["premise"]) for k in deps),
                       f"future premise: {key(site)}")
     conditions = "".join(f" ({label} : {solver.conditions[label]})" for label in deps)
-    needed = variable_names(goal + " " + conditions + " " + evidence.proof)
-    if any(name.startswith("local") for name in needed):
+    # An earlier guard is the whole, scope-checked proposition supplied by
+    # TermMap. Its quantified names stay local to that proposition. Neither
+    # the new goal nor its proof term may refer to one of those names.
+    terms_used = variable_names(goal + " " + evidence.proof)
+    if any(name.startswith("local") for name in terms_used):
         return None
+    needed = terms_used | variable_names(conditions)
     variables = "".join(" " + calls.show(b) for b in binders if b[0] in needed and b[0] != "α")
     if "α" in needed or "α" in variables:
         variables = " (α : Ty)" + variables
@@ -664,7 +675,7 @@ def modules(uniques):
             if level == "Representation":
                 imports = ["import JSiteForms", "import JProofSyntaxOps", "import JProofStore"]
             if level == "Derived":
-                imports = ["import JSiteBranch", "import JSiteReturned", "import JSiteTypedReads"]
+                imports = ["import JSiteBranch", "import JSiteReturned", "import JSiteFollow"]
             sources[title] = [*imports, "", *HEADER]
             for name, statement, proof in ordinary[offset:offset + CHUNK]:
                 positions[name] = title, len(sources[title]) + 1
@@ -688,7 +699,7 @@ def modules(uniques):
                 positions[n.removeprefix(NS + ".")][0] for n in qualified
             })]
         if audit == "JSiteDerivedAudit":
-            for unit in ("JSiteClosure", "JSiteTypedApply", "JSiteConvert", "JSiteReturned", "JSiteBranch"):
+            for unit in ("JSiteClosure", "JSiteTypedApply", "JSiteConvert", "JSiteReturned", "JSiteBranch", "JSiteFollow"):
                 source = Path(unit + ".lean").read_text()
                 qualified.extend(NS + "." + n for n in re.findall(r"^theorem ([\w.]+)\b", source, re.M))
             for unit in TYPED_UNITS:
@@ -794,12 +805,12 @@ def artifacts():
     indexes.update(ledgers)
     audits.update(tests)
     repaired, guarded, names = sites_repair.build(indexes["sites-open.csv"], NS)
-    sources.update(repaired)
     indexes["sites-repairs.csv"] = guarded
     audits[sites_repair.AUDIT] = names
     sources.update(additions)
     dispatch, names = sites_dispatch.build()
     sources.update(dispatch)
+    sources.update(repaired)
     audits[sites_dispatch.AUDIT] = names
     public, checks = sites_composition.build()
     sources.update(public)
@@ -844,6 +855,7 @@ def main():
             print("JSiteConvert")
             print("JSiteReturned")
             print("JSiteBranch")
+            print("JSiteFollow")
             for name in sources:
                 if name == sites_abort.MODULE + ".lean":
                     for unit in sites_abort.UNITS:
@@ -854,6 +866,8 @@ def main():
                 if name == sites_composition.COMPOSE + ".lean":
                     for unit in sites_composition.AFTER:
                         print(unit)
+                if name == sites_repair.MODULE + ".lean":
+                    print("JSiteParser")
                 if name == sites_dispatch.AUDIT + ".lean":
                     for unit in sites_dispatch.UNITS:
                         print(unit)

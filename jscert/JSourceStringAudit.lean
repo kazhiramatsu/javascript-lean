@@ -1,4 +1,4 @@
-import JSourceStringModelTests
+import JSourceStringProfile
 
 #print axioms JsProof.JSCert.Source.ByteIndex.absolute_minus_one
 #print axioms JsProof.JSCert.Source.ByteIndex.no_abs_le
@@ -65,3 +65,49 @@ import JSourceStringModelTests
 #print axioms JsProof.JSCert.Source.ByteIndex.wrong_operands
 #print axioms JsProof.JSCert.Source.ByteIndex.cut_guard
 #print axioms JsProof.JSCert.Source.ByteIndex.signed_zero
+#print axioms JsProof.JSCert.Source.ByteIndex.formatted
+#print axioms JsProof.JSCert.Source.ByteIndex.key
+#print axioms JsProof.JSCert.Source.ByteIndex.parsed
+#print axioms JsProof.JSCert.Source.ByteIndex.small
+#print axioms JsProof.JSCert.Source.ByteIndex.convert
+#print axioms JsProof.JSCert.Source.ByteIndex.Corresponds.lookup
+#print axioms JsProof.JSCert.Source.ByteIndex.primitive_slot
+#print axioms JsProof.JSCert.Source.ByteIndex.exotic_slot
+#print axioms JsProof.JSCert.Source.ByteIndex.built
+#print axioms JsProof.JSCert.Source.ByteIndex.clean_cell
+#print axioms JsProof.JSCert.Source.ByteIndex.allocated
+#print axioms JsProof.JSCert.Source.ByteIndex.stored
+#print axioms JsProof.JSCert.Source.ByteIndex.clean
+#print axioms JsProof.JSCert.Source.ByteIndex.bound
+#print axioms JsProof.JSCert.Source.ByteIndex.property_method
+#print axioms JsProof.JSCert.Source.ByteIndex.primitive_value
+#print axioms JsProof.JSCert.Source.ByteIndex.ordinary_miss
+#print axioms JsProof.JSCert.Source.ByteIndex.Corresponds.allocated_lookup
+#print axioms JsProof.JSCert.Source.ByteIndex.truncated_of_nat
+#print axioms JsProof.JSCert.Source.ByteIndex.numeral
+#print axioms JsProof.JSCert.Source.ByteIndex.zero
+#print axioms JsProof.JSCert.Source.ByteIndex.one
+#print axioms JsProof.JSCert.Source.ByteIndex.two
+#print axioms JsProof.JSCert.Source.ByteIndex.three
+#print axioms JsProof.JSCert.Source.ByteIndex.four
+#print axioms JsProof.JSCert.Source.ByteIndex.five
+#print axioms JsProof.JSCert.Source.ByteIndex.six
+#print axioms JsProof.JSCert.Source.ByteIndex.seven
+#print axioms JsProof.JSCert.Source.ByteIndex.eight
+#print axioms JsProof.JSCert.Source.ByteIndex.nine
+#print axioms JsProof.JSCert.Source.ByteIndex.last_safe
+#print axioms JsProof.JSCert.Source.ByteIndex.single_digit
+#print axioms JsProof.JSCert.Source.ByteIndex.excluded
+#print axioms JsProof.JSCert.Source.ByteIndex.Yields.deterministic
+#print axioms JsProof.JSCert.Source.ByteIndex.match_results
+#print axioms JsProof.JSCert.Source.ByteIndex.Indexed.full
+#print axioms JsProof.JSCert.Source.ByteIndex.Indexed.digit
+#print axioms JsProof.JSCert.Source.ByteIndex.checked_read
+#print axioms JsProof.JSCert.Source.ByteIndex.checked_verify
+#print axioms JsProof.JSCert.Source.ByteIndex.Matched.unique
+#print axioms JsProof.JSCert.Source.ByteIndex.resolved_literal
+#print axioms JsProof.JSCert.Source.ByteIndex.literal
+#print axioms JsProof.JSCert.Source.ByteIndex.scanned
+#print axioms JsProof.JSCert.Source.ByteIndex.parsed_script
+#print axioms JsProof.JSCert.Source.ByteIndex.evaluated
+#print axioms JsProof.JSCert.Source.ByteIndex.script

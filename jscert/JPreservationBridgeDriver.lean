@@ -31,6 +31,26 @@ theorem final_run (xs f : Arm) (s : Completions.State) :
     evaluate 1 3 p.statement s = some (returned p.modern,p.after s) :=
   cleanup_run (Completions.Flow.no_catch none (block_run xs s) (by intro bad; cases bad)) f
 
+theorem skipped_run (xs : Arm) (k : Binder) (h : Arm) (f : Option Arm)
+    (s : Completions.State) :
+    let p := Construct.skipped xs k h f
+    evaluate 1 3 p.statement s = some (returned p.modern,p.after s) := by
+  let main := evaluate 1 2 (statements xs)
+  let handler := some (evaluate 1 2 (statements h))
+  have bypass : Completions.Flow.handle main handler s = some (⟨.normal,output xs⟩,s) :=
+    Completions.Flow.no_catch handler (block_run xs s) (by intro e; cases e)
+  cases f with
+  | none =>
+    change Completions.Flow.finalize (Completions.Flow.handle main handler) none s = _
+    rw [Completions.Flow.finalize,bypass]
+    dsimp only [Option.bind_eq_bind,Option.bind]
+    rw [Completions.Completion.hasValue]
+    have same : (Construct.skipped xs k h none).after s = s := by
+      simp [Construct.after,Construct.events]
+    rw [same]
+    rfl
+  | some f => exact cleanup_run bypass f
+
 theorem handler_run (r : Constant) (k : Binder) (h : Arm) (f : Option Arm)
     (s : Completions.State) :
     let p := Construct.caught r k h f
@@ -64,6 +84,7 @@ theorem Construct.level (p : Construct) (s : Completions.State) :
   | idle _ => rfl
   | stop xs => exact stop_run xs s
   | protect xs f => exact final_run xs f s
+  | skipped xs k h f => exact skipped_run xs k h f s
   | caught r k h f => exact handler_run r k h f s
 
 theorem Construct.runs (p : Construct) (prior : Constant) (s : Completions.State) :

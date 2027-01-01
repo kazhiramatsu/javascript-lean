@@ -107,6 +107,7 @@ inductive Construct where
   | idle (body : Arm)
   | stop (body : Arm)
   | protect (body cleanup : Arm)
+  | skipped (body : Arm) (binder : Binder) (handler : Arm) (cleanup : Option Arm)
   | caught (reason : Constant) (binder : Binder) (handler : Arm) (cleanup : Option Arm)
 
 def Construct.tokens : Construct → List Lexeme
@@ -115,6 +116,9 @@ def Construct.tokens : Construct → List Lexeme
   | .idle a => [.word "while",.lp,.word "false",.rp] ++ braces a
   | .stop a => [.word "while",.lp,.word "true",.rp,.lc] ++ words a ++ [.word "break",.semi,.rc]
   | .protect a f => [.word "try"] ++ braces a ++ [.word "finally"] ++ braces f
+  | .skipped a k h f =>
+    [.word "try"] ++ braces a ++ [.word "catch",.lp,.word k.name,.rp] ++
+      braces h ++ (match f with | none => [] | some c => .word "finally" :: braces c)
   | .caught r k h f =>
     [.word "try",.lc,.word "throw",r.token,.semi,.rc,.word "catch",.lp,.word k.name,.rp] ++
       braces h ++ (match f with | none => [] | some c => .word "finally" :: braces c)
@@ -126,6 +130,7 @@ def Construct.statement : Construct → Statement
   | .stop a => .loop .none (.literal (.bool true)) .none
       (.block (values a ++ [.jump (.stop none)]))
   | .protect a f => .attempt (statements a) none (some (statements f))
+  | .skipped a _ h f => .attempt (statements a) (some (statements h)) (f.map statements)
   | .caught r _ h f => .attempt (.block [.raise r.value]) (some (statements h)) (f.map statements)
 
 def Construct.flow (p : Construct) (prior : Constant) : Completions.Flow.Script :=
@@ -142,6 +147,7 @@ def Construct.ast (labs : T) : Construct → T
   | .idle a => Loop.loop labs (Branch.literal false).val (block a)
   | .stop a => Loop.loop labs (Branch.literal true).val (Sequence.block (terms a ++ [exit]))
   | .protect a f => Control.protect (block a) (block f)
+  | .skipped a k h f => Catch.recover (block a) k.key (block h) (optional f)
   | .caught r k h f => Catch.recover (Sequence.block [Series.raise r.term]) k.key (block h)
       (optional f)
 

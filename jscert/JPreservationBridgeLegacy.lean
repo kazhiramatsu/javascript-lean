@@ -1,4 +1,5 @@
 import JPreservationBridgeBlocks
+import JPreservationCatchUnusedEffect
 
 /-!
 ES5 effects for cleanup and catch. Catch allocates an environment.
@@ -52,6 +53,23 @@ theorem captured (bridge : Projects (Execution.Derives cfg))
     rw [carry_normal] at eff
     exact eff
 
+theorem bypassed (bridge : Projects (Execution.Derives cfg))
+    (hs : StateOK st.val) (hc : Context st.val cx.val)
+    (a : Arm) (k : Binder) (h : Arm) (f : Option Arm) :
+    let p := Construct.skipped a k h f
+    Effect cfg st.val cx.val p.code st.val (result "normal" (slot p.payload)) := by
+  have body := arm_effect (st := st) (cx := cx) bridge hs hc a
+  have handler := arm_effect (st := st) (cx := cx) bridge hs hc h
+  have ok : ((result "normal" (slot (output a))).atN 0).tag ≠ "restype_throw" :=
+    by exact (by decide : ("restype_normal" : String) ≠ "restype_throw")
+  cases f with
+  | none => exact Catch.unused body ok k.valid handler.source handler.statement .skip
+  | some f =>
+    have cleanup := arm_effect (st := st) (cx := cx) bridge hs hc f
+    have ignored := Catch.unused body ok k.valid handler.source handler.statement (.cleanup cleanup)
+    rw [carry_normal] at ignored
+    exact ignored
+
 theorem Construct.effect (p : Construct) (bridge : Projects (Execution.Derives cfg))
     (hs : StateOK st.val) (hc : Context st.val cx.val) (alloc : Allocation st.val n) :
     Effect cfg st.val cx.val p.code (p.store st.val n) (result "normal" (slot p.payload)) := by
@@ -67,6 +85,7 @@ theorem Construct.effect (p : Construct) (bridge : Projects (Execution.Derives c
     have run := main.protect last
     rw [carry_normal] at run
     exact run
+  | skipped a k h f => exact bypassed (st := st) (cx := cx) bridge hs hc a k h f
   | caught r k h f => exact captured (st := st) (cx := cx) bridge hs hc alloc r k h f
 
 theorem store_unchanged (s : T) (n : Nat) (alloc : Allocation s n) (p : Construct) :

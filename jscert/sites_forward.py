@@ -115,6 +115,10 @@ CLEAN_ARGS = {
 }
 
 def typed_rule(expr):
+    if expr.fn == "descriptor_intro_6" and len(expr.children) == 6:
+        field, *rest = expr.children
+        if field.fn == "Some_1" and len(field.children) == 1 and all(x.fn == "None_0" for x in rest):
+            return "onlyValue", field.children
     if expr.fn == "unsome_default_2" and tuple(expr.types) in {(".t_bool",), (".t_preftype",)}:
         return "Stored.someDefault rfl", expr.children
     if expr.fn == "LibList_append_2" and tuple(expr.types) == (".t_value",):
@@ -176,3 +180,33 @@ def descriptor_payload(code):
         return None
     value, = payload.children
     return route, heap, value, obj, desc
+
+
+def branch_outputs(guard):
+    """After a full disjunction, only feed back conclusions common to both arms.
+
+    Check the exact resolved shape and repeated names, including the binder
+    in each existential. The witness itself does not escape the branch.
+    """
+    if guard.kind != "∨":
+        return None
+    _, alternate = guard.children
+    if alternate.kind == "=" and alternate.children[1].fn == "sym47":
+        xs, pair = alternate.children
+        x, rest = pair.children
+        if guard.text == (
+                f"((({xs.text} = (F.nil_0)) ∧ (({x.text} = (F.undef_0)) ∧ ({rest.text} = (F.nil_0))))"
+                f" ∨ ({xs.text} = (F.sym47 {x.text} {rest.text})))"):
+            return "formalBinding", xs, (x, rest)
+    if alternate.kind == "∃" and alternate.children[0].kind == "∧":
+        left, right = alternate.children[0].children
+        if left.kind == right.kind == "=":
+            old, new = left.children[0], right.children[0]
+            if guard.text == (
+                    f"((∃ (local0 : E .t_attributes_data), (({old.text} = (F.attributes_data_of_1 local0)) ∧ "
+                    f"({new.text} = (F.attributes_data_of_1 (choose (holds (F.attributes_data_writable_1 local0)) "
+                    "(F.attributes_data_with_writable_2 local0 (F.false_0)) local0))))) ∨ "
+                    f"(∃ (local0 : E .t_attributes_accessor), (({old.text} = (F.attributes_accessor_of_1 local0)) ∧ "
+                    f"({new.text} = (F.attributes_accessor_of_1 local0)))))"):
+                return "freezeFields", old, (new,)
+    return None

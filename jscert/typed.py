@@ -262,6 +262,10 @@ with open('JTypes.lean','w') as f:
     | readEnv : Has .t_state s → Has .t_env_loc l → getKey (s.atN 1) l ≠ absent → Has .t_env_record (getKey (s.atN 1) l)
     | declPart : Has .t_env_record (.node "env_record_decl" [d]) → Has .t_decl_env_record d
     | objPart : Has .t_env_record (.node "env_record_object" [l,b]) → Has .t_object_loc l
+    | objectUpdate : Has .t_object (.node "object" [.obj o,c,m]) → Has .t_string (units k) →
+        Has .t_attributes (.attr d) → Has .t_object (.node "object" [.obj (o.put (.string k) d),c,m])
+    | objectRemove : Has .t_object (.node "object" [.obj o,c,m]) → Has .t_string (units k) →
+        Has .t_object (.node "object" [.obj (o.erase (.string k)),c,m])
     | own : Has .t_object (.node "object" [.obj o,c,m]) → o.own (.string k) = some d → Has .t_attributes (.attr d)
     | statForIn : Has (.seq .t_label) l → Has .t_expr a → Has .t_expr b → Has .t_stat t →
         Has .t_stat (.node "stat_for_in" [l,a,b,t])

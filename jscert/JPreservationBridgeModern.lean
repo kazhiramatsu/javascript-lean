@@ -23,6 +23,7 @@ def Construct.payload : Construct → Option Scalar
   | .idle _ => none
   | .stop a => output a
   | .protect a _ => output a
+  | .skipped a _ _ _ => output a
   | .caught _ _ h _ => output h
 
 def Construct.modern (p : Construct) := p.payload.getD .undef
@@ -33,6 +34,8 @@ def Construct.events : Construct → List Completions.Event
   | .idle _ => [.test false]
   | .stop _ => [.test true]
   | .protect _ _ => [.finallyBlock]
+  | .skipped _ _ _ none => []
+  | .skipped _ _ _ (some _) => [.finallyBlock]
   | .caught r _ _ none => [.caught r.value]
   | .caught r _ _ (some _) => [.caught r.value,.finallyBlock]
 

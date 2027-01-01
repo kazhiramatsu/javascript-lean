@@ -74,6 +74,13 @@ theorem Construct.info (p : Construct) (strict : Bool) :
     obtain ⟨same,none⟩ := block_info a strict
     obtain ⟨other,noVars⟩ := block_info f strict
     simp [ast,Control.protect,atom,present,absent,annotate,collectVars,same,none,other,noVars]
+  | skipped a k h f =>
+    obtain ⟨same,none⟩ := block_info a strict
+    obtain ⟨other,noVars⟩ := block_info h strict
+    obtain ⟨last,noMore⟩ := opt_info f strict
+    obtain ⟨u,name,_⟩ := k.valid
+    simp [ast,Catch.recover,Catch.arm,name,present,pair,units,annotate,collectVars,
+      same,none,other,noVars,last,noMore]
   | caught r k h f =>
     obtain ⟨same,none⟩ := Series.literal_info strict r.literal
     obtain ⟨other,noVars⟩ := block_info h strict

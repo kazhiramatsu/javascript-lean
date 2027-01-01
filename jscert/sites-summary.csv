@@ -322,7 +322,7 @@ red_spec_object_can_put_6_extens_true,8,0,1,0,6,0,0,0,1
 red_spec_object_put_1_default,4,0,1,0,1,1,0,0,1
 red_spec_object_put_2_false,9,0,6,0,2,0,0,0,1
 red_spec_object_put_2_true,9,0,5,0,2,1,0,0,1
-red_spec_object_put_3_data_object,14,0,5,0,5,0,0,0,4
+red_spec_object_put_3_data_object,14,0,5,0,7,1,0,0,1
 red_spec_object_put_3_data_prim,7,0,1,0,5,0,0,0,1
 red_spec_object_put_3_not_data,7,0,1,0,2,1,0,0,3
 red_spec_object_put_4_accessor,12,0,3,0,6,1,0,0,2
@@ -457,7 +457,7 @@ red_spec_entering_func_code_1_object,6,0,2,0,3,0,0,0,1
 red_spec_entering_func_code_3,12,0,2,2,3,1,0,0,4
 red_spec_entering_func_code_4,2,0,0,0,1,0,0,0,1
 red_spec_binding_inst_formal_params_empty,3,0,1,0,1,0,0,0,1
-red_spec_binding_inst_formal_params_non_empty,9,0,4,0,2,0,0,0,3
+red_spec_binding_inst_formal_params_non_empty,9,0,4,0,2,1,0,0,2
 red_spec_binding_inst_formal_params_1_not_declared,10,0,6,0,2,1,0,0,1
 red_spec_binding_inst_formal_params_2,3,0,0,0,2,0,0,0,1
 red_spec_binding_inst_formal_params_1_declared,8,0,5,0,2,0,0,0,1
@@ -629,7 +629,7 @@ red_spec_call_object_freeze,6,0,2,1,0,0,0,0,3
 red_spec_call_object_freeze_1_not_object,5,0,3,0,1,0,0,0,1
 red_spec_call_object_freeze_1_object,4,0,0,1,1,0,0,0,2
 red_spec_call_object_freeze_2_cons,4,0,0,0,2,1,0,0,1
-red_spec_call_object_freeze_3,12,0,1,0,2,0,0,0,9
+red_spec_call_object_freeze_3,12,0,1,0,4,0,0,0,7
 red_spec_call_object_freeze_4,9,0,2,0,5,1,0,0,1
 red_spec_call_object_freeze_5,7,0,0,0,6,0,0,0,1
 red_spec_call_object_freeze_2_nil,8,0,2,4,0,0,0,0,2

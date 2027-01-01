@@ -318,6 +318,44 @@ class Safety(unittest.TestCase):
         self.assertTrue(all(r["assumptions"].startswith("e3;g1") for r in results))
         self.assertFalse(any(r["slot"] == "input" for r in calls))
 
+    def test_disjunctions_before_child(self):
+        cases = {
+            "red_spec_object_put_3_data_object": {
+                "descriptor_intro_6": "i3", "spec_object_define_own_prop_4": "g1;i3",
+                "spec_object_put_5_1": "d2;g1;i2;i3"},
+            "red_spec_binding_inst_formal_params_non_empty": {
+                "spec_binding_inst_formal_params_1_7": "d2;g1;i1;i2;i3"},
+            "red_spec_call_object_freeze_3": {
+                "full_descriptor_some_1": "g1;i3", "spec_call_object_freeze_4_4": "g1;i3"},
+        }
+        for name, expected in cases.items():
+            rows = [r for r in self.indexes["sites-conditional.csv"]
+                    if r["constructor"] == name and r["module"].startswith("JSiteDerived")]
+            self.assertEqual({r["function"]: r["assumptions"] for r in rows}, expected)
+            for r in rows:
+                body = Path(r["module"] + ".lean").read_text().splitlines()[int(r["lean_line"])]
+                self.assertNotIn("local0", body + r["goal"])
+        ops = calls.signatures(calls.table("totality.csv"))
+        edges = calls.coercions(ops)
+        shapes = calls.constructors(Path("JTyped.lean"))
+        for rule, (_, clause, _) in zip(calls.table("rules.csv"), shapes, strict=True):
+            if clause[0] not in cases:
+                continue
+            tree = sites.TermMap(ops, edges, calls.bind({}, clause[1]))
+            guard = tree.start(*next(calls.schedule(rule, clause)))
+            if guard.kind == "=":
+                descriptor = guard.children[1]
+                self.assertEqual(sites.sites_forward.typed_rule(descriptor)[0], "onlyValue")
+                descriptor.children[2] = descriptor.children[0]
+                self.assertIsNone(sites.sites_forward.typed_rule(descriptor))
+            else:
+                self.assertIsNotNone(sites.sites_forward.branch_outputs(guard))
+                # A different default or an update to a different field
+                # cannot be justified by the earlier disjunction.
+                guard.text = guard.text.replace("undef_0", "null_0").replace(
+                    "data_with_writable_2", "with_configurable_2")
+                self.assertIsNone(sites.sites_forward.branch_outputs(guard))
+
     def test_previous_branch_joins(self):
         name = "red_spec_env_record_delete_binding_1_decl_indom"
         rows = [r for r in self.indexes["sites-local.csv"] + self.indexes["sites-conditional.csv"]
@@ -421,13 +459,41 @@ class Safety(unittest.TestCase):
         items = self.indexes["sites-repairs.csv"]
         self.assertTrue(all(r["scope"] == "JExecution" for r in items))
         self.assertEqual(Counter((r["status"], r["assumptions"]) for r in items),
-                         {("proved", "extra1"): 2, ("conditional", "i3;extra1;g1"): 2})
+                         {("proved", "extra1"): 2, ("conditional", "i3;extra1;g1"): 2,
+                          ("conditional", "i1;i2;i3;d2"): 2,
+                          ("conditional", "g1;extra1;table"): 1,
+                          ("conditional", "i3;g1;extra1;table"): 2})
+        self.assertEqual(Counter(r["basis"] for r in items),
+                         {"Guard": 2, "Input": 2, "Child": 2, "Parser": 3})
+        # The reference sites remain open. Only the checked execution
+        # guards, and where necessary a separate parser contract, apply.
+        pending = [r for r in self.indexes["sites-open.csv"] if r["role"] == "child"]
+        closed = [r for r in items if r["role"] == "child"]
+        self.assertEqual(Counter(map(sites.key, pending)), Counter(map(sites.key, closed)))
+        lines = Path("JSiteRepair.lean").read_text().splitlines()
+        for r in items:
+            header = lines[int(r["lean_line"]) - 1]
+            assumptions = re.findall(r"\((i\d+|extra\d+|g\d+|d\d+|table) : ", header)
+            self.assertEqual(assumptions, r["assumptions"].split(";"))
+            self.assertEqual("table : ParserOK cfg" in header, r["basis"] == "Parser")
+            self.assertEqual("d2 : Previous cfg" in header, r["basis"] == "Child")
         marker = "      (∃ i, v6.val = Concrete.loc i) →"
         lines = source.splitlines()
         slot = lines.index(marker)
         lines[slot], lines[slot + 1] = lines[slot + 1], lines[slot]
         with self.assertRaisesRegex(ValueError, "location check must precede"):
             sites_repair.build(self.indexes["sites-open.csv"], sites.NS, "\n".join(lines))
+
+    def test_repaired_child_provenance(self):
+        source = Path("JExecution.lean").read_text()
+        previous = "(.expr v0 v2 (F.spec_to_string_1 (F.lit2)) v6)"
+        flag = "      (validEvalFlag v5 v4 v1) →\n"
+        for marker, replacement, error in (
+                (previous, previous.replace("v6", "v5"), "changed state flow"),
+                (flag, "", "checked mode must precede")):
+            self.assertEqual(source.count(marker), 1)
+            with self.assertRaisesRegex(ValueError, error):
+                sites_repair.build(self.indexes["sites-open.csv"], sites.NS, source.replace(marker, replacement))
 
     def test_dispatch_heads(self):
         labels, proofs, _ = sites_dispatch.cases()
