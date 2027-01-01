@@ -30,6 +30,10 @@ theorem evaluated : DataViewConstruct.check program = true := by kernel_rfl
 theorem proved : ∀ strict, DataViewConstruct.Pass DETACH_HOST strict (script strict raw) :=
   DataViewConstruct.pass_cut bind comment lex parse helper evaluated
 
+theorem composed : ∀ strict, DataViewReflectComposition.Pass DETACH_HOST strict (script strict raw) :=
+  fun mode => DataViewReflectComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

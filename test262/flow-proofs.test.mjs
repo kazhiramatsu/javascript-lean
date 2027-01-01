@@ -1070,6 +1070,22 @@ test("concat, typed species and DataView construction pass through source and ef
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("DataView construction, resizing and inherited species preserve the original mode and host", () => {
+  const profiles = [
+    "dataViewConstruct", "dataViewConstructDetach", "dataViewResize", "typedSpeciesDefault",
+    "typedSpeciesInherited", "arrayShadow",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

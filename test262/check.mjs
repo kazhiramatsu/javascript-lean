@@ -9060,6 +9060,14 @@ const modules = [
   "FlowTypedSpeciesLoop", "FlowTypedSpeciesFilter", "FlowTypedSpeciesStart",
   "FlowTypedSpeciesSeries", "FlowTypedSpeciesEdit", "FlowTypedSpeciesGateAction",
   "FlowTypedSpeciesVisits", "FlowTypedSpeciesGateFile",
+  "FlowLinearSnapshot", "FlowDataViewReflectDispatch", "FlowDataViewReflectInput",
+  "FlowDataViewReflectAllocate", "FlowDataViewReflectInspect", "FlowDataViewReflectFile",
+  "FlowDataViewResizeMemory", "FlowDataViewResizeAttempt", "FlowDataViewResizeFile",
+  "FlowTypedSpeciesOutput", "FlowTypedSpeciesWrites", "FlowTypedSpeciesDefaultMap",
+  "FlowTypedSpeciesReturn", "FlowTypedSpeciesDefaultBuildCase", "FlowTypedSpeciesDefaultMethod",
+  "FlowTypedSpeciesDefaultRead", "FlowTypedSpeciesDefaultAction", "FlowTypedSpeciesDefaultFile",
+  "FlowTypedSpeciesInheritedFile", "FlowClassShadowInit", "FlowClassShadowScope",
+  "FlowClassShadowPrefix", "FlowClassShadowFile",
   "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
@@ -9137,6 +9145,7 @@ const checks = [
   "FlowSpeciesMethodsAudit", "FlowTypedStorageAudit",
   "FlowSortJobsAudit", "FlowStorageRealmAudit",
   "FlowConcatScheduleAudit", "FlowViewCreationAudit", "FlowTypedSpeciesAudit",
+  "FlowViewAccessAudit", "FlowInheritedSpeciesAudit",
   "FlowEarlyAudit", "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
