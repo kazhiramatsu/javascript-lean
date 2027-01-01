@@ -110,3 +110,5 @@ import flow_audit
 flow_audit.check(audit)
 import models
 models.check(audit)
+import source_projection
+source_projection.check(audit)

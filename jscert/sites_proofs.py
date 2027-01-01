@@ -20,6 +20,7 @@ import sites_guards
 import sites_domains
 import sites_abort
 import sites_repair
+import sites_dispatch
 
 
 @dataclass(frozen=True)
@@ -677,6 +678,9 @@ def artifacts():
     indexes["sites-repairs.csv"] = guarded
     audits[sites_repair.AUDIT] = names
     sources.update(additions)
+    dispatch, names = sites_dispatch.build()
+    sources.update(dispatch)
+    audits[sites_dispatch.AUDIT] = names
     return sources, indexes, audits
 
 
@@ -716,6 +720,9 @@ def main():
             for name in sources:
                 if name == sites_abort.MODULE + ".lean":
                     for unit in sites_abort.UNITS:
+                        print(unit)
+                if name == sites_dispatch.AUDIT + ".lean":
+                    for unit in sites_dispatch.UNITS:
                         print(unit)
                 if name == sites_bindings.MODULE + ".lean":
                     for unit in sites_bindings.UNITS:

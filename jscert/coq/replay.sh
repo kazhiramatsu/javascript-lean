@@ -69,8 +69,9 @@ if [[ "$version" != "8.4pl4" ]]; then
   grep -F 'arguments at next level' tlc/LibTactics.v
   sed -i '565s/arguments at next level/y at next level/' tlc/LibTactics.v
   sed -i -E 's/reference\((F[1-8])\)/constr(\1)/g;s/constr:\(K,N\)/constr:((K,N))/' tlc/LibTactics.v
-  # Make the three fields explicit for the newer intuition tactic.
-  sed -i '492c\  intros A E [HR HS HT]. constructor; unfold refl, sym, trans, flip in *; intros; eauto.' tlc/LibRelation.v
+  # The older intuition tactic also split records. Restore that
+  # behavior at the equivalence proofs as TLC did in b34aad7.
+  sed -i '492s/intros_all\*/intros_all; dintuition eauto/;500,502s/simple\*/simpl. dintuition eauto/' tlc/LibRelation.v
   for file in LibTactics LibRelation; do
     diff -u "$tlc/src/$file.v" "tlc/$file.v" >> tlc.diff.txt || test "$?" = 1
   done

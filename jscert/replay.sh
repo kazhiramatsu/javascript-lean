@@ -46,6 +46,9 @@ python3 erase_audit.py
 python3 erase_execution.py
 python3 restore_rules.py --write
 python3 restore_strings.py --write
+python3 source_projection.py "$js" --write
+for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
+python3 test_source_projection.py "$js"
 python3 flow_audit.py
 for f in JPreservationAudit.lean JEraseAudit.lean erase-rules.csv \
     JExecutionEraseAudit.lean erase-execution.csv JRestoreAudit.lean restore-rules.csv \

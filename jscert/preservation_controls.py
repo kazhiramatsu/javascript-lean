@@ -18,9 +18,11 @@ open Concrete Total Window
 set_option maxHeartbeats 2500000
 set_option maxRecDepth 18000
 set_option backward.match.sparseCases false
+
+attribute [local irreducible] JsProof.JSCert.Concrete.op
 """
 END = "\nend JsProof.JSCert.Typed.Invariant.Control\n"
-SUPPORTED = ("stat_try", "stat_label", "stat_block", "stat_if")
+SUPPORTED = ("stat_try", "stat_label", "stat_block", "stat_if", "stat_while")
 MODULE = "JPreservationControl"
 
 

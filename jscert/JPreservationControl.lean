@@ -7,6 +7,8 @@ set_option maxHeartbeats 2500000
 set_option maxRecDepth 18000
 set_option backward.match.sparseCases false
 
+attribute [local irreducible] JsProof.JSCert.Concrete.op
+
 inductive Tag where
   | other
   | stat_block
@@ -14,6 +16,13 @@ inductive Tag where
   | stat_block_2
   | stat_if
   | stat_if_1
+  | stat_while
+  | stat_while_1
+  | stat_while_2
+  | stat_while_3
+  | stat_while_4
+  | stat_while_5
+  | stat_while_6
   | stat_label
   | stat_label_1
   | stat_try
@@ -29,6 +38,13 @@ def tag : String → Tag
   | "stat_block_2" => .stat_block_2
   | "stat_if" => .stat_if
   | "stat_if_1" => .stat_if_1
+  | "stat_while" => .stat_while
+  | "stat_while_1" => .stat_while_1
+  | "stat_while_2" => .stat_while_2
+  | "stat_while_3" => .stat_while_3
+  | "stat_while_4" => .stat_while_4
+  | "stat_while_5" => .stat_while_5
+  | "stat_while_6" => .stat_while_6
   | "stat_label" => .stat_label
   | "stat_label_1" => .stat_label_1
   | "stat_try" => .stat_try
@@ -77,6 +93,45 @@ inductive Clause (cfg : Input) :
       Clause cfg .stat_if_1 v0 v2 (F.stat_if_1_3 (F.vret_2 v1 (F.false_0)) v3 (F.Some_1 v4)) v5
   | red_stat_if_1_false_implicit (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_stat) :
       Clause cfg .stat_if_1 v0 v2 (F.stat_if_1_3 (F.vret_2 v1 (F.false_0)) v3 (F.None_0)) (F.out_ter_2 v1 (F.resvalue_empty_0))
+  | red_stat_while (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_out) :
+      Execution.Derives cfg (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 (F.resvalue_empty_0)) v5) →
+      Clause cfg .stat_while v0 v1 (F.stat_while_3 v2 v3 v4) v5
+  | red_stat_while_1 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E (.reply .t_value)) (v7 : E .t_out) :
+      Execution.Derives cfg (.spec v0 v1 (F.spec_expr_get_value_conv_2 (F.spec_to_boolean_0) v3) v6) →
+      Execution.Derives cfg (.stat v0 v1 (F.stat_while_2_5 v2 v3 v4 v5 v6) v7) →
+      Clause cfg .stat_while_1 v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7
+  | red_stat_while_2_false (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_expr) (v5 : E .t_stat) (v6 : E .t_resvalue) :
+      Clause cfg .stat_while_2 v0 v2 (F.stat_while_2_5 v3 v4 v5 v6 (F.vret_2 v1 (F.false_0))) (F.out_ter_2 v1 v6)
+  | red_stat_while_2_true (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_expr) (v5 : E .t_stat) (v6 : E .t_resvalue) (v7 : E .t_out) (v8 : E .t_out) :
+      Execution.Derives cfg (.stat v1 v2 v5 v7) →
+      Execution.Derives cfg (.stat v1 v2 (F.stat_while_3_5 v3 v4 v5 v6 v7) v8) →
+      Clause cfg .stat_while_2 v0 v2 (F.stat_while_2_5 v3 v4 v5 v6 (F.vret_2 v1 (F.true_0))) v8
+  | red_stat_while_3 (v0 : E .t_resvalue) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E (.seq .t_label)) (v5 : E .t_expr) (v6 : E .t_stat) (v7 : E .t_resvalue) (v8 : E .t_res) (v9 : E .t_out) :
+      (v7 = (choose ((F.res_value_1 v8) ≠ (F.resvalue_empty_0)) (F.res_value_1 v8) v0)) →
+      Execution.Derives cfg (.stat v2 v3 (F.stat_while_4_5 v4 v5 v6 v7 v8) v9) →
+      Clause cfg .stat_while_3 v1 v3 (F.stat_while_3_5 v4 v5 v6 v0 (F.out_ter_2 v2 v8)) v9
+  | red_stat_while_4_continue (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
+      (((F.res_type_1 v6) = (F.restype_continue_0)) ∧ (holds (F.res_label_in_2 v6 v2))) →
+      Execution.Derives cfg (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7) →
+      Clause cfg .stat_while_4 v0 v1 (F.stat_while_4_5 v2 v3 v4 v5 v6) v7
+  | red_stat_while_4_not_continue (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
+      (¬ (((F.res_type_1 v6) = (F.restype_continue_0)) ∧ (holds (F.res_label_in_2 v6 v2)))) →
+      Execution.Derives cfg (.stat v0 v1 (F.stat_while_5_5 v2 v3 v4 v5 v6) v7) →
+      Clause cfg .stat_while_4 v0 v1 (F.stat_while_4_5 v2 v3 v4 v5 v6) v7
+  | red_stat_while_5_break (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) :
+      (((F.res_type_1 v6) = (F.restype_break_0)) ∧ (holds (F.res_label_in_2 v6 v2))) →
+      Clause cfg .stat_while_5 v0 v1 (F.stat_while_5_5 v2 v3 v4 v5 v6) (F.out_ter_2 v0 v5)
+  | red_stat_while_5_not_break (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
+      (¬ (((F.res_type_1 v6) = (F.restype_break_0)) ∧ (holds (F.res_label_in_2 v6 v2)))) →
+      Execution.Derives cfg (.stat v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) v7) →
+      Clause cfg .stat_while_5 v0 v1 (F.stat_while_5_5 v2 v3 v4 v5 v6) v7
+  | red_stat_while_6_abort (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) :
+      ((F.res_type_1 v6) ≠ (F.restype_normal_0)) →
+      Clause cfg .stat_while_6 v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) (F.out_ter_2 v0 v6)
+  | red_stat_while_6_normal (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
+      ((F.res_type_1 v6) = (F.restype_normal_0)) →
+      Execution.Derives cfg (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7) →
+      Clause cfg .stat_while_6 v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) v7
   | red_stat_label (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_string) (v3 : E .t_stat) (v4 : E .t_out) (v5 : E .t_out) :
       Execution.Derives cfg (.stat v0 v1 v3 v4) →
       Execution.Derives cfg (.stat v0 v1 (F.stat_label_1_2 (F.label_string_1 v2) v4) v5) →
@@ -223,31 +278,31 @@ private theorem family01 (h : Execution.Family01 cfg (.stat s c e o) xs)
   | red_stat_do_while_7_true v0 v1 v2 v3 v4 v5 v6 v7 =>
     exact listed (k := "stat_do_while_7") [v3.val, v4.val, v5.val, v6.val, (F.vret_2 v1 (F.true_0)).val] r917 rfl .untracked
   | red_stat_while v0 v1 v2 v3 v4 v5 =>
-    exact listed (k := "stat_while") [v2.val, v3.val, v4.val] r974 rfl .untracked
+    exact listed (k := "stat_while") [v2.val, v3.val, v4.val] r974 rfl (.red_stat_while s c v2 v3 v4 o (first children))
   | red_stat_while_1 v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_while_1") [v2.val, v3.val, v4.val, v5.val] r975 rfl .untracked
+    exact listed (k := "stat_while_1") [v2.val, v3.val, v4.val, v5.val] r975 rfl (.red_stat_while_1 s c v2 v3 v4 v5 v6 o (first children) (second children))
   | red_stat_while_2_false v0 v1 v2 v3 v4 v5 v6 =>
-    exact listed (k := "stat_while_2") [v3.val, v4.val, v5.val, v6.val, (F.vret_2 v1 (F.false_0)).val] r976 rfl .untracked
+    exact listed (k := "stat_while_2") [v3.val, v4.val, v5.val, v6.val, (F.vret_2 v1 (F.false_0)).val] r976 rfl (.red_stat_while_2_false s v1 c v3 v4 v5 v6)
   | red_stat_while_2_true v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_while_2") [v3.val, v4.val, v5.val, v6.val, (F.vret_2 v1 (F.true_0)).val] r976 rfl .untracked
+    exact listed (k := "stat_while_2") [v3.val, v4.val, v5.val, v6.val, (F.vret_2 v1 (F.true_0)).val] r976 rfl (.red_stat_while_2_true s v1 c v3 v4 v5 v6 v7 o (first children) (second children))
   | red_stat_while_3 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 =>
-    exact listed (k := "stat_while_3") [v4.val, v5.val, v6.val, v0.val, (F.out_ter_2 v2 v8).val] r977 rfl .untracked
+    exact listed (k := "stat_while_3") [v4.val, v5.val, v6.val, v0.val, (F.out_ter_2 v2 v8).val] r977 rfl (.red_stat_while_3 v0 s v2 c v4 v5 v6 v7 v8 o h0 (first children))
   | red_stat_while_4_continue v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
-    exact listed (k := "stat_while_4") [v2.val, v3.val, v4.val, v5.val, v6.val] r978 rfl .untracked
+    exact listed (k := "stat_while_4") [v2.val, v3.val, v4.val, v5.val, v6.val] r978 rfl (.red_stat_while_4_continue s c v2 v3 v4 v5 v6 o h0 (first children))
   | red_stat_while_4_not_continue v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
-    exact listed (k := "stat_while_4") [v2.val, v3.val, v4.val, v5.val, v6.val] r978 rfl .untracked
+    exact listed (k := "stat_while_4") [v2.val, v3.val, v4.val, v5.val, v6.val] r978 rfl (.red_stat_while_4_not_continue s c v2 v3 v4 v5 v6 o h0 (first children))
   | red_stat_while_5_break v0 v1 v2 v3 v4 v5 v6 h0 =>
-    exact listed (k := "stat_while_5") [v2.val, v3.val, v4.val, v5.val, v6.val] r979 rfl .untracked
+    exact listed (k := "stat_while_5") [v2.val, v3.val, v4.val, v5.val, v6.val] r979 rfl (.red_stat_while_5_break s c v2 v3 v4 v5 v6 h0)
 
 private theorem family02 (h : Execution.Family02 cfg (.stat s c e o) xs)
-    (_children : ∀ x ∈ xs, Execution.Derives cfg x) : View cfg s c e o := by
+    (children : ∀ x ∈ xs, Execution.Derives cfg x) : View cfg s c e o := by
   cases h with
   | red_stat_while_5_not_break v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
-    exact listed (k := "stat_while_5") [v2.val, v3.val, v4.val, v5.val, v6.val] r979 rfl .untracked
+    exact listed (k := "stat_while_5") [v2.val, v3.val, v4.val, v5.val, v6.val] r979 rfl (.red_stat_while_5_not_break s c v2 v3 v4 v5 v6 o h0 (first children))
   | red_stat_while_6_abort v0 v1 v2 v3 v4 v5 v6 h0 =>
-    exact listed (k := "stat_while_6") [v2.val, v3.val, v4.val, v5.val, v6.val] r980 rfl .untracked
+    exact listed (k := "stat_while_6") [v2.val, v3.val, v4.val, v5.val, v6.val] r980 rfl (.red_stat_while_6_abort s c v2 v3 v4 v5 v6 h0)
   | red_stat_while_6_normal v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
-    exact listed (k := "stat_while_6") [v2.val, v3.val, v4.val, v5.val, v6.val] r980 rfl .untracked
+    exact listed (k := "stat_while_6") [v2.val, v3.val, v4.val, v5.val, v6.val] r980 rfl (.red_stat_while_6_normal s c v2 v3 v4 v5 v6 o h0 (first children))
   | red_stat_for_none v0 v1 v2 v3 v4 v5 v6 =>
     exact listed (k := "stat_for") [v2.val, (F.None_0).val, v3.val, v4.val, v5.val] r920 rfl .untracked
   | red_stat_for_some v0 v1 v2 v3 v4 v5 v6 v7 v8 =>

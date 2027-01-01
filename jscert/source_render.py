@@ -56,7 +56,7 @@ def transitive(language):
 
 
 def syntax(language):
-    rows = [HEAD, "abbrev CharCode := Fin 256", "abbrev Bytes := List CharCode", ""]
+    rows = ["import Init", "", HEAD, "abbrev CharCode := Fin 256", "abbrev Bytes := List CharCode", ""]
     for d in language.data:
         ty = d.src.name
         params = " (N : Type)" if ty in VARIABLE else ""

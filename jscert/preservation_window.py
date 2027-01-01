@@ -102,6 +102,7 @@ inductive Trace : Judgment → Prop where
         module = f"Cases{start:02}"
         modules.append(module)
         text = "import JPreservationAction\n" + HEADER
+        text += "\nattribute [local irreducible] JsProof.JSCert.Concrete.op\n"
         for i in range(start, start + 4):
             for variant, prefix, rows in variants:
                 text += f"""

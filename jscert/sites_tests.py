@@ -8,6 +8,7 @@ from pathlib import Path
 import calls
 import sites_proofs as sites
 import sites_repair
+import sites_dispatch
 
 
 class Safety(unittest.TestCase):
@@ -250,6 +251,14 @@ class Safety(unittest.TestCase):
         lines[slot], lines[slot + 1] = lines[slot + 1], lines[slot]
         with self.assertRaisesRegex(ValueError, "location check must precede"):
             sites_repair.build(self.indexes["sites-open.csv"], sites.NS, "\n".join(lines))
+
+    def test_dispatch_heads(self):
+        labels, proofs, _ = sites_dispatch.cases()
+        for mode in ("execution", "reference"):
+            self.assertEqual(sum(len(proofs[mode, i]) for i in range(40)), 938)
+        for key in ("expr_object_3_get", "expr_object_3_set"):
+            self.assertEqual([i for i in labels if key in labels[i]], [6])
+        self.assertIn("javascript", labels[0])
 
     def test_self_and_implicit_identity(self):
         # An erased coercion must not turn an assumption into a new theorem.

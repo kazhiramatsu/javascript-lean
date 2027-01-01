@@ -289,15 +289,25 @@ def parameters(decls):
             r.done()
             syms["JsNumber." + d.name] = tuple(terms)
     one = single(decls, "JsNumber", "one")
-    require(one.terms[3:] == ("Fappli_IEEE.binary_normalize", "53", "1024", "eq_refl",
+    require(one.terms == ("Definition", "one", ":=", "Fappli_IEEE.binary_normalize", "53", "1024", "eq_refl",
                               "eq_refl", "Fappli_IEEE.mode_NE", "1", "0", "false"), one.source)
     mult = single(decls, "JsNumber", "mult")
-    require(mult.terms[9:] == ("Fappli_IEEE_bits.b64_mult", "Fappli_IEEE.mode_NE"), mult.source)
+    require(mult.terms == ("Definition", "mult", ":", "number", "->", "number", "->", "number",
+                           ":=", "Fappli_IEEE_bits.b64_mult", "Fappli_IEEE.mode_NE"), mult.source)
     syms["JsNumber.one"] = ("number",)
     syms["JsNumber.mult"] = ("number", "number", "number")
     char = single(decls, "Shared", "int_of_char")
     require(char.terms[2:] == (":", "Ascii.ascii", "->", "int"), char.source)
     syms["int_of_char"] = ("ascii", "int")
+    # A changed result could still type-check via a different coercion
+    # into prim. The concrete bridge uses these exact numeric interfaces.
+    for name in ("nan", "zero", "neg_zero", "infinity", "neg_infinity"):
+        require(syms.get("JsNumber." + name) == ("number",), "constant " + name)
+    for name in ("absolute", "floor", "sign"):
+        require(syms.get("JsNumber." + name) == ("number", "number"), "unary " + name)
+    require(syms.get("JsNumber.lt_bool") == ("number", "number", "bool"), "lt_bool")
+    require(syms.get("JsNumber.from_string") == ("string", "number"), "from_string")
+    require(syms.get("JsNumber.to_string") == ("number", "string"), "to_string")
     return syms
 
 

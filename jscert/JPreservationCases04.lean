@@ -7,6 +7,8 @@ set_option maxRecDepth 22000
 set_option maxHeartbeats 1800000
 set_option backward.match.sparseCases false
 
+attribute [local irreducible] JsProof.JSCert.Concrete.op
+
 theorem reference04 {cfg : Input} {g xs} (h : Family04 cfg g xs) :
     Action g xs := by
   cases h with
