@@ -67,6 +67,11 @@ MODULES = (
     "JPreservationSeriesLiteral", "JPreservationSeriesExamples", "JPreservationSeriesUse",
     "JPreservationSeriesAppend", "JPreservationSeriesHandler", "JPreservationSeriesRecords",
     "JPreservationSeriesHandled", "JPreservationSeriesCaught", "JPreservationSeriesHandlerUse",
+    "JPreservationBridgeValue", "JPreservationBridgeSyntax", "JPreservationBridgeRead",
+    "JPreservationBridgeModern", "JPreservationBridgeDriver", "JPreservationBridgeBlocks",
+    "JPreservationBridgeLegacy", "JPreservationBridgePrepare", "JPreservationBridgeCompare",
+    "JPreservationBridgeTrace", "JPreservationBridgeFile", "JPreservationBridgeExamples",
+    "JPreservationBridgeUse",
 )
 
 

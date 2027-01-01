@@ -435,7 +435,7 @@ red_spec_env_record_get_binding_value_1_object,4,0,0,0,2,1,0,0,1
 red_spec_env_record_get_binding_value_obj_2_false,11,0,8,0,2,0,0,0,1
 red_spec_env_record_get_binding_value_obj_2_true,8,0,5,0,2,0,0,0,1
 red_spec_env_record_delete_binding,3,0,0,0,1,0,0,0,2
-red_spec_env_record_delete_binding_1_decl_indom,14,0,3,2,2,0,0,0,7
+red_spec_env_record_delete_binding_1_decl_indom,14,0,3,6,3,0,0,0,2
 red_spec_env_record_delete_binding_1_decl_not_indom,9,0,5,0,3,0,0,0,1
 red_spec_env_record_delete_binding_1_object,4,0,1,0,2,0,0,0,1
 red_spec_env_record_implicit_this_value,3,0,0,1,0,0,0,0,2
@@ -854,11 +854,11 @@ red_spec_to_descriptor_object,4,0,1,0,2,0,0,0,1
 red_spec_to_descriptor_1a,4,0,1,0,1,1,0,0,1
 red_spec_to_descriptor_1b_false,8,0,5,0,2,0,0,0,1
 red_spec_to_descriptor_1b_true,10,0,6,0,2,1,0,0,1
-red_spec_to_descriptor_1c,8,0,0,0,3,0,0,0,5
+red_spec_to_descriptor_1c,8,0,0,0,3,0,0,4,1
 red_spec_to_descriptor_2a,4,0,1,0,1,1,0,0,1
 red_spec_to_descriptor_2b_false,8,0,5,0,2,0,0,0,1
 red_spec_to_descriptor_2b_true,10,0,6,0,2,1,0,0,1
-red_spec_to_descriptor_2c,8,0,0,0,3,0,0,0,5
+red_spec_to_descriptor_2c,8,0,0,0,3,0,0,4,1
 red_spec_to_descriptor_3a,4,0,1,0,1,1,0,0,1
 red_spec_to_descriptor_3b_false,8,0,5,0,2,0,0,0,1
 red_spec_to_descriptor_3b_true,10,0,6,0,2,1,0,0,1
@@ -866,7 +866,7 @@ red_spec_to_descriptor_3c,7,0,0,0,6,0,0,0,1
 red_spec_to_descriptor_4a,4,0,1,0,1,1,0,0,1
 red_spec_to_descriptor_4b_false,8,0,5,0,2,0,0,0,1
 red_spec_to_descriptor_4b_true,10,0,6,0,2,1,0,0,1
-red_spec_to_descriptor_4c,8,0,0,0,3,0,0,0,5
+red_spec_to_descriptor_4c,8,0,0,0,3,0,0,4,1
 red_spec_to_descriptor_5a,4,0,1,0,1,1,0,0,1
 red_spec_to_descriptor_5b_false,8,0,5,0,2,0,0,0,1
 red_spec_to_descriptor_5b_true,10,0,6,0,2,1,0,0,1

@@ -318,6 +318,60 @@ class Safety(unittest.TestCase):
         self.assertTrue(all(r["assumptions"].startswith("e3;g1") for r in results))
         self.assertFalse(any(r["slot"] == "input" for r in calls))
 
+    def test_previous_branch_joins(self):
+        name = "red_spec_env_record_delete_binding_1_decl_indom"
+        rows = [r for r in self.indexes["sites-local.csv"] + self.indexes["sites-conditional.csv"]
+                if r["constructor"] == name and r["slot"] == "result"]
+        self.assertEqual(Counter(r["assumptions"] for r in rows), {"g2": 4, "g1;g2;i1;i3": 1})
+        self.assertFalse(any(r["slot"] == "result" for r in self.indexes["sites-open.csv"]))
+        p, x, y, u, v = (sites.Expr(t, []) for t in ("p", "x", "y", "u", "v"))
+        a = sites.Expr("x = u", [x, u], kind="=")
+        b = sites.Expr("y = v", [y, v], kind="=")
+        clause = sites.Expr("choose p (x = u) (y = v)", [p, a, b], kind="choose")
+        c = sites.Composition({}, sites.sites_rep.Projection({}), sites.sites_forward.Closure(), {"x": ".t_bool", "y": ".t_bool"})
+        c.conversion = None
+        c.accept(1, "guard", clause)
+        self.assertEqual(c.equalities, [])
+        # Even with both equalities on x, a clean result in only one of
+        # the alternatives does not certify the common output.
+        right = sites.Expr("x = v", [x, v], kind="=")
+        clause = sites.Expr("choose p (x = u) (x = v)", [p, a, right], kind="choose")
+        c.accept(2, "guard", clause)
+        c.offer(u, sites.Fact("okU"))
+        c.close()
+        self.assertIsNone(c.evidence(x))
+        c.offer(v, sites.Fact("okV"))
+        c.close()
+        self.assertEqual(c.evidence(x).dependencies, frozenset(["g2"]))
+
+    def test_descriptor_returned_payload(self):
+        for step, key in (("1c", "enumerable"), ("2c", "configurable"), ("4c", "writable")):
+            rows = [r for r in self.indexes["sites-entry.csv"]
+                    if r["constructor"] == f"red_spec_to_descriptor_{step}"]
+            self.assertEqual([(r["premise"], r["path"], r["assumptions"]) for r in rows],
+                             [("1", "2", "e3"), ("2", "2", "e3;g1;i3"),
+                              ("2", "2.2", "e3;g1"), ("3", "3", "e3;g1;g2;i3")])
+            self.assertEqual(rows[0]["function"], "convert_value_to_boolean_1")
+            self.assertEqual(rows[1]["function"], f"descriptor_with_{key}_2")
+        # No returned payload can be inferred from a throwing result, a
+        # reference/empty result, a missing field or a different request.
+        w = sites.Expr("v4", [])
+        value = sites.Expr("value", [w], "resvalue_value_1")
+        normal = sites.Expr("normal", [value], "res_normal_1")
+        out = sites.Expr("out", [w, normal], "out_ter_2")
+        request = sites.Expr("step", [out, w, w], "spec_to_descriptor_1c_3")
+        read = sites.sites_forward.descriptor_payload
+        self.assertIs(read(request)[2], w)
+        for clause, other in ((request, "spec_to_descriptor_3c_3"), (out, "out_div_0"),
+                              (normal, "res_throw_1"), (value, "resvalue_ref_1")):
+            original = clause.fn
+            clause.fn = other
+            self.assertIsNone(read(request))
+            clause.fn = original
+            child = clause.children.pop()
+            self.assertIsNone(read(request))
+            clause.children.append(child)
+
     def test_descriptor_accessors(self):
         for step, field in (("5c", "get"), ("6c", "set")):
             name = f"red_spec_to_descriptor_{step}_ok"

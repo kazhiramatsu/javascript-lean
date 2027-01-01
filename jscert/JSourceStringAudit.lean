@@ -1,4 +1,4 @@
-import JSourceStringBoundary
+import JSourceStringModelTests
 
 #print axioms JsProof.JSCert.Source.ByteIndex.absolute_minus_one
 #print axioms JsProof.JSCert.Source.ByteIndex.no_abs_le
@@ -29,3 +29,39 @@ import JSourceStringBoundary
 #print axioms JsProof.JSCert.Source.ByteIndex.conversion
 #print axioms JsProof.JSCert.Source.ByteIndex.sample
 #print axioms JsProof.JSCert.Source.ByteIndex.counterexample
+#print axioms JsProof.JSCert.Source.ByteIndex.projection
+#print axioms JsProof.JSCert.Source.ByteIndex.replay
+#print axioms JsProof.JSCert.Source.ByteIndex.Corresponds.realized
+#print axioms JsProof.JSCert.Source.ByteIndex.probed
+#print axioms JsProof.JSCert.Source.ByteIndex.window_probe
+#print axioms JsProof.JSCert.Source.ByteIndex.base_index
+#print axioms JsProof.JSCert.Source.ByteIndex.absent_parent
+#print axioms JsProof.JSCert.Source.ByteIndex.untouched
+#print axioms JsProof.JSCert.Source.ByteIndex.keep
+#print axioms JsProof.JSCert.Source.ByteIndex.current
+#print axioms JsProof.JSCert.Source.ByteIndex.read
+#print axioms JsProof.JSCert.Source.ByteIndex.get
+#print axioms JsProof.JSCert.Source.ByteIndex.result
+#print axioms JsProof.JSCert.Source.ByteIndex.indexed
+#print axioms JsProof.JSCert.Source.ByteIndex.ordinary
+#print axioms JsProof.JSCert.Source.ByteIndex.classify
+#print axioms JsProof.JSCert.Source.ByteIndex.indices_exclusive
+#print axioms JsProof.JSCert.Source.ByteIndex.in_range
+#print axioms JsProof.JSCert.Source.ByteIndex.checked_iff
+#print axioms JsProof.JSCert.Source.ByteIndex.visits_iff
+#print axioms JsProof.JSCert.Source.ByteIndex.verified_iff
+#print axioms JsProof.JSCert.Source.ByteIndex.pass_iff
+#print axioms JsProof.JSCert.Source.ByteIndex.certificate_iff
+#print axioms JsProof.JSCert.Source.ByteIndex.from_cut
+#print axioms JsProof.JSCert.Source.ByteIndex.unit_and_absence
+#print axioms JsProof.JSCert.Source.ByteIndex.verify_unit
+#print axioms JsProof.JSCert.Source.ByteIndex.power_unit
+#print axioms JsProof.JSCert.Source.ByteIndex.ordinary_shadow
+#print axioms JsProof.JSCert.Source.ByteIndex.surrogate
+#print axioms JsProof.JSCert.Source.ByteIndex.test262_boundary
+#print axioms JsProof.JSCert.Source.ByteIndex.wrong_legacy
+#print axioms JsProof.JSCert.Source.ByteIndex.wrong_original
+#print axioms JsProof.JSCert.Source.ByteIndex.wrong_flags
+#print axioms JsProof.JSCert.Source.ByteIndex.wrong_operands
+#print axioms JsProof.JSCert.Source.ByteIndex.cut_guard
+#print axioms JsProof.JSCert.Source.ByteIndex.signed_zero

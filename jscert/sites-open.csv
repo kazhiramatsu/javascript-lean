@@ -523,11 +523,6 @@ red_spec_env_record_delete_binding,1,guard,1,explicit,0,condition,env_record_bin
 red_spec_env_record_delete_binding,0,conclusion,3,explicit,0,input,spec_env_record_delete_binding_2,spec_env_record_delete_binding,clean,Safe (@F.spec_env_record_delete_binding_2 v2 v3),open
 red_spec_env_record_delete_binding_1_decl_indom,1,guard,1,explicit,0,condition,decl_env_record_binds_4,decl_env_record_binds,clean,Safe (@F.decl_env_record_binds_4 v6 v5 v0 v1),open
 red_spec_env_record_delete_binding_1_decl_indom,0,conclusion,3,explicit,0,input,spec_env_record_delete_binding_1_3,spec_env_record_delete_binding_1,clean,Safe (@F.spec_env_record_delete_binding_1_3 v4 v5 (@F.env_record_decl_1 v6)),open
-red_spec_env_record_delete_binding_1_decl_indom,0,conclusion,4,explicit,0,result,out_ter_2,out_ter,clean,Safe (@F.out_ter_2 v7 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 v8))))),open
-red_spec_env_record_delete_binding_1_decl_indom,0,conclusion,4.2,implicit,1,result,prim_bool_1,prim_bool,clean,Safe (@F.prim_bool_1 v8),open
-red_spec_env_record_delete_binding_1_decl_indom,0,conclusion,4.2,implicit,2,result,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_bool_1 v8)),open
-red_spec_env_record_delete_binding_1_decl_indom,0,conclusion,4.2,implicit,3,result,resvalue_value_1,resvalue_value,clean,Safe (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 v8))),open
-red_spec_env_record_delete_binding_1_decl_indom,0,conclusion,4.2,implicit,4,result,res_normal_1,res_normal,clean,Safe (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 v8)))),open
 red_spec_env_record_delete_binding_1_decl_not_indom,0,conclusion,3,explicit,0,input,spec_env_record_delete_binding_1_3,spec_env_record_delete_binding_1,clean,Safe (@F.spec_env_record_delete_binding_1_3 v2 v3 (@F.env_record_decl_1 v4)),open
 red_spec_env_record_delete_binding_1_object,0,conclusion,3,explicit,0,input,spec_env_record_delete_binding_1_3,spec_env_record_delete_binding_1,clean,Safe (@F.spec_env_record_delete_binding_1_3 v2 v3 (@F.env_record_object_2 v4 v5)),open
 red_spec_env_record_implicit_this_value,1,guard,1,explicit,0,condition,env_record_binds_3,env_record_binds,clean,Safe (@F.env_record_binds_3 v0 v2 v4),open
@@ -1143,18 +1138,10 @@ red_spec_to_descriptor_object,0,conclusion,3,explicit,0,input,spec_to_descriptor
 red_spec_to_descriptor_1a,0,conclusion,3,explicit,0,input,spec_to_descriptor_1a_2,spec_to_descriptor_1a,clean,Safe (@F.spec_to_descriptor_1a_2 v3 v4),open
 red_spec_to_descriptor_1b_false,0,conclusion,3,explicit,0,input,spec_to_descriptor_1b_3,spec_to_descriptor_1b,clean,Safe (@F.spec_to_descriptor_1b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.false_0)))))) v3 v4),open
 red_spec_to_descriptor_1b_true,0,conclusion,3,explicit,0,input,spec_to_descriptor_1b_3,spec_to_descriptor_1b,clean,Safe (@F.spec_to_descriptor_1b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.true_0)))))) v4 v5),open
-red_spec_to_descriptor_1c,1,guard,2,explicit,0,condition,convert_value_to_boolean_1,convert_value_to_boolean,shape,Safe (@F.convert_value_to_boolean_1 v4),open
-red_spec_to_descriptor_1c,2,guard,2,explicit,0,condition,descriptor_with_enumerable_2,descriptor_with_enumerable,shape,Safe (@F.descriptor_with_enumerable_2 v6 (@F.Some_1 .t_bool v5)),open
-red_spec_to_descriptor_1c,2,guard,2.2,explicit,0,condition,Some_1,Some,clean,Safe (@F.Some_1 .t_bool v5),open
-red_spec_to_descriptor_1c,3,child,3,explicit,0,input,spec_to_descriptor_2a_2,spec_to_descriptor_2a,clean,Safe (@F.spec_to_descriptor_2a_2 v3 v7),open
 red_spec_to_descriptor_1c,0,conclusion,3,explicit,0,input,spec_to_descriptor_1c_3,spec_to_descriptor_1c,clean,Safe (@F.spec_to_descriptor_1c_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v4))) v3 v6),open
 red_spec_to_descriptor_2a,0,conclusion,3,explicit,0,input,spec_to_descriptor_2a_2,spec_to_descriptor_2a,clean,Safe (@F.spec_to_descriptor_2a_2 v3 v4),open
 red_spec_to_descriptor_2b_false,0,conclusion,3,explicit,0,input,spec_to_descriptor_2b_3,spec_to_descriptor_2b,clean,Safe (@F.spec_to_descriptor_2b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.false_0)))))) v3 v4),open
 red_spec_to_descriptor_2b_true,0,conclusion,3,explicit,0,input,spec_to_descriptor_2b_3,spec_to_descriptor_2b,clean,Safe (@F.spec_to_descriptor_2b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.true_0)))))) v4 v5),open
-red_spec_to_descriptor_2c,1,guard,2,explicit,0,condition,convert_value_to_boolean_1,convert_value_to_boolean,shape,Safe (@F.convert_value_to_boolean_1 v4),open
-red_spec_to_descriptor_2c,2,guard,2,explicit,0,condition,descriptor_with_configurable_2,descriptor_with_configurable,shape,Safe (@F.descriptor_with_configurable_2 v6 (@F.Some_1 .t_bool v5)),open
-red_spec_to_descriptor_2c,2,guard,2.2,explicit,0,condition,Some_1,Some,clean,Safe (@F.Some_1 .t_bool v5),open
-red_spec_to_descriptor_2c,3,child,3,explicit,0,input,spec_to_descriptor_3a_2,spec_to_descriptor_3a,clean,Safe (@F.spec_to_descriptor_3a_2 v3 v7),open
 red_spec_to_descriptor_2c,0,conclusion,3,explicit,0,input,spec_to_descriptor_2c_3,spec_to_descriptor_2c,clean,Safe (@F.spec_to_descriptor_2c_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v4))) v3 v6),open
 red_spec_to_descriptor_3a,0,conclusion,3,explicit,0,input,spec_to_descriptor_3a_2,spec_to_descriptor_3a,clean,Safe (@F.spec_to_descriptor_3a_2 v3 v4),open
 red_spec_to_descriptor_3b_false,0,conclusion,3,explicit,0,input,spec_to_descriptor_3b_3,spec_to_descriptor_3b,clean,Safe (@F.spec_to_descriptor_3b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.false_0)))))) v3 v4),open
@@ -1163,10 +1150,6 @@ red_spec_to_descriptor_3c,0,conclusion,3,explicit,0,input,spec_to_descriptor_3c_
 red_spec_to_descriptor_4a,0,conclusion,3,explicit,0,input,spec_to_descriptor_4a_2,spec_to_descriptor_4a,clean,Safe (@F.spec_to_descriptor_4a_2 v3 v4),open
 red_spec_to_descriptor_4b_false,0,conclusion,3,explicit,0,input,spec_to_descriptor_4b_3,spec_to_descriptor_4b,clean,Safe (@F.spec_to_descriptor_4b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.false_0)))))) v3 v4),open
 red_spec_to_descriptor_4b_true,0,conclusion,3,explicit,0,input,spec_to_descriptor_4b_3,spec_to_descriptor_4b,clean,Safe (@F.spec_to_descriptor_4b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.true_0)))))) v4 v5),open
-red_spec_to_descriptor_4c,1,guard,2,explicit,0,condition,convert_value_to_boolean_1,convert_value_to_boolean,shape,Safe (@F.convert_value_to_boolean_1 v4),open
-red_spec_to_descriptor_4c,2,guard,2,explicit,0,condition,descriptor_with_writable_2,descriptor_with_writable,shape,Safe (@F.descriptor_with_writable_2 v6 (@F.Some_1 .t_bool v5)),open
-red_spec_to_descriptor_4c,2,guard,2.2,explicit,0,condition,Some_1,Some,clean,Safe (@F.Some_1 .t_bool v5),open
-red_spec_to_descriptor_4c,3,child,3,explicit,0,input,spec_to_descriptor_5a_2,spec_to_descriptor_5a,clean,Safe (@F.spec_to_descriptor_5a_2 v3 v7),open
 red_spec_to_descriptor_4c,0,conclusion,3,explicit,0,input,spec_to_descriptor_4c_3,spec_to_descriptor_4c,clean,Safe (@F.spec_to_descriptor_4c_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v4))) v3 v6),open
 red_spec_to_descriptor_5a,0,conclusion,3,explicit,0,input,spec_to_descriptor_5a_2,spec_to_descriptor_5a,clean,Safe (@F.spec_to_descriptor_5a_2 v3 v4),open
 red_spec_to_descriptor_5b_false,0,conclusion,3,explicit,0,input,spec_to_descriptor_5b_3,spec_to_descriptor_5b,clean,Safe (@F.spec_to_descriptor_5b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.false_0)))))) v3 v4),open

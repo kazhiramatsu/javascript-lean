@@ -149,3 +149,30 @@ TYPED = {
     ".t_attributes_data": "dataFits",
     ".t_attributes_accessor": "accessorFits",
 }
+
+
+# Only the intermediate requests that use the prior normal payload as
+# the Boolean operand. Neither an arbitrary result nor an empty normal
+# result can supply that premise.
+DESCRIPTOR_ROUTES = {
+    "spec_to_descriptor_1c_3": "r868",
+    "spec_to_descriptor_2c_3": "r871",
+    "spec_to_descriptor_4c_3": "r877",
+}
+
+
+def descriptor_payload(code):
+    route = DESCRIPTOR_ROUTES.get(code.fn)
+    if not route or len(code.children) != 3:
+        return None
+    out, obj, desc = code.children
+    if out.fn != "out_ter_2" or len(out.children) != 2:
+        return None
+    heap, normal = out.children
+    if normal.fn != "res_normal_1" or len(normal.children) != 1:
+        return None
+    payload, = normal.children
+    if payload.fn != "resvalue_value_1" or len(payload.children) != 1:
+        return None
+    value, = payload.children
+    return route, heap, value, obj, desc

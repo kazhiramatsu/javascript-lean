@@ -144,6 +144,19 @@ import JPreservationSeriesRecords
 import JPreservationSeriesHandled
 import JPreservationSeriesCaught
 import JPreservationSeriesHandlerUse
+import JPreservationBridgeValue
+import JPreservationBridgeSyntax
+import JPreservationBridgeRead
+import JPreservationBridgeModern
+import JPreservationBridgeDriver
+import JPreservationBridgeBlocks
+import JPreservationBridgeLegacy
+import JPreservationBridgePrepare
+import JPreservationBridgeCompare
+import JPreservationBridgeTrace
+import JPreservationBridgeFile
+import JPreservationBridgeExamples
+import JPreservationBridgeUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1154,3 +1167,78 @@ import JPreservationSeriesHandlerUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Series.catches_certified
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Series.catches_exit
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Series.catches_order
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.same_scalar
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.slot_value
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.is_normal
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.observed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.update
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.append
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.finalize
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.protected_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.cleanup_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Constant.literal
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Constant.defined
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.output_defined
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Binder.valid
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.translated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.block_list
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.block_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.break_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.choose_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.stop_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.cleanup_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.final_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.handler_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.level
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.driver
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.saved
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.next_value
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.arm_plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.arm_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.exit_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.break_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.choice_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.stop_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.captured
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.store_unchanged
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.stored_catch
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.terms_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.block_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.opt_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.raw_loop
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.input_code
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.alignment
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.legacy_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.legacy_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.modern_result
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.payload_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Construct.compare
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.step_values
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.step_paired
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.sequence_pairs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Pairs.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Pairs.results
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.from_check
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.from_pass
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.replay
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_lex
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_parse
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_both
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_edition
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_same
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_break
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_choice
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_changed_keyword
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_restricted
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_unparsed_tail
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_no_directive
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo_checked
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.translated_runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.step_comparison
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.from_certificate
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.replay_both
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.demo

@@ -340,9 +340,41 @@ class Composition(Solver):
             fact = self.hypothesis("e3", condition)
             term = apply("entryBool", [s.text, c.text, x.text, fact.proof])
             self.conversion = x.text, derived(term, fact)
+        elif len(goal.children) == 4 and (previous := sites_forward.descriptor_payload(goal.children[2])):
+            s, c, code, _ = goal.children
+            route, heap, x, obj, desc = previous
+            condition = f"Invariant.At {s.text}.val {c.text}.val (.request .t_descriptor) {code.text}.val"
+            fact = self.hypothesis("e3", condition)
+            term = apply("descriptorBool", [
+                f"(.group27 .{code.fn})", route, s.text, c.text, heap.text,
+                x.text, obj.text, desc.text, fact.proof])
+            self.conversion = x.text, derived(term, fact)
         super().start(goal)
         if self.conversion:
             self.inputs["e3"] = self.inputs["i3"]
+
+    def split_guard(self, p, left, right, evidence):
+        # Project only matching branches of a previous guard. It is invalid
+        # to reuse a single branch, or bind two different target variables.
+        if left.kind == right.kind == "∧":
+            pair = apply("branchAnd", [evidence.proof])
+            for i, (x, y) in enumerate(zip(left.children, right.children, strict=True), 1):
+                self.split_guard(p, x, y, derived(f"{pair}.{i}", evidence))
+        elif left.kind == right.kind == "=":
+            a, x = left.children
+            b, y = right.children
+            if a.text != b.text or a.text not in self.leaves:
+                return
+            choice = Expr(apply("choose", [p.text, x.text, y.text]), [p, x, y], kind="choose")
+            self.add(choice)
+            equation = apply("branchValue", [evidence.proof])
+            self.equalities.append((a, choice, derived(equation, evidence)))
+
+    def accept_guard(self, guard, evidence):
+        if guard.kind == "choose":
+            self.split_guard(*guard.children, evidence)
+        else:
+            super().accept_guard(guard, evidence)
 
     def accessor(self, x):
         # Only the exact disjunction-excluding test on this value, with the
@@ -632,7 +664,7 @@ def modules(uniques):
             if level == "Representation":
                 imports = ["import JSiteForms", "import JProofSyntaxOps", "import JProofStore"]
             if level == "Derived":
-                imports = ["import JSiteConvert", "import JSiteTypedReads"]
+                imports = ["import JSiteBranch", "import JSiteReturned", "import JSiteTypedReads"]
             sources[title] = [*imports, "", *HEADER]
             for name, statement, proof in ordinary[offset:offset + CHUNK]:
                 positions[name] = title, len(sources[title]) + 1
@@ -656,7 +688,7 @@ def modules(uniques):
                 positions[n.removeprefix(NS + ".")][0] for n in qualified
             })]
         if audit == "JSiteDerivedAudit":
-            for unit in ("JSiteClosure", "JSiteTypedApply", "JSiteConvert"):
+            for unit in ("JSiteClosure", "JSiteTypedApply", "JSiteConvert", "JSiteReturned", "JSiteBranch"):
                 source = Path(unit + ".lean").read_text()
                 qualified.extend(NS + "." + n for n in re.findall(r"^theorem ([\w.]+)\b", source, re.M))
             for unit in TYPED_UNITS:
@@ -810,6 +842,8 @@ def main():
                 print(unit)
             print("JSiteTypedApply")
             print("JSiteConvert")
+            print("JSiteReturned")
+            print("JSiteBranch")
             for name in sources:
                 if name == sites_abort.MODULE + ".lean":
                     for unit in sites_abort.UNITS:

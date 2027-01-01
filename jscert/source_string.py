@@ -14,7 +14,8 @@ else:
     import erase_rules
 
 MODULES = tuple("JSourceString" + suffix for suffix in (
-    "", "Select", "Run", "Boundary"))
+    "", "Select", "Run", "Boundary", "Model", "ModelHeap", "ModelRead",
+    "ModelPass", "ModelTests"))
 AUDIT = "JSourceStringAudit"
 NS = "JsProof.JSCert.Source.ByteIndex."
 COQ = ["absolute_minus_one", "no_abs_le", "no_nat_int_eq", "magnitude", "slice_empty",
@@ -26,7 +27,10 @@ LAW = ["native_interval", "native_sign", "absolute_iff", "same_sign_iff",
 RULE = ["projection", "last_step", "decode", "encode", "lookup", "observed"]
 REQUIRED = COQ[:4] + ["absolute_iff", "same_sign_iff", "agrees", "triple", "invert",
                       "historical", "execution_iff", "valid", "blocked", "parse_signed",
-                      "format_magnitude", "conversion", "counterexample"]
+                      "format_magnitude", "conversion", "counterexample", "projection",
+                      "Corresponds.realized", "window_probe", "untouched", "read", "get",
+                      "classify", "indices_exclusive", "checked_iff", "certificate_iff",
+                      "test262_boundary", "wrong_original", "wrong_legacy", "cut_guard"]
 
 
 def inventory(write=False):
@@ -44,7 +48,7 @@ def inventory(write=False):
         unchecked = r"\b(?:[Aa]dmitted|[Aa]dmit|[Aa]xiom|Parameter|Conjecture)\b"
         erase_rules.require(not re.search(unchecked, coq),
                             "unchecked Coq declaration in " + module)
-    source = "import JSourceStringBoundary\n\n" + "".join(
+    source = "import JSourceStringModelTests\n\n" + "".join(
         "#print axioms " + name + "\n" for name in names)
     if write:
         (erase_rules.HERE / (AUDIT + ".lean")).write_bytes(source.encode())
