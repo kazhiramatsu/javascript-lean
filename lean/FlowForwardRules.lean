@@ -83,7 +83,8 @@ theorem static_read {fn : Callable} (hit : Module.callableAt m id = some fn)
     Runs sys (Act.readAt m id (key "apply")) s (.ok (.object (applyId m))) s := by
   constructor <;> rw [Act.readAt,Runs.read_iff,Module.callableIn,hit] <;> exact .done
 
-theorem inherited {fn : Callable} (hit : Module.callableIn m s.heap id = some fn)
+theorem inherited {fn : Callable} (root : Act.compact s.heap id = true)
+    (hit : Module.callableIn m s.heap id = some fn)
     (a : (s.heap.node id).bind (·.own (key "call")) = none)
     (b : (s.heap.node id).bind (·.own (key "apply")) = none) (sys : Machine) :
     Runs sys (Act.readAt m id (key "call")) s (.ok (.object (callId m))) s ∧
@@ -95,10 +96,12 @@ theorem inherited {fn : Callable} (hit : Module.callableIn m s.heap id = some fn
   constructor
   · rw [Act.readAt,Runs.read_iff,hit,x]
     dsimp only
-    cases (Module.callableAt m id).isNone && fn.functionName.isSome <;> exact .done
+    cases (Module.callableAt m id).isNone && fn.functionName.isSome <;>
+      first | exact .done | rw [Act.readExtra,Act.extraProperty,root]; exact .done
   · rw [Act.readAt,Runs.read_iff,hit,y]
     dsimp only
-    cases (Module.callableAt m id).isNone && fn.functionName.isSome <;> exact .done
+    cases (Module.callableAt m id).isNone && fn.functionName.isSome <;>
+      first | exact .done | rw [Act.readExtra,Act.extraProperty,root]; exact .done
 
 end Forward
 end JsProof.Flow

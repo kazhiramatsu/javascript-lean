@@ -95,13 +95,21 @@ theorem Stable.miss (m : Module) (s : World) (i : Nat) (key : Key) :
   unfold Act.readMissing
   repeat' first | exact StableAt.done | exact StableAt.blocked | split
 
+theorem Stable.extra (m : Module) (s : World) (i : Nat) (key : Key) :
+    StableAt m s (Act.readExtra m s.heap i key (.object i)) := by
+  unfold Act.readExtra
+  split
+  · exact Stable.own m i _ s
+  · exact .done
+  · exact .blocked
+
 theorem Stable.get (m : Module) (i : Nat) (key : Key) :
     Stable m (Act.readAt m i key) := by
   intro s
   unfold Act.readAt Act.inheritedMethod
   apply StableAt.read
   repeat' first | exact StableAt.done | exact StableAt.blocked |
-    exact Stable.miss m s i key | exact Stable.own m _ _ s | split
+    exact Stable.miss m s i key | exact Stable.extra m s i key | exact Stable.own m _ _ s | split
 
 theorem Stable.has (m : Module) (i : Nat) (key : Key) :
     Stable m (Callback.has i key) := by

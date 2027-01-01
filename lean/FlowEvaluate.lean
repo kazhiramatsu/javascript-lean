@@ -1,7 +1,7 @@
 import FlowObject
 import FlowOrdinaryFunction
 import FlowDelete
-import FlowConstruct
+import FlowSuperCall
 
 /-!
 An expression can yield a reference until its enclosing operation
@@ -37,15 +37,19 @@ already captured. Resolve the base in the heap *after* key evaluation.
 Leave raw key conversion to GetValue or PutValue. -/
 def superRef (index : Action Val) : Action Operand :=
   .read fun s =>
-    match Env.find "super." s.frames with
-    | some ⟨_,.direct (.object home),false⟩ =>
-      Act.bind index fun raw =>
-        .read fun t =>
-          match t.heap.node home with
-          | none => .blocked "missing method home"
-          | some o => Act.pure (.ref (.inherited
-              (Objects.Prototypes.encode o.prototype) raw s.receiver))
-    | _ => .blocked "missing super binding"
+    match Env.current s with
+    | none => .blocked "dangling this binding"
+    | some (.error e) => Act.stop e
+    | some (.ok self) =>
+      match Env.find "super." s.frames with
+      | some ⟨_,.direct (.object home),false⟩ =>
+        Act.bind index fun raw =>
+          .read fun t =>
+            match t.heap.node home with
+            | none => .blocked "missing method home"
+            | some o => Act.pure (.ref (.inherited
+                (Objects.Prototypes.encode o.prototype) raw self))
+      | _ => .blocked "missing super binding"
 
 def force (m : Module) (p : Action Operand) : Action Val :=
   Act.bind p (Operand.get m)
@@ -158,7 +162,10 @@ mutual
       match Env.advance name s with
       | none => .blocked "missing loop binding"
       | some t => .write t (evaluate m update)
-    | .self => .read fun s => Act.pure (.value s.receiver)
+    | .self => rvalue Act.thisValue
+    | .superCall xs => rvalue (Heritage.callSuper m (arguments m xs))
+    | .classDef inner p ctor fields display =>
+      rvalue (Heritage.define m inner display ctor (classParent m p) (classKeys m fields))
     | .newTarget => rvalue Act.newTarget
     | .superGet k => superRef (force m (evaluate m k))
     | .ident x => Act.pure (.ref (.localVar x))
@@ -208,6 +215,16 @@ mutual
         Act.bind (members m id fields) fun _ => Act.pure (.value (.object id))
   termination_by structural e => e
 
+  def classParent (m : Module) : Option Expr → Option (Action Val)
+    | none => none
+    | some e => some (force m (evaluate m e))
+  termination_by structural p => p
+
+  def classKeys (m : Module) : List (Bool × Expr × Expr) → List Heritage.Member
+    | [] => []
+    | (side,name,e) :: xs => (side,force m (evaluate m name),e) :: classKeys m xs
+  termination_by structural xs => xs
+
   def arguments (m : Module) : List Expr → Action (List Val)
     | [] => Act.pure []
     | x :: xs =>
@@ -223,6 +240,13 @@ mutual
         Act.bind (ArrayStore.create id pos v) fun _ => elements m id (pos+1) tail
   termination_by structural xs => xs
 
+  def fieldExpr (m : Module) (id : Nat) (k : Key) (ordinary : Action Val) :
+      Expr → Action Val
+    | .classDef none p ctor fields none =>
+      Heritage.define m none (Closure.displayName .plain k) ctor (classParent m p) (classKeys m fields)
+    | e => fieldValue id k e ordinary
+  termination_by structural e => e
+
   def members (m : Module) (id : Nat) : List (Option Expr × Expr) → Action Unit
     | [] => Act.pure ()
     | (none,e) :: xs =>
@@ -231,7 +255,7 @@ mutual
     | (some name,e) :: xs =>
       Act.bind (force m (evaluate m name)) fun raw =>
         Act.bind (Act.toKey raw) fun k =>
-          Act.bind (fieldValue id k e (force m (evaluate m e))) fun v =>
+          Act.bind (fieldExpr m id k (force m (evaluate m e)) e) fun v =>
             Act.bind (installField id k e v) fun _ => members m id xs
   termination_by structural xs => xs
 end

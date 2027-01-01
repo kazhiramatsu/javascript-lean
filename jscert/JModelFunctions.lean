@@ -142,6 +142,6 @@ theorem deleted (body : List Flow.Stmt)
   obtain ⟨found,has⟩ := matching body aligned fresh verified
   obtain ⟨fallback,standard⟩ := inherited has
   obtain ⟨o,node,gone⟩ := verified.deleted
-  exact ⟨fallback,o,_,standard,node,gone,found.erased standard (flags has).2.2⟩
+  exact ⟨fallback,o,_,standard,node,gone,found.erased rfl standard (flags has).2.2⟩
 
 end JsProof.JSCert.Registered.Functions

@@ -37,9 +37,15 @@ theorem Runs.literal (fields : Runs sys (members m s.heap.nodes.length fs)
     .read (.write .done)
   exact fresh.thenDo (fields.thenDo .done)
 
+/-- A computed anonymous class needs a second evaluation context
+containing its inferred name. This literal rule works on the other forms. -/
+def needsClassName : Expr → Bool
+  | .classDef none _ _ _ none => true
+  | _ => false
+
 theorem Runs.fieldValue_unchanged (home : Nat) (k : Key)
-    (value : Runs sys (eval m a) s (.ok v) s) :
-    Runs sys (fieldValue home k a (eval m a)) s (.ok v) s := by
+    (value : Runs sys (eval m a) s (.ok v) s) (plain : needsClassName a = false) :
+    Runs sys (fieldExpr m home k (eval m a) a) s (.ok v) s := by
   cases a with
   | arrow params body name =>
     have eq := (value.deterministic (Runs.arrow m params body name)).2
@@ -51,6 +57,8 @@ theorem Runs.fieldValue_unchanged (home : Nat) (k : Key)
     have impossible := Closure.ordinary_fresh s binding params body name
     rw [← eq] at impossible
     exact False.elim (Nat.ne_of_lt (Nat.lt_succ_of_lt (Nat.lt_succ_self _)) impossible)
+  | classDef name _ _ _ hint =>
+    cases name <;> cases hint <;> first | exact value | cases plain
   | method => rw [eval,evaluate] at value; cases value
   | _ => exact value
 
@@ -61,7 +69,7 @@ theorem Runs.installField_of_eval (value : Runs sys (eval m a) s (.ok v) t)
   | method => rw [eval,evaluate] at value; cases value
   | _ => exact data
 
-theorem Runs.field (k : Key)
+theorem Runs.field (k : Key) (plain : needsClassName a = false)
     (value : Runs sys (eval m a) (extend s o) (.ok v) (extend s o))
     (rest : Runs sys (members m s.heap.nodes.length fs)
       (extend s (o.put k (.fresh v))) (.ok ()) t) :
@@ -77,7 +85,7 @@ theorem Runs.field (k : Key)
   rw [members]
   apply raw.thenDo
   rw [Act.toKey,staticKey]
-  exact (value.fieldValue_unchanged _ k).thenDo ((value.installField_of_eval write).thenDo rest)
+  exact (value.fieldValue_unchanged _ k plain).thenDo ((value.installField_of_eval write).thenDo rest)
 
 theorem Runs.assignMemberError {err : Abrupt}
     (base : Runs sys (eval m a) s (.ok (.object i)) u)

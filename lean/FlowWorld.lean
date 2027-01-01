@@ -20,6 +20,8 @@ structure World where
 inductive Request where
   | invoke (id : Nat) (receiver : Val) (args : List Val)
   | enterNew (id fresh newTarget : Nat) (args : List Val)
+  | derived (id newTarget : Nat) (args : List Val)
+  | fields (id receiver : Nat) (staticSide : Bool)
   | iterate (test : Expr) (body : Stmt) (update : Option Expr)
   deriving Repr, Lean.ToExpr
 
@@ -33,7 +35,8 @@ namespace Env
 /-- Internal lexical slot. A dot cannot occur in a source identifier.
 An arrow captures the slot, whereas a nested ordinary function masks it. -/
 def functionFrame (target home : Val) : Frame :=
-  [⟨"new.target",.direct target,false⟩,⟨"super.",.direct home,false⟩]
+  [⟨"new.target",.direct target,false⟩,⟨"super.",.direct home,false⟩,
+   ⟨"this.",.direct .undef,false⟩]
 
 def targetFrame (v : Val) : Frame := functionFrame v .undef
 
@@ -41,6 +44,12 @@ def targetFrame (v : Val) : Frame := functionFrame v .undef
 looked up later, each time a super reference is evaluated. -/
 def methodFrame (home : Nat) : Frame :=
   functionFrame .undef (.object home)
+
+/-- The derived constructor's this binding is a shared lexical cell.
+An arrow can escape with a reference to this cell before super runs. -/
+def derivedFrame (id home target location : Nat) : Frame :=
+  [⟨"this.",.shared location,false⟩,⟨"super()",.direct (.object id),false⟩,
+   ⟨"new.target",.direct (.object target),false⟩,⟨"super.",.direct (.object home),false⟩]
 
 def params : List String → List Val → Frame
   | [], _ => []
@@ -53,6 +62,20 @@ def find (name : String) : List Frame → Option Cell
     match frame.find? (fun c => c.name == name) with
     | some cell => some cell
     | none => find name rest
+
+def thisSlot (fs : List Frame) : Option Nat :=
+  match find "this." fs with
+  | some ⟨_,.shared i,false⟩ => some i
+  | _ => none
+
+def current (s : World) : Option Reply :=
+  match thisSlot s.frames with
+  | none => some (.ok s.receiver)
+  | some i =>
+    match Module.entryAt s.heap.extra.cells i with
+    | some none => some (.error .referenceError)
+    | some (some v) => some (.ok v)
+    | none => none
 
 def read (cells : CellStore) : Place → Option (Option Val)
   | .direct v => some (some v)
@@ -152,6 +175,9 @@ def invoke (fn receiver : Val) (args : List Val) : Action Val :=
   match fn with
   | .object id => .send (.invoke id receiver args)
   | _ => stop .typeError
+
+def thisValue : Action Val :=
+  .read fun s => lift "dangling this binding" (Env.current s)
 
 def newTarget : Action Val :=
   .read fun s =>

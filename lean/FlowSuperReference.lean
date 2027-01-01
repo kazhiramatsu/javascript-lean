@@ -50,7 +50,7 @@ theorem ordinary_masks {ps : List String} (clean : "super." ∉ ps)
     rfl
 
 variable {sys : Machine} {m : Module} {s t u : World} {home : Nat} {e : Expr}
-  {result : Exit Operand} {raw : Val} {err : Abrupt} {o : Object}
+  {self : Val} {result : Exit Operand} {raw : Val} {err : Abrupt} {o : Object}
 
 theorem home_iff {fs : List Frame} :
     hasHome fs home ↔ ∃ x, find "super." fs = some ⟨x,.direct (.object home),false⟩ := by
@@ -73,11 +73,12 @@ def resolve (self : Val) (home : Nat) (raw : Val) (u : World) (result : Exit Ope
   ∃ obj, u.heap.node home = some obj ∧
     .ok (.ref (.inherited (encode obj.prototype) raw self)) = result ∧ u = t
 
-theorem reference_iff (bound : hasHome s.frames home) :
+theorem reference_iff (bound : hasHome s.frames home)
+    (ready : Env.current s = some (.ok self)) :
     Runs sys (evaluate m (.superGet e)) s result t ↔
-      Follows sys s (eval m e) (resolve s.receiver home) result t := by
+      Follows sys s (eval m e) (resolve self home) result t := by
   obtain ⟨x,found⟩ := home_iff.mp bound
-  rw [evaluate,superRef,Runs.read_iff,found]
+  rw [evaluate,superRef,Runs.read_iff,ready,found]
   apply Runs.then_iff
   intro raw u ref last
   rw [Runs.read_iff,resolve]
@@ -92,20 +93,34 @@ theorem reference_iff (bound : hasHome s.frames home) :
     · rintro ⟨_,eq,ran⟩; cases eq; exact Runs.done_iff.mpr ran
 
 theorem reference (bound : hasHome s.frames home)
+    (ready : Env.current s = some (.ok self))
     (key : Runs sys (eval m e) s (.ok raw) t) (node : t.heap.node home = some o) :
     Runs sys (evaluate m (.superGet e)) s
-      (.ok (.ref (.inherited (encode o.prototype) raw s.receiver))) t :=
-  (reference_iff bound).mpr (.inr ⟨raw,t,key,o,node,rfl,rfl⟩)
+      (.ok (.ref (.inherited (encode o.prototype) raw self))) t :=
+  (reference_iff bound ready).mpr (.inr ⟨raw,t,key,o,node,rfl,rfl⟩)
 
 theorem key_error (bound : hasHome s.frames home)
+    (ready : Env.current s = some (.ok self))
     (key : Runs sys (eval m e) s (.error err) t) :
     Runs sys (evaluate m (.superGet e)) s (.error err) t :=
-  (reference_iff bound).mpr (.inl ⟨_,key,rfl⟩)
+  (reference_iff bound ready).mpr (.inl ⟨_,key,rfl⟩)
 
 theorem deletion (bound : hasHome s.frames home)
+    (ready : Env.current s = some (.ok self))
     (key : Runs sys (eval m e) s (.ok raw) t) (node : t.heap.node home = some o) :
     Runs sys (eval m (.delete (.superGet e))) s (.error .referenceError) t := by
   exact Runs.evalOperand (k := Operand.delete m) (by rw [evaluate]; rfl)
-    (reference bound key node) .done
+    (reference bound ready key node) .done
+
+/-- GetThisBinding precedes evaluation of a computed name. -/
+theorem uninitialized (early : Env.current s = some (.error .referenceError)) :
+    Runs sys (evaluate m (.superGet e)) s (.error .referenceError) s := by
+  rw [evaluate,superRef,Runs.read_iff,early]
+  exact .done
+
+theorem delete_uninitialized (early : Env.current s = some (.error .referenceError)) :
+    Runs sys (eval m (.delete (.superGet e))) s (.error .referenceError) s := by
+  rw [eval,evaluate,force]
+  exact (uninitialized early).aborted.aborted
 
 end JsProof.Flow.Super

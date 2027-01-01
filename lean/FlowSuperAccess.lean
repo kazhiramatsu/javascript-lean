@@ -109,12 +109,13 @@ theorem call {args : List Expr} {values : List Val}
   apply access.thenDo
   exact evaluated.thenDo run
 
-theorem null_assignment (bound : hasHome s.frames home)
+theorem null_assignment {self : Val} (bound : hasHome s.frames home)
+    (ready : Env.current s = some (.ok self))
     (key : Runs sys (eval m index) s (.ok raw) u)
     (node : u.heap.node home = some o) (root : o.prototype = none)
     (rhs : Runs sys (eval m expr) u (.ok v) t) :
     Runs sys (eval m (.assign (.superGet index) expr)) s (.error .typeError) t := by
-  apply assign (reference bound key node) rhs
+  apply assign (reference bound ready key node) rhs
   rw [root]
   exact .done
 

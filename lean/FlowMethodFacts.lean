@@ -91,19 +91,32 @@ theorem interrupted (o : Object) (k : Key) (v : Val) (g p : Nat) :
 
 end Method
 
-theorem Runs.thisValue {s : World} {sys : Machine} (m : Module) :
+theorem Runs.thisResolved {s : World} {sys : Machine} {v : Val} (m : Module)
+    (ready : Env.current s = some (.ok v)) :
+    Runs sys (eval m .self) s (.ok v) s := by
+  apply Runs.value
+  rw [evaluate]
+  apply Runs.rvalue
+  rw [Act.thisValue,Runs.read_iff,ready]
+  exact .done
+
+theorem Runs.thisValue {s : World} {sys : Machine} (m : Module)
+    (direct : Env.thisSlot s.frames = none) :
     Runs sys (eval m .self) s (.ok s.receiver) s :=
-  .read .done
+  Runs.thisResolved m (by rw [Env.current,direct])
 
 theorem Runs.returnThis {s : World} {m : Module} {fn : Closure} {i : Nat}
     {cs : Contracts} (receiver : Val) (args : List Val)
     (fresh : Module.callableAt m i = none) (saved : closureAt s.heap i = some fn)
-    (body : fn.body = [.ret .self]) :
+    (body : fn.body = [.ret .self]) (callable : fn.classData = none)
+    (direct : Env.thisSlot (Env.params fn.params args :: fn.frames) = none) :
     Runs (guarded m cs) (.send (.invoke i receiver args)) s
       (.ok (fn.effective receiver)) s := by
   apply (Runs.guarded_closure fresh saved).mpr
   refine ⟨fn.start args s.heap receiver,?_,rfl⟩
+  rw [Closure.callCode,callable]
+  dsimp only
   rw [body]
-  exact Runs.returned (Runs.thisValue m)
+  exact Runs.returned (Runs.thisValue m direct)
 
 end JsProof.Flow

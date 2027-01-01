@@ -1,4 +1,5 @@
 import FlowEffects
+import FlowMethodFacts
 import JOrdinary
 
 /-!
@@ -63,7 +64,7 @@ def replaceThenRead (m : Module) (k : Flow.Key) :=
     .ret (.get .self k)])
 
 theorem replace_read (hit : Own m s.heap i o k (.data x true e c))
-    (recv : s.receiver = .object i) (arg : Module.lookup m s "x" = some v) :
+    (recv : Env.current s = some (.ok (.object i))) (arg : Module.lookup m s "x" = some v) :
     let d := Descriptor.data v true e c
     let heap := updateOwn s.heap i o k d
     Runs sys (replaceThenRead m k) s (.ok v) {s with heap := heap} ∧
@@ -81,13 +82,11 @@ theorem replace_read (hit : Own m s.heap i o k (.data x true e c))
   · have prefixStep : Runs sys (exec m (.expr (.assign (.get .self k) (.ident "x"))))
         s (.ok ()) u := by
       have self : Runs sys (eval m .self) s (.ok (.object i)) s := by
-        rw [← recv]
-        exact .read .done
+        exact Runs.thisResolved m recv
       exact .discard (.assignMember self (.localValue arg) write)
     have finish : Runs sys (Act.finishCall (execList m [.ret (.get .self k)])) u (.ok v) u := by
       have self : Runs sys (eval m .self) u (.ok (.object i)) u := by
-        rw [← recv]
-        exact .read .done
+        exact Runs.thisResolved m recv
       exact .returned (.member self read)
     have proof : wp sys (replaceThenRead m k)
         (fun out t => out = .ok v ∧ t = u) s :=

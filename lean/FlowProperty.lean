@@ -84,9 +84,8 @@ def readDescriptor (receiver : Val) (d : Descriptor) : Action Val :=
 
 def readOwn (id : Nat) (d : Descriptor) : Action Val := readDescriptor (.object id) d
 
-/-- Function.prototype itself has no public address here. A missing
-key it could supply is opaque. An existing own descriptor takes priority,
-including a getter installed by a previous call. -/
+/-- A missing key that Function.prototype could supply requires the
+virtual descriptor lookup. A concrete own property takes priority. -/
 def hiddenFunctionKey (h : Heap) (id : Nat) (k : Key) : Bool :=
   if ((h.node id).bind (·.own k)).isSome then false else
     match k with
@@ -100,6 +99,56 @@ def inheritedMethod (m : Module) (k : Key) : Action Val :=
   | some id => pure (.object id)
   | none => .blocked "function property"
 
+/-- Most function objects use the compact default representation. Class
+constructors and wrappers also have an explicit, mutable prototype chain.
+An inherited method can be shadowed by an earlier class in that chain. -/
+def compact (h : Heap) (i : Nat) : Bool :=
+  (h.node i).any (fun o => o.prototype == some 0)
+
+def functionDefault (m : Module) (k : Key) : Option Descriptor :=
+  if k = key "name" then some (.data (text []) false false true)
+  else if k = key "length" then some (.data (num 0) false false true)
+  else (Module.functionMethod m k).map fun id => .data (.object id) true false true
+
+/-- Search for a potentially virtual property before falling back to
+Function.prototype. Outer none denotes an unrepresented descriptor.
+An absent result is justified only by reaching the end of the chain. -/
+def special (m : Module) (h : Heap) (k : Key) : Nat → Option Nat → Option (Option Descriptor)
+  | _, none => some none
+  | 0, _ => none
+  | n+1, some i => do
+    let o ← h.node i
+    if let some d := o.own k then return some d
+    if let some fn := Module.callableIn m h i then
+      if (Module.callableAt m i).isSome then
+        if k = key "name" then return some (.data (text (← fn.functionName)) false false true)
+        if k = key "length" then return some (.data (num fn.arity) false false true)
+      if fn.functionName.isNone && k == key "name" then none
+      else if o.prototype == some 0 then return some (← functionDefault m k)
+      else special m h k n o.prototype
+    else if i = 0 && intrinsic k || i = Module.arrayProto m && arrayIntrinsic k then none
+    else special m h k n o.prototype
+
+def extraProperty (m : Module) (h : Heap) (i : Nat) (k : Key) : Option (Option Descriptor) :=
+  if compact h i then (functionDefault m k).map some
+  else special m h k h.nodes.length (some i)
+
+def readExtra (m : Module) (h : Heap) (i : Nat) (k : Key) (receiver : Val) : Action Val :=
+  match extraProperty m h i k with
+  | some (some d) => readDescriptor receiver d
+  | some none => pure .undef
+  | none => .blocked "function property"
+
+def writeExtra (m : Module) (s : World) (i : Nat) (k : Key) (v receiver : Val)
+    (create : Action Val) : Action Val :=
+  match extraProperty m s.heap i k with
+  | none => .blocked "function property"
+  | some (some (.data _ false ..))
+  | some (some (.accessor _ none ..)) => stop .typeError
+  | some (some (.accessor _ (some setter) ..)) =>
+    bind (.send (.invoke setter receiver [v])) fun _ => pure v
+  | _ => create
+
 def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
     let ordinary : Action Val :=
@@ -112,9 +161,7 @@ def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
     | some fn =>
       if (Module.callableAt m id).isNone && fn.functionName.isSome then
         if hiddenFunctionKey s.heap id k then
-          if k = key "name" then pure (text [])
-          else if k = key "length" then pure (num 0)
-          else inheritedMethod m k
+          readExtra m s.heap id k (.object id)
         else ordinary
       else if k = key "name" then
         match fn.functionName with
@@ -141,11 +188,9 @@ def writeAt (m : Module) (id : Nat) (k : Key) (v : Val) : Action Val :=
       | some fn => ((Module.callableAt m id).isSome || fn.functionName.isNone) &&
           k != key "prototype" || hiddenFunctionKey s.heap id k
     if hidden then
-      if !Module.opaqueFunction m s.heap id && (k == key "name" || k == key "length") then
-        stop .typeError
-      else if !Module.opaqueFunction m s.heap id && (Module.functionMethod m k).isSome then
-        writeResult s v (Objects.writeData s.heap k v (.object id))
-      else .blocked "function property"
+      if Module.opaqueFunction m s.heap id then .blocked "function property"
+      else writeExtra m s id k v (.object id)
+        (writeResult s v (Objects.writeData s.heap k v (.object id)))
     else
       let data := if isArray s.heap id then ArrayStore.write s id k v
         else writeResult s v (Objects.writeData s.heap k v (.object id))
@@ -196,7 +241,13 @@ def stringMember (s : Values.Text) (raw : Val) (next : Val → Action Val) : Act
 extracted method. Accessors receive the actual this binding. -/
 def superReadAt (m : Module) (receiver : Val) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
-    if (Module.callableIn m s.heap id).isSome then .blocked "function as super base"
+    if (Module.callableIn m s.heap id).isSome && hiddenFunctionKey s.heap id k then
+      match Module.callableAt m id with
+      | some _ =>
+        match special m s.heap k s.heap.nodes.length (some id) with
+        | some (some d) => readDescriptor receiver d
+        | _ => .blocked "function property"
+      | none => readExtra m s.heap id k receiver
     else match Objects.search s.heap id k s.heap.nodes.length with
     | none => .blocked "invalid prototype path"
     | some (some hit) => readDescriptor receiver hit.descriptor
@@ -221,7 +272,8 @@ replace a writable data descriptor on the base. Array length is checked
 for writability before performing either value conversion. -/
 def writeReceiver (m : Module) (s : World) (k : Key) (v : Val) : Val → Action Val
   | .object i =>
-    if (Module.callableIn m s.heap i).isSome then .blocked "function as super receiver"
+    if (Module.callableIn m s.heap i).isSome && Module.opaqueFunction m s.heap i then
+      .blocked "opaque super receiver"
     else match s.heap.node i with
     | none => .blocked "missing receiver"
     | some o =>
@@ -236,7 +288,8 @@ def writeReceiver (m : Module) (s : World) (k : Key) (v : Val) : Val → Action 
 
 def superWriteAt (m : Module) (receiver : Val) (v : Val) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
-    if (Module.callableIn m s.heap id).isSome then .blocked "function as super base"
+    if (Module.callableIn m s.heap id).isSome && hiddenFunctionKey s.heap id k then
+      writeExtra m s id k v receiver (writeReceiver m s k v receiver)
     else match Objects.search s.heap id k s.heap.nodes.length with
     | none => .blocked "invalid prototype path"
     | some (some ⟨_,.data _ false ..⟩)

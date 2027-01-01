@@ -14,6 +14,7 @@ import { bump, read, write } from "../examples/flow/bump.mjs";
 import { makeCounter } from "../examples/flow/counter.mjs";
 import { makeSum, sumTo } from "../examples/flow/sum.mjs";
 import { captureThis, makeFunction, makeObject } from "../examples/flow/receiver.mjs";
+import { inherited } from "../examples/flow/inherited.mjs";
 import { unpack } from "../examples/flow/construct.mjs";
 import { defer, viaBound } from "../examples/flow/bound.mjs";
 import { viaCall, viaApply, viaReflect } from "../examples/flow/forward.mjs";
@@ -45,7 +46,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Linked"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -80,7 +81,10 @@ const arbitrary = [undefined, null, true, false, 0, -0, NaN, Infinity, -Infinity
 for (const x of arbitrary) {
   assert(Object.is(x, id(x)));
   assert(Object.is(x, unpack(x)));
+  assert(Object.is(x, inherited(x)));
+  assert(Object.is(x, inherited.call(null, x, 42)));
 }
+assert.equal(inherited(), undefined);
 for (const x of arbitrary) {
   const box = Object.defineProperty({ other: 17 }, "x", { writable: true, value: null });
   Object.preventExtensions(box);
@@ -181,7 +185,7 @@ for (const n of depths) {
 // The snippets below are checked-in regression inputs, never proof or user input.
 const controls = [
   "FlowArrayTests", "FlowClosureTests", "FlowLexicalTests", "FlowFunctionDataTests",
-  "FlowDeleteTests", "FlowOrdinaryTests", "FlowForwardTests", "FlowBoundTests", "FlowConstructTests", "FlowSuperTests",
+  "FlowDeleteTests", "FlowOrdinaryTests", "FlowForwardTests", "FlowBoundTests", "FlowConstructTests", "FlowSuperTests", "FlowHeritageTests",
 ].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
@@ -248,7 +252,7 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared + syntaxDifferences.length + superDifferences.length, 372);
+assert.equal(compared + syntaxDifferences.length + superDifferences.length, 465);
 console.log("Flow super differences", superDifferences);
 if (process.versions.node === "25.2.1") {
   assert.deepEqual(syntaxDifferences, ["setter_trailing"]);

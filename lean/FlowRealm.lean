@@ -31,11 +31,22 @@ structure Cell where
 
 abbrev Frame := List Cell
 
+/-- Keys are evaluated once when defining the class. Initializer code
+runs later with its own receiver and the defining lexical environment. -/
+structure ClassData where
+  prototype : Nat
+  derived : Bool
+  automatic : Bool
+  fields : List (Key × Expr)
+  statics : List (Key × Expr)
+  deriving Repr, Lean.ToExpr
+
 inductive ClosureMode where
   | lexical
   | ordinary
   | method (home : Nat)
-  deriving Repr, DecidableEq, Lean.ToExpr
+  | classCtor (data : ClassData)
+  deriving Repr, Lean.ToExpr
 
 structure Closure where
   params : List String
@@ -45,6 +56,11 @@ structure Closure where
   frames : List Frame
   mode : ClosureMode := .lexical
   deriving Repr, Lean.ToExpr
+
+def Closure.classData (fn : Closure) : Option ClassData :=
+  match fn.mode with
+  | .classCtor data => some data
+  | _ => none
 
 /-- A valid slot can still be uninitialized. This is different from a
 slot initialized to the value undefined or a dangling location. -/
@@ -126,20 +142,26 @@ def methodTable : List (String × Method) :=
 
 inductive Native where
   | array (method : Method)
-  | call | apply | bind
+  | call | apply | bind | functionProto
   deriving Repr, DecidableEq
 
 def Native.arity : Native → Nat
+  | .functionProto => 0
   | .apply => 2
   | _ => 1
 
 def asNative (p : String × Method) : String × Native := (p.1,.array p.2)
 
-def functionTable : List (String × Native) := [("call",.call),("apply",.apply),("bind",.bind)]
+def functionTable : List (String × Native) := [("call",.call),("apply",.apply),("bind",.bind),
+  ("",.functionProto)]
 
 def nativeTable := methodTable.map asNative ++ functionTable
 
 def builtin (m : Module) (offset : Nat) := m.length + 1 + offset
+
+/-- Function.prototype is callable and has no [[Construct]]. Its
+standard descriptors are virtual, like those of the other intrinsics. -/
+def functionProto (m : Module) := builtin m (methodTable.length + 3)
 
 def functionMethod (m : Module) (k : Key) : Option Nat :=
   if k = key "call" then some (builtin m methodTable.length)

@@ -64,6 +64,13 @@ returns its argument. Construction stores the argument on a fresh receiver.
 using `new.target`. They show that `unpack(x)` returns the original value
 and describe the exact new heap for every admitted input.
 
+[Inherited.lean](examples/flow/Inherited.lean) checks an [entire class
+example](examples/flow/inherited.mjs) with symbolic arguments. In the
+initial realm, `super()` initializes the derived field and
+`super.copy()` reads it from the new receiver. The result is the first
+argument, or `undefined` for an empty list. The proof also identifies
+the new property and its descriptor.
+
 The [counter proof](examples/flow/Counter.lean) follows an escaping
 [arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
 call returns the next value. The result covers any finite sequence of

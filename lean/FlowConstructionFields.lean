@@ -104,12 +104,15 @@ theorem ready (before : Extension m s.heap) (plain : Module.callableAt m p = non
 /-- Assemble a construction after argument evaluation. The following
 prototype lookup can itself have changed the heap. -/
 theorem instantiate {r : Route} {args : List Val} {out : Reply}
-    (found : Runs sys (checked m i i) s (.ok r) s)
+    (found : Runs sys (checked m i i) s (.ok r) s) (base : r.derived = false)
     (read : Runs sys (Act.readAt m r.newTarget (key "prototype")) s (.ok v) u)
     (usable : Ready m u (parent v))
     (ran : Runs sys (call r args u.heap.nodes.length) (freshWorld u (parent v)) out t) :
-    Runs sys (direct m (.object i) args) s out t :=
-  direct_iff.mpr (.inr ⟨_,_,found,.inr ⟨_,_,read,usable,call_iff.mp ran⟩⟩)
+    Runs sys (direct m (.object i) args) s out t := by
+  refine direct_iff.mpr (.inr ⟨_,_,found,?_⟩)
+  change Built sys m r args s out t
+  rw [Built,base]
+  exact .inr ⟨_,_,read,usable,call_iff.mp ran⟩
 
 end Construction
 

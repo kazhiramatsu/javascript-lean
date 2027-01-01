@@ -27,7 +27,9 @@ theorem wrapper_iff : classify m h i = .wrapper b ↔ Binding.Present m h i b :=
         | some fn =>
           rw [c] at tag
           dsimp only at tag
-          cases md : fn.mode <;> rw [md] at tag <;> cases tag
+          cases md : fn.mode <;> rw [md] at tag <;> first
+            | cases tag
+            | dsimp only at tag; split at tag <;> cases tag
         | none =>
           rw [c] at tag
           cases w : boundAt h i with
@@ -67,7 +69,9 @@ theorem Ordered.install (ok : Ordered h) (lower : b.target < i) :
 
 inductive Path (m : Module) (h : Heap) : Nat → Nat → List Val → Exit Route → Prop where
   | base {i nt prior} (hit : classify m h i = .base) :
-      Path m h i nt prior (.ok ⟨i,nt,prior⟩)
+      Path m h i nt prior (.ok ⟨i,nt,prior,false⟩)
+  | derived {i nt prior} (hit : classify m h i = .derived) :
+      Path m h i nt prior (.ok ⟨i,nt,prior,true⟩)
   | other {i nt prior} (hit : classify m h i = .other) :
       Path m h i nt prior (.error .typeError)
   | link {i nt b prior r} (hit : Binding.Present m h i b)
@@ -81,6 +85,7 @@ theorem route_sound (ok : route m h n i nt args = some r) : Path m h i nt args r
     rw [route] at ok
     cases tag : classify m h i with
     | base => rw [tag] at ok; cases ok; exact .base tag
+    | derived => rw [tag] at ok; cases ok; exact .derived tag
     | other => rw [tag] at ok; cases ok; exact .other tag
     | wrapper w => rw [tag] at ok; exact .link (wrapper_iff.mp tag) (ih ok)
     | missing => rw [tag] at ok; cases ok
@@ -89,6 +94,9 @@ theorem Path.run (p : Path m h i nt args r) (ordered : Ordered h) (enough : i < 
     route m h n i nt args = some r := by
   induction p generalizing n with
   | base hit => cases n with
+    | zero => cases enough
+    | succ n => rw [route,hit]
+  | derived hit => cases n with
     | zero => cases enough
     | succ n => rw [route,hit]
   | other hit => cases n with
@@ -126,7 +134,7 @@ theorem checked_path (ordered : Ordered s.heap) :
   checked_iff.trans (and_congr_left (fun _ => resolve_iff ordered))
 
 theorem declared {fn : Decl} (hit : Module.functionAt m i = some fn) :
-    Runs sys (checked m i nt) s (.ok ⟨i,nt,[]⟩) s := by
+    Runs sys (checked m i nt) s (.ok ⟨i,nt,[],false⟩) s := by
   apply checked_iff.mpr
   refine ⟨?_,rfl⟩
   rw [resolve,route,classify,hit]

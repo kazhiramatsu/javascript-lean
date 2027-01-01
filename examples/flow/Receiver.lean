@@ -24,10 +24,11 @@ def available (h : Heap) (i : Nat) (result : Val → Val) : Prop :=
 theorem ready {h i fn result}
     (fresh : Module.callableAt m i = none)
     (saved : closureAt h i = some fn) (code : fn.body = body)
+    (callable : fn.classData = none) (direct : ∀ args, Env.thisSlot (Env.params fn.params args :: fn.frames) = none)
     (select : ∀ v, fn.effective v = result v) : available h i result := by
   refine ⟨fn,saved,?_⟩
   intro cs s r args now
-  exact ⟨_,s,Runs.returnThis r args fresh (fn := fn) now code,
+  exact ⟨_,s,Runs.returnThis r args fresh (fn := fn) now code callable (direct args),
     ⟨congrArg Except.ok (select r),rfl⟩,rfl,rfl⟩
 
 def lexical : Contract where
@@ -71,7 +72,7 @@ theorem capture_ok : Satisfies m contracts arrow lexical := by
   let s : World := ⟨h,[[]],receiver⟩
   refine ⟨_,_,Runs.returned (Runs.arrow (s := s) m [] body (some [])),rfl,?_⟩
   exact ready (Module.past_builtins (Nat.le_of_lt large)) (Closure.saved s [] body (some []))
-    rfl (fun _ => rfl)
+    rfl rfl (fun _ => rfl) (fun _ => rfl)
 
 theorem function_ok : Satisfies m contracts ordinaryFn ordinary := by
   refine ⟨rfl,Contract.witness (args := []) (by intro _ mem; cases mem)
@@ -81,7 +82,7 @@ theorem function_ok : Satisfies m contracts ordinaryFn ordinary := by
   refine ⟨_,_,Runs.returned (Runs.function (s := s) m (some "pick") [] body (some label)),
     rfl,?_,Closure.ordinary_node _ _ _ _ _,Closure.prototype_node _ _ _ _ _⟩
   exact ready (Module.past_builtins (Nat.le_of_lt large))
-    (Closure.ordinary_saved s (some "pick") [] body (some label)) rfl (fun _ => rfl)
+    (Closure.ordinary_saved s (some "pick") [] body (some label)) rfl rfl (fun _ => rfl) (fun _ => rfl)
 
 theorem object_ok : Satisfies m contracts objectFn literal := by
   refine ⟨rfl,Contract.witness (args := []) (by intro _ mem; cases mem) (Extension.initial m),?_⟩
@@ -106,7 +107,7 @@ theorem object_ok : Satisfies m contracts objectFn literal := by
   · have after : Module.arrayProto m ≤ j := by
       rw [size]; exact Nat.le_succ_of_le (Nat.le_of_lt before.after_intrinsics)
     exact ready (Module.past_builtins after) (Method.executable mid i blank k .plain [] body)
-      rfl (fun _ => rfl)
+      rfl rfl (fun _ => rfl) (fun _ => rfl)
   · intro sys now same
     have hidden : closureAt t.heap i = none := by
       have ne : i ≠ j := by rw [size]; exact Nat.ne_of_lt (Nat.lt_succ_self _)

@@ -50,6 +50,9 @@ Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 | [sum](sum.mjs) | [Sum](Sum.lean) | The factory returns a self-recursive closure. For any nonnegative BigInt `n`, the client terminates and returns a value `v` satisfying `2n * v === n * (n + 1n)`. |
 | [receiver](receiver.mjs) | [Receiver](Receiver.lean) | For any subsequent call, the arrow retains its creator's `this`. An ordinary function or concise method returns the supplied receiver. |
 | [forward](forward.mjs) | [Forward](Forward.lean) | For every nonzero BigInt, `viaCall` returns the truncated quotient of 120. Both list entries do the same for a single argument read from own or inherited data. All four functions preserve the heap. |
+| [bound](bound.mjs) | [Bound](Bound.lean) | A saved zero violates the invocation precondition. Every nonzero BigInt yields the specified quotient. |
+| [construct](construct.mjs) | [Construct](Construct.lean) | Construction returns a fresh object containing the argument. `unpack` returns that value. |
+| [inherited](inherited.mjs) | [Inherited](Inherited.lean) | For any list of arguments in the initial realm, `super.copy()` returns the first value or `undefined` and leaves that value on the new instance. |
 | [parity](parity.mjs) | [Parity](Parity.lean) | `even` and `odd` call one another. Both terminate for every nonnegative BigInt and classify the input by the remainder modulo two. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
@@ -211,8 +214,16 @@ the strict assignment fail. A setter found on the base receives `this`.
 The [agreement proof](../../lean/FlowSuperAgreement.lean) relates these
 references to the Test262 operators for a corresponding key computation
 on the same input heap. It covers deletion before conversion and failure
-of a write through a null base after the right-hand side. Function bases,
-some exotic receivers and conversion of object keys remain unsupported.
+of a write through a null base after the right-hand side. Some exotic
+receivers and conversion of object keys remain unsupported.
+
+Two [regressions](../../tests/FlowSuperTests.lean) change the home
+prototype during the right-hand side. In `rhs_base` Flow uses the
+original setter and records 1. Node 25.2.1 uses the new setter and
+records 2. In `resolver_store` Flow completes the compound assignment
+with 4. Node throws TypeError after the prototype becomes null. The
+[differential harness](../../tests/flow.mjs) checks the precise sources
+and records those observations separately from matches.
 
 A closure with a known name has real own `length` and `name` descriptors.
 Both start non-writable, non-enumerable and configurable. [Field
@@ -227,17 +238,17 @@ then the key. The getter for the deleted key never runs. On success all
 aliases see the change. Removing a fixed property throws TypeError.
 Deleting an unqualified name is an early error.
 
-After `delete f.name`, `Object.hasOwn(f, "name")` is false and `f.name`
+For an arrow with its original prototype, after `delete f.name`, `Object.hasOwn(f, "name")` is false and `f.name`
 reads the empty string from Function.prototype. The analogous inherited
 length is zero. [The proof](../../lean/FlowDeletedFunction.lean) retains
 the executable, including its captured bindings. This follows the
 [delete operator](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-delete-operator)
 and the [function prototype](https://tc39.es/ecma262/multipage/fundamental-objects.html#sec-properties-of-the-function-prototype-object).
 
-Symbol descriptions, caller-injected closures in the initial realm and
-the identity of Function.prototype remain outside this profile. Other
-unrepresented inherited function keys block execution unless an own
-property supplies them.
+The derived constructor chain can expose Function.prototype. Ordinary
+closures still use a compact internal representation and block direct
+prototype inspection. Symbol descriptions and caller-injected closures
+are outside this profile. A missing virtual descriptor blocks execution.
 
 ## Calls made by array methods
 
@@ -475,12 +486,62 @@ valid value in any admitted extension of the initial heap.
   assignment creates an own data property.
 
 The supported constructors are module declarations, ordinary function
-expressions and their bound wrappers. Arrow functions, methods and the
+expressions, local classes and bound wrappers of these constructors. Arrow functions, methods and the
 modeled native methods reject construction. A callable used as the
 instance prototype remains outside the current heap model. Static
 declarations expose their writable `prototype` and the initial back
 reference through `prototype.constructor`. Other descriptor operations
 on those declarations remain restricted.
+
+## Class construction and symbolic inputs
+
+```sh
+./js-proof flow check examples/flow/inherited.mjs \
+  --trusted-proof examples/flow/Inherited.lean
+```
+
+[Inherited.lean](Inherited.lean) checks an equality of two functions of a
+receiver and an arbitrary value. Lean reduces the program with the value
+still symbolic. The proof then handles every argument list, including an
+empty list and lists with extra arguments. The postcondition records the
+return value, six new objects for the two classes and their methods, and
+a seventh object with an own writable, enumerable, configurable field.
+The precondition fixes the starting heap to the initial module realm.
+
+[Screen](../../lean/FlowScreen.lean) checks a Boolean policy before each
+request, including nested requests. A proof of `Admissible` connects
+every accepted request to the original contract. The example uses
+`localOnly`, which refuses calls or construction directed at declared
+module functions. `Screen.observed` requires a completed execution and a
+proof that the selected observations imply the postcondition. Running
+out of fuel or reaching a blocked operation produces no such evidence.
+The final result is a derivation in the unbounded guarded semantics.
+
+[Class definition](../../lean/FlowDefineClass.lean) follows
+[ClassDefinitionEvaluation](https://tc39.es/ecma262/multipage/ecmascript-language-functions-and-classes.html#sec-runtime-semantics-classdefinitionevaluation).
+A local class can have a name, a heritage expression, methods, paired
+accessors, and public fields on either side. Computed names run in source
+order. A named class has an immutable inner binding that remains
+uninitialized until the computed names have run. Static initializers
+can then use it. The outer declaration is mutable.
+
+The instance and constructor prototype chains are distinct. Changing the
+constructor's parent affects a subsequent `super()`. The [binding
+rules](../../lean/FlowHeritageRules.lean) keep a shared cell for `this`
+in a derived constructor. They cover arrows created before the parent
+returns, a replacement object from the parent, a second call that fails
+after the parent's effects, and abrupt field initialization. Class
+constructors reject ordinary calls.
+
+Two agreement theorems compare entire finite executions in the source
+model to the Test262 algorithms instantiated with Flow operations.
+[Explicit super calls](../../lean/FlowHeritageAgreement.lean) preserve
+the outcome and final world through [SuperCall](../../lean/SuperCall.lean).
+[Implicit forwarding](../../lean/FlowHeritageDefault.lean) uses
+[DefaultDerived](../../lean/ObjectDefaultDerived.lean) with the incoming
+argument list. These statements cover the stage order and use the same
+underlying operations for each stage. They do not certify an external
+engine or a transpiler.
 
 ## Scope
 
@@ -488,7 +549,8 @@ The current parser accepts named function declarations with simple
 parameters, ordinary function expressions, expression and block arrows,
 optional named exports, block-scoped `let` and `const`,
 single-statement and braced control flow, ordinary calls through values, `this`,
-`new`, `new.target`, `Reflect.construct`, `super.x` and `super[k]` inside methods, data record literals
+`new`, `new.target`, `Reflect.construct`, local class declarations and expressions,
+`super()` in derived constructors, `super.x` and `super[k]` inside methods, data record literals
 (including shorthand, computed keys, concise methods, getters, setters and a prototype setter), property
 reads, `delete`, simple and compound assignments, prefix and postfix updates,
 arithmetic, strict comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
@@ -522,7 +584,10 @@ A missing semantics rule blocks the computation. It cannot count as a JS
 throw or as successful verification. Examples include conversion hooks on
 objects, most intrinsic properties, primitive boxing beyond String
 length and indexed code-unit hits, and materialization of
-a caught native error object. Nested function declarations, derived `super()` calls, mutable exports, re-exports, dynamic imports, classes, Proxy, promises,
+a caught native error object. Setting a class constructor's parent directly
+to Object.prototype is also outside this model. Nested function declarations,
+private elements, static initialization blocks, mutable exports, re-exports,
+dynamic imports, Proxy, promises,
 generators and the full ECMAScript grammar require additional semantics.
 The [Test262 profiles](../../test262/README.md) and the
 [JSCert port](../../jscert/STATUS.md) have their own coverage boundaries.

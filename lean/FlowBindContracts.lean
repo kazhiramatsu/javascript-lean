@@ -21,14 +21,16 @@ namespace Binding
 
 def bindId (m : Module) := Module.builtin m (Module.methodTable.length + 2)
 
-theorem inherited {fn : Callable} (hit : Module.callableIn m s.heap i = some fn)
+theorem inherited {fn : Callable} (root : Act.compact s.heap i = true)
+    (hit : Module.callableIn m s.heap i = some fn)
     (missing : (s.heap.node i).bind (·.own (key "bind")) = none) (sys : Machine) :
     Runs sys (Act.readAt m i (key "bind")) s (.ok (.object (bindId m))) s := by
   have x : Act.hiddenFunctionKey s.heap i (key "bind") = true := by
     rw [Act.hiddenFunctionKey.eq_def,missing]; rfl
   rw [Act.readAt,Runs.read_iff,hit,x]
   dsimp only
-  cases (Module.callableAt m i).isNone && fn.functionName.isSome <;> exact .done
+  cases (Module.callableAt m i).isNone && fn.functionName.isSome <;>
+    first | exact .done | rw [Act.readExtra,Act.extraProperty,root]; exact .done
 
 theorem registered (h : Heap) (i : Nat) (b : BoundFunction) :
     boundAt (register i b h) i = some b := by

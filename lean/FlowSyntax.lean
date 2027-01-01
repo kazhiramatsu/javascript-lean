@@ -66,6 +66,12 @@ mutual
     | newTarget
     /-- The key expression is evaluated before consulting the home object's prototype. -/
     | superGet (property : Expr)
+    | superCall (args : List Expr)
+    /-- Constructor code is distinct from ordinary methods. The ordered
+    elements carry staticness, a key expression and a method or initializer. -/
+    | classDef (inner : Option String) (parent : Option Expr)
+        (ctor : Option (List String × List Stmt)) (members : List (Bool × Expr × Expr))
+        (display : Option Values.Text)
     | arrow (params : List String) (body : List Stmt) (name : Option Values.Text)
     /-- The inner binding of a named expression is independent of the
     inferred display name of an anonymous function. -/
@@ -123,6 +129,7 @@ expression that happens to produce a function object. -/
 def Expr.named (name : Option Values.Text) : Expr → Expr
   | .arrow params body _ => .arrow params body name
   | .function none params body _ => .function none params body name
+  | .classDef none p c ms _ => .classDef none p c ms name
   | other => other
 
 def Expr.namedLocal (name : String) (e : Expr) :=

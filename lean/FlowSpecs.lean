@@ -10,7 +10,8 @@ import FlowMethodFacts
 import FlowBindStatic
 import FlowBindProfile
 import FlowConstructionFields
-import FlowSuperAgreement
+import FlowHeritageDefault
+import FlowScreen
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
 set_option Elab.async false

@@ -63,7 +63,7 @@ theorem define {h i o} (ext : Extension m h) (slot : Vacant m h i o field)
       (.ok [.object i,keyValue field,.object h.nodes.length]) t := by
     refine Runs.argumentsCons (u := s) (.localValue rfl)
       (Runs.argumentsCons (u := s) .done (Runs.argumentsCons (u := t) ?_ .done))
-    exact Access.literal (s := s) (g := 1) (p := 2) (.localValue rfl) (.localValue rfl)
+    exact Access.literal (s := s) (g := 1) (p := 2) rfl rfl (.localValue rfl) (.localValue rfl)
   exact Runs.objectMethod rfl values (Access.define (s := s) (g := 1) (p := 2) ext slot rfl rfl)
 
 theorem access {s : World} {i o v}

@@ -34,6 +34,11 @@ private def reference (name : String) (write : Bool) : Env → Result Unit
 
 private abbrev ClosureCheck := Env → List String → List Stmt → Result Unit
 
+private def ordinaryEnv (env : Env) : Env :=
+  env.filter (fun p => p.1 != "super." && p.1 != "super()")
+
+private def methodEnv (env : Env) : Env := ("super.",.localVar) :: ordinaryEnv env
+
 private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Result Unit
   | 0, _ => reject "flow-limit" "expression nesting limit"
   | n+1, e => do
@@ -46,10 +51,30 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
       if !(env.any fun p => p.1 == "super.") then
         reject "flow-super" "super property outside a method"
       visit k
+    | .superCall args =>
+      if !(env.any fun p => p.1 == "super()") then
+        reject "flow-super" "super call outside a derived constructor"
+      args.forM visit
+    | .classDef inner parent ctor members _ =>
+      let classEnv ← match inner with
+        | none => pure env
+        | some x => do
+          if !binding x then reject "flow-binding" ("invalid class name " ++ x)
+          pure ((x,Status.localVar) :: env)
+      if let some base := parent then expression nested classEnv n base
+      let method := methodEnv classEnv
+      if let some (ps,stmts) := ctor then
+        let bodyEnv := if parent.isSome then ("super()",Status.localVar) :: method else method
+        nested bodyEnv ps stmts
+      for (_,key,value) in members do
+        -- A computed key uses the enclosing this environment. A field
+        -- initializer or method body has its own super binding.
+        expression nested classEnv n key
+        expression nested method n value
     | .function inner params body _ =>
       -- An ordinary nested function is a boundary. Arrows inherit the
       -- nearest method environment, including its lexical super binding.
-      let env := env.filter (fun p => p.1 != "super.")
+      let env := ordinaryEnv env
       if let some x := inner then
         if !binding x then reject "flow-binding" ("invalid function expression name " ++ x)
         nested ((x,.localVar) :: env) params body
@@ -59,7 +84,7 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
       | .getter => if !params.isEmpty then reject "flow-getter" "getter takes no parameters"
       | .setter => if params.length != 1 then reject "flow-setter" "setter requires one parameter"
       | .plain => pure ()
-      nested (("super.",.localVar) :: env) params body
+      nested (methodEnv env) params body
     | .nextBinding name update => reference name true env; visit update
     | .delete (.ident _) | .delete (.lit (.primitive .undef)) =>
       reject "flow-delete" "cannot delete an unqualified name in a module"

@@ -13,6 +13,7 @@ open Objects.BoundForward (redirected baseResult)
 
 inductive Kind where
   | base
+  | derived
   | wrapper (slots : BoundFunction)
   | other
   | missing
@@ -27,6 +28,7 @@ def classify (m : Module) (h : Heap) (i : Nat) : Kind :=
       match closureAt h i with
       | some f => match f.mode with
         | .ordinary => .base
+        | .classCtor data => if data.derived then .derived else .base
         | _ => .other
       | none =>
         match boundAt h i with
@@ -37,6 +39,7 @@ structure Route where
   body : Nat
   newTarget : Nat
   prefixArgs : List Val
+  derived : Bool
   deriving Repr
 
 /-- All immutable bound slots are inspected before any prototype read.
@@ -47,7 +50,8 @@ def route (m : Module) (h : Heap) : Nat → Nat → Nat → List Val → Option 
   | 0, _, _, _ => none
   | n+1, i, nt, prior =>
     match classify m h i with
-    | .base => some (.ok ⟨i,nt,prior⟩)
+    | .base => some (.ok ⟨i,nt,prior,false⟩)
+    | .derived => some (.ok ⟨i,nt,prior,true⟩)
     | .other => some (.error .typeError)
     | .missing => none
     | .wrapper b => route m h n b.target (redirected i b.target nt) (b.args ++ prior)
@@ -73,9 +77,15 @@ def call (r : Route) (args : List Val) (fresh : Nat) : Action Val :=
   Act.bind (.send (.enterNew r.body fresh r.newTarget (r.prefixArgs ++ args))) fun out =>
     Act.pure (.object (baseResult fresh out))
 
-def build (m : Module) (r : Route) (args : List Val) : Action Val :=
+def buildBase (m : Module) (r : Route) (args : List Val) : Action Val :=
   Act.bind (Act.readAt m r.newTarget (key "prototype")) fun proto =>
     Act.bind (allocate m proto) (call r args)
+
+/-- A derived constructor has no receiver at entry. Only a super call
+can allocate it, and an explicit object return can bypass that call. -/
+def build (m : Module) (r : Route) (args : List Val) : Action Val :=
+  if r.derived then .send (.derived r.body r.newTarget (r.prefixArgs ++ args))
+  else buildBase m r args
 
 def direct (m : Module) (target : Val) (args : List Val) : Action Val :=
   match target with

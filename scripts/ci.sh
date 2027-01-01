@@ -93,6 +93,7 @@ check_driver() {
     examples/flow/forward.mjs --trusted-proof examples/flow/Forward.lean \
     examples/flow/bound.mjs --trusted-proof examples/flow/Bound.lean \
     examples/flow/construct.mjs --trusted-proof examples/flow/Construct.lean \
+    examples/flow/inherited.mjs --trusted-proof examples/flow/Inherited.lean \
     examples/flow/linked.mjs --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
       --trusted-proof examples/flow/Linked.lean \
     --json > "$artifacts/flow-batch.json" \

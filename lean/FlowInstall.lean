@@ -52,13 +52,14 @@ def attr (getter setter : Expr) := Expr.record [
   (some (.lit (keyValue Field.getter.key)),getter),
   (some (.lit (keyValue Field.setter.key)),setter)]
 
-theorem literal
+theorem literal (first : needsClassName getter = false)
+    (second : needsClassName setter = false)
     (load : Runs sys (eval m getter) (extend s blank) (.ok (.object g)) (extend s blank))
     (save : let u := extend s (blank.put Field.getter.key (.fresh (.object g)))
        Runs sys (eval m setter) u (.ok (.object p)) u) :
     Runs sys (eval m (attr getter setter)) s (.ok (.object s.heap.nodes.length)) (extend s (pair g p)) := by
   apply Runs.literal
-  exact Runs.field _ load (Runs.field _ save .done)
+  exact Runs.field _ first load (Runs.field _ second save .done)
 
 theorem convert (ext : Extension m s.heap) (first : Defs.callable m s.heap g = true)
     (second : Defs.callable m s.heap p = true) :

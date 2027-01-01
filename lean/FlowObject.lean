@@ -49,18 +49,26 @@ def objectCreate (m : Module) (proto desc : Val) : Action Val :=
       .write {s with heap := h}
         (if desc = .undef then pure (.object id) else Defs.many m (.object id) desc)
 
+def isClass (h : Heap) (i : Nat) : Bool :=
+  ((closureAt h i).bind Closure.classData).isSome
+
 def objectProto (m : Module) : Val → Action Val
   | .primitive .null | .primitive .undef => stop .typeError
   | .object i => .read fun s =>
-    if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
+    if i = Module.functionProto m then pure (.object 0)
+    else if (Module.callableIn m s.heap i).isSome && !isClass s.heap i then
+      .blocked "function prototype"
     else Transfer.inspect m i (fun o => encode o.prototype)
   | _ => .blocked "primitive prototype"
 
 def objectSetProto (m : Module) (target proto : Val) : Action Val :=
   match target, decode proto with
   | .primitive .null, _ | .primitive .undef, _ | _, none => stop .typeError
-  | .object i, some _ => .read fun s =>
-    if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
+  | .object i, some proposed => .read fun s =>
+    if isClass s.heap i then
+      if proposed = some 0 then .blocked "class inheriting directly from Object.prototype"
+      else writeResult s target (Objects.Prototypes.Change.update 0 s.heap i proposed)
+    else if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
     else bind (changeProto m s i proto) fun _ => pure target
   | _, some _ => pure target
 

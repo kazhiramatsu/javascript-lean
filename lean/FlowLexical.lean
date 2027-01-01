@@ -21,6 +21,9 @@ mutual
       mentions x a || mentions x b
     | .choose e a b => mentions x e || mentions x a || mentions x b
     | .call e args | .construct e args => mentions x e || inArgs x args
+    | .superCall args => inArgs x args
+    | .classDef _ parent ctor members _ =>
+      inParent x parent || inConstructor x ctor || inClass x members
     | .reflectApply args | .reflectConstruct args => x == "Reflect" || inArgs x args
     | .isArrayCall args => x == "Array" || inArgs x args
     | .objectCall _ args => x == "Object" || inArgs x args
@@ -44,6 +47,21 @@ mutual
     | (none,e) :: fs => mentions x e || inFields x fs
     | (some k,e) :: fs => mentions x k || mentions x e || inFields x fs
   termination_by structural fs => fs
+
+  def inParent (x : String) : Option Expr → Bool
+    | none => false
+    | some e => mentions x e
+  termination_by structural p => p
+
+  def inConstructor (x : String) : Option (List String × List Stmt) → Bool
+    | none => false
+    | some (_,body) => inBlock x body
+  termination_by structural c => c
+
+  def inClass (x : String) : List (Bool × Expr × Expr) → Bool
+    | [] => false
+    | (_,k,e) :: es => mentions x k || mentions x e || inClass x es
+  termination_by structural es => es
 
   def inStatement (x : String) : Stmt → Bool
     | .skip | .breakLoop | .nextLoop | .reserve .. => false

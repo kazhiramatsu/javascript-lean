@@ -77,7 +77,7 @@ theorem Runs.closure_iff (fresh : Module.callableAt m id = none)
     (found : closureAt s.heap id = some fn) :
     Runs (system m allow) (.send (.invoke id receiver args)) s out t ↔
       allow (.invoke id receiver args) s ∧
-      ∃ u, Runs (system m allow) (Act.finishCall (execList m fn.body))
+      ∃ u, Runs (system m allow) (fn.callCode m)
         (fn.start args s.heap receiver) out u ∧ t = {s with heap := u.heap} := by
   obtain ⟨f,n⟩ := Module.dynamic fresh
   rw [Runs.send_iff]
@@ -92,7 +92,7 @@ theorem Runs.closure_iff (fresh : Module.callableAt m id = none)
 theorem Runs.guarded_closure {cs : Contracts} (fresh : Module.callableAt m id = none)
     (found : closureAt s.heap id = some fn) :
     Runs (guarded m cs) (.send (.invoke id receiver args)) s out t ↔
-      ∃ u, Runs (guarded m cs) (Act.finishCall (execList m fn.body))
+      ∃ u, Runs (guarded m cs) (fn.callCode m)
         (fn.start args s.heap receiver) out u ∧ t = {s with heap := u.heap} := by
   rw [guarded,Runs.closure_iff fresh found,permit,(Module.dynamic fresh).1]
   exact and_iff_right trivial

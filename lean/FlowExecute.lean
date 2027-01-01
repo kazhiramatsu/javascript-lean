@@ -66,8 +66,13 @@ end
 def functionBody (m : Module) (fn : Decl) (receiver : Val) (args : List Val) : Action Val :=
   Act.enter (Env.params fn.params args) receiver (Act.finishCall (execList m fn.body))
 
+def Closure.callCode (fn : Closure) (m : Module) : Action Val :=
+  match fn.classData with
+  | some _ => Act.stop .typeError
+  | none => Act.finishCall (execList m fn.body)
+
 def closureBody (m : Module) (fn : Closure) (receiver : Val) (args : List Val) : Action Val :=
-  fn.enter args (Act.finishCall (execList m fn.body)) receiver
+  fn.enter args (fn.callCode m) receiver
 
 def loopTail (m : Module) (test : Expr) (body : Stmt) (update : Option Expr) : Action Val :=
   let next := Plan.send (W := World) (R := Reply) (Request.iterate test body update)
@@ -82,6 +87,68 @@ def iteration (m : Module) (test : Expr) (body : Stmt) (update : Option Expr) : 
       | .ok _ | .error .nextLoop => loopTail m test body update
       | .error .breakLoop => Act.pure .undef
       | .error e => Act.stop e
+
+namespace Heritage
+
+/-- A constructor or initializer can cross a control boundary on either
+exit. Keep the entire post-heap and restore the calling context. -/
+def executeIn (start : World → World) (code : Action Val) : Action Val :=
+  .read fun s =>
+    .write (start s) (code.bind fun out =>
+      .read fun t => .write {s with heap := t.heap} (.done out))
+
+def addFields (m : Module) (target : Nat) : List (Key × Expr) → Action Val
+  | [] => Act.pure (.object target)
+  | (k,e) :: rest =>
+    Act.bind (eval m e) fun v =>
+    Act.bind (Defs.install m target k {
+      value := some v,writable := some true,enumerable := some true,configurable := some true}) fun _ =>
+      addFields m target rest
+
+/-- The initializer closes over the class environment, without the
+constructor's parameter frame. Its receiver can be a replacement object
+returned by a parent constructor. -/
+def fields (m : Module) (id target : Nat) (staticSide : Bool) : Action Val :=
+  .read fun s =>
+    match closureAt s.heap id with
+    | none => .blocked "missing field definitions"
+    | some fn =>
+      match fn.classData with
+      | none => .blocked "unrecognized field owner"
+      | some data =>
+        let home := if staticSide then id else data.prototype
+        let items := if staticSide then data.statics else data.fields
+        executeIn (fun t => ⟨t.heap,Env.methodFrame home :: fn.frames,.object target⟩)
+          (addFields m target items)
+
+def baseStart (fn : Closure) (home fresh nt : Nat) (args : List Val) (s : World) : World :=
+  ⟨s.heap,Env.params fn.params args ::
+    Env.functionFrame (.object nt) (.object home) :: fn.frames,.object fresh⟩
+
+def base (m : Module) (fn : Closure) (data : ClassData) (id fresh nt : Nat)
+    (args : List Val) : Action Val :=
+  executeIn (baseStart fn data.prototype fresh nt args) <|
+    Act.bind (.send (.fields id fresh false)) fun _ => Act.finishCall (execList m fn.body)
+
+def derivedStart (fn : Closure) (id home nt : Nat) (args : List Val) (s : World) : World :=
+  let cells := s.heap.extra.cells
+  let h := {s.heap with extra := {s.heap.extra with cells := cells ++ [none]}}
+  ⟨h,Env.params fn.params args :: Env.derivedFrame id home nt cells.length :: fn.frames,.undef⟩
+
+def derived (m : Module) (id nt : Nat) (args : List Val) : Action Val :=
+  .read fun s =>
+    match closureAt s.heap id with
+    | none => .blocked "missing derived constructor"
+    | some fn =>
+      match fn.classData with
+      | none => .blocked "invalid derived constructor"
+      | some data =>
+        if !data.derived then .blocked "unexpected base constructor"
+        else if data.automatic then forward m id nt args
+        else executeIn (derivedStart fn id data.prototype nt args)
+          (Act.bind (Act.finishCall (execList m fn.body)) finishDerived)
+
+end Heritage
 
 namespace Construction
 
@@ -105,6 +172,9 @@ def initializeBody (m : Module) (i fresh nt : Nat) (args : List Val) : Action Va
     | none, some fn =>
       match fn.mode with
       | .ordinary => enter fresh nt fn.params args fn.frames (Act.finishCall (execList m fn.body))
+      | .classCtor data =>
+        if data.derived then .blocked "unexpected derived constructor"
+        else Heritage.base m fn data i fresh nt args
       | _ => .blocked "non-constructor body"
     | _, _ => .blocked "missing constructor body"
 
@@ -126,6 +196,8 @@ def expand (m : Module) : Request → Action Val
           | none =>
             if (s.heap.node id).isSome then Act.stop .typeError else .blocked "dangling call target"
   | .enterNew i fresh nt args => Construction.initializeBody m i fresh nt args
+  | .derived i nt args => Heritage.derived m i nt args
+  | .fields i target staticSide => Heritage.fields m i target staticSide
   | .iterate test body update => iteration m test body update
 
 def system (m : Module) (permit : Permission := fun _ _ => True) : Machine :=

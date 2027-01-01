@@ -68,7 +68,7 @@ theorem initializes : Meets m contracts 1 spec := by
   have put : Runs sys (Act.writeAt m id field x) s (.ok x) t :=
     initialize_field before ptr (by decide +kernel) rfl rfl (by decide +kernel) x _ _
   have wrote : Runs sys (exec m write) s (.ok ()) t :=
-    (Runs.assignMember (Runs.thisValue m) get put).discard
+    (Runs.assignMember (Runs.thisValue m rfl) get put).discard
   have branch : Runs sys (exec m stmt) s (.ok ()) t := Runs.branch cond wrote
   have all : Runs sys (execList m box.body) s (.ok ()) t := branch.sequence .done
   have success : Runs sys (Act.finishCall (execList m box.body)) s (.ok .undef) t :=
@@ -83,7 +83,7 @@ theorem construct {h : Heap} (before : Extension m h) (r x : Val) :
       (caller (installed h proto field x) r x) := by
   let s := caller h r x
   let w := freshWorld s proto
-  let path : Route := ⟨1,1,[]⟩
+  let path : Route := ⟨1,1,[],false⟩
   have found : Module.functionAt m 1 = some box := rfl
   have target : Runs sys (eval m (.ident "Box")) s (.ok (.object 1)) s := .localValue rfl
   have read : Runs sys (Act.readAt m 1 (key "prototype")) s (.ok (.object proto)) s :=
@@ -107,7 +107,7 @@ theorem construct {h : Heap} (before : Extension m h) (r x : Val) :
   rw [same,after] at ran
   have args : Runs sys (arguments m [param]) s (.ok [x]) s :=
     .argumentsCons (.localValue rfl) .done
-  exact Runs.construct target args (instantiate (r := path) (declared found) read allowed ran)
+  exact Runs.construct target args (instantiate (r := path) (declared found) rfl read allowed ran)
 
 theorem unpacked : Satisfies m contracts unbox result := by
   refine ⟨rfl,Contract.witness (args := [.undef]) ?_ ⟨Extension.initial _,.undef,rfl,trivial⟩,?_⟩

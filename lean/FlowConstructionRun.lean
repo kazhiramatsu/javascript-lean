@@ -91,7 +91,7 @@ theorem allocate_iff {o : Exit Nat} :
       · rintro ⟨_,rfl,rfl⟩
         exact .write .done
 
-def Built (sys : Machine) (m : Module) (r : Route) (args : List Val)
+def BuiltBase (sys : Machine) (m : Module) (r : Route) (args : List Val)
     (s : World) (out : Reply) (t : World) : Prop :=
   Follows sys s (Act.readAt m r.newTarget (key "prototype"))
     (fun proto u res endState =>
@@ -100,8 +100,8 @@ def Built (sys : Machine) (m : Module) (r : Route) (args : List Val)
         (r.prefixArgs ++ args))) (freshWorld u (parent proto)) o endState ∧
           res = finish u.heap.nodes.length o) out t
 
-theorem build_iff : Runs sys (build m r args) s out t ↔ Built sys m r args s out t := by
-  unfold build Built
+theorem buildBase_iff : Runs sys (buildBase m r args) s out t ↔ BuiltBase sys m r args s out t := by
+  unfold buildBase BuiltBase
   apply Runs.then_iff
   intro p w res z
   rw [Act.bind,Runs.bind_iff]
@@ -111,6 +111,17 @@ theorem build_iff : Runs sys (build m r args) s out t ↔ Built sys m r args s o
     exact ⟨ready,call_iff.mp ran⟩
   · rintro ⟨ready,ran⟩
     exact ⟨_,_,allocate_iff.mpr ⟨ready,rfl,rfl⟩,call_iff.mpr ran⟩
+
+def Built (sys : Machine) (m : Module) (r : Route) (args : List Val)
+    (s : World) (out : Reply) (t : World) : Prop :=
+  if r.derived then Runs sys (.send (.derived r.body r.newTarget (r.prefixArgs ++ args))) s out t
+  else BuiltBase sys m r args s out t
+
+theorem build_iff : Runs sys (build m r args) s out t ↔ Built sys m r args s out t := by
+  rw [build,Built]
+  cases r.derived with
+  | false => exact buildBase_iff
+  | true => exact Iff.rfl
 
 theorem direct_iff :
     Runs sys (direct m (.object i) args) s out t ↔

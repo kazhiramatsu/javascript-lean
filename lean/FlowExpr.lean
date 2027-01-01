@@ -136,6 +136,77 @@ private def propertyName (parse : Parse) : Read Expr
     let (k, rest) ← property ts
     return (.lit (keyValue k), rest)
 
+private abbrev ClassBody := Option (List String × List Stmt) × List (Bool × Expr × Expr)
+
+private def classFieldEnd : Tokens → Result Tokens
+  | ⟨.semi,_,_⟩ :: rest => .ok rest
+  | ts@(⟨.rc,_,_⟩ :: _) => .ok ts
+  | ts@(⟨_,_,true⟩ :: _) => .ok ts
+  | ts => failAt ts "expected a class field terminator"
+
+/-- Staticness is determined before method or field parsing. A method
+named static, or an initialized field of that name, has no modifier. -/
+private def staticHead : Tokens → Bool × Tokens
+  | ts@(⟨.word "static",_,_⟩ :: t :: rest) =>
+    match t.kind with
+    | .word _ | .str _ | .decimal _ | .bigint _ | .lb => (true,t :: rest)
+    | _ => (false,ts)
+  | ts => (false,ts)
+
+private def classBody (block : Read (List Stmt)) (parse : Parse) : Nat → Read ClassBody
+  | 0, ts => failAt ts "class element limit"
+  | _+1, ⟨.rc,_,_⟩ :: rest => .ok ((none,[]),rest)
+  | n+1, ⟨.semi,_,_⟩ :: rest => classBody block parse n rest
+  | n+1, ts => do
+    let (isStatic,head) := staticHead ts
+    let (kind,start) := (accessorHead head).getD (.plain,head)
+    let computed := match start with | ⟨.lb,_,_⟩ :: _ => true | _ => false
+    let (name,rest) ← propertyName parse start
+    let fixedName := match name with
+      | .lit v => if computed then none else some v
+      | _ => none
+    let ctor := !isStatic && fixedName == some (keyValue (key "constructor"))
+    if isStatic && fixedName == some (keyValue (key "prototype")) then
+      failAt ts "static class member named prototype"
+    if kind != .plain && ctor then failAt ts "constructor cannot be an accessor"
+    if let ⟨.lp,_,_⟩ :: _ := rest then
+      let (method,tail) ← methodDefinition block (n+1) kind rest
+      let ((found,items),more) ← classBody block parse n tail
+      if ctor then
+        if found.isSome then failAt ts "duplicate class constructor"
+        let .method .plain ps stmts := method | failAt ts "invalid constructor"
+        return ((some (ps,stmts),items),more)
+      return ((found,(isStatic,name,method)::items),more)
+    if kind != .plain then failAt rest "expected accessor parameters"
+    if fixedName == some (keyValue (key "constructor")) then failAt ts "field named constructor"
+    let (value,tail) ← match rest with
+      | ⟨.eq,_,_⟩ :: after => do
+        let (value,tail) ← parse 1 after
+        pure (value.value,tail)
+      | _ => pure (Expr.lit .undef,rest)
+    let ((found,items),more) ← classBody block parse n (← classFieldEnd tail)
+    return ((found,(isStatic,name,value)::items),more)
+
+private def classExpression (block : Read (List Stmt)) (parse : Parse)
+    (budget : Nat) : Read Expr := fun ts => do
+  let (inner,rest) := match ts with
+    | ⟨.word "extends",_,_⟩ :: _ => (none,ts)
+    | ⟨.word name,_,_⟩ :: tail => (some name,tail)
+    | _ => (none,ts)
+  let (parent,tail) ← match rest with
+    | ⟨.word "extends",_,_⟩ :: more => do
+      match more with
+      | ⟨.word "void",_,_⟩ :: _ | ⟨.word "typeof",_,_⟩ :: _ | ⟨.word "delete",_,_⟩ :: _
+      | ⟨.bang,_,_⟩ :: _ | ⟨.op .sub,_,_⟩ :: _ | ⟨.update _,_,_⟩ :: _ =>
+        failAt more "expected left-hand side expression after extends"
+      | _ =>
+        let (p,tail) ← parse 11 more
+        pure (some p.value,tail)
+    | _ => pure (none,rest)
+  let ((ctor,members),more) ← classBody block parse budget (← expect .lc "expected class body" tail)
+  let display := (bytes (inner.getD "")).map Char.toNat
+  return (.classDef inner parent ctor members (some display),more)
+
 -- The grammar distinguishes proto setters from shorthand and computed
 -- data properties even when all three spell the same key at runtime.
 private def field (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts : Tokens) :
@@ -196,8 +267,12 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
   | .word "undefined" => return (.lit .undef, rest)
   | .word "this" => return (.self, rest)
   | .word "function" => functionExpression block budget rest
+  | .word "class" => classExpression block parse budget rest
   | .word "super" =>
     match rest with
+    | ⟨.lp,_,_⟩ :: tail =>
+      let (args,more) ← arguments parse budget tail
+      return (.superCall args,more)
     | ⟨.dot,_,_⟩ :: ⟨.word name,_,_⟩ :: more =>
       return (.superGet (.lit (keyValue (key name))),more)
     | ⟨.lb,_,_⟩ :: tail =>
@@ -287,7 +362,7 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
       let (no, rest) ← parse 1 (← expect .colon "expected ':' in conditional" tail)
       return (⟨.choose left.value yes.value no.value, none⟩, rest)
     | .update increment =>
-      if floor = 10 || t.line then return (left, t :: ts)
+      if floor ≥ 10 || t.line then return (left, t :: ts)
       if !target left.value then failAt (t :: ts) "invalid update target"
       let out := Part.mk (.update increment true left.value) none
       match ts with
@@ -340,6 +415,11 @@ private def climb (block : Read (List Stmt)) : Nat → Parse
       | ⟨.word _,_,_⟩ :: _ => true
       | _ => false
     more (climb block n) floor direct (n+1) ⟨first, none⟩ rest
+
+def classDeclaration (block : Read (List Stmt)) (budget : Nat) : Read Stmt := fun ts => do
+  let (definition,more) ← classExpression block (climb block budget) budget ts
+  let .classDef (some name) .. := definition | failAt ts "class declaration requires a name"
+  return (.declare true name definition,more)
 
 def expression (block : Read (List Stmt)) (budget : Nat) (ts : Tokens) : Result (Expr × Tokens) := do
   let (e, tail) ← climb block budget 1 ts

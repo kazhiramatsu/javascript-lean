@@ -134,7 +134,7 @@ private def nested (expr : Read Expr) (block : Read Stmt) : Nat → Read Stmt
   | 0, ts => failAt ts "statement nesting limit"
   | n+1, ts =>
     match ts with
-    | ⟨.word "let",_,_⟩ :: _ | ⟨.word "const",_,_⟩ :: _ =>
+    | ⟨.word "let",_,_⟩ :: _ | ⟨.word "const",_,_⟩ :: _ | ⟨.word "class",_,_⟩ :: _ =>
       failAt ts "lexical declaration requires a block"
     | _ => statement expr block (nested expr block n) ts
 
@@ -150,7 +150,9 @@ private def statements : Nat → Read (List Stmt)
       let (body, rest) ← statements n more
       return (Lexical.prepare body,rest)
     let expr := expression functionBlock (n+1)
-    let (head, rest) ← statement expr block (nested expr block n) ts
+    let (head, rest) ← match ts with
+      | ⟨.word "class",_,_⟩ :: rest => classDeclaration functionBlock (n+1) rest
+      | _ => statement expr block (nested expr block n) ts
     let (tail, rest) ← statements n rest
     return (head :: tail, rest)
 
