@@ -61,7 +61,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelBufferTrace",
          "JModelViewCreation",
          "JModelViewUpdates",
-         "JModelArrayBrand")
+         "JModelArrayBrand",
+         "JModelBufferAttempts")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1407,6 +1408,26 @@ def mapped(r):
         return "array-brands", NAMESPACE + "Files.buffer_index", (
             "buffer length and index conversion effects"), (
             "all checked index observations")
+    if r.judgment == "BufferAttempt.Verified":
+        return "buffer-attempts", NAMESPACE + "Files.buffer_attempt", (
+            "buffer allocation with reentrant argument conversion"), (
+            "complete observations with the recorded detachment flag")
+    if r.judgment == "BufferSpecies.Pass":
+        return "buffer-attempts", NAMESPACE + "Files.buffer_species", (
+            "the selected constructor and subsequent byte copy"), (
+            "all allocation and copy outcomes")
+    if r.judgment == "TypedSpeciesRegionArgs.Pass":
+        return "buffer-attempts", NAMESPACE + "Files.typed_species_region_args", (
+            "the buffer, offset and optional length sent to the constructor"), (
+            "the recorded argument list for every observed region")
+    if r.judgment == "TypedSpeciesCount.Pass":
+        return "buffer-attempts", NAMESPACE + "Files.typed_species_count", (
+            "typed array species argument counts"), (
+            "an installed constructor and all count observations")
+    if r.judgment == "TypedSpeciesIdentity.Pass":
+        return "buffer-attempts", NAMESPACE + "Files.typed_species_identity", (
+            "the identity of typed species arguments"), (
+            "all returned views and identity assertions")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1524,6 +1545,7 @@ def ledgers(rows, definitions):
                        "view-creation": "concat and view constructor traces",
                        "view-access": "typed species lookup, view changes and array shadowing",
                        "array-brands": "array branding, typed species bounds and buffer creation",
+                       "buffer-attempts": "Buffer reentry and species arguments",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1630,7 +1652,8 @@ def verify_tables(ledger, judgments, names):
             and counts["view-creation"] == 4
             and counts["view-access"] == 6
             and counts["array-brands"] == 7
-            and counts[""] == 1751, "program adapters")
+            and counts["buffer-attempts"] == 6
+            and counts[""] == 1745, "program adapters")
     return counts
 
 

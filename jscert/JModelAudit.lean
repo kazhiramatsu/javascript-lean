@@ -48,6 +48,7 @@ import JModelBufferTrace
 import JModelViewCreation
 import JModelViewUpdates
 import JModelArrayBrand
+import JModelBufferAttempts
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -441,3 +442,8 @@ import JModelArrayBrand
 #print axioms JsProof.JSCert.Registered.Files.typed_species_destination
 #print axioms JsProof.JSCert.Registered.Files.buffer_build
 #print axioms JsProof.JSCert.Registered.Files.buffer_index
+#print axioms JsProof.JSCert.Registered.Files.buffer_attempt
+#print axioms JsProof.JSCert.Registered.Files.buffer_species
+#print axioms JsProof.JSCert.Registered.Files.typed_species_region_args
+#print axioms JsProof.JSCert.Registered.Files.typed_species_count
+#print axioms JsProof.JSCert.Registered.Files.typed_species_identity
