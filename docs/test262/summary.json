@@ -3,9 +3,53 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 29399,
-    "variants": 57646,
+    "files": 29749,
+    "variants": 58346,
     "profiles": {
+      "typedArrayConstructor": {
+        "files": 33,
+        "variants": 66
+      },
+      "typedArrayConcrete": {
+        "files": 22,
+        "variants": 44
+      },
+      "typedArrayConcreteProperty": {
+        "files": 38,
+        "variants": 76
+      },
+      "typedArrayConcreteConstructor": {
+        "files": 11,
+        "variants": 22
+      },
+      "bufferView": {
+        "files": 8,
+        "variants": 16
+      },
+      "bufferViewTyped": {
+        "files": 5,
+        "variants": 10
+      },
+      "bufferResize": {
+        "files": 7,
+        "variants": 14
+      },
+      "bufferUnbound": {
+        "files": 3,
+        "variants": 6
+      },
+      "regExpContext": {
+        "files": 81,
+        "variants": 162
+      },
+      "regExpModeError": {
+        "files": 77,
+        "variants": 154
+      },
+      "regExpInvalid": {
+        "files": 65,
+        "variants": 130
+      },
       "bufferSlice": {
         "files": 33,
         "variants": 66
