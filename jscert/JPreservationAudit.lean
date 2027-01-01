@@ -401,6 +401,25 @@ import JPreservationNumericAccess
 import JPreservationNumericGlobal
 import JPreservationNumericCounter
 import JPreservationNumericWhile
+import JPreservationNumericPrivate
+import JPreservationBridgeCountdownSyntax
+import JPreservationBridgeCountdownTree
+import JPreservationBridgeCountdownFile
+import JPreservationBridgeCountdownWorld
+import JPreservationBridgeCountdownModern
+import JPreservationBridgeCountdownRead
+import JPreservationBridgeCountdownInput
+import JPreservationBridgeCountdownCall
+import JPreservationBridgeCountdownStrict
+import JPreservationBridgeCountdownGlobal
+import JPreservationBridgeCountdownObserve
+import JPreservationBridgeCountdownMirror
+import JPreservationBridgeCountdownPair
+import JPreservationBridgeCountdownHistory
+import JPreservationBridgeCountdownEach
+import JPreservationBridgeCountdownEvidence
+import JPreservationBridgeCountdownExamples
+import JPreservationBridgeCountdownUse
 #print axioms JsProof.JSCert.ExactArithmetic.fraction
 #print axioms JsProof.JSCert.ExactArithmetic.positive
 #print axioms JsProof.JSCert.ExactArithmetic.finite_numeric
@@ -2783,3 +2802,67 @@ import JPreservationNumericWhile
 #print axioms JsProof.JSCert.Typed.Invariant.Numeric.Count.ready
 #print axioms JsProof.JSCert.Typed.Invariant.Numeric.Count.schedule
 #print axioms JsProof.JSCert.Typed.Invariant.Numeric.Count.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.PrivateFrame.trans
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.private_access
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.named
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.continues
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.init_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.test_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.entries
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.script
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.term_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.original
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.annotated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.declared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.reserve
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.setup
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.installed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.unrelated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.subtract
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.evaluates
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.recorded
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.decoded
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Shared.names
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.selected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.agreement
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.configured
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Work.call
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Program.isolated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Available.bind
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Available.shared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.modern_step
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Modern.private_globals
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Modern.shared_globals
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.fresh
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Matches.presence
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Mirror.initialGlobal
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Mirror.available
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Mirror.next
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Ready.initial
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Ready.step
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.step_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Pairing.later
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.history
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.History.last_state
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.History.strict_frame
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.History.shared_frame
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.History.strict_count
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.History.retains
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.History.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Pairing.classifies
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.Evidence.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.checked
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.replay
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.expected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.selected_all
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.compared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.wrong_counter
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.wrong_test
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.wrong_target
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.abrupt_body
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.wrong_answer
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.checked_history
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.replay_all
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.repeated

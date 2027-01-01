@@ -117,17 +117,24 @@ and result-vector proofs. The non-strict receipt also proves the
 final global correspondence and preservation of the environment and
 allocation cursor.
 
+The `Countdown` bridge covers `while/cptn-iter.js`. In each mode
+it checks both assertions and links the evaluations by a single
+execution history from the initial state. The empty loop body
+preserves the preceding completion in the historical model. The
+modern assertion expects `undefined`. The second body produces 3
+in both models.
+
 A legacy `F` requires `some false` on a covered comparison and the
 corresponding indexed semantics. The modern assertion must still pass.
-The manifest requests 15 StringExotic and 44 CompletionFlow files in
+The manifest requests 15 StringExotic and 45 CompletionFlow files in
 two modes, plus two `completionFlowSloppy` files with the `noStrict`
 flag. Those two rows must have empty strict fields. The three
 formerly strict-only comparisons now require both modes in
 `source-cases-results.csv`. The previous
 `source-cases-partial-results.csv` remains as a header-only output.
 
-The expected totals for 61 files and 120 modes are 384 modern successes,
-197 historical agreements and 187 historical differences. Only a
+The expected totals for 62 files and 122 modes are 388 modern successes,
+199 historical agreements and 189 historical differences. Only a
 successful Actions replay of the pinned sources confirms these totals.
 This job uses no native JS engine and adds no new JS conformance count.
 
