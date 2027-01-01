@@ -63,7 +63,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelViewUpdates",
          "JModelArrayBrand",
          "JModelBufferAttempts",
-         "JModelBufferWindow")
+         "JModelBufferWindow",
+         "JModelBufferViews")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1441,6 +1442,34 @@ def mapped(r):
         return "buffer-regions", NAMESPACE + "Files.buffer_move", (
             "buffer transfer and detachment"), (
             "all observed bytes and object slots")
+    if r.judgment == "TypedArrayConstructors.Pass":
+        return "typed-view-inputs", NAMESPACE + "Files.typed_array_constructor", (
+            "array argument evaluation before construction"), (
+            "the argument cursor and rejection for every call world")
+    if r.judgment == "TypedArrayConcrete.PassWith":
+        return "typed-view-inputs", NAMESPACE + "Files.typed_array_concrete", (
+            "concrete typed array allocation and prototype operations"), (
+            "the exact helper and every checked assertion")
+    if r.judgment == "BufferView.Verified":
+        return "typed-view-inputs", NAMESPACE + "Files.buffer_view", (
+            "buffer view and factory recognition"), (
+            "all observations and the typed dispatch flag")
+    if r.judgment == "BufferBoundary.Verified":
+        return "typed-view-inputs", NAMESPACE + "Files.buffer_boundary", (
+            "buffer access at the shared growth boundary"), (
+            "the selected reference and mode-specific effects")
+    if r.judgment == "RegExpContext.Pass":
+        return "typed-view-inputs", NAMESPACE + "Files.reg_exp_context", (
+            "regular expression conversion and a second exec lookup"), (
+            "a trace with the original flags")
+    if r.judgment == "RegExpModeError.Pass":
+        return "typed-view-inputs", NAMESPACE + "Files.reg_exp_mode_error", (
+            "grammar errors with the selected Unicode mode"), (
+            "matching error and catch observations")
+    if r.judgment == "RegExpInvalid.Pass":
+        return "typed-view-inputs", NAMESPACE + "Files.reg_exp_invalid", (
+            "construction with invalid pattern text"), (
+            "the matching exception and no later exec call")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1560,6 +1589,7 @@ def ledgers(rows, definitions):
                        "array-brands": "array branding, typed species bounds and buffer creation",
                        "buffer-attempts": "Buffer reentry and species arguments",
                        "buffer-regions": "Buffer observations and regular expression result comparisons",
+                       "typed-view-inputs": "Typed array constructors, buffer views and regular expression errors",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1668,7 +1698,8 @@ def verify_tables(ledger, judgments, names):
             and counts["array-brands"] == 7
             and counts["buffer-attempts"] == 6
             and counts["buffer-regions"] == 3
-            and counts[""] == 1742, "program adapters")
+            and counts["typed-view-inputs"] == 11
+            and counts[""] == 1731, "program adapters")
     return counts
 
 

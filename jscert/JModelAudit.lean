@@ -50,6 +50,7 @@ import JModelViewUpdates
 import JModelArrayBrand
 import JModelBufferAttempts
 import JModelBufferWindow
+import JModelBufferViews
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -451,3 +452,10 @@ import JModelBufferWindow
 #print axioms JsProof.JSCert.Registered.Files.reg_exp_array
 #print axioms JsProof.JSCert.Registered.Files.buffer_slice
 #print axioms JsProof.JSCert.Registered.Files.buffer_move
+#print axioms JsProof.JSCert.Registered.Files.typed_array_constructor
+#print axioms JsProof.JSCert.Registered.Files.typed_array_concrete
+#print axioms JsProof.JSCert.Registered.Files.buffer_view
+#print axioms JsProof.JSCert.Registered.Files.buffer_boundary
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_context
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_mode_error
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_invalid
