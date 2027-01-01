@@ -1,6 +1,6 @@
 # JSCert port verification status
 
-The latest driver evidence covers `31836ac16cfb8608266a02da156ec6a9dc2218fd`.
+The latest driver evidence covers `bb04b996d86bb971597453622ab6f616d0c53c9b`.
 Evidence is tied to the revisions in the run table. The latest extensions
 are awaiting the combined replay. [Earlier results and failure
 diagnoses](REPLAY-HISTORY.md) include the initial bundle and the first
@@ -370,6 +370,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Closure frames, inherited visits and typed prototypes](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53207969525) | `5f8a9a33` | 387 files in 774 modes. No disagreements or kernel-only cases. |
+| [Driver including linked modules and optional chain contracts](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53205860901) | `bb04b996` | All 41 Rust tests passed. The Flow audit checked 1,233 entries and 4,619 Node observations. The driver completed in 736 seconds. |
 | [Unicode property samples and typed locations](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53207413476) | `321aa680` | 484 agreeing files in 968 modes. The 158 observed differences across 79 pinned property escape files stay excluded. No new findings or kernel-only cases. |
 | [Mutations, shared bytes, typed receiver checks and asynchronous order](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53206741072) | `36e01636` | 325 files in 650 modes. Six asynchronous observations and no disagreements or kernel-only cases. |
 | [Effectful array searches, byte operations and async receivers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53206443936) | `b6fed3ab` | 458 files in 912 modes. Six asynchronous observations and no disagreements or kernel-only cases. |

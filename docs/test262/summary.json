@@ -3,9 +3,21 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 27409,
-    "variants": 53706,
+    "files": 27796,
+    "variants": 54480,
     "profiles": {
+      "arrayCallbackFrames": {
+        "files": 229,
+        "variants": 458
+      },
+      "inheritedCallback": {
+        "files": 72,
+        "variants": 144
+      },
+      "typedArrayInheritance": {
+        "files": 86,
+        "variants": 172
+      },
       "propertyEscapes": {
         "files": 362,
         "variants": 724
