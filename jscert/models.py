@@ -204,6 +204,10 @@ def mapped(r):
         return "binding-file", NAMESPACE + "Files.bindings", (
             "binding heap, scope, iterator state, checks and events on completion or expected failure"), (
             "profile primitives, setup, exact property helper flag and pattern depth")
+    if r.judgment == "AsyncBinding.Pass":
+        return "async-parameters", NAMESPACE + "Files.async_parameters", (
+            "binding state, first request, ordered reactions, final capabilities and host verdict"), (
+            "profile generator, observer and source grammar with the exact helper flag")
     if r.judgment == "Completions.Pass":
         return "direct-eval", NAMESPACE + "Files.completions", (
             "ordered raw completions, comparison values, events, messages and final caller bindings"), (
@@ -257,6 +261,7 @@ def ledgers(rows, definitions):
                        "module-graph": "extension to arbitrary module hosts and live bindings",
                        "callback-file": "independent proof of every supplied callback and property primitive",
                        "binding-file": "full destructuring grammar and external iterator implementations",
+                       "async-parameters": "general yield and external thenable resolution",
                        "direct-eval": "correspondence for each selected nested evaluator",
                        "string-index": "unrestricted signed conversion and exotic-object traces outside the gate",
                        "": "no translation of this profile to the common machine"}[common]))
@@ -314,7 +319,8 @@ def verify_tables(ledger, judgments, names):
             and counts["assertions"] == 1 and counts["runtime-script"] == 1
             and counts["module-graph"] == 2 and counts["callback-file"] == 3
             and counts["direct-eval"] == 4 and counts["string-index"] == 3
-            and counts["binding-file"] == 3 and counts[""] == 2192, "program adapters")
+            and counts["binding-file"] == 3 and counts["async-parameters"] == 3
+            and counts[""] == 2189, "program adapters")
     return counts
 
 

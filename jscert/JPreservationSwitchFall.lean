@@ -20,7 +20,7 @@ theorem bypass (actual : Transfer st o r) {k : String} {xs : List T} {i : Tag}
     (shape : p.val = .node k xs) (nz : k ≠ "") (head : tag k = i)
     (ok : xs.all T.ok = true)
     (seen : outAt (.node k xs) = present o.val)
-    (free : caught (.node k xs) = false) (safe : k ≠ "stat_try_1")
+    (free : caught (.node k xs) = false) (safe : k ≠ "stat_try_1" ∧ k ≠ "stat_for_5")
     (never : ∀ {z : Ext} {u : Out}, z.val = .node k xs → Clause cfg i st cx z u → False) :
     Exact cfg st cx p o := by
   have valid : p.val.ok = true := by rw [shape,T.ok]; exact ok

@@ -230,6 +230,13 @@ import JPreservationBridgeDefaultLayout
 import JPreservationBridgeDefaultRead
 import JPreservationBridgeDefaultExamples
 import JPreservationBridgeDefaultUse
+import JPreservationForInBoundary
+import JPreservationForStart
+import JPreservationForGuard
+import JPreservationForReview
+import JPreservationForBody
+import JPreservationForCorrection
+import JPreservationForUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1694,3 +1701,47 @@ import JPreservationBridgeDefaultUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.DefaultCases.rejects_unvisited
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.DefaultCases.all_agreement
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.DefaultCases.replay_all
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.uncovered
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.for_in
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.for_in_var
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.false_receipt
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.no_init
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.no_init_clean
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.some_value
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.some_clean
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.optional_inj
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.begin_empty
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.unchecked
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.tested
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.receipt_clean
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.invert
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.idle
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.active
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.body_form
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.body_source
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.statement_form
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.source
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.record_form
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.complete
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.regular
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.received
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.target
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.save
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.pending_form
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.pending_clean
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.jump_guard
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.climb
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.discarded
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.taken
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.different
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.overlap
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.body
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.must_visit
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.pending
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.consume
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.blocked
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.divergence
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.exit_exact
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.repaired
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.fixed_and_preserved
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.initial_repair

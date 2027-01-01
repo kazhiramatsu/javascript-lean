@@ -98,6 +98,9 @@ MODULES = (
     "JPreservationBridgeDefaultFall", "JPreservationBridgeDefaultAfter", "JPreservationBridgeDefaultWalk",
     "JPreservationBridgeDefaultSearch", "JPreservationBridgeDefaultChoice", "JPreservationBridgeDefaultLayout",
     "JPreservationBridgeDefaultRead", "JPreservationBridgeDefaultExamples", "JPreservationBridgeDefaultUse",
+    "JPreservationForInBoundary", "JPreservationForStart", "JPreservationForGuard",
+    "JPreservationForReview", "JPreservationForBody", "JPreservationForCorrection",
+    "JPreservationForUse",
 )
 
 

@@ -19,7 +19,7 @@ ROOTS = (
     "Test262StringExotic", "ObjectApplyArguments", "Test262ThrowValueLaws",
     "Test262CompletionFlow", "Test262Reflexivity", "Test262NumericInvalid",
     "Test262CallbackBranch", "Test262Accessor", "Test262TypedSetPrimitive",
-    "Test262BindingCorrect",
+    "Test262BindingCorrect", "Test262AsyncBinding", "Test262AsyncForBinding",
 )
 
 

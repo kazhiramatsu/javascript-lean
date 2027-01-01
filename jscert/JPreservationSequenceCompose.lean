@@ -38,7 +38,7 @@ theorem Last.admits (entry mid : St) (cx : Ctx) (stmt : Stmt) (prior : Out)
     have clean : step.val.ok = true := by rw [code,T.ok]; exact both_ok ok src.clean
     exact ⟨prior,propagate cfg entry cx clean state complete doneBefore abrupt
       (by rw [code]; rfl) (by rw [code]; rfl)
-      (by rw [code]; exact (by decide : "stat_block_1" ≠ "stat_try_1"))⟩
+      (by rw [code]; exact (by decide : "stat_block_1" ≠ "stat_try_1" ∧ "stat_block_1" ≠ "stat_for_5"))⟩
   | @evaluate value _ _ result saved eff =>
     let slot : E .t_resvalue := ⟨value,saved.normal.typed state⟩
     have same : prior = F.out_ter_2 mid slot :=

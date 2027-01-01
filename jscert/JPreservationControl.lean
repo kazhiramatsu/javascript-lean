@@ -31,6 +31,20 @@ inductive Tag where
   | stat_while_4
   | stat_while_5
   | stat_while_6
+  | stat_for
+  | stat_for_1
+  | stat_for_2
+  | stat_for_3
+  | stat_for_4
+  | stat_for_5
+  | stat_for_6
+  | stat_for_7
+  | stat_for_8
+  | stat_for_9
+  | stat_for_var
+  | stat_for_var_1
+  | stat_with
+  | stat_with_1
   | stat_switch
   | stat_switch_1
   | stat_switch_2
@@ -83,6 +97,20 @@ def tag : String → Tag
   | "stat_while_4" => .stat_while_4
   | "stat_while_5" => .stat_while_5
   | "stat_while_6" => .stat_while_6
+  | "stat_for" => .stat_for
+  | "stat_for_1" => .stat_for_1
+  | "stat_for_2" => .stat_for_2
+  | "stat_for_3" => .stat_for_3
+  | "stat_for_4" => .stat_for_4
+  | "stat_for_5" => .stat_for_5
+  | "stat_for_6" => .stat_for_6
+  | "stat_for_7" => .stat_for_7
+  | "stat_for_8" => .stat_for_8
+  | "stat_for_9" => .stat_for_9
+  | "stat_for_var" => .stat_for_var
+  | "stat_for_var_1" => .stat_for_var_1
+  | "stat_with" => .stat_with
+  | "stat_with_1" => .stat_with_1
   | "stat_switch" => .stat_switch
   | "stat_switch_1" => .stat_switch_1
   | "stat_switch_2" => .stat_switch_2
@@ -234,6 +262,79 @@ inductive Layer (child : Judgment → Prop) :
       ((F.res_type_1 v6) = (F.restype_normal_0)) →
       child (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7) →
       Layer child .stat_while_6 v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) v7
+  | red_stat_for_none (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E (.opt .t_expr)) (v4 : E (.opt .t_expr)) (v5 : E .t_stat) (v6 : E .t_out) :
+      child (.stat v0 v1 (F.stat_for_2_5 v2 (F.resvalue_empty_0) v3 v4 v5) v6) →
+      Layer child .stat_for v0 v1 (F.stat_for_5 v2 (F.None_0) v3 v4 v5) v6
+  | red_stat_for_some (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E (.opt .t_expr)) (v5 : E (.opt .t_expr)) (v6 : E .t_stat) (v7 : E .t_out) (v8 : E (.reply .t_value)) :
+      child (.spec v0 v1 (F.spec_expr_get_value_1 v3) v8) →
+      child (.stat v0 v1 (F.stat_for_1_5 v2 v8 v4 v5 v6) v7) →
+      Layer child .stat_for v0 v1 (F.stat_for_5 v2 (F.Some_1 v3) v4 v5 v6) v7
+  | red_stat_for_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_value) (v5 : E (.opt .t_expr)) (v6 : E (.opt .t_expr)) (v7 : E .t_stat) (v8 : E .t_out) :
+      child (.stat v1 v2 (F.stat_for_2_5 v3 (F.resvalue_empty_0) v5 v6 v7) v8) →
+      Layer child .stat_for_1 v0 v2 (F.stat_for_1_5 v3 (F.ret_2 v1 v4) v5 v6 v7) v8
+  | red_stat_for_2_none (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_resvalue) (v4 : E (.opt .t_expr)) (v5 : E .t_stat) (v6 : E .t_out) :
+      child (.stat v0 v1 (F.stat_for_4_5 v2 v3 (F.None_0) v4 v5) v6) →
+      Layer child .stat_for_2 v0 v1 (F.stat_for_2_5 v2 v3 (F.None_0) v4 v5) v6
+  | red_stat_for_2_some (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_resvalue) (v4 : E .t_expr) (v5 : E (.opt .t_expr)) (v6 : E .t_stat) (v7 : E .t_out) (v8 : E (.reply .t_value)) :
+      child (.spec v0 v1 (F.spec_expr_get_value_conv_2 (F.spec_to_boolean_0) v4) v8) →
+      child (.stat v0 v1 (F.stat_for_3_6 v2 v3 v4 v8 v5 v6) v7) →
+      Layer child .stat_for_2 v0 v1 (F.stat_for_2_5 v2 v3 (F.Some_1 v4) v5 v6) v7
+  | red_stat_for_3_false (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_resvalue) (v5 : E .t_expr) (v6 : E (.opt .t_expr)) (v7 : E .t_stat) :
+      Layer child .stat_for_3 v0 v2 (F.stat_for_3_6 v3 v4 v5 (F.vret_2 v1 (F.false_0)) v6 v7) (F.out_ter_2 v1 v4)
+  | red_stat_for_3_not_false (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_resvalue) (v5 : E .t_expr) (v6 : E .t_value) (v7 : E (.opt .t_expr)) (v8 : E .t_stat) (v9 : E .t_out) :
+      (v6 ≠ (F.false_0)) →
+      child (.stat v1 v2 (F.stat_for_4_5 v3 v4 (F.Some_1 v5) v7 v8) v9) →
+      Layer child .stat_for_3 v0 v2 (F.stat_for_3_6 v3 v4 v5 (F.vret_2 v1 v6) v7 v8) v9
+  | red_stat_for_4 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_resvalue) (v4 : E (.opt .t_expr)) (v5 : E (.opt .t_expr)) (v6 : E .t_stat) (v7 : E .t_out) (v8 : E .t_out) :
+      child (.stat v0 v1 v6 v8) →
+      child (.stat v0 v1 (F.stat_for_5_6 v2 v3 v4 v8 v5 v6) v7) →
+      Layer child .stat_for_4 v0 v1 (F.stat_for_4_5 v2 v3 v4 v5 v6) v7
+  | red_stat_for_5 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_resvalue) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E (.opt .t_expr)) (v8 : E (.opt .t_expr)) (v9 : E .t_stat) (v10 : E .t_out) :
+      (v5 = (choose ((F.res_value_1 v6) ≠ (F.resvalue_empty_0)) (F.res_value_1 v6) v4)) →
+      child (.stat v1 v2 (F.stat_for_6_6 v3 v5 v7 v8 v9 v6) v10) →
+      Layer child .stat_for_5 v0 v2 (F.stat_for_5_6 v3 v4 v7 (F.out_ter_2 v1 v6) v8 v9) v10
+  | red_stat_for_6_break (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_resvalue) (v4 : E .t_res) (v5 : E (.opt .t_expr)) (v6 : E (.opt .t_expr)) (v7 : E .t_stat) :
+      (((F.res_type_1 v4) = (F.restype_break_0)) ∧ (holds (F.res_label_in_2 v4 v2))) →
+      Layer child .stat_for_6 v0 v1 (F.stat_for_6_6 v2 v3 v5 v6 v7 v4) (F.out_ter_2 v0 v3)
+  | red_stat_for_6_not_break (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_resvalue) (v4 : E .t_res) (v5 : E (.opt .t_expr)) (v6 : E (.opt .t_expr)) (v7 : E .t_stat) (v8 : E .t_out) :
+      (((F.res_type_1 v4) ≠ (F.restype_break_0)) ∨ (¬ (holds (F.res_label_in_2 v4 v2)))) →
+      child (.stat v0 v1 (F.stat_for_7_6 v2 v3 v5 v6 v7 v4) v8) →
+      Layer child .stat_for_6 v0 v1 (F.stat_for_6_6 v2 v3 v5 v6 v7 v4) v8
+  | red_stat_for_7_abort (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_resvalue) (v4 : E .t_res) (v5 : E (.opt .t_expr)) (v6 : E (.opt .t_expr)) (v7 : E .t_stat) :
+      ((F.res_type_1 v4) ≠ (F.restype_normal_0)) →
+      (((F.res_type_1 v4) ≠ (F.restype_continue_0)) ∨ (¬ (holds (F.res_label_in_2 v4 v2)))) →
+      Layer child .stat_for_7 v0 v1 (F.stat_for_7_6 v2 v3 v5 v6 v7 v4) (F.out_ter_2 v0 v4)
+  | red_stat_for_7_continue (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_resvalue) (v4 : E .t_res) (v5 : E (.opt .t_expr)) (v6 : E (.opt .t_expr)) (v7 : E .t_stat) (v8 : E .t_out) :
+      (((F.res_type_1 v4) = (F.restype_normal_0)) ∨ (((F.res_type_1 v4) = (F.restype_continue_0)) ∧ (holds (F.res_label_in_2 v4 v2)))) →
+      child (.stat v0 v1 (F.stat_for_8_5 v2 v3 v5 v6 v7) v8) →
+      Layer child .stat_for_7 v0 v1 (F.stat_for_7_6 v2 v3 v5 v6 v7 v4) v8
+  | red_stat_for_8_none (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_resvalue) (v4 : E (.opt .t_expr)) (v5 : E .t_stat) (v6 : E .t_out) :
+      child (.stat v0 v1 (F.stat_for_2_5 v2 v3 v4 (F.None_0) v5) v6) →
+      Layer child .stat_for_8 v0 v1 (F.stat_for_8_5 v2 v3 v4 (F.None_0) v5) v6
+  | red_stat_for_8_some (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_resvalue) (v4 : E (.opt .t_expr)) (v5 : E .t_expr) (v6 : E .t_stat) (v7 : E .t_out) (v8 : E (.reply .t_value)) :
+      child (.spec v0 v1 (F.spec_expr_get_value_1 v5) v8) →
+      child (.stat v0 v1 (F.stat_for_9_6 v2 v3 v4 v5 v8 v6) v7) →
+      Layer child .stat_for_8 v0 v1 (F.stat_for_8_5 v2 v3 v4 (F.Some_1 v5) v6) v7
+  | red_stat_for_9 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_resvalue) (v5 : E .t_value) (v6 : E (.opt .t_expr)) (v7 : E .t_expr) (v8 : E .t_stat) (v9 : E .t_out) :
+      child (.stat v1 v2 (F.stat_for_2_5 v3 v4 v6 (F.Some_1 v7) v8) v9) →
+      Layer child .stat_for_9 v0 v2 (F.stat_for_9_6 v3 v4 v6 v7 (F.vret_2 v1 v5) v8) v9
+  | red_stat_for_var (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E (.seq (.pair .t_string (.opt .t_expr)))) (v4 : E (.opt .t_expr)) (v5 : E (.opt .t_expr)) (v6 : E .t_stat) (v7 : E .t_out) (v8 : E .t_out) :
+      child (.stat v0 v1 (F.stat_var_decl_1 v3) v8) →
+      child (.stat v0 v1 (F.stat_for_var_1_5 v8 v2 v4 v5 v6) v7) →
+      Layer child .stat_for_var v0 v1 (F.stat_for_var_5 v2 v3 v4 v5 v6) v7
+  | red_stat_for_var_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E (.seq .t_label)) (v5 : E (.opt .t_expr)) (v6 : E (.opt .t_expr)) (v7 : E .t_stat) (v8 : E .t_out) :
+      child (.stat v1 v2 (F.stat_for_2_5 v4 (F.resvalue_empty_0) v5 v6 v7) v8) →
+      Layer child .stat_for_var_1 v0 v2 (F.stat_for_var_1_5 (F.out_ter_2 v1 v3) v4 v5 v6 v7) v8
+  | red_stat_with (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_stat) (v4 : E (.reply .t_value)) (v5 : E .t_out) :
+      child (.spec v0 v1 (F.spec_expr_get_value_conv_2 (F.spec_to_object_0) v2) v4) →
+      child (.stat v0 v1 (F.stat_with_1_2 v3 v4) v5) →
+      Layer child .stat_with v0 v1 (F.stat_with_2 v2 v3) v5
+  | red_stat_with_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_stat) (v5 : E .t_object_loc) (v6 : E .t_out) (v7 : E (.seq .t_env_loc)) (v8 : E (.seq .t_env_loc)) (v9 : E .t_execution_ctx) :
+      (v7 = (F.execution_ctx_lexical_env_1 v3)) →
+      ((F.sym42 v8 v2) = (F.lexical_env_alloc_object_4 v1 v7 v5 (F.provide_this_true_0))) →
+      (v9 = (F.execution_ctx_with_lex_2 v3 v8)) →
+      child (.stat v2 v9 v4 v6) →
+      Layer child .stat_with_1 v0 v3 (F.stat_with_1_2 v4 (F.vret_2 v1 v5)) v6
   | red_stat_switch (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_out) (v4 : E .t_switchbody) (v5 : E (.seq .t_label)) (v6 : E (.reply .t_value)) :
       child (.spec v0 v1 (F.spec_expr_get_value_1 v2) v6) →
       child (.stat v0 v1 (F.stat_switch_1_3 v6 v5 v4) v3) →
@@ -542,41 +643,41 @@ private theorem family02 (h : Execution.Family02 cfg (.stat s c e o) xs)
   | red_stat_while_6_normal v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
     exact listed (k := "stat_while_6") [v2.val, v3.val, v4.val, v5.val, v6.val] r980 rfl (.red_stat_while_6_normal s c v2 v3 v4 v5 v6 o h0 (first children))
   | red_stat_for_none v0 v1 v2 v3 v4 v5 v6 =>
-    exact listed (k := "stat_for") [v2.val, (F.None_0).val, v3.val, v4.val, v5.val] r920 rfl .untracked
+    exact listed (k := "stat_for") [v2.val, (F.None_0).val, v3.val, v4.val, v5.val] r920 rfl (.red_stat_for_none s c v2 v3 v4 v5 o (first children))
   | red_stat_for_some v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_for") [v2.val, (F.Some_1 v3).val, v4.val, v5.val, v6.val] r920 rfl .untracked
+    exact listed (k := "stat_for") [v2.val, (F.Some_1 v3).val, v4.val, v5.val, v6.val] r920 rfl (.red_stat_for_some s c v2 v3 v4 v5 v6 o v8 (first children) (second children))
   | red_stat_for_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_for_1") [v3.val, (F.ret_2 v1 v4).val, v5.val, v6.val, v7.val] r921 rfl .untracked
+    exact listed (k := "stat_for_1") [v3.val, (F.ret_2 v1 v4).val, v5.val, v6.val, v7.val] r921 rfl (.red_stat_for_1 s v1 c v3 v4 v5 v6 v7 o (first children))
   | red_stat_for_2_none v0 v1 v2 v3 v4 v5 v6 =>
-    exact listed (k := "stat_for_2") [v2.val, v3.val, (F.None_0).val, v4.val, v5.val] r922 rfl .untracked
+    exact listed (k := "stat_for_2") [v2.val, v3.val, (F.None_0).val, v4.val, v5.val] r922 rfl (.red_stat_for_2_none s c v2 v3 v4 v5 o (first children))
   | red_stat_for_2_some v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_for_2") [v2.val, v3.val, (F.Some_1 v4).val, v5.val, v6.val] r922 rfl .untracked
+    exact listed (k := "stat_for_2") [v2.val, v3.val, (F.Some_1 v4).val, v5.val, v6.val] r922 rfl (.red_stat_for_2_some s c v2 v3 v4 v5 v6 o v8 (first children) (second children))
   | red_stat_for_3_false v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_for_3") [v3.val, v4.val, v5.val, (F.vret_2 v1 (F.false_0)).val, v6.val, v7.val] r923 rfl .untracked
+    exact listed (k := "stat_for_3") [v3.val, v4.val, v5.val, (F.vret_2 v1 (F.false_0)).val, v6.val, v7.val] r923 rfl (.red_stat_for_3_false s v1 c v3 v4 v5 v6 v7)
   | red_stat_for_3_not_false v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 =>
-    exact listed (k := "stat_for_3") [v3.val, v4.val, v5.val, (F.vret_2 v1 v6).val, v7.val, v8.val] r923 rfl .untracked
+    exact listed (k := "stat_for_3") [v3.val, v4.val, v5.val, (F.vret_2 v1 v6).val, v7.val, v8.val] r923 rfl (.red_stat_for_3_not_false s v1 c v3 v4 v5 v6 v7 v8 o h0 (first children))
   | red_stat_for_4 v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_for_4") [v2.val, v3.val, v4.val, v5.val, v6.val] r924 rfl .untracked
+    exact listed (k := "stat_for_4") [v2.val, v3.val, v4.val, v5.val, v6.val] r924 rfl (.red_stat_for_4 s c v2 v3 v4 v5 v6 o v8 (first children) (second children))
   | red_stat_for_5 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 h0 =>
-    exact listed (k := "stat_for_5") [v3.val, v4.val, v7.val, (F.out_ter_2 v1 v6).val, v8.val, v9.val] r925 rfl .untracked
+    exact listed (k := "stat_for_5") [v3.val, v4.val, v7.val, (F.out_ter_2 v1 v6).val, v8.val, v9.val] r925 rfl (.red_stat_for_5 s v1 c v3 v4 v5 v6 v7 v8 v9 o h0 (first children))
   | red_stat_for_6_break v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
-    exact listed (k := "stat_for_6") [v2.val, v3.val, v5.val, v6.val, v7.val, v4.val] r926 rfl .untracked
+    exact listed (k := "stat_for_6") [v2.val, v3.val, v5.val, v6.val, v7.val, v4.val] r926 rfl (.red_stat_for_6_break s c v2 v3 v4 v5 v6 v7 h0)
   | red_stat_for_6_not_break v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 =>
-    exact listed (k := "stat_for_6") [v2.val, v3.val, v5.val, v6.val, v7.val, v4.val] r926 rfl .untracked
+    exact listed (k := "stat_for_6") [v2.val, v3.val, v5.val, v6.val, v7.val, v4.val] r926 rfl (.red_stat_for_6_not_break s c v2 v3 v4 v5 v6 v7 o h0 (first children))
   | red_stat_for_7_abort v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 =>
-    exact listed (k := "stat_for_7") [v2.val, v3.val, v5.val, v6.val, v7.val, v4.val] r927 rfl .untracked
+    exact listed (k := "stat_for_7") [v2.val, v3.val, v5.val, v6.val, v7.val, v4.val] r927 rfl (.red_stat_for_7_abort s c v2 v3 v4 v5 v6 v7 h0 h1)
   | red_stat_for_7_continue v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 =>
-    exact listed (k := "stat_for_7") [v2.val, v3.val, v5.val, v6.val, v7.val, v4.val] r927 rfl .untracked
+    exact listed (k := "stat_for_7") [v2.val, v3.val, v5.val, v6.val, v7.val, v4.val] r927 rfl (.red_stat_for_7_continue s c v2 v3 v4 v5 v6 v7 o h0 (first children))
   | red_stat_for_8_none v0 v1 v2 v3 v4 v5 v6 =>
-    exact listed (k := "stat_for_8") [v2.val, v3.val, v4.val, (F.None_0).val, v5.val] r928 rfl .untracked
+    exact listed (k := "stat_for_8") [v2.val, v3.val, v4.val, (F.None_0).val, v5.val] r928 rfl (.red_stat_for_8_none s c v2 v3 v4 v5 o (first children))
   | red_stat_for_8_some v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_for_8") [v2.val, v3.val, v4.val, (F.Some_1 v5).val, v6.val] r928 rfl .untracked
+    exact listed (k := "stat_for_8") [v2.val, v3.val, v4.val, (F.Some_1 v5).val, v6.val] r928 rfl (.red_stat_for_8_some s c v2 v3 v4 v5 v6 o v8 (first children) (second children))
   | red_stat_for_9 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 =>
-    exact listed (k := "stat_for_9") [v3.val, v4.val, v6.val, v7.val, (F.vret_2 v1 v5).val, v8.val] r929 rfl .untracked
+    exact listed (k := "stat_for_9") [v3.val, v4.val, v6.val, v7.val, (F.vret_2 v1 v5).val, v8.val] r929 rfl (.red_stat_for_9 s v1 c v3 v4 v5 v6 v7 v8 o (first children))
   | red_stat_for_var v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_for_var") [v2.val, v3.val, v4.val, v5.val, v6.val] r930 rfl .untracked
+    exact listed (k := "stat_for_var") [v2.val, v3.val, v4.val, v5.val, v6.val] r930 rfl (.red_stat_for_var s c v2 v3 v4 v5 v6 o v8 (first children) (second children))
   | red_stat_for_var_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_for_var_1") [(F.out_ter_2 v1 v3).val, v4.val, v5.val, v6.val, v7.val] r931 rfl .untracked
+    exact listed (k := "stat_for_var_1") [(F.out_ter_2 v1 v3).val, v4.val, v5.val, v6.val, v7.val] r931 rfl (.red_stat_for_var_1 s v1 c v3 v4 v5 v6 v7 o (first children))
   | red_stat_continue v0 v1 v2 =>
     exact listed (k := "stat_continue") [v2.val] r908 rfl .untracked
   | red_stat_break v0 v1 v2 =>
@@ -592,9 +693,9 @@ private theorem family03 (h : Execution.Family03 cfg (.stat s c e o) xs)
   | red_stat_return_1 v0 v1 v2 v3 =>
     exact listed (k := "stat_return_1") [(F.ret_2 v1 v3).val] r937 rfl .untracked
   | red_stat_with v0 v1 v2 v3 v4 v5 =>
-    exact listed (k := "stat_with") [v2.val, v3.val] r981 rfl .untracked
+    exact listed (k := "stat_with") [v2.val, v3.val] r981 rfl (.red_stat_with s c v2 v3 v4 o (first children) (second children))
   | red_stat_with_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1 h2 =>
-    exact listed (k := "stat_with_1") [v4.val, (F.vret_2 v1 v5).val] r982 rfl .untracked
+    exact listed (k := "stat_with_1") [v4.val, (F.vret_2 v1 v5).val] r982 rfl (.red_stat_with_1 s v1 v2 c v4 v5 o v7 v8 v9 h0 h1 h2 (first children))
   | red_stat_switch v0 v1 v2 v3 v4 v5 v6 =>
     exact listed (k := "stat_switch") [v5.val, v2.val, v4.val] r938 rfl (.red_stat_switch s c v2 o v4 v5 v6 (first children) (second children))
   | red_stat_switch_1_nodefault v0 v1 v2 v3 v4 v5 v6 v7 =>

@@ -142,10 +142,11 @@ theorem propagation (cfg : Input) {s : State} {c : Typed.Context}
     intro bad
     exact (show no ≠ yes from nofun) (noHit.symm.trans bad)
   have can : Execution.canPropagate labeled := by
-    intro h
-    have tag := h.1
-    rw [labeledForm] at tag
-    exact (by decide : ("stat_label_1" : String) ≠ "stat_try_1") tag
+    unfold Execution.canPropagate
+    rw [labeledForm]
+    rintro (h | h)
+    · exact (by decide : ("stat_label_1" : String) ≠ "stat_try_1") h.1
+    · exact (by decide : ("stat_label_1" : String) ≠ "stat_for_5") h.1
   exact ⟨ok,.infer d (.useFamily00 (.red_stat_abort s c labeled diverges
     exposed stop neg)) (by simp),
     .infer (.useFamily00 (.red_stat_abort s c labeled diverges

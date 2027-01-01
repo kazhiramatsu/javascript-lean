@@ -4,10 +4,13 @@ import JFunctions
 namespace JsProof.JSCert.Typed.Execution
 open Concrete
 
-/-- A terminating completion first visits the try continuation. In
-particular a throw in a try with only a finally cannot bypass it. -/
+/-- A terminating completion first visits the try or loop continuation.
+A throw cannot bypass a finally. A break or continue in a for body
+must update the saved value and test the loop labels before exiting
+(JsInterpreter.v 2237–2264). A divergent result may still propagate. -/
 def canPropagate (p : E .t_ext_stat) : Prop :=
-  ¬ (p.val.tag = "stat_try_1" ∧ (p.val.atN 0).tag = "out_ter")
+  ¬ ((p.val.tag = "stat_try_1" ∧ (p.val.atN 0).tag = "out_ter") ∨
+     (p.val.tag = "stat_for_5" ∧ (p.val.atN 3).tag = "out_ter"))
 
 /-- The mode passed to the parser by run_eval (JsInterpreter.v 1969).
 Badly formed input or context data cannot select either mode. -/

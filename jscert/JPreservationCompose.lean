@@ -51,10 +51,11 @@ theorem exit_exists (cfg : Input) (start after : St) (cx : Ctx)
         rfl
       rw [neg] at intercepted
       cases intercepted
-    · intro caught
-      have eq := caught.1
-      rw [form] at eq
-      exact (by decide : ("stat_try_5" : String) ≠ "stat_try_1") eq
+    · unfold Execution.canPropagate
+      rw [form]
+      rintro (h | h)
+      · exact (by decide : ("stat_try_5" : String) ≠ "stat_try_1") h.1
+      · exact (by decide : ("stat_try_5" : String) ≠ "stat_for_5") h.1
 
 theorem protect_source (p : Source .t_stat body) (h : Source .t_stat f) :
     Source .t_stat (protect body f) :=

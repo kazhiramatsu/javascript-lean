@@ -38,7 +38,8 @@ theorem cannot_skip (b : Bypass e o) (seen : outAt e.val = present (normalOut t 
 theorem propagate (cfg : Input) (st : St) (cx : Ctx)
     (ok : e.val.ok = true) (state : StateOK t) (result : Result t r)
     (out : o.val = done t r) (abrupt : Abrupt r) (identifies : outAt e.val = present o.val)
-    (free : caught e.val = false) (allowed : e.val.tag ≠ "stat_try_1") :
+    (free : caught e.val = false)
+    (allowed : e.val.tag ≠ "stat_try_1" ∧ e.val.tag ≠ "stat_for_5") :
     Execution.Derives cfg (.stat st cx e o) := by
   have clean : o.val.ok = true := out.symm ▸ Outcome.clean (.terminated state result)
   apply Execution.Derives.red_stat_abort
@@ -53,7 +54,7 @@ theorem propagate (cfg : Input) (st : St) (cx : Ctx)
     change op {} "abort_intercepted_stat" [e.val] = yes at test
     rw [compute_eq (v := flag (caught e.val)) r78 (single_ok ok) rfl,free] at test
     cases test
-  · exact fun test => allowed test.1
+  · exact fun test => test.elim (fun h => allowed.1 h.1) (fun h => allowed.2 h.1)
 
 theorem read_result {v : E .t_res} (h : op {} "out_ter" [s,v.val] = done t r) :
     s = t ∧ v.val = r := by

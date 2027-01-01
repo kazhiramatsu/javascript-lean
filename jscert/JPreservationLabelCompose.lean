@@ -42,7 +42,7 @@ theorem continue_exists (cfg : Input) (st after : St) (cx : Ctx)
         rfl
       · rw [code,raw,intercept,matchHit]
       · rw [code]
-        exact (by decide : "stat_label_1" ≠ "stat_try_1")
+        exact (by decide : "stat_label_1" ≠ "stat_try_1" ∧ "stat_label_1" ≠ "stat_for_5")
 
 theorem label_exists (key : Name k) (child : Effect cfg s c p t r) :
     Has .t_stat (wrap k p) ∧ ∃ o, Runs cfg s c (wrap k p) o := by

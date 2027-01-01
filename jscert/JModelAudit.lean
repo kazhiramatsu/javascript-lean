@@ -50,6 +50,7 @@ import JModelStrings
 #print axioms JsProof.JSCert.Registered.rejects_parse
 #print axioms JsProof.JSCert.Registered.rejects_assignment
 #print axioms JsProof.JSCert.Registered.Files.bindings
+#print axioms JsProof.JSCert.Registered.Files.async_parameters
 #print axioms JsProof.JSCert.Registered.Files.callbacks
 #print axioms JsProof.JSCert.Registered.Files.branches
 #print axioms JsProof.JSCert.Registered.Files.accessors

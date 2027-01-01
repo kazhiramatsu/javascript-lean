@@ -26,13 +26,15 @@ theorem noBypass (s : State) (ok : s.val.ok = true) :
     ¬ canPropagate (middle s) := by
   unfold canPropagate
   rw [middleForm s ok,rawOut s ok]
-  exact fun reject => reject ⟨rfl,rfl⟩
+  exact fun reject => reject (.inl ⟨rfl,rfl⟩)
 
 theorem mayReplace (s : State) (ok : s.val.ok = true) :
     canPropagate (last s) := by
   unfold canPropagate
   rw [lastForm s ok]
-  exact fun h => absurd h.1 (by change "stat_try_5" ≠ "stat_try_1"; decide +kernel)
+  rintro (h | h)
+  · exact absurd h.1 (by decide : "stat_try_5" ≠ "stat_try_1")
+  · exact absurd h.1 (by decide : "stat_try_5" ≠ "stat_for_5")
 
 /-- Every clean store permits the overriding throw, using the very same
 input statement as the two derivations in ReferenceTry.overlap. -/

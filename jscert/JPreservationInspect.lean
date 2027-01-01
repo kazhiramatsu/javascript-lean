@@ -51,7 +51,7 @@ theorem Bypass.must_visit (b : Bypass e o)
     (form : e.val = .node "stat_try_1" [done t r,x,y]) : False := by
   apply b.allowed
   rw [form]
-  exact ⟨rfl,rfl⟩
+  exact .inl ⟨rfl,rfl⟩
 
 theorem single_present {v x : T} (h : op {} "Some" [v] = present x) : v = x :=
   singleton (unwrap r70 h).2

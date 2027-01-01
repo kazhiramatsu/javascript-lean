@@ -20,7 +20,7 @@ NOTES = {
     **{name: "reject wrapped negative indices and false string lengths" for name in STRING_BOUNDS},
     "red_spec_call_bool_proto_to_string_bool": "return the computed text",
     "red_spec_call_object_define_props_4": "return the continuation outcome",
-    "red_stat_abort": "dispatch terminating try results to their continuation",
+    "red_stat_abort": "dispatch terminating try and for-body results to their continuations",
     "red_spec_call_global_eval_1_string_parse": "derive the strictness for parsing",
     "red_spec_call_global_eval_1_string_not_parse": "derive the strictness for syntax errors",
     "red_spec_call_array_is_array_3": "exclude the Array class",

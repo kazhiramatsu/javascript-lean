@@ -1,7 +1,7 @@
 import JModelPipeline
 import FlowCallbackVariants
 import FlowCompletionFile
-import FlowBindingFile
+import FlowBindingAsyncFile
 
 /-!
 A source-bound continuation can use every final heap and trace result
@@ -26,6 +26,19 @@ theorem bindings {helpers} :
     exact ⟨ts,p,lex,parsed,t,ran⟩
   · rintro ⟨ts,p,lex,parsed,t,ran⟩
     exact ⟨ts,p,t,lex,parsed,ran⟩
+
+theorem async_parameters {helpers} :
+    AsyncBinding.Pass helpers mode src ↔
+      Accepted sys s AsyncBinding.lexAll AsyncBinding.parse mode src
+        (fun p => ∃ d, BindingLifecycle.Executes p helpers .normal
+            AsyncBinding.history (AsyncBinding.reported d) ∧
+          AsyncBinding.verdict .normal (AsyncBinding.reported d) = .complete) := by
+  rw [accepted_iff,← BindingLifecycle.pass_iff]
+  constructor
+  · rintro ⟨ts,p,d,lex,parsed,ran,host⟩
+    exact ⟨ts,p,lex,parsed,d,ran,host⟩
+  · rintro ⟨ts,p,lex,parsed,d,ran,host⟩
+    exact ⟨ts,p,d,lex,parsed,ran,host⟩
 
 theorem callbacks :
     CallbackScripts.Pass mode src ↔
