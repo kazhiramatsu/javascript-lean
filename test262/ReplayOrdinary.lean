@@ -21,6 +21,7 @@ import FlowClassCreateFile
 import FlowClassLineageFile
 import FlowClassTailFile
 import FlowClassTagFile
+import FlowClassBorrowFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

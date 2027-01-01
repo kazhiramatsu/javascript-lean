@@ -29,6 +29,10 @@ theorem evaluated : BoxedMethod.check program = true := by kernel_rfl
 theorem proved : ∀ strict, BoxedMethod.Pass strict (script strict raw) :=
   fun strict => BoxedMethod.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, BoxedMethod.MethodFlow.Pass strict (script strict raw) :=
+  fun mode => BoxedMethod.MethodFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

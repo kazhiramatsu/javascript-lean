@@ -12,6 +12,7 @@ import FlowGeneratorMethodFile
 import FlowGeneratorMetaFile
 import FlowAsyncMetaFile
 import FlowClassYieldSpreadFile
+import FlowGeneratorControlFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

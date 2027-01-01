@@ -1,0 +1,37 @@
+import FlowGeneratorControlFile
+
+#print axioms JsProof.Flow.Linear.Port.fits
+#print axioms JsProof.Flow.Linear.Port.runs
+#print axioms JsProof.Flow.Linear.Port.visits
+#print axioms JsProof.Flow.Linear.Port.send
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.sound
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.complete
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.runs
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.segment
+#print axioms JsProof.Test262.GeneratorControlComposition.input_eq
+#print axioms JsProof.Test262.GeneratorControlComposition.update_eq
+#print axioms JsProof.Test262.GeneratorControlComposition.fits
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.visits
+#print axioms JsProof.Test262.GeneratorControlComposition.recorded
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.events
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.deferred
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.suspended
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.preserves
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.replaces
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.caught
+#print axioms JsProof.Test262.GeneratorControlComposition.Fits.return_skips_catch
+#print axioms JsProof.Test262.GeneratorControlComposition.prepared
+#print axioms JsProof.Test262.GeneratorControlComposition.entered
+#print axioms JsProof.Test262.GeneratorControlComposition.invoked
+#print axioms JsProof.Test262.GeneratorControlComposition.visited
+#print axioms JsProof.Test262.GeneratorControlComposition.accepted
+#print axioms JsProof.Test262.GeneratorControlComposition.assigned
+#print axioms JsProof.Test262.GeneratorControlComposition.asserted
+#print axioms JsProof.Test262.GeneratorControlComposition.step_iff
+#print axioms JsProof.Test262.GeneratorControlComposition.driver_iff
+#print axioms JsProof.Test262.GeneratorControlComposition.append
+#print axioms JsProof.Test262.GeneratorControlComposition.unique
+#print axioms JsProof.Test262.GeneratorControlComposition.trace_iff
+#print axioms JsProof.Test262.GeneratorControlComposition.check_iff
+#print axioms JsProof.Test262.GeneratorControlComposition.pass_iff
+#print axioms JsProof.Test262.GeneratorControlComposition.pass
