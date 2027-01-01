@@ -13,15 +13,22 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 5000000
 set_option backward.match.sparseCases false
 
+/-- Lists of values have their own layout theorem. No assumption on
+the representations of arbitrary value-typed terms is needed. -/
+def valueList : Ty → Bool
+  | .t_value => true
+  | _ => false
+
 def tracked : Ty → Bool
   | .t_ref | .t_res | .t_attributes | .t_attributes_data | .t_attributes_accessor => true
-  | .opt a | .seq a => tracked a
+  | .opt a => tracked a
+  | .seq a => tracked a || valueList a
   | .pair a b => tracked a || tracked b
   | _ => false
 
 def Stable : Ty → T → Prop
   | .seq a, x =>
-      (tracked a = true → x.ok = true → ∃ ys, x = ls ys) ∧
+      ((tracked a || valueList a) = true → x.ok = true → ∃ ys, x = ls ys) ∧
       ∀ y ∈ x.args, Stable a y
   | .opt a, x => ∀ y ∈ x.args, Stable a y
   | .pair a b, x => ∀ y z, x = pair y z → Stable a y ∧ Stable b z
@@ -44,7 +51,10 @@ variable {a b : Ty} {k : String} {ts : List Ty} {xs : List T} {x y : T}
 theorem irrelevant (h : tracked a = false) : Stable a x := by
   induction a generalizing x <;> first | exact True.intro | contradiction | skip
   case opt _ ih => exact fun _ _ => ih h
-  case seq _ ih => exact ⟨fun no => by simp [tracked, no] at h, fun _ _ => ih h⟩
+  case seq t ih =>
+    have bad : (tracked t || valueList t) = false := h
+    have off : tracked t = false ∧ valueList t = false := by simpa using bad
+    exact ⟨fun no => False.elim (Bool.false_ne_true (bad.symm.trans no)), fun _ _ => ih off.1⟩
   case pair u v left right =>
     have e : tracked u = false ∧ tracked v = false := by simpa [tracked] using h
     exact fun _ _ _ => ⟨left e.1, right e.2⟩
@@ -158,7 +168,7 @@ theorem snocRule : Produces "&" [.seq a,a] (.seq a) := by
 theorem appendRule (r : route k 2 = some (k,2,"compute"))
     (eval : ∀ u v, compute {} k [ls u, ls v] = some (ls (u ++ v))) :
     Produces k [.seq a,.seq a] (.seq a) := by
-  cases tr : tracked a with
+  cases tr : tracked a || valueList a with
   | false => exact unrelated (by simpa [tracked] using tr)
   | true =>
     intro _ h

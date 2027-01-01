@@ -141,6 +141,16 @@ import FlowSpecs
 #print axioms JsProof.Flow.Runs.caught
 #print axioms JsProof.Flow.handler_eq
 #print axioms JsProof.Flow.wp.catchStep
+#print axioms JsProof.Flow.Loop.back_edge
+#print axioms JsProof.Flow.Loop.unfold_once
+#print axioms JsProof.Flow.Loop.total
+#print axioms JsProof.Flow.Loop.exit_loop
+#print axioms JsProof.Flow.Runs.assignLocal
+#print axioms JsProof.Flow.Runs.sequence
+#print axioms JsProof.Flow.Runs.block
+#print axioms JsProof.Flow.Runs.return_throw
+#print axioms JsProof.Flow.Runs.raise
+#print axioms JsProof.Flow.Runs.iterate
 #print axioms JsProof.Flow.single_live
 #print axioms JsProof.Flow.bigint_live
 #print axioms JsProof.Flow.single_body

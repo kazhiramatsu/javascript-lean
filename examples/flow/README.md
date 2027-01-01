@@ -1,0 +1,118 @@
+# Prove a JavaScript module with Lean
+
+Flow checks a proof you write for a strict JavaScript module. Each function has
+a precondition on its incoming heap, receiver and argument list. Its
+postcondition sees the completion and the outgoing heap as well. A proof
+covers **every** call satisfying the precondition. It includes private helpers.
+
+**Use only reviewed, trusted Lean files.** Lean imports, macros, elaborators and
+commands can run code with your permissions. The driver provides no sandbox.
+Review the contract itself, too. A weak postcondition can be provable and
+still say very little about the result.
+
+## Start with one function
+
+Run these commands from the repository root using the pinned Lean toolchain.
+
+```sh
+./js-proof flow check examples/flow/identity.mjs \
+  --trusted-proof examples/flow/Identity.lean
+```
+
+[The source](identity.mjs) returns its one argument. [Its proof](Identity.lean)
+accepts any single value and promises exactly that value and an unchanged
+heap. It treats objects by identity. A symbol, an unpaired UTF-16 surrogate,
+NaN and negative zero all fit this contract.
+
+For a new module, generate a draft in a fresh file.
+
+```sh
+./js-proof flow init examples/flow/quotient.mjs --out MyProof.lean
+```
+
+Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
+`initialized` for a new draft. Unfilled holes cannot pass `flow check`.
+
+## Examples
+
+| Source | Proof | All-input claim |
+|---|---|---|
+| [identity](identity.mjs) | [Identity](Identity.lean) | The result is the input, with the same heap. |
+| [quotient](quotient.mjs) | [Quotient](Quotient.lean) | For every BigInt, `safe` returns zero at zero and the truncated quotient of 120 otherwise. The callback accepts nonzero BigInts. |
+| [replace](replace.mjs) | [Replace](Replace.lean) | An own writable data property receives the argument. Its flags, the other keys, other objects, prototype and extensibility are preserved. |
+| [count](count.mjs) | [Count](Count.lean) | Starting at a nonnegative BigInt, the loop terminates and returns the original input. The proof decreases a natural number while preserving the sum. |
+| [accessors](accessors.mjs) | [Accessors](Accessors.lean) | Given a lookup path to the specified getter and setter, the getter throws its receiver and the assignment returns its right-hand side even when the setter returns false. |
+
+In `quotient`, the contract for `apply` takes a reference to the first
+declaration, `quotient`. It deliberately requires a nonzero argument.
+The proof uses this fact at the call through `fn` and proves it at the call
+to `apply`. A caller outside the module is responsible for the entry
+precondition. A TypeScript annotation of `bigint` alone cannot discharge
+that obligation.
+
+Check several independent modules with one fresh model build.
+
+```sh
+./js-proof flow batch \
+  examples/flow/identity.mjs --trusted-proof examples/flow/Identity.lean \
+  examples/flow/count.mjs --trusted-proof examples/flow/Count.lean
+```
+
+Each pair gets a separate working directory, source snapshot and proof audit.
+The report includes individual timings, hashes and results. A batch succeeds
+only if every case succeeds. This command does no cross-file linking.
+
+## What the checker establishes
+
+1. [FlowInput](../../lean/FlowInput.lean) reifies a proposed syntax tree and
+   proves `parse source = .ok program` by kernel reduction on the included
+   source. The file extension selects the command's strict module profile
+   for both `.js` and `.mjs`.
+2. [Verified](../../lean/FlowContract.lean) checks a nonempty list of distinct
+   declarations against the contracts in order. Each function must have an
+   admissible witness for its precondition. Its behavior proof quantifies
+   over the entire specified domain.
+3. [ModuleResult](../../lean/FlowResult.lean) combines those facts. For every
+   permitted call the evaluator eventually completes and all completed
+   evaluations agree with the contract. Every dynamically reached call to
+   a declared function satisfies that function's precondition. A JavaScript
+   throw is a completion with its own post-state and payload.
+4. [FlowCheck](../../lean/FlowCheck.lean) constructs that exact goal in a
+   separate Lean module. The driver checks the complete model inventory
+   and audits both the input binding and the file theorem. Flow accepts
+   no dependencies beyond `propext`. A failed audit or rejected input yields
+   `unknown` and exit code 2.
+
+[Plan](../../lean/FlowPlan.lean) separates local reads and writes from calls
+and loop iterations. The [execution relation](../../lean/FlowRun.lean) has no
+fuel parameter. A separate executable evaluator uses a bound on derivation
+height. [The stack machine](../../lean/FlowMachine.lean) gives a small-step
+interpretation of a completed run. [Progress](../../lean/FlowProgress.lean)
+also proves divergence of an empty infinite loop. Running out of fuel alone
+proves neither divergence nor a failed postcondition.
+
+## Scope
+
+The current parser accepts named function declarations with simple
+parameters, optional named exports, block-scoped `let` and `const`, braced
+control flow, ordinary calls through values, `this`, data record literals,
+property reads, assignments, arithmetic, strict comparisons, short-circuit
+operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
+uses a restricted lexical grammar and rejects unresolved names and early
+lexical reads. The heap can contain externally supplied ordinary objects
+with data or accessor descriptors. The fresh realm reserves slot zero for
+the ordinary object prototype and subsequent slots for module functions.
+
+A missing semantics rule blocks the computation. It cannot count as a JS
+throw or as successful verification. Examples include conversion hooks on
+objects, most intrinsic properties, primitive boxing, and materialization of
+a caught native error object. Imports, closures, classes, Proxy, promises,
+generators and the full ECMAScript grammar require additional semantics.
+The [Test262 profiles](../../test262/README.md) and the
+[JSCert port](../../jscert/STATUS.md) have their own coverage boundaries.
+
+The claim concerns the checked parser and evaluator. It does not establish
+that an arbitrary JS engine implements those definitions, that a compiler
+preserves the original TypeScript program, or that an external caller
+satisfies a precondition. The Node observations in CI provide separate
+regression evidence.

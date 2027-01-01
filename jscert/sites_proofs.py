@@ -15,6 +15,7 @@ from pathlib import Path
 import calls
 import sites_rep
 import sites_forward
+import sites_bindings
 import sites_domains
 
 
@@ -636,6 +637,15 @@ def artifacts():
     sources["JSiteEntryAudit.lean"] = "import JSiteEntry\n" + "".join("#print axioms " + n + "\n" for n in extra)
     indexes = tables(rows, selected, positions)
     indexes["sites-patterns.csv"] = pattern_table(matches, positions)
+    entries = calls.table("totality.csv")
+    ops = calls.signatures(entries)
+    generated, bindings, names = sites_bindings.build(
+        rows, ops, calls.coercions(ops), {r["function"]: r for r in entries}, TermMap, Solver, variable_names)
+    sources[sites_bindings.MODULE + ".lean"] = generated
+    indexes["sites-bindings.csv"] = bindings
+    audits["JSiteBindingAudit"] = names
+    sources["JSiteBindingAudit.lean"] = "import " + sites_bindings.MODULE + "\n" + "".join(
+        "#print axioms " + n + "\n" for n in names)
     return sources, indexes, audits
 
 
@@ -673,6 +683,9 @@ def main():
             for unit in TYPED_UNITS:
                 print(unit)
             for name in sources:
+                if name == sites_bindings.MODULE + ".lean":
+                    for unit in sites_bindings.UNITS:
+                        print(unit)
                 if name == "JSiteEntryAudit.lean":
                     print("JSiteNode")
                     print("JSiteEntry")

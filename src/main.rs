@@ -47,8 +47,11 @@ The modules profile checks a closed synchronous graph with Test262 assertions.
 ENTRY is .js or .mjs. A .json dependency requires an explicit JSON import attribute.
 js-proof flow init MODULE --out FILE.lean [--timeout-ms N] [--json]
 js-proof flow check MODULE --trusted-proof FILE.lean [--timeout-ms N] [--json]
+js-proof flow batch MODULE --trusted-proof FILE.lean [MODULE --trusted-proof FILE.lean ...]
+                    [--timeout-ms N] [--json]
+Batch checks independent files using one fresh model build.
 Flow treats .js and .mjs as strict modules. Init creates a new template without proving it.
-Flow check executes trusted Lean source with your permissions, without a sandbox.
+Flow check and batch execute trusted Lean source with your permissions, without a sandbox.
 Never supply untrusted code or proof bundles.
 For contract profiles MODULE accepts .mjs and .js with an explicit strict-module contract.
 The contract selects ES module semantics independently of package.json.

@@ -44,6 +44,28 @@ fn flow_needs_an_explicit_action_and_proof_path() {
 }
 
 #[test]
+fn batch_requires_each_trusted_path() {
+    for invalid in [
+        &[][..],
+        &["a.js"],
+        &["a.js", "A.lean", "b.js", "B.lean"],
+        &["a.js", "--out", "A.lean"],
+        &[
+            "a.js",
+            "--trusted-proof",
+            "A.lean",
+            "b.js",
+            "--out",
+            "B.lean",
+        ],
+        &["--json", "--json", "--trusted-proof", "A.lean"],
+        &["--manifest", "--trusted-proof", "A.lean"],
+    ] {
+        assert_eq!(batch_requests(args(invalid)).err().unwrap().code, "usage");
+    }
+}
+
+#[test]
 fn output_is_exclusive_and_inputs_are_snapshotted() -> Result<()> {
     let root = tempdir()?;
     let source = root.path().join("entry.js");
@@ -172,6 +194,33 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
     let good = setup(identity)?;
     let audit = check(&build, good.path(), id)?;
     assert_eq!(audit.len(), GOALS.len());
+
+    // A rejected file cannot acquire the previous or next file's proof.
+    let (timeout, pairs) = batch_requests(args(&[
+        "examples/flow/identity.mjs",
+        "--trusted-proof",
+        "examples/flow/Identity.lean",
+        "examples/flow/replace.mjs",
+        "--trusted-proof",
+        "examples/flow/Identity.lean",
+        "examples/flow/identity.mjs",
+        "--trusted-proof",
+        "examples/flow/Identity.lean",
+        "--timeout-ms",
+        "90000",
+        "--json",
+    ]))?;
+    let report = batch(&build, Instant::now(), timeout, &pairs);
+    assert_eq!(report.code, 2);
+    assert_eq!(report.json["ok"], false);
+    assert_eq!(
+        report.json["summary"],
+        json!({"total":3,"proved":2,"unknown":1})
+    );
+    assert_eq!(report.json["cases"][0]["status"], "proved");
+    assert_eq!(report.json["cases"][1]["status"], "unknown");
+    assert_eq!(report.json["cases"][1]["proofAudit"], json!({}));
+    assert_eq!(report.json["cases"][2]["status"], "proved");
     let replace = setup(include_str!("../examples/flow/replace.mjs"))?;
     check(
         &build,

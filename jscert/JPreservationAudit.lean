@@ -30,6 +30,13 @@ import JPreservationExistence
 import JPreservationExt
 import JPreservationComplete
 import JPreservationEquivalence
+import JPreservationControl
+import JPreservationInspect
+import JPreservationEffect
+import JPreservationFinally
+import JPreservationCompose
+import JPreservationOverride
+import JPreservationControlUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -280,3 +287,46 @@ import JPreservationEquivalence
 #print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.equivalent
 #print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.exists_unique
 #print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.equivalent
+#print axioms JsProof.JSCert.Typed.Invariant.Control.inspect
+#print axioms JsProof.JSCert.Typed.Invariant.Control.reveal
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Bypass.extract
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Bypass.invalid
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Bypass.selected
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Bypass.must_visit
+#print axioms JsProof.JSCert.Typed.Invariant.Control.single_present
+#print axioms JsProof.JSCert.Typed.Invariant.Control.none_ne_some
+#print axioms JsProof.JSCert.Typed.Invariant.Control.some_ne_none
+#print axioms JsProof.JSCert.Typed.Invariant.Control.triple
+#print axioms JsProof.JSCert.Typed.Invariant.Control.unroll_done
+#print axioms JsProof.JSCert.Typed.Invariant.Control.normalized_emit
+#print axioms JsProof.JSCert.Typed.Invariant.Control.run
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Runs.project
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Runs.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Runs.adjust
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Effect.origin
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Effect.execution_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Effect.certify
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Effect.deterministic
+#print axioms JsProof.JSCert.Typed.Invariant.Control.carry_normal
+#print axioms JsProof.JSCert.Typed.Invariant.Control.carry_result
+#print axioms JsProof.JSCert.Typed.Invariant.Control.terminal_cases
+#print axioms JsProof.JSCert.Typed.Invariant.Control.abort_carries
+#print axioms JsProof.JSCert.Typed.Invariant.Control.normal_stored
+#print axioms JsProof.JSCert.Typed.Invariant.Control.exit_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Control.cleanup_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Control.no_catch_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Control.try_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Control.exit_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Control.protect_source
+#print axioms JsProof.JSCert.Typed.Invariant.Control.protect_code
+#print axioms JsProof.JSCert.Typed.Invariant.Control.try_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Effect.protect
+#print axioms JsProof.JSCert.Typed.Invariant.Control.segment
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Effect.iff_derives
+#print axioms JsProof.JSCert.Typed.Invariant.Control.bool_throw
+#print axioms JsProof.JSCert.Typed.Invariant.Control.overriding
+#print axioms JsProof.JSCert.Typed.Invariant.Control.overrides_only
+#print axioms JsProof.JSCert.Typed.Invariant.Control.strict_repair
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Effect.of_segment
+#print axioms JsProof.JSCert.Typed.Invariant.Control.finally_exact
+#print axioms JsProof.JSCert.Typed.Invariant.Control.initial_repair

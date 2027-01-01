@@ -97,6 +97,8 @@ const MODEL: &[Module] = embedded!(
     FlowRules,
     FlowEffects,
     FlowControl,
+    FlowLoops,
+    FlowSteps,
     FlowSpecs,
     Test262Reflexivity,
 );
@@ -252,49 +254,127 @@ fn check(build: &Build, cwd: &Path, proof: &str) -> Result<Audit> {
     lean::audit(&output, GOALS)
 }
 
-pub fn dispatch(command: &str, args: Vec<String>) -> Result<Report> {
-    let start = Instant::now();
-    let Request {
-        input,
-        path,
-        trusted_proof,
-        timeout,
-    } = request(command, args)?;
-    let build = Build::for_modules(timeout, MODEL, AUDIT, &gates(AUDIT)?)?;
+fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
+    let input = &req.input;
+    let path = &req.path;
+    let template;
     let input_start = Instant::now();
-    let job = build.job(&input)?;
+    let job = build.job(input)?;
     let cwd = job.path();
-    compile(&build, cwd, "FlowInput", INPUT)
+    compile(build, cwd, "FlowInput", INPUT)
         .map_err(|e| Error::new(&e.code, format!("{}: {}", input.module, e.message)))?;
     let input_ms = input_start.elapsed().as_millis();
     let action = Instant::now();
-    let (status, proof, audit, goal) = if let Some(proof) = trusted_proof {
-        let audit = check(&build, cwd, &proof)
+    let (status, proof, audit, goal) = if let Some(proof) = &req.trusted_proof {
+        let audit = check(build, cwd, proof)
             .map_err(|e| Error::new(&e.code, format!("{}: {}", path.display(), e.message)))?;
-        ("proved", proof, audit, Some(GOAL))
+        ("proved", proof.as_str(), audit, Some(GOAL))
     } else {
         fs::write(cwd.join("FlowInit.lean"), INIT)?;
-        let text = build.lean(cwd, "FlowInit", &["--run", "./FlowInit.lean"])?;
-        write_template(&path, &text)?;
-        ("initialized", text, Audit::new(), None)
+        template = build.lean(cwd, "FlowInit", &["--run", "./FlowInit.lean"])?;
+        write_template(path, &template)?;
+        ("initialized", template.as_str(), Audit::new(), None)
     };
     let elapsed = action.elapsed().as_millis();
     let checked = goal.is_some();
-    let data = json!({
-        "schema":SCHEMA, "profile":PROFILE, "mode":"strict-module", "command":command,
-        "ok":true, "status":status, "goal":goal, "trust":TRUST, "sandboxed":false,
-        "executedTrustedProof":checked,
+    Ok(json!({
+        "ok":true, "status":status, "goal":goal, "executedTrustedProof":checked,
         "module":input.module, "sourceBytes":input.source.len(), "sourceSha256":sha256(&input.source),
-        "proofFile":path, "proofBytes":proof.len(), "proofSha256":sha256(&proof),
-        "modelSha256":model_id(), "modelAudit":build.gates, "proofAudit":audit,
+        "proofFile":path, "proofBytes":proof.len(), "proofSha256":sha256(proof),
+        "proofAudit":audit, "inputMs":input_ms,
+        "proofMs":checked.then_some(elapsed), "initMs":(!checked).then_some(elapsed),
+    }))
+}
+
+fn common(build: &Build, start: Instant, timeout: Duration, command: &str) -> serde_json::Value {
+    json!({
+        "schema":SCHEMA, "profile":PROFILE, "mode":"strict-module", "command":command,
+        "trust":TRUST, "sandboxed":false,
+        "modelSha256":model_id(), "modelAudit":build.gates,
         "run":{
             "threads":1, "lean":build.version, "toolchain":lean::TOOLCHAIN.trim(),
             "timeoutMs":timeout.as_millis(), "leanMemoryLimitMiB":1024,
-            "coldMs":build.cold_ms, "inputMs":input_ms,
-            "proofMs":checked.then_some(elapsed), "initMs":(!checked).then_some(elapsed),
-            "elapsedMs":start.elapsed().as_millis(),
+            "coldMs":build.cold_ms, "elapsedMs":start.elapsed().as_millis(),
         },
-    });
+    })
+}
+
+// Every proof is named on the command line. Do not execute a manifest,
+// a file named by a JS module, or code obtained from a proof bundle.
+fn batch_requests(mut args: Vec<String>) -> Result<(Duration, Vec<Request>)> {
+    let timeout =
+        Duration::from_millis(number(&mut args, "--timeout-ms", 90000, 1, 300000)? as u64);
+    if let Some(i) = args.iter().position(|s| s == "--json") {
+        args.remove(i);
+    }
+    if args.is_empty()
+        || !args.len().is_multiple_of(3)
+        || args.chunks_exact(3).any(|pair| {
+            pair[0].starts_with("--") || pair[1] != "--trusted-proof" || pair[2].starts_with("--")
+        })
+    {
+        return Err(Error::new("usage", HELP));
+    }
+    let mut pairs = Vec::new();
+    for pair in args.chunks_exact(3) {
+        let mut job = request("check", pair.to_vec())?;
+        job.timeout = timeout;
+        pairs.push(job);
+    }
+    Ok((timeout, pairs))
+}
+
+// A shared build never acquires per-file assumptions. Each case gets a
+// new input, proof and import directory and must pass both final audits.
+fn batch(build: &Build, start: Instant, timeout: Duration, pairs: &[Request]) -> Report {
+    let mut cases = Vec::with_capacity(pairs.len());
+    let mut proved = 0;
+    for req in pairs {
+        let result = match one(build, req) {
+            Ok(data) => {
+                proved += 1;
+                data
+            }
+            Err(e) => json!({
+                "module":req.input.module, "sourceSha256":sha256(&req.input.source),
+                "proofFile":req.path, "proofSha256":req.trusted_proof.as_deref().map(sha256),
+                "ok":false,"status":"unknown","goal":null,"proofAudit":{},"errors":[e],
+            }),
+        };
+        cases.push(result);
+    }
+    let ok = !cases.is_empty() && proved == cases.len();
+    let mut data = common(build, start, timeout, "batch");
+    data["schema"] = json!("js-lean.flow-batch/1");
+    data["ok"] = json!(ok);
+    data["status"] = json!(if ok { "proved" } else { "unknown" });
+    data["summary"] = json!({"total":cases.len(),"proved":proved,"unknown":cases.len()-proved});
+    data["cases"] = serde_json::Value::Array(cases);
+    Report {
+        json: data,
+        code: if ok { 0 } else { 2 },
+    }
+}
+
+pub fn dispatch(command: &str, args: Vec<String>) -> Result<Report> {
+    let start = Instant::now();
+    if command == "batch" {
+        let (timeout, pairs) = batch_requests(args)?;
+        let build = Build::for_modules(timeout, MODEL, AUDIT, &gates(AUDIT)?)?;
+        return Ok(batch(&build, start, timeout, &pairs));
+    }
+    let req = request(command, args)?;
+    let build = Build::for_modules(req.timeout, MODEL, AUDIT, &gates(AUDIT)?)?;
+    let mut data = one(&build, &req)?;
+    let report = common(&build, start, req.timeout, command);
+    for (k, v) in report.as_object().expect("report object") {
+        data[k] = v.clone();
+    }
+    for k in ["inputMs", "initMs", "proofMs"] {
+        let timing = data[k].take();
+        data["run"][k] = timing;
+        data.as_object_mut().expect("report object").remove(k);
+    }
     Ok(Report {
         json: data,
         code: 0,

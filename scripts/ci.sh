@@ -77,7 +77,15 @@ check_driver() {
   ./js-proof flow check examples/flow/quotient.mjs \
     --trusted-proof examples/flow/Quotient.lean --json > "$artifacts/flow.json" \
     || { cat "$artifacts/flow.json"; return 1; }
-  node tests/flow.mjs "$artifacts/flow.json"
+  ./js-proof flow batch \
+    examples/flow/identity.mjs --trusted-proof examples/flow/Identity.lean \
+    examples/flow/quotient.mjs --trusted-proof examples/flow/Quotient.lean \
+    examples/flow/replace.mjs --trusted-proof examples/flow/Replace.lean \
+    examples/flow/count.mjs --trusted-proof examples/flow/Count.lean \
+    examples/flow/accessors.mjs --trusted-proof examples/flow/Accessors.lean \
+    --json > "$artifacts/flow-batch.json" \
+    || { cat "$artifacts/flow-batch.json"; return 1; }
+  node tests/flow.mjs "$artifacts/flow.json" "$artifacts/flow-batch.json"
 }
 
 check_bindings() {

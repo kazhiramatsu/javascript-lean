@@ -133,6 +133,37 @@ class Safety(unittest.TestCase):
         self.assertIsNone(solver.evidence(x))
         self.assertNotIn(x.text, solver.representations)
 
+    def test_constructed_bindings(self):
+        rows = self.indexes["sites-bindings.csv"]
+        lines = Path("JSiteBindingCases.lean").read_text().splitlines()
+        self.assertEqual(Counter(r["function"] for r in rows), {
+            "arguments_from_2": 32, "arguments_first_and_rest_2": 2,
+            "sym47": 38, "nil_0": 32, "sym42": 2,
+        })
+        self.assertEqual(34, len({r["constructor"] for r in rows}))
+        self.assertEqual(len(rows), len({sites.key(r) for r in rows}))
+        remaining = {sites.key(r) for r in self.indexes["sites-open.csv"]}
+        for r in rows:
+            self.assertEqual(r["assumptions"], "i3")
+            self.assertEqual(r["status"], "constructed")
+            self.assertEqual(sites.key(r) in remaining, r["function"] != "nil_0")
+            definition = lines[int(r["lean_line"]) - 1]
+            claim = lines[int(r["lean_line"])]
+            self.assertTrue(definition.startswith("theorem " + r["proof"].split(".")[-1] + " "))
+            self.assertIn("i3 : ", definition)
+            self.assertIn(r["goal"] + " ∧ ", claim)
+            self.assertIn("∃ ", claim)
+            self.assertIn("(∀ ", claim)
+            for v in r["bindings"].split(";"):
+                self.assertNotIn(v, sites.variable_names(definition))
+                self.assertIn("Safe " + v + " ∧ ", claim)
+
+    def test_binding_repetition_rejected(self):
+        x, y = sites.Expr("v1", []), sites.Expr("v2", [])
+        pair = sites.Expr("bad", [y, y], "sym42", (".t_value", "(.seq .t_value)"))
+        with self.assertRaisesRegex(ValueError, "repeated binding"):
+            sites.sites_bindings.bindings(sites.Expr("f", [x, pair], "arguments_first_and_rest_2"))
+
     def test_self_and_implicit_identity(self):
         # An erased coercion must not turn an assumption into a new theorem.
         t = sites.Expr("v2", [])

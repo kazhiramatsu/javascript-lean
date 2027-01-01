@@ -8,6 +8,7 @@ from pathlib import Path
 import argparse
 
 import audit_decls
+import preservation_controls as controls
 import preservation_window as window
 
 AUDIT = "JPreservationAudit"
@@ -20,7 +21,9 @@ MODULES = (
     "JPreservationTrace", "JPreservationSegment", "JPreservationCertified",
     "JPreservationAgreement", "JPreservationWitness", "JPreservationPaired",
     "JPreservationExistence", "JPreservationExt", "JPreservationComplete",
-    "JPreservationEquivalence",
+    "JPreservationEquivalence", "JPreservationControl", "JPreservationInspect",
+    "JPreservationEffect", "JPreservationFinally", "JPreservationCompose",
+    "JPreservationOverride", "JPreservationControlUse",
 )
 
 
@@ -31,6 +34,9 @@ def inventory():
     for unit, source in generated.items():
         if window.read(unit) != source:
             raise ValueError(f"stale {unit}.lean, run preservation_window.py")
+    for unit, source in controls.artifacts().items():
+        if window.read(unit) != source:
+            raise ValueError(f"stale {unit}.lean, run preservation_controls.py")
     names = [name for unit in MODULES if unit != "JPreservationAction"
              for name in audit_decls.public(unit)]
     if len(names) != len(set(names)):

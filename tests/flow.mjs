@@ -6,6 +6,8 @@ import { readFileSync } from "node:fs";
 import { sync } from "../scripts/flow-model.mjs";
 import { id } from "../examples/flow/identity.mjs";
 import { replace } from "../examples/flow/replace.mjs";
+import { count } from "../examples/flow/count.mjs";
+import { get, set, raise, ignore } from "../examples/flow/accessors.mjs";
 import { safe } from "../examples/flow/quotient.mjs";
 
 const { declarations } = sync();
@@ -30,6 +32,28 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
   if (deps.length > 0) assert.deepEqual(deps, ["propext"]);
 }
 
+const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors"];
+assert.equal(batch.schema, "js-lean.flow-batch/1");
+assert.equal(batch.command, "batch");
+assert.equal(batch.ok, true);
+assert.equal(batch.status, "proved");
+assert.deepEqual(batch.summary, { total: fixtures.length, proved: fixtures.length, unknown: 0 });
+assert.equal(batch.modelSha256, report.modelSha256);
+assert.deepEqual(batch.modelAudit, report.modelAudit);
+assert.equal(batch.run.threads, 1);
+assert.equal(batch.cases.length, fixtures.length);
+for (const [i, name] of fixtures.entries()) {
+  const item = batch.cases[i];
+  assert.equal(item.status, "proved");
+  assert.equal(item.module, name.toLowerCase() + ".mjs");
+  assert.equal(item.goal, report.goal);
+  assert.equal(item.sourceSha256, digest("examples/flow/" + item.module));
+  assert.equal(item.proofSha256, digest("examples/flow/" + name + ".lean"));
+  assert.deepEqual(item.proofAudit, report.proofAudit);
+  assert(item.inputMs >= 0 && item.proofMs >= 0);
+}
+
 const arbitrary = [undefined, null, true, false, 0, -0, NaN, Infinity, -Infinity,
   0n, 10n ** 200n, "", "\ud800", Symbol("x"), {}, id];
 for (const x of arbitrary) assert(Object.is(x, id(x)));
@@ -43,7 +67,19 @@ for (const x of arbitrary) {
   assert.deepEqual(Object.getOwnPropertyDescriptor(box, "x"),
     { value: x, writable: true, enumerable: false, configurable: false });
 }
+const parent = Object.defineProperty({}, "x", {
+  enumerable: true, configurable: true, get: raise, set: ignore,
+});
+const children = [parent, Object.create(parent), Object.create(Object.create(parent))];
+for (const box of children) {
+  assert.throws(() => get(box), thrown => thrown === box);
+  for (const x of arbitrary) assert(Object.is(set(box, x), x));
+  assert.equal(Object.hasOwn(box, "x"), box === parent);
+}
+const totals = [0n, 1n, 10n, 1234n];
+for (const n of totals) assert.equal(count(n), n);
 const inputs = [0n, -1n, 1n, -5n, 7n, 121n, 10n ** 200n, -(10n ** 200n)];
 for (const x of inputs) assert.equal(safe(x), x === 0n ? 0n : 120n / x);
-console.log("Flow", declarations.length, "kernel audit entries,", 2 * arbitrary.length + inputs.length,
-  "Node observations,", report.run);
+const observations = 2 * arbitrary.length + inputs.length + totals.length + children.length * (1 + arbitrary.length);
+console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
+console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));
