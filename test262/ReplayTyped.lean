@@ -21,6 +21,9 @@ import FlowTypedOrdinaryFile
 import FlowTypedIndexFile
 import FlowTypedUpdateFile
 import FlowTypedArrayDetachFile
+import FlowTypedUpdateDetachFile
+import FlowTypedDeleteFile
+import FlowTypedArrayResizeFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

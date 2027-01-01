@@ -31,6 +31,10 @@ theorem strict : TypedArrayDelete.check true program = true := by kernel_rfl
 theorem proved : ∀ mode, TypedArrayDelete.Pass true mode (script mode raw) :=
   TypedArrayDelete.pass_both bind comment lex parse cap sloppy strict
 
+theorem composed : ∀ mode, TypedArrayDeleteComposition.Pass true mode (script mode raw) :=
+  fun mode => TypedArrayDeleteComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

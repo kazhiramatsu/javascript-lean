@@ -6,6 +6,7 @@ import Test262SpeciesEdit
 import Test262SpeciesProperty
 import Test262Species
 import FlowClassSpeciesEditFile
+import FlowClassSpeciesFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

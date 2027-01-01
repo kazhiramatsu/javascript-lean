@@ -30,6 +30,10 @@ theorem evaluated : TypedArrayDelete.check true program = true := by kernel_rfl
 theorem proved : TypedArrayDelete.Pass false true (script true raw) :=
   TypedArrayDelete.pass_cut bind comment lex parse cap evaluated
 
+theorem composed : TypedArrayDeleteComposition.Pass false true (script true raw) :=
+  TypedArrayDeleteComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
