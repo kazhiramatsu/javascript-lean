@@ -38,7 +38,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelObjectCreation",
          "JModelTrapEffects",
          "JModelObservedTags",
-         "JModelLiteralBoundary")
+         "JModelLiteralBoundary",
+         "JModelProxyObservation")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -972,6 +973,18 @@ def mapped(r):
         return "proxy-creation", NAMESPACE + "Files.temporal_month", (
             "calendar construction, two iterator pulls and counted inner month loops"), (
             "the admitted month getter and the source-specific calendar traversal")
+    if r.judgment == "ProxyPrototype.Pass":
+        return "proxy-observations", NAMESPACE + "Files.proxy_prototype", (
+            "prototype operations with journal entries and persistent link updates"), (
+            "observable commands and nonempty final link state")
+    if r.judgment == "ReflectAbrupt.Pass":
+        return "proxy-observations", NAMESPACE + "Files.reflect_abrupt", (
+            "abrupt Reflect completions including key conversion and proxy traps"), (
+            "intact tokens, no helper and at least one observation")
+    if r.judgment == "PromiseTail.Pass":
+        return "proxy-observations", NAMESPACE + "Files.promise_tail_completion", (
+            "species construction, branching, thrown handlers and job dispatch"), (
+            "ordinary promise tail programs with diagnostic mode disabled")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1066,6 +1079,7 @@ def ledgers(rows, definitions):
                        "trap-program": "The source program remains limited to the recognized grammar and replay realm.",
                        "observed-tags": "The observed calls start in the grammar and worlds supplied by each file.",
                        "proxy-creation": "Program execution uses the source profile's own heap and call schedule.",
+                       "proxy-observations": "Match guards and observed state for each admitted source",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1149,7 +1163,8 @@ def verify_tables(ledger, judgments, names):
             and counts["trap-program"] == 9
             and counts["observed-tags"] == 7
             and counts["proxy-creation"] == 7
-            and counts[""] == 1889, "program adapters")
+            and counts["proxy-observations"] == 3
+            and counts[""] == 1886, "program adapters")
     return counts
 
 

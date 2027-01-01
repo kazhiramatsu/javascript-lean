@@ -25,6 +25,7 @@ import JModelObjectCreation
 import JModelTrapEffects
 import JModelObservedTags
 import JModelLiteralBoundary
+import JModelProxyObservation
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -306,3 +307,7 @@ import JModelLiteralBoundary
 #print axioms JsProof.JSCert.Registered.Files.temporal_month
 #print axioms JsProof.JSCert.Registered.Files.literal_checked
 #print axioms JsProof.JSCert.Registered.Files.literal_gap
+#print axioms JsProof.JSCert.Registered.Files.proxy_prototype
+#print axioms JsProof.JSCert.Registered.Files.reflect_abrupt
+#print axioms JsProof.JSCert.Registered.Files.temporal_calendar_input
+#print axioms JsProof.JSCert.Registered.Files.promise_tail_completion
