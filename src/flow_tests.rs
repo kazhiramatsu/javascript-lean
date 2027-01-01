@@ -235,6 +235,97 @@ fn every_fixture_is_checked_once_and_errors_propagate() -> Result<()> {
 // The CLI checks proofs in fresh job directories. Exercise the same
 // per-job path with a shared build so the negative controls stay cheap.
 #[test]
+fn inference_binds_the_full_source_and_model() -> Result<()> {
+    let (timeout, input) = infer_request(args(&[
+        "examples/flow/arithmetic.mjs",
+        "--timeout-ms",
+        "4000",
+        "--json",
+    ]))?;
+    assert_eq!(input.module, "arithmetic.mjs");
+    assert_eq!(timeout, Duration::from_secs(4));
+    for invalid in [
+        &["a.js", "--trusted-proof", "Anything.lean"][..],
+        &["a.js", "--out", "Anything.lean"],
+        &["a.js", "--with", "b.js"],
+        &["a.js", "b.js"],
+        &["a.js", "--timeout-ms", "0"],
+    ] {
+        assert_eq!(infer_request(args(invalid)).err().unwrap().code, "usage");
+    }
+    assert_ne!(model_id(true), model_id(false));
+    assert_eq!(gates(INFER)?, INFER_GOALS);
+    assert!(gates(INTEGER_AUDIT)?.contains(&INTEGER_GATE));
+    let audit = INFER_GOALS
+        .iter()
+        .map(|name| format!("'{name}' does not depend on any axioms\n"))
+        .collect::<String>();
+    let claims = json!({
+        "depth":256, "source":"source",
+        "functions":[{"name":"f", "parameters":["x"],"exported":true,"expression":"x"}]
+    });
+    let output = format!("{audit}inferred {claims}\n");
+    inference_receipt(&output, "source")?;
+    assert!(inference_receipt(&output, "changed").is_err());
+    assert!(inference_receipt(&output, "source\n").is_err());
+    assert!(inference_receipt(&format!("inferred {claims}"), "source").is_err());
+    assert!(inference_receipt(&format!("{output}inferred {claims}"), "source").is_err());
+    let mut invalid = claims;
+    let f = invalid["functions"][0].clone();
+    invalid["functions"] = json!([f, f]);
+    assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
+    invalid["functions"] = json!([]);
+    assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
+    Ok(())
+}
+
+fn check_inference(build: &mut Build) -> Result<()> {
+    let mut req = request(
+        "check",
+        args(&[
+            "examples/flow/arithmetic.mjs",
+            "--trusted-proof",
+            "examples/flow/Arithmetic.lean",
+        ]),
+    )?;
+    assert!(!build.gates.contains_key(INTEGER_GATE));
+    enable_integers(build)?;
+    assert!(build.gates.contains_key(INTEGER_GATE));
+    let report = infer(build, &req.input, Instant::now())?;
+    assert_eq!(report.json["goal"], INFER_GOAL);
+    assert_eq!(
+        report.json["proofAudit"].as_object().unwrap().len(),
+        INFER_GOALS.len()
+    );
+    assert_eq!(report.json["executedTrustedProof"], false);
+    assert_eq!(report.json["inference"]["checkedUserSpecification"], false);
+    assert_eq!(report.json["sourceSha256"], sha256(&req.input.source));
+    assert_eq!(report.json["modelSha256"], model_id(true));
+    let functions = report.json["inference"]["functions"].as_array().unwrap();
+    assert_eq!(functions.len(), 5);
+    assert_eq!(functions[1]["name"], "identity");
+    assert_eq!(functions[1]["exported"], false);
+    assert_eq!(functions[3]["parameters"], json!(["n", "d"]));
+    assert_eq!(functions[3]["expression"], "(d && (n / d))");
+    assert_eq!(one(build, &req)?["goal"], GOAL);
+    // The mutant still has a correct inferred contract. It must fail
+    // the independent short-circuit requirement for a zero divisor.
+    req.input.source = req.input.source.replace("d && n", "d || n");
+    assert!(infer(build, &req.input, Instant::now()).is_ok());
+    assert!(one(build, &req).is_err());
+    for source in [
+        "function f(x) { return x + 1; }",
+        "function f(x) { return x ** x; }",
+        "function f(x) { return x << 4097n; }",
+        "function f(x) { return x; } function unused(x) { x = 0n; return x; }",
+    ] {
+        req.input.source = source.into();
+        assert!(infer(build, &req.input, Instant::now()).is_err());
+    }
+    Ok(())
+}
+
+#[test]
 fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
     let mut build = Build::for_modules(Duration::from_secs(90), MODEL, AUDIT, &gates(AUDIT)?)?;
     // Long fixtures use two closed kernel equalities. The staging tactic is
@@ -627,5 +718,5 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         "audit"
     );
     assert!(setup("export function bad(x) { return undeclared(x); }").is_err());
-    Ok(())
+    check_inference(&mut build)
 }

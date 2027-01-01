@@ -1,6 +1,7 @@
 # Prove a JavaScript module with Lean
 
-Flow checks a proof you write for a strict JavaScript module. Each function has
+Flow verifies strict JavaScript modules. It can infer BigInt expression
+behavior or check a proof you supply. Each function has
 a precondition on its incoming heap, receiver and argument list. Its
 postcondition sees the completion and the outgoing heap as well. A proof
 covers **every** call satisfying the precondition. It includes private helpers.
@@ -9,6 +10,55 @@ covers **every** call satisfying the precondition. It includes private helpers.
 commands can run code with your permissions. The driver provides no sandbox.
 Review the contract itself, too. A weak postcondition can be provable and
 still say very little about the result.
+
+## Infer BigInt expression behavior
+
+Run the built-in proof on [arithmetic.mjs](arithmetic.mjs) with no user
+Lean code. The report lists every declaration, including the local helper.
+
+```sh
+./js-proof flow infer examples/flow/arithmetic.mjs --json
+```
+
+The goal `InferredFlow.module_result` binds the whole source to an inferred
+contract for every function in order. It covers all BigInt values for all
+declared parameters. Extra arguments are ignored. A call preserves the heap
+and either returns the exact value of the expression or throws the specified
+JavaScript exception. For example, `d && n / d` returns `0n` when `d` is zero.
+The right operand is skipped. A direct division by zero throws a `RangeError`.
+
+The report shows a parenthesized expression for each function. The Lean
+[integer semantics](../../jscert/JFlowIntegers.lean) give each operator its
+meaning, including evaluation order, abrupt exits and short-circuiting.
+The proof connects those results to the Test262 expression evaluator and the
+source call semantics. `inference.checkedUserSpecification` is false because
+this command derives behavior directly from the submitted source.
+
+To check a separate requirement, use the same inferred expressions with a
+trusted Lean proof. [Arithmetic.lean](Arithmetic.lean) checks five named
+contracts. Replacing `&&` with `||` produces a different inferable behavior
+and fails the independent check at a zero divisor.
+
+```sh
+./js-proof flow check --integers examples/flow/arithmetic.mjs \
+  --trusted-proof examples/flow/Arithmetic.lean
+```
+
+The optional model supplies `FlowIntegerInput.verified` to prove a
+`Verified` goal from arithmetic obligations. You can use `--integers` with
+`flow batch` to share its build across independent single-module proofs.
+Each proof uses a fresh source binding. Graph inputs with `--with` and
+ordinary Flow checks use the standard model without this extension.
+
+Each function needs a single return expression. The supported forms are
+parameters, BigInt literals, unary `+`, `-` and `~`, binary arithmetic,
+bitwise operations, `&&` and `||`. Signed shifts require a literal count
+with magnitude at most 4,096. Exponentiation requires a statically negative
+exponent. A positive exponent, a dynamic shift count, a Number literal,
+a free variable, a call or an update makes the whole file unknown.
+A translation budget of 256 limits syntax depth only. These limits do not
+constrain input values or count execution steps. Use the ordinary Flow
+rules for functions with effects or other input domains.
 
 ## Start with one function
 

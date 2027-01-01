@@ -4,7 +4,8 @@ import Test262CompoundNumbers
 /-!
 The pinned profile defines arithmetic in Test262CompoundNumbers. Today the
 module verifier can import the arithmetic without the profile's object realm.
-Check both libraries in a single environment and compare functions, including
+The current source tree exports the shared definitions directly. Check both
+trees with the same statements and compare functions, including
 the unsupported-exponent case. No host floating point is involved.
 -/
 set_option Elab.async false
@@ -15,12 +16,18 @@ theorem bitwise (f : Bool → Bool → Bool) (width x y : Nat) :
     BinaryArithmetic.bitwise f width x y = ArithmeticNumber.bitwise f width x y := by
   induction width generalizing x y with
   | zero => rfl
-  | succ w ih => rw [BinaryArithmetic.bitwise, ArithmeticNumber.bitwise, ih]
+  | succ w ih =>
+    first
+    | rw [BinaryArithmetic.bitwise, ArithmeticNumber.bitwise, ih]
+    | rfl
 
 theorem binary (x y : Number) (op : Objects.Compound.Binary) :
     BinaryArithmetic.run x y op = ArithmeticNumber.run x y op := by
   cases op with
-  | band | bxor | bor => rw [BinaryArithmetic.run, ArithmeticNumber.run, bitwise]; rfl
+  | band | bxor | bor =>
+    first
+    | rw [BinaryArithmetic.run, ArithmeticNumber.run, bitwise]; rfl
+    | rfl
   | _ => rfl
 
 theorem add (x y : Number) :

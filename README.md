@@ -12,6 +12,7 @@ Choose the command that matches your module. Each profile checks every declarati
 | `js-proof linked verify` | BigInt and Boolean contracts across named imports | [A guarded import](examples/esm/contracts/entry.mjs) |
 | `js-proof values verify` | Unary expressions over Numbers, UTF-16 strings, BigInts, booleans, `null` and `undefined` | [Nullish defaults and signed zero](examples/values.mjs) |
 | `js-proof descent verify` | A recursive BigInt sum over an arithmetic progression | [Stride of three](examples/stride.mjs) |
+| `js-proof flow infer` | Inferred behavior for every single-return BigInt function, including exceptions | [Short-circuit division](examples/flow/README.md#infer-bigint-expression-behavior) |
 | `js-proof flow check` | Trusted Lean proofs over a strict module with mutable state, loops and calls through values | [A callback with a guarded precondition](examples/flow/quotient.mjs) |
 
 ## Test262 proof coverage

@@ -45,10 +45,12 @@ js-proof modules verify ENTRY [DEPENDENCY ...] [--bundle DIR]
 js-proof modules replay DIR [--source ENTRY [DEPENDENCY ...]]
 The modules profile checks a closed synchronous graph with Test262 assertions.
 ENTRY is .js or .mjs. A .json dependency requires an explicit JSON import attribute.
+js-proof flow infer MODULE [--timeout-ms N] [--json]
 js-proof flow init MODULE [--with SIBLING ...] --out FILE.lean [--timeout-ms N] [--json]
-js-proof flow check MODULE [--with SIBLING ...] --trusted-proof FILE.lean [--timeout-ms N] [--json]
-js-proof flow batch MODULE [--with SIBLING ...] --trusted-proof FILE.lean [MODULE ...]
+js-proof flow check [--integers] MODULE [--with SIBLING ...] --trusted-proof FILE.lean [--timeout-ms N] [--json]
+js-proof flow batch [--integers] MODULE [--with SIBLING ...] --trusted-proof FILE.lean [MODULE ...]
                     [--timeout-ms N] [--json]
+Infer proves BigInt expression behavior. --integers enables these rules for single-module proofs.
 Batch checks independent files using one fresh model build.
 Flow treats .js and .mjs as strict modules. Init creates a new template without proving it.
 Flow check and batch execute trusted Lean source with your permissions, without a sandbox.

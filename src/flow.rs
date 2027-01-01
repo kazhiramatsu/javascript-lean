@@ -497,7 +497,109 @@ const GRAPH_CHECK: &str = include_str!("../lean/FlowGraphCheck.lean");
 const GRAPH_GOAL: &str = "CheckedFlow.graph_result";
 const GRAPH_GOALS: &[&str] = &["FlowInput.binding", GRAPH_GOAL];
 
-fn model_id() -> String {
+// Extra modules are embedded only as immutable sources. Keep the main
+// verifier's import path and startup cost unchanged unless selected.
+macro_rules! inference_modules {
+    (lean [$( $unit:ident, )+] jscert [$( $bridge:ident, )+]) => {
+        &[
+            $((stringify!($unit), include_str!(concat!("../lean/", stringify!($unit), ".lean"))),)+
+            $((stringify!($bridge), include_str!(concat!("../jscert/", stringify!($bridge), ".lean"))),)+
+        ]
+    };
+}
+
+const INTEGER_MODEL: &[Module] = inference_modules! {
+    lean [
+        FlowEffect,
+        FlowObjectEffect,
+        Test262BinarySource,
+        Test262BinaryLex,
+        Test262ObjectBoxLex,
+        Test262DefaultsSyntax,
+        Test262GeneratorMetaSyntax,
+        Test262ProtoRealmSyntax,
+        Test262ProtoRealmTerms,
+        Test262ProtoRealmRead,
+        Test262ProxyOriginSyntax,
+        Test262ProxyOriginTerms,
+        Test262ProxyOriginPlan,
+        Test262ProxyOriginRead,
+        Test262ProxyOriginSetup,
+        Test262ProxyCallSyntax,
+        Test262ProxyCallTerms,
+        ObjectArrayLiteral,
+        Test262ObjectBoxSyntax,
+        Test262ObjectBoxRealm,
+        Test262CompoundNumbers,
+        Test262ObjectBoxTerms,
+        Test262ObjectBoxExpressions,
+        Test262ObjectBoxRead,
+        Test262ObjectBoxValues,
+        Test262ObjectBoxRun,
+        Test262ObjectBoxEval,
+        Test262ObjectBoxCommands,
+        Test262ObjectBox,
+        Test262CompoundArithmetic,
+        ObjectArraySortOrder,
+        Test262BinaryOrder,
+        Test262BinaryRealm,
+        Test262BinaryBody,
+        Test262BinaryConversion,
+        Test262BinaryEquality,
+        Test262BigIntRadix,
+        Test262BinaryBig,
+        ObjectRelational,
+        Test262BinaryArithmetic,
+        Test262BinarySyntax,
+        Test262BinaryMethods,
+        Test262BinaryOperands,
+        Test262BinaryExpr,
+        Test262BinaryCalls,
+        Test262BinaryStore,
+        Test262BinaryLiteral,
+        Test262BinaryEval,
+        Test262BinaryException,
+        Test262BinaryStatement,
+        Test262BinaryRead,
+        Test262BinaryRun,
+        Test262Binary,
+        FlowBinaryEffect,
+        FlowBinaryLiteral,
+        FlowObjectAccept,
+        FlowBinaryAssign,
+        FlowBinaryArithmetic,
+        FlowBinaryEquality,
+        FlowBinaryOperator,
+        FlowBinaryCalls,
+        FlowBinaryExpr,
+    ]
+    jscert [
+        JFlowComma,
+        JModelNumbers,
+        JFlowArithmetic,
+        JFlowArithmeticTree,
+        JFlowEnvironment,
+        JFlowReadFormula,
+        JFlowCertificate,
+        JFlowIntegers,
+        JFlowArguments,
+        JFlowAnalyze,
+        JFlowRequire,
+    ]
+};
+const INTEGER_AUDIT: &str = include_str!("../lean/FlowIntegerAudit.lean");
+const INTEGER_INPUT: &str = include_str!("../lean/FlowIntegerInput.lean");
+const INFER: &str = include_str!("../lean/FlowInfer.lean");
+const INTEGER_GATE: &str = "JsProof.JSCert.FlowBridge.Analyze.automatic";
+const INFER_GOAL: &str = "InferredFlow.module_result";
+const INFER_GOALS: &[&str] = &[
+    "FlowInput.binding",
+    "FlowIntegerInput.supported",
+    "FlowIntegerInput.same",
+    INFER_GOAL,
+];
+
+fn model_id(integers: bool) -> String {
     let mut parts = vec![PROFILE.to_owned()];
     for (name, source) in MODEL.iter().copied().chain([
         ("FlowAudit", AUDIT),
@@ -509,6 +611,15 @@ fn model_id() -> String {
         ("toolchain", lean::TOOLCHAIN),
     ]) {
         parts.push(format!("{name}={}", sha256(source)));
+    }
+    if integers {
+        for (name, source) in INTEGER_MODEL.iter().copied().chain([
+            ("FlowIntegerAudit", INTEGER_AUDIT),
+            ("FlowIntegerInput", INTEGER_INPUT),
+            ("FlowInfer", INFER),
+        ]) {
+            parts.push(format!("{name}={}", sha256(source)));
+        }
     }
     sha256(&parts.join("\n"))
 }
@@ -722,6 +833,9 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
     let graph = !req.dependencies.is_empty();
     bind_sources(build, cwd, &req.dependencies)
         .map_err(|e| Error::new(&e.code, format!("{}: {}", input.module, e.message)))?;
+    if build.gates.contains_key(INTEGER_GATE) {
+        compile(build, cwd, "FlowIntegerInput", INTEGER_INPUT)?;
+    }
     let input_ms = input_start.elapsed().as_millis();
     let action = Instant::now();
     let (status, proof, audit, goal) = if let Some(proof) = &req.trusted_proof {
@@ -754,7 +868,7 @@ fn common(build: &Build, start: Instant, timeout: Duration, command: &str) -> se
     json!({
         "schema":SCHEMA, "profile":PROFILE, "mode":"strict-module", "command":command,
         "trust":TRUST, "sandboxed":false,
-        "modelSha256":model_id(), "modelAudit":build.gates,
+        "modelSha256":model_id(build.gates.contains_key(INTEGER_GATE)), "modelAudit":build.gates,
         "run":{
             "threads":1, "lean":build.version, "toolchain":lean::TOOLCHAIN.trim(),
             "timeoutMs":timeout.as_millis(), "leanMemoryLimitMiB":1024,
@@ -838,15 +952,144 @@ fn batch(build: &Build, start: Instant, timeout: Duration, pairs: &[Request]) ->
     }
 }
 
-pub fn dispatch(command: &str, args: Vec<String>) -> Result<Report> {
+fn enable_integers(build: &mut Build) -> Result<()> {
+    let inventory = gates(INTEGER_AUDIT)?;
+    if !inventory.contains(&INTEGER_GATE) {
+        return Err(Error::new("audit", "missing integer model gate"));
+    }
+    build.add_modules(INTEGER_MODEL, INTEGER_AUDIT, &inventory)
+}
+
+fn flow_build(timeout: Duration, integers: bool) -> Result<Build> {
+    let mut build = Build::for_modules(timeout, MODEL, AUDIT, &gates(AUDIT)?)?;
+    if integers {
+        enable_integers(&mut build)?;
+    }
+    Ok(build)
+}
+
+fn infer_request(mut args: Vec<String>) -> Result<(Duration, Snapshot)> {
+    let timeout =
+        Duration::from_millis(number(&mut args, "--timeout-ms", 90000, 1, 300000)? as u64);
+    if let Some(i) = args.iter().position(|s| s == "--json") {
+        args.remove(i);
+    }
+    let src = single_path(&args)?;
+    let input = Snapshot {
+        module: module_name(src)?.to_owned(),
+        source: read(src, inputs::MAX_INPUT)?,
+        spec: String::new(),
+        paths: None,
+    };
+    Ok((timeout, input))
+}
+
+#[derive(serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+struct InferredFunction {
+    name: String,
+    parameters: Vec<String>,
+    exported: bool,
+    expression: String,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Inference {
+    source: String,
+    depth: u32,
+    functions: Vec<InferredFunction>,
+}
+
+fn inference_receipt(output: &str, source: &str) -> Result<(Audit, Inference)> {
+    let (lines, echo) = output
+        .rsplit_once("\ninferred ")
+        .ok_or_else(|| Error::new("audit", "missing inferred functions"))?;
+    let audit = lean::audit(lines, INFER_GOALS)?;
+    let report: Inference = serde_json::from_str(echo)
+        .map_err(|e| Error::new("audit", format!("invalid inference receipt: {e}")))?;
+    let mut names = std::collections::BTreeSet::new();
+    if report.source != source
+        || report.depth == 0
+        || report.functions.is_empty()
+        || report.functions.iter().any(|f| {
+            f.name.is_empty()
+                || !names.insert(&f.name)
+                || f.expression.is_empty()
+                || f.expression.contains('?')
+        })
+    {
+        return Err(Error::new(
+            "audit",
+            "invalid inferred declarations or source echo",
+        ));
+    }
+    Ok((audit, report))
+}
+
+fn infer(build: &Build, input: &Snapshot, start: Instant) -> Result<Report> {
+    let input_start = Instant::now();
+    let job = build.job(input)?;
+    let cwd = job.path();
+    bind_sources(build, cwd, &[])?;
+    let input_ms = input_start.elapsed().as_millis();
+    let proof_start = Instant::now();
+    compile(build, cwd, "FlowIntegerInput", INTEGER_INPUT)?;
+    fs::write(cwd.join("FlowInfer.lean"), INFER)?;
+    let output = build.lean(cwd, "FlowInfer", &["./FlowInfer.lean"])?;
+    let (audit, receipt) = inference_receipt(&output, &input.source)?;
+    let proof_ms = proof_start.elapsed().as_millis();
+    let mut data = common(build, start, build.timeout, "infer");
+    data["ok"] = json!(true);
+    data["status"] = json!("proved");
+    data["goal"] = json!(INFER_GOAL);
+    data["trust"] =
+        json!("Only the embedded Lean model and proof run. The JavaScript source is data.");
+    data["executedTrustedProof"] = json!(false);
+    data["module"] = json!(input.module);
+    data["sourceBytes"] = json!(input.source.len());
+    data["sourceSha256"] = json!(sha256(&input.source));
+    data["proofAudit"] = json!(audit);
+    data["inference"] = json!({
+        "kind":"bigint-expressions", "checkedUserSpecification":false,
+        "syntaxDepth":receipt.depth, "functions":receipt.functions,
+        "parameters":"bigint", "extraArguments":"ignored", "heap":"unchanged",
+        "completion":"return-or-throw",
+    });
+    data["run"]["inputMs"] = json!(input_ms);
+    data["run"]["proofMs"] = json!(proof_ms);
+    Ok(Report {
+        json: data,
+        code: 0,
+    })
+}
+
+pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
     let start = Instant::now();
+    if command == "infer" {
+        let (timeout, input) = infer_request(args)?;
+        let build = flow_build(timeout, true)?;
+        return infer(&build, &input, start);
+    }
+    let integers = if let Some(i) = args.iter().position(|arg| arg == "--integers") {
+        if !matches!(command, "check" | "batch") || args.iter().any(|arg| arg == "--with") {
+            return Err(Error::new(
+                "usage",
+                "--integers requires single-module check or batch inputs",
+            ));
+        }
+        args.remove(i);
+        true
+    } else {
+        false
+    };
     if command == "batch" {
         let (timeout, pairs) = batch_requests(args)?;
-        let build = Build::for_modules(timeout, MODEL, AUDIT, &gates(AUDIT)?)?;
+        let build = flow_build(timeout, integers)?;
         return Ok(batch(&build, start, timeout, &pairs));
     }
     let req = request(command, args)?;
-    let build = Build::for_modules(req.timeout, MODEL, AUDIT, &gates(AUDIT)?)?;
+    let build = flow_build(req.timeout, integers)?;
     let mut data = one(&build, &req)?;
     let report = common(&build, start, req.timeout, command);
     for (k, v) in report.as_object().expect("report object") {
