@@ -402,6 +402,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Resizing, deletion and species callbacks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53211926040) | `81d3d55b` | 121 files and 218 matched observations. The strict-only and sloppy-only deletions run in their own modes. Resize traces retain each modeled resource decision. |
 | [Array construction and typed updates](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53211145437) | `1bf35035` | 179 files and 358 matched observations including cross-realm species, typed indexed access, store results and detachment. |
 | [Typed visits, searches and writes](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53210694093) | `40d81942` | 152 new files and 219 repeated after sharing the initialization proof. All 726 observations matched across 371 files, including NaN representations and both byte orders. |
 | [Forwarded functions, typed argument lists and retained receivers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53209408953) | `56ae1b33` | 259 files in 502 modes across 34 batches. No disagreements or kernel-only cases. |

@@ -3,9 +3,41 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 28611,
-    "variants": 56094,
+    "files": 28732,
+    "variants": 56312,
     "profiles": {
+      "arraySpecies": {
+        "files": 27,
+        "variants": 54
+      },
+      "arraySpeciesRealm": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedArrayUpdateDetach": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedArrayDelete": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedArrayDeleteDetach": {
+        "files": 5,
+        "variants": 10
+      },
+      "typedArrayDeleteStrict": {
+        "files": 12,
+        "variants": 12
+      },
+      "typedArrayDeleteSloppy": {
+        "files": 12,
+        "variants": 12
+      },
+      "typedArrayResize": {
+        "files": 50,
+        "variants": 100
+      },
       "arraySpeciesEdit": {
         "files": 28,
         "variants": 56
