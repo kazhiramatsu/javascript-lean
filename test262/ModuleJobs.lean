@@ -12,6 +12,10 @@ theorem parse : ModuleJobs.parse proposal.1 = some proposal.2 := by kernel_rfl
 theorem evaluated : ModuleJobs.check COMPARE_HELPER proposal.2 = true := by kernel_rfl
 theorem proved : ModuleJobs.Pass COMPARE_HELPER raw := ModuleJobs.pass bind comment lex parse evaluated
 
+theorem composed : ModuleJobsComposition.Pass COMPARE_HELPER raw :=
+  ModuleJobsComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

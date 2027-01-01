@@ -48,6 +48,8 @@ import FlowModuleGlobalFile
 import FlowModuleBindingsFile
 import FlowModuleDeferredFile
 import FlowModuleAsyncFile
+import FlowModuleJobsFile
+import FlowModuleTreeFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
