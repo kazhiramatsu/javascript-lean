@@ -29,6 +29,10 @@ theorem evaluated : TypedArrayBrands.check program = true := by kernel_rfl
 theorem proved : ∀ strict, TypedArrayBrands.Pass strict (script strict raw) :=
   TypedArrayBrands.pass_cut bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedArrayBrandComposition.Pass strict (script strict raw) :=
+  fun mode => TypedArrayBrandComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

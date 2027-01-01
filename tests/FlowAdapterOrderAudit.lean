@@ -1,0 +1,53 @@
+import FlowAsyncIteratorTwinFile
+import FlowAsyncIteratorNamesFile
+import FlowAsyncIteratorProxyFile
+
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.save_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.take_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.wake_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.ownership
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.next_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.look_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.enter_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.finishLane_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.copy_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.cleanup_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.fail_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.act_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.handle_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.start_eq
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.trace_iff
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.passed_iff
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.Passed.distinct
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.pass_iff
+#print axioms JsProof.Test262.AsyncIteratorTwinComposition.passBoth
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.schedule_eq
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.createThenable_eq
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.accept_eq
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.queued
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.call_eq
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.next_eq
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.done_eq
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.add_eq
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.react_eq
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.setup_eq
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.launch_eq
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.trace_iff
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.Trace.indices
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.pass_iff
+#print axioms JsProof.Test262.AsyncIteratorNamesComposition.passBoth
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.prepare_eq
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.finish_eq
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.pull_eq
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.write_eq
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.handles
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.install_eq
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.launch_iff
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.segment_iff
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.splice_eq
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.clear_iff
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.Clear.post
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.passed_iff
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.Passed.logs
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.pass_iff
+#print axioms JsProof.Test262.AsyncIteratorProxyComposition.passBoth

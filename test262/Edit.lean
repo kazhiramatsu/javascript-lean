@@ -38,6 +38,10 @@ theorem evaluated : EditScripts.check program = true :=
 theorem proved : ∀ strict, EditScripts.Pass strict (script strict raw) :=
   EditScripts.pass_cut bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, EditScripts.EditFlow.Pass strict (script strict raw) :=
+  fun mode => EditScripts.EditFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

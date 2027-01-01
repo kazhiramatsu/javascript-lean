@@ -2,6 +2,7 @@ import ReplayBasis
 import Test262AsyncIteratorObserve
 import Test262AsyncIteratorNames
 import FlowAsyncIteratorObserveFile
+import FlowAsyncIteratorNamesFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

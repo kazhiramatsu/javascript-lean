@@ -29,6 +29,10 @@ theorem evaluated : DataViewShared.check program = true := by kernel_rfl
 theorem proved : ∀ strict, DataViewShared.Pass strict (script strict raw) :=
   DataViewShared.pass_cut bind comment lex parse evaluated
 
+theorem composed : ∀ strict, DataViewSharedComposition.Pass strict (script strict raw) :=
+  fun mode => DataViewSharedComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
