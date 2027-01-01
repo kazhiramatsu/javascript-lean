@@ -3,9 +3,29 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 24813,
-    "variants": 48876,
+    "files": 24926,
+    "variants": 49070,
     "profiles": {
+      "boxedMethod": {
+        "files": 26,
+        "variants": 52
+      },
+      "generatorControl": {
+        "files": 33,
+        "variants": 66
+      },
+      "asyncEvalParams": {
+        "files": 16,
+        "variants": 16
+      },
+      "generatorEvalParams": {
+        "files": 16,
+        "variants": 16
+      },
+      "temporalFuture": {
+        "files": 22,
+        "variants": 44
+      },
       "proxyPrototype": {
         "files": 28,
         "variants": 56

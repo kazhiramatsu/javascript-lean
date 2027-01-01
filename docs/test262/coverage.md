@@ -263,10 +263,15 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **24,813 files** (48,876 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **24,926 files** (49,070 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `boxedMethod` | 26 | 52 |
+| `generatorControl` | 33 | 66 |
+| `asyncEvalParams` | 16 | 16 |
+| `generatorEvalParams` | 16 | 16 |
+| `temporalFuture` | 22 | 44 |
 | `proxyPrototype` | 28 | 56 |
 | `reflectAbrupt` | 31 | 62 |
 | `promiseTail` | 1 | 2 |

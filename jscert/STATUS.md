@@ -311,6 +311,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Borrowed methods, generator completion, parameter eval and future calendars](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53198334413) | `1bdda17c` | 113 files in 194 modes, 194 matching observations. Separately replayed 64 pinned engine differences for direct eval during async function and async generator parameter initialization (32 each). Those differences are excluded from composition totals. |
 | [Prototype changes, abrupt Reflect calls, Promise tails and calendar input](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53197342896) | `e534da77` | 103 files in 206 modes, 206 observations with no disagreement. Six diagnostic findings remain excluded. |
 | [Abstract equality with default-hint conversion](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53196131092) | `31836ac1` | 27 source-bound clients, 1,165 kernel audit entries, 40 Rust tests and 3,345 Node observations. The 1,375 source controls include the eight pinned differences. |
 | [Literal property guard, proxy creation, promise identity and month loops](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53196236356) | `40adadd7` | 133 files in 264 modes, 264 observations with no disagreement. Two diagnostic findings remain excluded. |
