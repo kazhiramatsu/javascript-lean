@@ -53,7 +53,7 @@ theorem lift_red_spec_build_error_2 (cfg : Input)
   have s4 : (Accept "object_loc" v4) := u4.property
   have s5 : (Accept "string" v5) := u5.property
   have p0 : Payload v5.val := namedPayload u5 .string
-  have p1 : Payload (op {} "attributes_data_intro" [v5.val, (op {} "true" []), (op {} "false" []), (op {} "true" [])]) := boxedFlags (boxed u5) true false true
+  have p1 : Payload (op {} "attributes_data_intro" [v5.val, (op {} "true" []), (op {} "false" []), (op {} "true" [])]) := boxedFlags (show Boxed u5.val from (rawText u5).elim fun s h => ⟨.primitive (.text s),h⟩) true false true
   have p2 : Payload v4.val := namedPayload u4 .object
   simp (disch := decide) only [plain] at g0
   have h0 : (holds (F.object_set_property_5 v1 v4 (F.lit28) (F.attributes_data_intro_4 v5 (F.true_0) (F.false_0) (F.true_0)) v2)) := by

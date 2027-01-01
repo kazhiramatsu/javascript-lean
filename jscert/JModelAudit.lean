@@ -1,6 +1,8 @@
 import JModelPipeline
 import JModelAssertions
 import JModelClass
+import JModelRuntime
+import JModelModule
 import JModelRejects
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
@@ -16,6 +18,16 @@ import JModelRejects
 #print axioms JsProof.JSCert.Registered.ClassProgram.program_iff
 #print axioms JsProof.JSCert.Registered.ClassProgram.class_pass
 #print axioms JsProof.JSCert.Registered.ClassProgram.observe_after
+#print axioms JsProof.JSCert.Registered.RuntimeScript.steps_iff
+#print axioms JsProof.JSCert.Registered.RuntimeScript.chain_iff
+#print axioms JsProof.JSCert.Registered.RuntimeScript.sequence
+#print axioms JsProof.JSCert.Registered.RuntimeScript.read_iff
+#print axioms JsProof.JSCert.Registered.RuntimeScript.finish_iff
+#print axioms JsProof.JSCert.Registered.RuntimeScript.throws_iff
+#print axioms JsProof.JSCert.Registered.ModuleGraph.record_exact
+#print axioms JsProof.JSCert.Registered.ModuleGraph.failed_link
+#print axioms JsProof.JSCert.Registered.ModuleGraph.linked_iff
+#print axioms JsProof.JSCert.Registered.ModuleGraph.graph_iff
 #print axioms JsProof.JSCert.Registered.rejects_blocks
 #print axioms JsProof.JSCert.Registered.rejects_unicodeSets
 #print axioms JsProof.JSCert.Registered.rejects_iterations

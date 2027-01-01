@@ -430,6 +430,8 @@ CHUNK = 360
 TYPED_UNITS = ("JSiteTypedShape", "JSiteTypedSteps", "JSiteTyped")
 SIDE_UNITS = {
     "JSiteCallerAudit": ("CallerSite", ("JSiteCaller", "JSiteCallerExamples")),
+    "JSiteFaultAudit": ("FaultCollision", (
+        "JSiteFaultLayout", "JSiteFaultSetup", "JSiteFaultExecution", "JSiteFaultResult", "JSiteFaultBoundary")),
     "JSiteInterceptAudit": ("Interception", ("JSiteIntercept",)),
 }
 

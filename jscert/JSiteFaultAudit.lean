@@ -1,0 +1,22 @@
+import JSiteFaultBoundary
+#print axioms JsProof.JSCert.Typed.FaultCollision.preserve
+#print axioms JsProof.JSCert.Typed.FaultCollision.layout
+#print axioms JsProof.JSCert.Typed.FaultCollision.invalid
+#print axioms JsProof.JSCert.Typed.FaultCollision.rawLeak
+#print axioms JsProof.JSCert.Typed.FaultCollision.rawReturn
+#print axioms JsProof.JSCert.Typed.FaultCollision.input
+#print axioms JsProof.JSCert.Typed.FaultCollision.probe_eq
+#print axioms JsProof.JSCert.Typed.FaultCollision.inspect
+#print axioms JsProof.JSCert.Typed.FaultCollision.stage4
+#print axioms JsProof.JSCert.Typed.FaultCollision.define4
+#print axioms JsProof.JSCert.Typed.FaultCollision.reply
+#print axioms JsProof.JSCert.Typed.FaultCollision.lookup
+#print axioms JsProof.JSCert.Typed.FaultCollision.reject
+#print axioms JsProof.JSCert.Typed.FaultCollision.step
+#print axioms JsProof.JSCert.Typed.FaultCollision.both
+#print axioms JsProof.JSCert.Typed.FaultCollision.resultObject
+#print axioms JsProof.JSCert.Typed.FaultCollision.notLive
+#print axioms JsProof.JSCert.Typed.FaultCollision.observed
+#print axioms JsProof.JSCert.Typed.FaultCollision.genuine
+#print axioms JsProof.JSCert.Typed.FaultCollision.cannotSwap
+#print axioms JsProof.JSCert.Typed.FaultCollision.checkedStops

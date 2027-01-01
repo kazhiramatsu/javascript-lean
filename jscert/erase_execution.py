@@ -1,6 +1,6 @@
 """Execution to typed-reference projections, with a signed-zero residual.
 
-Only the 23 rows changed by repair.py need proof adaptations. The
+Only the 26 rows changed by repair.py need proof adaptations. The
 remaining rows reuse the same binders and guards. This is a one-way
 simulation in Lean, without an inference from the original Coq code.
 """
@@ -174,7 +174,7 @@ def rows_with_proofs(rows):
     changes = {name for name in old if old[name][-1] != new[name][-1]}
     listed = {r["constructor"] for r in csv.DictReader(
         (HERE/"repairs.csv").read_text().splitlines())}
-    er.require(len(changes) == 23 and changes == listed, "execution repair inventory")
+    er.require(len(changes) == 26 and changes == listed, "execution repair inventory")
     for p in rows:
         name = p.name
         p.repaired = name in changes

@@ -22,7 +22,7 @@ theorem family10 {cfg : Input} {g xs}
     exact .inl (.useFamily10 (Typed.Family10.red_spec_equal v0 v1 v2 v3 v4 v5 v6 h0 h1))
   | red_spec_equal_1_same_type v0 v1 v2 v3 v4 v5 h0 =>
     exact .inl (.useFamily10 (Typed.Family10.red_spec_equal_1_same_type v0 v1 v2 v3 v4 v5 h0))
-  | red_spec_equal_1_diff_type v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
+  | red_spec_equal_1_diff_type v0 v1 v2 v3 v4 v5 v6 v7 h0 _ =>
     exact .inl (.useFamily10 (Typed.Family10.red_spec_equal_1_diff_type v0 v1 v2 v3 v4 v5 v6 v7 h0))
   | red_spec_equal_2_return v0 v1 v2 =>
     exact .inl (.useFamily10 (Typed.Family10.red_spec_equal_2_return v0 v1 v2))

@@ -19,7 +19,8 @@ for extra in ['ObjectDescriptor','NumberOrder','Test262Decimal','ObjectArrayLeng
  visit(extra)
 # Only the actual profile adapters extend the reference dependency graph.
 # Judgment inventory alone does not require compiling a profile.
-for file in ('JModelRejects.lean', 'JModelAssertions.lean', 'JModelClass.lean'):
+for file in ('JModelRejects.lean', 'JModelAssertions.lean', 'JModelClass.lean',
+             'JModelRuntime.lean', 'JModelModule.lean'):
  for name in re.findall(r'^import (Test\w+)', Path(file).read_text(), re.M):
   if not (src/(name+'.lean')).is_file():
    raise ValueError(f'missing pinned model {name}')

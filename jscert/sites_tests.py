@@ -227,6 +227,16 @@ class Safety(unittest.TestCase):
         # justify the Some pattern before the very same equality.
         self.assertEqual(Counter(r["symbol"] for r in after), {"Some": 4})
 
+    def test_fault_is_not_a_successful_binding(self):
+        # A recovered function location suffices for both continuation
+        # descriptors. The original premises also accept normal true.
+        for side in ("get", "set"):
+            ctor = "red_expr_object_3_" + side
+            critical = {(r["premise"], r["function"]) for r in self.indexes["sites-open.csv"]
+                        if r["constructor"] == ctor}
+            self.assertIn(("1", "descriptor_intro_6"), critical)
+            self.assertIn(("2", "expr_object_4_4"), critical)
+
     def test_self_and_implicit_identity(self):
         # An erased coercion must not turn an assumption into a new theorem.
         t = sites.Expr("v2", [])

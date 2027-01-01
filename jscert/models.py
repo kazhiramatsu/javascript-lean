@@ -20,7 +20,8 @@ PIN = {
     "src/profile.rs": "20fea60e3305fa7e5d34c069ad3e6226ff06f64bbd6468fb159224b6faca2d38",
     "test262/check.mjs": "2829dffd921b2eac93c4ae7c50e97aec6c089cc5ff49d2a9506fd54352526087",
 }
-UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRejects")
+UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
+         "JModelModule", "JModelRejects")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -185,6 +186,14 @@ def mapped(r):
         return "class-store", NAMESPACE + "ClassProgram.class_pass", (
             "declarations and statements pass in order; final Store and private memory retained"), (
             "initial class store; existential execution budget and a successful derivation")
+    if r.judgment == "Runtime.Throws":
+        return "runtime-script", NAMESPACE + "RuntimeScript.throws_iff", (
+            "script exits with the stated error and globals after unwinding"), (
+            "runtime profile grammar and its initial script environment")
+    if r.judgment == "Modules.Pass":
+        return "module-graph", NAMESPACE + "ModuleGraph.graph_iff", (
+            "link failure or scheduled execution with the stated error; event trace retained"), (
+            "profile host and certified Links witness for the exact input graph")
     return "", "", "", ""
 
 
@@ -226,6 +235,8 @@ def ledgers(rows, definitions):
             remaining={"screen": "connection to the complete language grammar",
                        "class-store": "extension to arbitrary pre-existing JS realms",
                        "assertions": "extension to user-defined intrinsics",
+                       "runtime-script": "extension to effects outside the runtime grammar",
+                       "module-graph": "extension to arbitrary module hosts and live bindings",
                        "": "no translation of this profile to the common machine"}[common]))
     groups = []
     for name in sorted(counts):
@@ -278,7 +289,8 @@ def verify_tables(ledger, judgments, names):
         require(row["scope"] in ("local", "inventory"), "unverified execution claim")
     counts = Counter(e["common_judgment"] for e in entries)
     require(counts["screen"] == 19 and counts["class-store"] == 1
-            and counts["assertions"] == 1 and counts[""] == 2208, "program adapters")
+            and counts["assertions"] == 1 and counts["runtime-script"] == 1
+            and counts["module-graph"] == 2 and counts[""] == 2205, "program adapters")
     return counts
 
 

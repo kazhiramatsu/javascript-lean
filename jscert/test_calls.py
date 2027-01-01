@@ -86,6 +86,17 @@ class Sites(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "accessor guards"):
             calls.check_site(exprs)
 
+    def test_checked_accessors(self):
+        intro = "      (v3 = (F.descriptor_intro_6 (F.None_0) (F.None_0) "
+        loc = "      (∃ i, v6.val = Concrete.loc i) →\n"
+        self.assertEqual(self.source.count(intro), 2)
+        revised = self.source.replace(intro, loc + intro)
+        self.assertEqual(calls.scan(revised), self.rows)
+        for bad in ("v0.val = Concrete.loc i", "v6.val = Concrete.loc 0",
+                    "v6.val = (F.undefined_0)", "v6.val ≠ Concrete.loc i"):
+            with self.assertRaisesRegex(ValueError, "red_expr_object_3_get"):
+                calls.scan(revised.replace("v6.val = Concrete.loc i", bad, 1))
+
     def test_alternate_relation(self):
         # New guards cannot obtain a fabricated Coq premise number. Input
         # guards over external predicates don't count as F invocations.

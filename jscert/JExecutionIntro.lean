@@ -645,17 +645,17 @@ theorem red_expr_object_2_get (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : 
     Derives cfg (.expr v0 v1 (F.expr_object_2_4 v3 v4 (F.propbody_get_1 v2) v7) v5) :=
   two (Applies.useFamily06 (Family06.red_expr_object_2_get v0 v1 v2 v3 v4 v5 v6 v7)) d0 d1
 theorem red_expr_object_3_get (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_descriptor) (v4 : E .t_object_loc) (v5 : E .t_string) (v6 : E .t_value) (v7 : E (.seq (.pair .t_propname .t_propbody))) (v8 : E .t_out)
-    (h0 : (v3 = (F.descriptor_intro_6 (F.None_0) (F.None_0) (F.Some_1 v6) (F.None_0) (F.Some_1 (F.true_0)) (F.Some_1 (F.true_0))))) (d0 : Derives cfg (.expr v0 v2 (F.expr_object_4_4 v4 v5 v3 v7) v8)) :
+    (h0 : (∃ i, v6.val = Concrete.loc i)) (h1 : (v3 = (F.descriptor_intro_6 (F.None_0) (F.None_0) (F.Some_1 v6) (F.None_0) (F.Some_1 (F.true_0)) (F.Some_1 (F.true_0))))) (d0 : Derives cfg (.expr v0 v2 (F.expr_object_4_4 v4 v5 v3 v7) v8)) :
     Derives cfg (.expr v1 v2 (F.expr_object_3_get_4 v4 v5 (F.out_ter_2 v0 v6) v7) v8) :=
-  one (Applies.useFamily06 (Family06.red_expr_object_3_get v0 v1 v2 v3 v4 v5 v6 v7 v8 h0)) d0
+  one (Applies.useFamily06 (Family06.red_expr_object_3_get v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 h1)) d0
 theorem red_expr_object_2_set (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_object_loc) (v3 : E .t_string) (v4 : E (.seq (.pair .t_propname .t_propbody))) (v5 : E .t_out) (v6 : E .t_out) (v7 : E .t_funcbody) (v8 : E (.seq .t_string))
     (d0 : Derives cfg (.expr v0 v1 (F.spec_create_new_function_in_3 v1 v8 v7) v6)) (d1 : Derives cfg (.expr v0 v1 (F.expr_object_3_set_4 v2 v3 v6 v4) v5)) :
     Derives cfg (.expr v0 v1 (F.expr_object_2_4 v2 v3 (F.propbody_set_2 v8 v7) v4) v5) :=
   two (Applies.useFamily06 (Family06.red_expr_object_2_set v0 v1 v2 v3 v4 v5 v6 v7 v8)) d0 d1
 theorem red_expr_object_3_set (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_descriptor) (v4 : E .t_object_loc) (v5 : E .t_string) (v6 : E .t_value) (v7 : E (.seq (.pair .t_propname .t_propbody))) (v8 : E .t_out)
-    (h0 : (v3 = (F.descriptor_intro_6 (F.None_0) (F.None_0) (F.None_0) (F.Some_1 v6) (F.Some_1 (F.true_0)) (F.Some_1 (F.true_0))))) (d0 : Derives cfg (.expr v0 v2 (F.expr_object_4_4 v4 v5 v3 v7) v8)) :
+    (h0 : (∃ i, v6.val = Concrete.loc i)) (h1 : (v3 = (F.descriptor_intro_6 (F.None_0) (F.None_0) (F.None_0) (F.Some_1 v6) (F.Some_1 (F.true_0)) (F.Some_1 (F.true_0))))) (d0 : Derives cfg (.expr v0 v2 (F.expr_object_4_4 v4 v5 v3 v7) v8)) :
     Derives cfg (.expr v1 v2 (F.expr_object_3_set_4 v4 v5 (F.out_ter_2 v0 v6) v7) v8) :=
-  one (Applies.useFamily06 (Family06.red_expr_object_3_set v0 v1 v2 v3 v4 v5 v6 v7 v8 h0)) d0
+  one (Applies.useFamily06 (Family06.red_expr_object_3_set v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 h1)) d0
 theorem red_expr_object_4 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_descriptor) (v3 : E .t_object_loc) (v4 : E .t_string) (v5 : E (.seq (.pair .t_propname .t_propbody))) (v6 : E .t_out) (v7 : E .t_out)
     (d0 : Derives cfg (.expr v0 v1 (F.spec_object_define_own_prop_4 v3 v4 v2 (F.false_0)) v7)) (d1 : Derives cfg (.expr v0 v1 (F.expr_object_5_3 v3 v5 v7) v6)) :
     Derives cfg (.expr v0 v1 (F.expr_object_4_4 v3 v4 v2 v5) v6) :=
@@ -993,9 +993,9 @@ theorem red_spec_equal_1_same_type (v0 : E .t_state) (v1 : E .t_execution_ctx) (
     Derives cfg (.expr v0 v1 (F.spec_equal_1_4 v4 v4 v2 v3) (F.out_ter_2 v0 v5)) :=
   leaf (Applies.useFamily10 (Family10.red_spec_equal_1_same_type v0 v1 v2 v3 v4 v5 h0))
 theorem red_spec_equal_1_diff_type (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_value) (v4 : E .t_type) (v5 : E .t_type) (v6 : E .t_ext_expr) (v7 : E .t_out)
-    (h0 : (v6 = (choose ((v4 = (F.type_null_0)) ∧ (v5 = (F.type_undef_0))) (F.spec_equal_2_1 (F.true_0)) (choose ((v4 = (F.type_undef_0)) ∧ (v5 = (F.type_null_0))) (F.spec_equal_2_1 (F.true_0)) (choose ((v4 = (F.type_number_0)) ∧ (v5 = (F.type_string_0))) (F.spec_equal_3_3 v2 (F.spec_to_number_0) v3) (choose ((v4 = (F.type_string_0)) ∧ (v5 = (F.type_number_0))) (F.spec_equal_3_3 v3 (F.spec_to_number_0) v2) (choose (v4 = (F.type_bool_0)) (F.spec_equal_3_3 v3 (F.spec_to_number_0) v2) (choose (v5 = (F.type_bool_0)) (F.spec_equal_3_3 v2 (F.spec_to_number_0) v3) (choose (((v4 = (F.type_string_0)) ∨ (v4 = (F.type_number_0))) ∧ (v5 = (F.type_object_0))) (F.spec_equal_3_3 v2 (F.spec_to_primitive_auto_0) v3) (choose ((v4 = (F.type_object_0)) ∧ ((v5 = (F.type_string_0)) ∨ (v5 = (F.type_number_0)))) (F.spec_equal_3_3 v3 (F.spec_to_primitive_auto_0) v2) (F.spec_equal_2_1 (F.false_0)))))))))))) (d0 : Derives cfg (.expr v0 v1 v6 v7)) :
+    (h0 : (v6 = (choose ((v4 = (F.type_null_0)) ∧ (v5 = (F.type_undef_0))) (F.spec_equal_2_1 (F.true_0)) (choose ((v4 = (F.type_undef_0)) ∧ (v5 = (F.type_null_0))) (F.spec_equal_2_1 (F.true_0)) (choose ((v4 = (F.type_number_0)) ∧ (v5 = (F.type_string_0))) (F.spec_equal_3_3 v2 (F.spec_to_number_0) v3) (choose ((v4 = (F.type_string_0)) ∧ (v5 = (F.type_number_0))) (F.spec_equal_3_3 v3 (F.spec_to_number_0) v2) (choose (v4 = (F.type_bool_0)) (F.spec_equal_3_3 v3 (F.spec_to_number_0) v2) (choose (v5 = (F.type_bool_0)) (F.spec_equal_3_3 v2 (F.spec_to_number_0) v3) (choose (((v4 = (F.type_string_0)) ∨ (v4 = (F.type_number_0))) ∧ (v5 = (F.type_object_0))) (F.spec_equal_3_3 v2 (F.spec_to_primitive_auto_0) v3) (choose ((v4 = (F.type_object_0)) ∧ ((v5 = (F.type_string_0)) ∨ (v5 = (F.type_number_0)))) (F.spec_equal_3_3 v3 (F.spec_to_primitive_auto_0) v2) (F.spec_equal_2_1 (F.false_0)))))))))))) (h1 : (v4 ≠ v5)) (d0 : Derives cfg (.expr v0 v1 v6 v7)) :
     Derives cfg (.expr v0 v1 (F.spec_equal_1_4 v4 v5 v2 v3) v7) :=
-  one (Applies.useFamily10 (Family10.red_spec_equal_1_diff_type v0 v1 v2 v3 v4 v5 v6 v7 h0)) d0
+  one (Applies.useFamily10 (Family10.red_spec_equal_1_diff_type v0 v1 v2 v3 v4 v5 v6 v7 h0 h1)) d0
 theorem red_spec_equal_2_return (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_bool)
      :
     Derives cfg (.expr v0 v1 (F.spec_equal_2_1 v2) (F.out_ter_2 v0 v2)) :=

@@ -183,12 +183,12 @@ def payload(r, k):
         return OPS[head] + ' ' + actual_args(tail)
     if head in {'attributes_data_intro_all_true','attributes_data_intro_constant'}:
         rule = 'boxedFresh' if head.endswith('all_true') else 'boxedConstant'
-        return rule + ' (' + box(tail) + ')'
+        return rule + ' (' + box(r,tail) + ')'
     if head == 'attributes_data_intro':
         flags = re.findall(r'"(true|false)"',tail)
         er.require(len(flags) == 3, k)
-        return 'boxedFlags (' + box(tail) + ') ' + ' '.join(flags)
-    return '(' + box(k) + ').payload'
+        return 'boxedFlags (' + box(r,tail) + ') ' + ' '.join(flags)
+    return '(' + box(r,k) + ').payload'
 
 
 def actual_args(term):
@@ -212,14 +212,20 @@ VALUES = {
 }
 
 
-def box(term):
+def box(r,term):
     if '"1" []' in term and '"JsNumber.of_int"' in term:
         return 'boxedInt 1'
     for k,rule in VALUES.items():
         if er.quoted(k) in term:
             return rule + ' ' + actual_args(term)
-    er.require(term.startswith(' [v'), term)
-    return 'boxed ' + actual_args(term)
+    var = re.match(r' \[(v\d+)\.val', term)
+    er.require(var, term)
+    arg, sort = actual_args(term), r.sorts[var[1]]
+    if sort == 'string':
+        # spec_build_error_2 stores the message after string→prim→value.
+        return f'show Boxed {arg}.val from (rawText {arg}).elim fun s h => ⟨.primitive (.text s),h⟩'
+    er.require(sort == 'value', f'{r.name}: unexpected boxed operand {sort}')
+    return 'boxed ' + arg
 
 
 def unsimplify(r, t, hyp):

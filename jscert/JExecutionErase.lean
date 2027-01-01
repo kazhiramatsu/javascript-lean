@@ -22,15 +22,15 @@ theorem projection (cfg : Input) : Projection cfg := @projectStep cfg
 /-- The unrestricted typed target is the original relation with *only*
 the signed-zero cases added. The child list has its original order. -/
 theorem toReference (d : Execution.Derives cfg g) : Complete cfg g :=
-  (projection cfg).forward d
+  Projection.forward (projection cfg) d
 
 theorem toReferenceOpen (d : Execution.Open cfg P g) : Extended cfg P g :=
-  (projection cfg).forwardOpen d
+  Projection.forwardOpen (projection cfg) d
 
 /-- In the unmodified relation one can derive the same conclusion
 or find a concrete path down an execution proof to a signed-zero use. -/
 theorem referenceOrZero (d : Execution.Derives cfg g) : Typed.Derives cfg g ∨ ReachesZero cfg g :=
-  (projection cfg).agreeOrWitness d
+  Projection.agreeOrWitness (projection cfg) d
 
 theorem toTyped (d : Execution.Derives cfg g) (safe : Invariant cfg P) (entry : P g) :
     Typed.Derives cfg g :=

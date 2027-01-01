@@ -92,12 +92,12 @@ theorem family06 {cfg : Input} {g xs}
     exact .inl (.useFamily06 (Typed.Family06.red_expr_object_3_val v0 v1 v2 v3 v4 v5 v6 v7 v8 h0))
   | red_expr_object_2_get v0 v1 v2 v3 v4 v5 v6 v7 =>
     exact .inl (.useFamily06 (Typed.Family06.red_expr_object_2_get v0 v1 v2 v3 v4 v5 v6 v7))
-  | red_expr_object_3_get v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 =>
-    exact .inl (.useFamily06 (Typed.Family06.red_expr_object_3_get v0 v1 v2 v3 v4 v5 v6 v7 v8 h0))
+  | red_expr_object_3_get v0 v1 v2 v3 v4 v5 v6 v7 v8 _ h1 =>
+    exact .inl (.useFamily06 (Typed.Family06.red_expr_object_3_get v0 v1 v2 v3 v4 v5 v6 v7 v8 h1))
   | red_expr_object_2_set v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
     exact .inl (.useFamily06 (Typed.Family06.red_expr_object_2_set v0 v1 v2 v3 v4 v5 v6 v7 v8))
-  | red_expr_object_3_set v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 =>
-    exact .inl (.useFamily06 (Typed.Family06.red_expr_object_3_set v0 v1 v2 v3 v4 v5 v6 v7 v8 h0))
+  | red_expr_object_3_set v0 v1 v2 v3 v4 v5 v6 v7 v8 _ h1 =>
+    exact .inl (.useFamily06 (Typed.Family06.red_expr_object_3_set v0 v1 v2 v3 v4 v5 v6 v7 v8 h1))
   | red_expr_object_4 v0 v1 v2 v3 v4 v5 v6 v7 =>
     exact .inl (.useFamily06 (Typed.Family06.red_expr_object_4 v0 v1 v2 v3 v4 v5 v6 v7))
   | red_expr_object_5 v0 v1 v2 v3 v4 v5 v6 =>

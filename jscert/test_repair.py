@@ -62,7 +62,7 @@ class Controls(unittest.TestCase):
         diff = {k for k in old if _clause(original, old[k], k, "cfg")
                 != _clause(execution, new[k], k, "cfg")}
         self.assertEqual(diff, audit_rules.table("repairs.csv").keys())
-        self.assertEqual(len(diff), 23)
+        self.assertEqual(len(diff), 26)
 
     def test_missing_proof_or_wrong_name(self):
         names = audit_decls.manual()

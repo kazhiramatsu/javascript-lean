@@ -321,6 +321,15 @@ class Resolve:
                 types.extend([[".request", r], [".reply", r]])
             else:
                 types.extend([".t_ext_" + op[1:], ".t_out"])
+        elif op == "∃" and args[:2] == ["i", ","]:
+            # The corrected accessor guard is a pure location test. It
+            # neither calls F nor coerces its argument. Type-check that
+            # exact form instead of skipping arbitrary existential bodies.
+            require(len(args) == 6 and args[3:] == ["=", "Concrete.loc", "i"], x)
+            name = args[2]
+            require(isinstance(name, str) and name.endswith(".val")
+                    and env.get(name[:-4]) == ".t_value", x)
+            types, args, result = [], [], "Prop"
         elif op in ("∃", "∀"):
             require(args[-2] == ",", x)
             env = bind(env, args[:-2])

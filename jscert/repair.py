@@ -13,7 +13,10 @@ import guard_repairs
 NAMESPACE = "JsProof.JSCert.Typed.Execution"
 STRING_BOUNDS = {"red_spec_object_get_own_prop_string_6_" + direction
                  for direction in ("inbounds", "outofbounds")}
+ACCESSORS = {"red_expr_object_3_get", "red_expr_object_3_set"}
 NOTES = {
+    **{name: "require the freshly constructed accessor to be an object" for name in ACCESSORS},
+    "red_spec_equal_1_diff_type": "exclude peers already handled by same-type equality",
     **{name: "reject wrapped negative indices and false string lengths" for name in STRING_BOUNDS},
     "red_spec_call_bool_proto_to_string_bool": "return the computed text",
     "red_spec_call_object_define_props_4": "return the continuation outcome",
@@ -23,6 +26,8 @@ NOTES = {
     "red_spec_call_array_is_array_3": "exclude the Array class",
 }
 GATES = {
+    **{name: "(∃ i, v6.val = Concrete.loc i)" for name in ACCESSORS},
+    "red_spec_equal_1_diff_type": "(v4 ≠ v5)",
     **{name: "(Guard.stringWindow v2.val v3.val v4.val = true)" for name in STRING_BOUNDS},
     "red_stat_abort": "(canPropagate v2)",
     "red_spec_call_global_eval_1_string_parse": "(validEvalFlag v5 v4 v1)",
@@ -40,6 +45,9 @@ def replace_one(s, old, new):
 
 def fix(name, s):
     s = guard_repairs.fix(name, s)
+    if name in ACCESSORS:
+        header, rest = s.split("\n", 1)
+        return header + "\n      " + GATES[name] + " →\n" + rest
     if name in GATES:
         start, conclusion = s.rsplit("\n", 1)
         return start + "\n      " + GATES[name] + " →\n" + conclusion
