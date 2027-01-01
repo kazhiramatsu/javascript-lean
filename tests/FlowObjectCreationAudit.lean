@@ -18,7 +18,7 @@ import FlowClassCreateFile
 #print axioms JsProof.Test262.ObjectCreate.CreateFlow.fields_effect
 #print axioms JsProof.Flow.PrototypeGraph.contains_effect
 #print axioms JsProof.Flow.PrototypeGraph.direct_effect
-#print axioms JsProof.Flow.PrototypeGraph.reflect_effect
+#print axioms JsProof.Flow.PrototypeGraph.reflectGet_effect
 #print axioms JsProof.Flow.PrototypeGraph.coerce_effect
 #print axioms JsProof.Flow.PrototypeGraph.object_effect
 #print axioms JsProof.Flow.PrototypeGraph.inherited_effect

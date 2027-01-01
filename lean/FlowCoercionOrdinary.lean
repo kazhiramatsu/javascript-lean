@@ -7,7 +7,7 @@ success carries a second-read premise.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
-namespace JsProof.Flow.Coercion
+namespace JsProof.Flow.SourceConversion
 open Objects (Outcome)
 open Objects.Conversion (Operations Hint Attempts Ordinary candidate)
 open Objects.Conversion.Exotic (absent argument)
@@ -60,4 +60,4 @@ theorem ordinary_iff (ready : OrdinaryReady sys m op s i hint) :
   exact exists_congr fun _ => exists_congr fun _ =>
     and_congr Objects.Conversion.ordinary_iff Iff.rfl
 
-end JsProof.Flow.Coercion
+end JsProof.Flow.SourceConversion

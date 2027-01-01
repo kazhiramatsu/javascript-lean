@@ -783,6 +783,16 @@ for matching observations of lookup, callability and invocation. A
 separate [invariant](../../lean/FlowCoercionInvariant.lean) excludes
 an object result for every finite normal conversion without assuming
 anything about the return values of user functions.
+The [direct comparison](../../jscert/JFlowConversion.lean) also relates
+the source machine and the heap-level Test262 machine to each other.
+It checks both directions and restoration of the receiver and frames.
+
+The [arithmetic proof](../../lean/FlowCoercionArithmetic.lean) compares
+addition and the other supported arithmetic operators on object inputs
+under matching conversion observations and primitive calculations.
+For `+`, the right primitive conversion can run before a left symbol
+causes a TypeError. For `*`, the failed left numeric conversion ends the
+operation first. Both operand expressions have already been evaluated.
 
 A [property key](../../lean/FlowCoercionKey.lean) preserves symbol identity.
 A simple assignment delays conversion until after the right side. An update

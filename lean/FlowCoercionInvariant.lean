@@ -7,7 +7,7 @@ external conversion model or an assumption about callees' results.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
-namespace JsProof.Flow.Coercion
+namespace JsProof.Flow.SourceConversion
 open Objects (Outcome)
 open Objects.Conversion (Operations Hint Attempts Ordinary candidate)
 open Objects.Conversion.Exotic (absent argument)
@@ -76,4 +76,4 @@ theorem key_result (done : Runs sys (Act.toKey m x) s (.ok k) t) :
     exact ⟨v,converted,primitive_value converted,hit⟩
   · cases result
 
-end JsProof.Flow.Coercion
+end JsProof.Flow.SourceConversion

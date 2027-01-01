@@ -8,7 +8,7 @@ exotic call receives exactly one argument even for the default hint.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
-namespace JsProof.Flow.Coercion
+namespace JsProof.Flow.SourceConversion
 open Objects (Outcome)
 open Objects.Conversion (Operations Hint Attempts Ordinary candidate)
 open Objects.Conversion.Exotic (absent argument)
@@ -87,4 +87,4 @@ theorem returns_primitive {v : Val} (ready : Ready sys m op sym s pref x)
   | normal => cases result; exact Converts.primitive step
   | _ => cases result
 
-end JsProof.Flow.Coercion
+end JsProof.Flow.SourceConversion

@@ -10,7 +10,8 @@ import sys
 import audit_decls
 import build as modules
 
-UNITS = ("JFlowOrdinary", "JFlowFinally", "JFlowSource", "JFlowSymbols")
+UNITS = ("JFlowOrdinary", "JFlowFinally", "JFlowSource", "JFlowSymbols",
+         "JFlowConversion")
 AUDIT = "JFlowAudit"
 
 
@@ -29,7 +30,8 @@ def check(audit):
     audit_decls.exact(audit, AUDIT + ".log", names())
 
 
-TARGETS = ("FlowSpecs", "Test262SymbolIdentity", "FlowEarly", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile",
+TARGETS = ("FlowSpecs", "Test262SymbolIdentity", "FlowClassToPrimitiveExotic",
+           "FlowEarly", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile",
            "FlowBindingFile", "FlowBindingAsyncFile", "FlowIterationFile", "FlowWriteFile",
            "FlowMetadataFile", "FlowDeleteReference", "FlowDeleteScriptFile",
            "FlowDeleteArguments", "FlowDeleteFinalFile", "FlowVariableFile", "FlowApplyFile",
@@ -93,7 +95,10 @@ TARGETS = ("FlowSpecs", "Test262SymbolIdentity", "FlowEarly", "Test262Reflexivit
            "FlowPromiseStaticFile", "FlowAsyncPromiseTryFile", "FlowAsyncPromiseOrderFile",
            "FlowClassAccessorFile", "FlowClassPoisonFile", "FlowClassProxyOriginFile",
            "FlowClassBoxFile", "FlowAsyncPromiseInputsFile", "FlowAsyncPromiseMixedFile",
-           "FlowAsyncPromiseDispatchFile")
+           "FlowAsyncPromiseDispatchFile",
+           "FlowClassCreateFile", "FlowClassLineageFile", "FlowPromiseFlowFile",
+           "FlowAsyncPromiseInvokeFile", "FlowAsyncPromiseResolveFile",
+           "FlowAsyncPromiseReactionFile", "FlowTemporalDurationOperandFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.

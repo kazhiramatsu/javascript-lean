@@ -18,7 +18,7 @@ def report (event : Event) (v : Answer) : Code Answer :=
   .read fun h => .write (record h event) (.done v)
 
 def get (reflect : Bool) (x : V) : Code Answer :=
-  (if reflect then Flow.PrototypeGraph.reflect x else
+  (if reflect then Flow.PrototypeGraph.reflectGet x else
     Flow.PrototypeGraph.objectGet realm x).bind fun r =>
   report (.get reflect x r) r
 
@@ -27,7 +27,7 @@ theorem get_effect (reflect x h) :
   rw [get,sequence,query]
   cases reflect with
   | true =>
-    rw [ite_eq_left rfl,ite_eq_left rfl,Flow.PrototypeGraph.reflect_effect]
+    rw [ite_eq_left rfl,ite_eq_left rfl,Flow.PrototypeGraph.reflectGet_effect]
     cases Lineage.reflectGet h x with
     | none => rfl
     | some p => cases p; rfl

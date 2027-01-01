@@ -43,7 +43,7 @@ theorem Agrees.mapValue (step : Agrees sys p s q) (g : A → B) :
 
 end JsProof.Flow.Proxy
 
-namespace JsProof.Flow.Coercion
+namespace JsProof.Flow.SourceConversion
 open Objects (Outcome)
 open Objects.Conversion (Operations Hint Attempts Ordinary candidate)
 open Objects.Conversion.Exotic (absent argument)
@@ -84,4 +84,4 @@ theorem attempt_iff {out : Exit (Option Val)} (ready : AttemptReady sys m op s i
   exact exists_congr fun _ => exists_congr fun _ =>
     and_congr Objects.Conversion.attempt_iff Iff.rfl
 
-end JsProof.Flow.Coercion
+end JsProof.Flow.SourceConversion

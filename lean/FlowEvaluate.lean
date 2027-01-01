@@ -63,7 +63,7 @@ def combine (m : Module) (op : Binary) (x : Val) (rhs : Action Val) : Action Val
   match shortCircuit op x with
   | some false => Act.pure x
   | some true => rhs
-  | none => Act.bind rhs fun y => Coercion.binaryOp m op x y
+  | none => Act.bind rhs fun y => SourceConversion.binaryOp m op x y
 
 def assignment (m : Module) (ref : Operand) (rhs : Action Val) : Action Val :=
   match ref with
@@ -79,7 +79,7 @@ def replaceValue (m : Module) (r : Reference) (op : Binary) (x : Val)
   | some true => Act.bind rhs (Act.write m r)
   | none =>
     Act.bind rhs fun y =>
-      Act.bind (Coercion.binaryOp m op x y) (Act.write m r)
+      Act.bind (SourceConversion.binaryOp m op x y) (Act.write m r)
 
 /-- GetValue retains the converted [[ReferencedName]] for PutValue.
 Only a read-modify-write operation needs to carry the revised reference.
@@ -107,7 +107,7 @@ def update (m : Module) (ref : Operand) (increment returnOld : Bool) : Action Va
   | .value _ => .blocked "invalid update target"
   | .ref raw => Act.bind (pin m raw) fun r =>
     Act.bind (Act.read m r) fun x =>
-      Act.bind (Coercion.numberOf m x) fun old =>
+      Act.bind (SourceConversion.numberOf m x) fun old =>
         Act.bind (Act.lift "update arithmetic" (incremented increment old)) fun new =>
           Act.bind (Act.write m r new) fun _ =>
             Act.pure (if returnOld then old else new)
@@ -227,7 +227,7 @@ mutual
         .read fun t => Act.pure (.value (Module.typeOf m t.heap x))
     | .unary op e =>
       Act.bind (force m (evaluate m e)) fun x =>
-        rvalue (Coercion.unaryOp m op x)
+        rvalue (SourceConversion.unaryOp m op x)
     | .binary op a b =>
       Act.bind (force m (evaluate m a)) fun x =>
         rvalue (combine m op x (force m (evaluate m b)))

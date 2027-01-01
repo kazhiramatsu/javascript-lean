@@ -2,6 +2,7 @@ import JFlowOrdinary
 import JFlowFinally
 import JFlowSource
 import JFlowSymbols
+import JFlowConversion
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -22,3 +23,7 @@ import JFlowSymbols
 #print axioms JsProof.JSCert.FlowBridge.method_description
 #print axioms JsProof.JSCert.FlowBridge.key_identity
 #print axioms JsProof.JSCert.FlowBridge.fresh_symbol
+#print axioms JsProof.JSCert.FlowBridge.coincide
+#print axioms JsProof.JSCert.FlowBridge.try_conversion
+#print axioms JsProof.JSCert.FlowBridge.ordinary_conversion
+#print axioms JsProof.JSCert.FlowBridge.convert_value

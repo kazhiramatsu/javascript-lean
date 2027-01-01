@@ -22,7 +22,7 @@ def Readable (sys : Machine) (m : Module) (op : Objects.Strings.Ops Slots)
     (i : Nat) (k : Key) : Prop :=
   Agrees sys (Act.readAt m i k) s (Objects.get call s.heap i k (.object i) s.heap.nodes.length) ∧
   ∀ v h, Objects.get call s.heap i k (.object i) s.heap.nodes.length = some (.normal v,h) →
-    Coercion.Ready sys m op.conversion op.toPrimitive {s with heap := h} (some .string) v
+    SourceConversion.Ready sys m op.conversion op.toPrimitive {s with heap := h} (some .string) v
 
 def Ready (sys : Machine) (m : Module) (op : Objects.Strings.Ops Slots)
     (call : Objects.Calls Slots) (s : World) : Val → Prop
@@ -33,11 +33,11 @@ def Ready (sys : Machine) (m : Module) (op : Objects.Strings.Ops Slots)
   | _ => True
 
 theorem render_agrees (same : op.codec = codec)
-    (ready : Coercion.Ready sys m op.conversion op.toPrimitive s (some .string) x) :
+    (ready : SourceConversion.Ready sys m op.conversion op.toPrimitive s (some .string) x) :
     Agrees sys (render m x) s (Objects.Strings.toText op s.heap x) := by
   unfold Objects.Strings.toText
   rw [same,render,Objects.Strings.coerce]
-  apply Agrees.chain (Coercion.agrees ready)
+  apply Agrees.chain (SourceConversion.agrees ready)
   intro v h _
   cases codec.asText v with
   | none => exact Agrees.stops _

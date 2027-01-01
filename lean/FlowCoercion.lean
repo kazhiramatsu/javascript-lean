@@ -10,7 +10,7 @@ and an object result immediately raises TypeError.
 set_option backward.match.sparseCases false
 set_option Elab.async false
 namespace JsProof.Flow
-namespace Coercion
+namespace SourceConversion
 open Objects.Conversion (Hint candidate)
 open Objects.Conversion.Exotic (absent argument)
 
@@ -77,13 +77,13 @@ def binaryOp (m : Module) (op : Binary) (x y : Val) : Action Val :=
     Act.bind (operands m op y) fun b =>
       Act.lift "binary conversion" (primitiveBinary op a b)
 
-end Coercion
+end SourceConversion
 
 def Act.toKey (m : Module) (value : Val) : Action Key :=
   match propertyKey value with
   | some k => Act.pure k
   | none =>
-    Act.bind (Coercion.primitive m (some .string) value) fun v =>
+    Act.bind (SourceConversion.primitive m (some .string) value) fun v =>
       match propertyKey v with
       | some k => Act.pure k
       | none => .blocked "computed field conversion"

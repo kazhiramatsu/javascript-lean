@@ -21,6 +21,7 @@ import JModelFragments
 import JModelDeclarations
 import JModelPromises
 import JModelPromiseInputs
+import JModelObjectCreation
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -278,3 +279,10 @@ import JModelPromiseInputs
 #print axioms JsProof.JSCert.Registered.Files.async_promise_inputs
 #print axioms JsProof.JSCert.Registered.Files.async_promise_mixed
 #print axioms JsProof.JSCert.Registered.Files.async_promise_dispatch
+#print axioms JsProof.JSCert.Registered.Files.object_creation
+#print axioms JsProof.JSCert.Registered.Files.object_parent
+#print axioms JsProof.JSCert.Registered.Files.promise_completion
+#print axioms JsProof.JSCert.Registered.Files.async_invoke
+#print axioms JsProof.JSCert.Registered.Files.async_resolve
+#print axioms JsProof.JSCert.Registered.Files.async_reaction
+#print axioms JsProof.JSCert.Registered.Files.duration_operand

@@ -35,12 +35,12 @@ theorem direct_effect (i) (h : Heap S) :
   rw [direct,effect,Objects.Lineage.direct]
   cases h.node i <;> rfl
 
-def reflect : Objects.Value → Code (Heap S) (Objects.Completion Objects.Value)
+def reflectGet : Objects.Value → Code (Heap S) (Objects.Completion Objects.Value)
   | .object i => direct i
   | _ => .done .typeError
 
-theorem reflect_effect (v) (h : Heap S) :
-    effect (reflect v) h = Objects.Lineage.reflectGet h v := by
+theorem reflectGet_effect (v) (h : Heap S) :
+    effect (reflectGet v) h = Objects.Lineage.reflectGet h v := by
   cases v with
   | object => exact direct_effect ..
   | _ => rfl

@@ -59,7 +59,7 @@ theorem Runs.modify {raw : Reference} {a : World}
   apply read.thenDo
   rw [replaceValue,strict]
   apply right.thenDo
-  rw [Coercion.binaryOp,result]
+  rw [SourceConversion.binaryOp,result]
   exact Runs.thenDo Runs.done write
 
 theorem Runs.skipWrite {raw : Reference} {a : World}
@@ -106,7 +106,7 @@ theorem Runs.updateStep {raw : Reference} {a : World}
   rw [update]
   apply fixed.thenDo
   apply read.thenDo
-  rw [Coercion.numberOf,convert]
+  rw [SourceConversion.numberOf,convert]
   apply Runs.thenDo Runs.done
   apply (Runs.lift computed).thenDo
   cases out with

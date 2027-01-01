@@ -28,7 +28,7 @@ def codec : Strings.Codec where
   parse := Test262.NumericText.toNumber
 
 def render (m : Module) (v : Val) : Action Text :=
-  Act.bind (Coercion.primitive m (some .string) v) fun x =>
+  Act.bind (SourceConversion.primitive m (some .string) v) fun x =>
     match codec.asText x with
     | some out => .done (Proxy.lift out)
     | none => .blocked "error text coercion"

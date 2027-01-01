@@ -16,6 +16,7 @@ import FlowProxyInheritance
 import FlowInstanceCycle
 import FlowErrorIdentity
 import FlowCoercionReference
+import FlowCoercionArithmetic
 import FlowObjectTagMatch
 import FlowScreen
 

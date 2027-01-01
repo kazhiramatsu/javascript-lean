@@ -8,7 +8,7 @@ until after the right-hand side. These rules use any request machine.
 set_option backward.match.sparseCases false
 set_option Elab.async false
 namespace JsProof.Flow
-open Coercion (Ready key_iff)
+open SourceConversion (Ready key_iff)
 variable {sys : Machine} {m : Module} {h : Heap} {s t u z w a b : World}
   {i j : Nat} {k : Key} {ref : Reference} {v x y r : Val} {e f : Expr}
   {raw : Reference} {op : Binary} {out : Reply}
@@ -59,7 +59,7 @@ theorem Runs.modifyEffects
     (read : Runs sys (Act.read m ref) z (.ok x) w)
     (strict : shortCircuit op x = none)
     (rhs : Runs sys (eval m f) w (.ok y) a)
-    (convert : Runs sys (Coercion.binaryOp m op x y) a (.ok v) b)
+    (convert : Runs sys (SourceConversion.binaryOp m op x y) a (.ok v) b)
     (write : Runs sys (Act.write m ref v) b out t) :
     Runs sys (eval m (.modify op e f)) s out t := by
   refine Runs.evalOperand (k := fun r => compound m r op (eval m f))

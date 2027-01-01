@@ -53,7 +53,7 @@ theorem Runs.binary {op : Binary} {e f : Expr} {x y z : Val}
   apply Runs.rvalue
   rw [combine,strict]
   apply right.thenDo
-  rw [Coercion.binaryOp,result]
+  rw [SourceConversion.binaryOp,result]
   exact .done
 
 theorem Runs.returned {e : Expr} {v : Val} {rest : List Stmt}

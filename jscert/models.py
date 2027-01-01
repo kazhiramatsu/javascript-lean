@@ -34,7 +34,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelFragments",
          "JModelDeclarations",
          "JModelPromises",
-         "JModelPromiseInputs")
+         "JModelPromiseInputs",
+         "JModelObjectCreation")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -880,6 +881,34 @@ def mapped(r):
         return "promise-input-files", NAMESPACE + "Files.async_promise_dispatch", (
             "resolve lookup, callback dispatch and the complete queue trace"), (
             "recognized dispatch programs")
+    if r.judgment == "ObjectCreate.Pass":
+        return "object-creation-files", NAMESPACE + "Files.object_creation", (
+            "prototype selection, descriptor collection, definition and subsequent observations"), (
+            "non-vacuous construction scripts with the modeled descriptor operations")
+    if r.judgment == "ObjectLineage.Pass":
+        return "object-creation-files", NAMESPACE + "Files.object_parent", (
+            "lineage changes, constructor and newTarget selection and primitive conversion"), (
+            "non-vacuous supported Object and Reflect scripts")
+    if r.judgment == "PromiseFlow.Pass":
+        return "object-creation-files", NAMESPACE + "Files.promise_completion", (
+            "iterator closing, action ordering, settlement and the final queue"), (
+            "supported iterator and observer grammar with a positive run")
+    if r.judgment == "AsyncPromiseInvoke.Pass":
+        return "object-creation-files", NAMESPACE + "Files.async_invoke", (
+            "abrupt iteration, observer subscription, callbacks and host notification"), (
+            "modeled invocation failure scripts")
+    if r.judgment == "AsyncPromiseResolve.Pass":
+        return "object-creation-files", NAMESPACE + "Files.async_resolve", (
+            "assignment, once-only resolving functions, species and reactions"), (
+            "admitted resolve cases with the selected helper mode")
+    if r.judgment == "AsyncPromiseReaction.Pass":
+        return "object-creation-files", NAMESPACE + "Files.async_reaction", (
+            "delivery to handlers, receiver, arguments and sibling queue preservation"), (
+            "the required mode, helper flag and observed reaction schedule")
+    if r.judgment == "TemporalDurationOperand.Certified":
+        return "object-creation-files", NAMESPACE + "Files.duration_operand", (
+            "duration object coercion, receiver brands and the computed result heap"), (
+            "recognized duration sites with the selected helper and an admissible ambient realm")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -970,6 +999,7 @@ def ledgers(rows, definitions):
                        "initialization-files": "extend declaration, job and dependency execution beyond recognized clients",
                        "promise-programs": "compose property callbacks and jobs with an external calling context",
                        "promise-input-files": "other operand, wrapper, queue, realm and proxy programs",
+                       "object-creation-files": "other construction, promise observer and duration programs",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1049,7 +1079,8 @@ def verify_tables(ledger, judgments, names):
             and counts["initialization-files"] == 24
             and counts["promise-programs"] == 24
             and counts["promise-input-files"] == 10
-            and counts[""] == 1922, "program adapters")
+            and counts["object-creation-files"] == 10
+            and counts[""] == 1912, "program adapters")
     return counts
 
 
