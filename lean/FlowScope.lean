@@ -1,0 +1,103 @@
+import FlowSyntax
+
+/-! Static checks for every function and every branch, including code after
+a transfer. An uninitialized lexical reference is rejected rather than
+falling through to an outer binding with the same name. -/
+set_option backward.match.sparseCases false
+namespace JsProof.Flow.Scope
+
+-- Reserve undefined so the reader can lower it directly to the literal.
+def binding (name : String) := identifier name && name != "undefined"
+
+private inductive Status where
+  | function | pending | localVar
+
+private abbrev Env := List (String × Status)
+
+private def unique (seen : List String) : List String → Result Unit
+  | [] => .ok ()
+  | name :: names => do
+    if !binding name then reject "flow-binding" ("invalid strict binding " ++ name)
+    if seen.contains name then reject "flow-duplicate" ("duplicate binding " ++ name)
+    unique (name :: seen) names
+
+private def reference (name : String) (write : Bool) : Env → Result Unit
+  | [] => reject "flow-free" ("unresolved name " ++ name)
+  | (x, status) :: env =>
+    if name ≠ x then reference name write env
+    else match status with
+      | .pending => reject "flow-tdz" ("reference before initialization of " ++ name)
+      | .function =>
+        if write then reject "flow-write" ("assignment to module function " ++ name)
+        else .ok ()
+      | .localVar => .ok ()
+
+private def expression (env : Env) : Nat → Expr → Result Unit
+  | 0, _ => reject "flow-limit" "expression nesting limit"
+  | n+1, e => do
+    let visit := expression env n
+    match e with
+    | .lit _ | .self => return ()
+    | .ident name => reference name false env
+    | .typeOf a | .unary _ a | .get a _ => visit a
+    | .binary _ a b | .index a b => visit a; visit b
+    | .choose test yes no => visit test; visit yes; visit no
+    | .call fn args => visit fn; args.forM visit
+    | .record fields => fields.forM (fun field => visit field.2)
+    | .assign lhs rhs =>
+      match lhs with
+      | .ident name => reference name true env
+      | .get .. | .index .. => visit lhs
+      | _ => reject "flow-write" "invalid assignment target"
+      visit rhs
+
+private abbrev Visit := Env → Stmt → Result Unit
+
+private def sequence (step : Visit) (env : Env) : List Stmt → Result Unit
+  | [] => .ok ()
+  | s :: ss => do
+    step env s
+    -- Both let and const are readable now. Assigning to an initialized
+    -- const is valid syntax and can still throw TypeError at runtime.
+    match s with
+    | .declare _ name _ => sequence step ((name, .localVar) :: env) ss
+    | _ => sequence step env ss
+
+private def frame (step : Visit) (outer : Env) (params : List String)
+    (body : List Stmt) : Result Unit := do
+  let locals := body.filterMap fun s => match s with
+    | .declare _ name _ => some name
+    | _ => none
+  unique [] (params ++ locals)
+  let env := locals.map (·, Status.pending) ++ params.map (·, Status.localVar) ++ outer
+  sequence step env body
+
+private def statement (budget : Nat) : Nat → Bool → Visit
+  | 0, _, _, _ => reject "flow-limit" "statement nesting limit"
+  | n+1, inLoop, env, stmt => do
+    let visit := statement budget n inLoop
+    let expr := expression env budget
+    match stmt with
+    | .skip => return ()
+    | .expr e | .declare _ _ e | .ret e | .raise e => expr e
+    | .block body => frame visit env [] body
+    | .branch test yes no => expr test; visit env yes; visit env no
+    | .loop test body => expr test; statement budget n true env body
+    | .forLoop test update body => expr test; expr update; statement budget n true env body
+    | .breakLoop | .nextLoop =>
+      if !inLoop then reject "flow-loop" "break or continue outside a loop"
+    | .handle body param handler =>
+      visit env body
+      let .block stmts := handler | reject "flow-catch" "expected a catch block"
+      frame visit env param.toList stmts
+    | .cleanup body after => visit env body; visit env after
+
+/-- Module declarations are visible throughout the module. No host names
+are supplied. The token count bounds syntax recursion, not execution. -/
+def check (budget : Nat) (m : Module) : Result Unit := do
+  let names := m.map Decl.name
+  unique [] names
+  let env := names.map (·, Status.function)
+  m.forM fun f => frame (statement budget budget false) env f.params f.body
+
+end JsProof.Flow.Scope

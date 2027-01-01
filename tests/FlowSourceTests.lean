@@ -1,0 +1,131 @@
+import FlowSource
+import Test262Reflexivity
+
+/-! Executable closed examples, checked by the kernel. -/
+set_option backward.match.sparseCases false
+set_option Elab.async false
+set_option maxRecDepth 18000
+set_option maxHeartbeats 3000000
+namespace JsProof.Flow.SourceTests
+
+private def accepted (s : String) : Bool :=
+  match parse s with
+  | .ok _ => true
+  | .error _ => false
+
+private def body (s : String) : Option (List Stmt) :=
+  match parse ("function f(x,y,z){" ++ s ++ "}") with
+  | .ok [d] => some d.body
+  | _ => none
+
+private def returned (s : String) : Option Expr :=
+  match body ("return " ++ s ++ ";") with
+  | some [.ret e] => some e
+  | _ => none
+
+private def x := Expr.ident "x"
+private def y := Expr.ident "y"
+private def z := Expr.ident "z"
+
+
+theorem module_order :
+    parse "export function run(x){return later(x)}function later(v){return v;}" =
+      .ok [⟨"run", ["x"], true, [.ret (.call (.ident "later") [x])]⟩,
+           ⟨"later", ["v"], false, [.ret (.ident "v")]⟩] := by kernel_rfl
+
+theorem precedence :
+    returned "x + y * -z < 1n === !x && y || z" =
+      some (.binary .orOp (.binary .andOp
+        (.binary .eq (.binary .lt (.binary .add x (.binary .mul y (.unary .neg z)))
+          (.lit (big 1))) (.unary .not x)) y) z) := by kernel_rfl
+
+theorem calls_and_keys :
+    returned "(x ? y : z)(this, x.a)[y](z).default" =
+      some (.get (.call (.index (.call (.choose x y z) [.self, .get x (key "a")]) y)
+        [z]) (key "default")) := by kernel_rfl
+
+theorem assignment :
+    returned "x[y] = z.p = x ? y : z = void 0" =
+      some (.assign (.index x y) (.assign (.get z (key "p"))
+        (.choose x y (.assign z (.unary .voidOp (.lit (num 0))))))) := by kernel_rfl
+
+
+theorem loop_and_cleanup :
+    body "for(let i=0n;i<x;i=i+1n){try{continue;}catch(e){throw e;}finally{y[i]=z;}}" =
+      some [.block [.declare true "i" (.lit (big 0)),
+        .forLoop (.binary .lt (.ident "i") x)
+          (.assign (.ident "i") (.binary .add (.ident "i") (.lit (big 1))))
+          (.block [.cleanup (.handle (.block [.nextLoop]) (some "e")
+            (.block [.raise (.ident "e")]))
+            (.block [.expr (.assign (.index y (.ident "i")) z)])])]] := by kernel_rfl
+
+theorem empty_for :
+    body "for(;;){break}" =
+      some [.forLoop (.lit (flag true)) (.lit .undef) (.block [.breakLoop])] := by kernel_rfl
+
+theorem control :
+    body "while(x){if(y){break}else{continue}}try{throw x}catch{return;}" =
+      some [.loop x (.block [.branch y (.block [.breakLoop]) (.block [.nextLoop])]),
+        .handle (.block [.raise x]) none (.block [.ret (.lit .undef)])] := by kernel_rfl
+
+theorem asi :
+    body "return/*\r\n*/x // note\ny\n(z)" =
+      some [.ret (.lit .undef), .expr x, .expr (.call y [z])] := by kernel_rfl
+
+theorem record :
+    returned "{default:null, 'a': '😀', a: '\\uD800',}" =
+      some (.record [(key "default", .lit (.primitive .null)), (key "a", .lit (text [55357,56832])),
+        (key "a", .lit (text [55296]))]) := by kernel_rfl
+
+theorem shadow :
+    accepted "function f(x){{let x=1; const c=x; c=2;}return x}" = true := by kernel_rfl
+
+theorem grouping :
+    returned "(x ?? y) && (z || undefined)" =
+      some (.binary .andOp (.binary .coalesce x y)
+        (.binary .orOp z (.lit .undef))) := by kernel_rfl
+
+private def bad (s : String) : Bool :=
+  !accepted ("function f(x){" ++ s ++ "}")
+
+theorem lexical_rejections :
+    [ "throw\nx", "throw/*\r*/x", "throw/*\u2028*/x", "return 01", "return 0nfoo",
+      "return 1.foo", "return '\\1'", "return x--x", "return 1/*" ].all bad = true := by
+  kernel_rfl
+
+theorem grammar_rejections :
+    [ "if(x)return x", "return x ?? x || x", "return x && x ?? x", "return x ?? x && x",
+      "return {__proto__:x}", "return {'__pro\\u0074o__':x}", "return {x}",
+      "return x()=x", "return x==x", "try{}", "const c;", "for(;;x++){}" ].all bad = true := by
+  kernel_rfl
+
+theorem scope_rejections :
+    [ "break", "continue", "if(false){return missing}", "return; x = absent",
+      "let x", "let i=i;", "{x;let x;}", "f=x", "let a;const a=1",
+      "for(let i=1;;){break}return i", "try{}catch(e){let e;}",
+      "try{}catch(e){}return e", "let eval;", "let arguments;", "let undefined;" ].all bad = true := by
+  kernel_rfl
+
+theorem file_rejections :
+    [ "", "function f(){};", "function f(x,x){}", "function f(){}export function f(){}",
+      "function await(){}", "function f(){} f()", "function f(){}//\u2029bad",
+      "export default function f(){}", "function f(){return 0; if(false){new C()}}" ].all
+        (fun s => !accepted s) = true := by kernel_rfl
+
+end JsProof.Flow.SourceTests
+
+#print axioms JsProof.Flow.SourceTests.module_order
+#print axioms JsProof.Flow.SourceTests.precedence
+#print axioms JsProof.Flow.SourceTests.calls_and_keys
+#print axioms JsProof.Flow.SourceTests.assignment
+#print axioms JsProof.Flow.SourceTests.loop_and_cleanup
+#print axioms JsProof.Flow.SourceTests.empty_for
+#print axioms JsProof.Flow.SourceTests.control
+#print axioms JsProof.Flow.SourceTests.asi
+#print axioms JsProof.Flow.SourceTests.record
+#print axioms JsProof.Flow.SourceTests.shadow
+#print axioms JsProof.Flow.SourceTests.grouping
+#print axioms JsProof.Flow.SourceTests.lexical_rejections
+#print axioms JsProof.Flow.SourceTests.grammar_rejections
+#print axioms JsProof.Flow.SourceTests.scope_rejections
+#print axioms JsProof.Flow.SourceTests.file_rejections

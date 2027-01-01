@@ -1,0 +1,181 @@
+import FlowExpr
+import FlowScope
+
+/-! A closed strict module of named function declarations. Statements
+consume complete braced control-flow bodies. Check the entire program
+before exposing its source tree to the evaluator. -/
+set_option backward.match.sparseCases false
+namespace JsProof.Flow
+namespace Reader
+
+private def name : Read String
+  | ⟨.word x,_,_⟩ :: ts => .ok (x, ts)
+  | ts => failAt ts "expected a binding identifier"
+
+private def endHere : Tokens → Bool
+  | [] | ⟨.semi,_,_⟩ :: _ | ⟨.rc,_,_⟩ :: _ => true
+  | t :: _ => t.line
+
+private def terminate : Tokens → Result Tokens
+  | ⟨.semi,_,_⟩ :: rest => .ok rest
+  | ts => if endHere ts then .ok ts else failAt ts "expected a statement terminator"
+
+private def localDecl (expr : Read Expr) (writable : Bool) (ts : Tokens) :
+    Result (Stmt × Tokens) := do
+  let (x, rest) ← name ts
+  match rest with
+  | ⟨.eq,_,_⟩ :: tail =>
+    let (value, more) ← expr tail
+    return (.declare writable x value, more)
+  | _ =>
+    if !writable then failAt rest "const needs an initializer"
+    return (.declare true x (.lit .undef), rest)
+
+private def simple (expr : Read Expr) : Read Stmt
+  | ⟨.word "let",_,_⟩ :: ts => localDecl expr true ts
+  | ⟨.word "const",_,_⟩ :: ts => localDecl expr false ts
+  | ts => do
+    let (value, rest) ← expr ts
+    return (.expr value, rest)
+
+private def condition (expr : Read Expr) (ts : Tokens) : Result (Expr × Tokens) := do
+  let (test, rest) ← expr (← expect .lp "expected '(' before condition" ts)
+  return (test, ← expect .rp "expected ')' after condition" rest)
+
+private def branch (expr : Read Expr) (block : Read Stmt) (ts : Tokens) :
+    Result (Stmt × Tokens) := do
+  let (test, ts) ← condition expr ts
+  let (yes, rest) ← block ts
+  match rest with
+  | ⟨.word "else",_,_⟩ :: tail =>
+    let (no, more) ← block tail
+    return (.branch test yes no, more)
+  | _ => return (.branch test yes .skip, rest)
+
+private def forHeader (expr : Read Expr) (ts : Tokens) :
+    Result (Option Stmt × Expr × Expr × Tokens) := do
+  let ts ← expect .lp "expected '(' after for" ts
+  let (init, rest) ← match ts with
+    | ⟨.semi,_,_⟩ :: tail => pure (none, tail)
+    | _ => do
+      let (stmt, tail) ← simple expr ts
+      pure (some stmt, ← expect .semi "expected ';' after initializer" tail)
+  let (test, rest) ← match rest with
+    | ⟨.semi,_,_⟩ :: tail => pure (Expr.lit (flag true), tail)
+    | _ => do
+      let (test, tail) ← expr rest
+      pure (test, ← expect .semi "expected ';' after loop test" tail)
+  match rest with
+  | ⟨.rp,_,_⟩ :: more => return (init, test, .lit .undef, more)
+  | _ =>
+    let (update, more) ← expr rest
+    return (init, test, update, ← expect .rp "expected ')' after loop update" more)
+
+private def forStmt (expr : Read Expr) (block : Read Stmt) (ts : Tokens) :
+    Result (Stmt × Tokens) := do
+  let (init, test, update, rest) ← forHeader expr ts
+  let (body, more) ← block rest
+  -- Keep update separate so continue executes it, and break skips it.
+  let loop := Stmt.forLoop test update body
+  match init with
+  | some stmt => return (.block [stmt, loop], more)
+  | none => return (loop, more)
+
+private def catchName : Read (Option String)
+  | ⟨.lp,_,_⟩ :: tail => do
+    let (param, rest) ← name tail
+    return (some param, ← expect .rp "expected ')' after catch binding" rest)
+  | ts => .ok (none, ts)
+
+private def tryStmt (block : Read Stmt) (ts : Tokens) : Result (Stmt × Tokens) := do
+  let (body, rest) ← block ts
+  let (inner, tail) ← match rest with
+    | ⟨.word "catch",_,_⟩ :: ts => do
+      let (param, ts) ← catchName ts
+      let (handler, more) ← block ts
+      pure (Stmt.handle body param handler, more)
+    | ⟨.word "finally",_,_⟩ :: _ => pure (body, rest)
+    | _ => failAt rest "expected catch or finally"
+  match tail with
+  | ⟨.word "finally",_,_⟩ :: ts =>
+    let (after, more) ← block ts
+    return (.cleanup inner after, more)
+  | _ => return (inner, tail)
+
+private def statement (expr : Read Expr) (block : Read Stmt) : Read Stmt
+  | ⟨.semi,_,_⟩ :: rest => .ok (.skip, rest)
+  | ⟨.word "if",_,_⟩ :: ts => branch expr block ts
+  | ⟨.word "while",_,_⟩ :: ts => do
+    let (test, rest) ← condition expr ts
+    let (body, more) ← block rest
+    return (.loop test body, more)
+  | ⟨.word "for",_,_⟩ :: ts => forStmt expr block ts
+  | ⟨.word "try",_,_⟩ :: ts => tryStmt block ts
+  | ⟨.word "break",_,_⟩ :: ts => do return (.breakLoop, ← terminate ts)
+  | ⟨.word "continue",_,_⟩ :: ts => do return (.nextLoop, ← terminate ts)
+  | ⟨.word "return",_,_⟩ :: ts => do
+    if endHere ts then return (.ret (.lit .undef), ← terminate ts)
+    let (x, rest) ← expr ts
+    return (.ret x, ← terminate rest)
+  | ⟨.word "throw",_,_⟩ :: ts => do
+    if endHere ts then failAt ts "throw needs an expression on the same line"
+    let (x, rest) ← expr ts
+    return (.raise x, ← terminate rest)
+  | ts => do
+    if let ⟨.lc,_,_⟩ :: _ := ts then return ← block ts
+    let (stmt, rest) ← simple expr ts
+    return (stmt, ← terminate rest)
+
+private def statements : Nat → Read (List Stmt)
+  | 0, ts => failAt ts "block limit"
+  | _+1, [] => failAt [] "unterminated block"
+  | _+1, ⟨.rc,_,_⟩ :: rest => .ok ([], rest)
+  | n+1, ts => do
+    let block : Read Stmt := fun more => do
+      let (body, rest) ← statements n (← expect .lc "expected a braced block" more)
+      return (.block body, rest)
+    let (head, rest) ← statement (expression (n+1)) block ts
+    let (tail, rest) ← statements n rest
+    return (head :: tail, rest)
+
+private def parameters : Nat → Read (List String)
+  | 0, ts => failAt ts "parameter list limit"
+  | _+1, ⟨.rp,_,_⟩ :: rest => .ok ([], rest)
+  | n+1, ts => do
+    let (x, rest) ← name ts
+    match rest with
+    | ⟨.comma,_,_⟩ :: tail =>
+      let (xs, more) ← parameters n tail
+      return (x :: xs, more)
+    | ⟨.rp,_,_⟩ :: tail => return ([x], tail)
+    | _ => failAt rest "expected ',' or ')' in parameters"
+
+private def declaration (budget : Nat) (ts : Tokens) : Result (Decl × Tokens) := do
+  let (exported, ts) := match ts with
+    | ⟨.word "export",_,_⟩ :: more => (true, more)
+    | _ => (false, ts)
+  let (fn, ts) ← name (← expect (.word "function") "expected a function declaration" ts)
+  let (params, ts) ← parameters budget (← expect .lp "expected '(' after function name" ts)
+  let (body, ts) ← statements budget (← expect .lc "expected a function body" ts)
+  return (⟨fn, params, exported, body⟩, ts)
+
+private def declarations : Nat → Tokens → Result Module
+  | _, [] => .ok []
+  | 0, ts => failAt ts "module limit"
+  | n+1, ts => do
+    let (fn, rest) ← declaration (n+1) ts
+    return fn :: (← declarations n rest)
+
+def readModule (ts : Tokens) : Result Module :=
+  if ts.isEmpty then failAt ts "expected at least one function"
+  else declarations (ts.length + 1) ts
+
+end Reader
+
+def parse (source : String) : Result Module := do
+  let tokens ← Reader.lex source
+  let m ← Reader.readModule tokens
+  Scope.check (tokens.length + 1) m
+  return m
+
+end JsProof.Flow

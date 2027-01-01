@@ -1,6 +1,7 @@
 mod bench;
 mod descent;
 mod diff;
+mod flow;
 mod inputs;
 mod lean;
 mod linked;
@@ -44,10 +45,15 @@ js-proof modules verify ENTRY [DEPENDENCY ...] [--bundle DIR]
 js-proof modules replay DIR [--source ENTRY [DEPENDENCY ...]]
 The modules profile checks a closed synchronous graph with Test262 assertions.
 ENTRY is .js or .mjs. A .json dependency requires an explicit JSON import attribute.
+js-proof flow init MODULE --out FILE.lean [--timeout-ms N] [--json]
+js-proof flow check MODULE --trusted-proof FILE.lean [--timeout-ms N] [--json]
+Flow treats .js and .mjs as strict modules. Init creates a new template without proving it.
+Flow check executes trusted Lean source with your permissions, without a sandbox.
+Never supply untrusted code or proof bundles.
 For contract profiles MODULE accepts .mjs and .js with an explicit strict-module contract.
 The contract selects ES module semantics independently of package.json.
 Options: --timeout-ms N (each child, default 90000), --json (default)
-Exit: 0 proved, 1 checked counterexample, 2 unsupported, unknown or error";
+Exit: 0 proved or initialized, 1 checked counterexample, 2 unsupported, unknown or error";
 
 fn sha256(text: &str) -> String {
     format!("{:x}", Sha256::digest(text.as_bytes()))
@@ -191,11 +197,14 @@ fn dispatch(profile: Profile, command: &str, mut args: Vec<String>) -> Result<Re
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
     let first = args.next().unwrap_or_default();
-    if matches!(first.as_str(), "modules" | "linked") {
+    if matches!(first.as_str(), "modules" | "linked" | "flow") {
         let cmd = args.next().unwrap_or_default();
         if matches!(cmd.as_str(), "help" | "--help" | "-h") {
             println!("{HELP}");
             return ExitCode::SUCCESS;
+        }
+        if first == "flow" {
+            return print_report(flow::PROFILE, flow::dispatch(&cmd, args.collect()));
         }
         if first == "linked" {
             return print_report(linked::PROFILE, linked::dispatch(&cmd, args.collect()));
@@ -216,6 +225,9 @@ fn main() -> ExitCode {
 
 fn print_report(profile: &str, result: Result<Report>) -> ExitCode {
     let report = result.unwrap_or_else(|e| {
+        if profile == flow::PROFILE {
+            return flow::failed(e);
+        }
         let mut failed = report::failed(e);
         failed.json["profile"] = profile.into();
         failed

@@ -1532,7 +1532,7 @@ const modules = [
   "Test262DynamicDormantMachine", "Test262DynamicDormantProof", "Test262DynamicDormant", "Test262DynamicPhased",
   "Test262DynamicSourceRead", "Test262DynamicSourceLoad", "Test262DynamicSource",
   "ObjectCompound", "ObjectCompoundOrder", "ObjectCompoundBinary", "Test262NumberExponent",
-  "Test262CompoundNumbers",
+  "NumberArithmetic", "Test262CompoundNumbers",
   "Test262CompoundArithmetic", "Test262CompoundLex", "Test262CompoundSyntax", "Test262CompoundRead",
   "Test262CompoundRun", "Test262CompoundStep", "Test262Compound",
   "ObjectStringIndex", "ObjectStringSegment", "ObjectStringConversion", "ObjectStringPlan",

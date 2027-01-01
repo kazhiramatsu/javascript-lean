@@ -1,0 +1,211 @@
+use super::*;
+use tempfile::tempdir;
+
+fn args(xs: &[&str]) -> Vec<String> {
+    xs.iter().map(|x| x.to_string()).collect()
+}
+
+#[test]
+fn flow_needs_an_explicit_action_and_proof_path() {
+    for (command, invalid) in [
+        ("verify", &["a.js", "--trusted-proof", "A.lean"][..]),
+        ("replay", &["dir"]),
+        ("check", &["a.js", "A.lean"]),
+        ("check", &["a.js", "--out", "A.lean"]),
+        ("init", &["a.js", "--trusted-proof", "A.lean"]),
+        (
+            "check",
+            &["a.js", "--trusted-proof", "A.lean", "--bundle", "dir"],
+        ),
+        (
+            "check",
+            &[
+                "a.js",
+                "--trusted-proof",
+                "A.lean",
+                "--trusted-proof",
+                "B.lean",
+            ],
+        ),
+        ("init", &["a.js", "--out", "A.lean", "--timeout-ms", "0"]),
+    ] {
+        assert_eq!(request(command, args(invalid)).err().unwrap().code, "usage");
+    }
+    for (source, proof) in [
+        ("a.json", "A.lean"),
+        ("a.mjs", "A.olean"),
+        ("a.js", "bundle.json"),
+    ] {
+        let err = request("check", args(&[source, "--trusted-proof", proof]))
+            .err()
+            .unwrap();
+        assert_eq!(err.code, "unsupported-extension");
+    }
+}
+
+#[test]
+fn output_is_exclusive_and_inputs_are_snapshotted() -> Result<()> {
+    let root = tempdir()?;
+    let source = root.path().join("entry.js");
+    let proof = root.path().join("My proof.lean");
+    let src = source.to_str().unwrap();
+    let out = proof.to_str().unwrap();
+    let module = "export function f(x) { return x; }\r\n";
+    let text = "import FlowInput\n-- A reviewed proof goes here.\n";
+    fs::write(&source, module)?;
+
+    let init = request(
+        "init",
+        args(&[src, "--out", out, "--timeout-ms", "2000", "--json"]),
+    )?;
+    assert!(init.trusted_proof.is_none());
+    assert_eq!(init.timeout, Duration::from_secs(2));
+    assert!(!proof.exists());
+    assert!(write_template(&proof, " \n").is_err());
+    assert!(!proof.exists());
+    write_template(&proof, text)?;
+    assert_eq!(
+        write_template(&init.path, "replaced").unwrap_err().code,
+        "output-exists"
+    );
+    assert_eq!(
+        request("init", args(&[src, "--out", out]))
+            .err()
+            .unwrap()
+            .code,
+        "output-exists"
+    );
+    assert_eq!(fs::read_to_string(&proof)?, text);
+
+    let checked = request("check", args(&[src, "--trusted-proof", out]))?;
+    fs::write(&source, "new source")?;
+    fs::write(&proof, "new proof")?;
+    assert_eq!(checked.timeout, Duration::from_secs(90));
+    assert_eq!(checked.input.module, "entry.js");
+    assert_eq!(checked.input.source, module);
+    assert_eq!(checked.trusted_proof.as_deref(), Some(text));
+    Ok(())
+}
+
+#[test]
+fn proof_and_model_audits_are_separate_and_closed() -> Result<()> {
+    assert!(!gates(AUDIT)?.is_empty());
+    let requested = gates(CHECK)?;
+    assert_eq!(requested.len(), GOALS.len());
+    assert!(GOALS.iter().all(|g| requested.contains(g)));
+    let inventory = "import Demo\n#print axioms Demo.source\n#print axioms Demo.steps\n";
+    assert_eq!(gates(inventory)?, ["Demo.source", "Demo.steps"]);
+    for invalid in [
+        "",
+        "#print axioms short",
+        "#print axioms Demo.x\n#print axioms Demo.x",
+    ] {
+        assert!(gates(invalid).is_err());
+    }
+    let binding = "'FlowInput.binding' does not depend on any axioms";
+    let result = "'CheckedFlow.module_result' depends on axioms: [propext]";
+    assert!(lean::audit(&format!("{binding}\n{result}"), GOALS).is_ok());
+    assert!(lean::audit(result, GOALS).is_err());
+    assert!(
+        lean::audit(
+            &format!("{binding}\n{result}").replace("propext", "sorryAx"),
+            GOALS
+        )
+        .is_err()
+    );
+    let failed = failed(Error::new("audit", "invalid proof"));
+    assert_eq!(failed.code, 2);
+    assert_eq!(failed.json["status"], "unknown");
+    assert_eq!(failed.json["sandboxed"], false);
+    assert_eq!(failed.json["trust"], TRUST);
+    Ok(())
+}
+
+// The CLI checks proofs in fresh job directories. Exercise the same
+// per-job path with a shared build so the negative controls stay cheap.
+#[test]
+fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
+    let build = Build::for_modules(Duration::from_secs(90), MODEL, AUDIT, &gates(AUDIT)?)?;
+    for (name, code) in [
+        (
+            "FlowPrimitiveTests",
+            include_str!("../tests/FlowPrimitiveTests.lean"),
+        ),
+        (
+            "FlowSourceTests",
+            include_str!("../tests/FlowSourceTests.lean"),
+        ),
+        (
+            "FlowExecutionTests",
+            include_str!("../tests/FlowExecutionTests.lean"),
+        ),
+    ] {
+        let input = Snapshot {
+            module: "test.mjs".into(),
+            source: String::new(),
+            spec: String::new(),
+            paths: None,
+        };
+        let job = build.job(&input)?;
+        let file = format!("./{name}.lean");
+        fs::write(job.path().join(&file), code)?;
+        let output = build.lean(job.path(), name, &[&file])?;
+        lean::audit(&output, &gates(code)?)?;
+    }
+
+    let identity = include_str!("../examples/flow/identity.mjs");
+    let quotient = include_str!("../examples/flow/quotient.mjs");
+    let job_for = |source: &str| {
+        build.job(&Snapshot {
+            module: "entry.mjs".into(),
+            source: source.into(),
+            spec: String::new(),
+            paths: None,
+        })
+    };
+    let setup = |source: &str| -> Result<_> {
+        let job = job_for(source)?;
+        compile(&build, job.path(), "FlowInput", INPUT)?;
+        Ok(job)
+    };
+    let id = include_str!("../examples/flow/Identity.lean");
+    let good = setup(identity)?;
+    let audit = check(&build, good.path(), id)?;
+    assert_eq!(audit.len(), GOALS.len());
+    let draft = setup(quotient)?;
+    fs::write(draft.path().join("FlowInit.lean"), INIT)?;
+    let init = build.lean(draft.path(), "FlowInit", &["--run", "./FlowInit.lean"])?;
+    for name in ["quotient", "apply", "safe"] {
+        assert_eq!(init.matches(&format!("name := \"{name}\"")).count(), 1);
+    }
+    assert_eq!(init.matches("Contract.live").count(), 3);
+    assert!(check(&build, draft.path(), &init).is_err());
+
+    // A proof of the same contract for a different file is insufficient.
+    let wrong = setup("export function id(x) { return false; }")?;
+    assert!(check(&build, wrong.path(), id).is_err());
+    let missing = setup("function id(x){return x;}function spare(){return true;}")?;
+    assert!(check(&build, missing.path(), id).is_err());
+    let changed = quotient.replace("if (x === 0n) { return 0n; }", "");
+    assert_ne!(changed, quotient);
+    let unsafe_call = setup(&changed)?;
+    assert!(
+        check(
+            &build,
+            unsafe_call.path(),
+            include_str!("../examples/flow/Quotient.lean")
+        )
+        .is_err()
+    );
+
+    // The check goal is generated independently. Arbitrary new axioms
+    // can typecheck Lean source but the separate final audit rejects them.
+    let axiom = setup(identity)?;
+    let unchecked = "import FlowInput\nnamespace UserProof\nopen JsProof.Flow\ndef contracts : Contracts := []\naxiom checked : Verified FlowInput.program contracts\nend UserProof\n";
+    assert_eq!(
+        check(&build, axiom.path(), unchecked).unwrap_err().code,
+        "audit"
+    );
+    assert!(setup("export function bad(x) { return undeclared(x); }").is_err());
+    Ok(())
+}

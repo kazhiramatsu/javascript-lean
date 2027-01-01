@@ -1,0 +1,78 @@
+import ObjectModel
+
+/- The source vocabulary for a closed strict ES module. Names are resolved in
+   lexical frames. There is no fallback from an unknown name to a host action. -/
+set_option backward.match.sparseCases false
+namespace JsProof.Flow
+
+abbrev Val := Objects.Value
+abbrev Key := Objects.Key
+
+def big (x : Int) : Val := .primitive (.big x)
+def flag (x : Bool) : Val := .primitive (.flag x)
+def num (x : Nat) : Val := .primitive (.number (.ofNat x))
+def text (xs : Values.Text) : Val := .primitive (.text xs)
+def key (name : String) : Key := .string ((bytes name).map Char.toNat)
+
+inductive Unary where
+  | neg | not | voidOp
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+inductive Binary where
+  | add | sub | mul | div | rem
+  | eq | ne | lt | le | gt | ge
+  | andOp | orOp | coalesce
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+inductive Expr where
+  | lit (v : Val)
+  | ident (name : String)
+  | self
+  | typeOf (arg : Expr)
+  | unary (op : Unary) (arg : Expr)
+  | binary (op : Binary) (left right : Expr)
+  | choose (test yes no : Expr)
+  | get (base : Expr) (field : Key)
+  | index (base field : Expr)
+  | call (target : Expr) (args : List Expr)
+  | assign (target value : Expr)
+  | record (fields : List (Key × Expr))
+  deriving Repr, Lean.ToExpr, Inhabited
+
+inductive Stmt where
+  | skip
+  | expr (value : Expr)
+  | declare (writable : Bool) (name : String) (init : Expr)
+  | block (body : List Stmt)
+  | branch (test : Expr) (yes no : Stmt)
+  | loop (test : Expr) (body : Stmt)
+  | forLoop (test update : Expr) (body : Stmt)
+  | ret (value : Expr)
+  | raise (value : Expr)
+  | handle (body : Stmt) (binding : Option String) (handler : Stmt)
+  | cleanup (body after : Stmt)
+  | breakLoop
+  | nextLoop
+  deriving Repr, Lean.ToExpr, Inhabited
+
+structure Decl where
+  name : String
+  params : List String
+  exported : Bool
+  body : List Stmt
+  deriving Repr, Lean.ToExpr, Inhabited
+
+abbrev Module := List Decl
+
+inductive Abrupt where
+  | ret (value : Val)
+  | throwValue (value : Val)
+  | typeError
+  | rangeError
+  | breakLoop
+  | nextLoop
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+abbrev Exit (A : Type) := Except Abrupt A
+
+end JsProof.Flow

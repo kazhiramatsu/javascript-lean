@@ -74,6 +74,10 @@ check_module_graph() {
 
 check_driver() {
   cargo test --locked --jobs 1 -- --test-threads=1
+  ./js-proof flow check examples/flow/quotient.mjs \
+    --trusted-proof examples/flow/Quotient.lean --json > "$artifacts/flow.json" \
+    || { cat "$artifacts/flow.json"; return 1; }
+  node tests/flow.mjs "$artifacts/flow.json"
 }
 
 check_bindings() {
