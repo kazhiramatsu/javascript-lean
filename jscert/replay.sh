@@ -9,7 +9,7 @@ unset PYTHONOPTIMIZE
 python3 -c 'import sys; sys.exit(not __debug__)'
 stage=$(mktemp -d "$PWD/run.XXXXXX")
 echo "$stage"
-cp *.py *.lean JSource{Bits,Fields,Global,Coercion,String,StringLaw,StringRule}.v source.sha256 source-cases.csv "$stage/"
+cp *.py *.lean JSource{Bits,Fields,Global,Coercion,String,StringLaw,StringRule}.v source.sha256 source-cases.csv source-box-cases.csv "$stage/"
 cd "$stage"
 python3 generate.py "$js"
 python3 intro.py
@@ -58,6 +58,7 @@ python3 source_index.py --write
 python3 source_blocked.py --write
 python3 source_own.py --write
 python3 source_box.py --write
+python3 source_copy.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"
 python3 flow_audit.py
@@ -76,6 +77,7 @@ bash ../proofs.sh
 python3 verify.py
 if [[ -n ${JSCERT_TEST262:-} || -n ${GITHUB_ACTIONS:-} ]]; then
   python3 source_cases.py "$repo" "${JSCERT_TEST262:?set the pinned Test262 checkout path}"
+  python3 source_box_cases.py "$repo" "$JSCERT_TEST262"
 else
   echo "Test262 source comparisons omitted. Supply JSCERT_TEST262 to replay them."
 fi

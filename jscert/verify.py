@@ -136,3 +136,5 @@ import source_own
 source_own.check(audit)
 import source_box
 source_box.check(audit)
+import source_copy
+source_copy.check(audit)

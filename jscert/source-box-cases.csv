@@ -1,0 +1,3 @@
+profile,path,sha256,family,tasks,units
+typedSetPrimitive,test/built-ins/TypedArray/prototype/set/BigInt/array-arg-primitive-toobject.js,27b3ebf7e181276b4a84b6c23091d3f7cd18def38d9080fef8a36e09305da1bf,big,5,"[[53,54,55]]"
+typedSetPrimitive,test/built-ins/TypedArray/prototype/set/array-arg-primitive-toobject.js,6877f4ab5e85125a29d716eff043b987bbc92e28a82e430e14ff41d531e77668,numeric,4,"[[54,55,56]]"
