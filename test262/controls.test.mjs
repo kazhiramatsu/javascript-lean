@@ -305,6 +305,8 @@ test("stateful operator programs check both parsers before evaluating one progra
   assert.match(code,/BinaryScript.check true program/);
 });
 
+import { theoremNames } from "./parts.mjs";
+
 const path = "test/language/expressions/a.js";
 function file(body = "assert(true);", yaml = "") {
   const source = "/*---\rdescription: test\r" + yaml + "\r---*/\r" + body;
@@ -321,7 +323,8 @@ test("Temporal requires its own Script lane and the pinned helper in both modes"
     const item = { row, source:testFile.source, profile };
     route(row,profile);
     const inventory = { files:new Map([[row.path,row]]), helpers:3, fixtures:0 };
-    const evidence = { path:row.path, sha256:row.sha256, modes:row.modes, profile };
+    const audit = Object.fromEntries(theoremNames(row, 0, "proofs", profile).map(k => [k, []]));
+    const evidence = { path:row.path, sha256:row.sha256, modes:row.modes, profile, audit };
     assert.deepEqual(coverage(inventory,[evidence]).summary.temporal,
       { node:"v26.15.1", files:1, observations:2 });
     assert.throws(() => coverage(inventory,[{ ...evidence,profile:"properties" }]));
