@@ -16,6 +16,31 @@ set_option Elab.async false
 theorem objectFits (x : E .t_object) (ok : x.val.ok = true) : Site.Fits x :=
   Site.objectRep ((typed x.property ok).valid ok)
 
+theorem readPrototype (x : E .t_object) (ok : x.val.ok = true) :
+    Safe (F.object_proto__1 x) := by
+  have layout : Record x.val := typed x.property ok
+  exact total_object_proto__1 x ok (layout.valid ok) layout.mapped
+
+theorem readClass (x : E .t_object) (ok : x.val.ok = true) :
+    Safe (F.object_class__1 x) := by
+  have layout : Record x.val := typed x.property ok
+  exact total_object_class__1 x ok (layout.valid ok) layout.mapped
+
+theorem readExtensible (x : E .t_object) (ok : x.val.ok = true) :
+    Safe (F.object_extensible__1 x) := by
+  have layout : Record x.val := typed x.property ok
+  exact total_object_extensible__1 x ok (layout.valid ok) layout.mapped
+
+theorem readPrimitive (x : E .t_object) (ok : x.val.ok = true) :
+    Safe (F.object_prim_value__1 x) := by
+  have layout : Record x.val := typed x.property ok
+  exact total_object_prim_value__1 x ok (layout.valid ok) layout.mapped
+
+theorem readOwn (x : E .t_object) (ok : x.val.ok = true) :
+    Safe (F.object_get_own_prop__1 x) := by
+  have layout : Record x.val := typed x.property ok
+  exact total_object_get_own_prop__1 x ok (layout.valid ok) layout.mapped
+
 theorem stateFits (x : E .t_state) (ok : x.val.ok = true) : Site.Fits x := by
   obtain ⟨o,e,i,eq,_⟩ := Frame.isLive (typed x.property) ok
   unfold Site.Fits

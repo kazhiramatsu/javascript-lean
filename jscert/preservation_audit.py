@@ -79,6 +79,9 @@ MODULES = (
     "JPreservationPostLoop", "JPreservationPostDispatch", "JPreservationPostPending",
     "JPreservationPostBody", "JPreservationPostTest", "JPreservationPostSchedule",
     "JPreservationPostFinite", "JPreservationPostResult",
+    "JPreservationBridgePostSyntax", "JPreservationBridgePostRead", "JPreservationBridgePostModern",
+    "JPreservationBridgePostLegacy", "JPreservationBridgePostInitial", "JPreservationBridgePostCriterion",
+    "JPreservationBridgePostTrace", "JPreservationBridgePostExamples", "JPreservationBridgePostUse",
 )
 
 

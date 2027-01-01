@@ -65,6 +65,7 @@ class TermMap:
     """Keep the occurrence positions and fully typed parenthesization."""
     def __init__(self, ops, edges, env):
         self.ops, self.edges, self.env = ops, edges, env
+        self.scopes = {}
         self.nodes = {}
         self.terms = {}
 
@@ -74,16 +75,21 @@ class TermMap:
         self.location = str(i), role
         return self.visit(tree, ())
 
-    def visit(self, node, path):
+    def visit(self, node, path, scope=()):
         syntax = node.syntax
-        children = [self.visit(c, path + (i,)) for i, c in enumerate(node.children, 1)]
+        if isinstance(syntax, list) and syntax[0] in ("∃", "∀") and node.children:
+            scope = (*scope, *syntax[1:-2])
+            calls.bind(self.env, scope)
+        children = [self.visit(c, path + (i,), scope) for i, c in enumerate(node.children, 1)]
         position = ".".join(map(str, path))
 
         def op(fn, types, args, step):
             name = apply("@F." + fn, [*types, *(x.text for x in args)])
             expr = Expr(name, args, fn, tuple(types))
             origin = "explicit" if not step else "implicit"
-            self.terms[(*self.location, position, origin, str(step))] = expr
+            place = *self.location, position, origin, str(step)
+            self.terms[place] = expr
+            self.scopes[place] = scope
             return expr
 
         head = syntax[0] if isinstance(syntax, list) else None
@@ -463,15 +469,46 @@ def raw_proof(site, solver):
     return None
 
 
+def scoped(expr, declarations, solver):
+    """Prove a guard subterm for *every* inhabitant of its local binders.
+
+    All facts live in this one occurrence. Quantified names can recur with
+    unrelated meanings in other subterms of the very same premise.
+    """
+    temp = Solver(solver.totals)
+    temp.known = {expr: fact for expr, fact in solver.known.items()
+                  if not any(v.startswith("local") for v in variable_names(expr + " " + fact.proof))}
+    for name, typ in calls.bind({}, declarations).items():
+        if sites_witness.required(typ):
+            temp.known[name] = Fact(apply("Witness.total", [name, "rfl"]))
+
+    def visit(x):
+        if x.text in temp.known:
+            return
+        for child in x.children:
+            visit(child)
+        if x.fn or x.kind == "show":
+            temp.forward(x)
+
+    visit(expr)
+    return temp.known.get(expr.text)
+
+
 def obligation(site, terms, solver, binders):
     if site["proof"]:
         return None
+    scope = ()
     if site["origin"] == "elaboration":
         evidence = raw_proof(site, solver)
     else:
         expr = terms.terms[key(site)[1:]]
         calls.require("Safe " + expr.text == site["goal"], f"mismatched site: {key(site)}")
         known = solver.evidence(expr)
+        if isinstance(solver, Composition) and (local := terms.scopes[key(site)[1:]]):
+            calls.require(site["role"] == "guard", "expected scoped guard subterm")
+            scope = tuple(b for b in local if b[0] in variable_names(expr.text))
+            if scope:
+                known = scoped(expr, scope, solver)
         evidence = derived(apply("safe", [expr.text, known.proof]), known) if known else None
     if evidence is None:
         return None
@@ -487,13 +524,14 @@ def obligation(site, terms, solver, binders):
                       f"future premise: {key(site)}")
     conditions = "".join(f" ({label} : {solver.conditions[label]})" for label in deps)
     # An earlier guard is the whole, scope-checked proposition supplied by
-    # TermMap. Its quantified names stay local to that proposition. Neither
-    # the new goal nor its proof term may refer to one of those names.
+    # TermMap. No quantified fact escapes its proposition. The only
+    # additional universal names belong to this exact occurrence.
     terms_used = variable_names(goal + " " + evidence.proof)
-    if any(name.startswith("local") for name in terms_used):
+    if {n for n in terms_used if n.startswith("local")} != {b[0] for b in scope}:
         return None
     needed = terms_used | variable_names(conditions)
-    variables = "".join(" " + calls.show(b) for b in binders if b[0] in needed and b[0] != "α")
+    variables = "".join(" " + calls.show(b) for b in (*binders, *scope)
+                        if b[0] in needed and b[0] != "α")
     if "α" in needed or "α" in variables:
         variables = " (α : Ty)" + variables
     if "cfg" in needed:

@@ -4,9 +4,9 @@ import JHeapInventory
 /-!
 Shape of states produced by helper computations, weaker than the
 semantic state invariant. A missing key still has the concrete default.
-Stored objects have a textual class and a readable optional primitive
-payload. Environment entries have the
-payload read by write_decl_env. This does not imply reachability,
+Stored objects have a textual class, key/value slot entries, and a readable
+optional primitive payload. Environment entries have the payload read
+by write_decl_env. This does not imply reachability,
 allocation of any particular key, or preservation of linked references.
 -/
 namespace JsProof.JSCert.Typed.Stored
@@ -20,7 +20,8 @@ def Address (x : T) := ∃ i, x = loc i
 
 def Payload (x : T) := x = absent ∨ ∃ v, x = present (.val v)
 
-def Cells (m : T) := ∀ p ∈ m.args, p.atN 0 = atom "object_prim_value_" → Payload (p.atN 1)
+def Cells (m : T) := ∀ p ∈ m.args,
+  1 < p.args.length ∧ (p.atN 0 = atom "object_prim_value_" → Payload (p.atN 1))
 
 def Record (x : T) :=
   ∃ (a : Object) (u : List Nat) (m : T), x = .node "object" [.obj a,units u,m] ∧ Cells m
@@ -29,6 +30,10 @@ theorem Record.valid {x : T} (h : Record x) (ok : x.ok = true) : IsObj x := by
   obtain ⟨a,u,m,rfl,_⟩ := h
   refine ⟨a,units u,m,rfl,?_⟩
   simpa [T.ok] using ok
+
+theorem Record.mapped {x : T} (h : Record x) : Mapped (x.atN 2) := by
+  obtain ⟨a,u,m,rfl,cells⟩ := h
+  exact fun p seen => (cells p seen).1
 
 theorem Record.modified {x : T} (h : Record x) (f : Object → Object) : Record (modify x f) := by
   obtain ⟨a,u,m,rfl,valid⟩ := h
@@ -44,7 +49,7 @@ theorem Record.write {x : T} (h : Record x) {k : String} {v : T}
   have entries : Cells edited := by
     intro p seen
     rcases List.mem_cons.mp (List.mem_mergeSort.mp seen) with rfl|prior
-    · exact fun eq => safe (congrArg T.tag eq)
+    · exact ⟨Nat.lt_succ_self 1,fun eq => safe (congrArg T.tag eq)⟩
     · exact kept p prior
   unfold setSlot
   dsimp only
@@ -73,7 +78,7 @@ theorem Record.payload {x : T} (h : Record x) : Payload (slot x "object_prim_val
   | none => exact .inl rfl
   | some p =>
     have eq := List.find?_some (p := fun q : T => q.atN 0 == atom "object_prim_value_") hit
-    exact valid p (List.mem_of_find?_eq_some hit) ((T.beq_iff _ _).mp eq)
+    exact (valid p (List.mem_of_find?_eq_some hit)).2 ((T.beq_iff _ _).mp eq)
 
 inductive EnvEntry : T → Prop where
   | rejected (k) : EnvEntry (.fault k)
@@ -113,6 +118,7 @@ theorem bootFrame : Frame initial := by
       refine ⟨Nat.lt_succ_self 1,a,u,m,rfl,?_⟩
       intro entry seen
       obtain ⟨_,_,rfl,cell⟩ := slots.member entry seen
+      refine ⟨Nat.lt_succ_self 1,?_⟩
       intro eq
       have same := (T.beq_iff _ _).mpr eq
       cases cell <;> first | exact .inr ⟨_,rfl⟩ | cases same

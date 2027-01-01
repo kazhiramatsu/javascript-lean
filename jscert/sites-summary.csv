@@ -176,7 +176,7 @@ red_expr_new_2_construct,4,0,1,0,2,0,0,0,1
 red_expr_call,3,0,0,0,1,1,0,0,1
 red_expr_call_1,6,0,0,0,4,1,0,0,1
 red_expr_call_2,6,0,0,0,4,1,0,0,1
-red_expr_call_3,10,0,3,0,3,0,0,0,4
+red_expr_call_3,10,0,5,0,4,0,0,0,1
 red_expr_call_3_callable,8,0,2,0,5,0,0,0,1
 red_expr_call_4_prop,9,0,0,2,5,0,0,0,2
 red_expr_call_4_env,6,0,1,0,3,1,0,0,1
@@ -787,7 +787,7 @@ red_spec_call_string_empty,9,0,7,0,1,0,0,0,1
 red_spec_construct_string_non_empty,7,0,3,1,0,0,0,0,3
 red_spec_construct_string_empty,10,0,8,0,2,0,0,0,0
 red_spec_construct_string_1,3,0,0,0,1,1,0,0,1
-red_spec_construct_string_2,35,0,10,1,16,0,0,0,8
+red_spec_construct_string_2,35,0,10,11,10,0,0,0,4
 red_spec_call_string_proto_to_string,4,0,2,0,1,0,0,0,1
 red_spec_call_string_proto_value_of_prim_string,7,0,2,2,2,0,0,0,1
 red_spec_call_string_proto_value_of_obj_string,9,0,3,3,1,0,0,0,2

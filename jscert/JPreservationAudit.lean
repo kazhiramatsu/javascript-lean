@@ -176,6 +176,15 @@ import JPreservationPostTest
 import JPreservationPostSchedule
 import JPreservationPostFinite
 import JPreservationPostResult
+import JPreservationBridgePostSyntax
+import JPreservationBridgePostRead
+import JPreservationBridgePostModern
+import JPreservationBridgePostLegacy
+import JPreservationBridgePostInitial
+import JPreservationBridgePostCriterion
+import JPreservationBridgePostTrace
+import JPreservationBridgePostExamples
+import JPreservationBridgePostUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1357,3 +1366,53 @@ import JPreservationPostResult
 #print axioms JsProof.JSCert.Typed.Invariant.PostLoop.once
 #print axioms JsProof.JSCert.Typed.Invariant.PostLoop.stopped
 #print axioms JsProof.JSCert.Typed.Invariant.PostLoop.escape
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Shared.unique
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.prepend_items
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.translated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Jump.runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Transfer.runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.exits
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.once
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Trial.runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Trial.modern_result
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Jump.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.fill_result
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Jump.inside
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Transfer.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.remember
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.terminate
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Trial.plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Jump.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Jump.branch_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Transfer.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.apply_labels
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.prior_alignment
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Trial.alignment
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Trial.legacy_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Trial.legacy_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.modern_value
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.last_value
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Body.no_undefined
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Trial.criterion
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Trial.agrees_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.Trial.compare
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.paired
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.post_sound
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.complete_sound
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.prior_unchanged
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.probes_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.probes_agree
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.continuous
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.no_test
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.resume_test
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.bad_condition
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.bad_label
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.bad_unreached
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.omitted_braces
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.longer_script
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.translated_runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.all_agreement
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.replay_all

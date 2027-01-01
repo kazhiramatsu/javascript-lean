@@ -928,6 +928,12 @@ import JSiteDerived02
 #print axioms JsProof.JSCert.Typed.Total.Site.derived_0925
 #print axioms JsProof.JSCert.Typed.Total.Site.derived_0926
 #print axioms JsProof.JSCert.Typed.Total.Site.derived_0927
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0928
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0929
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0930
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0931
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0932
+#print axioms JsProof.JSCert.Typed.Total.Site.derived_0933
 #print axioms JsProof.JSCert.Typed.Total.Site.represented
 #print axioms JsProof.JSCert.Typed.Total.Site.flagRep
 #print axioms JsProof.JSCert.Typed.Total.Site.numberRep
@@ -1007,6 +1013,7 @@ import JSiteDerived02
 #print axioms JsProof.JSCert.Typed.Total.Site.formalBinding
 #print axioms JsProof.JSCert.Typed.Total.Site.freezeFields
 #print axioms JsProof.JSCert.Typed.Stored.Record.valid
+#print axioms JsProof.JSCert.Typed.Stored.Record.mapped
 #print axioms JsProof.JSCert.Typed.Stored.Record.modified
 #print axioms JsProof.JSCert.Typed.Stored.Record.write
 #print axioms JsProof.JSCert.Typed.Stored.Record.slots
@@ -1302,6 +1309,11 @@ import JSiteDerived02
 #print axioms JsProof.JSCert.Typed.Stored.accessorFits
 #print axioms JsProof.JSCert.Typed.Stored.trackedFault
 #print axioms JsProof.JSCert.Typed.Stored.objectFits
+#print axioms JsProof.JSCert.Typed.Stored.readPrototype
+#print axioms JsProof.JSCert.Typed.Stored.readClass
+#print axioms JsProof.JSCert.Typed.Stored.readExtensible
+#print axioms JsProof.JSCert.Typed.Stored.readPrimitive
+#print axioms JsProof.JSCert.Typed.Stored.readOwn
 #print axioms JsProof.JSCert.Typed.Stored.stateFits
 #print axioms JsProof.JSCert.Typed.Stored.contextFits
 #print axioms JsProof.JSCert.Typed.Stored.locationFits

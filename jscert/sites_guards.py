@@ -159,7 +159,11 @@ def build(rows, ops, edges, totals, term_map, solver_type, names, remaining):
                               "unmapped positive guard")
                 emit_positive(pos, post, positive_names, name, i, binders, terms, guard, items,
                               solver_type(totals), names)
-            if (name, str(i)) not in unresolved or not re.search("¬|≠", calls.show(syntax)):
+            # Keep the stronger exact-domain proof of the callable test
+            # independently of its universally safe local occurrences.
+            if (name, str(i)) not in unresolved and (name, str(i)) != (CALL, "1"):
+                continue
+            if not re.search("¬|≠", calls.show(syntax)):
                 continue
             calls.require(str(i) == "1" and name in {CALL, *BRANDS, *REPLACED}, f"unexpected open negation {name}")
             covered.add(name)

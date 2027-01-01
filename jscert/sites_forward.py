@@ -97,6 +97,11 @@ APPLICATIONS = {
 }
 
 CLEAN_ARGS = {
+    "object_proto__1": "Stored.readPrototype",
+    "object_class__1": "Stored.readClass",
+    "object_extensible__1": "Stored.readExtensible",
+    "object_prim_value__1": "Stored.readPrimitive",
+    "object_get_own_prop__1": "Stored.readOwn",
     "prog_vardecl_1": "Stored.readVariables",
     "string_of_propname_1": "Stored.readProperty",
     "Forall_2": "Stored.checkAll",

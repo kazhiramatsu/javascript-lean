@@ -1,0 +1,218 @@
+"""Check pinned Test262 cases against the existing Lean proofs and a companion.
+
+Run after proofs.sh in a clean replay stage. The original Case0 templates
+and their named snapshot elaborators come from the reviewed JS checkout.
+Official scripts remain separate data files in an ephemeral working tree.
+"""
+from collections import Counter
+import csv
+from dataclasses import dataclass
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+HERE = Path(__file__).resolve().parent
+MODES = (("sloppy", "false"), ("strict", "true"))
+AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+PINNED = {
+    "targets.json": "ed9f88f27ebd2b4860e1263b35a46b3a36783efdeee15656c14f7098d7f54a18",
+    "check.mjs": "2829dffd921b2eac93c4ae7c50e97aec6c089cc5ff49d2a9506fd54352526087",
+    "Prelude.lean": "08af524ddf4860f4edb54049cc2ba4018756e36845525c3254b3bc9921e50ba1",
+    "Replay.lean": "537a4577377bbe1406d7ffb5f07393b9b25d46de662519458946d0c61dcf7e53",
+    "ReplayOrdinary.lean": "dac3970c9b63e58cf897fe1b2cdb300e9d88ab3edb0c79db4a5faa95573c79ac",
+    "ReplayInvocation.lean": "0effff91d134dcb2ff04e0a35daa82b2db9f608d78290725a6f6549b196bed68",
+    "ReplayCallback.lean": "d16669b6965e63a0f310ec532fac1f3fc272aeb8cca81916431dcbe8cb59a888",
+}
+HELPERS = {
+    "assert.js": "206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48",
+    "sta.js": "1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35",
+    "propertyHelper.js": "e2c648048dd2e51b393f1a65391d7348e148ac3646b38f34ae169790f513692e",
+}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def checked(path, expected):
+    require(path.is_file() and not path.is_symlink(), f"not a regular file: {path}")
+    data = path.read_bytes()
+    require(sha256(data).hexdigest() == expected, f"pin mismatch: {path}")
+    return data.decode("utf-8")
+
+
+def strings(case):
+    require(case["sloppy"] == case["strict"] and set(case["strict"]) == {"T"},
+            "StringExotic expects identical matching reads in both modes")
+    n = len(case["strict"])
+    return f"""theorem arity : program.tests.length = {n} := by kernel_rfl
+theorem domain : JsProof.JSCert.Source.StringReplay.gate program = true := by kernel_rfl
+theorem replay : ∀ mode, JsProof.JSCert.Source.StringReplay.Pass
+    EXPECT_HELPER EXPECT_POWER mode (script mode raw) :=
+  JsProof.JSCert.Source.StringReplay.pass_cut bind comment lex parse uses evaluated domain
+"""
+
+
+CMP = "JsProof.JSCert.Typed.Invariant.Script.Comparison"
+
+
+def completions(case):
+    # The expected vectors are observations to be proved by reduction.
+    # A missing comparison cannot be counted as either true or false.
+    lines = [f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) (mode : Bool) :
+    ∃ events target, {CMP}.FileEvidence cfg mode (script mode raw) proposal.2 events target ∧
+      {CMP}.combined.Each cfg mode proposal.2 events :=
+  {CMP}.replay_all cfg bind comment lex parse evaluated mode
+"""]
+    for label, strict in MODES:
+        values = ", ".join("some true" if b == "T" else "some false" for b in case[label])
+        lines.append(f"""theorem {label}_scope :
+    {CMP}.combined.covered {strict} proposal.2 = true := by kernel_rfl
+theorem {label}_verdicts :
+    proposal.2.map ({CMP}.allAgreement {strict}) = [{values}] := by kernel_rfl
+""")
+    return "".join(lines)
+
+
+@dataclass(frozen=True)
+class Adapter:
+    module: str
+    snapshot_file: str
+    elaborator: str
+    supplement: object
+    count: int
+
+
+ADAPTERS = {
+    name: Adapter("JSourceReplay", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
+    for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
+}
+ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeSoloUse", "ReplayInvocation",
+                                     "completionComparisons", completions, 13)
+
+
+def manifest(path):
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    require(Counter(c["profile"] for c in rows) == {k: v.count for k, v in ADAPTERS.items()},
+            "wrong profile totals")
+    require(len(set(c["path"] for c in rows)) == len(rows), "repeated Test262 input")
+    for c in rows:
+        require(set(c) == {"profile", "path", "sha256", "sloppy", "strict"} and
+                re.fullmatch(r"test/[\w./-]+\.js", c["path"]) and ".." not in c["path"] and
+                re.fullmatch("[0-9a-f]{64}", c["sha256"]) and
+                all(re.fullmatch("[TF]+", c[m]) for m, _ in MODES) and
+                len(c["sloppy"]) == len(c["strict"]), f"invalid case: {c}")
+    return rows
+
+
+def snapshot(root, adapter):
+    name = adapter.snapshot_file + ".lean"
+    original = checked(root / name, PINNED[name])
+    block = [b for b in original.split("\n\n") if b.startswith(f'elab "{adapter.elaborator}%" ')]
+    require(len(block) == 1 and block[0].count("\nelab ") == 0, f"snapshot mismatch: {name}")
+    return block[0].rstrip()
+
+
+def generate(root, registration, case):
+    """Instantiate the pinned template and append a separately audited proof."""
+    profile = case["profile"]
+    a = ADAPTERS[profile]
+    require(registration["phase"] == "positive" and registration["template_audits"] == "proved",
+            f"unexpected source theorem for {profile}")
+    template = checked(root / (registration["template"] + ".lean"), registration["template_sha256"])
+    require(template.count("end Case0\n") == 1 and template.count(a.elaborator + "%") == 1 and
+            template.endswith("#print axioms Case0.proved\n#eval echo Case0.raw\n"),
+            f"unexpected case format for {profile}")
+    body = a.supplement(case)
+    names = re.findall(r"^theorem (\w+)\b", body, re.M)
+    require("replay" in names and len(set(names)) == len(names), "bad companion declarations")
+    audits = "".join(f"#print axioms Case0.{k}\n" for k in names)
+    template = template.replace("end Case0\n", "\n" + body + "\nend Case0\n")
+    template = template.replace("#eval echo Case0.raw", audits + "#eval echo Case0.raw")
+    template = template.replace("EXPECT_HELPER", "true" if profile == "stringExoticProperties" else "false")
+    template = template.replace("EXPECT_POWER", "[(2,32)]" if profile == "stringExoticPower" else "[]")
+    prelude = checked(root / "Prelude.lean", PINNED["Prelude.lean"])
+    settings = checked(root / "Replay.lean", PINNED["Replay.lean"])
+    text = "\n".join([f"import {a.module}", prelude, settings, snapshot(root, a), "", template])
+    return text, ["proved", *names]
+
+
+def split(source):
+    end = source.find("---*/")
+    require(end >= 0, "missing Test262 header")
+    return source[:end + 5], source[end + 5:]
+
+
+def validate(output, names, raw):
+    audits, sep, echo = output.partition("source ")
+    require(sep and echo.endswith("\n") and json.loads(echo) == raw, "raw source echo mismatch")
+    checks = list(re.finditer(r"'Case0\.(\w+)' (?:does not depend on any axioms|"
+                              r"depends on axioms: \[([^\]]*)\])\s*", audits))
+    require("".join(m[0] for m in checks) == audits and [m[1] for m in checks] == names,
+            f"incomplete or unexpected audit: {audits[:1200]}")
+    for m in checks:
+        require(not m[2] or set(re.split(r",\s*", m[2].strip())) <= AXIOMS, m[0])
+    return audits
+
+
+def check_case(work, source, names, raw):
+    header, body = split(raw)
+    for suffix, data in (("raw", raw), ("header", header), ("body", body), ("lean", source)):
+        (work / ("Case0." + suffix)).write_bytes(data.encode("utf-8"))
+    cmd = ["lean", "-j1", "-s", "65536", "-M1300", "-DwarningAsError=true", "./Case0.lean"]
+    child = subprocess.run(cmd, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if child.returncode or child.stderr:
+        raise ValueError(f"Lean failed ({child.returncode}): " +
+                         (child.stderr + child.stdout.split(b"source ", 1)[0])[:2400].decode(errors="replace"))
+    return validate(child.stdout.decode("utf-8"), names, raw)
+
+
+def registrations():
+    with (HERE / "models.csv").open(encoding="utf-8", newline="") as f:
+        return {r["registration"]: r for r in csv.DictReader(f)}
+
+
+def run(js, suite):
+    root = js / "test262"
+    checked(root / "check.mjs", PINNED["check.mjs"])
+    targets = json.loads(checked(root / "targets.json", PINNED["targets.json"]))
+    for name, digest in HELPERS.items():
+        checked(suite / "harness" / name, digest)
+    rows = manifest(HERE / "source-cases.csv")
+    registry = registrations()
+    results = []
+    with TemporaryDirectory(dir=HERE) as directory, (HERE / "source-cases.log").open("w", encoding="utf-8") as log:
+        work = Path(directory)
+        for row in rows:
+            path, profile = row["path"], row["profile"]
+            require(targets[profile].count(path) == 1, f"not a pinned target of {profile}: {path}")
+            print(profile, path, flush=True)
+            raw = checked(suite / path, row["sha256"])
+            text, names = generate(root, registry[profile], row)
+            audits = check_case(work, text, names, raw)
+            digest = sha256(text.encode("utf-8")).hexdigest()
+            log.write(f"{profile} {path} {digest}\n{audits}")
+            for mode, _ in MODES:
+                vector = row[mode]
+                results.append([profile, path, row["sha256"], mode, vector,
+                                vector.count("T"), vector.count("F"), digest])
+    with (HERE / "source-cases-results.csv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["profile", "path", "sha256", "mode", "vector", "agree", "different", "case_sha256"])
+        writer.writerows(results)
+    print("Test262 paired sources", len(rows), "modes", len(results),
+          "same", sum(r[5] for r in results), "different", sum(r[6] for r in results))
+
+
+if __name__ == "__main__":
+    require(len(sys.argv) == 3, "expected pinned javascript-lean and Test262 roots")
+    require(all(Path(p).is_absolute() for p in os.environ["LEAN_PATH"].split(os.pathsep)),
+            "expected absolute LEAN_PATH")
+    run(*[Path(p).resolve() for p in sys.argv[1:]])

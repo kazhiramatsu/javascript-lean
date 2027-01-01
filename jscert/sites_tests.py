@@ -206,7 +206,7 @@ class Safety(unittest.TestCase):
         self.assertEqual(len(set(r["proof"] for r in negative)), 4)
         pending = {sites.key(r) for r in self.indexes["sites-open.csv"]}
         self.assertEqual(sum(sites.key(r) in pending for r in accepted), 162)
-        self.assertEqual(sum(sites.key(r) in pending for r in negative), 9)
+        self.assertEqual(sum(sites.key(r) in pending for r in negative), 6)
         src = {module: Path(module + ".lean").read_text().splitlines()
                for module in ("JSiteAccepted", "JSiteNegativeCases")}
         originals = {sites.key(row): row for row in self.rows}
@@ -275,6 +275,39 @@ class Safety(unittest.TestCase):
         self.assertEqual(get["assumptions"], "i1")
         self.assertTrue(any(r["constructor"] == "red_spec_object_get_own_prop"
                             and r["function"] == "object_method_4" for r in self.indexes["sites-open.csv"]))
+
+    def test_quantified_witness_is_local(self):
+        rows = [r for r in self.indexes["sites-local.csv"] + self.indexes["sites-conditional.csv"]
+                if "local0" in r["goal"]]
+        self.assertEqual(len(rows), 3)
+        self.assertTrue(all(r["constructor"] == "red_expr_call_3" and r["premise"] == "1"
+                            and r["role"] == "guard" for r in rows))
+        self.assertEqual(Counter(r["assumptions"] for r in rows), {"": 2, "i3": 1})
+        for r in rows:
+            lines = Path(r["module"] + ".lean").read_text().splitlines()
+            self.assertIn("(local0 : E .t_object_loc)", lines[int(r["lean_line"]) - 1])
+            self.assertIn("(Witness.total local0 rfl)", lines[int(r["lean_line"])])
+        # A following quantifier can reuse the name for a different type.
+        solver = sites.Solver({})
+        x = sites.Expr("local0", [])
+        def try_scope(t):
+            return sites.scoped(x, [["local0", ":", "E", t]], solver)
+        self.assertIsNotNone(try_scope(".t_object_loc"))
+        self.assertIsNone(try_scope(".t_bool"))
+        self.assertEqual(solver.known, {})
+        solver.offer(x, sites.Fact("previous"))
+        self.assertIsNone(try_scope(".t_bool"))
+
+    def test_slot_width_after_first_matching_read(self):
+        name = "red_spec_construct_string_2"
+        rows = [r for r in self.indexes["sites-local.csv"]
+                if r["constructor"] == name and r["function"].endswith("__1")]
+        self.assertEqual({r["function"] for r in rows},
+                         {"object_class__1", "object_extensible__1", "object_prim_value__1",
+                          "object_get_own_prop__1"})
+        self.assertTrue(all(r["basis"] == "Guard" and r["assumptions"] in ("g1", "g2") for r in rows))
+        self.assertTrue(any(r["constructor"] == name and r["function"] == "object_proto__1"
+                            and r["premise"] == "1" for r in self.indexes["sites-open.csv"]))
 
     def test_successful_boolean_and_option_payloads(self):
         # Interpreting a Boolean must not assume that the call testing it

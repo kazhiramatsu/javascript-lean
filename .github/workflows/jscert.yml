@@ -36,6 +36,7 @@ jobs:
       LEAN_NUM_THREADS: '1'
       JSCERT_JOBS: '3'
       RUST_TEST_THREADS: '1'
+      TEST262_COMMIT: 3bdf15a6e251c469fea90cc613486b84272785a7
       JS_COMMIT: b6190ca89fc64a0b6438decc74430b5400bb9298
       COQ_COMMIT: 891828c11308350836cdb8e832e4d00ed3019d9c
     steps:
@@ -63,9 +64,23 @@ jobs:
           persist-credentials: false
           path: snapshots/coq
           sparse-checkout: coq
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: tc39/test262
+          ref: ${{ env.TEST262_COMMIT }}
+          persist-credentials: false
+          path: snapshots/test262
+          sparse-checkout: |
+            test/built-ins/String
+            test/language/statements/if
+            test/language/statements/labeled
+            test/language/statements/try
+            test/language/statements/while
+            test/language/statements/do-while
+            harness
       - uses: ./.github/actions/lean
         timeout-minutes: 7
-      - name: Rebuild from the two pinned source trees
+      - name: Rebuild and compare the three pinned source trees
         shell: bash
         run: |
           set -euo pipefail
@@ -76,10 +91,15 @@ jobs:
           export PATH="$RUNNER_TEMP/serial:$PATH"
           js="$PWD/snapshots/js"
           coq="$PWD/snapshots/coq"
+          export JSCERT_TEST262="$PWD/snapshots/test262"
           {
             git rev-parse HEAD
             git -C "$js" rev-parse HEAD
             git -C "$coq" rev-parse HEAD
+            git -C "$JSCERT_TEST262" rev-parse HEAD
+            test "$(git -C "$JSCERT_TEST262" rev-parse HEAD)" = "$TEST262_COMMIT"
+            test -z "$(git -C "$JSCERT_TEST262" status --short)"
+            test -f "$JSCERT_TEST262/harness/assert.js"
             test "$(git -C "$js" rev-parse HEAD)" = "$JS_COMMIT"
             test "$(git -C "$coq" rev-parse HEAD)" = "$COQ_COMMIT"
             test -z "$(git -C "$js" status --short)"
@@ -90,7 +110,7 @@ jobs:
             python3 --version
             python3 -c 'import sys; sys.exit(not __debug__)'
             bash --version
-            echo "bash jscert/replay.sh $js $coq"
+            echo "JSCERT_TEST262=$JSCERT_TEST262 bash jscert/replay.sh $js $coq"
           } | tee evidence/inputs.log
           status=0
           bash jscert/replay.sh "$js" "$coq" 2>&1 | tee evidence/replay.log || status=$?

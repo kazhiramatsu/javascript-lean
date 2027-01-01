@@ -9,7 +9,7 @@ unset PYTHONOPTIMIZE
 python3 -c 'import sys; sys.exit(not __debug__)'
 stage=$(mktemp -d "$PWD/run.XXXXXX")
 echo "$stage"
-cp *.py *.lean JSource{Bits,Fields,Global,Coercion,String,StringLaw,StringRule}.v source.sha256 "$stage/"
+cp *.py *.lean JSource{Bits,Fields,Global,Coercion,String,StringLaw,StringRule}.v source.sha256 source-cases.csv "$stage/"
 cd "$stage"
 python3 generate.py "$js"
 python3 intro.py
@@ -69,3 +69,8 @@ python3 test_repair.py
 python3 flow_audit.py build ../.. >flow-dependencies.log
 bash ../proofs.sh
 python3 verify.py
+if [[ -n ${JSCERT_TEST262:-} || -n ${GITHUB_ACTIONS:-} ]]; then
+  python3 source_cases.py "$repo" "${JSCERT_TEST262:?set the pinned Test262 checkout path}"
+else
+  echo "Test262 source comparisons omitted. Supply JSCERT_TEST262 to replay them."
+fi
