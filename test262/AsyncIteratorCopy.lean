@@ -15,6 +15,10 @@ theorem evaluated : AsyncIteratorCopy.verify false proposal.2 = true := by kerne
 theorem proved : ∀ strict, AsyncIteratorCopy.Pass false strict (script strict raw) :=
   AsyncIteratorCopy.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AsyncIteratorCopyComposition.Pass false strict (script strict raw) :=
+  fun mode => AsyncIteratorCopyComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

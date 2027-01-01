@@ -15,6 +15,10 @@ theorem evaluated : AsyncIteratorCopy.verify true proposal.2 = true := by kernel
 theorem proved : ∀ strict, AsyncIteratorCopy.Pass true strict (script strict raw) :=
   AsyncIteratorCopy.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AsyncIteratorCopyComposition.Pass true strict (script strict raw) :=
+  fun mode => AsyncIteratorCopyComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

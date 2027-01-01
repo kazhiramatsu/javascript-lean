@@ -12,6 +12,8 @@ import Test262AsyncIteratorCopy
 import FlowAsyncIteratorRejectFile
 import FlowAsyncIteratorCloseFile
 import FlowAsyncIteratorWaitFile
+import FlowAsyncIteratorThenableFile
+import FlowAsyncIteratorCopyFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

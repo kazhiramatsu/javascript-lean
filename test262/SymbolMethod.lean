@@ -29,6 +29,10 @@ theorem evaluated : SymbolMethod.check program = true := by kernel_rfl
 theorem proved : ∀ strict, SymbolMethod.Pass strict (script strict raw) :=
   SymbolMethod.pass_cut bind comment lex parse evaluated
 
+theorem composed : ∀ strict, SymbolMethod.MethodFlow.Pass strict (script strict raw) :=
+  fun mode => SymbolMethod.MethodFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
