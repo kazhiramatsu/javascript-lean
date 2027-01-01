@@ -13,6 +13,10 @@ theorem evaluated : Constructors.check Properties.standard proposal.2 = true := 
 theorem proved : ∀ strict, Constructors.Pass Properties.standard strict (script strict raw) :=
   Constructors.pass Properties.standard bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, ConstructorCheck.Pass Properties.standard strict (script strict raw) :=
+  fun mode => ConstructorCheck.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

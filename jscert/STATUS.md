@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 102 local projections, 2,127 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 118 local projections, 2,111 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -108,7 +108,7 @@ pinned tree. A new direct dependency on the old module fails this check.
 None of these transfers
 arbitrary property hooks to every profile.
 
-The 102 registry projections include 19 isolated parse violations and 83
+The 118 registry projections include 19 isolated parse violations and 99
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -148,10 +148,17 @@ key lowering, the field-specific parse and the requirement for an actual
 field descriptor observation. Both private generator profiles preserve
 method selection and the initial invocation. The private scope profile
 keeps the captured declaration and the store after a caught exception.
-The adapters also cover five property tables and the Temporal receiver tests. The plain class registration already had a
+The adapters also cover five property tables and the Temporal receiver tests.
+The plain class registration already had a
 projection. The new `class_final` theorem links it to the stepwise class
 dispatcher at the same fuel, final store and external frame, so the
 registration is counted once.
+
+[Construction and job adapters](JModelReactions.lean) retain the
+selected constructor library, the ambient host conditions of the class
+method checks and the helper flag of each assignment. Parameter failures
+can preempt a generator body. Asynchronous class and iterator executions
+pass the resulting store on to their queued jobs.
 
 [JArithmetic](JArithmetic.lean) selects total instances of the five
 numeric operations from the pinned Test262 model. The arithmetic
@@ -167,7 +174,8 @@ Flocq or the other four former floating-point operations is assumed.
 | [Original replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53093995269) | `5bc09536` | Exit 0, all 938 introductions and both checked APIs |
 | [Repaired replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53115428808) | `af8ccd84` | Exit 0 on this earlier revision |
 | [Full Test262](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53114646586) | `c5fb58cc` | Exit 0, 50,750 of 54,112 files and 97,707 modes |
-| [Driver](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53138918178) | `43adab55` | Exit 0, 40 Rust tests, 543 model audit entries, 13 file or graph proofs, 964 Node observations |
+| [Driver](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53159092323) | `64a2adf0` | Exit 0, 40 Rust tests, 735 model audit entries, 17 proofs, 2,004 Node observations and one separate syntax disagreement |
+| [Paired scripts](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53156922185) | `5ba8ebe2` | Exit 0, 68 files in 134 modes, 400 expected observations matched by the modern model, 199 matches and 201 differences for the ES5 model |
 | [Composed files](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53130757686) | `67777df4` | All 16 workers passed. The uploaded report counts 8,065 composed files and 16,031 modes. The tracked publication lacked this section and one driver control exhausted its bound. |
 | [Function metadata](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53133299757) | `cf215536` | Exit 0, 69 files and 138 modes |
 | [Deletion and variable assignments](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53140881089) | `6ece8de0` | Exit 0, 73 files and 117 modes. The uninitialized super reference discrepancy stays outside that total. |

@@ -4,6 +4,7 @@ import Test262AsyncClassAll
 import Test262AsyncElements
 import Test262AsyncPatternThrow
 import FlowAsyncPatternThrowFile
+import FlowAsyncElementsFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

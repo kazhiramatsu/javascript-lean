@@ -4,6 +4,8 @@ import Test262AsyncReject
 import Test262AsyncParams
 import Test262AsyncParamThrow
 import FlowAsyncDelegateFile
+import FlowAsyncParamsFile
+import FlowAsyncParamsThrow
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -15,12 +15,14 @@ permissions:
   contents: read
 concurrency:
   # A driver-only request can check a new CLI proof while the full corpus
-  # is running. Separate groups have no shared output or approval state.
+  # is running. A replay for a later commit must not evict a different
+  # revision waiting to verify its own profiles. Each replay writes only
+  # to the private directory and artifact identified by its run ID.
   group: >-
     js-lean-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{
       (inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,')) && '-engine' ||
       startsWith(inputs.preview, 'probe/Suggest,') && '-selector' ||
-      startsWith(inputs.preview, 'probe/') && '-replay' ||
+      startsWith(inputs.preview, 'probe/') && format('-replay-{0}', github.sha) ||
       inputs.preview == 'driver' && '-driver' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 

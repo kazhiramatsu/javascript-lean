@@ -16,6 +16,11 @@ theorem proved : ∀ strict, modes.includes strict = true →
     AsyncForWrite.Pass propertyHelper strict (script strict raw) :=
   AsyncForWrite.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, modes.includes strict = true →
+    AsyncForWriteComposition.Pass propertyHelper strict (script strict raw) :=
+  fun mode allowed => AsyncForWriteComposition.pass_iff.mpr (proved mode allowed)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 import { queueTheorems } from "./queue-proofs.mjs";
 
 const composed = new Set([
+  "classElements", "classForbidden", "classGrammar", "classGrammarProperties", "temporalInvalid",
+  "temporalBuiltin", "constructors", "annexConstructors", "methodConstructors",
+  "directConstructors", "temporalConstructor", "asyncElements", "asyncForWrite",
+  "asyncForWriteProperties", "asyncParams", "generatorParamThrow",
   "privateScope",
   "privateGenerator", "privateGeneratorProperties",
   "classes", "computedDecimal", "classEval", "temporalProperty", "resourceMetadata",

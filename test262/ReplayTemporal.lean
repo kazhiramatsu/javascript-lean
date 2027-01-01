@@ -21,6 +21,9 @@ import Test262TemporalNew
 import Test262TemporalProperty
 import FlowTemporalPropertyFile
 import FlowTemporalBrandFile
+import FlowTemporalInvalidFile
+import FlowTemporalBuiltinFile
+import FlowTemporalNew
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

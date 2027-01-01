@@ -1,0 +1,43 @@
+import FlowAsyncParamsFile
+import FlowAsyncParamsThrow
+
+#print axioms JsProof.Test262.AsyncParamsComposition.installed
+#print axioms JsProof.Test262.AsyncParamsComposition.port_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.insist_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.select_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.arguments_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.inputs_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.compute_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.initialized
+#print axioms JsProof.Test262.AsyncParamsComposition.binding_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.comparison_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.checks_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.evaluate_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.enter_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.call_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.assertion_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.effects_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.effects_append
+#print axioms JsProof.Test262.AsyncParamsComposition.satisfies
+#print axioms JsProof.Test262.AsyncParamsComposition.Thrown.validate_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.Thrown.trace_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.Thrown.execution_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.Thrown.pass_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.Thrown.pass
+#print axioms JsProof.Test262.AsyncParamsComposition.attach_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.reactions_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.recorded
+#print axioms JsProof.Test262.AsyncParamsComposition.external_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.verify_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.deliver_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.duplicate_notification
+#print axioms JsProof.Test262.AsyncParamsComposition.execution_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.Execution.unique
+#print axioms JsProof.Test262.AsyncParamsComposition.Execution.effects
+#print axioms JsProof.Test262.AsyncParamsComposition.Execution.fifo
+#print axioms JsProof.Test262.AsyncParamsComposition.success_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.check_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.pass_iff
+#print axioms JsProof.Test262.AsyncParamsComposition.pass
+#print axioms JsProof.Test262.AsyncParamsComposition.Pass.effects
+#print axioms JsProof.Test262.AsyncParamsComposition.Thrown.Pass.effects

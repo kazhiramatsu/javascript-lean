@@ -24,7 +24,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelModule", "JModelRejects", "JModelFiles", "JModelStrings", "JModelNumbers",
          "JModelFunctions", "JModelProperties",
          "JModelExpressions",
-         "JModelClassFiles")
+         "JModelClassFiles",
+         "JModelReactions")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -330,6 +331,58 @@ def mapped(r):
         return "class-traits", NAMESPACE + "Files.private_scope", (
             "private scope, captured class declarations and exception effects"), (
             "an observed command from the parsed script")
+    if r.judgment == "Classes.Elements.Pass":
+        return "construction-jobs", NAMESPACE + "Files.class_elements", (
+            "class elements, comparison order and sampled runtime values"), (
+            "the parsed nonempty assertion list")
+    if r.judgment == "Classes.Restricted.Pass":
+        return "construction-jobs", NAMESPACE + "Files.restricted_method", (
+            "method calls, initial next, property writes and host reads"), (
+            "the selected mode and a stable host allowed by the profile")
+    if r.judgment == "Classes.Grammar.Pass":
+        return "construction-jobs", NAMESPACE + "Files.class_grammar", (
+            "computed names, class allocation and later property reads"), (
+            "the same descriptor helper flag")
+    if r.judgment == "TemporalInvalid.Pass":
+        return "construction-jobs", NAMESPACE + "Files.temporal_invalid", (
+            "comparison sequence with expected failures and side effects"), (
+            "the same grammar, target site and mode")
+    if r.judgment == "TemporalBuiltin.Pass":
+        return "construction-jobs", NAMESPACE + "Files.temporal_builtin", (
+            "built-in observations and unchanged world"), (
+            "the same path and selected mode")
+    if r.judgment == "Constructors.Pass":
+        return "construction-jobs", NAMESPACE + "Files.constructor_probe", (
+            "constructor probes and each argument identity"), (
+            "the original standard or Annex library")
+    if r.judgment == "MethodConstructors.Pass":
+        return "construction-jobs", NAMESPACE + "Files.method_constructor", (
+            "method construction attempt and exception"), (
+            "the method library selected by the profile")
+    if r.judgment == "DirectConstructors.Pass":
+        return "construction-jobs", NAMESPACE + "Files.direct_constructor", (
+            "constructor checks and sentinel exclusion"), (
+            "the supplied direct-constructor library")
+    if r.judgment == "TemporalNew.Pass":
+        return "construction-jobs", NAMESPACE + "Files.temporal_new", (
+            "Temporal new and its argument identity"), (
+            "the original Temporal metaproperty parser")
+    if r.judgment == "AsyncElements.Pass":
+        return "construction-jobs", NAMESPACE + "Files.async_class", (
+            "class initialization, queued jobs and final result"), (
+            "the same class environment and receiver")
+    if r.judgment == "AsyncForWrite.Pass":
+        return "construction-jobs", NAMESPACE + "Files.async_for_write", (
+            "iterator writes, suspension and abrupt completion"), (
+            "the same helpers and strictness flag")
+    if r.judgment == "AsyncParams.Pass":
+        return "construction-jobs", NAMESPACE + "Files.async_params", (
+            "parameter binding, notification and queued outcomes"), (
+            "the original parameter grammar")
+    if r.judgment == "AsyncParamThrow.Pass":
+        return "construction-jobs", NAMESPACE + "Files.param_throw", (
+            "parameter initializer failing before generator entry"), (
+            "the thrown value and preceding initialization effects")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -410,6 +463,7 @@ def ledgers(rows, definitions):
                        "descriptor-file": "arbitrary expressions and pre-existing user realms",
                        "script-machine": "general syntax, heap relations and host behavior outside each selected profile",
                        "class-traits": "supply the corresponding class environment or built-in heap",
+                       "construction-jobs": "connect the profile-specific parser, library and scheduler to the enclosing machine",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -479,7 +533,8 @@ def verify_tables(ledger, judgments, names):
             and counts["bound-file"] == 7 and counts["property-file"] == 3
             and counts["descriptor-file"] == 2 and counts["script-machine"] == 18
             and counts["class-traits"] == 12
-            and counts[""] == 2127, "program adapters")
+            and counts["construction-jobs"] == 16
+            and counts[""] == 2111, "program adapters")
     return counts
 
 

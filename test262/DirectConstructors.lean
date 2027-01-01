@@ -13,6 +13,10 @@ theorem evaluated : DirectConstructors.check Properties.standard proposal.2 = tr
 theorem proved : ∀ strict, DirectConstructors.Pass Properties.standard strict (script strict raw) :=
   DirectConstructors.pass Properties.standard bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, DirectConstructorComposition.Pass Properties.standard strict (script strict raw) :=
+  fun mode => DirectConstructorComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

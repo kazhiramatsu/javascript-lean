@@ -8,6 +8,7 @@ import Test262ComputedYield
 import Test262ComputedDecimal
 import FlowClassComputedFile
 import FlowClassDecimalFile
+import FlowClassElementsFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -200,6 +200,24 @@ test("private scope traces preserve captures, brands and exceptions", () => {
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("class grammar, construction, Temporal checks and async parameter effects share their scripts", () => {
+  const profiles = [
+    "classElements", "classForbidden", "classGrammar", "classGrammarProperties",
+    "temporalInvalid", "temporalBuiltin", "constructors", "annexConstructors",
+    "methodConstructors", "directConstructors", "temporalConstructor", "asyncElements",
+    "asyncForWrite", "asyncForWriteProperties", "asyncParams", "generatorParamThrow",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

@@ -14,6 +14,10 @@ theorem evaluated : proposal.2.check false = true := by kernel_rfl
 theorem proved : ∀ strict, Classes.Grammar.Pass false strict (script strict raw) :=
   Classes.Grammar.pass false bind comment lex parse evaluated
 
+theorem composed : ∀ strict, Classes.GrammarFlow.Pass false strict (script strict raw) :=
+  fun mode => Classes.GrammarFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -2,6 +2,7 @@ import ReplayBasis
 import FlowBindingAsyncFile
 import FlowIterationFile
 import Test262AsyncForWritePromise
+import FlowAsyncForWriteFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

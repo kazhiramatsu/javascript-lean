@@ -11,6 +11,7 @@ import JModelFunctions
 import JModelProperties
 import JModelExpressions
 import JModelClassFiles
+import JModelReactions
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -124,3 +125,16 @@ import JModelClassFiles
 #print axioms JsProof.JSCert.Registered.Files.resource_properties
 #print axioms JsProof.JSCert.Registered.Files.edition_properties
 #print axioms JsProof.JSCert.Registered.Files.atomics_properties
+#print axioms JsProof.JSCert.Registered.Files.class_elements
+#print axioms JsProof.JSCert.Registered.Files.restricted_method
+#print axioms JsProof.JSCert.Registered.Files.class_grammar
+#print axioms JsProof.JSCert.Registered.Files.temporal_invalid
+#print axioms JsProof.JSCert.Registered.Files.temporal_builtin
+#print axioms JsProof.JSCert.Registered.Files.constructor_probe
+#print axioms JsProof.JSCert.Registered.Files.method_constructor
+#print axioms JsProof.JSCert.Registered.Files.direct_constructor
+#print axioms JsProof.JSCert.Registered.Files.temporal_new
+#print axioms JsProof.JSCert.Registered.Files.async_class
+#print axioms JsProof.JSCert.Registered.Files.async_for_write
+#print axioms JsProof.JSCert.Registered.Files.async_params
+#print axioms JsProof.JSCert.Registered.Files.param_throw

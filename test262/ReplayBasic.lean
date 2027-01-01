@@ -12,6 +12,8 @@ import Test262Runtime
 import FlowPropertiesFile
 import FlowClassPropertyFile
 import FlowClassFile
+import FlowConstructorCheckFile
+import FlowConstructorCheckDirectFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
