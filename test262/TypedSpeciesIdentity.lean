@@ -15,6 +15,10 @@ theorem evaluated : TypedSpeciesIdentity.verify proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, TypedSpeciesIdentity.Pass strict (script strict raw) :=
   TypedSpeciesIdentity.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedSpeciesIdentityComposition.Pass strict (script strict raw) :=
+  fun mode => TypedSpeciesIdentityComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

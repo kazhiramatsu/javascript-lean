@@ -27,6 +27,8 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "typedSpeciesRegionArgs", "typedSpeciesCount", "typedSpeciesIdentity", "bufferAttempt",
+  "bufferAttemptDetach", "bufferSpecies",
   "isArrayScript", "typedSpeciesResize", "typedSpeciesDestination", "bufferBuild", "bufferIndex",
   "bufferTarget", "bufferTargetEmpty",
   "dataViewConstruct", "dataViewConstructDetach", "dataViewResize", "typedSpeciesDefault",
@@ -162,6 +164,7 @@ const composed = new Set([
 // Refusals describe execution only in the diagnostic lane. Counting one
 // as a verified Test262 program would turn an error into a pass.
 const refusals = new Set([
+  "bufferLimit",
   "promiseTailRejected",
   "promiseTailAsyncRejected",
   "promiseIdentityRejected",

@@ -15,6 +15,10 @@ theorem evaluated : TypedSpeciesRegionArgs.verify proposal.2 = true := by kernel
 theorem proved : ∀ strict, TypedSpeciesRegionArgs.Pass strict (script strict raw) :=
   TypedSpeciesRegionArgs.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedSpeciesRegionArgsComposition.Pass strict (script strict raw) :=
+  fun mode => TypedSpeciesRegionArgsComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

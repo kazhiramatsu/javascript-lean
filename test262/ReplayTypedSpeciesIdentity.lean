@@ -1,5 +1,6 @@
 import ReplayBasis
 import Test262TypedSpeciesIdentity
+import FlowTypedSpeciesIdentityFile
 
 set_option backward.match.sparseCases false
 set_option Elab.async false

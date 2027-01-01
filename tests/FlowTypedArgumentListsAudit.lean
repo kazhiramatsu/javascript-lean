@@ -1,0 +1,47 @@
+import FlowTypedSpeciesRegionArgsFile
+import FlowTypedSpeciesCountFile
+import FlowTypedSpeciesIdentityFile
+
+#print axioms JsProof.Test262.TypedSpeciesRegistration.registered_iff
+#print axioms JsProof.Test262.TypedSpeciesRegionArgsComposition.inspect_iff
+#print axioms JsProof.Test262.TypedSpeciesRegionArgsComposition.recorded_iff
+#print axioms JsProof.Test262.TypedSpeciesRegionArgsComposition.compared_iff
+#print axioms JsProof.Test262.TypedSpeciesRegionArgsComposition.first_iff
+#print axioms JsProof.Test262.TypedSpeciesRegionArgsComposition.passed_iff
+#print axioms JsProof.Test262.TypedSpeciesRegionArgsComposition.pass_iff
+#print axioms JsProof.Test262.TypedSpeciesRegionArgsComposition.passBoth
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.respond_eq
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.gather_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.direct_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.create_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.write_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.blit_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.run_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.demand
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.seen_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.trial_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.read_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.checked_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.tests_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.passed_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.pass_iff
+#print axioms JsProof.Test262.TypedSpeciesCountComposition.passBoth
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.cells_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.inspect_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.observed
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.stores
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.replays
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.data_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.construct_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.contents_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.write_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.invoke_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.image
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.slice_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.view_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.shared_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.untouched_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.tests_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.passed_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.pass_iff
+#print axioms JsProof.Test262.TypedSpeciesIdentityComposition.passBoth

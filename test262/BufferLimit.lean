@@ -14,6 +14,10 @@ theorem evaluated : BufferLimit.check proposal.2 = true := by kernel_rfl
 theorem diagnostic : ∀ strict, BufferLimit.Diagnostic strict (script strict raw) :=
   BufferLimit.diagnostic bind comment lex parse evaluated
 
+theorem composed : ∀ strict, BufferLimitComposition.Diagnostic strict (script strict raw) :=
+  BufferLimitComposition.diagnostic bind comment lex parse evaluated
+
 end Case0
 #print axioms Case0.diagnostic
+#print axioms Case0.composed
 #eval echo Case0.raw
