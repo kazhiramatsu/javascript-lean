@@ -17,6 +17,10 @@ import FlowAsyncPromiseFinallyFile
 import FlowAsyncPromisePrototypeFile
 import FlowPromiseLiftFile
 import FlowPromiseSurfaceFile
+import FlowPromiseBirthFile
+import FlowPromiseFollowFile
+import FlowPromiseIdentityFile
+import FlowPromiseIdentityRejected
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.check helper = true := by kernel_rfl
 theorem proved : ∀ strict, ObjectLiteral.Pass helper strict (script strict raw) :=
   ObjectLiteral.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ObjectLiteral.LiteralFlow.CheckedPass helper strict (script strict raw) :=
+  ObjectLiteral.LiteralFlow.checked_pass bind comment lex parse evaluated
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

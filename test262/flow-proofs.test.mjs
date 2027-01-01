@@ -348,8 +348,8 @@ test("Computed super properties, module metadata and calendar tables follow the 
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
-test("failed imports, rejected promises and unhandled rejections keep both diagnostic gates and earn no positive credit", () => {
-  for (const profile of ["promiseFlowRejected", "promiseStaticRejected", "dynamicDiagnostic", "dynamicDiagnosticSloppy"]) {
+test("failed imports, identity checks and rejected promise jobs keep both diagnostic gates and earn no positive credit", () => {
+  for (const profile of ["promiseIdentityRejected", "promiseFlowRejected", "promiseStaticRejected", "dynamicDiagnostic", "dynamicDiagnosticSloppy"]) {
     const row = { ...source, profile, audit: { "Case31.diagnostic": [], "Case31.composed": ["propext"] } };
     assert.deepEqual(theoremNames(row, 31, "diagnostics", profile), Object.keys(row.audit));
     assert.throws(() => theoremNames(row, 31, "proofs", profile));
@@ -700,6 +700,22 @@ test("composed tags, species and subclass behavior retain the lexical binding", 
   const profiles = [
     "objectTag", "promiseLift", "promiseLiftConstructor", "promiseSurface",
     "promiseSurfaceHelper", "promiseSurfaceConstructor", "temporalSubclass",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("literal checks, proxy creation, promise identity and repeated month queries share the parsed source", () => {
+  const profiles = [
+    "objectLiteralProperties", "objectLiteral", "proxyCreate", "proxyCreateConstructor",
+    "proxyCreateProperty", "promiseBirth", "promiseFollow", "promiseIdentity", "temporalMonth",
   ];
   const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
   for (const row of rows) {

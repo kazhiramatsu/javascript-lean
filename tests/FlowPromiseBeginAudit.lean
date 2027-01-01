@@ -1,0 +1,43 @@
+import FlowPromiseBirthFile
+import FlowPromiseFollowFile
+
+#print axioms JsProof.Test262.PromiseBirthComposition.setup_eq
+#print axioms JsProof.Test262.PromiseBirthComposition.dispatches
+#print axioms JsProof.Test262.PromiseBirthComposition.read_eq
+#print axioms JsProof.Test262.PromiseBirthComposition.proceed_eq
+#print axioms JsProof.Test262.PromiseBirthComposition.start_eq
+#print axioms JsProof.Test262.PromiseBirthComposition.attempt_eq
+#print axioms JsProof.Test262.PromiseBirthComposition.created_iff
+#print axioms JsProof.Test262.PromiseBirthComposition.before_poison
+#print axioms JsProof.Test262.PromiseBirthComposition.enters_poison
+#print axioms JsProof.Test262.PromiseBirthComposition.action_iff
+#print axioms JsProof.Test262.PromiseBirthComposition.history_iff
+#print axioms JsProof.Test262.PromiseBirthComposition.append
+#print axioms JsProof.Flow.Linear.Query.compare_iff
+#print axioms JsProof.Flow.Linear.Query.then_iff
+#print axioms JsProof.Flow.Linear.Query.require_iff
+#print axioms JsProof.Flow.Linear.Query.every
+#print axioms JsProof.Test262.PromiseBirthComposition.term_eq
+#print axioms JsProof.Test262.PromiseBirthComposition.assert_iff
+#print axioms JsProof.Test262.PromiseBirthComposition.inspect_iff
+#print axioms JsProof.Test262.PromiseBirthComposition.trace_iff
+#print axioms JsProof.Test262.PromiseBirthComposition.Trace.post
+#print axioms JsProof.Test262.PromiseBirthComposition.check_iff
+#print axioms JsProof.Test262.PromiseBirthComposition.pass_iff
+#print axioms JsProof.Test262.PromiseBirthComposition.pass
+#print axioms JsProof.Test262.PromiseFollowComposition.prepare_eq
+#print axioms JsProof.Test262.PromiseFollowComposition.result_eq
+#print axioms JsProof.Test262.PromiseFollowComposition.execute_eq
+#print axioms JsProof.Test262.PromiseFollowComposition.provided_iff
+#print axioms JsProof.Test262.PromiseFollowComposition.body_eq
+#print axioms JsProof.Test262.PromiseFollowComposition.runBody_eq
+#print axioms JsProof.Test262.PromiseFollowComposition.method_eq
+#print axioms JsProof.Test262.PromiseFollowComposition.program_iff
+#print axioms JsProof.Test262.PromiseFollowComposition.operand_eq
+#print axioms JsProof.Test262.PromiseFollowComposition.observe_iff
+#print axioms JsProof.Test262.PromiseFollowComposition.inspect_iff
+#print axioms JsProof.Test262.PromiseFollowComposition.trace_iff
+#print axioms JsProof.Test262.PromiseFollowComposition.Trace.post
+#print axioms JsProof.Test262.PromiseFollowComposition.check_iff
+#print axioms JsProof.Test262.PromiseFollowComposition.pass_iff
+#print axioms JsProof.Test262.PromiseFollowComposition.pass
