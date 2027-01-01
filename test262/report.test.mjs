@@ -23,7 +23,14 @@ test("the entire controller gate compiles and runs every group", () => {
   // limits on a runner that would otherwise reach the final collector.
   execFileSync("jq", ["--argjson", "findings", "[]", "-f", fileURLToPath(coverage), "/dev/null"]);
   const filter = readFileSync(coverage, "utf8");
-  const groups = [...filter.matchAll(/^def (\w+):$/gm)].map(m => m[1]);
+  const definitions = [...filter.matchAll(/^def (\w+):$/gm)].map(m => m[1]);
+  // These predicates consume individual rows or a slice of a receipt.
+  // Only the controller groups below take the full, top-level receipt.
+  const helpers = ["stopsBeforeEntry", "checkedEarlyErrors", "checkedDiagnostic"];
+  assert.deepEqual(definitions.slice(0, helpers.length), helpers);
+  const groups = definitions.slice(helpers.length);
+  const controller = filter.slice(filter.indexOf("def summaryAndTools:"));
+  for (const helper of helpers) assert.match(controller, new RegExp("\\b" + helper + "\\b"));
   const calls = [...filter.matchAll(/^(?:and )?\((\w+) or error\(/gm)].map(m => m[1]);
   assert.ok(groups.length > 1);
   assert.deepEqual(calls, groups);
