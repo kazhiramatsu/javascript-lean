@@ -263,10 +263,17 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **24,449 files** (48,150 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **24,577 files** (48,406 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `objectTag` | 37 | 74 |
+| `promiseLift` | 24 | 48 |
+| `promiseLiftConstructor` | 1 | 2 |
+| `promiseSurface` | 12 | 24 |
+| `promiseSurfaceHelper` | 8 | 16 |
+| `promiseSurfaceConstructor` | 1 | 2 |
+| `temporalSubclass` | 45 | 90 |
 | `objectCreateTail` | 1 | 2 |
 | `objectCreateHelper` | 1 | 2 |
 | `proxyEffects` | 55 | 108 |

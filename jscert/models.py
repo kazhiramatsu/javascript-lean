@@ -37,7 +37,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelPromiseInputs",
          "JModelObjectCreation",
          "JModelTrapEffects",
-         "JModelObservedTags")
+         "JModelObservedTags",
+         "JModelLiteralBoundary")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -951,6 +952,26 @@ def mapped(r):
         return "observed-tags", NAMESPACE + "Files.temporal_subclass", (
             "subclass, constructor and species observations with counted attempts and result identities"), (
             "the required trial shape and live Temporal realms")
+    if r.judgment == "ProxyCreate.Pass":
+        return "proxy-creation", NAMESPACE + "Files.proxy_creation", (
+            "proxy construction, revocation, metadata and observed trap events"), (
+            "selected helper mode and a script containing an observation")
+    if r.judgment == "PromiseBirth.Pass":
+        return "proxy-creation", NAMESPACE + "Files.promise_birth", (
+            "callability checks, early getter failures, and constructor history"), (
+            "the required source mode and the admitted creation programs")
+    if r.judgment == "PromiseFollow.Pass":
+        return "proxy-creation", NAMESPACE + "Files.promise_follow", (
+            "initial settlement, follow-up handlers and result inspection"), (
+            "the modeled promise continuation scripts")
+    if r.judgment == "PromiseIdentity.Pass":
+        return "proxy-creation", NAMESPACE + "Files.promise_identity_result", (
+            "identity comparison followed by the queue and unhandled rejection checks"), (
+            "a clean final queue and no unhandled rejections")
+    if r.judgment == "TemporalMonth.Pass":
+        return "proxy-creation", NAMESPACE + "Files.temporal_month", (
+            "calendar construction, two iterator pulls and counted inner month loops"), (
+            "the admitted month getter and the source-specific calendar traversal")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1044,6 +1065,7 @@ def ledgers(rows, definitions):
                        "object-creation-files": "other construction, promise observer and duration programs",
                        "trap-program": "The source program remains limited to the recognized grammar and replay realm.",
                        "observed-tags": "The observed calls start in the grammar and worlds supplied by each file.",
+                       "proxy-creation": "Program execution uses the source profile's own heap and call schedule.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1126,7 +1148,8 @@ def verify_tables(ledger, judgments, names):
             and counts["object-creation-files"] == 10
             and counts["trap-program"] == 9
             and counts["observed-tags"] == 7
-            and counts[""] == 1896, "program adapters")
+            and counts["proxy-creation"] == 7
+            and counts[""] == 1889, "program adapters")
     return counts
 
 

@@ -24,6 +24,7 @@ import JModelPromiseInputs
 import JModelObjectCreation
 import JModelTrapEffects
 import JModelObservedTags
+import JModelLiteralBoundary
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -298,3 +299,10 @@ import JModelObservedTags
 #print axioms JsProof.JSCert.Registered.Files.promise_lift
 #print axioms JsProof.JSCert.Registered.Files.promise_surface
 #print axioms JsProof.JSCert.Registered.Files.temporal_subclass
+#print axioms JsProof.JSCert.Registered.Files.proxy_creation
+#print axioms JsProof.JSCert.Registered.Files.promise_birth
+#print axioms JsProof.JSCert.Registered.Files.promise_follow
+#print axioms JsProof.JSCert.Registered.Files.promise_identity_result
+#print axioms JsProof.JSCert.Registered.Files.temporal_month
+#print axioms JsProof.JSCert.Registered.Files.literal_checked
+#print axioms JsProof.JSCert.Registered.Files.literal_gap

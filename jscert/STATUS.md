@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 333 local projections, 1,896 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 340 local projections, 1,889 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -108,7 +108,7 @@ pinned tree. A new direct dependency on the old module fails this check.
 None of these transfers
 arbitrary property hooks to every profile.
 
-The 333 registry projections include 19 isolated parse violations and 314
+The 340 registry projections include 19 isolated parse violations and 321
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -270,6 +270,14 @@ promise methods, descriptor restoration and Temporal subclass experiments
 bound to the parsed file. Subclass results quantify over every live realm
 and include a concrete witness.
 
+[JModelLiteralBoundary](JModelLiteralBoundary.lean) links seven proxy,
+promise and month registrations. It separately checks the two object
+literal profiles at their executable boundary. Every checked trace can
+drop the existing-field guard without changing the final store or log.
+The strict converse fails on `var x={};x.a=true;` in both modes with
+either helper. The two broad `ObjectLiteral.Pass` registrations remain
+outside the projection count.
+
 [JArithmetic](JArithmetic.lean) selects total instances of the five
 numeric operations from the pinned Test262 model. The arithmetic
 [comparison](JModelNumbers.lean) relates that implementation to the current
@@ -287,6 +295,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Object tags, promise methods, species and Temporal subclasses](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53195171513) | `15275220` | 128 files, 19 batches and 256 observations including 90 Temporal modes. No disagreements or diagnostics. |
 | [Proxy effects, promise capabilities, finally and duration strings](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53194148133) | `e304c181` | 107 files in 40 batches, 212 mode observations including 48 async and 52 Temporal. No discrepancies or diagnostics. |
 | [Creation, prototype chains, promise jobs and signed shifts](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53192645641) | `09f2467a` | 268 files in 87 batches, 532 observations including 128 async and 104 Temporal. No discrepancies. 36 diagnostic modes excluded. |
 | [Object creation and prototype lookup](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53193040299) | `a4c55566` | After disambiguating the prototype graph helper, all 123 files and 246 modes agreed across 17 batches. |

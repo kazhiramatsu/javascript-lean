@@ -3,9 +3,37 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 24449,
-    "variants": 48150,
+    "files": 24577,
+    "variants": 48406,
     "profiles": {
+      "objectTag": {
+        "files": 37,
+        "variants": 74
+      },
+      "promiseLift": {
+        "files": 24,
+        "variants": 48
+      },
+      "promiseLiftConstructor": {
+        "files": 1,
+        "variants": 2
+      },
+      "promiseSurface": {
+        "files": 12,
+        "variants": 24
+      },
+      "promiseSurfaceHelper": {
+        "files": 8,
+        "variants": 16
+      },
+      "promiseSurfaceConstructor": {
+        "files": 1,
+        "variants": 2
+      },
+      "temporalSubclass": {
+        "files": 45,
+        "variants": 90
+      },
       "objectCreateTail": {
         "files": 1,
         "variants": 2
