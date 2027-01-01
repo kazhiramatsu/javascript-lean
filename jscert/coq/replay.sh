@@ -72,7 +72,8 @@ if [[ "$version" != "8.4pl4" ]]; then
   # The older intuition tactic also split records. Restore that
   # behavior at the equivalence proofs as TLC did in b34aad7.
   sed -i '492s/intros_all\*/intros_all; dintuition eauto/;501,503s/simple\*/simpl. dintuition eauto/' tlc/LibRelation.v
-  for file in LibTactics LibRelation; do
+  sed -i '98s/destruct\* O/destruct O; constructor; eauto/;152s/destruct\* O/destruct O; constructor; eauto/;190,198s/subst\*\./subst*. dintuition eauto./' tlc/LibOrder.v
+  for file in LibTactics LibRelation LibOrder; do
     diff -u "$tlc/src/$file.v" "tlc/$file.v" >> tlc.diff.txt || test "$?" = 1
   done
 fi
