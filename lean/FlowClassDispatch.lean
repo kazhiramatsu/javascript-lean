@@ -101,8 +101,11 @@ def callSlot (n : Nat) (a : Address) (v : Datum) : Operation Datum :=
       Flow.ObjectEffect.next (send n i a.receiver .undef) (fun _ => .done .typeError)
     | _ => .done .typeError
 
-theorem read_slot {n : Nat} (ih : CallsAt sys n) (a : Address) :
-    Implements sys (readSlot n a) (fun h => privateRead (applyCode n) h a) := by
+def Invokes (sys : System) (n : Nat) (f : Apply) : Prop :=
+  ∀ id receiver arg, Implements sys (send n id receiver arg) (f id receiver arg)
+
+theorem read_slot_with {n : Nat} {f : Apply} (ih : Invokes sys n f) (a : Address) :
+    Implements sys (readSlot n a) (fun h => privateRead f h a) := by
   intro h out t
   dsimp only
   rw [readSlot,Runs.read_iff,privateRead]
@@ -114,8 +117,8 @@ theorem read_slot {n : Nat} (ih : CallsAt sys n) (a : Address) :
     | field | setter => exact Implements.done _
     | getter | accessor => exact ih _ _ _
 
-theorem write_slot {n : Nat} (ih : CallsAt sys n) (a : Address) (v : Datum) :
-    Implements sys (writeSlot n a v) (fun h => privateWrite (applyCode n) h a v) := by
+theorem write_slot_with {n : Nat} {f : Apply} (ih : Invokes sys n f) (a : Address) (v : Datum) :
+    Implements sys (writeSlot n a v) (fun h => privateWrite f h a v) := by
   intro h out t
   dsimp only
   rw [writeSlot,Runs.read_iff,privateWrite]
@@ -130,10 +133,10 @@ theorem write_slot {n : Nat} (ih : CallsAt sys n) (a : Address) (v : Datum) :
     | setter i | accessor _ i =>
       rw [transformed (ih i _ _) (fun out => Outcome.map (fun _ => v) out)]
       dsimp only
-      cases applyCode n i a.receiver v h <;> rfl
+      cases f i a.receiver v h <;> rfl
 
-theorem call_slot {n : Nat} (ih : CallsAt sys n) (a : Address) (v : Datum) :
-    Implements sys (callSlot n a v) (fun h => privateCall (applyCode n) h a v) := by
+theorem call_slot_with {n : Nat} {f : Apply} (ih : Invokes sys n f) (a : Address) (v : Datum) :
+    Implements sys (callSlot n a v) (fun h => privateCall f h a v) := by
   intro h out t
   dsimp only
   rw [callSlot,Runs.read_iff,privateCall]
@@ -146,5 +149,17 @@ theorem call_slot {n : Nat} (ih : CallsAt sys n) (a : Address) (v : Datum) :
     | getter i | accessor i _ =>
       exact Flow.ObjectEffect.chain (ih i a.receiver .undef)
         (fun _ => Implements.done (.typeError : Objects.Completion Datum))
+
+theorem read_slot {n : Nat} (ih : CallsAt sys n) (a : Address) :
+    Implements sys (readSlot n a) (fun h => privateRead (applyCode n) h a) :=
+  read_slot_with (f := applyCode n) ih a
+
+theorem write_slot {n : Nat} (ih : CallsAt sys n) (a : Address) (v : Datum) :
+    Implements sys (writeSlot n a v) (fun h => privateWrite (applyCode n) h a v) :=
+  write_slot_with (f := applyCode n) ih a v
+
+theorem call_slot {n : Nat} (ih : CallsAt sys n) (a : Address) (v : Datum) :
+    Implements sys (callSlot n a v) (fun h => privateCall (applyCode n) h a v) :=
+  call_slot_with (f := applyCode n) ih a v
 
 end JsProof.Test262.Classes.ClassFlow

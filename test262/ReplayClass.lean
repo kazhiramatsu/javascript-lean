@@ -11,6 +11,9 @@ import Test262PrivateGenerator
 import Test262Inherited
 import Test262Heritage
 import Test262Defaults
+import FlowClassEvalFile
+import FlowAsyncElementsPrivateFile
+import FlowClassScopeFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

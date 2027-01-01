@@ -4,6 +4,9 @@ import FlowClassPropertyFile
 #print axioms JsProof.Test262.Classes.ClassFlow.choose_iff
 #print axioms JsProof.Test262.Classes.ClassFlow.transform_iff
 #print axioms JsProof.Test262.Classes.ClassFlow.transformed
+#print axioms JsProof.Test262.Classes.ClassFlow.read_slot_with
+#print axioms JsProof.Test262.Classes.ClassFlow.write_slot_with
+#print axioms JsProof.Test262.Classes.ClassFlow.call_slot_with
 #print axioms JsProof.Test262.Classes.ClassFlow.read_slot
 #print axioms JsProof.Test262.Classes.ClassFlow.write_slot
 #print axioms JsProof.Test262.Classes.ClassFlow.call_slot

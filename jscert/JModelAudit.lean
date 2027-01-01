@@ -10,6 +10,7 @@ import JModelNumbers
 import JModelFunctions
 import JModelProperties
 import JModelExpressions
+import JModelClassFiles
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -110,3 +111,16 @@ import JModelExpressions
 #print axioms JsProof.JSCert.Registered.Files.async_delegate
 #print axioms JsProof.JSCert.Registered.Files.generator_failure
 #print axioms JsProof.JSCert.Registered.Files.async_gen
+#print axioms JsProof.JSCert.Registered.Files.class_final
+#print axioms JsProof.JSCert.Registered.Files.class_script
+#print axioms JsProof.JSCert.Registered.Files.class_decimal
+#print axioms JsProof.JSCert.Registered.Files.class_field_eval
+#print axioms JsProof.JSCert.Registered.Files.public_fields
+#print axioms JsProof.JSCert.Registered.Files.private_scope
+#print axioms JsProof.JSCert.Registered.Files.private_method_generator
+#print axioms JsProof.JSCert.Registered.Files.temporal_receiver
+#print axioms JsProof.JSCert.Registered.Files.temporal_properties
+#print axioms JsProof.JSCert.Registered.Files.intl_properties
+#print axioms JsProof.JSCert.Registered.Files.resource_properties
+#print axioms JsProof.JSCert.Registered.Files.edition_properties
+#print axioms JsProof.JSCert.Registered.Files.atomics_properties

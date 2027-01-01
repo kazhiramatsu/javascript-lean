@@ -17,6 +17,7 @@ import Test262ResourceConstruct
 import Test262ResourceBrand
 import Test262ResourceStack
 import Test262ResourceMetadata
+import FlowTemporalPropertyResource
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

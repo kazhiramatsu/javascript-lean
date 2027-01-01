@@ -29,7 +29,9 @@ jobs:
     name: Test262 developer checks
     if: github.event_name == 'workflow_dispatch' && (startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # A multi-profile replay can include hundreds of proof batches after
+    # its import closure has compiled. Keep discovery jobs on the shorter limit.
+    timeout-minutes: ${{ startsWith(inputs.preview, 'probe/') && contains(inputs.preview, ',') && 55 || 25 }}
     env:
       TZ: UTC
       TEST262_JOBS: "4"

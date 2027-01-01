@@ -8320,6 +8320,23 @@ const modules = [
   "FlowClassComputedSet", "FlowClassComputedDefine", "FlowClassComputedInstall",
   "FlowClassComputedNames", "FlowClassComputedConstruct", "FlowClassComputedPrepare",
   "FlowClassComputedObserve", "FlowClassComputedFile",
+  "FlowClassFile", "FlowClassDecimalFile", "FlowClassEvalStep", "FlowClassEvalDispatch",
+  "FlowClassEvalField", "FlowClassEvalInspect", "FlowClassEvalFile", "FlowTemporalPropertyRead",
+  "FlowTemporalPropertySequence", "FlowTemporalPropertyTables", "FlowTemporalPropertyFile",
+  "FlowTemporalPropertyMethod", "FlowTemporalPropertyResource", "FlowTemporalPropertyEdition",
+  "FlowTemporalPropertyAtomics", "FlowTemporalPropertyIntlRead", "FlowTemporalPropertyIntlHeap",
+  "FlowTemporalPropertyIntl", "FlowAsyncElementsStore", "FlowAsyncElementsUpdates",
+  "FlowAsyncElementsFields", "FlowAsyncElementsSubject", "FlowAsyncElementsValue",
+  "FlowAsyncElementsProbe", "FlowAsyncElementsCheck", "FlowAsyncElementsCollect",
+  "FlowAsyncElementsFieldsFile", "FlowTemporalWorld", "FlowTemporalBind",
+  "FlowTemporalBrandCapture", "FlowTemporalBrandValue", "FlowTemporalBrandArgs",
+  "FlowTemporalBrandReceiver", "FlowTemporalBrandAttempts", "FlowTemporalBrandFile",
+  "FlowAsyncElementsPrivate", "FlowAsyncElementsGetter", "FlowAsyncElementsInvoke",
+  "FlowAsyncElementsPrivateCheck", "FlowAsyncElementsPrivateList",
+  "FlowAsyncElementsPrivateFile",
+  "FlowClassScopeState", "FlowClassScopeLayout", "FlowClassScopeSlots", "FlowClassScopeResolve",
+  "FlowClassScopeInvoke", "FlowClassScopeRead", "FlowClassScopeWorld", "FlowClassScopeChildren",
+  "FlowClassScopeTemplate", "FlowClassScopeCommand", "FlowClassEvents", "FlowClassScopeFile",
   "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
@@ -8328,6 +8345,10 @@ const checks = [
   "FlowClassPropertyAudit", "FlowAsyncPatternThrowAudit", "FlowAsyncGenAudit",
   "FlowAssignExprAudit",
   "FlowClassComputedAudit",
+  "FlowClassFieldAudit", "FlowTemporalPropertyAudit", "FlowFieldPropertiesAudit",
+  "FlowTemporalBrandAudit",
+  "FlowPrivateGeneratorAudit",
+  "FlowClassScopeAudit",
   "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
@@ -21154,7 +21175,13 @@ export async function probe(work, names, closure, jobs, isolate = false) {
   if (needsConversions(tasks)) roots.add("ByteConversionValues");
   const { modules, checks } = closure([...roots], work.environment.groups);
   console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules,", checks.length, "audits");
-  await checkScheduled({ modules, checks, collectFailures: true }, jobs, async tools => {
+  // A hosted probe may span thousands of files. Report only the verified
+  // prefix, leaving a failed job's last successful phase in its log.
+  const report = (phase, n, total) => {
+    if (n === total || n % (phase === "modules" ? 200 : 50) === 0)
+      console.error("Focused replay progress", phase, n + "/" + total);
+  };
+  await checkScheduled({ modules, checks, collectFailures: true, onReady: report }, jobs, async tools => {
     if (tasks.some(task => ["dateConstantUse","intlDateEdge","harnessDates"].includes(task.profile))) stageDateConstants(tools.dir,work.inventory.harness);
     if (tasks.some(task => ["dateRelative","harnessRelative"].includes(task.profile))) stageRelativeDate(tools.dir,work.inventory.harness);
     if (tasks.some(task => task.profile === templateTailProfile || callTailProfile(task.profile) || tailPositionProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
@@ -21168,7 +21195,9 @@ export async function probe(work, names, closure, jobs, isolate = false) {
         console.error("Failed proof batch", task.profile, task.cases.map(c => c.row.path));
         throw error;
       }
-    });
+    }, { commit(task, _, i) {
+      if (!tools.review.failed()) report("batches", i + 1, tasks.length);
+    } });
     tools.review.requireSuccess();
     return {};
   });

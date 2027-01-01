@@ -1,0 +1,23 @@
+import FlowAsyncElementsPrivateFile
+
+#print axioms JsProof.Test262.AsyncElementsComposition.install_iff
+#print axioms JsProof.Test262.AsyncElementsComposition.installed_back
+#print axioms JsProof.Test262.AsyncElementsComposition.prepare_iff
+#print axioms JsProof.Test262.AsyncElementsComposition.prepare_exact
+#print axioms JsProof.Test262.AsyncElementsComposition.selected_back
+#print axioms JsProof.Test262.AsyncElementsComposition.getter_iff
+#print axioms JsProof.Test262.AsyncElementsComposition.executed_back
+#print axioms JsProof.Test262.AsyncElementsComposition.delegated_exact
+#print axioms JsProof.Test262.AsyncElementsComposition.delegated_iff
+#print axioms JsProof.Test262.AsyncElementsComposition.private_check_iff
+#print axioms JsProof.Test262.AsyncElementsComposition.private_check_exact
+#print axioms JsProof.Test262.AsyncElementsComposition.private_collect_iff
+#print axioms JsProof.Test262.AsyncElementsComposition.private_collect_exact
+#print axioms JsProof.Test262.AsyncElementsComposition.private_callback
+#print axioms JsProof.Test262.AsyncElementsComposition.PrivateMethods.split
+#print axioms JsProof.Test262.AsyncElementsComposition.PrivateMethods.execution_iff
+#print axioms JsProof.Test262.AsyncElementsComposition.PrivateMethods.run_iff
+#print axioms JsProof.Test262.AsyncElementsComposition.PrivateMethods.sound
+#print axioms JsProof.Test262.AsyncElementsComposition.PrivateMethods.success_iff
+#print axioms JsProof.Test262.AsyncElementsComposition.PrivateMethods.pass_iff
+#print axioms JsProof.Test262.AsyncElementsComposition.PrivateMethods.pass

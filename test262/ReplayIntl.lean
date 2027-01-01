@@ -6,6 +6,7 @@ import Test262IntlBrand
 import Test262IntlGetter
 import Test262IntlSurface
 import Test262IntlProperty
+import FlowTemporalPropertyIntl
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

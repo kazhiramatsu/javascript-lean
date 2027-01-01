@@ -13,6 +13,10 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, Classes.Pass strict (script strict raw) :=
   Classes.pass bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, Classes.ClassFlow.Pass strict (script strict raw) :=
+  fun mode => Classes.ClassFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

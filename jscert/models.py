@@ -23,7 +23,8 @@ PIN = {
 UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelModule", "JModelRejects", "JModelFiles", "JModelStrings", "JModelNumbers",
          "JModelFunctions", "JModelProperties",
-         "JModelExpressions")
+         "JModelExpressions",
+         "JModelClassFiles")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -285,6 +286,50 @@ def mapped(r):
         return "script-machine", NAMESPACE + "Files.async_gen", (
             "generator body, request and response jobs, abrupt recovery and observers"), (
             "profile scheduler, generator grammar and observer protocol")
+    if r.judgment == "Classes.DecimalKeys.Pass":
+        return "class-traits", NAMESPACE + "Files.class_decimal", (
+            "decimal lexemes, key lowering, computed elements and class observations"), (
+            "the same compiled token stream with a decimal key")
+    if r.judgment == "Classes.FieldEval.Pass":
+        return "class-traits", NAMESPACE + "Files.class_field_eval", (
+            "class field evaluation, calls, state and completion"), (
+            "a field parse derivation on the same tokens in the selected mode")
+    if r.judgment == "Classes.Fields.Pass":
+        return "class-traits", NAMESPACE + "Files.public_fields", (
+            "public field descriptors, updates and inspection"), (
+            "the source must request an actual descriptor observation")
+    if r.judgment == "TemporalBrand.Pass":
+        return "class-traits", NAMESPACE + "Files.temporal_receiver", (
+            "captured receiver, prepared arguments and ordered failed calls"), (
+            "a live starting heap with a script global")
+    if r.judgment == "TemporalMetadata.Pass":
+        return "class-traits", NAMESPACE + "Files.temporal_properties", (
+            "Temporal holder paths and property descriptors"), (
+            "the same Temporal declaration table")
+    if r.judgment == "IntlProperty.Pass":
+        return "class-traits", NAMESPACE + "Files.intl_properties", (
+            "Intl holder paths and property descriptors"), (
+            "the same Intl declaration table")
+    if r.judgment == "ResourceMetadata.Pass":
+        return "class-traits", NAMESPACE + "Files.resource_properties", (
+            "Resource method name, arity and property attributes"), (
+            "the verified Resource method table")
+    if r.judgment == "EditionMetadata.Pass":
+        return "class-traits", NAMESPACE + "Files.edition_properties", (
+            "Edition method name, arity and property attributes"), (
+            "the verified Edition method table")
+    if r.judgment == "AtomicsMetadata.Pass":
+        return "class-traits", NAMESPACE + "Files.atomics_properties", (
+            "Atomics method name, arity and property attributes"), (
+            "the verified Atomics method table")
+    if r.judgment == "Classes.PrivateGenerator.Pass":
+        return "class-traits", NAMESPACE + "Files.private_method_generator", (
+            "private access, call receiver and generator start"), (
+            "the same helper mode and a checked invocation")
+    if r.judgment == "Classes.PrivateScope.Pass":
+        return "class-traits", NAMESPACE + "Files.private_scope", (
+            "private scope, captured class declarations and exception effects"), (
+            "an observed command from the parsed script")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -364,6 +409,7 @@ def ledgers(rows, definitions):
                        "property-file": "external tables and unrelated descriptor shapes",
                        "descriptor-file": "arbitrary expressions and pre-existing user realms",
                        "script-machine": "general syntax, heap relations and host behavior outside each selected profile",
+                       "class-traits": "supply the corresponding class environment or built-in heap",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -432,7 +478,8 @@ def verify_tables(ledger, judgments, names):
             and counts["variable-file"] == 1 and counts["apply-file"] == 2
             and counts["bound-file"] == 7 and counts["property-file"] == 3
             and counts["descriptor-file"] == 2 and counts["script-machine"] == 18
-            and counts[""] == 2139, "program adapters")
+            and counts["class-traits"] == 12
+            and counts[""] == 2127, "program adapters")
     return counts
 
 

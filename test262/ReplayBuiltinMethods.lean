@@ -2,6 +2,8 @@ import ReplayBasis
 import Test262AtomicsMetadata
 import Test262EditionMetadata
 import Test262MethodBuiltin
+import FlowTemporalPropertyEdition
+import FlowTemporalPropertyAtomics
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

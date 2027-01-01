@@ -17,6 +17,11 @@ theorem proved : ∀ strict, required.includes strict = true →
     Classes.FieldEval.Pass strict (script strict raw) :=
   Classes.FieldEval.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, required.includes strict = true →
+    Classes.FieldFlow.Pass strict (script strict raw) :=
+  fun mode allowed => Classes.FieldFlow.pass_iff.mpr (proved mode allowed)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
