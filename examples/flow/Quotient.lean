@@ -2,6 +2,7 @@ import FlowInput
 
 open JsProof.Flow
 namespace UserProof
+set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 set_option maxHeartbeats 6000000
 
@@ -16,7 +17,13 @@ def applySpec : Contract where
 def safe := bigint "safe" (fun _ => True)
   (fun x => if x = 0 then 0 else (120 : Int).tdiv x)
 
-def contracts : Contracts := [quotient, applySpec, safe]
+def answer : Val → Reply
+  | .primitive (.big x) => .ok (big (if x = 0 then 0 else (120 : Int).tdiv x))
+  | _ => .ok (.primitive .null)
+
+def fromUnknown := totalUnary "fromUnknown" answer
+
+def contracts : Contracts := [quotient, applySpec, safe, fromUnknown]
 
 abbrev m := FlowInput.program
 def first : Decl := ⟨"quotient",["x"],false,[.ret (.binary .div (.lit (big 120)) (.ident "x"))]⟩
@@ -86,7 +93,52 @@ theorem goodSafe : Satisfies m contracts third safe := by
     refine ⟨post.1,?_⟩
     rw [ite_eq_right zero]
 
+def fourth : Decl := ⟨"fromUnknown", ["x"], true, [
+  .branch (.binary .ne (.typeOf (.ident "x")) (.lit TypeTag.bigint.literal))
+    (.block [.ret (.lit (.primitive .null))]) .skip,
+  .ret (.call (.ident "safe") [.ident "x"])]⟩
+
+theorem other {x : Val} (bad : classify m x ≠ .bigint) :
+    answer x = .ok (.primitive .null) := by
+  cases x with
+  | primitive d =>
+    cases d with
+    | big _ => exact False.elim (bad rfl)
+    | _ => rfl
+  | _ => rfl
+
+/-- No precondition on heap, receiver, argument count or argument values.
+The language test supplies the fact needed at the call to safe. -/
+theorem goodUnknown : Satisfies m contracts fourth fromUnknown := by
+  refine ⟨rfl,totalUnary_live,?_⟩
+  apply totalUnary_body (p := "x") rfl
+  intro h r x
+  let s : World := ⟨h,[Env.params ["x"] [x]],r⟩
+  have lookup : Runs (guarded m contracts) (eval m (.ident "x")) s (.ok x) s :=
+    .localValue rfl
+  have test := lookup.typeIsNot .bigint
+  by_cases isBig : classify m x = .bigint
+  · rw [decide_eq_true isBig] at test
+    obtain ⟨z,rfl⟩ := (classify_bigint m x).mp isBig
+    apply wp.statement (t := s)
+    · exact Runs.branch test .done
+    apply wp.read.mpr
+    apply wp.read.mpr
+    refine wp.next (goodSafe.invoke (id := 3) (args := [big z]) (r := .undef)
+      rfl rfl ⟨z,rfl,trivial⟩) ?_
+    rintro out t ⟨post,_,_⟩
+    have result := post.2 z rfl trivial
+    subst out
+    exact wp.done.mpr ⟨post.1,rfl⟩
+  · rw [decide_eq_false isBig] at test
+    have branch : Runs (guarded m contracts)
+        (exec m (.branch (.binary .ne (.typeOf (.ident "x")) (.lit TypeTag.bigint.literal))
+          (.block [.ret (.lit (.primitive .null))]) .skip))
+        s (.error (.ret (.primitive .null))) s :=
+      Runs.branch test (.read (.write (.read (.write .done))))
+    exact ⟨.ok (.primitive .null),s,branch.earlyReturn,rfl,(other isBig).symm⟩
+
 theorem checked : Verified m contracts := by
   refine ⟨(by intro h; cases h), (by decide +kernel),?_⟩
-  exact .cons goodFirst (.cons goodApply (.cons goodSafe .nil))
+  exact .cons goodFirst (.cons goodApply (.cons goodSafe (.cons goodUnknown .nil)))
 end UserProof

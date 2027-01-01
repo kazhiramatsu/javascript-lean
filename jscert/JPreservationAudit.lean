@@ -45,6 +45,16 @@ import JPreservationBindAssign
 import JPreservationBindRun
 import JPreservationBindTyped
 import JPreservationBindExists
+import JPreservationCatchTail
+import JPreservationCatchRead
+import JPreservationCatchEnter
+import JPreservationCatchForce
+import JPreservationCatchWitness
+import JPreservationCatchCompose
+import JPreservationCatchExample
+import JPreservationCatchStores
+import JPreservationCatchInitial
+import JPreservationCatchUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -420,3 +430,54 @@ import JPreservationBindExists
 #print axioms JsProof.JSCert.Typed.Invariant.Catch.initial_command
 #print axioms JsProof.JSCert.Typed.Invariant.Catch.bind_pair
 #print axioms JsProof.JSCert.Typed.Invariant.Catch.bind_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Tail.source
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Tail.closed
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Tail.forced
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Tail.admits
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.result_intercepted
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Tail.after_catch
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.canonical
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.raw_throw
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.throw_type
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.throw_value
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.read_value
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.read_scope
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.request_code
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.scope_lex
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.scope_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.enter_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.arm_source
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.arm_fields
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.arm_code
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.recover_source
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.thrown_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.recover_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.pushed_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.caught_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.enter_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.thrown_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.recover_code
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.recover_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.compose
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.catch_only
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.catch_finally
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.flag_canonical
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.this_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.finish_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.cleanup_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.nested_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.observed
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Shadowed.changed
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Shadowed.advanced
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.nested_checked
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.nested_no_rollback
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.x_valid
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.initial_receiver
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.distinct_branches
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.trial_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.trial_unique
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.wrong_exit
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.binding_agreement
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.recover_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.initial_shadow
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.opposite_rejected

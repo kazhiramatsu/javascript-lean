@@ -73,7 +73,6 @@ check_module_graph() {
 }
 
 check_driver() {
-  cargo test --locked --jobs 1 -- --test-threads=1
   ./js-proof flow check examples/flow/quotient.mjs \
     --trusted-proof examples/flow/Quotient.lean --json > "$artifacts/flow.json" \
     || { cat "$artifacts/flow.json"; return 1; }
@@ -228,13 +227,43 @@ check_values_and_descent() {
 }
 
 groups_to_run=(check_driver check_bindings check_metadata_and_json check_values_and_descent)
+# Use spare capacity in the existing four jobs. The test harness and each
+# Lean invocation stay single-threaded. Include new tests by default.
+check_hosted_group() {
+  local group=$1 name
+  local -a tests=()
+  local SECONDS=0
+  while IFS= read -r name; do
+    tests+=("$name")
+  done < "$artifacts/$group.tests"
+  if (( ${#tests[@]} )); then
+    cargo test --locked --jobs 1 -- --test-threads=1 --exact "${tests[@]}" \
+      | tee "$artifacts/$group.log"
+  fi
+  "$group"
+  echo "$group completed in ${SECONDS}s"
+}
+
 if [[ ${JS_PROOF_PARALLEL:-0} == 1 ]]; then
-  # Finish the shared Cargo build before launching independent checks.
-  # Each group uses separate proof directories and output file names.
   cargo build --locked --jobs 1
+  cargo test --locked --jobs 1 -- --list | sed -n 's/: test$//p' | sort > "$artifacts/all.tests"
+  test -s "$artifacts/all.tests"
+  for group in "${groups_to_run[@]}"; do
+    : > "$artifacts/$group.tests"
+    : > "$artifacts/$group.log"
+  done
+  while IFS= read -r name; do
+    case "$name" in
+      flow::tests::*) group=check_bindings ;;
+      modules::tests::*|linked::tests::*) group=check_metadata_and_json ;;
+      value_tests::*|descent_tests::*) group=check_values_and_descent ;;
+      *) group=check_driver ;;
+    esac
+    echo "$name" >> "$artifacts/$group.tests"
+  done < "$artifacts/all.tests"
   pids=()
   for group in "${groups_to_run[@]}"; do
-    "$group" &
+    check_hosted_group "$group" &
     pids+=("$!")
   done
   status=0
@@ -244,8 +273,16 @@ if [[ ${JS_PROOF_PARALLEL:-0} == 1 ]]; then
       status=1
     fi
   done
-  exit "$status"
+  if (( status )); then exit "$status"; fi
+  # Require the exact multiset of passing tests, including future additions.
+  for group in "${groups_to_run[@]}"; do
+    sed -n 's/^test \(.*\) \.\.\. ok$/\1/p' "$artifacts/$group.log"
+  done | sort > "$artifacts/passed.tests"
+  diff -u "$artifacts/all.tests" "$artifacts/passed.tests"
+  echo "Rust tests passed exactly once: $(wc -l < "$artifacts/passed.tests")"
+  exit 0
 fi
+cargo test --locked --jobs 1 -- --test-threads=1
 for group in "${groups_to_run[@]}"; do
   "$group"
 done

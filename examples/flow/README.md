@@ -50,6 +50,13 @@ to `apply`. A caller outside the module is responsible for the entry
 precondition. A TypeScript annotation of `bigint` alone cannot discharge
 that obligation.
 
+The fourth function, `fromUnknown`, has the precondition `True`. It accepts
+an arbitrary argument list, receiver and heap. [The narrowing
+rules](../../lean/FlowDynamic.lean) prove that a runtime `typeof` check
+supplies the BigInt required by `safe`. Missing and non-BigInt inputs
+return `null`, extra arguments are ignored, and the heap is unchanged.
+The proof does not need a TypeScript annotation or a caller-side type test.
+
 Check several independent modules with one fresh model build.
 
 ```sh

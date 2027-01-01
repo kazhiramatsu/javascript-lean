@@ -230,10 +230,10 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
     let draft = setup(quotient)?;
     fs::write(draft.path().join("FlowInit.lean"), INIT)?;
     let init = build.lean(draft.path(), "FlowInit", &["--run", "./FlowInit.lean"])?;
-    for name in ["quotient", "apply", "safe"] {
+    for name in ["quotient", "apply", "safe", "fromUnknown"] {
         assert_eq!(init.matches(&format!("name := \"{name}\"")).count(), 1);
     }
-    assert_eq!(init.matches("Contract.live").count(), 3);
+    assert_eq!(init.matches("Contract.live").count(), 4);
     assert!(check(&build, draft.path(), &init).is_err());
 
     // A proof of the same contract for a different file is insufficient.
@@ -248,6 +248,18 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         check(
             &build,
             unsafe_call.path(),
+            include_str!("../examples/flow/Quotient.lean")
+        )
+        .is_err()
+    );
+
+    let wrong_type = quotient.replace("typeof x !== \"bigint\"", "typeof x === \"bigint\"");
+    assert_ne!(wrong_type, quotient);
+    let reversed = setup(&wrong_type)?;
+    assert!(
+        check(
+            &build,
+            reversed.path(),
             include_str!("../examples/flow/Quotient.lean")
         )
         .is_err()

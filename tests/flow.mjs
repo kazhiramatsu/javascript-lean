@@ -8,7 +8,7 @@ import { id } from "../examples/flow/identity.mjs";
 import { replace } from "../examples/flow/replace.mjs";
 import { count } from "../examples/flow/count.mjs";
 import { get, set, raise, ignore } from "../examples/flow/accessors.mjs";
-import { safe } from "../examples/flow/quotient.mjs";
+import { safe, fromUnknown } from "../examples/flow/quotient.mjs";
 
 const { declarations } = sync();
 const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
@@ -80,6 +80,15 @@ const totals = [0n, 1n, 10n, 1234n];
 for (const n of totals) assert.equal(count(n), n);
 const inputs = [0n, -1n, 1n, -5n, 7n, 121n, 10n ** 200n, -(10n ** 200n)];
 for (const x of inputs) assert.equal(safe(x), x === 0n ? 0n : 120n / x);
-const observations = 2 * arbitrary.length + inputs.length + totals.length + children.length * (1 + arbitrary.length);
+const untyped = [...arbitrary, ...inputs, {
+  [Symbol.toPrimitive]() { throw new Error("unexpected coercion"); },
+}];
+const unknownCases = [[], ...untyped.map(x => [x]), ...untyped.map(x => [x, id, 0n])];
+for (const args of unknownCases) {
+  const [x] = args;
+  const expected = typeof x !== "bigint" ? null : x === 0n ? 0n : 120n / x;
+  assert.equal(fromUnknown.call(parent, ...args), expected);
+}
+const observations = unknownCases.length + 2 * arbitrary.length + inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

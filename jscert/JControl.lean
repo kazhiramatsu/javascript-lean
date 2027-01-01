@@ -19,13 +19,15 @@ def outAt (x : T) : T :=
     let y := x.atN i
     if !spec then present y else if y.tag == "specret_out" then present (y.atN 0) else absent
 
-def caught (x : T) : Bool :=
-  let o := (outAt x).orElseV absent
-  let r := o.atN 1
-  let rt := (r.atN 0).tag
-  let lab := r.atN 2
+/-- JsPrettyInterm.v:1621–1669. Divergence and the absence of an
+outcome carry no completion record. Inspect fields only if it exists. -/
+def catchFields (o : T) : String × T :=
+  match o.args[1]? with
+  | some r => ((r.atN 0).tag,r.atN 2)
+  | none => ("",absent)
+
+def catchesResult (x : T) (term : Bool) (rt : String) (lab : T) : Bool :=
   let br := rt == "restype_break"
-  let term := o.tag == "out_ter"
   match x.tag with
   | "stat_for_6" | "stat_for_7" => true
   | "stat_block_2" | "prog_2" | "stat_try_3" => term
@@ -38,6 +40,11 @@ def caught (x : T) : Bool :=
   | "spec_call_default_3" => rt == "restype_return"
   | "spec_call_global_eval_3" => rt == "restype_throw"
   | _ => false
+
+def caught (x : T) : Bool :=
+  let o := (outAt x).orElseV absent
+  let fields := catchFields o
+  catchesResult x (o.tag == "out_ter") fields.1 fields.2
 
 def control : String → List T → Option T
   | "res_intro", [k,v,l] => some (.node "res" [k,asVal v,l])

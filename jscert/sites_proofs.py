@@ -426,7 +426,10 @@ HEADER = [f"namespace {NS}", "open Concrete Objects Values",
           "set_option maxRecDepth 16000", "set_option maxHeartbeats 4000000"]
 CHUNK = 360
 TYPED_UNITS = ("JSiteTypedShape", "JSiteTypedSteps", "JSiteTyped")
-CALLER_UNITS = ("JSiteCaller", "JSiteCallerExamples")
+SIDE_UNITS = {
+    "JSiteCallerAudit": ("CallerSite", ("JSiteCaller", "JSiteCallerExamples")),
+    "JSiteInterceptAudit": ("Interception", ("JSiteIntercept",)),
+}
 
 
 def compile_sites():
@@ -647,12 +650,13 @@ def artifacts():
     audits["JSiteBindingAudit"] = names
     sources["JSiteBindingAudit.lean"] = "import " + sites_bindings.MODULE + "\n" + "".join(
         "#print axioms " + n + "\n" for n in names)
-    caller_names = ["JsProof.JSCert.Typed.CallerSite." + n for unit in CALLER_UNITS
-                    for n in re.findall(r"^theorem ([\w.]+)\b", Path(unit + ".lean").read_text(), re.M)]
-    calls.require(caller_names and len(caller_names) == len(set(caller_names)), "invalid caller names")
-    audits["JSiteCallerAudit"] = caller_names
-    sources["JSiteCallerAudit.lean"] = "import JSiteCallerExamples\n" + "".join(
-        "#print axioms " + n + "\n" for n in caller_names)
+    for audit, (namespace, units) in SIDE_UNITS.items():
+        names = ["JsProof.JSCert.Typed." + namespace + "." + n for unit in units
+                 for n in re.findall(r"^theorem ([\w.]+)\b", Path(unit + ".lean").read_text(), re.M)]
+        calls.require(names and len(names) == len(set(names)), f"invalid {namespace} names")
+        audits[audit] = names
+        sources[audit + ".lean"] = f"import {units[-1]}\n" + "".join(
+            "#print axioms " + n + "\n" for n in names)
     return sources, indexes, audits
 
 
@@ -693,8 +697,8 @@ def main():
                 if name == sites_bindings.MODULE + ".lean":
                     for unit in sites_bindings.UNITS:
                         print(unit)
-                if name == "JSiteCallerAudit.lean":
-                    for unit in CALLER_UNITS:
+                if extra := SIDE_UNITS.get(name.removesuffix(".lean")):
+                    for unit in extra[1]:
                         print(unit)
                 if name == "JSiteEntryAudit.lean":
                     print("JSiteNode")

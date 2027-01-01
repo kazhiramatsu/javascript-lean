@@ -99,6 +99,7 @@ const MODEL: &[Module] = embedded!(
     FlowControl,
     FlowLoops,
     FlowSteps,
+    FlowDynamic,
     FlowSpecs,
     Test262Reflexivity,
 );

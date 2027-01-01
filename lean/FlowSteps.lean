@@ -29,6 +29,17 @@ theorem Runs.sequence (first : Runs sys (exec m a) s (.ok ()) u)
   rw [execList]
   exact first.thenDo tail
 
+theorem Runs.abrupt {err : Abrupt}
+    (first : Runs sys (exec m a) s (.error err) t) :
+    Runs sys (execList m (a :: ss)) s (.error err) t := by
+  rw [execList,Act.bind]
+  exact first.bind .done
+
+theorem Runs.earlyReturn (first : Runs sys (exec m a) s (.error (.ret v)) t) :
+    Runs sys (Act.finishCall (execList m (a :: ss))) s (.ok v) t := by
+  unfold Act.finishCall
+  exact (first.abrupt (ss := ss)).bind .done
+
 theorem Runs.block {localFrame : Frame}
     (body : Runs sys (execList m ss) {s with frames := [] :: s.frames}
       out {t with frames := localFrame :: t.frames}) :

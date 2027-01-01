@@ -27,6 +27,10 @@ MODULES = (
     "JPreservationBinding", "JPreservationBindOps", "JPreservationBindPlan",
     "JPreservationBindCreate", "JPreservationBindAssign", "JPreservationBindRun",
     "JPreservationBindTyped", "JPreservationBindExists",
+    "JPreservationCatchTail", "JPreservationCatchRead", "JPreservationCatchEnter",
+    "JPreservationCatchForce", "JPreservationCatchWitness", "JPreservationCatchCompose",
+    "JPreservationCatchExample", "JPreservationCatchStores", "JPreservationCatchInitial",
+    "JPreservationCatchUse",
 )
 
 
