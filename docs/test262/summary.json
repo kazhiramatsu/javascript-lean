@@ -3,9 +3,49 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 25723,
-    "variants": 50358,
+    "files": 25815,
+    "variants": 50522,
     "profiles": {
+      "proxyWith": {
+        "files": 17,
+        "variants": 17
+      },
+      "proxyWithLog": {
+        "files": 2,
+        "variants": 2
+      },
+      "proxyWithProperty": {
+        "files": 1,
+        "variants": 1
+      },
+      "symbolRealm": {
+        "files": 13,
+        "variants": 26
+      },
+      "symbolRegistry": {
+        "files": 9,
+        "variants": 18
+      },
+      "symbolRegistryRealm": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncIteratorReject": {
+        "files": 11,
+        "variants": 22
+      },
+      "asyncIteratorClose": {
+        "files": 10,
+        "variants": 20
+      },
+      "asyncIteratorWait": {
+        "files": 1,
+        "variants": 2
+      },
+      "temporalNumeric": {
+        "files": 26,
+        "variants": 52
+      },
       "proxyCall": {
         "files": 17,
         "variants": 34
