@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { queueTheorems } from "./queue-proofs.mjs";
 
 const composed = new Set([
+  "functionCallVectors", "functionApplyVectors",
   "functionMetadata", "applyEffects", "applyEffectsRest",
   "deleteReference", "deleteOrdinary", "deleteOrdinarySloppy", "deleteOrdinaryStrict",
   "deleteArgs", "deleteArgsSloppy", "deleteScript", "deleteScriptSloppy",

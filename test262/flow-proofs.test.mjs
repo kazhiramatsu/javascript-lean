@@ -51,6 +51,16 @@ test("apply and Reflect.apply have the same source, flag and modes", () => {
   assert.equal(totals.variants, 4);
 });
 
+test("the forwarding vectors retain their single sloppy script mode", () => {
+  const profiles = ["functionCallVectors", "functionApplyVectors"];
+  const rows = profiles.map(profile => ({ ...source, path: profile + ".js", profile, modes: ["sloppy"] }));
+  for (const row of rows)
+    assert.deepEqual(theoremNames(row, 31, "proofs", row.profile), Object.keys(row.audit));
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, 2);
+  assert.equal(totals.variants, 2);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

@@ -60,6 +60,10 @@ theorem lex : FunctionCallVectors.lexAll body = .ok tokens :=
 theorem proved : FunctionCallVectors.Pass false (script false raw) :=
   FunctionCallVectors.pass bind comment lex parsed evaluated
 
+theorem composed : ForwardComposition.Pass false (script false raw) :=
+  ForwardComposition.pass bind comment lex parsed evaluated
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

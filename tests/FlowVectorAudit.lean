@@ -1,0 +1,34 @@
+import FlowVectorFile
+
+#print axioms JsProof.Flow.LocalRealm.fits
+#print axioms JsProof.Flow.LocalRealm.share_iff
+#print axioms JsProof.Flow.LocalRealm.isolated_iff
+#print axioms JsProof.Flow.LocalRealm.modify_iff
+#print axioms JsProof.Flow.LocalRealm.isolated_trace
+#print axioms JsProof.Test262.ForwardComposition.checkExit_iff
+#print axioms JsProof.Test262.ForwardComposition.probe_iff
+#print axioms JsProof.Test262.ForwardComposition.performs_iff
+#print axioms JsProof.Test262.ForwardComposition.attempt_iff
+#print axioms JsProof.Test262.ForwardComposition.shift_iff
+#print axioms JsProof.Test262.ForwardComposition.phase_iff
+#print axioms JsProof.Test262.ForwardComposition.completed_iff
+#print axioms JsProof.Test262.ForwardComposition.throws_iff
+#print axioms JsProof.Test262.ForwardComposition.rejected_iff
+#print axioms JsProof.Test262.ForwardComposition.all_iff
+#print axioms JsProof.Test262.ForwardComposition.exists_iff
+#print axioms JsProof.Test262.ForwardComposition.check_iff
+#print axioms JsProof.Test262.ForwardComposition.sound
+#print axioms JsProof.Test262.ForwardComposition.pass
+#print axioms JsProof.Test262.ApplyVectorComposition.phase_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.ready_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.applies_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.outer_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.primitive_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.failures_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.coerced_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.transfer_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.entry_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.completed_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.check_iff
+#print axioms JsProof.Test262.ApplyVectorComposition.sound
+#print axioms JsProof.Test262.ApplyVectorComposition.pass

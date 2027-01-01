@@ -72,6 +72,10 @@ theorem lex : FunctionApplyVectors.lexAll body = .ok tokens :=
 theorem proved : FunctionApplyVectors.Pass false (script false raw) :=
   FunctionApplyVectors.pass bind comment lex parsed evaluated
 
+theorem composed : ApplyVectorComposition.Pass false (script false raw) :=
+  ApplyVectorComposition.pass bind comment lex parsed evaluated
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
