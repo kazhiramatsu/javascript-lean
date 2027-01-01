@@ -6,7 +6,9 @@ import JFlowConversion
 import JFlowEquality
 import JFlowComma
 import JFlowNumeric
+import JFlowArithmetic
 import JFlowPower
+import JFlowArithmeticTree
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -54,12 +56,32 @@ import JFlowPower
 #print axioms JsProof.JSCert.FlowBridge.Numeric.math
 #print axioms JsProof.JSCert.FlowBridge.Numeric.rounded
 #print axioms JsProof.JSCert.FlowBridge.Exponent.integers
+#print axioms JsProof.JSCert.FlowBridge.Exponent.numeric_literal
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.integer
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.real
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.converted
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.real_calculation
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.calculation
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.operand
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.source
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.same
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.expression
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.result_scalar
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.numeric
+#print axioms JsProof.JSCert.FlowBridge.Arithmetic.compose
 #print axioms JsProof.JSCert.FlowBridge.Exponent.arithmetic
 #print axioms JsProof.JSCert.FlowBridge.Exponent.operand
 #print axioms JsProof.JSCert.FlowBridge.Exponent.source
 #print axioms JsProof.JSCert.FlowBridge.Exponent.same
-#print axioms JsProof.JSCert.FlowBridge.Exponent.numeric_literal
 #print axioms JsProof.JSCert.FlowBridge.Exponent.power
 #print axioms JsProof.JSCert.FlowBridge.Exponent.result_scalar
 #print axioms JsProof.JSCert.FlowBridge.Exponent.Numeric.power
 #print axioms JsProof.JSCert.FlowBridge.Exponent.compose
+#print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.prefix_value
+#print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.prefix_step
+#print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.prefix_forward
+#print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.unary
+#print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.sequenced
+#print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.short
+#print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.compose
+#print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.run

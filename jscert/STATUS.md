@@ -266,6 +266,15 @@ Test262 Number realm and the Math constants to checked decimal rounding.
 Source reads first resolve any lexical binding, including an uninitialized
 one. The realm comparison explicitly requires an unshadowed name.
 
+[JFlowArithmeticTree](JFlowArithmeticTree.lean) builds both expression trees
+from the same formula. For arbitrary nesting of unary signs, complement,
+twelve [binary operators](JFlowArithmetic.lean), grouping, sequencing and
+logical selection, `run` equates the source result and projected world to
+an explicit Test262 VM trace in both directions. Input expressions must
+already agree and return Number or BigInt on success. A discarded prefix
+may have arbitrary matching effects. This does not cover string addition
+or prove conversion hooks for an unknown object.
+
 [JFlowPower](JFlowPower.lean) proves agreement of `**` on operand
 expressions that return Number or BigInt on success. The theorem
 preserves effects before exceptions, covers the size and approximation

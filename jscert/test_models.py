@@ -30,7 +30,9 @@ def message := "import body"
     def test_program_build_includes_local_imports(self):
         names = ("JFlowOrdinary", "JFlowPower", "JModelStrings")
         deps = build_extensions.graph(names, include_local=True)
-        self.assertIn("JFlowComma", deps["JFlowPower"])
+        self.assertIn("JFlowArithmetic", deps["JFlowPower"])
+        self.assertIn("JFlowComma", deps["JFlowArithmetic"])
+        self.assertIn("JModelNumbers", deps["JFlowArithmetic"])
         self.assertIn("JOrdinary", deps["JFlowOrdinary"])
         self.assertIn("JSourceReplay", deps["JModelStrings"])
         self.assertIn("JBase", deps)
