@@ -37,6 +37,7 @@ import JModelObservedIterators
 import JModelOptionalSearch
 import JModelViewAccess
 import JModelIteratorOrder
+import JModelPropertySamples
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -381,3 +382,6 @@ import JModelIteratorOrder
 #print axioms JsProof.JSCert.Registered.Files.adapter_twin
 #print axioms JsProof.JSCert.Registered.Files.adapter_names
 #print axioms JsProof.JSCert.Registered.Files.adapter_proxy
+#print axioms JsProof.JSCert.Registered.Files.spelling_iff
+#print axioms JsProof.JSCert.Registered.Files.unicode_property
+#print axioms JsProof.JSCert.Registered.Files.typed_location

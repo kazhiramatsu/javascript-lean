@@ -130,7 +130,8 @@ TARGETS = ("FlowSpecs", "Test262NumberSurfaceRealm", "Test262SymbolIdentity", "F
            "FlowDataViewBytesFile", "FlowAsyncIteratorThisFile",
            "FlowClassEditFile", "FlowDataViewSharedFile", "FlowDataViewBrandFile",
            "FlowTypedArrayBrandFile", "FlowAsyncIteratorTwinFile", "FlowAsyncIteratorNamesFile",
-           "FlowAsyncIteratorProxyFile")
+           "FlowAsyncIteratorProxyFile",
+           "FlowPropertyFile", "FlowTypedArrayPropertyFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.
