@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import { extraTheorems, compositionCoverage } from "./flow-proofs.mjs";
 import { theoremNames } from "./parts.mjs";
 
+import { checkTemplateAudits } from "./check.mjs";
+
+test("every positive and diagnostic template prints the registered audit in order", () => {
+  checkTemplateAudits();
+});
+
 const source = {
   path: "test/built-ins/Array/prototype/map/example.js",
   profile: "arrayCallback", phase: "positive", modes: ["strict", "sloppy"],
@@ -221,7 +227,7 @@ test("class grammar, construction, Temporal checks and async parameter effects s
 test("class identities, calendar statements, asynchronous queues and intrinsic reads preserve the source", () => {
   const profiles = [
     "classFresh", "classFactory", "classFactoryRealm", "classStampLog", "classStamp",
-    "computedAbrupt", "computedYield", "temporalFrom", "temporalMoveDate", "temporalMoveTime",
+    "computedAbrupt", "computedYield", "temporalFrom", "temporalMoveISO", "temporalMoveDate", "temporalMoveTime",
     "temporalMoveZoned", "temporalMoveMonth", "temporalCycle", "temporalYear", "asyncClassAll",
     "asyncPromiseIter", "asyncReject", "asyncPromiseMethod", "asyncPromiseSequence",
     "intrinsicOwn", "temporalGetter", "intrinsicType",
