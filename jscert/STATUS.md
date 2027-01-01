@@ -372,6 +372,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Forwarded functions, typed argument lists and retained receivers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53209408953) | `56ae1b33` | 259 files in 502 modes across 34 batches. No disagreements or kernel-only cases. |
 | [Range updates, array scripts and typed buffer construction](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53208895155) | `819b0f48` | 225 files in 450 modes with no disagreements or kernel-only cases. |
 | [Fresh JSCert replay with immutable globals](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53201376715) | `f079cf62` | 357 projections. The clean build checked 892 pinned and 4,301 additional dependencies, with 678 shared modules. |
 | [Closure frames, inherited visits and typed prototypes](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53207969525) | `5f8a9a33` | 387 files in 774 modes. No disagreements or kernel-only cases. |
