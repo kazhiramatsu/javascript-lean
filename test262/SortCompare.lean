@@ -38,6 +38,10 @@ theorem evaluated : SortScripts.check true program = true :=
 theorem proved : ∀ strict, SortScripts.Pass true strict (script strict raw) :=
   SortScripts.pass_cut bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, SortScripts.SortFlow.Pass true strict (script strict raw) :=
+  fun mode => SortScripts.SortFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,0 +1,47 @@
+import FlowTypedIndexRealmFile
+import FlowBufferSlotsFile
+
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.read_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.remember_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.call_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.put_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.define_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.required
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.reservation
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.valid_next
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.answer_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.collect_cons
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.sequence_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.execute_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.resolve_eq
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.invoke_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.iteration_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.verified_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.pass_iff
+#print axioms JsProof.Test262.TypedArrayIndexRealmComposition.pass_cut
+#print axioms JsProof.Test262.BufferSlotsComposition.report_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.host_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.probes_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.binding_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.detached
+#print axioms JsProof.Test262.BufferSlotsComposition.split
+#print axioms JsProof.Test262.BufferSlotsComposition.collect
+#print axioms JsProof.Test262.BufferSlotsComposition.produce
+#print axioms JsProof.Test262.BufferSlotsComposition.batch_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.getter_eq
+#print axioms JsProof.Test262.BufferSlotsComposition.prototype_ok
+#print axioms JsProof.Test262.BufferSlotsComposition.reject_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.denials_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.denials_append
+#print axioms JsProof.Test262.BufferSlotsComposition.commit_eq
+#print axioms JsProof.Test262.BufferSlotsComposition.inserted
+#print axioms JsProof.Test262.BufferSlotsComposition.inserted_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.after_install
+#print axioms JsProof.Test262.BufferSlotsComposition.placement_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.borrow_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.attempts_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.program_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.helper
+#print axioms JsProof.Test262.BufferSlotsComposition.approved_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.verified_iff
+#print axioms JsProof.Test262.BufferSlotsComposition.verified

@@ -9042,6 +9042,15 @@ const modules = [
   "FlowTypedArrayResizeRequest", "FlowTypedArrayResizeStores", "FlowTypedArrayResizeMethod",
   "FlowTypedArrayResizeHistory", "FlowTypedArrayResizeEvidence", "FlowTypedArrayResizeStart",
   "FlowTypedArrayResizeIteration", "FlowTypedArrayResizeFile",
+  "FlowClassSortOrder", "FlowClassSortRead", "FlowClassSortRun", "FlowClassSortCommit",
+  "FlowClassSortMutation", "FlowClassSortClosure", "FlowClassSortAccess", "FlowClassJoinNumber",
+  "FlowClassSortMethods", "FlowClassSortCall", "FlowClassSortExpression",
+  "FlowClassSortOrdinary", "FlowClassSortRegister", "FlowClassSortFile",
+  "FlowTypedIndexRealmCapture", "FlowTypedIndexRealmInvoke", "FlowTypedIndexRealmAction",
+  "FlowTypedIndexRealmSequence", "FlowTypedIndexRealmLookup", "FlowTypedIndexRealmFile",
+  "FlowBufferSlotsGroup", "FlowBufferSlotsBinding", "FlowBufferSlotsBatch",
+  "FlowBufferSlotsGetter", "FlowBufferSlotsTransfer", "FlowBufferSlotsCalls",
+  "FlowBufferSlotsFile",
   "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
@@ -9117,6 +9126,7 @@ const checks = [
   "FlowTypedInputsAudit", "FlowTypedIndexScanAudit", "FlowTypedWritesAudit", "FlowTypedNaNAudit",
   "FlowSpeciesEditsAudit", "FlowTypedAccessAudit", "FlowTypedDetachAudit",
   "FlowSpeciesMethodsAudit", "FlowTypedStorageAudit",
+  "FlowSortJobsAudit", "FlowStorageRealmAudit",
   "FlowEarlyAudit", "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
