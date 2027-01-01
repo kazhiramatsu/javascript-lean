@@ -2,6 +2,7 @@ import ReplayBasis
 import Test262AsyncThenable
 import Test262AsyncPromiseResolve
 import Test262AsyncPromiseOrder
+import FlowAsyncPromiseOrderFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

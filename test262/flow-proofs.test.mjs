@@ -348,8 +348,8 @@ test("Computed super properties, module metadata and calendar tables follow the 
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
-test("abrupt dynamic imports keep both diagnostic gates and earn no positive credit", () => {
-  for (const profile of ["dynamicDiagnostic", "dynamicDiagnosticSloppy"]) {
+test("failed imports and rejected promises keep both diagnostic gates and earn no positive credit", () => {
+  for (const profile of ["promiseStaticRejected", "dynamicDiagnostic", "dynamicDiagnosticSloppy"]) {
     const row = { ...source, profile, audit: { "Case31.diagnostic": [], "Case31.composed": ["propext"] } };
     assert.deepEqual(theoremNames(row, 31, "diagnostics", profile), Object.keys(row.audit));
     assert.throws(() => theoremNames(row, 31, "proofs", profile));
@@ -608,6 +608,26 @@ test("generator reentry and invalid constructions require both queue theorems", 
   const queue = queueCoverage(rows, []);
   for (const group of [queue.native, queue.reactions])
     assert.deepEqual(group, { files: profiles.length, variants: 2 * profiles.length });
+});
+
+test("class fields, calendars and promise jobs require a source-matched composed trace", () => {
+  const profiles = [
+    "classFieldKeys", "classFieldKeysLog", "classFieldValue", "classSpecial",
+    "classSpecialProperties", "classShape", "superKey", "superUnbound", "temporalStringOption",
+    "temporalDurationReject", "temporalRecord", "temporalRecordHelper", "promiseCallable",
+    "promiseCallableConstructor", "promiseCallableProperty", "promiseBarrier",
+    "promiseBarrierHelper", "promiseExecutor", "promiseTry", "promiseStatic", "asyncPromiseTry",
+    "asyncPromiseOrder", "asyncPromiseTryArgs", "asyncPromiseOrderCompare",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
 });
 
 test("all destructuring helpers require the additional machine proof", () => {

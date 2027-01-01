@@ -13,6 +13,10 @@ theorem evaluated : TemporalStringOption.check proposal.2 = true := by kernel_rf
 theorem proved : ∀ strict, TemporalStringOption.Pass strict (script strict raw) :=
   TemporalStringOption.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TemporalStringOptionComposition.Pass strict (script strict raw) :=
+  fun mode => TemporalStringOptionComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

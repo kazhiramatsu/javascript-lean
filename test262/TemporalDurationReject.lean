@@ -13,6 +13,10 @@ theorem evaluated : TemporalDurationReject.check proposal.2 = true := by kernel_
 theorem proved : ∀ strict, TemporalDurationReject.Pass strict (script strict raw) :=
   TemporalDurationReject.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TemporalDurationRejectComposition.Pass strict (script strict raw) :=
+  fun mode => TemporalDurationRejectComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

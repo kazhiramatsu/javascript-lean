@@ -53,6 +53,12 @@ import FlowClassOverrideFile
 import FlowClassStaticFile
 import FlowClassScheduleFile
 import FlowClassAsiFile
+import FlowClassKeyFile
+import FlowClassValueFile
+import FlowClassSpecial
+import FlowClassShapeFile
+import FlowClassKeyResult
+import FlowClassUnboundFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

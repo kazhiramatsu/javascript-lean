@@ -27,6 +27,12 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "classFieldKeys", "classFieldKeysLog", "classFieldValue", "classSpecial",
+  "classSpecialProperties", "classShape", "superKey", "superUnbound", "temporalStringOption",
+  "temporalDurationReject", "temporalRecord", "temporalRecordHelper", "promiseCallable",
+  "promiseCallableConstructor", "promiseCallableProperty", "promiseBarrier",
+  "promiseBarrierHelper", "promiseExecutor", "promiseTry", "promiseStatic", "asyncPromiseTry",
+  "asyncPromiseOrder", "asyncPromiseTryArgs", "asyncPromiseOrderCompare",
   "asyncGeneratorConstruct", "asyncGeneratorReentry", "generatorSyncPromise",
   "asyncGeneratorGetter",
   "classDefault", "classExtends", "classOverride", "classStatic", "classSchedule", "classAsi",
@@ -102,7 +108,7 @@ const composed = new Set([
 
 // Refusals describe execution only in the diagnostic lane. Counting one
 // as a verified Test262 program would turn an error into a pass.
-const refusals = new Set(["dynamicDiagnostic", "dynamicDiagnosticSloppy"]);
+const refusals = new Set(["promiseStaticRejected", "dynamicDiagnostic", "dynamicDiagnosticSloppy"]);
 
 export function extraTheorems(profile, diagnostic) {
   if (refusals.has(profile)) {

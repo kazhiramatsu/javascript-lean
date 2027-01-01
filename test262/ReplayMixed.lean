@@ -8,6 +8,13 @@ import Test262PromiseStatic
 import Test262PromiseTry
 import Test262AsyncPromiseTry
 import Test262AsyncPromiseMixed
+import FlowPromiseCallableFile
+import FlowPromiseBarrierFile
+import FlowPromiseExecutorFile
+import FlowPromiseTryFile
+import FlowPromiseStaticFile
+import FlowAsyncPromiseTryFile
+import FlowPromiseStaticRejected
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

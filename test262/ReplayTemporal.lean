@@ -31,6 +31,7 @@ import FlowTemporalTextFile
 import FlowTemporalOptionsFile
 import FlowTemporalCalendarFile
 import FlowTemporalInfinityFile
+import FlowTemporalRecordFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
