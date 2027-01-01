@@ -1,4 +1,5 @@
 import FlowObject
+import FlowCapture
 
 /-!
 An expression can yield a reference until its enclosing operation
@@ -87,13 +88,30 @@ def checkArray (m : Module) (args : Action (List Val)) : Action Val :=
         | _ => false))
     | some v => callTarget m (.ref (.member v (keyValue (key "isArray")))) args
 
+/-- A computed property key becomes available before evaluating the field.
+Only a syntactically anonymous definition receives the name. Symbol
+descriptions are outside this heap model, so their inferred name stays unknown. -/
+def fieldValue (k : Key) (e : Expr) (ordinary : Action Val) : Action Val :=
+  match e with
+  | .arrow params body none =>
+    match k with
+    | .string name => Closure.create params body (some name)
+    | .symbol _ => ordinary
+  | _ => ordinary
+
 mutual
   def evaluate (m : Module) : Expr → Action Operand
     | .lit v => Act.pure (.value v)
+    | .arrow params body name => rvalue (Closure.create params body name)
+    | .nextBinding name update => .read fun s =>
+      match Env.advance name s with
+      | none => .blocked "missing loop binding"
+      | some t => .write t (evaluate m update)
     | .self => .read fun s => Act.pure (.value s.receiver)
     | .ident x => Act.pure (.ref (.localVar x))
     | .typeOf e =>
-      Act.bind (force m (evaluate m e)) fun x => Act.pure (.value (Module.typeOf m x))
+      Act.bind (force m (evaluate m e)) fun x =>
+        .read fun t => Act.pure (.value (Module.typeOf m t.heap x))
     | .unary op e =>
       Act.bind (force m (evaluate m e)) fun x =>
         rvalue (Act.lift "unary conversion" (primitiveUnary op x))
@@ -153,7 +171,7 @@ mutual
     | (some name,e) :: xs =>
       Act.bind (force m (evaluate m name)) fun raw =>
         Act.bind (Act.toKey raw) fun k =>
-          Act.bind (force m (evaluate m e)) fun v =>
+          Act.bind (fieldValue k e (force m (evaluate m e))) fun v =>
             Act.bind (Act.defineField id k v) fun _ => members m id xs
   termination_by structural xs => xs
 end

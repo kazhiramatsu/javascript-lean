@@ -39,26 +39,26 @@ theorem runHeap_iff :
       cases eq
       cases r <;> exact .write .done
 
-theorem install_iff (supported : (decide (i = 0) && Act.hiddenRootKey k || callable m i) = false)
+theorem install_iff (supported : (decide (i = 0) && Act.hiddenRootKey k || callable m s.heap i) = false)
     (plain : isArray s.heap i = false) :
     Runs sys (install m i k d) s out t ↔
       ∃ r h, Objects.Properties.Applies .object s.heap i k d (r,h) ∧
         out = exitOf r ∧ t = {s with heap := h} := by
-  rw [install,supported]
-  simp only [Bool.false_eq_true,↓reduceIte,Runs.read_iff,plain,runHeap_iff]
+  rw [install,Runs.read_iff,supported]
+  simp only [Bool.false_eq_true,↓reduceIte,plain,runHeap_iff]
   constructor
   · rintro ⟨r,h,hit,same,state⟩
     exact ⟨r,h,Objects.Properties.applyOne_iff.mp hit,same,state⟩
   · rintro ⟨r,h,hit,same,state⟩
     exact ⟨r,h,Objects.Properties.applyOne_iff.mpr hit,same,state⟩
 
-theorem commit_iff (supported : (decide (i = 0) || callable m i) = false)
+theorem commit_iff (supported : (decide (i = 0) || callable m s.heap i) = false)
     (plain : isArray s.heap i = false) :
     Runs sys (commit m i ds) s out t ↔
       ∃ r h, Objects.Properties.Writes i s.heap ds (r,h) ∧
         out = exitOf r ∧ t = {s with heap := h} := by
-  rw [commit,supported]
-  simp only [Bool.false_eq_true,↓reduceIte,Runs.read_iff,plain,runHeap_iff]
+  rw [commit,Runs.read_iff,supported]
+  simp only [Bool.false_eq_true,↓reduceIte,plain,runHeap_iff]
   constructor
   · rintro ⟨r,h,hit,same,state⟩
     exact ⟨r,h,Objects.Properties.commit_iff.mp hit,same,state⟩
@@ -79,11 +79,11 @@ theorem field {result : Exit Fields} {hit : Found}
 theorem read {x : Val} {next : Fields} {hit : Found}
     (present : Search s.heap i f.key s.heap.nodes.length (some hit))
     (got : Runs sys (Act.readOwn i hit.descriptor) s (.ok x) t)
-    (kept : f.fill (callable m) d x = some next) :
+    (kept : f.fill (callable m t.heap) d x = some next) :
     Runs sys (fetch m i d f) s (.ok next) t := by
   apply (field present).mpr
   apply got.thenDo
-  rw [fill,kept]
+  rw [fill,Runs.read_iff,kept]
   exact .done
 
 theorem propagate {err : Abrupt} {hit : Found}

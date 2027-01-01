@@ -35,6 +35,8 @@ structure Extension (m : Module) (h : Heap) : Prop where
   tagged : ∀ i ∈ h.extra.arrays, i ≠ 0 ∧ Module.callableAt m i = none ∧
     ∃ o n w, h.node i = some o ∧ o.own Objects.Assign.lengthKey = some (Objects.Arrays.lengthDesc n w) ∧
       n ≤ Objects.Arrays.maxLength ∧ Objects.Arrays.Fits o n
+  /-- External inputs cannot inject executable code or dangling lexical slots. -/
+  lexical : h.extra.closures = [] ∧ h.extra.cells = []
 
 def admissible (m : Module) (h : Heap) (r : Val) (args : List Val) : Prop :=
   (h = (Module.initial m).heap ∨ Extension m h) ∧

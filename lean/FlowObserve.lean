@@ -20,6 +20,10 @@ def Match (sys : Machine) (s : World) (h : Heap) (p : Action A)
 variable {A B C D : Type} {sys : Machine} {s : World} {h : Heap} {a : A} {b : B}
   {p : Action A} {obs : Option (Outcome Slots B)} {f : B → A} {g : D → C}
 
+theorem Match.read {step : World → Action A}
+    (ok : Match sys s h (step {s with heap := h}) obs f) :
+    Match sys s h (.read step) obs f := fun r t result => .read (ok r t result)
+
 theorem Match.pure (same : a = f b) :
     Match sys s h (Act.pure a) (some (.normal b,h)) f := by
   intro r t got

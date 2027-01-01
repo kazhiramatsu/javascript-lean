@@ -32,13 +32,17 @@ private def reference (name : String) (write : Bool) : Env → Result Unit
         else .ok ()
       | .localVar => .ok ()
 
-private def expression (env : Env) : Nat → Expr → Result Unit
+private abbrev ClosureCheck := Env → List String → List Stmt → Result Unit
+
+private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Result Unit
   | 0, _ => reject "flow-limit" "expression nesting limit"
   | n+1, e => do
-    let visit := expression env n
+    let visit := expression nested env n
     match e with
     | .lit _ | .self => return ()
     | .ident name => reference name false env
+    | .arrow params body _ => nested env params body
+    | .nextBinding name update => reference name true env; visit update
     | .typeOf a | .unary _ a | .get a _ => visit a
     | .binary _ a b | .index a b => visit a; visit b
     | .choose test yes no => visit test; visit yes; visit no
@@ -93,7 +97,7 @@ private def statement (budget : Nat) : Nat → Bool → Visit
   | 0, _, _, _ => reject "flow-limit" "statement nesting limit"
   | n+1, inLoop, env, stmt => do
     let visit := statement budget n inLoop
-    let expr := expression env budget
+    let expr := expression (frame (statement budget n false)) env budget
     match stmt with
     | .skip => return ()
     | .expr e | .declare _ _ e | .ret e | .raise e => expr e

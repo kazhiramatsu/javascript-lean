@@ -13,12 +13,48 @@ set_option backward.match.sparseCases false
 namespace JsProof.Flow
 open Objects.ArrayCallback (Method)
 
-/-- Array identities in this realm, including Array.prototype itself. -/
-structure Slots where
-  arrays : List Nat := []
+/-- A binding starts in its local frame. On capture a writable binding
+moves once into the shared store. A captured binding never carries a
+second copy of the current value. -/
+inductive Place where
+  | direct (v : Val)
+  | shared (index : Nat)
   deriving Repr, DecidableEq, Lean.ToExpr
 
+instance : Coe Val Place := ⟨Place.direct⟩
+
+structure Cell where
+  name : String
+  place : Place
+  mutable : Bool
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+abbrev Frame := List Cell
+
+structure Closure where
+  params : List String
+  body : List Stmt
+  name : Option Values.Text
+  receiver : Val
+  frames : List Frame
+  deriving Repr, Lean.ToExpr
+
+/-- Array brands, function bodies and shared binding cells are internal.
+Only object allocation chooses a new function identity. -/
+structure Slots where
+  arrays : List Nat := []
+  closures : List (Nat × Closure) := []
+  cells : List Val := []
+  deriving Repr, Lean.ToExpr
+
 abbrev Heap := Objects.Heap Slots
+
+def Slots.findClosure (i : Nat) : List (Nat × Closure) → Option Closure
+  | [] => none
+  | (j,fn) :: rest => if i = j then some fn else findClosure i rest
+
+def closureAt (h : Heap) (i : Nat) : Option Closure :=
+  Slots.findClosure i h.extra.closures
 
 def isArray (h : Heap) (i : Nat) : Bool := h.extra.arrays.contains i
 
@@ -32,7 +68,7 @@ def Decl.functionName (d : Decl) : Values.Text :=
   | _ :: base => base
 
 structure Callable where
-  functionName : Values.Text
+  functionName : Option Values.Text
   arity : Nat
   deriving Repr, DecidableEq
 
@@ -62,11 +98,25 @@ def arrayProto (m : Module) := builtin m methodTable.length
 def nativeAt (m : Module) (id : Nat) : Option (String × Method) :=
   if id ≤ m.length then none else entryAt methodTable (id - (m.length + 1))
 
-/-- Reflection, typeof, getters and ordinary invocation share this classification. -/
+/-- The static function registry is independent of the dynamic heap. -/
 def callableAt (m : Module) (id : Nat) : Option Callable :=
   match functionAt m id with
-  | some d => some ⟨d.functionName,d.params.length⟩
-  | none => (nativeAt m id).map fun p => ⟨(bytes p.1).map Char.toNat,1⟩
+  | some d => some ⟨some d.functionName,d.params.length⟩
+  | none => (nativeAt m id).map fun p => ⟨some ((bytes p.1).map Char.toNat),1⟩
+
+/-- All operations that inspect callability use the heap at the point
+of the check. Static functions retain their original identities. -/
+def callableIn (m : Module) (h : Heap) (id : Nat) : Option Callable :=
+  match callableAt m id with
+  | some f => some f
+  | none => (closureAt h id).map fun c => ⟨c.name, c.params.length⟩
+
+theorem static_callable {m h i} (known : (callableAt m i).isSome = true) :
+    (callableIn m h i).isSome = true := by
+  unfold callableIn
+  cases found : callableAt m i with
+  | none => rw [found] at known; cases known
+  | some => rfl
 
 def methodFields (id : Nat) : List (String × Method) → List (Key × Objects.Descriptor)
   | [] => []

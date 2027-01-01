@@ -61,7 +61,7 @@ theorem live : ∃ h i o, Extension m h ∧ validValue h (.object i) ∧ Slot h 
         exact ⟨(JsProof.Values.Datum.wellFormed_iff (.text [110])).mp rfl,trivial⟩
   let ext := Extension.initial m
   have node := JsProof.Objects.Heap.node_allocate (Module.initial m).heap o
-  have ord := ext.fresh o
+  have ord := ext.freshObject o
   refine ⟨_,_,o,ext.allocate ok,⟨o,node⟩,⟨ord,node,rfl,rfl⟩,?_⟩
   exact Own.lookup (m := m) (o := o) ⟨ord,node,rfl,rfl⟩
 

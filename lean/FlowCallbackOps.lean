@@ -22,7 +22,7 @@ structure Supports (sys : Machine) (s : World) (m : Module) (ops : Ops Slots) : 
   get : ∀ h i k, Match sys s h (Act.readAt m i k) (ops.base.get h i k) id
   has : ∀ h i k, Match sys s h (Callback.has i k) (ops.base.has h i k) id
   convert : ∀ h x, Match sys s h (Callback.convert x) (ops.base.convert h x) id
-  callable : ∀ h x, ops.callable h x = Callback.callable m x
+  callable : ∀ h x, ops.callable h x = Callback.callable m h x
   invoke : ∀ h f, Match sys s h (Callback.invoke f) (ops.invoke h f) id
   allocate : ∀ h i n, Match sys s h (Callback.allocate m i n) (ops.allocate h i n) id
   create : ∀ h i k x, Match sys s h (ArrayStore.create i k x) (ops.create h i k x) id
@@ -33,7 +33,7 @@ def opsFor (m : Module) (s : World) (fuel : Nat) : Ops Slots where
     get := fun h i k => observe m s fuel h (Act.readAt m i k)
     has := fun h i k => observe m s fuel h (has i k)
     convert := fun h x => observe m s fuel h (convert x) }
-  callable := fun _ x => callable m x
+  callable := fun h x => callable m h x
   invoke := fun h f => observe m s fuel h (invoke f)
   allocate := fun h i n => observe m s fuel h (allocate m i n)
   create := fun h i k x => observe m s fuel h (ArrayStore.create i k x)
@@ -64,7 +64,9 @@ theorem Supports.toObject (ok : Supports sys s m ops) (h : Heap) (v : Val) :
 theorem Supports.ready (ok : Supports sys s m ops)
     (h : Heap) (r : Input) (i n : Nat) :
     Match sys s h (Callback.ready m r i n) (Objects.ArrayCallback.ready ops r i n h) view := by
-  rw [Callback.ready,Algorithm.select,Objects.ArrayCallback.ready,ok.callable]
+  rw [Callback.ready]
+  apply Match.read
+  rw [Algorithm.select,Objects.ArrayCallback.ready,ok.callable]
   split
   · cases r.method.allocation n with
     | none => exact .pure rfl

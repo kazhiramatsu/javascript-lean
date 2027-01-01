@@ -26,7 +26,7 @@ private def localDecl (expr : Read Expr) (writable : Bool) (ts : Tokens) :
   match rest with
   | ⟨.eq,_,_⟩ :: tail =>
     let (value, more) ← expr tail
-    return (.declare writable x value, more)
+    return (.declare writable x (value.namedLocal x), more)
   | _ =>
     if !writable then failAt rest "const needs an initializer"
     return (.declare true x (.lit .undef), rest)
@@ -76,7 +76,10 @@ private def forStmt (expr : Read Expr) (block : Read Stmt) (ts : Tokens) :
   let (init, test, update, rest) ← forHeader expr ts
   let (body, more) ← block rest
   -- Keep update separate so continue executes it, and break skips it.
-  let loop := Stmt.forLoop test update body
+  let step := match init with
+    | some (.declare true name _) => Expr.nextBinding name update
+    | _ => update
+  let loop := Stmt.forLoop test step body
   match init with
   | some stmt => return (.block [stmt, loop], more)
   | none => return (loop, more)
@@ -145,7 +148,7 @@ private def statements : Nat → Read (List Stmt)
     let block : Read Stmt := fun more => do
       let (body, rest) ← statements n (← expect .lc "expected a braced block" more)
       return (.block body, rest)
-    let expr := expression (n+1)
+    let expr := expression (statements n) (n+1)
     let (head, rest) ← statement expr block (nested expr block n) ts
     let (tail, rest) ← statements n rest
     return (head :: tail, rest)

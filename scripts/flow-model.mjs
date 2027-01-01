@@ -56,6 +56,8 @@ export function sync(write = false) {
       "ObjectMethod.parse", "Transfer.perform", "Transfer.assign", "Defs.toFields",
       "Defs.one", "Defs.many", "Defs.descriptor", "Defs.descriptors",
       "Module.initialHeap", "Module.callableAt", "Module.nativeAt", "isArray",
+      "Module.callableIn", "closureAt", "Env.share", "Env.advance", "Env.read", "Env.write",
+      "Closure.allocate", "Closure.enter", "CallableMeets", "fieldValue",
       "ArrayStore.modify", "ArrayStore.fresh", "Callback.execute", "Callback.opsFor",
       "Callback.Algorithm.execute", "Callback.active", "Callback.Profile.hooks",
       "Callback.Profile.execute", "Callback.Profile.bounded", "Callback.Profile.reference"]

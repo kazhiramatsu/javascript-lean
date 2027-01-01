@@ -11,7 +11,7 @@ variable {m : Module} {sys : Machine} {s t u : World} {a : Stmt} {ss : List Stmt
   {name : String} {out : Exit Unit} {e : Expr} {v : Val} {frames : List Frame}
 
 theorem Runs.assignLocal (rhs : Runs sys (eval m e) s (.ok v) t)
-    (write : Env.write name v t.frames = some (.ok frames)) :
+    (write : Env.write name v t.frames = some (.ok (frames,none))) :
     Runs sys (eval m (.assign (.ident name) e)) s (.ok v) {t with frames := frames} := by
   apply Runs.value
   rw [evaluate,evaluate]

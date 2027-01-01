@@ -99,7 +99,7 @@ theorem source_box {o : Objects.Object} (wrapped : Objects.Assign.wrapper (fun _
 /-- An ordinary source snapshots its keys exactly once. A descriptor
 lookup is a separate request against the then-current heap. -/
 theorem keys {i : Nat} {o : Objects.Object}
-    (ordinary : Module.callableAt m i = none) (node : s.heap.node i = some o) :
+    (ordinary : Module.callableIn m s.heap i = none) (node : s.heap.node i = some o) :
     Runs sys (perform m (.keys i)) s (.ok o.ownKeys) s := by
   rw [perform,inspect]
   apply Runs.read
@@ -107,7 +107,7 @@ theorem keys {i : Nat} {o : Objects.Object}
   exact .done
 
 theorem own {i : Nat} {o : Objects.Object}
-    (ordinary : Module.callableAt m i = none) (node : s.heap.node i = some o) (k : Key) :
+    (ordinary : Module.callableIn m s.heap i = none) (node : s.heap.node i = some o) (k : Key) :
     Runs sys (perform m (.own i k)) s (.ok (o.own k)) s := by
   rw [perform,inspect]
   apply Runs.read

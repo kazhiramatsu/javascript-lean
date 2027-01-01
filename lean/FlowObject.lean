@@ -42,9 +42,9 @@ namespace Act
 def objectCreate (m : Module) (proto desc : Val) : Action Val :=
   match decode proto with
   | none => stop .typeError
-  | some p =>
-    if p.any (fun i => (Module.callableAt m i).isSome) then .blocked "function prototype"
-    else .read fun s =>
+  | some p => .read fun s =>
+    if p.any (fun i => (Module.callableIn m s.heap i).isSome) then .blocked "function prototype"
+    else
       let (id,h) := s.heap.allocate {prototype := p}
       .write {s with heap := h}
         (if desc = .undef then pure (.object id) else Defs.many m (.object id) desc)
@@ -57,9 +57,9 @@ def objectProto (m : Module) : Val → Action Val
 def objectSetProto (m : Module) (target proto : Val) : Action Val :=
   match target, decode proto with
   | .primitive .null, _ | .primitive .undef, _ | _, none => stop .typeError
-  | .object i, some _ =>
-    if (Module.callableAt m i).isSome then .blocked "function prototype"
-    else .read fun s => bind (changeProto m s i proto) fun _ => pure target
+  | .object i, some _ => .read fun s =>
+    if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
+    else bind (changeProto m s i proto) fun _ => pure target
   | _, some _ => pure target
 
 def objectHas (m : Module) (base raw : Val) : Action Val :=
@@ -67,8 +67,8 @@ def objectHas (m : Module) (base raw : Val) : Action Val :=
   | .primitive .null | .primitive .undef => stop .typeError
   | _ => bind (toKey raw) fun k =>
     match base with
-    | .object i =>
-      if (Module.callableAt m i).isSome then .blocked "function descriptors"
+    | .object i => .read fun s =>
+      if (Module.callableIn m s.heap i).isSome then .blocked "function descriptors"
       else if (i = 0 && intrinsic k) || (i = Module.arrayProto m && arrayIntrinsic k) then
         pure (flag true)
       else Transfer.inspect m i fun o => flag (o.own k).isSome
@@ -82,9 +82,9 @@ def extensible (m : Module) : Val → Action Val
 
 def closeObject (m : Module) (v : Val) : Action Val :=
   match v with
-  | .object i =>
-    if (Module.callableAt m i).isSome then .blocked "function extensibility"
-    else .read fun s =>
+  | .object i => .read fun s =>
+    if (Module.callableIn m s.heap i).isSome then .blocked "function extensibility"
+    else
       match s.heap.node i with
       | none => .blocked "missing object"
       | some o =>

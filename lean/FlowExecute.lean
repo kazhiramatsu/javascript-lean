@@ -64,6 +64,9 @@ end
 def functionBody (m : Module) (fn : Decl) (receiver : Val) (args : List Val) : Action Val :=
   Act.enter (Env.params fn.params args) receiver (Act.finishCall (execList m fn.body))
 
+def closureBody (m : Module) (fn : Closure) (args : List Val) : Action Val :=
+  fn.enter args (Act.finishCall (execList m fn.body))
+
 def loopTail (m : Module) (test : Expr) (body : Stmt) (update : Option Expr) : Action Val :=
   let next := Plan.send (W := World) (R := Reply) (Request.iterate test body update)
   match update with
@@ -86,7 +89,10 @@ def expand (m : Module) : Request → Action Val
       match Module.nativeAt m id with
       | some (_,method) => Act.enter [] receiver (Callback.execute m method receiver args)
       | none => .read fun s =>
-        if (s.heap.node id).isSome then Act.stop .typeError else .blocked "dangling call target"
+        match closureAt s.heap id with
+        | some fn => closureBody m fn args
+        | none =>
+          if (s.heap.node id).isSome then Act.stop .typeError else .blocked "dangling call target"
   | .iterate test body update => iteration m test body update
 
 def system (m : Module) (permit : Permission := fun _ _ => True) : Machine :=

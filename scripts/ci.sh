@@ -87,6 +87,7 @@ check_driver() {
     examples/flow/install.mjs --trusted-proof examples/flow/Install.lean \
     examples/flow/map.mjs --trusted-proof examples/flow/Map.lean \
     examples/flow/parity.mjs --trusted-proof examples/flow/Parity.lean \
+    examples/flow/counter.mjs --trusted-proof examples/flow/Counter.lean \
     examples/flow/linked.mjs --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
       --trusted-proof examples/flow/Linked.lean \
     --json > "$artifacts/flow-batch.json" \

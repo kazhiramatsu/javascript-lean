@@ -46,6 +46,7 @@ Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 | [assign](assign.mjs) | [Assign](Assign.lean) | A single enumerable data property copies into an own writable slot, preserving the flags and returning the target. If a second enumerable property encounters a read-only slot, the first write survives the TypeError. Both input shapes have witnesses and determine the entire resulting heap. |
 | [install](install.mjs) | [Install](Install.lean) | Given an extensible ordinary object without an own `x`, install a getter and setter from a literal. Reading `box.x` returns the receiver. Assigning `box.x.x = value` then throws the exact argument. The descriptor stays installed and other keys survive. |
 | [map](map.mjs) | [Map](Map.lean) | Each present value `x` yields `120n / x` at its original index. Holes remain holes, the output is fresh and all old objects are unchanged. |
+| [counter](counter.mjs) | [Counter](Counter.lean) | For any initial BigInt and any finite list of calls to the returned arrow, the values are consecutive and the shared binding holds the last result. |
 | [parity](parity.mjs) | [Parity](Parity.lean) | `even` and `odd` call one another. Both terminate for every nonnegative BigInt and classify the input by the remainder modulo two. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
@@ -143,6 +144,40 @@ height. [The stack machine](../../lean/FlowMachine.lean) gives a small-step
 interpretation of a completed run. [Progress](../../lean/FlowProgress.lean)
 also proves divergence of an empty infinite loop. Running out of fuel alone
 proves neither divergence nor a failed postcondition.
+
+## Functions that escape their creator
+
+```js
+export function makeCounter(n) {
+  return () => ++n;
+}
+```
+
+[Counter.lean](Counter.lean) proves the factory contract and a client that
+uses its result. Each call can supply a different receiver and argument
+list. For a starting BigInt `n` and any finite number `k` of calls,
+the result list contains `n + 1n` through `n + BigInt(k)` and the location
+still holds `n + BigInt(k)`. Zero calls leave the initial value intact.
+The induction covers all finite call lists. It has no execution fuel bound.
+
+[CallableMeets](../../lean/FlowCallable.lean) requires a proof at the
+function's identity in the current heap. A module declaration can use its
+checked contract. A dynamic function can discharge the obligation by
+entering its captured environment and proving the actual body. The
+factory supplies a live state for the first call and each call establishes
+the next precondition. Calls to named functions inside the arrow still
+have to satisfy their contracts.
+
+[Capture](../../lean/FlowCapture.lean) preserves the lexical receiver
+and shares writable locations with the surrounding scope and sibling
+closures. Returning and throwing both restore the caller's frames while
+retaining heap updates. A `for (let i = …)` header creates a fresh binding
+before each update, including after `continue`. Immutable initialized
+bindings can be captured directly. The parser rejects references to
+pending lexical bindings, even inside an arrow, so delayed recursion
+currently uses `let f; f = x => …;`. Symbol descriptions, caller-injected
+closures in the initial realm and function prototype chains remain
+outside this profile.
 
 ## Calls made by array methods
 
@@ -277,7 +312,7 @@ does not expand the CLI grammar to the whole Test262 language.
 ## Scope
 
 The current parser accepts named function declarations with simple
-parameters, optional named exports, block-scoped `let` and `const`,
+parameters, expression and block arrows, optional named exports, block-scoped `let` and `const`,
 single-statement and braced control flow, ordinary calls through values, `this`, data record literals
 (including shorthand, computed keys and a prototype setter), property
 reads, simple and compound assignments, prefix and postfix updates,
@@ -312,7 +347,7 @@ A missing semantics rule blocks the computation. It cannot count as a JS
 throw or as successful verification. Examples include conversion hooks on
 objects, most intrinsic properties, primitive boxing beyond String
 length and indexed code-unit hits, and materialization of
-a caught native error object. Mutable exports, re-exports, dynamic imports, closures, classes, Proxy, promises,
+a caught native error object. Mutable exports, re-exports, dynamic imports, classes, Proxy, promises,
 generators and the full ECMAScript grammar require additional semantics.
 The [Test262 profiles](../../test262/README.md) and the
 [JSCert port](../../jscert/STATUS.md) have their own coverage boundaries.

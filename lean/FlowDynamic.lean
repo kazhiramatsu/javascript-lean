@@ -24,7 +24,7 @@ def TypeTag.literal : TypeTag → Val
   | .symbol => text ((bytes "symbol").map Char.toNat)
   | .function => text ((bytes "function").map Char.toNat)
 
-def classify (m : Module) : Val → TypeTag
+def classify (m : Module) (h : Heap) : Val → TypeTag
   | .primitive .undef => .undefined
   | .primitive .null => .object
   | .primitive (.flag _) => .boolean
@@ -32,14 +32,14 @@ def classify (m : Module) : Val → TypeTag
   | .primitive (.big _) => .bigint
   | .primitive (.text _) => .string
   | .symbol _ => .symbol
-  | .object i => if (Module.callableAt m i).isSome then .function else .object
+  | .object i => if (Module.callableIn m h i).isSome then .function else .object
 
 theorem TypeTag.compare (a b : TypeTag) :
     strictEqual a.literal b.literal = decide (a = b) := by
   cases a <;> cases b <;> rfl
 
-theorem classify_code (m : Module) (x : Val) :
-    Module.typeOf m x = (classify m x).literal := by
+theorem classify_code (m : Module) (h : Heap) (x : Val) :
+    Module.typeOf m h x = (classify m h x).literal := by
   cases x with
   | primitive d => cases d <;> rfl
   | symbol _ => rfl
@@ -48,8 +48,8 @@ theorem classify_code (m : Module) (x : Val) :
     rw [Module.typeName,classify]
     split <;> rfl
 
-theorem classify_bigint (m : Module) (x : Val) :
-    classify m x = .bigint ↔ ∃ z, x = big z := by
+theorem classify_bigint (m : Module) (h : Heap) (x : Val) :
+    classify m h x = .bigint ↔ ∃ z, x = big z := by
   constructor
   · cases x with
     | primitive d =>
@@ -61,22 +61,22 @@ theorem classify_bigint (m : Module) (x : Val) :
   · rintro ⟨_,rfl⟩
     rfl
 
-theorem classify_function (m : Module) (x : Val) :
-    classify m x = .function ↔ ∃ i fn, x = .object i ∧ Module.callableAt m i = some fn := by
+theorem classify_function (m : Module) (h : Heap) (x : Val) :
+    classify m h x = .function ↔ ∃ i fn, x = .object i ∧ Module.callableIn m h i = some fn := by
   cases x with
   | primitive d => cases d <;> exact ⟨nofun,fun ⟨_,_,eq,_⟩ => by cases eq⟩
   | symbol _ => exact ⟨nofun,fun ⟨_,_,eq,_⟩ => by cases eq⟩
   | object i =>
     rw [classify]
-    cases found : Module.callableAt m i with
+    cases found : Module.callableIn m h i with
     | none =>
       refine ⟨nofun,?_⟩
       rintro ⟨_,_,eq,someFn⟩; cases eq; rw [found] at someFn; cases someFn
     | some fn => exact ⟨fun _ => ⟨i,fn,rfl,found⟩,fun _ => rfl⟩
 
-theorem classify_object (m : Module) (x : Val) :
-    classify m x = .object ↔ x = .primitive .null ∨
-      ∃ i, x = .object i ∧ Module.callableAt m i = none := by
+theorem classify_object (m : Module) (h : Heap) (x : Val) :
+    classify m h x = .object ↔ x = .primitive .null ∨
+      ∃ i, x = .object i ∧ Module.callableIn m h i = none := by
   cases x with
   | primitive d =>
     cases d with
@@ -89,7 +89,7 @@ theorem classify_object (m : Module) (x : Val) :
     rintro (eq | ⟨_,eq,_⟩) <;> cases eq
   | object i =>
     rw [classify]
-    cases found : Module.callableAt m i with
+    cases found : Module.callableIn m h i with
     | none => exact ⟨fun _ => .inr ⟨i,rfl,found⟩,fun _ => rfl⟩
     | some fn =>
       refine ⟨nofun,?_⟩
@@ -101,23 +101,23 @@ variable {sys : Machine} {m : Module} {s t u : World} {v x : Val}
   {e yes no : Expr} {k : TypeTag}
 
 theorem Runs.typeOf (step : Runs sys (eval m e) s (.ok v) t) :
-    Runs sys (eval m (.typeOf e)) s (.ok (Module.typeOf m v)) t := by
+    Runs sys (eval m (.typeOf e)) s (.ok (Module.typeOf m t.heap v)) t := by
   apply Runs.value
   rw [evaluate]
-  exact step.thenDo .done
+  exact step.thenDo (.read .done)
 
 theorem Runs.typeIs (step : Runs sys (eval m e) s (.ok v) t) (tag : TypeTag) :
     Runs sys (eval m (.binary .eq (.typeOf e) (.lit tag.literal))) s
-      (.ok (flag (decide (classify m v = tag)))) t := by
-  refine Runs.binary (x := Module.typeOf m v) (y := tag.literal)
+      (.ok (flag (decide (classify m t.heap v = tag)))) t := by
+  refine Runs.binary (x := Module.typeOf m t.heap v) (y := tag.literal)
     step.typeOf rfl .done ?_
   change some (Except.ok (ε := Abrupt) (flag (strictEqual _ _))) = _
   rw [classify_code,TypeTag.compare]
 
 theorem Runs.typeIsNot (step : Runs sys (eval m e) s (.ok v) t) (tag : TypeTag) :
     Runs sys (eval m (.binary .ne (.typeOf e) (.lit tag.literal))) s
-      (.ok (flag (!decide (classify m v = tag)))) t := by
-  refine Runs.binary (x := Module.typeOf m v) (y := tag.literal)
+      (.ok (flag (!decide (classify m t.heap v = tag)))) t := by
+  refine Runs.binary (x := Module.typeOf m t.heap v) (y := tag.literal)
     step.typeOf rfl .done ?_
   change some (Except.ok (ε := Abrupt) (flag (!strictEqual _ _))) = _
   rw [classify_code,TypeTag.compare]
@@ -136,12 +136,12 @@ theorem Runs.choose (step : Runs sys (eval m e) s (.ok v) u)
 /-- The selected proof may use the type fact. Neither branch is run
 twice and both start in the post-state of the tested expression. -/
 theorem Runs.narrow (step : Runs sys (eval m e) s (.ok v) u)
-    (hit : classify m v = k → Runs sys (eval m yes) u (.ok x) t)
-    (miss : classify m v ≠ k → Runs sys (eval m no) u (.ok x) t) :
+    (hit : classify m u.heap v = k → Runs sys (eval m yes) u (.ok x) t)
+    (miss : classify m u.heap v ≠ k → Runs sys (eval m no) u (.ok x) t) :
     Runs sys (eval m (.choose (.binary .eq (.typeOf e) (.lit k.literal)) yes no))
       s (.ok x) t := by
   apply Runs.choose (step.typeIs k)
-  by_cases h : classify m v = k
+  by_cases h : classify m u.heap v = k
   · rw [decide_eq_true h]; exact hit h
   · rw [decide_eq_false h]; exact miss h
 

@@ -38,8 +38,8 @@ def species (m : Module) (i : Nat) : Action Unit :=
         if reaches (Module.arrayProto m) = some true || reaches 0 = some false then Act.pure ()
         else .blocked "non-array legacy constructor"
 
-def callable (m : Module) : Val → Bool
-  | .object i => (Module.callableAt m i).isSome
+def callable (m : Module) (h : Heap) : Val → Bool
+  | .object i => (Module.callableIn m h i).isSome
   | _ => false
 
 def allocate (m : Module) (i n : Nat) : Action Nat :=
@@ -58,7 +58,7 @@ def active (m : Module) : Effects World Request where
   get := Act.readAt m
   has := Callback.has
   convert := Callback.convert
-  callable := fun v => .done (Callback.callable m v)
+  callable := fun v => .read fun s => .done (Callback.callable m s.heap v)
   invoke := fun f => Act.invoke f.callback f.thisArg f.args
   allocate := Callback.allocate m
   create := ArrayStore.create
@@ -101,7 +101,7 @@ theorem Loop.scan_succ (q : Loop) (m : Module) (p : Progress) (pos n : Nat) :
 def Loop.run (q : Loop) (m : Module) := q.scan m q.start 0 q.length
 
 def ready (m : Module) (r : Objects.ArrayCallback.Request) (i n : Nat) : Action Loop :=
-  Algorithm.select (allocate m) (callable m r.callback) r i n
+  .read fun s => Algorithm.select (allocate m) (callable m s.heap r.callback) r i n
 
 def prepare (m : Module) (r : Objects.ArrayCallback.Request) : Action Loop :=
   Algorithm.prepare (active m) r

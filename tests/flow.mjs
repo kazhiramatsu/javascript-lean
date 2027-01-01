@@ -11,6 +11,7 @@ import { copy } from "../examples/flow/assign.mjs";
 import { replace } from "../examples/flow/replace.mjs";
 import { even, odd } from "../examples/flow/parity.mjs";
 import { bump, read, write } from "../examples/flow/bump.mjs";
+import { makeCounter } from "../examples/flow/counter.mjs";
 import { count } from "../examples/flow/count.mjs";
 import { get, set, raise, ignore } from "../examples/flow/accessors.mjs";
 import { safe as linked } from "../examples/flow/linked.mjs";
@@ -39,7 +40,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Linked"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -167,7 +168,8 @@ for (const n of depths) {
   assert.equal(odd(n), n % 2n === 1n);
 }
 // The snippets below are checked-in regression inputs, never proof or user input.
-const controls = readFileSync("tests/FlowArrayTests.lean", "utf8");
+const controls = ["FlowArrayTests", "FlowClosureTests"].map(name =>
+  readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
 for (const [, name, quoted, result] of controls.matchAll(
   /^theorem (\w+) :\n    observe (".*") =\n      (.*?) := by kernel_rfl$/gm,
@@ -182,7 +184,18 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared, 30);
+assert.equal(compared, 60);
+let counterCalls = 0;
+for (const seed of inputs) {
+  const a = makeCounter(seed);
+  const b = makeCounter(seed, -1n);
+  assert.notEqual(a, b);
+  for (let k = 1n; k <= 32n; k++) {
+    assert.equal(a.call(parent, seed, k), seed + k);
+    if (k % 4n === 0n) assert.equal(b(), seed + k / 4n);
+    counterCalls += k % 4n === 0n ? 2 : 1;
+  }
+}
 const cases = [[], Array(4), [, 2n, , -3n], inputs.slice(1), [1n, , , ], [3n, -2n]];
 for (const xs of cases) {
   const before = xs.slice();
@@ -197,6 +210,6 @@ for (const xs of cases) {
 }
 assert.throws(() => ratios([2n, , 0n]), RangeError);
 assert.throws(() => ratios([2n, 3]), TypeError);
-const observations = compared + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 2 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
+const observations = compared + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 2 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

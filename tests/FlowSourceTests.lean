@@ -50,11 +50,22 @@ theorem assignment :
         (.choose x y (.assign z (.unary .voidOp (.lit (num 0))))))) := by kernel_rfl
 
 
+theorem arrow_names :
+    returned "x=() => y" =
+      some (.assign x ((Expr.arrow [] [.ret y] (some [])).namedLocal "x")) ∧
+    returned "(x)=() => y" =
+      some (.assign x (.arrow [] [.ret y] (some []))) ∧
+    returned "x??=v => {return v}" =
+      some (.modify .coalesce x ((Expr.arrow ["v"] [.ret (.ident "v")] (some [])).namedLocal "x")) ∧
+    returned "(x)||=() => z" =
+      some (.modify .orOp x (.arrow [] [.ret z] (some []))) := by
+  exact ⟨by kernel_rfl,by kernel_rfl,by kernel_rfl,by kernel_rfl⟩
+
 theorem loop_and_cleanup :
     body "for(let i=0n;i<x;i=i+1n){try{continue;}catch(e){throw e;}finally{y[i]=z;}}" =
       some [.block [.declare true "i" (.lit (big 0)),
         .forLoop (.binary .lt (.ident "i") x)
-          (.assign (.ident "i") (.binary .add (.ident "i") (.lit (big 1))))
+          (.nextBinding "i" (.assign (.ident "i") (.binary .add (.ident "i") (.lit (big 1)))))
           (.block [.cleanup (.handle (.block [.nextLoop]) (some "e")
             (.block [.raise (.ident "e")]))
             (.block [.expr (.assign (.index y (.ident "i")) z)])])]] := by kernel_rfl
@@ -125,6 +136,8 @@ theorem grammar_rejections :
       "if(x)return x else return y", "return x ?? x || x", "return x && x ?? x", "return x ?? x && x",
       "return {__proto__:x, __proto__:null}", "return {'__pro\\u0074o__':x,__proto__:x}",
       "return {[x]}", "return {missing}", "return {default}", "return {[missing]:x}",
+      "return x\n=>x", "return (x)/*\n*/=>x", "return (x+y)=>x",
+      "return (x,,)=>x", "return x=>", "return ()=>{return x}()",
       "return x()=x", "return x==x", "try{}", "const c;", "for(;;++1){}",
       "x++=1", "x++.a", "(x+x)++", "return ++x++", "f++", "x ??= missing" ].all bad = true := by
   kernel_rfl
@@ -133,6 +146,8 @@ theorem scope_rejections :
     [ "break", "continue", "if(false){return missing}", "return; x = absent",
       "let x", "let i=i;", "{x;let x;}", "f=x", "let a;const a=1",
       "for(let i=1;;){break}return i", "try{}catch(e){let e;}",
+      "return (a,a)=>a", "return eval=>eval", "return (x)=>{let x}",
+      "return x=>missing", "for(;;){let f=()=>{break}}", "while(x){let f=()=>{continue}}",
       "try{}catch(e){}return e", "let eval;", "let arguments;", "let undefined;" ].all bad = true := by
   kernel_rfl
 
@@ -148,6 +163,7 @@ end JsProof.Flow.SourceTests
 #print axioms JsProof.Flow.SourceTests.precedence
 #print axioms JsProof.Flow.SourceTests.calls_and_keys
 #print axioms JsProof.Flow.SourceTests.assignment
+#print axioms JsProof.Flow.SourceTests.arrow_names
 #print axioms JsProof.Flow.SourceTests.loop_and_cleanup
 #print axioms JsProof.Flow.SourceTests.empty_for
 #print axioms JsProof.Flow.SourceTests.control

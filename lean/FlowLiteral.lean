@@ -1,5 +1,6 @@
 import FlowDefineRules
 import FlowFrames
+import FlowClosure
 
 /-!
 Fresh object literals with ordinary key/value fields. The expression for a
@@ -36,6 +37,17 @@ theorem Runs.literal (fields : Runs sys (members m s.heap.nodes.length fs)
     .read (.write .done)
   exact fresh.thenDo (fields.thenDo .done)
 
+theorem Runs.fieldValue_unchanged (k : Key)
+    (value : Runs sys (eval m a) s (.ok v) s) :
+    Runs sys (fieldValue k a (eval m a)) s (.ok v) s := by
+  cases a with
+  | arrow params body name =>
+    have eq := (value.deterministic (Runs.arrow m params body name)).2
+    have impossible := Closure.fresh s params body name
+    rw [← eq] at impossible
+    exact False.elim (Nat.ne_of_lt (Nat.lt_succ_self _) impossible)
+  | _ => exact value
+
 theorem Runs.field (k : Key)
     (value : Runs sys (eval m a) (extend s o) (.ok v) (extend s o))
     (rest : Runs sys (members m s.heap.nodes.length fs)
@@ -52,7 +64,7 @@ theorem Runs.field (k : Key)
   rw [members]
   apply raw.thenDo
   rw [Act.toKey,staticKey]
-  exact value.thenDo (write.thenDo rest)
+  exact (value.fieldValue_unchanged k).thenDo (write.thenDo rest)
 
 theorem Runs.assignMemberError {err : Abrupt}
     (base : Runs sys (eval m a) s (.ok (.object i)) u)

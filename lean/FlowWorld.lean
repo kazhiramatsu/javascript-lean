@@ -10,19 +10,11 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow
 
-structure Cell where
-  name : String
-  value : Val
-  mutable : Bool
-  deriving Repr, DecidableEq, Lean.ToExpr
-
-abbrev Frame := List Cell
-
 structure World where
   heap : Heap
   frames : List Frame := []
   receiver : Val := .undef
-  deriving Repr, DecidableEq, Lean.ToExpr
+  deriving Repr, Lean.ToExpr
 
 /-- The caller saves its lexical environment but shares the object store. -/
 inductive Request where
@@ -39,30 +31,41 @@ namespace Env
 
 def params : List String → List Val → Frame
   | [], _ => []
-  | x::xs, [] => ⟨x,.undef,true⟩ :: params xs []
+  | x::xs, [] => ⟨x,.direct .undef,true⟩ :: params xs []
   | x::xs, v::vs => ⟨x,v,true⟩ :: params xs vs
 
-def find (name : String) : List Frame → Option Val
+def find (name : String) : List Frame → Option Cell
   | [] => none
   | frame :: rest =>
     match frame.find? (fun c => c.name == name) with
-    | some cell => some cell.value
+    | some cell => some cell
     | none => find name rest
 
-def writeFrame (name : String) (v : Val) : Frame → Option (Exit Frame)
+def read (cells : List Val) : Place → Option Val
+  | .direct v => some v
+  | .shared i => Module.entryAt cells i
+
+/-- Return the location of a captured binding separately. In that case the
+shared write occurs exactly once, after resolution in the nearest frame. -/
+def writeFrame (name : String) (v : Val) : Frame → Option (Exit (Frame × Option Nat))
   | [] => none
   | cell :: rest =>
     if cell.name == name then
-      if cell.mutable then some (.ok ({cell with value := v} :: rest))
-      else some (.error .typeError)
-    else (writeFrame name v rest).map fun r => r.map (cell :: ·)
+      if !cell.mutable then some (.error .typeError)
+      else match cell.place with
+        | .direct _ => some (.ok ({cell with place := .direct v} :: rest, none))
+        | .shared i => some (.ok (cell :: rest, some i))
+    else (writeFrame name v rest).map fun r => r.map fun (tail,id) => (cell :: tail,id)
 
-def write (name : String) (v : Val) : List Frame → Option (Exit (List Frame))
+def write (name : String) (v : Val) : List Frame → Option (Exit (List Frame × Option Nat))
   | [] => none
   | frame :: rest =>
     match writeFrame name v frame with
-    | none => (write name v rest).map fun r => r.map (frame :: ·)
-    | some r => some (r.map (· :: rest))
+    | none => (write name v rest).map fun r => r.map fun (fs,id) => (frame :: fs,id)
+    | some r => some (r.map fun (f,id) => (f :: rest,id))
+
+def replaceCell (h : Heap) (i : Nat) (v : Val) : Heap :=
+  {h with extra := {h.extra with cells := h.extra.cells.set i v}}
 
 end Env
 
@@ -78,10 +81,10 @@ def initial (m : Module) : World := { heap := initialHeap m }
 
 def lookup (m : Module) (s : World) (x : String) : Option Val :=
   match Env.find x s.frames with
-  | some v => some v
+  | some c => Env.read s.heap.extra.cells c.place
   | none => (resolve m x).map Objects.Value.object
 
-def typeName (m : Module) : Val → String
+def typeName (m : Module) (h : Heap) : Val → String
   | .primitive .undef => "undefined"
   | .primitive .null => "object"
   | .primitive (.flag _) => "boolean"
@@ -89,9 +92,9 @@ def typeName (m : Module) : Val → String
   | .primitive (.big _) => "bigint"
   | .primitive (.text _) => "string"
   | .symbol _ => "symbol"
-  | .object id => if (callableAt m id).isSome then "function" else "object"
+  | .object id => if (callableIn m h id).isSome then "function" else "object"
 
-def typeOf (m : Module) (v : Val) : Val := text ((bytes (typeName m v)).map Char.toNat)
+def typeOf (m : Module) (h : Heap) (v : Val) : Val := text ((bytes (typeName m h v)).map Char.toNat)
 
 end Module
 
@@ -134,7 +137,11 @@ def assignLocal (name : String) (v : Val) : Action Val :=
     match Env.write name v s.frames with
     | none => .blocked "invalid assignment reference"
     | some (.error e) => stop e
-    | some (.ok frames) => .write {s with frames} (pure v)
+    | some (.ok (frames,none)) => .write {s with frames} (pure v)
+    | some (.ok (frames,some i)) =>
+      if i < s.heap.extra.cells.length then
+        .write {s with frames, heap := Env.replaceCell s.heap i v} (pure v)
+      else .blocked "dangling captured binding"
 
 /-- Drop the block's own frame on every completion. Updating a variable
 declared in an outer frame is observable after leaving the block. -/

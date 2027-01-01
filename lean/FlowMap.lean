@@ -33,7 +33,8 @@ theorem Pointwise.step (f : Pointwise sys i fn n xs ys) (src : Source m h i n xs
     rw [seen] at slot
     obtain ⟨y,eq,called⟩ := f.call k x inside seen
     obtain ⟨u,written,valid⟩ := part.push (sys := sys) (s := s) src.small inside eq
-    exact ⟨u,tapped src.ordinary slot (called s) written n,valid⟩
+    have ordinary := (part.extendsHeap.callable m i).trans src.ordinary
+    exact ⟨u,tapped ordinary slot (called s) written n,valid⟩
 
 theorem Pointwise.scan (f : Pointwise sys i fn n xs ys) (src : Source m h i n xs)
     (part : Partial m h s.heap n k ys) {count : Nat} (atEnd : k + count = n) :

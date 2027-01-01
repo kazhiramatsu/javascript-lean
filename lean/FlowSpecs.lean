@@ -3,6 +3,7 @@ import FlowProfileCompose
 import FlowGraph
 import FlowCopy
 import FlowInstall
+import FlowCallable
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
 set_option Elab.async false

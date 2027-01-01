@@ -12,7 +12,7 @@ def access := Descriptor.accessor (some 1) (some 2) true true
 
 -- The lookup can reach an inherited getter. The original base is this.
 def target (h : Heap) (i : Nat) : Prop :=
-  Module.callableAt m i = none ∧
+  Module.callableIn m h i = none ∧
     ∃ owner, Search h i field h.nodes.length (some ⟨owner,access⟩)
 
 def getter : Contract where

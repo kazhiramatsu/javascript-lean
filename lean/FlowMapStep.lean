@@ -48,7 +48,7 @@ theorem skipped
     absent.thenDo .done
   exact observe.thenDo .done
 
-theorem tapped (plain : Module.callableAt m i = none)
+theorem tapped (plain : Module.callableIn m s.heap i = none)
     (data : Slot s.heap i k (some x))
     (called : Runs sys (.send (.invoke fn .undef [x,num k,.object i])) s (.ok y) s)
     (stored : Runs sys (ArrayStore.create r k y) s (.ok ()) {s with heap := t}) (n : Nat) :

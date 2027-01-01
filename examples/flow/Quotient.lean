@@ -98,7 +98,7 @@ def fourth : Decl := ⟨"fromUnknown", ["x"], true, [
     (.block [.ret (.lit (.primitive .null))]) .skip,
   .ret (.call (.ident "safe") [.ident "x"])]⟩
 
-theorem other {x : Val} (bad : classify m x ≠ .bigint) :
+theorem other {h : Heap} {x : Val} (bad : classify m h x ≠ .bigint) :
     answer x = .ok (.primitive .null) := by
   cases x with
   | primitive d =>
@@ -117,9 +117,9 @@ theorem goodUnknown : Satisfies m contracts fourth fromUnknown := by
   have lookup : Runs (guarded m contracts) (eval m (.ident "x")) s (.ok x) s :=
     .localValue rfl
   have test := lookup.typeIsNot .bigint
-  by_cases isBig : classify m x = .bigint
+  by_cases isBig : classify m s.heap x = .bigint
   · rw [decide_eq_true isBig] at test
-    obtain ⟨z,rfl⟩ := (classify_bigint m x).mp isBig
+    obtain ⟨z,rfl⟩ := (classify_bigint m s.heap x).mp isBig
     apply wp.statement (t := s)
     · exact Runs.branch test .done
     apply wp.read.mpr

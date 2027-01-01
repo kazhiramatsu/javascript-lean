@@ -82,9 +82,12 @@ def readOwn (id : Nat) (d : Descriptor) : Action Val :=
 
 def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
-    match Module.callableAt m id with
+    match Module.callableIn m s.heap id with
     | some fn =>
-      if k = key "name" then pure (text fn.functionName)
+      if k = key "name" then
+        match fn.functionName with
+        | some name => pure (text name)
+        | none => .blocked "unknown function name"
       else if k = key "length" then pure (num fn.arity)
       else .blocked "function property"
     | none =>
@@ -99,13 +102,13 @@ def changeProto (m : Module) (s : World) (id : Nat) (v : Val) : Action Val :=
   | some proposed =>
     if id = Module.arrayProto m && proposed != some 0 then
       .blocked "intrinsic array prototype chain"
-    else if proposed.any (fun i => (Module.callableAt m i).isSome) then
+    else if proposed.any (fun i => (Module.callableIn m s.heap i).isSome) then
       .blocked "prototype is a function"
     else writeResult s v (Objects.Prototypes.Change.update 0 s.heap id proposed)
 
 def writeAt (m : Module) (id : Nat) (k : Key) (v : Val) : Action Val :=
   .read fun s =>
-    if (Module.callableAt m id).isSome then .blocked "function property"
+    if (Module.callableIn m s.heap id).isSome then .blocked "function property"
     else
       let data := if isArray s.heap id then ArrayStore.write s id k v
         else writeResult s v (Objects.writeData s.heap k v (.object id))

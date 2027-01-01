@@ -203,6 +203,10 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
             include_str!("../tests/FlowArrayTests.lean"),
         ),
         (
+            "FlowClosureTests",
+            include_str!("../tests/FlowClosureTests.lean"),
+        ),
+        (
             "FlowDescriptorTests",
             include_str!("../tests/FlowDescriptorTests.lean"),
         ),

@@ -13,7 +13,7 @@ namespace Graph
 
 def extend : Bindings → Frame → Frame
   | [], f => f
-  | (x,i) :: more, f => extend more (⟨x,.object i,false⟩ :: f)
+  | (x,i) :: more, f => extend more (⟨x,.direct (.object i),false⟩ :: f)
 
 variable {m : Module} {sys : Machine} {h : Heap} {r : Val} {frame : Frame}
   {xs : Bindings} {ss : List Stmt} {o : Exit Unit} {t : World}
@@ -26,7 +26,7 @@ theorem install_iff :
   | cons x more ih =>
     obtain ⟨name,i⟩ := x
     have fresh : Runs sys (exec m (.declare false name (.lit (.object i)))) ⟨h,[frame],r⟩
-        (.ok ()) ⟨h,[⟨name,.object i,false⟩ :: frame],r⟩ := .read (.write .done)
+        (.ok ()) ⟨h,[⟨name,.direct (.object i),false⟩ :: frame],r⟩ := .read (.write .done)
     rw [install,List.cons_append,extend,← ih]
     constructor
     · intro ran

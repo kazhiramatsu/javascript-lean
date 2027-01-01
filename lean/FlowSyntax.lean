@@ -54,27 +54,57 @@ def ObjectMethod.parse (k : Key) : Option ObjectMethod :=
     .assign, .create, .isValue, .hasOwn, .getProto, .setProto, .extensible,
     .preventExtensions].find? fun tag => decide (tag.property = k)
 
-inductive Expr where
-  | lit (v : Val)
-  | ident (name : String)
-  | self
-  | typeOf (arg : Expr)
-  | unary (op : Unary) (arg : Expr)
-  | binary (op : Binary) (left right : Expr)
-  | choose (test yes no : Expr)
-  | get (base : Expr) (field : Key)
-  | index (base field : Expr)
-  | call (target : Expr) (args : List Expr)
-  | objectCall (method : ObjectMethod) (args : List Expr)
-  | isArrayCall (args : List Expr)
-  | array (items : List (Option Expr))
-  | assign (target value : Expr)
-  | modify (op : Binary) (target value : Expr)
-  | update (increment returnOld : Bool) (target : Expr)
-  /-- None denotes the literal prototype setter. Even a computed key
-  that evaluates to "__proto__" still creates a data property. -/
-  | record (fields : List (Option Expr × Expr))
-  deriving Repr, Lean.ToExpr, Inhabited
+mutual
+  inductive Expr where
+    | lit (v : Val)
+    | ident (name : String)
+    | self
+    | arrow (params : List String) (body : List Stmt) (name : Option Values.Text)
+    /-- A let loop creates its next binding just before evaluating update. -/
+    | nextBinding (name : String) (update : Expr)
+    | typeOf (arg : Expr)
+    | unary (op : Unary) (arg : Expr)
+    | binary (op : Binary) (left right : Expr)
+    | choose (test yes no : Expr)
+    | get (base : Expr) (field : Key)
+    | index (base field : Expr)
+    | call (target : Expr) (args : List Expr)
+    | objectCall (method : ObjectMethod) (args : List Expr)
+    | isArrayCall (args : List Expr)
+    | array (items : List (Option Expr))
+    | assign (target value : Expr)
+    | modify (op : Binary) (target value : Expr)
+    | update (increment returnOld : Bool) (target : Expr)
+    /-- None denotes the literal prototype setter. Even a computed key
+    that evaluates to "__proto__" still creates a data property. -/
+    | record (fields : List (Option Expr × Expr))
+    deriving Repr, Lean.ToExpr, Inhabited
+
+  inductive Stmt where
+    | skip
+    | expr (value : Expr)
+    | declare (writable : Bool) (name : String) (init : Expr)
+    | block (body : List Stmt)
+    | branch (test : Expr) (yes no : Stmt)
+    | loop (test : Expr) (body : Stmt)
+    | forLoop (test update : Expr) (body : Stmt)
+    | ret (value : Expr)
+    | raise (value : Expr)
+    | handle (body : Stmt) (binding : Option String) (handler : Stmt)
+    | cleanup (body after : Stmt)
+    | breakLoop
+    | nextLoop
+    deriving Repr, Lean.ToExpr, Inhabited
+end
+
+/-- Infer a name only for an anonymous definition, never for an
+expression that happens to produce a function object. -/
+def Expr.named (name : Option Values.Text) : Expr → Expr
+  | .arrow params body _ => .arrow params body name
+  | other => other
+
+def Expr.namedLocal (name : String) (e : Expr) :=
+  e.named (some ((bytes name).map Char.toNat))
 
 def Expr.application (callee : Expr) (args : List Expr) : Expr :=
   match callee with
@@ -85,22 +115,6 @@ def Expr.application (callee : Expr) (args : List Expr) : Expr :=
     | some op => .objectCall op args
     | none => .call callee args
   | _ => .call callee args
-
-inductive Stmt where
-  | skip
-  | expr (value : Expr)
-  | declare (writable : Bool) (name : String) (init : Expr)
-  | block (body : List Stmt)
-  | branch (test : Expr) (yes no : Stmt)
-  | loop (test : Expr) (body : Stmt)
-  | forLoop (test update : Expr) (body : Stmt)
-  | ret (value : Expr)
-  | raise (value : Expr)
-  | handle (body : Stmt) (binding : Option String) (handler : Stmt)
-  | cleanup (body after : Stmt)
-  | breakLoop
-  | nextLoop
-  deriving Repr, Lean.ToExpr, Inhabited
 
 structure Decl where
   name : String

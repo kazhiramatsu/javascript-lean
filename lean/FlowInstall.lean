@@ -12,7 +12,7 @@ open Objects (Object Descriptor)
 open Objects.Properties (Field Fields)
 
 structure Vacant (m : Module) (h : Heap) (i : Nat) (o : Object) (k : Key) : Prop where
-  ordinary : Module.callableAt m i = none
+  ordinary : Module.callableIn m h i = none
   distinct : i ≠ 0
   node : h.node i = some o
   absent : o.own k = none
@@ -33,7 +33,7 @@ theorem Vacant.after (slot : Vacant m h i o k) (next : Descriptor) :
 theorem Vacant.install (slot : Vacant m s.heap i o k) (valid : d.valid = true) :
     Runs sys (Defs.install m i k d) s (.ok (.object i))
       {s with heap := updateOwn s.heap i o k d.complete} := by
-  have supported : (decide (i = 0) && Act.hiddenRootKey k || Defs.callable m i) = false := by
+  have supported : (decide (i = 0) && Act.hiddenRootKey k || Defs.callable m s.heap i) = false := by
     rw [decide_eq_false slot.distinct,Defs.callable,slot.ordinary]
     rfl
   apply (Defs.install_iff supported slot.plain).mpr
@@ -60,14 +60,14 @@ theorem literal
   apply Runs.literal
   exact Runs.field _ load (Runs.field _ save .done)
 
-theorem convert (ext : Extension m s.heap) (first : Defs.callable m g = true)
-    (second : Defs.callable m p = true) :
+theorem convert (ext : Extension m s.heap) (first : Defs.callable m s.heap g = true)
+    (second : Defs.callable m s.heap p = true) :
     Runs sys (Defs.toFields m (.object s.heap.nodes.length))
       (extend s (pair g p)) (.ok (fields g p)) (extend s (pair g p)) := by
   let a := pair g p
   let z := extend s a
   let j := s.heap.nodes.length
-  have ordinary : Module.callableAt m j = none := ext.fresh a
+  have ordinary : Module.callableIn m z.heap j = none := ext.freshObject a
   have node : z.heap.node j = some a := s.heap.node_allocate a
   have get : Own m z.heap j a Field.getter.key (.fresh (.object g)) := ⟨ordinary,node,rfl,ext.untagged⟩
   have put : Own m z.heap j a Field.setter.key (.fresh (.object p)) := ⟨ordinary,node,rfl,ext.untagged⟩
@@ -75,21 +75,23 @@ theorem convert (ext : Extension m s.heap) (first : Defs.callable m g = true)
       Runs sys (Defs.fetch m j {} f) z (.ok {}) z :=
     Defs.skip (Extension.field_absent (s := s) ext rfl absent)
   change Runs sys (Defs.toFields m (.object j)) z _ z
-  rw [Defs.toFields,Defs.callable,ordinary]
+  rw [Defs.toFields,Runs.read_iff,Defs.callable,ordinary]
   apply Defs.convert_iff.mpr
   refine .next (missing .enumerable rfl) (.next (missing .configurable rfl)
     (.next (missing .value rfl) (.next (missing .writable rfl)
       (.next (u := z) (e := {getter := some (some g)}) ?_ (.next ?_ (.done rfl))))))
   · apply Defs.read (x := .object g) get.lookup .done
+    have first : Defs.callable m z.heap g = true := first
     rw [Field.fill,Objects.Properties.functionId,first]; rfl
   · apply Defs.read (x := .object p) put.lookup .done
+    have second : Defs.callable m z.heap p = true := second
     rw [Field.fill,Objects.Properties.functionId,second]; rfl
 
 def installed (h : Heap) (i : Nat) (o : Object) (k : Key) (g p : Nat) :=
   updateOwn (h.allocate (pair g p)).2 i o k (.accessor (some g) (some p) false false)
 
 theorem define (ext : Extension m s.heap) (slot : Vacant m s.heap i o k)
-    (first : Defs.callable m g = true) (second : Defs.callable m p = true) :
+    (first : Defs.callable m s.heap g = true) (second : Defs.callable m s.heap p = true) :
     Runs sys (Defs.one m (.object i) (keyValue k) (.object s.heap.nodes.length))
       (extend s (pair g p)) (.ok (.object i)) {s with heap := installed s.heap i o k g p} := by
   rw [Defs.one,Act.toKey,staticKey]

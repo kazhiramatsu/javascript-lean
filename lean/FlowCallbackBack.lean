@@ -59,13 +59,16 @@ theorem invoke (call : Objects.ArrayCallback.Invocation) :
 theorem ready (r : Input) (i len : Nat) :
     Reflects m s (Callback.ready m r i len)
       (fun n h => Objects.ArrayCallback.ready (opsFor m s n) r i len h) (inflate m s) := by
-  have ok (n : Nat) (h : Heap) : (opsFor m s n).callable h r.callback = callable m r.callback := rfl
-  rw [Callback.ready,Algorithm.select]
-  split
+  have ok (n : Nat) (h : Heap) : (opsFor m s n).callable h r.callback = callable m h r.callback := rfl
+  rw [Callback.ready]
+  intro h res u ran
+  rw [Runs.read_iff,Algorithm.select] at ran
+  dsimp only at ran
+  split at ran
   · next yes =>
     cases hit : r.method.allocation len with
     | none =>
-      intro h res u ran
+      rw [hit] at ran
       obtain ⟨eq,rfl⟩ := Runs.done_iff.mp ran
       cases res <;> cases eq
       refine ⟨rfl,0,fun n _ => ?_⟩
@@ -73,18 +76,17 @@ theorem ready (r : Input) (i len : Nat) :
       rw [Objects.ArrayCallback.ready,ok,ite_eq_left yes,hit]
       rfl
     | some size =>
+      rw [hit] at ran
       have build := (allocate m s i size).map
         (cont := fun a => (⟨r,i,len,some a⟩ : Loop))
         (next := fun n a => (⟨opsFor m s n,r,i,len,some a⟩ : Model))
         (g := inflate m s) (fun _ _ => rfl)
-      intro h res u ran
       obtain ⟨eq,bound,later⟩ := build _ _ _ ran
       refine ⟨eq,bound,fun n large => ?_⟩
       dsimp only
       rw [Objects.ArrayCallback.ready,ok,ite_eq_left yes,hit]
       exact later n large
   · next no =>
-    intro h res u ran
     obtain ⟨eq,rfl⟩ := Runs.done_iff.mp ran
     cases res <;> cases eq
     refine ⟨rfl,0,fun n _ => ?_⟩

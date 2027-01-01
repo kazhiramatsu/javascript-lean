@@ -17,7 +17,7 @@ open Objects.Properties (Fields Entries)
 open Objects.Assign (lengthKey indexKey)
 
 def append (h : Heap) (o : Object) : Heap :=
-  { (h.allocate o).2 with extra := {arrays := h.nodes.length :: h.extra.arrays} }
+  { (h.allocate o).2 with extra := {h.extra with arrays := h.nodes.length :: h.extra.arrays} }
 
 def fresh (m : Module) (h : Heap) (n : Nat) : Heap :=
   append h (build (some (Module.arrayProto m)) n [])

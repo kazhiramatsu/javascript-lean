@@ -100,7 +100,7 @@ theorem source (m : Module) (small : xs.length ≤ maxLength) :
     Objects.Heap.allocate_preserves (Module.initial_array m) _
   have input := allocated m xs
   obtain ⟨addr,len⟩ := positions m xs
-  refine ⟨(Extension.initial m).fresh (array m xs),small,?_,?_,.inr ⟨?_,?_⟩,?_⟩
+  refine ⟨(Extension.initial m).freshObject (array m xs),small,?_,?_,.inr ⟨?_,?_⟩,?_⟩
   · refine ⟨Module.arrayProto m,true,false,true,?_⟩
     rw [len]
     exact .parent input (inherited m small rfl (by decide)) rfl (.own parent rfl)

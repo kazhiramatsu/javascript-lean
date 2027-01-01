@@ -83,12 +83,15 @@ private def field (parse : Parse) (ts : Tokens) :
     let (k, rest) ← parse 1 more
     let tail ← expect .rb "expected ']' after computed name" rest
     let (v, left) ← parse 1 (← expect .colon "expected ':' after computed name" tail)
-    return ((some k.value, v.value), left)
+    return ((some k.value, v.value.named none), left)
   let (k, rest) ← property ts
   if let ⟨.colon,_,_⟩ :: more := rest then
     let (v, tail) ← parse 1 more
     let name := if k = key "__proto__" then none else some (Expr.lit (keyValue k))
-    return ((name, v.value), tail)
+    let hint := match name, k with
+      | some _, .string units => some units
+      | _, _ => some []
+    return ((name, v.value.named hint), tail)
   let ⟨.word x,_,_⟩ :: _ := ts | failAt rest "missing property value"
   if !identifier x then failAt ts "invalid shorthand identifier"
   return ((some (.lit (keyValue k)), if x = "undefined" then .lit .undef else .ident x), rest)
@@ -146,21 +149,28 @@ private def atom (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × 
     return (.record xs, tail)
   | _ => failAt ts "expected an expression"
 
-private def more (parse : Parse) (floor : Nat) : Nat → Part → Read Part
+/-- Parentheses preserve assignment references but the grouped left
+side does not satisfy IsIdentifierRef for function name inference. -/
+private def inferLocal (direct : Bool) (left right : Expr) : Expr :=
+  match direct, left with
+  | true, .ident x => right.namedLocal x
+  | _, _ => right
+
+private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part → Read Part
   | 0, _, ts => failAt ts "expression limit"
   | _+1, left, [] => .ok (left, [])
   | n+1, left, t :: ts => do
     match t.kind with
     | .dot =>
       let ⟨.word name,_,_⟩ :: rest := ts | failAt ts "expected a property name after '.'"
-      more parse floor n ⟨.get left.value (key name), none⟩ rest
+      more parse floor false n ⟨.get left.value (key name), none⟩ rest
     | .lb =>
       let (field, tail) ← parse 1 ts
       let rest ← expect .rb "expected ']' after property expression" tail
-      more parse floor n ⟨.index left.value field.value, none⟩ rest
+      more parse floor false n ⟨.index left.value field.value, none⟩ rest
     | .lp =>
       let (args, tail) ← arguments parse n ts
-      more parse floor n ⟨Expr.application left.value args, none⟩ tail
+      more parse floor false n ⟨Expr.application left.value args, none⟩ tail
     | .op op =>
       let power := precedence op
       if power < floor then return (left, t :: ts)
@@ -168,7 +178,7 @@ private def more (parse : Parse) (floor : Nat) : Nat → Part → Read Part
       let tag := family op
       if conflicts tag left.nullish || conflicts tag right.nullish then
         failAt (t :: ts) "parenthesize a mix of '??' and '&&' or '||'"
-      more parse floor n ⟨.binary op left.value right.value, tag⟩ rest
+      more parse floor false n ⟨.binary op left.value right.value, tag⟩ rest
     | .question =>
       if 2 < floor then return (left, t :: ts)
       let (yes, tail) ← parse 1 ts
@@ -180,27 +190,57 @@ private def more (parse : Parse) (floor : Nat) : Nat → Part → Read Part
       let out := Part.mk (.update increment true left.value) none
       match ts with
       | ⟨.dot,_,_⟩ :: _ | ⟨.lp,_,_⟩ :: _ | ⟨.lb,_,_⟩ :: _ => return (out, ts)
-      | _ => more parse floor n out ts
+      | _ => more parse floor false n out ts
     | .modify op =>
       if 1 < floor then return (left, t :: ts)
       if !target left.value then failAt (t :: ts) "invalid assignment target"
       let (right, rest) ← parse 1 ts
-      return (⟨.modify op left.value right.value, none⟩, rest)
+      let value := if (family op).isSome then inferLocal direct left.value right.value else right.value
+      return (⟨.modify op left.value value, none⟩, rest)
     | .eq =>
       if 1 < floor then return (left, t :: ts)
       if !target left.value then failAt (t :: ts) "invalid assignment target"
       let (right, rest) ← parse 1 ts
-      return (⟨.assign left.value right.value, none⟩, rest)
+      return (⟨.assign left.value (inferLocal direct left.value right.value), none⟩, rest)
     | _ => return (left, t :: ts)
 
-private def climb : Nat → Parse
+/-- Look ahead through a simple parameter list only when the closing
+parenthesis is immediately followed by => without a line terminator. A
+failed lookahead leaves the ordinary parenthesized expression untouched. -/
+private def arrowParameters : Nat → Tokens → Option (List String × Tokens)
+  | 0, _ => none
+  | _+1, ⟨.rp,_,_⟩ :: ⟨.arrow,_,false⟩ :: ts => some ([],ts)
+  | _+1, ⟨.word x,_,_⟩ :: ⟨.rp,_,_⟩ :: ⟨.arrow,_,false⟩ :: ts => some ([x],ts)
+  | n+1, ⟨.word x,_,_⟩ :: ⟨.comma,_,_⟩ :: ts =>
+    (arrowParameters n ts).map fun p => (x :: p.1,p.2)
+  | _+1, _ => none
+
+private def arrowHead (budget : Nat) : Tokens → Option (List String × Tokens)
+  | ⟨.word x,_,_⟩ :: ⟨.arrow,_,false⟩ :: ts => some ([x],ts)
+  | ⟨.lp,_,_⟩ :: ts => arrowParameters budget ts
+  | _ => none
+
+private def concise (block : Read (List Stmt)) (parse : Parse) : Read (List Stmt)
+  | ⟨.lc,_,_⟩ :: rest => block rest
+  | ts => do
+    let (e, tail) ← parse 1 ts
+    return ([.ret e.value], tail)
+
+private def climb (block : Read (List Stmt)) : Nat → Parse
   | 0, _, ts => failAt ts "expression nesting limit"
   | n+1, floor, ts => do
-    let (first, rest) ← atom (climb n) (n+1) ts
-    more (climb n) floor (n+1) ⟨first, none⟩ rest
+    if floor = 1 then
+      if let some (params, rest) := arrowHead (n+1) ts then
+        let (body, tail) ← concise block (climb block n) rest
+        return (⟨.arrow params body (some []), none⟩, tail)
+    let (first, rest) ← atom (climb block n) (n+1) ts
+    let direct := match ts with
+      | ⟨.word _,_,_⟩ :: _ => true
+      | _ => false
+    more (climb block n) floor direct (n+1) ⟨first, none⟩ rest
 
-def expression (budget : Nat) (ts : Tokens) : Result (Expr × Tokens) := do
-  let (e, tail) ← climb budget 1 ts
+def expression (block : Read (List Stmt)) (budget : Nat) (ts : Tokens) : Result (Expr × Tokens) := do
+  let (e, tail) ← climb block budget 1 ts
   return (e.value, tail)
 
 end JsProof.Flow.Reader

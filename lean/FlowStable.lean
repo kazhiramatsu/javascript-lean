@@ -1,4 +1,5 @@
 import FlowReflect
+import FlowClosure
 
 /-!
 Primitive operations may mutate the store, call arbitrary functions and
@@ -58,9 +59,16 @@ theorem Stable.request (m : Module) (i : Nat) (v : Val) (args : List Val) :
     | none =>
       rw [builtin] at body
       have result := Runs.read_iff.mp body
-      split at result
-      · cases result; exact ⟨rfl,rfl⟩
-      · cases result
+      cases hit : closureAt s.heap i with
+      | some fn =>
+        rw [hit] at result
+        exact Runs.closure_restore result
+      | none =>
+        rw [hit] at result
+        dsimp only at result
+        split at result
+        · cases result; exact ⟨rfl,rfl⟩
+        · cases result
 
 theorem Stable.invoke (m : Module) (f r : Val) (args : List Val) :
     Stable m (Act.invoke f r args) := by

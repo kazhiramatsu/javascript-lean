@@ -13,7 +13,7 @@ namespace JsProof.Flow
 open Objects (Object Descriptor Search)
 
 structure Own (m : Module) (h : Heap) (i : Nat) (o : Object) (k : Key) (d : Descriptor) : Prop where
-  ordinary : Module.callableAt m i = none
+  ordinary : Module.callableIn m h i = none
   node : h.node i = some o
   field : o.own k = some d
   plain : isArray h i = false
@@ -45,7 +45,7 @@ theorem Own.frame (hit : Own m h i o k d) (d' : Descriptor) :
     rfl,rfl,List.length_set, (hit.after d').node⟩
 
 theorem Runs.readFound {out : Reply}
-    (ordinary : Module.callableAt m i = none)
+    (ordinary : Module.callableIn m s.heap i = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,d⟩))
     (descriptor : Runs sys (Act.readOwn i d) s out t) :
     Runs sys (Act.readAt m i k) s out t := by
@@ -76,7 +76,7 @@ theorem Own.readonly (hit : Own m s.heap i o k (.data x false e c)) (v : Val) :
   exact .done
 
 theorem Runs.getter {out : Reply} {g : Nat} {setter : Option Nat}
-    (ordinary : Module.callableAt m i = none)
+    (ordinary : Module.callableIn m s.heap i = none)
     (path : Search s.heap i k s.heap.nodes.length
       (some ⟨j,.accessor (some g) setter e c⟩))
     (call : Runs sys (.send (.invoke g (.object i) [])) s out t) :
@@ -84,7 +84,7 @@ theorem Runs.getter {out : Reply} {g : Nat} {setter : Option Nat}
   .readFound ordinary path call
 
 theorem Runs.setter {g : Option Nat} {setter : Nat} {out : Reply}
-    (ordinary : Module.callableAt m i = none)
+    (ordinary : Module.callableIn m s.heap i = none)
     (path : Search s.heap i k s.heap.nodes.length
       (some ⟨j,.accessor g (some setter) e c⟩))
     (call : Runs sys (.send (.invoke setter (.object i) [v])) s out t) :
@@ -151,7 +151,7 @@ theorem Own.witness (m : Module) (k : Key) (d : Descriptor) (keyOK : k.Valid)
       exact ⟨keyOK,desc⟩
   let ext := Extension.initial m
   have linked := Objects.Heap.node_allocate (Module.initial m).heap obj
-  refine ⟨_,_,obj,ext.allocate record,⟨obj,linked⟩,ext.fresh obj,linked,?_,ext.untagged⟩
+  refine ⟨_,_,obj,ext.allocate record,⟨obj,linked⟩,ext.freshObject obj,linked,?_,ext.untagged⟩
   change (if k = k then some d else none) = _
   rw [ite_eq_left rfl]
 

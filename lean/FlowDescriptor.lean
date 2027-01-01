@@ -19,7 +19,7 @@ namespace Transfer
 
 def inspect (m : Module) (i : Nat) {A : Type} (f : Object → A) : Action A :=
   .read fun s =>
-    if (Module.callableAt m i).isSome then .blocked "function descriptors"
+    if (Module.callableIn m s.heap i).isSome then .blocked "function descriptors"
     else match s.heap.node i with
       | some o => Act.pure (f o)
       | none => .blocked "missing object"
@@ -39,12 +39,13 @@ end Transfer
 namespace Defs
 open Act (bind pure)
 
-def callable (m : Module) (i : Nat) := (Module.callableAt m i).isSome
+def callable (m : Module) (h : Heap) (i : Nat) := (Module.callableIn m h i).isSome
 
 def fill (m : Module) (d : Fields) (f : Field) (v : Val) : Action Fields :=
-  match f.fill (callable m) d v with
-  | none => Act.stop .typeError
-  | some next => pure next
+  .read fun s =>
+    match f.fill (callable m s.heap) d v with
+    | none => Act.stop .typeError
+    | some next => pure next
 
 def fetch (m : Module) (src : Nat) (d : Fields) (f : Field) : Action Fields :=
   .read fun s =>
@@ -58,8 +59,8 @@ def convert (m : Module) (src : Nat) (d : Fields) : List Field → Action Fields
   | f :: fs => bind (fetch m src d f) fun next => convert m src next fs
 
 def toFields (m : Module) : Val → Action Fields
-  | .object i =>
-    if callable m i then .blocked "function descriptors"
+  | .object i => .read fun s =>
+    if callable m s.heap i then .blocked "function descriptors"
     else convert m i {} Objects.Properties.order
   | _ => Act.stop .typeError
 
@@ -75,18 +76,18 @@ def runHeap (op : Heap → Option (Objects.Outcome Slots Val)) : Action Val :=
     | some r => Act.complete s r
 
 def commit (m : Module) (i : Nat) (ds : Entries) : Action Val :=
-  if i = 0 || callable m i then .blocked "intrinsic descriptor target"
-  else .read fun s =>
-    if isArray s.heap i then
+  .read fun s =>
+    if i = 0 || callable m s.heap i then .blocked "intrinsic descriptor target"
+    else if isArray s.heap i then
       if i = Module.arrayProto m && ds.any (fun p => Act.arrayIntrinsic p.1) then
         .blocked "intrinsic descriptor target"
       else ArrayStore.commit i ds
     else runHeap fun h => Objects.Properties.commit h i ds
 
 def install (m : Module) (i : Nat) (k : Key) (d : Fields) : Action Val :=
-  if i = 0 && Act.hiddenRootKey k || callable m i then .blocked "intrinsic descriptor target"
-  else .read fun s =>
-    if isArray s.heap i then
+  .read fun s =>
+    if i = 0 && Act.hiddenRootKey k || callable m s.heap i then .blocked "intrinsic descriptor target"
+    else if isArray s.heap i then
       if i = Module.arrayProto m && Act.arrayIntrinsic k then .blocked "intrinsic descriptor target"
       else ArrayStore.commit i [(k,d)]
     else runHeap fun h => Objects.Properties.applyOne .object h i k d

@@ -15,7 +15,7 @@ inductive Kind where
   | op (b : Binary)
   | modify (b : Binary)
   | update (increment : Bool)
-  | eq | bang | dot | question | colon | comma | semi
+  | eq | arrow | bang | dot | question | colon | comma | semi
   | lp | rp | lb | rb | lc | rc
   deriving Repr, DecidableEq, Lean.ToExpr
 
@@ -95,8 +95,9 @@ private def token (p : Nat) (c : Char) (cs : List Char) :
   | '&', '&' :: xs => return (.op .andOp, p+2, xs)
   | '|', '|' :: xs => return (.op .orOp, p+2, xs)
   | '?', '?' :: xs => return (.op .coalesce, p+2, xs)
+  | '=', '>' :: xs => return (.arrow, p+2, xs)
   | '*', '*' :: _
-  | '=', '=' :: _ | '!', '=' :: _ | '=', '>' :: _ =>
+  | '=', '=' :: _ | '!', '=' :: _ =>
     reject "flow-token" "unsupported operator" p
   | _, _ =>
     let k ← match c with
