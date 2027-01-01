@@ -86,6 +86,7 @@ import JPreservationBranchSelected
 import JPreservationBranchCompose
 import JPreservationBranchExample
 import JPreservationBranchUse
+import JPreservationHeight
 import JPreservationLoop
 import JPreservationLoopGuards
 import JPreservationLoopPost
@@ -95,6 +96,10 @@ import JPreservationLoopSchedule
 import JPreservationLoopCount
 import JPreservationLoopExample
 import JPreservationLoopUse
+import JPreservationLoopFinite
+import JPreservationLoopRecurrent
+import JPreservationLoopAlways
+import JPreservationLoopAlwaysUse
 import JPreservationCanonical
 import JPreservationCanonicalBranch
 import JPreservationCanonicalExample
@@ -349,6 +354,7 @@ import JPreservationCanonicalUse
 #print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.equivalent
 #print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.exists_unique
 #print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.equivalent
+#print axioms JsProof.JSCert.Typed.Invariant.Control.inspect_layer
 #print axioms JsProof.JSCert.Typed.Invariant.Control.inspect
 #print axioms JsProof.JSCert.Typed.Invariant.Control.reveal
 #print axioms JsProof.JSCert.Typed.Invariant.Control.Bypass.extract
@@ -711,6 +717,15 @@ import JPreservationCanonicalUse
 #print axioms JsProof.JSCert.Typed.Invariant.Branch.condition
 #print axioms JsProof.JSCert.Typed.Invariant.Branch.guarded_shadow
 #print axioms JsProof.JSCert.Typed.Invariant.Branch.two_exits
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Bounded.erase
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Bounded.grow
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Bounded.le
+#print axioms JsProof.JSCert.Typed.Invariant.Control.bounded_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Within.adjust
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Within.erase
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Within.zero
+#print axioms JsProof.JSCert.Typed.Invariant.Control.within_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Control.Bounded.inspect
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.Program.source
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.Program.typed
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.Ready.move
@@ -726,14 +741,25 @@ import JPreservationCanonicalUse
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.choose_eq
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.pending_caught
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.Ready.take
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.afterBreakAt.erase
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.afterContinueAt.erase
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.normal_at
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.normal_test
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.break_at
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.break_test
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.follows_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.followsAt_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.followsAt.erase
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.followsAt.again
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.continue_at
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.continue_test
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.bypass_mode
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.pending_at
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.pending_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.test_at
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.test_iff
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.guard_false
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.guard_at
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.guard_true
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.Iteration.result
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.Iteration.frame
@@ -764,6 +790,23 @@ import JPreservationCanonicalUse
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.resume
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.carry_this
 #print axioms JsProof.JSCert.Typed.Invariant.Loop.stateful
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.Iteration.descend
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.Progress.schedule_at
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.Progress.finite_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.Progress.effect_of_run
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.Recurrent.progress
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.Recurrent.no_schedule
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.Recurrent.no_head
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.Recurrent.no_run
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.Recurrent.no_derivation
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.Recurrent.no_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.continue_statement
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.repeating_body
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.stationary
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.stationary_no_run
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.repeating
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.no_while_answer
+#print axioms JsProof.JSCert.Typed.Invariant.Loop.initial_repeats
 #print axioms JsProof.JSCert.Typed.Invariant.Catch.all_canonical
 #print axioms JsProof.JSCert.Typed.Invariant.Window.reply_typed
 #print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.exact_all

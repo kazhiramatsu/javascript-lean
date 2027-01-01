@@ -61,135 +61,139 @@ structure Bypass (e : E .t_ext_stat) (o : E .t_out) : Prop where
   free : ¬ holds (F.abort_intercepted_stat_1 e)
   allowed : Execution.canPropagate e
 
-inductive Clause (cfg : Input) :
+inductive Layer (child : Judgment → Prop) :
     Tag → E .t_state → E .t_execution_ctx → E .t_ext_stat → E .t_out → Prop where
-  | untracked {s c e o} : Clause cfg .other s c e o
+  | untracked {s c e o} : Layer child .other s c e o
   | red_stat_block_nil (v0 : E .t_state) (v1 : E .t_execution_ctx) :
-      Clause cfg .stat_block v0 v1 (F.stat_block_1 (F.nil_0)) (F.out_ter_2 v0 (F.resvalue_empty_0))
+      Layer child .stat_block v0 v1 (F.stat_block_1 (F.nil_0)) (F.out_ter_2 v0 (F.resvalue_empty_0))
   | red_stat_block_cons (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_stat) (v3 : E (.seq .t_stat)) (v4 : E .t_out) (v5 : E .t_out) :
-      Execution.Derives cfg (.stat v0 v1 (F.stat_block_1 v3) v4) →
-      Execution.Derives cfg (.stat v0 v1 (F.stat_block_1_2 v4 v2) v5) →
-      Clause cfg .stat_block v0 v1 (F.stat_block_1 (F.sym41 v3 (F.sym47 v2 (F.nil_0)))) v5
+      child (.stat v0 v1 (F.stat_block_1 v3) v4) →
+      child (.stat v0 v1 (F.stat_block_1_2 v4 v2) v5) →
+      Layer child .stat_block v0 v1 (F.stat_block_1 (F.sym41 v3 (F.sym47 v2 (F.nil_0)))) v5
   | red_stat_block_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_stat) (v4 : E .t_resvalue) (v5 : E .t_out) (v6 : E .t_out) :
-      Execution.Derives cfg (.stat v1 v2 v3 v6) →
-      Execution.Derives cfg (.stat v1 v2 (F.stat_block_2_2 v4 v6) v5) →
-      Clause cfg .stat_block_1 v0 v2 (F.stat_block_1_2 (F.out_ter_2 v1 v4) v3) v5
+      child (.stat v1 v2 v3 v6) →
+      child (.stat v1 v2 (F.stat_block_2_2 v4 v6) v5) →
+      Layer child .stat_block_1 v0 v2 (F.stat_block_1_2 (F.out_ter_2 v1 v4) v3) v5
   | red_stat_block_2_throw (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E .t_resvalue) :
       ((F.res_type_1 v3) = (F.restype_throw_0)) →
-      Clause cfg .stat_block_2 v0 v2 (F.stat_block_2_2 v4 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 v3)
+      Layer child .stat_block_2 v0 v2 (F.stat_block_2_2 v4 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 v3)
   | red_stat_block_2_not_throw (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E .t_res) (v5 : E .t_resvalue) :
       ((F.res_type_1 v3) ≠ (F.restype_throw_0)) →
       (v4 = (F.res_overwrite_value_if_empty_2 v5 v3)) →
-      Clause cfg .stat_block_2 v0 v2 (F.stat_block_2_2 v5 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 v4)
+      Layer child .stat_block_2 v0 v2 (F.stat_block_2_2 v5 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 v4)
   | red_stat_if (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_stat) (v4 : E (.opt .t_stat)) (v5 : E (.reply .t_value)) (v6 : E .t_out) :
-      Execution.Derives cfg (.spec v0 v1 (F.spec_expr_get_value_conv_2 (F.spec_to_boolean_0) v2) v5) →
-      Execution.Derives cfg (.stat v0 v1 (F.stat_if_1_3 v5 v3 v4) v6) →
-      Clause cfg .stat_if v0 v1 (F.stat_if_3 v2 v3 v4) v6
+      child (.spec v0 v1 (F.spec_expr_get_value_conv_2 (F.spec_to_boolean_0) v2) v5) →
+      child (.stat v0 v1 (F.stat_if_1_3 v5 v3 v4) v6) →
+      Layer child .stat_if v0 v1 (F.stat_if_3 v2 v3 v4) v6
   | red_stat_if_1_true (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_stat) (v4 : E (.opt .t_stat)) (v5 : E .t_out) :
-      Execution.Derives cfg (.stat v1 v2 v3 v5) →
-      Clause cfg .stat_if_1 v0 v2 (F.stat_if_1_3 (F.vret_2 v1 (F.true_0)) v3 v4) v5
+      child (.stat v1 v2 v3 v5) →
+      Layer child .stat_if_1 v0 v2 (F.stat_if_1_3 (F.vret_2 v1 (F.true_0)) v3 v4) v5
   | red_stat_if_1_false (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_stat) (v4 : E .t_stat) (v5 : E .t_out) :
-      Execution.Derives cfg (.stat v1 v2 v4 v5) →
-      Clause cfg .stat_if_1 v0 v2 (F.stat_if_1_3 (F.vret_2 v1 (F.false_0)) v3 (F.Some_1 v4)) v5
+      child (.stat v1 v2 v4 v5) →
+      Layer child .stat_if_1 v0 v2 (F.stat_if_1_3 (F.vret_2 v1 (F.false_0)) v3 (F.Some_1 v4)) v5
   | red_stat_if_1_false_implicit (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_stat) :
-      Clause cfg .stat_if_1 v0 v2 (F.stat_if_1_3 (F.vret_2 v1 (F.false_0)) v3 (F.None_0)) (F.out_ter_2 v1 (F.resvalue_empty_0))
+      Layer child .stat_if_1 v0 v2 (F.stat_if_1_3 (F.vret_2 v1 (F.false_0)) v3 (F.None_0)) (F.out_ter_2 v1 (F.resvalue_empty_0))
   | red_stat_while (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_out) :
-      Execution.Derives cfg (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 (F.resvalue_empty_0)) v5) →
-      Clause cfg .stat_while v0 v1 (F.stat_while_3 v2 v3 v4) v5
+      child (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 (F.resvalue_empty_0)) v5) →
+      Layer child .stat_while v0 v1 (F.stat_while_3 v2 v3 v4) v5
   | red_stat_while_1 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E (.reply .t_value)) (v7 : E .t_out) :
-      Execution.Derives cfg (.spec v0 v1 (F.spec_expr_get_value_conv_2 (F.spec_to_boolean_0) v3) v6) →
-      Execution.Derives cfg (.stat v0 v1 (F.stat_while_2_5 v2 v3 v4 v5 v6) v7) →
-      Clause cfg .stat_while_1 v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7
+      child (.spec v0 v1 (F.spec_expr_get_value_conv_2 (F.spec_to_boolean_0) v3) v6) →
+      child (.stat v0 v1 (F.stat_while_2_5 v2 v3 v4 v5 v6) v7) →
+      Layer child .stat_while_1 v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7
   | red_stat_while_2_false (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_expr) (v5 : E .t_stat) (v6 : E .t_resvalue) :
-      Clause cfg .stat_while_2 v0 v2 (F.stat_while_2_5 v3 v4 v5 v6 (F.vret_2 v1 (F.false_0))) (F.out_ter_2 v1 v6)
+      Layer child .stat_while_2 v0 v2 (F.stat_while_2_5 v3 v4 v5 v6 (F.vret_2 v1 (F.false_0))) (F.out_ter_2 v1 v6)
   | red_stat_while_2_true (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_expr) (v5 : E .t_stat) (v6 : E .t_resvalue) (v7 : E .t_out) (v8 : E .t_out) :
-      Execution.Derives cfg (.stat v1 v2 v5 v7) →
-      Execution.Derives cfg (.stat v1 v2 (F.stat_while_3_5 v3 v4 v5 v6 v7) v8) →
-      Clause cfg .stat_while_2 v0 v2 (F.stat_while_2_5 v3 v4 v5 v6 (F.vret_2 v1 (F.true_0))) v8
+      child (.stat v1 v2 v5 v7) →
+      child (.stat v1 v2 (F.stat_while_3_5 v3 v4 v5 v6 v7) v8) →
+      Layer child .stat_while_2 v0 v2 (F.stat_while_2_5 v3 v4 v5 v6 (F.vret_2 v1 (F.true_0))) v8
   | red_stat_while_3 (v0 : E .t_resvalue) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E (.seq .t_label)) (v5 : E .t_expr) (v6 : E .t_stat) (v7 : E .t_resvalue) (v8 : E .t_res) (v9 : E .t_out) :
       (v7 = (choose ((F.res_value_1 v8) ≠ (F.resvalue_empty_0)) (F.res_value_1 v8) v0)) →
-      Execution.Derives cfg (.stat v2 v3 (F.stat_while_4_5 v4 v5 v6 v7 v8) v9) →
-      Clause cfg .stat_while_3 v1 v3 (F.stat_while_3_5 v4 v5 v6 v0 (F.out_ter_2 v2 v8)) v9
+      child (.stat v2 v3 (F.stat_while_4_5 v4 v5 v6 v7 v8) v9) →
+      Layer child .stat_while_3 v1 v3 (F.stat_while_3_5 v4 v5 v6 v0 (F.out_ter_2 v2 v8)) v9
   | red_stat_while_4_continue (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
       (((F.res_type_1 v6) = (F.restype_continue_0)) ∧ (holds (F.res_label_in_2 v6 v2))) →
-      Execution.Derives cfg (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7) →
-      Clause cfg .stat_while_4 v0 v1 (F.stat_while_4_5 v2 v3 v4 v5 v6) v7
+      child (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7) →
+      Layer child .stat_while_4 v0 v1 (F.stat_while_4_5 v2 v3 v4 v5 v6) v7
   | red_stat_while_4_not_continue (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
       (¬ (((F.res_type_1 v6) = (F.restype_continue_0)) ∧ (holds (F.res_label_in_2 v6 v2)))) →
-      Execution.Derives cfg (.stat v0 v1 (F.stat_while_5_5 v2 v3 v4 v5 v6) v7) →
-      Clause cfg .stat_while_4 v0 v1 (F.stat_while_4_5 v2 v3 v4 v5 v6) v7
+      child (.stat v0 v1 (F.stat_while_5_5 v2 v3 v4 v5 v6) v7) →
+      Layer child .stat_while_4 v0 v1 (F.stat_while_4_5 v2 v3 v4 v5 v6) v7
   | red_stat_while_5_break (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) :
       (((F.res_type_1 v6) = (F.restype_break_0)) ∧ (holds (F.res_label_in_2 v6 v2))) →
-      Clause cfg .stat_while_5 v0 v1 (F.stat_while_5_5 v2 v3 v4 v5 v6) (F.out_ter_2 v0 v5)
+      Layer child .stat_while_5 v0 v1 (F.stat_while_5_5 v2 v3 v4 v5 v6) (F.out_ter_2 v0 v5)
   | red_stat_while_5_not_break (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
       (¬ (((F.res_type_1 v6) = (F.restype_break_0)) ∧ (holds (F.res_label_in_2 v6 v2)))) →
-      Execution.Derives cfg (.stat v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) v7) →
-      Clause cfg .stat_while_5 v0 v1 (F.stat_while_5_5 v2 v3 v4 v5 v6) v7
+      child (.stat v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) v7) →
+      Layer child .stat_while_5 v0 v1 (F.stat_while_5_5 v2 v3 v4 v5 v6) v7
   | red_stat_while_6_abort (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) :
       ((F.res_type_1 v6) ≠ (F.restype_normal_0)) →
-      Clause cfg .stat_while_6 v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) (F.out_ter_2 v0 v6)
+      Layer child .stat_while_6 v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) (F.out_ter_2 v0 v6)
   | red_stat_while_6_normal (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
       ((F.res_type_1 v6) = (F.restype_normal_0)) →
-      Execution.Derives cfg (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7) →
-      Clause cfg .stat_while_6 v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) v7
+      child (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7) →
+      Layer child .stat_while_6 v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) v7
   | red_stat_label (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_string) (v3 : E .t_stat) (v4 : E .t_out) (v5 : E .t_out) :
-      Execution.Derives cfg (.stat v0 v1 v3 v4) →
-      Execution.Derives cfg (.stat v0 v1 (F.stat_label_1_2 (F.label_string_1 v2) v4) v5) →
-      Clause cfg .stat_label v0 v1 (F.stat_label_2 v2 v3) v5
+      child (.stat v0 v1 v3 v4) →
+      child (.stat v0 v1 (F.stat_label_1_2 (F.label_string_1 v2) v4) v5) →
+      Layer child .stat_label v0 v1 (F.stat_label_2 v2 v3) v5
   | red_stat_label_1_normal (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_label) (v3 : E .t_execution_ctx) (v4 : E .t_res) :
       ((F.res_type_1 v4) = (F.restype_normal_0)) →
-      Clause cfg .stat_label_1 v0 v3 (F.stat_label_1_2 v2 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v4)
+      Layer child .stat_label_1 v0 v3 (F.stat_label_1_2 v2 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v4)
   | red_stat_label_1_break_eq (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E .t_resvalue) (v5 : E .t_label) :
       (v3 = (F.res_intro_3 (F.restype_break_0) v4 v5)) →
-      Clause cfg .stat_label_1 v0 v2 (F.stat_label_1_2 v5 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 (F.res_normal_1 v4))
+      Layer child .stat_label_1 v0 v2 (F.stat_label_1_2 v5 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 (F.res_normal_1 v4))
   | red_stat_try (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_stat) (v3 : E (.opt (.pair .t_string .t_stat))) (v4 : E (.opt .t_stat)) (v5 : E .t_out) (v6 : E .t_out) :
-      Execution.Derives cfg (.stat v0 v1 v2 v6) →
-      Execution.Derives cfg (.stat v0 v1 (F.stat_try_1_3 v6 v3 v4) v5) →
-      Clause cfg .stat_try v0 v1 (F.stat_try_3 v2 v3 v4) v5
+      child (.stat v0 v1 v2 v6) →
+      child (.stat v0 v1 (F.stat_try_1_3 v6 v3 v4) v5) →
+      Layer child .stat_try v0 v1 (F.stat_try_3 v2 v3 v4) v5
   | red_stat_try_1_no_throw (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E (.opt (.pair .t_string .t_stat))) (v5 : E (.opt .t_stat)) (v6 : E .t_out) :
       ((F.res_type_1 v3) ≠ (F.restype_throw_0)) →
-      Execution.Derives cfg (.stat v1 v2 (F.stat_try_4_2 v3 v5) v6) →
-      Clause cfg .stat_try_1 v0 v2 (F.stat_try_1_3 (F.out_ter_2 v1 v3) v4 v5) v6
+      child (.stat v1 v2 (F.stat_try_4_2 v3 v5) v6) →
+      Layer child .stat_try_1 v0 v2 (F.stat_try_1_3 (F.out_ter_2 v1 v3) v4 v5) v6
   | red_stat_try_1_throw_no_catch (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E (.opt .t_stat)) (v5 : E .t_out) :
       ((F.res_type_1 v3) = (F.restype_throw_0)) →
-      Execution.Derives cfg (.stat v1 v2 (F.stat_try_4_2 v3 v4) v5) →
-      Clause cfg .stat_try_1 v0 v2 (F.stat_try_1_3 (F.out_ter_2 v1 v3) (F.None_0) v4) v5
+      child (.stat v1 v2 (F.stat_try_4_2 v3 v4) v5) →
+      Layer child .stat_try_1 v0 v2 (F.stat_try_1_3 (F.out_ter_2 v1 v3) (F.None_0) v4) v5
   | red_stat_try_1_throw_catch (v0 : E .t_value) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_state) (v4 : E .t_execution_ctx) (v5 : E (.seq .t_env_loc)) (v6 : E (.seq .t_env_loc)) (v7 : E (.seq .t_env_loc)) (v8 : E .t_env_loc) (v9 : E .t_string) (v10 : E .t_res) (v11 : E .t_stat) (v12 : E (.opt .t_stat)) (v13 : E .t_out) (v14 : E .t_out) :
       ((F.res_type_1 v10) = (F.restype_throw_0)) →
       (v5 = (F.execution_ctx_lexical_env_1 v4)) →
       ((F.sym42 v6 v3) = (F.lexical_env_alloc_decl_2 v2 v5)) →
       (v6 = (F.sym47 v8 v7)) →
       ((F.res_value_1 v10) = (F.resvalue_value_1 v0)) →
-      Execution.Derives cfg (.expr v3 v4 (F.spec_env_record_create_set_mutable_binding_5 v8 v9 (F.None_0) v0 (F.throw_irrelevant_0)) v13) →
-      Execution.Derives cfg (.stat v3 v4 (F.stat_try_2_4 v13 v6 v11 v12) v14) →
-      Clause cfg .stat_try_1 v1 v4 (F.stat_try_1_3 (F.out_ter_2 v2 v10) (F.Some_1 (F.sym42 v9 v11)) v12) v14
+      child (.expr v3 v4 (F.spec_env_record_create_set_mutable_binding_5 v8 v9 (F.None_0) v0 (F.throw_irrelevant_0)) v13) →
+      child (.stat v3 v4 (F.stat_try_2_4 v13 v6 v11 v12) v14) →
+      Layer child .stat_try_1 v1 v4 (F.stat_try_1_3 (F.out_ter_2 v2 v10) (F.Some_1 (F.sym42 v9 v11)) v12) v14
   | red_stat_try_2_catch (v0 : E .t_execution_ctx) (v1 : E .t_state) (v2 : E .t_state) (v3 : E (.seq .t_env_loc)) (v4 : E .t_stat) (v5 : E (.opt .t_stat)) (v6 : E .t_out) (v7 : E .t_out) :
-      Execution.Derives cfg (.stat v2 (F.execution_ctx_with_lex_2 v0 v3) v4 v7) →
-      Execution.Derives cfg (.stat v2 v0 (F.stat_try_3_2 v7 v5) v6) →
-      Clause cfg .stat_try_2 v1 v0 (F.stat_try_2_4 (F.out_void_1 v2) v3 v4 v5) v6
+      child (.stat v2 (F.execution_ctx_with_lex_2 v0 v3) v4 v7) →
+      child (.stat v2 v0 (F.stat_try_3_2 v7 v5) v6) →
+      Layer child .stat_try_2 v1 v0 (F.stat_try_2_4 (F.out_void_1 v2) v3 v4 v5) v6
   | red_stat_try_3_catch_result (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E (.opt .t_stat)) (v5 : E .t_out) :
-      Execution.Derives cfg (.stat v1 v2 (F.stat_try_4_2 v3 v4) v5) →
-      Clause cfg .stat_try_3 v0 v2 (F.stat_try_3_2 (F.out_ter_2 v1 v3) v4) v5
+      child (.stat v1 v2 (F.stat_try_4_2 v3 v4) v5) →
+      Layer child .stat_try_3 v0 v2 (F.stat_try_3_2 (F.out_ter_2 v1 v3) v4) v5
   | red_stat_try_4_no_finally (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_res) :
-      Clause cfg .stat_try_4 v0 v1 (F.stat_try_4_2 v2 (F.None_0)) (F.out_ter_2 v0 v2)
+      Layer child .stat_try_4 v0 v1 (F.stat_try_4_2 v2 (F.None_0)) (F.out_ter_2 v0 v2)
   | red_stat_try_4_finally (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_res) (v3 : E .t_stat) (v4 : E .t_out) (v5 : E .t_out) :
-      Execution.Derives cfg (.stat v0 v1 v3 v5) →
-      Execution.Derives cfg (.stat v0 v1 (F.stat_try_5_2 v2 v5) v4) →
-      Clause cfg .stat_try_4 v0 v1 (F.stat_try_4_2 v2 (F.Some_1 v3)) v4
+      child (.stat v0 v1 v3 v5) →
+      child (.stat v0 v1 (F.stat_try_5_2 v2 v5) v4) →
+      Layer child .stat_try_4 v0 v1 (F.stat_try_4_2 v2 (F.Some_1 v3)) v4
   | red_stat_try_5_finally_result (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E .t_resvalue) :
-      Clause cfg .stat_try_5 v0 v2 (F.stat_try_5_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)
+      Layer child .stat_try_5 v0 v2 (F.stat_try_5_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)
 
-variable {cfg : Input} {s : E .t_state} {c : E .t_execution_ctx}
+abbrev Clause (cfg : Input) := Layer (Execution.Derives cfg)
+
+variable {cfg : Input} {child : Judgment → Prop} {s : E .t_state} {c : E .t_execution_ctx}
          {e : E .t_ext_stat} {o : E .t_out} {xs : List Judgment}
 
-def View (cfg : Input) (s : E .t_state) (c : E .t_execution_ctx)
+def ViewAt (child : Judgment → Prop) (s : E .t_state) (c : E .t_execution_ctx)
     (e : E .t_ext_stat) (o : E .t_out) :=
-  Bypass e o ∨ e.val.tag = "" ∨ Clause cfg (tag e.val.tag) s c e o
+  Bypass e o ∨ e.val.tag = "" ∨ Layer child (tag e.val.tag) s c e o
+
+abbrev View (cfg : Input) := ViewAt (Execution.Derives cfg)
 
 private theorem listed {k : String} (args : List T)
     (r : route k args.length = some (k,args.length,"node"))
-    (raw : e.val = op {} k args) (rule : Clause cfg (tag k) s c e o) :
-    View cfg s c e o := by
+    (raw : e.val = op {} k args) (rule : Layer child (tag k) s c e o) :
+    ViewAt child s c e o := by
   right
   cases soft : args.all T.ok with
   | true =>
@@ -201,14 +205,14 @@ private theorem listed {k : String} (args : List T)
     rw [raw]
     simp [op,soft,T.tag]
 
-private theorem first {x} (h : ∀ y ∈ x :: xs, Execution.Derives cfg y) :
-    Execution.Derives cfg x := h _ (.head _)
+private theorem first {x} (h : ∀ y ∈ x :: xs, child y) :
+    child x := h _ (.head _)
 
-private theorem second {x y} (h : ∀ z ∈ x :: y :: xs, Execution.Derives cfg z) :
-    Execution.Derives cfg y := h _ (.tail _ (.head _))
+private theorem second {x y} (h : ∀ z ∈ x :: y :: xs, child z) :
+    child y := h _ (.tail _ (.head _))
 
 private theorem family00 (h : Execution.Family00 cfg (.stat s c e o) xs)
-    (children : ∀ x ∈ xs, Execution.Derives cfg x) : View cfg s c e o := by
+    (children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
   cases h with
   | red_stat_abort v0 v1 v2 v3 h0 h1 h2 h3 => exact .inl ⟨h0,h1,h2,h3⟩
   | red_stat_block_nil v0 v1 =>
@@ -243,7 +247,7 @@ private theorem family00 (h : Execution.Family00 cfg (.stat s c e o) xs)
     exact listed (k := "stat_expr_1") [(F.ret_2 v1 v3).val] r919 rfl .untracked
 
 private theorem family01 (h : Execution.Family01 cfg (.stat s c e o) xs)
-    (children : ∀ x ∈ xs, Execution.Derives cfg x) : View cfg s c e o := by
+    (children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
   cases h with
   | red_stat_if v0 v1 v2 v3 v4 v5 v6 =>
     exact listed (k := "stat_if") [v2.val, v3.val, v4.val] r932 rfl (.red_stat_if s c v2 v3 v4 v5 o (first children) (second children))
@@ -295,7 +299,7 @@ private theorem family01 (h : Execution.Family01 cfg (.stat s c e o) xs)
     exact listed (k := "stat_while_5") [v2.val, v3.val, v4.val, v5.val, v6.val] r979 rfl (.red_stat_while_5_break s c v2 v3 v4 v5 v6 h0)
 
 private theorem family02 (h : Execution.Family02 cfg (.stat s c e o) xs)
-    (children : ∀ x ∈ xs, Execution.Derives cfg x) : View cfg s c e o := by
+    (children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
   cases h with
   | red_stat_while_5_not_break v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
     exact listed (k := "stat_while_5") [v2.val, v3.val, v4.val, v5.val, v6.val] r979 rfl (.red_stat_while_5_not_break s c v2 v3 v4 v5 v6 o h0 (first children))
@@ -347,7 +351,7 @@ private theorem family02 (h : Execution.Family02 cfg (.stat s c e o) xs)
     exact listed (k := "stat_return") [(F.None_0).val] r936 rfl .untracked
 
 private theorem family03 (h : Execution.Family03 cfg (.stat s c e o) xs)
-    (_children : ∀ x ∈ xs, Execution.Derives cfg x) : View cfg s c e o := by
+    (_children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
   cases h with
   | red_stat_return_some v0 v1 v2 v3 v4 =>
     exact listed (k := "stat_return") [(F.Some_1 v2).val] r936 rfl .untracked
@@ -399,7 +403,7 @@ private theorem family03 (h : Execution.Family03 cfg (.stat s c e o) xs)
     exact listed (k := "stat_switch_default_A_2") [(F.ret_2 v1 v5).val, v4.val, v6.val, v7.val, v8.val, v9.val, v10.val] r946 rfl .untracked
 
 private theorem family04 (h : Execution.Family04 cfg (.stat s c e o) xs)
-    (children : ∀ x ∈ xs, Execution.Derives cfg x) : View cfg s c e o := by
+    (children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
   cases h with
   | red_stat_switch_default_A_3_false v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
     exact listed (k := "stat_switch_default_A_3") [(F.false_0).val, v2.val, v3.val, v5.val, v4.val, v6.val, v7.val] r947 rfl .untracked
@@ -451,7 +455,7 @@ private theorem family04 (h : Execution.Family04 cfg (.stat s c e o) xs)
     exact listed (k := "stat_try_1") [(F.out_ter_2 v1 v3).val, v4.val, v5.val] r963 rfl (.red_stat_try_1_no_throw s v1 c v3 v4 v5 o h0 (first children))
 
 private theorem family05 (h : Execution.Family05 cfg (.stat s c e o) xs)
-    (children : ∀ x ∈ xs, Execution.Derives cfg x) : View cfg s c e o := by
+    (children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
   cases h with
   | red_stat_try_1_throw_no_catch v0 v1 v2 v3 v4 v5 h0 =>
     exact listed (k := "stat_try_1") [(F.out_ter_2 v1 v3).val, (F.None_0).val, v4.val] r963 rfl (.red_stat_try_1_throw_no_catch s v1 c v3 v4 o h0 (first children))
@@ -470,49 +474,52 @@ private theorem family05 (h : Execution.Family05 cfg (.stat s c e o) xs)
   | red_stat_debugger v0 v1 =>
     exact listed (k := "stat_debugger") [] r909 rfl .untracked
 
+theorem inspect_layer (rule : Execution.Applies cfg (.stat s c e o) xs)
+    (children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
+  cases rule with
+  | useFamily00 h => exact family00 h children
+  | useFamily01 h => exact family01 h children
+  | useFamily02 h => exact family02 h children
+  | useFamily03 h => exact family03 h children
+  | useFamily04 h => exact family04 h children
+  | useFamily05 h => exact family05 h children
+  | useFamily06 h => cases h
+  | useFamily07 h => cases h
+  | useFamily08 h => cases h
+  | useFamily09 h => cases h
+  | useFamily10 h => cases h
+  | useFamily11 h => cases h
+  | useFamily12 h => cases h
+  | useFamily13 h => cases h
+  | useFamily14 h => cases h
+  | useFamily15 h => cases h
+  | useFamily16 h => cases h
+  | useFamily17 h => cases h
+  | useFamily18 h => cases h
+  | useFamily19 h => cases h
+  | useFamily20 h => cases h
+  | useFamily21 h => cases h
+  | useFamily22 h => cases h
+  | useFamily23 h => cases h
+  | useFamily24 h => cases h
+  | useFamily25 h => cases h
+  | useFamily26 h => cases h
+  | useFamily27 h => cases h
+  | useFamily28 h => cases h
+  | useFamily29 h => cases h
+  | useFamily30 h => cases h
+  | useFamily31 h => cases h
+  | useFamily32 h => cases h
+  | useFamily33 h => cases h
+  | useFamily34 h => cases h
+  | useFamily35 h => cases h
+  | useFamily36 h => cases h
+  | useFamily37 h => cases h
+  | useFamily38 h => cases h
+  | useFamily39 h => cases h
+
 theorem inspect (h : Execution.Derives cfg (.stat s c e o)) : View cfg s c e o := by
   cases h with
-  | infer rule children =>
-    cases rule with
-    | useFamily00 h => exact family00 h children
-    | useFamily01 h => exact family01 h children
-    | useFamily02 h => exact family02 h children
-    | useFamily03 h => exact family03 h children
-    | useFamily04 h => exact family04 h children
-    | useFamily05 h => exact family05 h children
-    | useFamily06 h => cases h
-    | useFamily07 h => cases h
-    | useFamily08 h => cases h
-    | useFamily09 h => cases h
-    | useFamily10 h => cases h
-    | useFamily11 h => cases h
-    | useFamily12 h => cases h
-    | useFamily13 h => cases h
-    | useFamily14 h => cases h
-    | useFamily15 h => cases h
-    | useFamily16 h => cases h
-    | useFamily17 h => cases h
-    | useFamily18 h => cases h
-    | useFamily19 h => cases h
-    | useFamily20 h => cases h
-    | useFamily21 h => cases h
-    | useFamily22 h => cases h
-    | useFamily23 h => cases h
-    | useFamily24 h => cases h
-    | useFamily25 h => cases h
-    | useFamily26 h => cases h
-    | useFamily27 h => cases h
-    | useFamily28 h => cases h
-    | useFamily29 h => cases h
-    | useFamily30 h => cases h
-    | useFamily31 h => cases h
-    | useFamily32 h => cases h
-    | useFamily33 h => cases h
-    | useFamily34 h => cases h
-    | useFamily35 h => cases h
-    | useFamily36 h => cases h
-    | useFamily37 h => cases h
-    | useFamily38 h => cases h
-    | useFamily39 h => cases h
+  | infer rule children => exact inspect_layer rule children
 
 end JsProof.JSCert.Typed.Invariant.Control

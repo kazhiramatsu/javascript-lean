@@ -2,7 +2,8 @@
 
 The generated alternatives retain all guards, including canPropagate.
 Every omitted rule requires a Lean proof of an untracked head or an
-impossible judgment family. The original children are real derivations.
+impossible judgment family. The child predicate is a parameter, instantiated with real derivations
+or with finite trees of a given maximum height.
 """
 from pathlib import Path
 import re
@@ -55,10 +56,10 @@ def artifacts():
             clause = f'listed (k := "{head}") [{raw_args}] {route} rfl'
             if head.startswith(SUPPORTED):
                 heads[head] = True
-                premises = "".join("      Execution.Derives cfg " + calls.show(child)
+                premises = "".join("      child " + calls.show(child)
                                    + " →\n" for child in children)
                 selected[name] = (f"  | {name}{binders}{premises}"
-                                  f"      Clause cfg .{head} {target}")
+                                  f"      Layer child .{head} {target}")
                 forwarded = "".join(" (" + ("first" if j == 0 else "second") + " children)"
                                     for j in range(len(children)))
                 if len(children) > 2:
@@ -90,24 +91,28 @@ structure Bypass (e : E .t_ext_stat) (o : E .t_out) : Prop where
   free : ¬ holds (F.abort_intercepted_stat_1 e)
   allowed : Execution.canPropagate e
 
-inductive Clause (cfg : Input) :
+inductive Layer (child : Judgment → Prop) :
     Tag → E .t_state → E .t_execution_ctx → E .t_ext_stat → E .t_out → Prop where
-  | untracked {s c e o} : Clause cfg .other s c e o
+  | untracked {s c e o} : Layer child .other s c e o
 """
     source += "\n".join(selected.values())
     source += """
 
-variable {cfg : Input} {s : E .t_state} {c : E .t_execution_ctx}
+abbrev Clause (cfg : Input) := Layer (Execution.Derives cfg)
+
+variable {cfg : Input} {child : Judgment → Prop} {s : E .t_state} {c : E .t_execution_ctx}
          {e : E .t_ext_stat} {o : E .t_out} {xs : List Judgment}
 
-def View (cfg : Input) (s : E .t_state) (c : E .t_execution_ctx)
+def ViewAt (child : Judgment → Prop) (s : E .t_state) (c : E .t_execution_ctx)
     (e : E .t_ext_stat) (o : E .t_out) :=
-  Bypass e o ∨ e.val.tag = "" ∨ Clause cfg (tag e.val.tag) s c e o
+  Bypass e o ∨ e.val.tag = "" ∨ Layer child (tag e.val.tag) s c e o
+
+abbrev View (cfg : Input) := ViewAt (Execution.Derives cfg)
 
 private theorem listed {k : String} (args : List T)
     (r : route k args.length = some (k,args.length,"node"))
-    (raw : e.val = op {} k args) (rule : Clause cfg (tag k) s c e o) :
-    View cfg s c e o := by
+    (raw : e.val = op {} k args) (rule : Layer child (tag k) s c e o) :
+    ViewAt child s c e o := by
   right
   cases soft : args.all T.ok with
   | true =>
@@ -119,30 +124,34 @@ private theorem listed {k : String} (args : List T)
     rw [raw]
     simp [op,soft,T.tag]
 
-private theorem first {x} (h : ∀ y ∈ x :: xs, Execution.Derives cfg y) :
-    Execution.Derives cfg x := h _ (.head _)
+private theorem first {x} (h : ∀ y ∈ x :: xs, child y) :
+    child x := h _ (.head _)
 
-private theorem second {x y} (h : ∀ z ∈ x :: y :: xs, Execution.Derives cfg z) :
-    Execution.Derives cfg y := h _ (.tail _ (.head _))
+private theorem second {x y} (h : ∀ z ∈ x :: y :: xs, child z) :
+    child y := h _ (.tail _ (.head _))
 """
     for i, cases in branches.items():
         use = "children" if any(" children)" in case for case in cases) else "_children"
         source += f"""
 private theorem family{i} (h : Execution.Family{i} cfg (.stat s c e o) xs)
-    ({use} : ∀ x ∈ xs, Execution.Derives cfg x) : View cfg s c e o := by
+    ({use} : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
   cases h with
 """
         source += "\n".join(cases) + "\n"
     source += """
-theorem inspect (h : Execution.Derives cfg (.stat s c e o)) : View cfg s c e o := by
-  cases h with
-  | infer rule children =>
-    cases rule with
+theorem inspect_layer (rule : Execution.Applies cfg (.stat s c e o) xs)
+    (children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
+  cases rule with
 """
     for i in range(40):
         n = f"{i:02}"
         impl = f"exact family{n} h children" if n in branches else "cases h"
-        source += f"    | useFamily{n} h => {impl}\n"
+        source += f"  | useFamily{n} h => {impl}\n"
+    source += """
+theorem inspect (h : Execution.Derives cfg (.stat s c e o)) : View cfg s c e o := by
+  cases h with
+  | infer rule children => exact inspect_layer rule children
+"""
     return {MODULE: source + END}
 
 

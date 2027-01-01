@@ -43,9 +43,11 @@ MODULES = (
     "JPreservationBranchTrace", "JPreservationBranchPair", "JPreservationBranchTest",
     "JPreservationBranchArms", "JPreservationBranchSelected", "JPreservationBranchCompose",
     "JPreservationBranchExample", "JPreservationBranchUse",
-    "JPreservationLoop", "JPreservationLoopGuards", "JPreservationLoopPost",
+    "JPreservationHeight", "JPreservationLoop", "JPreservationLoopGuards", "JPreservationLoopPost",
     "JPreservationLoopPending", "JPreservationLoopBody", "JPreservationLoopSchedule",
     "JPreservationLoopCount", "JPreservationLoopExample", "JPreservationLoopUse",
+    "JPreservationLoopFinite", "JPreservationLoopRecurrent",
+    "JPreservationLoopAlways", "JPreservationLoopAlwaysUse",
     "JPreservationCanonical", "JPreservationCanonicalBranch",
     "JPreservationCanonicalExample", "JPreservationCanonicalUse",
 )

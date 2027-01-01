@@ -12,7 +12,9 @@ set_option maxHeartbeats 2600000
 set_option maxRecDepth 18000
 set_option backward.match.sparseCases false
 
-variable {cfg : Input} {s c l e p v t r out : T}
+attribute [local irreducible] JsProof.JSCert.Concrete.op
+
+variable {cfg : Input} {n : Nat} {s c l e p v t r out : T}
 
 theorem bypass_mode {x : Ext} {o : Out} (state : StateOK t) (hr : Result t r)
     (b : Bypass x o) (code : x.val = pending l e p v t r) : mode l r = .propagate := by
@@ -27,30 +29,38 @@ theorem bypass_mode {x : Ext} {o : Out} (state : StateOK t) (hr : Result t r)
   unfold mode
   rw [ite_eq_right noSkip,ite_eq_right noStop,ite_eq_right noNormal]
 
+theorem pending_at (ready : Ready t c l e p v) (hr : Result t r) :
+    Within cfg n s c (pending l e p v t r) out → followsAt cfg n t c l e p (update v r) r out := by
+  have saved := ready.update hr
+  rintro ⟨st,cx,x,o,_,env,code,rfl,d⟩
+  unfold pending at code
+  rcases d.grow.inspect code (by decide) with b | rule
+  · have modeEq := bypass_mode (l := l) (e := e) (p := p) (v := v) ready.state hr b code
+    unfold followsAt
+    rw [modeEq]
+    exact b.selected (by rw [code]; rfl)
+  change Layer (Control.Bounded cfg n) .stat_while_3 st cx x o at rule
+  cases rule with
+  | red_stat_while_3 rv _ after _ labs expr body updated res _ selected child =>
+    change op {} "stat_while_3" [labs.val,expr.val,body.val,rv.val,
+      op {} "out_ter" [after.val,res.val]] = _ at code
+    obtain ⟨a,b,d,f,g⟩ := Catch.quint (unwrap r977 code).2
+    obtain ⟨same,eq⟩ := Sequence.read_result (v := res) g
+    have actual := choose_eq (x := res) (by rw [eq]; exact hr.clean ready.state) selected
+    rw [f,eq] at actual
+    apply continue_at saved hr
+    refine Within.adjust child same env ?_ rfl
+    change op {} "stat_while_4" [labs.val,expr.val,body.val,updated.val,res.val] = _
+    rw [a,b,d,actual,eq]
+    exact node_eq r978 (saved.clean (hr.clean ready.state))
+
 theorem pending_iff (start : Has .t_state s) (ready : Ready t c l e p v) (hr : Result t r) :
     Runs cfg s c (pending l e p v t r) out ↔ follows cfg t c l e p (update v r) r out := by
   have saved := ready.update hr
   constructor
-  · rintro ⟨st,cx,x,o,_,env,code,rfl,d⟩
-    unfold pending at code
-    rcases reveal d code (by decide) with b | rule
-    · unfold follows
-      rw [bypass_mode (l := l) (e := e) (p := p) (v := v) ready.state hr b code]
-      exact b.selected (by rw [code]; rfl)
-    change Clause cfg .stat_while_3 st cx x o at rule
-    cases rule with
-    | red_stat_while_3 rv _ after _ labs expr body updated res _ selected child =>
-      change op {} "stat_while_3" [labs.val,expr.val,body.val,rv.val,
-        op {} "out_ter" [after.val,res.val]] = _ at code
-      obtain ⟨a,b,d,f,g⟩ := Catch.quint (unwrap r977 code).2
-      obtain ⟨same,eq⟩ := Sequence.read_result (v := res) g
-      have actual := choose_eq (x := res) (by rw [eq]; exact hr.clean ready.state) selected
-      rw [f,eq] at actual
-      apply (continue_test saved hr).mp
-      refine Runs.adjust child same env ?_ rfl
-      change op {} "stat_while_4" [labs.val,expr.val,body.val,updated.val,res.val] = _
-      rw [a,b,d,actual,eq]
-      exact node_eq r978 (saved.clean (hr.clean ready.state))
+  · intro run
+    obtain ⟨n,tree⟩ := within_iff.mp run
+    exact (pending_at ready hr tree).erase
   · intro step
     have ok := hr.clean ready.state
     have input : (F.stat_while_4_5 ready.labs ready.x ready.stmt saved.rv (ready.res hr)).val =
