@@ -84,6 +84,20 @@ if [[ "$version" != "8.4pl4" ]]; then
   # hypotheses absent from their signatures unless the section
   # dependencies are made explicit, as in the upstream TLC fix.
   sed -i '149,200s/^Admitted\./Proof using. Admitted./' tlc/LibHeap.v
+  # The prealloc equality proof leaves around 5,000 case pairs on the
+  # tactic stack at once in 8.5. Store each constructor row as an
+  # opaque auxiliary proof. Preserve the comparison and its type.
+  python3 -B - <<'PY'
+from pathlib import Path
+src = Path("coq/JsSyntaxAux.v")
+old = "destruct x; destruct y; simpls; iff; tryfalse; auto~; rew_refl in *; congruence."
+new = "destruct x; abstract (destruct y; simpls; iff; tryfalse; auto~; rew_refl in *; congruence)."
+block = src.read_bytes()
+if block.count(old.encode()) != 1:
+    raise ValueError("unexpected prealloc_comparable proof")
+src.write_bytes(block.replace(old.encode(), new.encode()))
+PY
+  diff -u "$js/coq/JsSyntaxAux.v" coq/JsSyntaxAux.v > prealloc.diff.txt || test "$?" = 1
   for file in LibTactics LibRelation LibOrder LibSet LibHeap; do
     diff -u "$tlc/src/$file.v" "tlc/$file.v" >> tlc.diff.txt || test "$?" = 1
   done
