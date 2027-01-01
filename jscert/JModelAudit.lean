@@ -42,6 +42,7 @@ import JModelCallbackSites
 import JModelArrayRange
 import JModelTypedFrames
 import JModelTypedMutation
+import JModelArrayUpdates
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -410,3 +411,7 @@ import JModelTypedMutation
 #print axioms JsProof.JSCert.Registered.Files.typed_callback_detach
 #print axioms JsProof.JSCert.Registered.Files.typed_callback_predicate
 #print axioms JsProof.JSCert.Registered.Files.typed_search_nan
+#print axioms JsProof.JSCert.Registered.Files.species_edits
+#print axioms JsProof.JSCert.Registered.Files.typed_index
+#print axioms JsProof.JSCert.Registered.Files.typed_update
+#print axioms JsProof.JSCert.Registered.Files.typed_detach

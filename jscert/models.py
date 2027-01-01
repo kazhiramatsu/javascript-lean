@@ -55,7 +55,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelCallbackSites",
          "JModelArrayRange",
          "JModelTypedFrames",
-         "JModelTypedMutation")
+         "JModelTypedMutation",
+         "JModelArrayUpdates")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1301,6 +1302,22 @@ def mapped(r):
         return "typed-mutation", NAMESPACE + "Files.typed_search_nan", (
             "NaN searches over stored bytes"), (
             "the query result for every permitted encoding and byte order")
+    if r.judgment == "SpeciesEdits.Pass":
+        return "array-updates", NAMESPACE + "Files.species_edits", (
+            "constructor lookup and the species edit trace"), (
+            "an admitted sequence in the selected realm")
+    if r.judgment == "TypedArrayIndex.Pass":
+        return "array-updates", NAMESPACE + "Files.typed_index", (
+            "indexed access with the selected detach policy"), (
+            "observations checked against the indexed view")
+    if r.judgment == "TypedArrayUpdate.Pass":
+        return "array-updates", NAMESPACE + "Files.typed_update", (
+            "indexed writes and resulting byte images"), (
+            "a verified sequence of typed store effects")
+    if r.judgment == "TypedArrayDetach.Pass":
+        return "array-updates", NAMESPACE + "Files.typed_detach", (
+            "detachment with constructor and method lookups"), (
+            "the selected operation and remaining observed effects")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1412,6 +1429,7 @@ def ledgers(rows, definitions):
                        "range-order": "the retained range actions and the constructor buffer state",
                        "typed-frames": "receiver identity and call arguments for each typed or forwarded traversal",
                        "typed-mutation": "typed array callback and search traces",
+                       "array-updates": "array species edit and typed store traces",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1512,7 +1530,8 @@ def verify_tables(ledger, judgments, names):
             and counts["range-order"] == 5
             and counts["typed-frames"] == 8
             and counts["typed-mutation"] == 8
-            and counts[""] == 1787, "program adapters")
+            and counts["array-updates"] == 6
+            and counts[""] == 1781, "program adapters")
     return counts
 
 
