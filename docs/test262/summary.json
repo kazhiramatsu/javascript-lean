@@ -3,9 +3,29 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 25649,
-    "variants": 50210,
+    "files": 25723,
+    "variants": 50358,
     "profiles": {
+      "proxyCall": {
+        "files": 17,
+        "variants": 34
+      },
+      "proxyCallHelper": {
+        "files": 5,
+        "variants": 10
+      },
+      "asyncFromSync": {
+        "files": 20,
+        "variants": 40
+      },
+      "syncAdapterPromise": {
+        "files": 1,
+        "variants": 2
+      },
+      "temporalParameters": {
+        "files": 31,
+        "variants": 62
+      },
       "argumentEscape": {
         "files": 2,
         "variants": 4
