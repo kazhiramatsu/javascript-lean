@@ -67,8 +67,17 @@ def Uncaught : Judgment → Prop
   | .spec _ _ e _ => ¬ holds (F.abort_intercepted_spec_1 e)
   | .javascript _ _ => False
 
+/-- A propagated abrupt completion must be the one in the final slot.
+    Specification requests additionally wrap that same output. -/
+def ActualOut : Judgment → Prop
+  | .expr _ _ e o => outAt e.val = present o.val
+  | .stat _ _ e o => outAt e.val = present o.val
+  | .prog _ _ e o => outAt e.val = present o.val
+  | @Judgment.spec a _ _ e r => ∃ o, outAt e.val = present o.val ∧ r = abnormal a o
+  | .javascript _ _ => False
+
 def Listed (i : Nat) (x : T) := x.tag = "" ∨ x.tag ∈ labels i
-def Covered (i : Nat) (g : Judgment) := (Bypass (payload g) ∧ Uncaught g) ∨ Listed i (payload g)
+def Covered (i : Nat) (g : Judgment) := (Bypass (payload g) ∧ Uncaught g ∧ ActualOut g) ∨ Listed i (payload g)
 
 theorem node {i : Nat} {k : String} {xs : List T}
     (rt : route k xs.length = some (k,xs.length,"node")) (pos : Nat) (listed : (labels i)[pos]? = some k) :

@@ -89,7 +89,7 @@ theorem reference34 {cfg : Input} {g xs} (r : Family34 cfg g xs) :
   | red_spec_construct_native_error => exact .inr (node2 (i:=34) (k:="spec_construct_prealloc") r666 3 rfl _ _)
   | red_spec_construct_implementation => exact .inr (node2 (i:=34) (k:="spec_construct_prealloc") r666 3 rfl _ _)
   | red_spec_call_implementation => exact .inr (node3 (i:=34) (k:="spec_call_prealloc") r655 2 rfl _ _ _)
-  | red_spec_abort α v0 v1 v2 v4 same abrupt pass => exact .inl ⟨⟨v4,(OutSelection.spec v2 v4 same).2.2,abrupt⟩,pass⟩
+  | red_spec_abort α v0 v1 v2 v4 same abrupt pass => exact .inl ⟨⟨v4,(OutSelection.spec v2 v4 same).2.2,abrupt⟩,pass,⟨v4,(OutSelection.spec v2 v4 same).2.2,rfl⟩⟩
   | red_spec_to_int32 => exact .inr (node1 (i:=34) (k:="spec_to_int32") r886 10 rfl _)
   | red_spec_to_int32_1 => exact .inr (node1 (i:=34) (k:="spec_to_int32_1") r887 11 rfl _)
   | red_spec_to_uint32 => exact .inr (node1 (i:=34) (k:="spec_to_uint32") r901 12 rfl _)
@@ -291,7 +291,7 @@ theorem execution34 {cfg : Input} {g xs} (r : Execution.Family34 cfg g xs) :
   | red_spec_construct_native_error => exact .inr (node2 (i:=34) (k:="spec_construct_prealloc") r666 3 rfl _ _)
   | red_spec_construct_implementation => exact .inr (node2 (i:=34) (k:="spec_construct_prealloc") r666 3 rfl _ _)
   | red_spec_call_implementation => exact .inr (node3 (i:=34) (k:="spec_call_prealloc") r655 2 rfl _ _ _)
-  | red_spec_abort α v0 v1 v2 v4 same abrupt pass => exact .inl ⟨⟨v4,(OutSelection.spec v2 v4 same).2.2,abrupt⟩,pass⟩
+  | red_spec_abort α v0 v1 v2 v4 same abrupt pass => exact .inl ⟨⟨v4,(OutSelection.spec v2 v4 same).2.2,abrupt⟩,pass,⟨v4,(OutSelection.spec v2 v4 same).2.2,rfl⟩⟩
   | red_spec_to_int32 => exact .inr (node1 (i:=34) (k:="spec_to_int32") r886 10 rfl _)
   | red_spec_to_int32_1 => exact .inr (node1 (i:=34) (k:="spec_to_int32_1") r887 11 rfl _)
   | red_spec_to_uint32 => exact .inr (node1 (i:=34) (k:="spec_to_uint32") r901 12 rfl _)

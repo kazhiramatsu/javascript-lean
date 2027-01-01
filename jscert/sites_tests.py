@@ -977,6 +977,22 @@ class Safety(unittest.TestCase):
         self.assertEqual([i for i in labels if "expr_lazy_op_1" in labels[i]], [10])
         self.assertEqual([i for i in labels if "spec_to_boolean" in labels[i]], [11])
 
+    def test_dispatch_forwards_the_actual_output(self):
+        units, names = sites_dispatch.build()
+        for mode in ("reference", "execution"):
+            for suffix in ("_matching_cases", "_matching", "_filtered", "_filtered_exact", "_intercepted_cases"):
+                self.assertIn(sites_dispatch.NAMESPACE + "." + mode + suffix, names)
+        for kind in ("expr", "prog", "stat", "spec"):
+            slot = "v4" if kind == "spec" else "v3"
+            capture = f"(OutSelection.{kind} v2 {slot} same).2.2"
+            branches = [line for filename, src in units.items() if filename.startswith("JSiteHeads")
+                        for line in src.splitlines() if line.startswith(f"  | red_{kind}_abort ")]
+            self.assertEqual(len(branches), 2)
+            for line in branches:
+                self.assertEqual(line.count(capture), 2)
+                if kind == "spec":
+                    self.assertIn("pass,⟨v4," + capture + ",rfl⟩", line)
+
     def test_whole_tree_audit(self):
         names = Path(sites_dispatch.AUDIT + ".lean").read_text().splitlines()
         for lemma in ("reference_split", "execution_split", "outside", "admissible", "healthy",

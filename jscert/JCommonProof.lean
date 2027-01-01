@@ -36,11 +36,7 @@ theorem bitsOK {k : String} (h : k ∈ bitFns ++ shifts) (x y : Int) : (bitsOp k
   rcases h with h|h|h|h|h|h <;> subst k <;> change (T.z _).ok = true <;> simp [T.ok]
 theorem mathOK {k : String} (h : k ∈ "JsNumber.add" :: maths) (x y : Number) : (math k x y).ok = true := by
   simp [maths] at h
-  rcases h with h|h|h|h|h <;> subst k
-  all_goals first | (change (T.val _).ok = true; simp [T.ok]) | skip
-  simp only [math,Id.run,beq_self_eq_true,↓reduceIte]
-  split <;> first | (change (T.val _).ok = true; simp [T.ok]) | skip
-  all_goals repeat' first | (change (T.val _).ok = true; simp [T.ok]) | split
+  rcases h with h|h|h|h|h <;> subst k <;> change (T.val _).ok = true <;> simp [T.ok]
 theorem unaryOK {k : String} (h : k ∈ ["add_one","sub_one"]) (n : Number) :
     ((compute {} "apply" [atom k,num n]).getD (.fault "apply")).ok = true := by
   simp at h

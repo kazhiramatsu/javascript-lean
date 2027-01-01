@@ -25,7 +25,7 @@ done
 python3 test_models.py
 python3 verify_sources.py
 python3 build.py "$repo" >dependencies.log
-for unit in JBase JRules JKernel JIntro JOrdinary CoreSlice JExamples JFinally JData JNumbers JFields JStore JOut JInitial JControl JSyntaxOps JCatalog JConcrete JSpecialize JRegression JTypes JFunctions JTyped JTIntro JTAudit JTChecks JTBridge; do
+for unit in JBase JRules JKernel JIntro JOrdinary CoreSlice JExamples JFinally JData JArithmetic JNumbers JFields JStore JOut JInitial JControl JSyntaxOps JCatalog JConcrete JSpecialize JRegression JTypes JFunctions JTyped JTIntro JTAudit JTChecks JTBridge; do
   echo "$unit"
   lean -j1 -s 65536 -DwarningAsError=true -o "out/$unit.olean" "$unit.lean" >"$unit.log" 2>&1 || { cat "$unit.log"; exit 1; }
 done

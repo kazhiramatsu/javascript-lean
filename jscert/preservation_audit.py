@@ -160,6 +160,7 @@ MODULES = (
     "JPreservationBridgePersistentModern", "JPreservationBridgePersistentMirror", "JPreservationBridgePersistentInput",
     "JPreservationBridgePersistentPair", "JPreservationBridgePersistentHistory", "JPreservationBridgePersistentEach",
     "JPreservationBridgePersistentEvidence", "JPreservationBridgePersistentExamples", "JPreservationBridgePersistentUse",
+    "JPreservationArithmetic", "JPreservationRemainder", "JPreservationArithmeticExamples",
 )
 
 
@@ -185,7 +186,8 @@ def inventory():
     for unit, source in writing.artifacts().items():
         if window.read(unit) != source:
             raise ValueError(f"stale {unit}.lean, run preservation_write.py")
-    names = [name for unit in MODULES if unit != "JPreservationAction"
+    # replay.sh builds JArithmetic before JNumbers and hence before the typed rules.
+    names = [name for unit in ("JArithmetic", *MODULES) if unit != "JPreservationAction"
              for name in audit_decls.public(unit)]
     if len(names) != len(set(names)):
         raise ValueError("duplicate preservation theorem")

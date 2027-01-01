@@ -382,6 +382,18 @@ import JPreservationBridgePersistentEach
 import JPreservationBridgePersistentEvidence
 import JPreservationBridgePersistentExamples
 import JPreservationBridgePersistentUse
+import JPreservationArithmetic
+import JPreservationRemainder
+import JPreservationArithmeticExamples
+#print axioms JsProof.JSCert.ExactArithmetic.fraction
+#print axioms JsProof.JSCert.ExactArithmetic.positive
+#print axioms JsProof.JSCert.ExactArithmetic.finite_numeric
+#print axioms JsProof.JSCert.ExactArithmetic.sum_total
+#print axioms JsProof.JSCert.ExactArithmetic.product_total
+#print axioms JsProof.JSCert.ExactArithmetic.quotient_total
+#print axioms JsProof.JSCert.ExactArithmetic.remainder_total
+#print axioms JsProof.JSCert.ExactArithmetic.run_total
+#print axioms JsProof.JSCert.ExactArithmetic.evaluated
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2650,3 +2662,21 @@ import JPreservationBridgePersistentUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.checked_history
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.replay_all
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.repeated
+#print axioms JsProof.JSCert.ExactArithmetic.direct
+#print axioms JsProof.JSCert.ExactArithmetic.math_iff
+#print axioms JsProof.JSCert.ExactArithmetic.applied
+#print axioms JsProof.JSCert.ExactArithmetic.increment
+#print axioms JsProof.JSCert.ExactArithmetic.decrement
+#print axioms JsProof.JSCert.ExactArithmetic.sign_of_units
+#print axioms JsProof.JSCert.ExactArithmetic.previous_finite
+#print axioms JsProof.JSCert.ExactArithmetic.remainder_preserved
+#print axioms JsProof.JSCert.ExactArithmetic.two_minus_one
+#print axioms JsProof.JSCert.ExactArithmetic.one_minus_one
+#print axioms JsProof.JSCert.ExactArithmetic.zero_plus_one
+#print axioms JsProof.JSCert.ExactArithmetic.one_plus_one
+#print axioms JsProof.JSCert.ExactArithmetic.tie_to_even
+#print axioms JsProof.JSCert.ExactArithmetic.signed_sum
+#print axioms JsProof.JSCert.ExactArithmetic.signed_product
+#print axioms JsProof.JSCert.ExactArithmetic.invalid_product
+#print axioms JsProof.JSCert.ExactArithmetic.signed_quotient
+#print axioms JsProof.JSCert.ExactArithmetic.signed_remainder

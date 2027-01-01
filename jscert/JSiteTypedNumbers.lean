@@ -120,10 +120,7 @@ theorem primNumber : Produces "convert_prim_to_number" [.t_prim] .t_number := by
 theorem mathNumber (known : k ∈ "JsNumber.add" :: maths) (x y : Number) :
     Stable .t_number (math k x y) := by
   simp [maths] at known
-  rcases known with rfl|rfl|rfl|rfl|rfl
-  all_goals first | (change Stable .t_number (num _); exact number _) | skip
-  simp only [math,Id.run,beq_self_eq_true,↓reduceIte]
-  all_goals repeat' first | (change Stable .t_number (num _); exact number _) | split
+  rcases known with rfl|rfl|rfl|rfl|rfl <;> change Stable .t_number (num _) <;> exact number _
 
 theorem applyUnary : Produces "apply" [.t_unary,.t_number] .t_number := by
   apply binary r82

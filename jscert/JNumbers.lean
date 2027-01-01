@@ -1,4 +1,5 @@
 import JData
+import JArithmetic
 namespace JsProof.JSCert.Concrete
 open Values Test262.Decimal
 set_option maxHeartbeats 5000000
@@ -101,22 +102,21 @@ def strictEq (x y : T) :=
   | .val (.primitive (.number a)), .val (.primitive (.number b)) => a.strictEqual b
   | _,_ => x == y
 
-def math (k : String) (x y : Number) : T := Id.run do
-  let a := Float.ofBits x.bits
-  let b := Float.ofBits y.bits
-  if k == "mod" then
-    if !x.isFinite || y.isNaN || y.isZero then return num .nan
-    if !y.isFinite then return num x
-    let some (neg,u) := x.finiteUnits | return num .nan
-    let some (_,v) := y.finiteUnits | return num .nan
-    return num ((ofRatio neg (u%v) scale).getD .nan)
-  let z ← match k with
-    | "JsNumber.add" => a+b
-    | "sub" => a-b
-    | "mult" => a*b
-    | "div" => a/b
-    | _ => return .fault k
-  return num (.ofBits z.toBits)
+/-- JSCert elementary arithmetic, shared with the Test262 kernel.
+    JsPrettyRules.red_expr_puremath_op_1 and pre/post increment use
+    these five names through apply. The former implementation used
+    Float.ofBits for four names and a separate remainder computation.
+    All branches below obtain a binary64 Number by total evaluation,
+    including the exceptional operands NaN, infinities and signed zero.
+    Unsupported names remain internal faults. -/
+def math (k : String) (x y : Number) : T :=
+  match k with
+  | "JsNumber.add" => num (ExactArithmetic.evaluate .add x y)
+  | "sub" => num (ExactArithmetic.evaluate .sub x y)
+  | "mult" => num (ExactArithmetic.evaluate .mul x y)
+  | "div" => num (ExactArithmetic.evaluate .div x y)
+  | "mod" => num (ExactArithmetic.evaluate .mod x y)
+  | _ => .fault k
 
 def bitsOp (k : String) (x y : Int) : T :=
   let a := (x%4294967296).toNat.toUInt32

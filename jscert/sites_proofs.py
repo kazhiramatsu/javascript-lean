@@ -633,6 +633,9 @@ DATA_UNITS = {
     "JSiteDataReadAudit": ("Invariant.PropertyRead", (
         "JSiteDataRead", "JSiteDataLimit", "JSiteDataOwn", "JSiteDataGlobal", "JSiteDataKey",
         "JSiteDataStatement", "JSiteDataChecked")),
+    "JSiteDataAllAudit": ("Invariant.PropertyRead", (
+        "JSiteDataExactRead", "JSiteDataAll", "JSiteDataKeys")),
+    "JSiteDataRefAudit": ("Invariant.PropertyRef", ("JSiteDataRef",)),
 }
 
 

@@ -2,7 +2,7 @@
 
 The relation itself supplies all premises and children. The auxiliary
 lists only narrow a case split. Every reference and execution constructor
-must prove either membership, an abnormal continuation, or an empty tag.
+must prove either membership, forwarding the actual abnormal result, or an empty tag.
 """
 from collections import defaultdict
 from pathlib import Path
@@ -47,7 +47,9 @@ def cases():
                 calls.require(name == f"red_{kind}_abort" and target[3] == "v2", name)
                 o = "v4" if kind == "spec" else "v3"
                 args = " ".join([v[0] for v in vs] + ["same", "abrupt", "pass"] + ["_"] * (len(gs) - 3))
-                dest.append(f"  | {name} {args} => exact .inl ⟨⟨{o},(OutSelection.{kind} v2 {o} same).2.2,abrupt⟩,pass⟩")
+                selected = f"(OutSelection.{kind} v2 {o} same).2.2"
+                actual = f"⟨{o},{selected},rfl⟩" if kind == "spec" else selected
+                dest.append(f"  | {name} {args} => exact .inl ⟨⟨{o},{selected},abrupt⟩,pass,{actual}⟩")
                 continue
             else:
                 fn, *args = target[3]
@@ -89,8 +91,17 @@ def Uncaught : Judgment → Prop
   | .spec _ _ e _ => ¬ holds (F.abort_intercepted_spec_1 e)
   | .javascript _ _ => False
 
+/-- A propagated abrupt completion must be the one in the final slot.
+    Specification requests additionally wrap that same output. -/
+def ActualOut : Judgment → Prop
+  | .expr _ _ e o => outAt e.val = present o.val
+  | .stat _ _ e o => outAt e.val = present o.val
+  | .prog _ _ e o => outAt e.val = present o.val
+  | @Judgment.spec a _ _ e r => ∃ o, outAt e.val = present o.val ∧ r = abnormal a o
+  | .javascript _ _ => False
+
 def Listed (i : Nat) (x : T) := x.tag = "" ∨ x.tag ∈ labels i
-def Covered (i : Nat) (g : Judgment) := (Bypass (payload g) ∧ Uncaught g) ∨ Listed i (payload g)
+def Covered (i : Nat) (g : Judgment) := (Bypass (payload g) ∧ Uncaught g ∧ ActualOut g) ∨ Listed i (payload g)
 
 theorem node {i : Nat} {k : String} {xs : List T}
     (rt : route k xs.length = some (k,xs.length,"node")) (pos : Nat) (listed : (labels i)[pos]? = some k) :
@@ -123,13 +134,18 @@ theorem node {i : Nat} {k : String} {xs : List T}
     lines = [*imports, HEADER, '''def candidates (name : String) :=
   (List.range 40).filter (fun i => (labels i).contains name)
 
-theorem allowed_if {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
-    (valid : (payload g).tag ≠ "") (normal : ¬ (Bypass (payload g) ∧ Uncaught g)) :
+theorem allowed_when {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
+    (valid : (payload g).tag ≠ "") (normal : ¬ (Bypass (payload g) ∧ Uncaught g ∧ ActualOut g)) :
     i ∈ candidates (payload g).tag := by
   rcases head with bypass | bad | listed
   · exact False.elim (normal bypass)
   · exact False.elim (valid bad)
   · exact List.mem_filter.mpr ⟨List.mem_range.mpr bound,List.contains_iff_mem.mpr listed⟩
+
+theorem allowed_if {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
+    (valid : (payload g).tag ≠ "") (normal : ¬ (Bypass (payload g) ∧ Uncaught g)) :
+    i ∈ candidates (payload g).tag :=
+  allowed_when head bound valid (fun pass => normal ⟨pass.1,pass.2.1⟩)
 
 theorem allowed {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
     (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
@@ -143,14 +159,32 @@ theorem allowed {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
             lines.append(f"  | {i} => {prefix}Family{i:02} cfg g xs")
         lines.append(f'''  | _ => False
 
-theorem {mode}_filtered {{cfg : Input}} {{g xs}}
+theorem {mode}_filtered_exact {{cfg : Input}} {{g xs}}
     (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "")
-    (normal : ¬ (Bypass (payload g) ∧ Uncaught g)) :
+    (normal : ¬ (Bypass (payload g) ∧ Uncaught g ∧ ActualOut g)) :
     ∃ i ∈ candidates (payload g).tag, {name} cfg g xs i := by
   cases act with''')
         for i in range(40):
-            lines.append(f"  | useFamily{i:02} h => exact ⟨{i},allowed_if ({mode}{i:02} h) (by decide) valid normal,h⟩")
+            lines.append(f"  | useFamily{i:02} h => exact ⟨{i},allowed_when ({mode}{i:02} h) (by decide) valid normal,h⟩")
         lines.append(f'''
+theorem {mode}_filtered {{cfg : Input}} {{g xs}}
+    (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "")
+    (normal : ¬ (Bypass (payload g) ∧ Uncaught g)) :
+    ∃ i ∈ candidates (payload g).tag, {name} cfg g xs i :=
+  {mode}_filtered_exact act valid (fun pass => normal ⟨pass.1,pass.2.1⟩)
+
+theorem {mode}_matching_cases {{cfg : Input}} {{g xs}}
+    (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "") (mismatch : ¬ ActualOut g) :
+    ∃ i ∈ candidates (payload g).tag, {name} cfg g xs i :=
+  {mode}_filtered_exact act valid (fun pass => mismatch pass.2.2)
+
+theorem {mode}_matching {{cfg : Input}} {{g xs i}}
+    (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "") (mismatch : ¬ ActualOut g)
+    (one : candidates (payload g).tag = [i]) : {name} cfg g xs i := by
+  obtain ⟨j,mem,h⟩ := {mode}_matching_cases act valid mismatch
+  rw [one,List.mem_singleton] at mem
+  exact mem ▸ h
+
 theorem {mode}_cases {{cfg : Input}} {{g xs}}
     (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
     ∃ i ∈ candidates (payload g).tag, {name} cfg g xs i :=
