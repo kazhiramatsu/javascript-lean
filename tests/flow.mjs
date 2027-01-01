@@ -215,6 +215,7 @@ const controls = [
 let compared = 0;
 const syntaxDifferences = [];
 const superDifferences = [];
+const descriptorDifferences = [];
 for (const [, name, quoted, result] of controls.matchAll(
   /^theorem (\w+) :\n    observe (".*") =\n      (.*?) := by kernel_rfl$/gm,
 )) {
@@ -239,6 +240,20 @@ for (const [, name, quoted, result] of controls.matchAll(
     continue;
   }
   const check = Function(source);
+  // ToPropertyDescriptor asks HasProperty, then Get starts at the
+  // descriptor again. A has trap can change its prototype between them.
+  if (name === "getter_rechecks") {
+    assert.equal(JSON.parse(quoted), "function go(){let trace='';const p=new Proxy({},{has(t,k){trace=trace+k+'/';if(k==='value'){Object.setPrototypeOf(d,{value:8});return true}return false},get(t,k,r){if(k==='value'&&r===d){trace=trace+'get';return 9}throw 1}});const d=Object.create(p);const o={};Object.defineProperty(o,'x',d);if(trace==='enumerable/configurable/value/'&&o.x===8)return 8;if(trace==='enumerable/configurable/value/get'&&o.x===9)return 9;return 0}");
+    assert.equal(result, ".done (.ok (num 8))");
+    const observed = check();
+    if (observed === 9) {
+      descriptorDifferences.push([name, observed]);
+      continue;
+    }
+    assert.equal(observed, 8);
+    ++compared;
+    continue;
+  }
   // SuperProperty fixes the base when creating the reference, before the
   // RHS changes the home prototype. Keep both concrete V8 results distinct
   // from the specification, and bind each exception to just this source.
@@ -287,14 +302,16 @@ for (const [, name, quoted, result] of controls.matchAll(
   else if (result === ".done (.error .rangeError)") assert.throws(check, RangeError, name);
   else {
     assert.equal(result, ".done (.ok (flag true))", name);
-    assert.equal(check(), true, name);
+    assert.doesNotThrow(() => assert.equal(check(), true, name), name);
   }
   ++compared;
 }
-assert.equal(compared + syntaxDifferences.length + superDifferences.length, 942);
+assert.equal(compared + syntaxDifferences.length + superDifferences.length + descriptorDifferences.length, 942);
 console.log("Flow super differences", superDifferences);
+console.log("Flow descriptor differences", descriptorDifferences);
 if (process.versions.node === "25.2.1") {
   assert.deepEqual(syntaxDifferences, ["setter_trailing"]);
+  assert.deepEqual(descriptorDifferences, [["getter_rechecks", 9]]);
   assert.deepEqual(superDifferences, [["rhs_base", 2], ["resolver_store", "TypeError"], ["parent_first", 22]]);
 }
 console.log("Flow syntax differences", syntaxDifferences);

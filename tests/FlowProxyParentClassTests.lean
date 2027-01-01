@@ -103,8 +103,8 @@ theorem revoked_holder :
       .done (.ok (flag true)) := by kernel_rfl
 
 theorem getter_rechecks :
-    observe "function go(){let trace='';const p=new Proxy({},{has(t,k){trace=trace+'h';if(k==='value'){Object.setPrototypeOf(d,{value:8});return true}return false},get(){throw 1}});const d=Object.create(p);const o={};Object.defineProperty(o,'x',d);return o.x===8&&trace==='hhh'}" =
-      .done (.ok (flag true)) := by kernel_rfl
+    observe "function go(){let trace='';const p=new Proxy({},{has(t,k){trace=trace+k+'/';if(k==='value'){Object.setPrototypeOf(d,{value:8});return true}return false},get(t,k,r){if(k==='value'&&r===d){trace=trace+'get';return 9}throw 1}});const d=Object.create(p);const o={};Object.defineProperty(o,'x',d);if(trace==='enumerable/configurable/value/'&&o.x===8)return 8;if(trace==='enumerable/configurable/value/get'&&o.x===9)return 9;return 0}" =
+      .done (.ok (num 8)) := by kernel_rfl
 
 theorem descriptor_overrides :
     observe "function go(){let n=0;const p=new Proxy({},{has(t,k){n=n+1;return false}});const d={__proto__:p,value:9};const o={};Reflect.defineProperty(o,'x',d);return o.x===9&&n===5}" =

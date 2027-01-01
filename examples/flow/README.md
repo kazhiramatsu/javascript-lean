@@ -691,6 +691,15 @@ The [lookup](../../tests/FlowProxyParentTests.lean),
 `super`, descriptor fields, sparse arrays and a prototype replacement
 between a membership test and a read.
 
+In `getter_rechecks`, the descriptor inherits a proxy whose `has` trap
+replaces that prototype while checking `value`.
+[ToPropertyDescriptor](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-topropertydescriptor)
+then reads the property from the original descriptor. Flow finds 8 on
+the replacement prototype. Node 25.2.1 calls the old proxy's `get` trap
+with the descriptor as receiver and obtains 9. The test checks the exact
+source, key order, receiver and result, and excludes the discrepancy from
+the count of matching observations.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
