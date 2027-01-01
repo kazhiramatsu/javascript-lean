@@ -2,18 +2,14 @@ constructor,premise,role,path,origin,step,slot,function,symbol,domain,goal,statu
 red_javascript_intro,3,guard,2,explicit,0,condition,execution_ctx_initial_1,execution_ctx_initial,clean,Safe (@F.execution_ctx_initial_1 (@F.prog_intro_strictness_1 v3)),open
 red_javascript_intro,3,guard,2.1,explicit,0,condition,prog_intro_strictness_1,prog_intro_strictness,shape,Safe (@F.prog_intro_strictness_1 v3),open
 red_javascript_intro,5,child,3,explicit,0,input,javascript_1_2,javascript_1,clean,Safe (@F.javascript_1_2 v5 v3),open
-red_prog_abort,1,guard,1,explicit,0,condition,out_of_ext_prog_1,out_of_ext_prog,shape,Safe (@F.out_of_ext_prog_1 v2),open
 red_prog_abort,1,guard,2,explicit,0,condition,Some_1,Some,clean,Safe (@F.Some_1 .t_out v3),open
-red_prog_abort,2,guard,1,explicit,0,condition,abort_1,abort,clean,Safe (@F.abort_1 v3),open
 red_javascript_intro_1,0,conclusion,3,explicit,0,input,javascript_1_2,javascript_1,clean,Safe (@F.javascript_1_2 (@F.out_void_1 v1) v3),open
 red_prog_nil,0,conclusion,3,explicit,0,input,prog_intro_2,prog_intro,clean,Safe (@F.prog_intro_2 v2 (@F.nil_0 .t_element)),open
 red_prog_cons,0,conclusion,3,explicit,0,input,prog_intro_2,prog_intro,clean,Safe (@F.prog_intro_2 v2 (@F.sym38 .t_element v4 v3)),open
 red_prog_1_funcdecl,0,conclusion,3,explicit,0,input,prog_1_2,prog_1,clean,Safe (@F.prog_1_2 (@F.out_ter_2 v1 (@F.res_normal_1 v3)) (@F.element_func_decl_3 v4 v5 v6)),open
 red_prog_1_stat,0,conclusion,3,explicit,0,input,prog_1_2,prog_1,clean,Safe (@F.prog_1_2 (@F.out_ter_2 v1 (@F.res_normal_1 v4)) (@F.element_stat_1 v3)),open
 red_prog_2,0,conclusion,3,explicit,0,input,prog_2_2,prog_2,clean,Safe (@F.prog_2_2 v5 (@F.out_ter_2 v1 v3)),open
-red_stat_abort,1,guard,1,explicit,0,condition,out_of_ext_stat_1,out_of_ext_stat,shape,Safe (@F.out_of_ext_stat_1 v2),open
 red_stat_abort,1,guard,2,explicit,0,condition,Some_1,Some,clean,Safe (@F.Some_1 .t_out v3),open
-red_stat_abort,2,guard,1,explicit,0,condition,abort_1,abort,clean,Safe (@F.abort_1 v3),open
 red_stat_block_cons,0,conclusion,3,explicit,0,input,stat_block_1,stat_block,clean,Safe (@F.stat_block_1 (@F.sym41 .t_stat v3 (@F.sym47 .t_stat v2 (@F.nil_0 .t_stat)))),open
 red_stat_block_1,0,conclusion,3,explicit,0,input,stat_block_1_2,stat_block_1,clean,Safe (@F.stat_block_1_2 (@F.out_ter_2 v1 (@F.res_normal_1 v4)) v3),open
 red_stat_block_2_throw,0,conclusion,3,explicit,0,input,stat_block_2_2,stat_block_2,clean,Safe (@F.stat_block_2_2 v4 (@F.out_ter_2 v1 v3)),open
@@ -137,9 +133,7 @@ red_stat_try_3_catch_result,0,conclusion,3,explicit,0,input,stat_try_3_2,stat_tr
 red_stat_try_4_no_finally,0,conclusion,3,explicit,0,input,stat_try_4_2,stat_try_4,clean,Safe (@F.stat_try_4_2 v2 (@F.None_0 .t_stat)),open
 red_stat_try_4_finally,0,conclusion,3,explicit,0,input,stat_try_4_2,stat_try_4,clean,Safe (@F.stat_try_4_2 v2 (@F.Some_1 .t_stat v3)),open
 red_stat_try_5_finally_result,0,conclusion,3,explicit,0,input,stat_try_5_2,stat_try_5,clean,Safe (@F.stat_try_5_2 v3 (@F.out_ter_2 v1 (@F.res_normal_1 v4))),open
-red_expr_abort,1,guard,1,explicit,0,condition,out_of_ext_expr_1,out_of_ext_expr,shape,Safe (@F.out_of_ext_expr_1 v2),open
 red_expr_abort,1,guard,2,explicit,0,condition,Some_1,Some,clean,Safe (@F.Some_1 .t_out v3),open
-red_expr_abort,2,guard,1,explicit,0,condition,abort_1,abort,clean,Safe (@F.abort_1 v3),open
 red_expr_identifier,0,conclusion,3,explicit,0,input,expr_identifier_1,expr_identifier,clean,Safe (@F.expr_identifier_1 v2),open
 red_expr_identifier_1,0,conclusion,3,explicit,0,input,expr_identifier_1_1,expr_identifier_1,clean,Safe (@F.expr_identifier_1_1 (@F.ret_2 .t_ref v1 v3)),open
 red_expr_literal,0,conclusion,3,explicit,0,input,expr_literal_1,expr_literal,clean,Safe (@F.expr_literal_1 v2),open
@@ -1345,10 +1339,7 @@ red_spec_construct_native_error,2,child,3.1,implicit,2,input,value_object_1,valu
 red_spec_construct_native_error,0,conclusion,3,explicit,0,input,spec_construct_prealloc_2,spec_construct_prealloc,clean,Safe (@F.spec_construct_prealloc_2 (@F.prealloc_native_error_1 v4) v5),open
 red_spec_construct_implementation,0,conclusion,3,explicit,0,input,spec_construct_prealloc_2,spec_construct_prealloc,clean,Safe (@F.spec_construct_prealloc_2 v2 v3),open
 red_spec_call_implementation,0,conclusion,3,explicit,0,input,spec_call_prealloc_3,spec_call_prealloc,clean,Safe (@F.spec_call_prealloc_3 v2 v3 v4),open
-red_spec_abort,1,guard,1,explicit,0,condition,out_of_ext_spec_1,out_of_ext_spec,shape,Safe (@F.out_of_ext_spec_1 α v2),open
 red_spec_abort,1,guard,2,explicit,0,condition,Some_1,Some,clean,Safe (@F.Some_1 .t_out v4),open
-red_spec_abort,2,guard,1,explicit,0,condition,abort_1,abort,clean,Safe (@F.abort_1 v4),open
-red_spec_abort,0,conclusion,4,elaboration,0,result,elaborated,@specret_out,elaboration,"op {} ""@specret_out"" [token,v4.val] = (abnormal α v4).val ∧ Safe (abnormal α v4)",open
 red_spec_to_int32,0,conclusion,3,explicit,0,input,spec_to_int32_1,spec_to_int32,clean,Safe (@F.spec_to_int32_1 v2),open
 red_spec_to_int32_1,0,conclusion,3,explicit,0,input,spec_to_int32_1_1,spec_to_int32_1,clean,Safe (@F.spec_to_int32_1_1 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_number_1 v3)))))),open
 red_spec_to_int32_1,0,conclusion,4,explicit,0,result,ret_2,ret,clean,Safe (@F.ret_2 .t_int v1 (@F.JsNumber_to_int32_1 v3)),open

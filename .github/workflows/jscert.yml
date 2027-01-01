@@ -5,6 +5,8 @@ on:
     branches: [main, proof-jscert]
     paths:
       - 'jscert/**'
+      - '!jscert/coq/**'
+      - '!jscert/*.md'
       - 'lean/Flow*.lean'
       - 'lean/NumberArithmetic.lean'
       - '.github/workflows/jscert.yml'

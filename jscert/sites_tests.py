@@ -19,15 +19,16 @@ class Safety(unittest.TestCase):
         local = self.indexes["sites-local.csv"]
         conditional = self.indexes["sites-conditional.csv"]
         represented = self.indexes["sites-representation.csv"]
+        entered = self.indexes["sites-entry.csv"]
         remaining = self.indexes["sites-open.csv"]
         inherited = [r for r in self.rows if r["proof"]]
-        all_rows = local + conditional + represented + remaining + inherited
+        all_rows = local + conditional + represented + entered + remaining + inherited
         self.assertEqual(Counter(map(sites.key, all_rows)), Counter(map(sites.key, self.rows)))
         original = {sites.key(r): r for r in self.rows}
         for r in all_rows:
             self.assertEqual(r["goal"], original[sites.key(r)]["goal"])
         self.assertTrue(all(r["status"] == "proved" for r in local))
-        self.assertTrue(all(r["status"] == "conditional" for r in conditional + represented))
+        self.assertTrue(all(r["status"] == "conditional" for r in conditional + represented + entered))
         self.assertTrue(all(r["status"] == "open" for r in remaining))
         summary = self.indexes["sites-summary.csv"]
         tally = Counter(r["constructor"] for r in self.rows)
@@ -37,22 +38,22 @@ class Safety(unittest.TestCase):
         order = {r["constructor"]: r["premise_order"].split(";") for r in calls.table("rules.csv")}
         lines = {}
         for r in (self.indexes["sites-local.csv"] + self.indexes["sites-conditional.csv"]
-                  + self.indexes["sites-representation.csv"]):
+                  + self.indexes["sites-representation.csv"] + self.indexes["sites-entry.csv"]):
             path = Path(r["module"] + ".lean")
             if path not in lines:
                 lines[path] = path.read_text().splitlines()
             header = lines[path][int(r["lean_line"]) - 1]
             self.assertTrue(header.startswith("theorem " + r["proof"].split(".")[-1] + " "))
             self.assertTrue(header.endswith(" : " + r["goal"] + " :="))
-            dependencies = re.findall(r"\(([gidr]\d+) : ", header)
+            dependencies = re.findall(r"\(([gidre]\d+) : ", header)
             self.assertEqual(";".join(dependencies), r["assumptions"])
             kinds = set(dep[0] for dep in dependencies)
-            expected = next((tier for t, tier in (("r", "Representation"), ("d", "Child"),
+            expected = next((tier for t, tier in (("e", "Entry"), ("r", "Representation"), ("d", "Child"),
                              ("i", "Input"), ("g", "Guard")) if t in kinds), "Closed")
             self.assertEqual(expected, r["basis"])
             for dep in dependencies:
                 idx = int(dep[1:])
-                if dep[0] in ("i", "r"):
+                if dep[0] in ("i", "r", "e"):
                     self.assertIn(idx, [1, 2, 3])
                 else:
                     self.assertEqual(dep[0] == "g", order[r["constructor"]][idx-1] == "guard")
@@ -172,7 +173,7 @@ class Safety(unittest.TestCase):
         self.assertEqual(len(negative), 14)
         self.assertEqual(len(set(r["proof"] for r in negative)), 4)
         pending = {sites.key(r) for r in self.indexes["sites-open.csv"]}
-        self.assertEqual(sum(sites.key(r) in pending for r in accepted), 218)
+        self.assertEqual(sum(sites.key(r) in pending for r in accepted), 214)
         self.assertEqual(sum(sites.key(r) in pending for r in negative), 9)
         src = {module: Path(module + ".lean").read_text().splitlines()
                for module in ("JSiteAccepted", "JSiteNegativeCases")}
@@ -206,6 +207,25 @@ class Safety(unittest.TestCase):
         negated = sites.Expr("not t", [test], kind="¬")
         with self.assertRaisesRegex(ValueError, "positive guard"):
             sites.sites_guards.accepted(sites.Solver({}), negated, {"z"})
+
+    def test_abort_guards(self):
+        rules = {f"red_{k}_abort" for k in ("spec", "prog", "expr", "stat")}
+        local = [r for r in self.indexes["sites-local.csv"] if r["constructor"] in rules]
+        observed = [r for r in self.indexes["sites-entry.csv"] if r["constructor"] in rules]
+        after = [r for r in self.indexes["sites-open.csv"] if r["constructor"] in rules]
+        self.assertEqual({r["constructor"] for r in observed}, rules)
+        self.assertTrue(all(r["assumptions"] == "e3" and r["symbol"].startswith("out_of_ext_")
+                            and r["premise"] == "1" for r in observed))
+        heads = [r for r in local if r["symbol"] == "abort"]
+        self.assertEqual({r["constructor"] for r in heads}, rules)
+        self.assertTrue(all(r["assumptions"] == "g1" and r["premise"] == "2" for r in heads))
+        raw, = [r for r in local if r["symbol"] == "@specret_out"]
+        header = Path(raw["module"] + ".lean").read_text().splitlines()[int(raw["lean_line"]) - 1]
+        self.assertIn('(token : {t : T // sortOK "Type" t = true})', header)
+        self.assertEqual(raw["assumptions"], "g1")
+        # Matching is evidence after equality. It would be circular to
+        # justify the Some pattern before the very same equality.
+        self.assertEqual(Counter(r["symbol"] for r in after), {"Some": 4})
 
     def test_self_and_implicit_identity(self):
         # An erased coercion must not turn an assumption into a new theorem.

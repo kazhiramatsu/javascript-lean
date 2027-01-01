@@ -1,0 +1,64 @@
+name: JSCert Coq check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, proof-jscert]
+    paths:
+      - 'jscert/coq/**'
+      - 'jscert/JSourceCheck.v'
+      - 'jscert/rules.csv'
+      - 'jscert/source.sha256'
+      - '.github/workflows/coq.yml'
+  pull_request:
+    paths:
+      - 'jscert/coq/**'
+      - 'jscert/JSourceCheck.v'
+      - 'jscert/rules.csv'
+      - 'jscert/source.sha256'
+      - '.github/workflows/coq.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  coq:
+    name: Check the pinned declarations with Coq 8.4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: jscert
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: jscert/jscert
+          ref: 891828c11308350836cdb8e832e4d00ed3019d9c
+          persist-credentials: false
+          path: upstream
+          sparse-checkout: coq
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: charguer/tlc
+          ref: 1c0728037476db697b3b6a9480af4223b0f52077
+          persist-credentials: false
+          path: tlc
+          sparse-checkout: src
+      - name: Compile and check original JSCert and record assumptions
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/replay"
+          bash jscert/coq/replay.sh upstream tlc "$RUNNER_TEMP/replay" 2>&1 | tee "$RUNNER_TEMP/replay/run.log"
+      - name: Preserve inputs, constructor types and assumptions
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: coq-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/replay/*.txt
+            ${{ runner.temp }}/replay/*.sha256
+            ${{ runner.temp }}/replay/*.log
+            ${{ runner.temp }}/replay/deps.mk
+            ${{ runner.temp }}/replay/coq/JInventory.v
+          retention-days: 30
+          if-no-files-found: error

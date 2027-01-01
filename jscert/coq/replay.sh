@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Use the historical native binaries in a private directory on the runner.
+# No package installation, extracted interpreter or modified proof sources.
+set -euo pipefail
+export LC_ALL=C.UTF-8
+here=$(cd "$(dirname "$0")" && pwd)
+js=$(cd "$1" && pwd)
+tlc=$(cd "$2" && pwd)
+build=$3
+mkdir -p "$build"
+cd "$build"
+test ! -e toolchain && test ! -e coq && test ! -e tlc
+test "$(git -C "$js" rev-parse HEAD)" = 891828c11308350836cdb8e832e4d00ed3019d9c
+test "$(git -C "$tlc" rev-parse HEAD)" = 1c0728037476db697b3b6a9480af4223b0f52077
+test "$(git -C "$js" rev-parse HEAD:lib/tlc)" = "$(git -C "$tlc" rev-parse HEAD)"
+test -z "$(git -C "$js" status --short)"
+test -z "$(git -C "$tlc" status --short)"
+echo "$(git -C "$js" rev-parse HEAD) JSCert"
+echo "$(git -C "$tlc" rev-parse HEAD) TLC"
+(cd "$js/coq" && sha256sum JsPrettyRules.v) | grep -F "$(cat "$here/../source.sha256")"
+
+fetch() {
+  local file=$1 url
+  shift
+  for url in "$@"; do
+    if curl -fSsL --proto '=https' --retry 2 --max-time 135 "$url/$file" -o "$file"; then
+      return 0
+    fi
+  done
+  return 1
+}
+while read -r digest file; do
+  case "$file" in
+    *.deb) fetch "$file" https://mirrors.edge.kernel.org/ubuntu/pool/universe/c/coq \
+      https://archive.ubuntu.com/ubuntu/pool/universe/c/coq ;;
+    flocq-2.5.2.tar.gz) fetch "$file" https://flocq.gitlabpages.inria.fr/releases ;;
+    *) exit 1 ;;
+  esac
+done < "$here/packages.sha256"
+sha256sum --check --strict "$here/packages.sha256"
+mkdir toolchain
+for package in coq_*.deb coq-theories_*.deb libcoq-ocaml_*.deb; do
+  dpkg-deb --extract "$package" toolchain
+done
+export PATH="$PWD/toolchain/usr/bin:$PATH"
+export COQLIB="$PWD/toolchain/usr/lib/coq"
+export COQBIN="$PWD/toolchain/usr/bin/"
+coqc -coqlib "$COQLIB" -v | tee version.txt
+grep -F '8.4pl4' version.txt
+test -f "$COQLIB/theories/Init/Prelude.vo"
+tar -xzf flocq-2.5.2.tar.gz
+mv flocq-2.5.2 flocq
+sed 's/@PACKAGE_VERSION@/2.5.2/g' flocq/src/Flocq_version.v.in > flocq/src/Flocq_version.v
+mkdir coq tlc
+cp "$js"/coq/*.v coq/
+cp "$tlc"/src/*.v tlc/
+sha256sum coq/*.v tlc/*.v flocq/src/**/*.v flocq/src/*.v > inputs.sha256
+python3 -B "$here/inventory.py" coq/JInventory.v
+flags=(-coqlib "$COQLIB" -I coq -I tlc -R flocq/src Flocq)
+coqdep "${flags[@]}" tlc/*.v flocq/src/*.v flocq/src/*/*.v coq/*.v > deps.mk
+cat >> deps.mk <<'RULES'
+%.vo: %.v
+	coqc -q -coqlib "$(COQLIB)" -I coq -I tlc -R flocq/src Flocq "$<"
+RULES
+# Use the dependency graph, bypassing the upstream fast target which
+# strips proofs. The input hash check also covers all compiled .v files.
+make -j2 -f deps.mk coq/JsPrettyRules.vo
+coqc -q "${flags[@]}" coq/JInventory.v > inventory.txt
+coqchk "${flags[@]}" -silent -o JsPrettyRules JInventory > assumptions.txt 2>&1 || {
+  tail -80 assumptions.txt
+  exit 1
+}
+sha256sum --check --quiet inputs.sha256
+find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
+wc -l compiled.txt inventory.txt assumptions.txt
+echo "Checked JsPrettyRules, five judgments and 938 constructor queries"

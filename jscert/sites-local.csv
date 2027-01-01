@@ -4,10 +4,12 @@ red_javascript_intro,2,guard,2.1,explicit,0,condition,strictness_false_0,strictn
 red_javascript_intro,4,child,3.1,explicit,0,input,codetype_global_0,codetype_global,clean,Safe (@F.codetype_global_0),Closed,,JSiteClosed,12,JsProof.JSCert.Typed.Total.Site.closed_0003,proved
 red_javascript_intro,4,child,3.2,explicit,0,input,None_0,None,clean,Safe (@F.None_0 .t_object_loc),Closed,,JSiteClosed,14,JsProof.JSCert.Typed.Total.Site.closed_0004,proved
 red_javascript_intro,4,child,3.4,explicit,0,input,nil_0,nil,clean,Safe (@F.nil_0 .t_value),Closed,,JSiteClosed,16,JsProof.JSCert.Typed.Total.Site.closed_0005,proved
+red_prog_abort,2,guard,1,explicit,0,condition,abort_1,abort,clean,Safe (@F.abort_1 v3),Guard,g1,JSiteAbortCases,11,JsProof.JSCert.Typed.Total.Site.abort_prog_test,proved
 red_prog_abort,3,guard,1.1,explicit,0,condition,abort_intercepted_prog_1,abort_intercepted_prog,clean,Safe (@F.abort_intercepted_prog_1 v2),Guard,g1;g2,JSiteGuard,8,JsProof.JSCert.Typed.Total.Site.guard_0001,proved
 red_prog_nil,0,conclusion,3.2,explicit,0,input,nil_0,nil,clean,Safe (@F.nil_0 .t_element),Closed,,JSiteClosed,18,JsProof.JSCert.Typed.Total.Site.closed_0006,proved
 red_prog_nil,0,conclusion,4.2,explicit,0,result,resvalue_empty_0,resvalue_empty,clean,Safe (@F.resvalue_empty_0),Closed,,JSiteClosed,20,JsProof.JSCert.Typed.Total.Site.closed_0007,proved
 red_prog_nil,0,conclusion,4.2,implicit,1,result,res_normal_1,res_normal,clean,Safe (@F.res_normal_1 (@F.resvalue_empty_0)),Closed,,JSiteClosed,22,JsProof.JSCert.Typed.Total.Site.closed_0008,proved
+red_stat_abort,2,guard,1,explicit,0,condition,abort_1,abort,clean,Safe (@F.abort_1 v3),Guard,g1,JSiteAbortCases,20,JsProof.JSCert.Typed.Total.Site.abort_stat_test,proved
 red_stat_abort,3,guard,1.1,explicit,0,condition,abort_intercepted_stat_1,abort_intercepted_stat,clean,Safe (@F.abort_intercepted_stat_1 v2),Guard,g1;g2,JSiteGuard,10,JsProof.JSCert.Typed.Total.Site.guard_0002,proved
 red_stat_block_nil,0,conclusion,3,explicit,0,input,stat_block_1,stat_block,clean,Safe (@F.stat_block_1 (@F.nil_0 .t_stat)),Closed,,JSiteClosed,24,JsProof.JSCert.Typed.Total.Site.closed_0009,proved
 red_stat_block_nil,0,conclusion,3.1,explicit,0,input,nil_0,nil,clean,Safe (@F.nil_0 .t_stat),Closed,,JSiteClosed,26,JsProof.JSCert.Typed.Total.Site.closed_0010,proved
@@ -139,6 +141,7 @@ red_stat_try_1_throw_catch,6,child,3.5,explicit,0,input,throw_irrelevant_0,throw
 red_stat_try_4_no_finally,0,conclusion,3.2,explicit,0,input,None_0,None,clean,Safe (@F.None_0 .t_stat),Closed,,JSiteClosed,52,JsProof.JSCert.Typed.Total.Site.closed_0023,proved
 red_stat_debugger,0,conclusion,3,explicit,0,input,stat_debugger_0,stat_debugger,clean,Safe (@F.stat_debugger_0),Closed,,JSiteClosed,82,JsProof.JSCert.Typed.Total.Site.closed_0038,proved
 red_stat_debugger,0,conclusion,4.2,explicit,0,result,res_empty_0,res_empty,clean,Safe (@F.res_empty_0),Closed,,JSiteClosed,34,JsProof.JSCert.Typed.Total.Site.closed_0014,proved
+red_expr_abort,2,guard,1,explicit,0,condition,abort_1,abort,clean,Safe (@F.abort_1 v3),Guard,g1,JSiteAbortCases,29,JsProof.JSCert.Typed.Total.Site.abort_expr_test,proved
 red_expr_abort,3,guard,1.1,explicit,0,condition,abort_intercepted_expr_1,abort_intercepted_expr,clean,Safe (@F.abort_intercepted_expr_1 v2),Guard,g1;g2,JSiteGuard,14,JsProof.JSCert.Typed.Total.Site.guard_0004,proved
 red_expr_this,0,conclusion,3,explicit,0,input,expr_this_0,expr_this,clean,Safe (@F.expr_this_0),Closed,,JSiteClosed,84,JsProof.JSCert.Typed.Total.Site.closed_0039,proved
 red_expr_array,1,child,3,explicit,0,input,spec_construct_prealloc_2,spec_construct_prealloc,clean,Safe (@F.spec_construct_prealloc_2 (@F.prealloc_array_0) (@F.nil_0 .t_value)),Closed,,JSiteClosed,86,JsProof.JSCert.Typed.Total.Site.closed_0040,proved
@@ -1778,7 +1781,9 @@ red_spec_call_error_proto_to_string_6,1,guard,2.3.1.2,explicit,0,condition,lit1,
 red_spec_call_error_proto_to_string_6,1,guard,2.3.3.1.2,explicit,0,condition,lit4,""": """,clean,Safe (@F.lit4),Closed,,JSiteClosed,630,JsProof.JSCert.Typed.Total.Site.closed_0321,proved
 red_spec_call_native_error,1,guard,1.2.2,explicit,0,condition,nil_0,nil,clean,Safe (@F.nil_0 .t_value),Closed,,JSiteClosed,16,JsProof.JSCert.Typed.Total.Site.closed_0005,proved
 red_spec_construct_native_error,1,guard,1.2.2,explicit,0,condition,nil_0,nil,clean,Safe (@F.nil_0 .t_value),Closed,,JSiteClosed,16,JsProof.JSCert.Typed.Total.Site.closed_0005,proved
+red_spec_abort,2,guard,1,explicit,0,condition,abort_1,abort,clean,Safe (@F.abort_1 v4),Guard,g1,JSiteAbortCases,38,JsProof.JSCert.Typed.Total.Site.abort_spec_test,proved
 red_spec_abort,3,guard,1.1,explicit,0,condition,abort_intercepted_spec_1,abort_intercepted_spec,clean,Safe (@F.abort_intercepted_spec_1 α v2),Guard,g1;g2,JSiteGuard,316,JsProof.JSCert.Typed.Total.Site.guard_0159,proved
+red_spec_abort,0,conclusion,4,elaboration,0,result,elaborated,@specret_out,elaboration,"op {} ""@specret_out"" [token,v4.val] = (abnormal α v4).val ∧ Safe (abnormal α v4)",Guard,g1,JSiteAbortCases,41,JsProof.JSCert.Typed.Total.Site.abort_spec_erase,proved
 red_spec_list_expr,1,child,3.1,explicit,0,input,nil_0,nil,clean,Safe (@F.nil_0 .t_value),Closed,,JSiteClosed,16,JsProof.JSCert.Typed.Total.Site.closed_0005,proved
 red_spec_list_expr_1_nil,0,conclusion,3.2,explicit,0,input,nil_0,nil,clean,Safe (@F.nil_0 .t_expr),Closed,,JSiteClosed,632,JsProof.JSCert.Typed.Total.Site.closed_0322,proved
 red_spec_to_descriptor_not_object,1,guard,2,explicit,0,condition,type_object_0,type_object,clean,Safe (@F.type_object_0),Closed,,JSiteClosed,112,JsProof.JSCert.Typed.Total.Site.closed_0053,proved

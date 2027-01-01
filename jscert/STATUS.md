@@ -69,12 +69,16 @@ occurrences. Identical proof statements can serve more than one occurrence.
 |---|---:|---|
 | Strict accessor, using the preceding binding | 5 | `calls.csv` |
 | No hypotheses | 1,733 | `sites-local.csv` |
-| Previous guards | 215 | `sites-local.csv` |
+| Previous guards | 220 | `sites-local.csv` |
 | Conditional on clean inputs | 2,462 | `sites-conditional.csv` |
 | Conditional on earlier child judgments | 252 | `sites-conditional.csv` |
 | Conditional on representation invariants | 355 | `sites-representation.csv` |
-| Open | 1,503 | `sites-open.csv` |
+| Conditional on entry invariants | 4 | `sites-entry.csv` |
+| Open | 1,494 | `sites-open.csv` |
 
+The 197 positive Boolean premises (`sites-accepted.csv`) and four
+negated premises (`sites-negative.csv`) provide further observations
+about overlapping sites. They are separate from the partition above.
 The 933 constructor patterns in `sites-patterns.csv` are an independent
 inversion view of the same sites. They are not additive. The local proof
 counts concern `JTyped`. Changed sites in `JExecution` have their own

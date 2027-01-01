@@ -55,6 +55,22 @@ import JPreservationCatchExample
 import JPreservationCatchStores
 import JPreservationCatchInitial
 import JPreservationCatchUse
+import JPreservationShape
+import JPreservationShapeSig
+import JPreservationShapeWrapper
+import JPreservationShapeOp
+import JPreservationShapeResult
+import JPreservationSequence
+import JPreservationSequenceAbort
+import JPreservationSequenceCode
+import JPreservationSequenceLast
+import JPreservationSequenceForce
+import JPreservationSequenceCompose
+import JPreservationLabel
+import JPreservationLabelForce
+import JPreservationLabelCompose
+import JPreservationLabelExample
+import JPreservationLabelUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -481,3 +497,102 @@ import JPreservationCatchUse
 #print axioms JsProof.JSCert.Typed.Invariant.Catch.recover_effect
 #print axioms JsProof.JSCert.Typed.Invariant.Catch.initial_shadow
 #print axioms JsProof.JSCert.Typed.Invariant.Catch.opposite_rejected
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.irrelevant
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.fault
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.construct
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.selected
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.both
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.contents
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.combine
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.list_append
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.lib_append
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.list_snoc
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.list_cons
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.list_nil
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.paired
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.boxed
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.empty
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.fallback
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.record
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.result_value
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.update_empty
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.one
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.two
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.three
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.preserve
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.apply_valid
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.represented
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.list_form
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.result_form
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.result_stable
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.value_stable
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.slot_stable
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.normal_stable
+#print axioms JsProof.JSCert.Typed.Invariant.Shape.read_slot
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Saved.normal
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Saved.later
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Saved.stable
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.filled
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.unchanged
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.preserve
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.overwrite
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.if_throw
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.abort_enabled
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.clean_bypass
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.intercepted
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.cannot_skip
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.propagate
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.read_result
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.bypass_rest
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.snoc_inj
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.no_snoc
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.nil_list
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.singleton_list
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.read_append
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.list_source
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.append_code
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.block_source
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.block_code
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.last_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.continue_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.merge_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Last.source
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Last.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Last.closed
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Last.forced
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.empty_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.snoc_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Block.empty
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Last.admits
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Block.snoc
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Block.then_do
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Block.stop
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.empty_fill
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.singleton_block
+#print axioms JsProof.JSCert.Typed.Invariant.Sequence.Block.unreachable
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.named_label
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.named_code
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.wrap_source
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.wrap_code
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.intercept
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.if_miss
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.matched
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.missed
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.selected
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.preserved
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.normal_type
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.break_type
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.break_result
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.decode_break
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.continue_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.label_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.continue_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.label_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.label
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.read_this
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.stop_at
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.carried
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.bypass_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.skip_suffix
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.skipped_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Labeled.not_allocated

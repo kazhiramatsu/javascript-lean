@@ -31,6 +31,12 @@ MODULES = (
     "JPreservationCatchForce", "JPreservationCatchWitness", "JPreservationCatchCompose",
     "JPreservationCatchExample", "JPreservationCatchStores", "JPreservationCatchInitial",
     "JPreservationCatchUse",
+    "JPreservationShape", "JPreservationShapeSig", "JPreservationShapeWrapper",
+    "JPreservationShapeOp", "JPreservationShapeResult", "JPreservationSequence",
+    "JPreservationSequenceAbort", "JPreservationSequenceCode", "JPreservationSequenceLast",
+    "JPreservationSequenceForce", "JPreservationSequenceCompose",
+    "JPreservationLabel", "JPreservationLabelForce", "JPreservationLabelCompose",
+    "JPreservationLabelExample", "JPreservationLabelUse",
 )
 
 

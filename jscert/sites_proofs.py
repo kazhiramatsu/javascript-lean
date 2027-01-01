@@ -18,6 +18,7 @@ import sites_forward
 import sites_bindings
 import sites_guards
 import sites_domains
+import sites_abort
 
 
 @dataclass(frozen=True)
@@ -597,6 +598,7 @@ def modules(uniques):
 
 def tables(rows, selected, positions):
     local, conditional, remaining, represented = [], [], [], []
+    entry = []
     per_rule = defaultdict(Counter)
     for site in rows:
         tally = per_rule[site["constructor"]]
@@ -613,18 +615,19 @@ def tables(rows, selected, positions):
         level, name, deps = selected[k]
         tally[level] += 1
         module, line = positions[name]
-        extra = level in ("Input", "Child", "Representation")
+        extra = level in ("Input", "Child", "Representation", "Entry")
         row.update(basis=level, assumptions=";".join(deps), module=module, lean_line=str(line),
                    proof=NS + "." + name, status="conditional" if extra else "proved")
-        (represented if level == "Representation" else conditional if extra else local).append(row)
+        (entry if level == "Entry" else represented if level == "Representation" else conditional if extra else local).append(row)
     breakdown = []
     for name, counts in per_rule.items():
-        cols = {t.lower(): str(counts[t]) for t in ("count", "Original", *LEVELS, "Open")}
-        calls.require(sum(counts[t] for t in ("Original", *LEVELS, "Open")) == counts["count"], name)
+        cols = {t.lower(): str(counts[t]) for t in ("count", "Original", *LEVELS, "Entry", "Open")}
+        calls.require(sum(counts[t] for t in ("Original", *LEVELS, "Entry", "Open")) == counts["count"], name)
         breakdown.append(dict(constructor=name, **cols))
     calls.require(len(breakdown) == 938, "incomplete rule summary")
     indexes = dict(zip(CSV_FILES, (local, conditional, remaining, breakdown), strict=True))
     indexes["sites-representation.csv"] = represented
+    indexes["sites-entry.csv"] = entry
     return indexes
 
 
@@ -640,6 +643,8 @@ def artifacts():
     calls.require(len(extra) == len(set(extra)), "duplicate input theorem")
     audits["JSiteEntryAudit"] = extra
     sources["JSiteEntryAudit.lean"] = "import JSiteEntry\n" + "".join("#print axioms " + n + "\n" for n in extra)
+    additions, names = sites_abort.build(rows, selected, positions, NS)
+    audits[sites_abort.AUDIT] = names
     indexes = tables(rows, selected, positions)
     indexes["sites-patterns.csv"] = pattern_table(matches, positions)
     entries = calls.table("totality.csv")
@@ -664,6 +669,7 @@ def artifacts():
     sources.update(checks)
     indexes.update(ledgers)
     audits.update(tests)
+    sources.update(additions)
     return sources, indexes, audits
 
 
@@ -701,6 +707,9 @@ def main():
             for unit in TYPED_UNITS:
                 print(unit)
             for name in sources:
+                if name == sites_abort.MODULE + ".lean":
+                    for unit in sites_abort.UNITS:
+                        print(unit)
                 if name == sites_bindings.MODULE + ".lean":
                     for unit in sites_bindings.UNITS:
                         print(unit)
