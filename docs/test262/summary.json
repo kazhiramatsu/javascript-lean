@@ -3,9 +3,29 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 25111,
-    "variants": 49440,
+    "files": 25313,
+    "variants": 49774,
     "profiles": {
+      "argumentMap": {
+        "files": 38,
+        "variants": 46
+      },
+      "argumentMapProperties": {
+        "files": 86,
+        "variants": 145
+      },
+      "argumentDefaults": {
+        "files": 28,
+        "variants": 56
+      },
+      "moduleAsync": {
+        "files": 13,
+        "variants": 13
+      },
+      "temporalTransfer": {
+        "files": 37,
+        "variants": 74
+      },
       "defaults": {
         "files": 117,
         "variants": 234
