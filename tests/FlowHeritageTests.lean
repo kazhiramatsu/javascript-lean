@@ -239,8 +239,8 @@ theorem home_changed :
       .done (.ok (flag true)) := by kernel_rfl
 
 theorem parent_first :
-    observe "function go(){class A{constructor(){this.x=1}}class C{constructor(){this.x=2}}class B extends A{constructor(){super(Object.setPrototypeOf(B,C))}}const b=new B();return b.x===1&&new B().x===2}" =
-      .done (.ok (flag true)) := by kernel_rfl
+    observe "function go(){class A{constructor(){this.x=1}}class C{constructor(){this.x=2}}class B extends A{constructor(){super(Object.setPrototypeOf(B,C))}}const b=new B();return b.x*10+new B().x}" =
+      .done (.ok (num 12)) := by kernel_rfl
 
 theorem invalid_args :
     observe "function go(){let n=0;class A extends null{constructor(){super(++n)}}try{new A()}catch{}return n===1}" =

@@ -243,6 +243,21 @@ for (const [, name, quoted, result] of controls.matchAll(
     ++compared;
     continue;
   }
+  // In SuperCall, GetSuperConstructor precedes ArgumentListEvaluation.
+  // Pack two calls into decimal digits so that a different choice of parent
+  // on either call cannot pass as the known ordering discrepancy.
+  if (name === "parent_first") {
+    assert.equal(JSON.parse(quoted), "function go(){class A{constructor(){this.x=1}}class C{constructor(){this.x=2}}class B extends A{constructor(){super(Object.setPrototypeOf(B,C))}}const b=new B();return b.x*10+new B().x}");
+    assert.equal(result, ".done (.ok (num 12))");
+    const observed = check();
+    if (observed === 22) {
+      superDifferences.push([name, observed]);
+      continue;
+    }
+    assert.equal(observed, 12);
+    ++compared;
+    continue;
+  }
   if (result === ".done (.error .typeError)") assert.throws(check, TypeError, name);
   else if (result === ".done (.error .referenceError)") assert.throws(check, ReferenceError, name);
   else if (result === ".done (.error .rangeError)") assert.throws(check, RangeError, name);
@@ -256,7 +271,7 @@ assert.equal(compared + syntaxDifferences.length + superDifferences.length, 465)
 console.log("Flow super differences", superDifferences);
 if (process.versions.node === "25.2.1") {
   assert.deepEqual(syntaxDifferences, ["setter_trailing"]);
-  assert.deepEqual(superDifferences, [["rhs_base", 2], ["resolver_store", "TypeError"]]);
+  assert.deepEqual(superDifferences, [["rhs_base", 2], ["resolver_store", "TypeError"], ["parent_first", 22]]);
 }
 console.log("Flow syntax differences", syntaxDifferences);
 let forwardCalls = 0;
