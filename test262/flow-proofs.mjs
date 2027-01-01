@@ -6,6 +6,7 @@ import { queueTheorems } from "./queue-proofs.mjs";
 const composed = new Set([
   "binding", "bindingCompare", "bindingProperties",
   "asyncBinding", "asyncBindingCompare", "asyncBindingProperties",
+  "asyncForBinding", "asyncForBindingProperties",
   "arrayCallback", "callbackBranch", "arrayAccessor",
   "completionDeclarations", "completionUsingDraft", "completionFlow", "completionFlowSloppy",
 ]);

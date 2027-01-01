@@ -14,6 +14,10 @@ theorem evaluated : proposal.2.check propertyHelper = true := by kernel_rfl
 theorem proved : ∀ strict, AsyncForBinding.Pass propertyHelper strict (script strict raw) :=
   AsyncForBinding.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, IterationComposition.Pass propertyHelper strict (script strict raw) :=
+  fun mode => IterationComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

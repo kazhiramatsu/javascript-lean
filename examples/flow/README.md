@@ -242,6 +242,15 @@ queue and one successful host report. The proof preserves the number
 of jobs needed for [bounded replay](../../lean/FlowBindingLifecycle.lean)
 for every budget, including insufficient budgets.
 
+The `asyncForBinding` and `asyncForBindingProperties` profiles run
+[for-await](../../lean/FlowIterationFile.lean) on a queue whose handlers
+can enter arbitrary subprograms. Direct and delegated resumes check
+the result identity and done flag before passing the actual reference
+to the recursive pattern machine. The proof retains the post-binding
+state and the later observer state separately, including the effects
+of closing an iterator after a throw or return. Each profile supplies
+its own promise protocol and host rules.
+
 The [component theorem](../../lean/FlowComponent.lean) applies to any
 two Flow machines with matching expansion and permission rules. Each
 finite lifted execution is equivalent to a source execution, with

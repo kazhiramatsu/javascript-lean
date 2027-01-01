@@ -1,6 +1,6 @@
 import ReplayBasis
 import FlowBindingAsyncFile
-import Test262AsyncForBinding
+import FlowIterationFile
 import Test262AsyncForWritePromise
 
 set_option Elab.async false
