@@ -20,6 +20,10 @@ theorem strict : BinaryScript.check true program = true := by kernel_rfl
 theorem proved : ∀ mode, BinaryScript.Pass mode (script mode raw) :=
   BinaryScript.Sequence.pass bind comment assembled sloppy strict
 
+theorem composed : ∀ mode, BinaryComposition.Pass mode (script mode raw) :=
+  BinaryComposition.promote proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

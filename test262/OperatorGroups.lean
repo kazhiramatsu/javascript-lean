@@ -18,6 +18,10 @@ theorem assembled : BinaryScript.Block.Complete false (some a0.first) body :=
 theorem proved : ∀ strict, BinaryScript.Pass strict (script strict raw) :=
   BinaryScript.Block.pass bind comment assembled
 
+theorem composed : ∀ strict, BinaryComposition.Pass strict (script strict raw) :=
+  BinaryComposition.promote proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

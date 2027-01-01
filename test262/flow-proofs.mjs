@@ -4,6 +4,9 @@ import assert from "node:assert/strict";
 import { queueTheorems } from "./queue-proofs.mjs";
 
 const composed = new Set([
+  "binary", "binarySloppy", "valueScripts", "binaryEffects", "longLiteral", "operatorSequence",
+  "operatorGroups", "asyncDelegate",
+  "annexMethods", "regExpCompileTraits",
   "boundInvocation", "boundMetadata", "boundMetadataHelper", "boundSurface", "boundDispatch",
   "boundIntrinsic", "boundNewTarget", "properties", "descriptor", "descriptorProperties",
   "functionCallVectors", "functionApplyVectors",

@@ -14,6 +14,10 @@ theorem evaluated : BinaryScript.check false proposal.2 = true := by kernel_rfl
 theorem proved : BinaryScript.Pass false (script false raw) :=
   BinaryScript.pass bind comment lex parse evaluated
 
+theorem composed : BinaryComposition.Pass false (script false raw) :=
+  BinaryComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

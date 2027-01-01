@@ -35,6 +35,10 @@ theorem proved : ∀ mode, BinaryScript.Pass mode (script mode raw)
   | false => BinaryScript.LongLiteral.pass bind comment rebuild front middle plain suffix sloppy
   | true => BinaryScript.LongLiteral.pass bind comment rebuild front middle plain suffix strict
 
+theorem composed : ∀ mode, BinaryComposition.Pass mode (script mode raw) :=
+  BinaryComposition.promote proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

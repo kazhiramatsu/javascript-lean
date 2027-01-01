@@ -4,6 +4,7 @@ import Test262OperatorTables
 import Test262Binary
 import Test262BinaryFrame
 import Test262BinarySequence
+import FlowBinaryFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

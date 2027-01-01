@@ -17,6 +17,10 @@ theorem proved : ∀ strict, BinaryScript.Pass strict (script strict raw)
   | false => BinaryScript.pass bind comment lex parse evaluated
   | true => BinaryScript.pass bind comment lex strictParse strictEval
 
+theorem composed : ∀ strict, BinaryComposition.Pass strict (script strict raw) :=
+  BinaryComposition.promote proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

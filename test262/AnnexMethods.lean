@@ -13,6 +13,10 @@ theorem evaluated : Properties.check (AnnexMethods.properties proposal.2) propos
 theorem proved : ∀ strict, Properties.Pass (AnnexMethods.properties proposal.2) strict (script strict raw) :=
   Properties.pass (AnnexMethods.properties proposal.2) bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, PropertyComposition.Pass (AnnexMethods.properties proposal.2) strict (script strict raw) :=
+  fun mode => PropertyComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

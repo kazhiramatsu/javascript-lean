@@ -13,6 +13,10 @@ theorem evaluated : Properties.check (RegExpCompileTraits.annexB) proposal.2 = t
 theorem proved : ∀ strict, Properties.Pass (RegExpCompileTraits.annexB) strict (script strict raw) :=
   RegExpCompileTraits.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, PropertyComposition.Pass (RegExpCompileTraits.annexB) strict (script strict raw) :=
+  fun mode => PropertyComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
