@@ -25,12 +25,23 @@ def inventory(families):
     return modules
 
 
-def graph(names):
+def graph(names, *, include_local=False):
+    # The independent program job starts without any JSCert .olean files.
+    # Include its local prerequisites, leaving pinned and current modules
+    # in the separate, digest-checked dependency build.
+    from build import imports as header_imports
     deps = {}
-    for unit in names:
+    queue = list(names)
+    scheduled = set(queue)
+    for unit in queue:
         text = Path(unit + ".lean").read_text()
-        imports = re.findall(r"^(?:public )?import ([\w.]+)", text, re.M)
-        deps[unit] = {name for name in imports if name in names}
+        imports = list(header_imports(text))
+        if include_local:
+            for name in imports:
+                if name not in scheduled and Path(name + ".lean").is_file():
+                    scheduled.add(name)
+                    queue.append(name)
+        deps[unit] = set(imports) & scheduled
         if not imports:
             raise ValueError(f"no imports: {unit}")
         if Path(f"out/{unit}.olean").exists():
@@ -110,5 +121,7 @@ def schedule(deps, jobs, compile_unit=build):
 
 if __name__ == "__main__":
     jobs = int(os.getenv("JSCERT_JOBS", "1"))
-    count = schedule(graph(inventory(sys.argv[1:])), jobs)
+    include_local = sys.argv[1:2] == ["--include-local"]
+    families = sys.argv[2:] if include_local else sys.argv[1:]
+    count = schedule(graph(inventory(families), include_local=include_local), jobs)
     print("extension modules", count, "workers", jobs)

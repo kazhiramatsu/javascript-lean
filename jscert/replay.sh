@@ -2,6 +2,11 @@
 set -euo pipefail
 repo=$(cd "$1" && pwd)
 js=$(cd "$2" && pwd)
+part=${3:-all}
+case "$part" in
+  all|rules|programs) ;;
+  *) echo "Unknown replay group: $part" >&2; exit 2 ;;
+esac
 cd "$(dirname "$0")"
 lean --version | grep -F '4.37.1'
 export LEAN_NUM_THREADS=1 RUST_TEST_THREADS=1
@@ -25,6 +30,14 @@ done
 python3 test_models.py
 python3 verify_sources.py
 python3 build.py "$repo" >dependencies.log
+if [[ $part == programs ]]; then
+  python3 flow_audit.py
+  cmp JFlowAudit.lean ../JFlowAudit.lean
+  python3 flow_audit.py build ../.. >flow-dependencies.log
+  python3 build_extensions.py --include-local flow_audit models
+  echo "Program proof build finished. The combined audit still needs the rules build."
+  exit 0
+fi
 for unit in JBase JRules JKernel JIntro JOrdinary CoreSlice JExamples JFinally JData JArithmetic JNumbers JFields JStore JOut JInitial JControl JSyntaxOps JCatalog JConcrete JSpecialize JRegression JTypes JFunctions JTyped JTIntro JTAudit JTChecks JTBridge; do
   echo "$unit"
   lean -j1 -s 65536 -DwarningAsError=true -o "out/$unit.olean" "$unit.lean" >"$unit.log" 2>&1 || { cat "$unit.log"; exit 1; }
@@ -84,9 +97,15 @@ python3 test_typed.py
 python3 test_calls.py
 python3 sites_tests.py
 python3 test_repair.py
-python3 flow_audit.py build ../.. >flow-dependencies.log
-bash ../proofs.sh
-python3 verify.py
+if [[ $part == all ]]; then
+  python3 flow_audit.py build ../.. >flow-dependencies.log
+fi
+bash ../proofs.sh "$part"
+if [[ $part == all ]]; then
+  python3 verify.py
+else
+  echo "Rules proof build finished. The combined audit still needs the program build."
+fi
 if [[ -n ${JSCERT_TEST262:-} || -n ${GITHUB_ACTIONS:-} ]]; then
   python3 source_cases.py "$repo" "${JSCERT_TEST262:?set the pinned Test262 checkout path}"
   python3 source_box_cases.py "$repo" "$JSCERT_TEST262"

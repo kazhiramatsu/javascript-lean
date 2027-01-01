@@ -24,15 +24,20 @@ permissions:
   contents: read
 
 concurrency:
-  group: jscert-${{ github.ref }}
+  group: jscert-parts-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  replay:
-    name: Regenerate and check JSCert
+  build:
+    name: Build JSCert ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rules, programs]
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
+      JSCERT_PART: ${{ matrix.part }}
       LEAN_NUM_THREADS: '1'
       JSCERT_JOBS: '4'
       RUST_TEST_THREADS: '1'
@@ -114,21 +119,53 @@ jobs:
             python3 --version
             python3 -c 'import sys; sys.exit(not __debug__)'
             bash --version
-            echo "JSCERT_TEST262=$JSCERT_TEST262 bash jscert/replay.sh $js $coq"
+            echo "JSCERT_TEST262=$JSCERT_TEST262 bash jscert/replay.sh $js $coq $JSCERT_PART"
           } | tee evidence/inputs.log
           status=0
-          bash jscert/replay.sh "$js" "$coq" 2>&1 | tee evidence/replay.log || status=$?
+          bash jscert/replay.sh "$js" "$coq" "$JSCERT_PART" 2>&1 | tee evidence/replay.log || status=$?
           echo "$status" > evidence/exit-code
           exit "$status"
       - name: Preserve the independent build and proof audits
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: jscert-${{ github.sha }}-${{ github.run_attempt }}
+          name: jscert-${{ github.sha }}-${{ matrix.part }}
+          overwrite: true
           path: |
             evidence
+            jscert/run.*/*.lean
             jscert/run.*/*.log
             jscert/run.*/*.audit
             jscert/run.*/*.csv
+          if-no-files-found: error
+          retention-days: 30
+
+  replay:
+    name: Regenerate and check JSCert
+    needs: build
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Require both fresh builds
+        run: test "${{ needs.build.result }}" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: jscert
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: jscert-${{ github.sha }}-*
+          path: ${{ runner.temp }}/parts
+      - name: Compare sources and audit the combined proof inventories
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/parts/jscert-$GITHUB_SHA"
+          bash jscert/combine.sh "$base-rules" "$base-programs" "$GITHUB_SHA" | tee audit.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: combined-jscert-${{ github.sha }}-${{ github.run_attempt }}
+          path: audit.log
           if-no-files-found: error
           retention-days: 30

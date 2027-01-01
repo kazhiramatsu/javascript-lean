@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 
 import build
+import build_extensions
 import models
 import flow_audit
 
@@ -25,6 +26,18 @@ import Third
 def message := "import body"
 """
         self.assertEqual(list(build.imports(text)), ["First", "Second", "Third"])
+
+    def test_program_build_includes_local_imports(self):
+        names = ("JFlowOrdinary", "JFlowPower", "JModelStrings")
+        deps = build_extensions.graph(names, include_local=True)
+        self.assertIn("JFlowComma", deps["JFlowPower"])
+        self.assertIn("JOrdinary", deps["JFlowOrdinary"])
+        self.assertIn("JSourceReplay", deps["JModelStrings"])
+        self.assertIn("JBase", deps)
+        self.assertNotIn("ObjectRules", deps)
+        self.assertNotIn("FlowSpecs", deps)
+        self.assertTrue(all(inputs <= deps.keys() for inputs in deps.values()))
+        self.assertEqual(set(build_extensions.graph(names)), set(names))
 
     def test_unrecognized_header(self):
         for text in ["import A trailing", "import", "import A\n/- open"]:

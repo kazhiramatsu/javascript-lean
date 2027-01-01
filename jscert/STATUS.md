@@ -457,7 +457,18 @@ COQ_RELEASE=84 bash jscert/coq/replay.sh upstream tlc "$RUNNER_TEMP/replay84"
 COQ_RELEASE=85 bash jscert/coq/replay.sh upstream tlc "$RUNNER_TEMP/replay85"
 ```
 
-The [workflow](../.github/workflows/jscert.yml) uploads input revisions,
+The [workflow](../.github/workflows/jscert.yml) builds `rules` and
+`programs` in parallel on independent runners. Each regenerates the
+registration tables and compiles its own pinned dependencies in a
+fresh directory. The program job also rebuilds the local JSCert
+prerequisites of the model and Flow audits. The [join](combine.sh)
+requires both jobs to succeed and compares commits, toolchains, pinned
+dependency digests and every shared Lean source and table. It recovers
+the two model audit logs alongside the rule logs, then runs the same
+`verify.py` as the single-command replay above. A partial build cannot
+produce a successful combined check. Artifacts contain no Lean objects.
+
+The workflow uploads input revisions,
 exit status, dependency hashes, the isolated replay, per-unit logs and
 audits. The Coq jobs retain constructor types, assumptions, dependency
 reports and the compatibility inputs. The Lean checks restrict proof
