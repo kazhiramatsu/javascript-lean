@@ -63,6 +63,19 @@ theorem append {u : Realm} {xs ys : List Statement}
   | done => exact b
   | next first _ ih => exact .next first (ih b)
 
+theorem split {xs ys : List Statement} (run : Evaluates fs h (xs ++ ys) t) :
+    ∃ u, Evaluates fs h xs u ∧ Evaluates fs u ys t := by
+  induction xs generalizing h with
+  | nil => exact ⟨h,evaluates_iff.mpr .done,run⟩
+  | cons x xs ih =>
+    cases evaluates_iff.mp run with
+    | next first rest =>
+      obtain ⟨u,left,right⟩ := ih (evaluates_iff.mpr rest)
+      exact ⟨u,evaluates_iff.mpr (.next first (evaluates_iff.mp left)),right⟩
+
+theorem unique {t' : Realm} (one : Evaluates fs h ss t) (two : Evaluates fs h ss t') : t = t' :=
+  (evaluates_iff.mp one).deterministic (evaluates_iff.mp two)
+
 def Complete (ss : List Statement) : Prop :=
   ss.any CallbackScripts.usesCallback = true ∧ ss.any CallbackScripts.asserts = true ∧
     ∃ fs h t, CallbackScripts.hoist ss = some (fs,h) ∧ Evaluates fs h ss t

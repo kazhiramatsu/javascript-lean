@@ -14,6 +14,10 @@ theorem evaluated : Completions.check (Completions.Flow.driver true) false propo
 theorem proved : Completions.Pass (Completions.Flow.driver true) false (script false raw) :=
   Completions.pass bind comment lex parse evaluated
 
+theorem composed : CompletionComposition.Pass (Completions.Flow.driver true) false (script false raw) :=
+  CompletionComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

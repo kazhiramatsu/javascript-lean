@@ -14,6 +14,8 @@ sequence and source-to-machine translations. -/
 #print axioms JsProof.Test262.CallbackComposition.evaluates_iff
 #print axioms JsProof.Test262.CallbackComposition.final_heap_iff
 #print axioms JsProof.Test262.CallbackComposition.append
+#print axioms JsProof.Test262.CallbackComposition.split
+#print axioms JsProof.Test262.CallbackComposition.unique
 #print axioms JsProof.Test262.CallbackComposition.complete_iff
 #print axioms JsProof.Test262.CallbackComposition.pass_iff
 #print axioms JsProof.Test262.CallbackComposition.branch_iff

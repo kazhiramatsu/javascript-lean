@@ -679,7 +679,7 @@ export function markdown(summary, series, pages) {
       "For **" + format(summary.composition.files) + " files** (" + format(summary.composition.variants) +
         " mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) " +
         "on the same source. Each file contributes once to the totals above.", "",
-      "| Array callback profile | Files | Mode variants |", "| --- | ---: | ---: |",
+      "| Test262 profile | Files | Mode variants |", "| --- | ---: | ---: |",
       ...Object.entries(summary.composition.profiles).map(([label,n]) =>
         "| `" + label + "` | " + format(n.files) + " | " + format(n.variants) + " |"),
       ""] : []),

@@ -210,6 +210,16 @@ The two proofs share the exact source binding, mode and initial realm.
 * [Two additional readers](../../lean/FlowCallbackVariants.lean) retain
   the original requirements for a conditional callback or an accessor.
 
+Four direct-eval profiles use the same approach. [Each request](../../lean/FlowCompletionStep.lean)
+evaluates a nested script with the selected profile's evaluator and
+the current lexical and global bindings. The returned observation
+includes the raw completion, the comparison value, the assertion message
+and the complete event list. [The file proof](../../lean/FlowCompletionFile.lean)
+keeps these observations in order and preserves the final bindings of
+the calling script. Its split and append laws describe the intermediate
+bindings at any cut between assertions. It covers `completionFlow`,
+`completionFlowSloppy`, `completionDeclarations` and `completionUsingDraft`.
+
 The Test262 report counts these files once. Its separate composition
 table requires both theorem names and the same source echo. The file
 proof uses the Test262 grammar and primitive hooks for that profile.

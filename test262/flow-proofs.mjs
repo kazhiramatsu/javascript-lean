@@ -3,7 +3,10 @@
 import assert from "node:assert/strict";
 import { queueTheorems } from "./queue-proofs.mjs";
 
-const composed = new Set(["arrayCallback", "callbackBranch", "arrayAccessor"]);
+const composed = new Set([
+  "arrayCallback", "callbackBranch", "arrayAccessor",
+  "completionDeclarations", "completionUsingDraft", "completionFlow", "completionFlowSloppy",
+]);
 
 export function extraTheorems(profile, diagnostic) {
   if (!composed.has(profile)) return queueTheorems(profile, diagnostic);

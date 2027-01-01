@@ -8271,9 +8271,10 @@ const modules = [
   "FlowProfile", "FlowProfileActions", "FlowProfileTick", "FlowProfileScan",
   "FlowProfileAgreement", "FlowProfileCompose", "FlowCallbackScript", "FlowCallbackStatements",
   "FlowMachine", "FlowCallbackFile", "FlowCallbackVariants",
+  "FlowCompletionStep", "FlowCompletionFile",
 ];
 const checks = [
-  "FlowCallbackAudit",
+  "FlowCallbackAudit", "FlowCompletionAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
   "Test262IntlLunarCompareTests",
   "Test262SmTypedSpeciesTests",

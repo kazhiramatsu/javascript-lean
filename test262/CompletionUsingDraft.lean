@@ -14,6 +14,10 @@ theorem evaluated : Completions.both Completions.UsingDraft.driver proposal.2 = 
 theorem proved : ∀ strict, Completions.Pass Completions.UsingDraft.driver strict (script strict raw) :=
   Completions.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, CompletionComposition.Pass Completions.UsingDraft.driver strict (script strict raw) :=
+  fun mode => CompletionComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
