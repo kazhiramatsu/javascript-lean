@@ -145,8 +145,9 @@ RULES
 # Use the dependency graph, bypassing the upstream fast target which
 # strips proofs. The input hash check also covers all compiled .v files.
 make -k -j2 -f deps.mk coq/JsPrettyRules.vo
+bash compile.sh coq/JExplicit.v > explicit.txt
 bash compile.sh coq/JInventory.v > inventory.txt
-check=(JsPrettyRules JInventory)
+check=(JsPrettyRules JInventory JExplicit)
 status=0
 if bash compile.sh coq/JSourceCheck.v > projected.txt 2>&1; then
   check+=(JSourceCheck)
@@ -185,6 +186,6 @@ else
 fi
 sha256sum --check --quiet inputs.sha256
 find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
-wc -l compiled.txt inventory.txt projected.txt bits.txt
+wc -l compiled.txt inventory.txt explicit.txt projected.txt bits.txt fields.txt global.txt
 if ((status)); then exit "$status"; fi
 echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies, 10 binary64, 6 descriptor and 7 global checks"

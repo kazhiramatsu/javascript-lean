@@ -1,5 +1,5 @@
 (* Existing global property, starting from the pinned JsInit state.
-   Neither the initial NaN nor either witness is identified by an axiom. *)
+   The argument does not set the initial NaN to either witness. *)
 Require Import JsPreliminary JsPrettyInterm JsPrettyRules JsInit.
 Require Import JSourceBits JSourceFields.
 Import SourceBits.
