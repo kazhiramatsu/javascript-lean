@@ -1149,6 +1149,7 @@ import JSiteDerived02
 #print axioms JsProof.JSCert.Typed.Stored.decl
 #print axioms JsProof.JSCert.Typed.Stored.envObject
 #print axioms JsProof.JSCert.Typed.Stored.bothStable
+#print axioms JsProof.JSCert.Typed.Stored.lexicalChain
 #print axioms JsProof.JSCert.Typed.Stored.newEnvironment
 #print axioms JsProof.JSCert.Typed.Stored.allocDecl
 #print axioms JsProof.JSCert.Typed.Stored.allocEnvObject
@@ -1157,6 +1158,8 @@ import JSiteDerived02
 #print axioms JsProof.JSCert.Typed.Stored.sameContext
 #print axioms JsProof.JSCert.Typed.Stored.lexical
 #print axioms JsProof.JSCert.Typed.Stored.lexicalBoth
+#print axioms JsProof.JSCert.Typed.Stored.lexicalRead
+#print axioms JsProof.JSCert.Typed.Stored.variableRead
 #print axioms JsProof.JSCert.Typed.Stored.preAddress
 #print axioms JsProof.JSCert.Typed.Stored.preset
 #print axioms JsProof.JSCert.Typed.Stored.computedAddress

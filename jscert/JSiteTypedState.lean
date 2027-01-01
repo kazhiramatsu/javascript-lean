@@ -58,13 +58,16 @@ theorem bothStable {a b : Ty} {x y : T} (left : Stable a x) (right : Stable b y)
   cases eq
   exact ⟨left,right⟩
 
+theorem lexicalChain (xs : List T) : Stable (.seq .t_env_loc) (ls xs) :=
+  ⟨fun _ _ => ⟨xs,rfl⟩,fun _ _ => trivial⟩
+
 theorem newEnvironment {s entry : T} (frame : Frame s) (hs : s.ok = true) (lex : T)
     (valid : EnvEntry entry) : Stable (.pair (.seq .t_env_loc) .t_state) (allocEnv s lex entry) := by
   obtain ⟨o,e,i,rfl,heap,env⟩ := frame.isLive hs
   let chain := ls (.z i :: lex.args)
   let next := T.node "state" [o,putKey e (.z i) entry,.z (i+1)]
   change Stable (.pair (.seq .t_env_loc) .t_state) (pair chain next)
-  exact bothStable (irrelevant (a:=.seq .t_env_loc) rfl)
+  exact bothStable (lexicalChain _)
     (show Frame next from Frame.live (i+1) heap (env.put (.z i) valid))
 
 theorem allocDecl : Produces "lexical_env_alloc_decl" [.t_state,.seq .t_env_loc]
@@ -93,28 +96,43 @@ theorem initialContext : Produces "execution_ctx_initial" [.t_bool] .t_execution
   apply unary r186
   intro x h ok _
   obtain ⟨b,rfl⟩ := h ok
-  exact ⟨rootLex,rootLex,Objects.Value.object 21,b,rfl⟩
+  exact ⟨[globalEnv],[globalEnv],Objects.Value.object 21,b,rfl⟩
 
 theorem sameContext : Produces "execution_ctx_intro_same"
     [.seq .t_env_loc,.t_value,.t_bool] .t_execution_ctx := by
   apply typedTriple r187
-  intro l v x _ val h _ good ok _
+  intro l v x env val h hl good ok _
+  obtain ⟨xs,rfl⟩ := env.1 rfl hl
   obtain ⟨raw,rfl⟩ := val good
   obtain ⟨b,rfl⟩ := h ok
-  exact ⟨l,l,raw,b,rfl⟩
+  exact ⟨xs,xs,raw,b,rfl⟩
 
 theorem lexical : Produces "execution_ctx_with_lex" [.t_execution_ctx,.seq .t_env_loc]
     .t_execution_ctx := by
   apply binary r192
-  intro c lex layout _ hc _ _
+  intro c lex layout env hc hl _
+  obtain ⟨xs,rfl⟩ := env.1 rfl hl
   obtain ⟨_,v,t,b,rfl⟩ := layout hc
-  exact ⟨lex,v,t,b,rfl⟩
+  exact ⟨xs,v,t,b,rfl⟩
 
 theorem lexicalBoth : Produces "execution_ctx_with_lex_same" [.t_execution_ctx,.seq .t_env_loc]
     .t_execution_ctx := by
   apply binary r193
-  intro c lex layout _ hc _ _
+  intro c lex layout env hc hl _
+  obtain ⟨xs,rfl⟩ := env.1 rfl hl
   obtain ⟨_,_,t,b,rfl⟩ := layout hc
-  exact ⟨lex,lex,t,b,rfl⟩
+  exact ⟨xs,xs,t,b,rfl⟩
+
+theorem lexicalRead : Produces "execution_ctx_lexical_env" [.t_execution_ctx] (.seq .t_env_loc) := by
+  apply unary r188
+  intro x h ok
+  obtain ⟨l,_,_,_,rfl⟩ := h ok
+  exact lexicalChain l
+
+theorem variableRead : Produces "execution_ctx_variable_env" [.t_execution_ctx] (.seq .t_env_loc) := by
+  apply unary r191
+  intro x h ok
+  obtain ⟨_,v,_,_,rfl⟩ := h ok
+  exact lexicalChain v
 
 end JsProof.JSCert.Typed.Stored

@@ -23,14 +23,14 @@ theorem numericBinary (f : E .t_math) (x y : E .t_number)
     Safe (F.apply_3 f x y) := by
   obtain ⟨m,e⟩ := Stored.typed x.property hx
   obtain ⟨n,eq⟩ := Stored.typed y.property hy
-  exact total_apply_3 f x y hf hx hy m e n eq (Stored.typed f.property hf)
+  exact total_apply_3 f x y hf hx hy m e n eq (Stored.typed f.property hf).1
 
 theorem integerBinary (f : E .t_bits) (x y : E .t_int)
     (hf : f.val.ok = true) (hx : x.val.ok = true) (hy : y.val.ok = true) :
     Safe (F.alt2 f x y) := by
   obtain ⟨m,e⟩ := Stored.typed x.property hx
   obtain ⟨n,eq⟩ := Stored.typed y.property hy
-  exact total_alt2 f x y hf hx hy m e n eq (Stored.typed f.property hf)
+  exact total_alt2 f x y hf hx hy m e n eq (Stored.typed f.property hf).1
 
 theorem applyRequest {f x : T} (hf : f.ok = true) (hx : x.ok = true)
     (name : ∃ k, f = atom k ∧ k ∈ unaryFns) :

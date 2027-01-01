@@ -138,7 +138,7 @@ theorem applyNumbers : Produces "apply" [.t_math,.t_number,.t_number] .t_number 
   intro x y z h g f xok yok zok
   obtain ⟨n,rfl⟩ := g yok
   obtain ⟨m,rfl⟩ := f zok
-  exact mathNumber (h xok) n m
+  exact mathNumber (h xok).1 n m
 
 theorem bitInteger (known : k ∈ bitFns ++ shifts) (x y : Int) :
     Stable .t_int (bitsOp k x y) := by
@@ -151,6 +151,6 @@ theorem applyInts : Produces "apply" [.t_bits,.t_int,.t_int] .t_int := by
   intro x y z h g f xok yok zok
   obtain ⟨n,rfl⟩ := g yok
   obtain ⟨m,rfl⟩ := f zok
-  exact bitInteger (h xok) n m
+  exact bitInteger (h xok).1 n m
 
 end JsProof.JSCert.Typed.Stored

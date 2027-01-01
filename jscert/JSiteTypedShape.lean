@@ -31,7 +31,9 @@ def tracked : Ty → Bool
   | .t_bool | .t_preftype | .predicate _ => true
   | .t_prog | .t_element | .t_funcbody | .t_funcdecl | .t_literal => true
   | .t_state | .t_object | .t_execution_ctx | .t_env_record => true
-  | .t_object_loc | .t_prealloc | .t_native_error => true
+  -- The tag of each environment list matters even when no separate
+  -- representation of its individual locations is needed.
+  | .t_object_loc | .t_prealloc | .t_native_error | .t_env_loc => true
   | .t_int | .t_number | .t_unary | .t_math | .t_bits | .t_specfn | .t_conv => true
   | .t_ref | .t_res | .t_descriptor | .t_attributes | .t_attributes_data | .t_attributes_accessor => true
   | .opt a => tracked a
@@ -66,7 +68,7 @@ def Stable : Ty → T → Prop
       ∃ k d, x = .node k [.val (.primitive d)] ∧ Plain k = true
   | .t_state, x => Frame x
   | .t_object, x => x.ok = true → Record x
-  | .t_execution_ctx, x => x.ok = true → ∃ l v t b, x = ctx l v (.val t) (flag b)
+  | .t_execution_ctx, x => x.ok = true → ∃ l v t b, x = ctx (ls l) (ls v) (.val t) (flag b)
   | .t_env_record, x => EnvEntry x
   | .t_object_loc, x | .t_prealloc, x => x.ok = true → Address x
   | .t_native_error, x => x.ok = true → ∃ k, x = atom k ∧
@@ -75,8 +77,8 @@ def Stable : Ty → T → Prop
   | .t_int, x => x.ok = true → ∃ i, x = .z i
   | .t_number, x => x.ok = true → ∃ n, x = num n
   | .t_unary, x => x.ok = true → ∃ k, x = atom k ∧ k ∈ ["add_one","sub_one"]
-  | .t_math, x => x.ok = true → x.tag ∈ "JsNumber.add" :: maths
-  | .t_bits, x => x.ok = true → x.tag ∈ bitFns ++ shifts
+  | .t_math, x => x.ok = true → x.tag ∈ "JsNumber.add" :: maths ∧ x = atom x.tag
+  | .t_bits, x => x.ok = true → x.tag ∈ bitFns ++ shifts ∧ x = atom x.tag
   | .t_conv, x | .t_specfn, x => x.ok = true → ∃ k, x = atom k ∧ k ∈ unaryFns
   | .t_ref, x => x.ok = true → ∃ a b c, x = .node "ref" [a,units b,flag c]
   | .t_res, x => x.ok = true → ∃ a b c, x = .node "res" [a,b,c]

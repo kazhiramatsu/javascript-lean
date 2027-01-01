@@ -9,6 +9,7 @@ import calls
 import sites_proofs as sites
 import sites_repair
 import sites_visible
+import sites_plain
 import sites_arguments
 import sites_dispatch
 import sites_composition
@@ -164,6 +165,62 @@ class Safety(unittest.TestCase):
         for wrong in ("r3", "d4", "result"):
             with self.assertRaises(ValueError):
                 sites_visible.supported(sites.Fact("x", frozenset({wrong})), prior, "listed")
+
+    def test_plain_transfers(self):
+        rows = self.indexes[sites_plain.TABLE]
+        self.assertEqual(len(rows), 938)
+        self.assertEqual(len({r["proof"] for r in rows}), 40)
+        self.assertEqual({r["constructor"] for r in rows if r["scope"] == "projected"},
+                         set(sites_visible.SPECIAL))
+        self.assertEqual([r["constructor"] for r in rows if r["parser"] == "external"],
+                         ["red_spec_call_global_eval_1_string_parse"])
+        slots = 0
+        for r, visible in zip(rows, self.indexes[sites_visible.TABLE], strict=True):
+            for key in ("family", "constructor", "source_order", "revised_order"):
+                self.assertEqual(r[key], visible[key])
+            self.assertEqual(r["proof"], sites_plain.NS + ".transfer" + r["family"])
+            available = {"entry", "before"}
+            if r["parser"]:
+                available.add("table")
+            evidence = iter(r["sources"].split(";"))
+            for label in filter(None, r["revised_order"].split(";")):
+                if label.startswith("d"):
+                    for position in ("1", "2", "3"):
+                        where, deps = next(evidence).split("=")
+                        self.assertEqual(where, label[1:] + "." + position)
+                        self.assertLessEqual(set(filter(None, deps.split("+"))), available)
+                        slots += 1
+                available.add(label)
+            where, deps = next(evidence).split("=")
+            self.assertIsNone(next(evidence, None))
+            self.assertEqual(where, "disabled" if visible["result"] == "disabled" else "result")
+            self.assertLessEqual(set(filter(None, deps.split("+"))), available)
+        self.assertEqual(slots, 3060)
+
+    def test_plain_box_needs_the_canonical_guard(self):
+        rows = {r["constructor"]: r for r in self.indexes[sites_plain.TABLE]}
+        box = rows["red_spec_construct_string_2"]
+        self.assertIn("gextra1", box["sources"])
+        self.assertIn("box", box["transfers"].split(";"))
+        text = Path("JExecution.lean").read_text()
+        guard = "      (canonicalStringBox v6 v7) →\n"
+        self.assertEqual(text.count(guard), 1)
+        with tempfile.TemporaryDirectory() as folder:
+            f = Path(folder, "JExecution.lean")
+            f.write_text(text.replace(guard, ""))
+            rejected = {r["constructor"] for _, r, _, _, missing in sites_plain.blocks(sites, f)
+                        if missing}
+            self.assertEqual(rejected, {"red_spec_construct_string_2"})
+
+    def test_plain_order_control(self):
+        plan = sites_plain.Plan(sites, None, {}, "probe")
+        plan.record("z1", "unused", "(firstChild prior h4).2")
+        for term in ("z1", "d4", "gextra1", "table", "before_scope prior"):
+            with self.assertRaises(ValueError):
+                plan.trace("4.1", term)
+        plan.allowed.add("d4")
+        plan.trace("6.1", "z1")
+        self.assertEqual(plan.sources, ["6.1=d4"])
 
     def test_actual_argument_domains(self):
         rows = self.indexes[sites_arguments.TABLE]

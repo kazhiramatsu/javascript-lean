@@ -33,7 +33,7 @@ theorem signatures0 {k ts s} (h : Sign0 k ts s) : Produces k ts s := by
   | sym44 => exact nullary r44 (integer 0)
   | sym45 => exact nullary r45 (integer 1)
   | sym46 => exact nullary r46 (integer 4294967295)
-  | JsNumber_add_0 => exact simple (s:=.t_math) r55 (fun _ => List.Mem.head _)
+  | JsNumber_add_0 => exact simple (s:=.t_math) r55 (fun _ => ⟨List.Mem.head _,rfl⟩)
   | JsNumber_infinity_0 => exact nullary r56 (number .posInfinity)
   | JsNumber_nan_0 => exact nullary r59 (number .nan)
   | JsNumber_neg_infinity_0 => exact nullary r61 (number .negInfinity)
@@ -85,6 +85,7 @@ theorem signatures1 {k ts s} (h : Sign1 k ts s) : Produces k ts s := by
 
 theorem signatures2 {k ts s} (h : Sign2 k ts s) : Produces k ts s := by
   cases h with
+  | env_loc_global_env_record_0 => intro _ _; trivial
   | convert_bool_to_string_1 => exact truthString
   | convert_literal_to_prim_1 => exact fromLiteral
   | convert_prim_to_string_1 => exact coercedString
@@ -144,11 +145,12 @@ theorem signatures3 {k ts s} (h : Sign3 k ts s) : Produces k ts s := by
   | funcdecl_body_1 => exact declarationBody
   | env_record_write_3 => exact writeEnv
   | env_record_write_decl_env_5 => exact writeDeclaration
+  | execution_ctx_lexical_env_1 => exact lexicalRead
+  | execution_ctx_variable_env_1 => exact variableRead
   | execution_ctx_initial_1 => exact initialContext
   | execution_ctx_intro_same_3 => exact sameContext
   | execution_ctx_with_lex_2 => exact lexical
   | execution_ctx_with_lex_same_2 => exact lexicalBoth
-  | _ => exact unrelated rfl
 
 theorem signatures4 {k ts s} (h : Sign4 k ts s) : Produces k ts s := by
   cases h with
@@ -584,8 +586,8 @@ theorem typed {a x} (h : Has a x) : Stable a x := by
   | integer i => exact integer i
   | number n => exact number n
   | unary b => cases b <;> exact fun _ => ⟨_,rfl,by decide⟩
-  | math _ member => exact fun _ => List.Mem.tail _ member
-  | bits _ member => exact fun _ => member
+  | math _ member => exact fun _ => ⟨List.Mem.tail _ member,rfl⟩
+  | bits _ member => exact fun _ => ⟨member,rfl⟩
   | data v w e c => exact makeData v w e c
   | accessor g s e c => exact makeAccessor g s e c
   | nil => exact .nil

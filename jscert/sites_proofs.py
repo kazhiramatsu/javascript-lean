@@ -28,6 +28,7 @@ import sites_rejected
 import sites_matching
 import sites_execution
 import sites_visible
+import sites_plain
 import sites_arguments
 
 
@@ -921,6 +922,10 @@ def artifacts():
     indexes[sites_arguments.TABLE] = domains
     audits[sites_arguments.AUDIT] = names
     append_audits(DOMAIN_UNITS, sources, audits)
+    preserved, plain, names = sites_plain.build(sys.modules[__name__])
+    sources.update(preserved)
+    indexes[sites_plain.TABLE] = plain
+    audits[sites_plain.AUDIT] = names
     return sources, indexes, audits
 
 
@@ -965,6 +970,14 @@ def main():
             for name in sources:
                 if name == sites_arguments.BASE + "00.lean":
                     print(sites_arguments.BASE)
+                if name == sites_plain.BASE + "Ops.lean":
+                    for unit in sites_plain.BEFORE:
+                        print(unit)
+                if name == sites_plain.BASE + "00.lean":
+                    for unit in sites_plain.SUPPORT:
+                        print(unit)
+                if name == sites_plain.AUDIT + ".lean":
+                    print(sites_plain.TREE)
                 if name == sites_visible.BASE + "00.lean":
                     print(sites_visible.BASE)
                 if name == sites_visible.AUDIT + ".lean":
