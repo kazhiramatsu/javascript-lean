@@ -69,6 +69,7 @@ python3 source_put.py --write
 python3 source_add.py --write
 python3 source_write.py --write
 python3 source_ref.py --write
+python3 source_access.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"
 python3 flow_audit.py

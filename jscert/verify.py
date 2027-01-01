@@ -156,3 +156,5 @@ import source_write
 source_write.check(audit)
 import source_ref
 source_ref.check(audit)
+import source_access
+source_access.check(audit)
