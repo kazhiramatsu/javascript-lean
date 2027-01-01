@@ -1,6 +1,6 @@
 # JSCert port verification status
 
-The latest driver evidence covers `f8cc7179133e16df7d3a71e5ba2892dccb160a49`.
+The latest driver evidence covers `31836ac16cfb8608266a02da156ec6a9dc2218fd`.
 Evidence is tied to the revisions in the run table. The latest extensions
 are awaiting the combined replay. [Earlier results and failure
 diagnoses](REPLAY-HISTORY.md) include the initial bundle and the first
@@ -334,6 +334,9 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Arguments observations, pending module jobs and zone property bags](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53200940832) | `1a194350` | 65 files in 107 modes, 107 observations including 9 async module observations. No disagreements. |
+| [Repaired JSCert and shared Test262 revalidation](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53193031539) | `a4c55566` | Rebuilt the pinned source trees, checked 938 constructors, 28 independent mutation controls and 317 projections in 2,229 registrations. |
+| [Full JSCert replay on main](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53193851595) | `36c00005` | Rebuilt and compared all three pinned source trees. |
 | [Arguments alias severance, async module delivery and zoned object transfers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53199940912) | `def966b6` | 202 files in 334 modes, 334 observations with no disagreement. The run covered 13 async modules and 74 Temporal observations. |
 | [Parameter bindings, thenable assimilation and zone labels](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53199122413) | `ccf5c5d3` | 185 files in 370 modes, 370 observations with no differences. These include 56 asynchronous observations and 44 Temporal observations. |
 | [Borrowed methods, generator completion, parameter eval and future calendars](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53198334413) | `1bdda17c` | 113 files in 194 modes, 194 matching observations. Separately replayed 64 pinned engine differences for direct eval during async function and async generator parameter initialization (32 each). Those differences are excluded from composition totals. |

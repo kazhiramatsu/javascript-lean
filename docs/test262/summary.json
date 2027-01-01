@@ -3,9 +3,41 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 25313,
-    "variants": 49774,
+    "files": 25378,
+    "variants": 49881,
     "profiles": {
+      "argumentProbes": {
+        "files": 18,
+        "variants": 27
+      },
+      "argumentProbesProperties": {
+        "files": 1,
+        "variants": 2
+      },
+      "argumentContexts": {
+        "files": 4,
+        "variants": 4
+      },
+      "argumentContextsProperties": {
+        "files": 3,
+        "variants": 5
+      },
+      "moduleAsyncTicks": {
+        "files": 2,
+        "variants": 2
+      },
+      "moduleAsyncLoop": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleAsyncTree": {
+        "files": 6,
+        "variants": 6
+      },
+      "temporalZoneBag": {
+        "files": 30,
+        "variants": 60
+      },
       "argumentMap": {
         "files": 38,
         "variants": 46
