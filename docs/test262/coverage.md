@@ -263,10 +263,35 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **22,856 files** (45,065 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **23,357 files** (45,972 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `asyncGeneratorConstruct` | 6 | 12 |
+| `asyncGeneratorReentry` | 5 | 10 |
+| `generatorSyncPromise` | 2 | 4 |
+| `asyncGeneratorGetter` | 3 | 6 |
+| `classDefault` | 11 | 22 |
+| `classExtends` | 13 | 26 |
+| `classOverride` | 5 | 10 |
+| `classStatic` | 9 | 18 |
+| `classSchedule` | 4 | 8 |
+| `classAsi` | 8 | 16 |
+| `classStaticOrder` | 2 | 4 |
+| `classScheduleProperties` | 10 | 20 |
+| `temporalDay` | 84 | 168 |
+| `temporalMerge` | 60 | 120 |
+| `temporalChain` | 52 | 104 |
+| `temporalStringPrecision` | 83 | 166 |
+| `asyncSpace` | 49 | 98 |
+| `asyncSpaceSloppy` | 8 | 8 |
+| `asyncSpaceStrict` | 8 | 8 |
+| `moduleAsyncSpace` | 2 | 2 |
+| `moduleDeferred` | 67 | 67 |
+| `moduleDeferredPrivate` | 1 | 1 |
+| `moduleDeferredAsync` | 4 | 4 |
+| `moduleDeferredOrder` | 3 | 3 |
+| `moduleDeferredSyntax` | 2 | 2 |
 | `yieldSpread` | 24 | 48 |
 | `yieldSpreadCompare` | 12 | 24 |
 | `temporalPairDate` | 20 | 40 |

@@ -3,9 +3,109 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 22856,
-    "variants": 45065,
+    "files": 23357,
+    "variants": 45972,
     "profiles": {
+      "asyncGeneratorConstruct": {
+        "files": 6,
+        "variants": 12
+      },
+      "asyncGeneratorReentry": {
+        "files": 5,
+        "variants": 10
+      },
+      "generatorSyncPromise": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncGeneratorGetter": {
+        "files": 3,
+        "variants": 6
+      },
+      "classDefault": {
+        "files": 11,
+        "variants": 22
+      },
+      "classExtends": {
+        "files": 13,
+        "variants": 26
+      },
+      "classOverride": {
+        "files": 5,
+        "variants": 10
+      },
+      "classStatic": {
+        "files": 9,
+        "variants": 18
+      },
+      "classSchedule": {
+        "files": 4,
+        "variants": 8
+      },
+      "classAsi": {
+        "files": 8,
+        "variants": 16
+      },
+      "classStaticOrder": {
+        "files": 2,
+        "variants": 4
+      },
+      "classScheduleProperties": {
+        "files": 10,
+        "variants": 20
+      },
+      "temporalDay": {
+        "files": 84,
+        "variants": 168
+      },
+      "temporalMerge": {
+        "files": 60,
+        "variants": 120
+      },
+      "temporalChain": {
+        "files": 52,
+        "variants": 104
+      },
+      "temporalStringPrecision": {
+        "files": 83,
+        "variants": 166
+      },
+      "asyncSpace": {
+        "files": 49,
+        "variants": 98
+      },
+      "asyncSpaceSloppy": {
+        "files": 8,
+        "variants": 8
+      },
+      "asyncSpaceStrict": {
+        "files": 8,
+        "variants": 8
+      },
+      "moduleAsyncSpace": {
+        "files": 2,
+        "variants": 2
+      },
+      "moduleDeferred": {
+        "files": 67,
+        "variants": 67
+      },
+      "moduleDeferredPrivate": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleDeferredAsync": {
+        "files": 4,
+        "variants": 4
+      },
+      "moduleDeferredOrder": {
+        "files": 3,
+        "variants": 3
+      },
+      "moduleDeferredSyntax": {
+        "files": 2,
+        "variants": 2
+      },
       "yieldSpread": {
         "files": 24,
         "variants": 48

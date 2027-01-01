@@ -258,6 +258,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Native errors and catch bindings](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53188818058) | `f7c93d24` | 24 source-bound clients, 1,082 Flow audit entries, 3,024 Node observations and 40 Rust tests. |
+| [Class initialization, generator reentry and module jobs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53186312216) | `f079c67b` | 501 files and 907 modes across 316 batches. Two observed mode differences remain separate. |
 | [Bound instance checks and prototype walks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53185481505) | `33091fcf` | 23 source-bound clients, 1,041 audit entries, 40 Rust tests and 2,918 Node observations. |
 | [Temporal.Instant adjacent inputs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53186765419) | `3369e748` | Three files in six modes matched at the exact calendar bounds and their adjacent inputs. |
 | [Syntax violations before execution](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53185053623) | `90fa799d` | 4,754 files and 8,859 modes across 612 batches. Four kernel-only files and 98 differing modes are excluded. |
