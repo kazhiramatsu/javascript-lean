@@ -43,7 +43,9 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .ident name => reference name false env
     | .arrow params body _ => nested env params body
     | .nextBinding name update => reference name true env; visit update
-    | .typeOf a | .unary _ a | .get a _ => visit a
+    | .delete (.ident _) | .delete (.lit (.primitive .undef)) =>
+      reject "flow-delete" "cannot delete an unqualified name in a module"
+    | .delete a | .typeOf a | .unary _ a | .get a _ => visit a
     | .binary _ a b | .index a b => visit a; visit b
     | .choose test yes no => visit test; visit yes; visit no
     | .call fn args => visit fn; args.forM visit

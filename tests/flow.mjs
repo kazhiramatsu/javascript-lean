@@ -174,6 +174,7 @@ for (const n of depths) {
 // The snippets below are checked-in regression inputs, never proof or user input.
 const controls = [
   "FlowArrayTests", "FlowClosureTests", "FlowLexicalTests", "FlowFunctionDataTests",
+  "FlowDeleteTests",
 ].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
@@ -181,7 +182,13 @@ for (const [, name, quoted, result] of controls.matchAll(
   /^theorem (\w+) :\n    observe (".*") =\n      (.*?) := by kernel_rfl$/gm,
 )) {
   if (result.startsWith(".blocked ")) continue;
-  const check = Function('"use strict";\n' + JSON.parse(quoted) + "\nreturn go();");
+  const source = '"use strict";\n' + JSON.parse(quoted) + "\nreturn go();";
+  if (result === ".parsedError") {
+    assert.throws(() => Function(source), SyntaxError, name);
+    ++compared;
+    continue;
+  }
+  const check = Function(source);
   if (result === ".done (.error .typeError)") assert.throws(check, TypeError, name);
   else if (result === ".done (.error .referenceError)") assert.throws(check, ReferenceError, name);
   else if (result === ".done (.error .rangeError)") assert.throws(check, RangeError, name);
@@ -191,7 +198,7 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared, 96);
+assert.equal(compared, 126);
 let counterCalls = 0;
 for (const seed of inputs) {
   const a = makeCounter(seed);

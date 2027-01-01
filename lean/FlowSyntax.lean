@@ -63,6 +63,7 @@ mutual
     /-- A let loop creates its next binding just before evaluating update. -/
     | nextBinding (name : String) (update : Expr)
     | typeOf (arg : Expr)
+    | delete (arg : Expr)
     | unary (op : Unary) (arg : Expr)
     | binary (op : Binary) (left right : Expr)
     | choose (test yes no : Expr)

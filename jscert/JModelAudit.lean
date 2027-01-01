@@ -77,4 +77,7 @@ import JModelFunctions
 #print axioms JsProof.JSCert.Registered.Functions.names
 #print axioms JsProof.JSCert.Registered.Functions.creation
 #print axioms JsProof.JSCert.Registered.Functions.flags
+#print axioms JsProof.JSCert.Registered.Functions.inherited
+#print axioms JsProof.JSCert.Registered.Functions.matching
 #print axioms JsProof.JSCert.Registered.Functions.checked
+#print axioms JsProof.JSCert.Registered.Functions.deleted

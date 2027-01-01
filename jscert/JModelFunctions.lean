@@ -1,4 +1,4 @@
-import FlowFunctionData
+import FlowDeletedFunction
 import FlowMetadataFile
 
 /-!
@@ -79,6 +79,36 @@ theorem flags {k : Key} {w e c : Bool}
     · cases has; exact ⟨rfl,rfl,rfl⟩
     · cases has
 
+theorem inherited {k : Key} {w e c : Bool}
+    (has : (slots ps hint).own k = some (.data v w e c)) :
+    ∃ fallback, Flow.InheritedMetadata k fallback := by
+  rw [← own] at has
+  change (if k = Flow.key "length" then some (.data (Flow.num ps.length) false false true)
+    else if k = Flow.key "name" then some (.data (Flow.text hint) false false true)
+    else none : Option Descriptor) = _ at has
+  split at has
+  · rename_i eq; rw [eq]; exact ⟨_,.length⟩
+  · split at has
+    · rename_i eq; rw [eq]; exact ⟨_,.name⟩
+    · cases has
+
+theorem matching (body : List Flow.Stmt)
+    (aligned : s.heap.nodes.length = r.h.nodes.length)
+    (fresh : Flow.Module.callableAt m s.heap.nodes.length = none)
+    (verified : Inspected (allocated r ps hint).h s.heap.nodes.length q v t) :
+    Flow.FunctionField m (Flow.Closure.allocate s ps body (some hint)).heap
+      s.heap.nodes.length (Flow.Closure.surface ps (some hint)) (.string q.label)
+      (.data v q.writable q.enumerable q.configurable)
+      (Flow.Closure.save s ps body (some hint)) ∧
+    (slots ps hint).own (.string q.label) =
+      some (.data v q.writable q.enumerable q.configurable) := by
+  obtain ⟨o,node,has⟩ := verified.initial
+  have hit : (allocated r ps hint).h.node s.heap.nodes.length = some (slots ps hint) := by
+    rw [aligned]; exact Heap.node_allocate _ _
+  cases Option.some.inj (hit.symm.trans node)
+  exact ⟨⟨fresh,Flow.Closure.saved _ _ _ _,rfl,Flow.Closure.node _ _ _ _,
+    (own _ _ _).trans has⟩,has⟩
+
 theorem checked (body : List Flow.Stmt)
     (aligned : s.heap.nodes.length = r.h.nodes.length)
     (fresh : Flow.Module.callableAt m s.heap.nodes.length = none)
@@ -90,17 +120,28 @@ theorem checked (body : List Flow.Stmt)
         (.ok (some (.data v q.writable q.enumerable q.configurable))) world ∧
     Flow.Runs sys (Flow.Act.readAt m i k) world (.ok v) world ∧
     (∀ value, Flow.Runs sys (Flow.Act.writeAt m i k value) world (.error .typeError) world) := by
-  obtain ⟨o,node,has⟩ := verified.initial
-  have hit : (allocated r ps hint).h.node s.heap.nodes.length = some (slots ps hint) := by
-    rw [aligned]; exact Heap.node_allocate _ _
-  cases Option.some.inj (hit.symm.trans node)
-  have found : Flow.FunctionField m (Flow.Closure.allocate s ps body (some hint)).heap
-      s.heap.nodes.length (Flow.Closure.surface ps (some hint)) (.string q.label)
-      (.data v q.writable q.enumerable q.configurable)
-      (Flow.Closure.save s ps body (some hint)) :=
-    ⟨fresh,Flow.Closure.saved _ _ _ _,rfl,Flow.Closure.node _ _ _ _,(own _ _ _).trans has⟩
+  obtain ⟨found,has⟩ := matching body aligned fresh verified
   refine ⟨found.inspect,?_⟩
   rw [(flags has).1] at found
   exact ⟨found.data,found.readOnly⟩
+
+theorem deleted (body : List Flow.Stmt)
+    (aligned : s.heap.nodes.length = r.h.nodes.length)
+    (fresh : Flow.Module.callableAt m s.heap.nodes.length = none)
+    (verified : Inspected (allocated r ps hint).h s.heap.nodes.length q v t) :
+    let i := s.heap.nodes.length
+    let world := Flow.Closure.allocate s ps body (some hint)
+    let k := Key.string q.label
+    ∃ fallback o after, Flow.InheritedMetadata k fallback ∧
+      t.node i = some o ∧ o.own k = none ∧
+      Flow.Runs sys (Flow.Act.deleteAt m i k) world (.ok (Flow.flag true)) after ∧
+      Flow.closureAt after.heap i = some (Flow.Closure.save s ps body (some hint)) ∧
+      Flow.Runs sys (Flow.Transfer.inspect m i (·.own k)) after (.ok none) after ∧
+      Flow.Runs sys (Flow.Act.readAt m i k) after (.ok fallback) after ∧
+      (∀ x, Flow.Runs sys (Flow.Act.writeAt m i k x) after (.error .typeError) after) := by
+  obtain ⟨found,has⟩ := matching body aligned fresh verified
+  obtain ⟨fallback,standard⟩ := inherited has
+  obtain ⟨o,node,gone⟩ := verified.deleted
+  exact ⟨fallback,o,_,standard,node,gone,found.erased standard (flags has).2.2⟩
 
 end JsProof.JSCert.Registered.Functions

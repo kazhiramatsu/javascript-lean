@@ -195,10 +195,23 @@ preservation of the executable. Replacing the length descriptor changes
 the reported property while parameter binding still uses the original
 list. Own accessors can invoke other functions and retain their effects.
 
+[Strict deletion](../../lean/FlowDeleteRules.lean) takes the reference
+without reading the target. An indexed delete evaluates the base and
+then the key. The getter for the deleted key never runs. On success all
+aliases see the change. Removing a fixed property throws TypeError.
+Deleting an unqualified name is an early error.
+
+After `delete f.name`, `Object.hasOwn(f, "name")` is false and `f.name`
+reads the empty string from Function.prototype. The analogous inherited
+length is zero. [The proof](../../lean/FlowDeletedFunction.lean) retains
+the executable, including its captured bindings. This follows the
+[delete operator](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-delete-operator)
+and the [function prototype](https://tc39.es/ecma262/multipage/fundamental-objects.html#sec-properties-of-the-function-prototype-object).
+
 Symbol descriptions, caller-injected closures in the initial realm and
-the identity of Function.prototype remain outside this profile. An
-inherited function key that could depend on that prototype blocks
-execution unless an own property supplies it.
+the identity of Function.prototype remain outside this profile. Other
+unrepresented inherited function keys block execution unless an own
+property supplies them.
 
 ## Calls made by array methods
 
@@ -297,6 +310,14 @@ returns the original right-hand value, including its identity. The
 [file proof](../../lean/FlowWriteFile.lean) checks every required mode
 through the loop body, exception handler and final observations.
 
+The `functionMetadata` profile replays [each property probe](../../lean/FlowMetadataProbe.lean)
+as a read, attempted assignment, readback, conditional restoration and
+delete. Its [file theorem](../../lean/FlowMetadataFile.lean) equates
+machine traces with the original command relation in both directions.
+The final heap and event sequence agree for every call handler. A
+[separate comparison](../../jscert/JModelFunctions.lean) relates these
+descriptors to strict-module arrows with simple parameters.
+
 For `asyncBinding`, `asyncBindingCompare` and `asyncBindingProperties`,
 a [single machine](../../lean/FlowAsyncBinding.lean) executes generator
 parameter initialization, the body, and each reaction. It distinguishes
@@ -336,7 +357,7 @@ The current parser accepts named function declarations with simple
 parameters, expression and block arrows, optional named exports, block-scoped `let` and `const`,
 single-statement and braced control flow, ordinary calls through values, `this`, data record literals
 (including shorthand, computed keys and a prototype setter), property
-reads, simple and compound assignments, prefix and postfix updates,
+reads, `delete`, simple and compound assignments, prefix and postfix updates,
 arithmetic, strict comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
 uses a restricted lexical grammar and rejects unresolved names.
 Accessing a lexical binding before initialization throws at run time. The heap can contain externally supplied ordinary objects

@@ -126,6 +126,12 @@ private def atom (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × 
   | .word "undefined" => return (.lit .undef, rest)
   | .word "this" => return (.self, rest)
   | .word "void" => unary parse .voidOp rest
+  | .word "delete" =>
+    let (arg, tail) ← parse 9 rest
+    match arg.value with
+    | .ident _ | .lit (.primitive .undef) =>
+      failAt ts "cannot delete an unqualified name in a module"
+    | _ => return (.delete arg.value, tail)
   | .word "typeof" =>
     let (arg, tail) ← parse 9 rest
     return (.typeOf arg.value, tail)

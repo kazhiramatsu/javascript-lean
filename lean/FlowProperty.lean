@@ -102,7 +102,11 @@ def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
     | none => ordinary
     | some fn =>
       if (Module.callableAt m id).isNone && fn.functionName.isSome then
-        if hiddenFunctionKey s.heap id k then .blocked "function property" else ordinary
+        if hiddenFunctionKey s.heap id k then
+          if k = key "name" then pure (text [])
+          else if k = key "length" then pure (num 0)
+          else .blocked "function property"
+        else ordinary
       else if k = key "name" then
         match fn.functionName with
         | some name => pure (text name)
@@ -126,7 +130,10 @@ def writeAt (m : Module) (id : Nat) (k : Key) (v : Val) : Action Val :=
       | none => false
       | some fn => (Module.callableAt m id).isSome || fn.functionName.isNone ||
           hiddenFunctionKey s.heap id k
-    if hidden then .blocked "function property"
+    if hidden then
+      if !Module.opaqueFunction m s.heap id && (k == key "name" || k == key "length") then
+        stop .typeError
+      else .blocked "function property"
     else
       let data := if isArray s.heap id then ArrayStore.write s id k v
         else writeResult s v (Objects.writeData s.heap k v (.object id))
