@@ -71,6 +71,13 @@ initial realm, `super()` initializes the derived field and
 argument, or `undefined` for an empty list. The proof also identifies
 the new property and its descriptor.
 
+The [private field example](examples/flow/privateitem.mjs) stores the
+first argument through a private setter. A private method reads it back
+through a getter. The [proof](examples/flow/PrivateItem.lean) covers
+all argument lists in the initial realm, including an omitted argument.
+It checks the internal field and the absence of an ordinary property
+named `"#item"` on the receiver.
+
 The [counter proof](examples/flow/Counter.lean) follows an escaping
 [arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
 call returns the next value. The result covers any finite sequence of

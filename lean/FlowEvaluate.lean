@@ -31,6 +31,7 @@ def Operand.delete (m : Module) : Operand → Action Val
   | .ref (.member base raw) => Act.deleteMember m base raw
   | .ref (.localVar _) => .blocked "unqualified delete"
   | .ref (.inherited ..) => Act.stop .referenceError
+  | .ref (.hidden ..) => .blocked "delete of a private reference"
 
 /-- The method home is immutable. Evaluate the key with the receiver
 already captured. Resolve the base in the heap *after* key evaluation.
@@ -158,6 +159,13 @@ mutual
     | .arrow params body name => rvalue (Closure.create params body name)
     | .function binding ps body name => rvalue (Closure.function binding ps body name)
     | .method .. => .blocked "method outside object literal"
+    | .privateName _ | .staticBlock _ => .blocked "misplaced class element"
+    | .privateGet base name =>
+      Act.bind (force m (evaluate m base)) fun v =>
+        Act.bind (Brand.owner name) fun id => Act.pure (.ref (.hidden v id name))
+    | .privateIn name rhs =>
+      Act.bind (force m (evaluate m rhs)) fun v =>
+        Act.bind (Brand.owner name) fun id => rvalue (Brand.has v id name)
     | .nextBinding name update => .read fun s =>
       match Env.advance name s with
       | none => .blocked "missing loop binding"
@@ -222,7 +230,7 @@ mutual
 
   def classKeys (m : Module) : List (Bool × Expr × Expr) → List Heritage.Member
     | [] => []
-    | (side,name,e) :: xs => (side,force m (evaluate m name),e) :: classKeys m xs
+    | (side,name,e) :: xs => (side,Heritage.nameOf name e (force m (evaluate m name)),e) :: classKeys m xs
   termination_by structural xs => xs
 
   def arguments (m : Module) : List Expr → Action (List Val)

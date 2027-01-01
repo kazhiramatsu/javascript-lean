@@ -67,6 +67,12 @@ mutual
     /-- The key expression is evaluated before consulting the home object's prototype. -/
     | superGet (property : Expr)
     | superCall (args : List Expr)
+    /-- Private names are lexical and distinct from ordinary property keys.
+    The declaration marker and static block occur only in class elements. -/
+    | privateName (name : String)
+    | privateGet (base : Expr) (name : String)
+    | privateIn (name : String) (rhs : Expr)
+    | staticBlock (body : List Stmt)
     /-- Constructor code is distinct from ordinary methods. The ordered
     elements carry staticness, a key expression and a method or initializer. -/
     | classDef (inner : Option String) (parent : Option Expr)

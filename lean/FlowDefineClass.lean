@@ -60,7 +60,38 @@ def method (m : Module) (home : Nat) (k : Key) (kind : MethodKind)
     | .object fn => Defs.install m home k (descriptor fn kind)
     | _ => .blocked "invalid class method"
 
-abbrev Member := Bool × Action Val × Expr
+/-- A private identifier is never a property key. Computed public keys
+are evaluated in source order with the entire private environment live. -/
+inductive Name where
+  | computed (code : Action Val)
+  | hidden (label : String)
+  | block
+
+abbrev Member := Bool × Name × Expr
+
+def nameOf (name init : Expr) (code : Action Val) : Name :=
+  match name,init with
+  | .privateName x,_ => .hidden x
+  | _,.staticBlock _ => .block
+  | _,_ => .computed code
+
+def privateBindings (id : Nat) : List Member → Frame
+  | [] => []
+  | (_, .hidden x, _) :: rest =>
+      ⟨"#" ++ x,.direct (.object id),false⟩ :: privateBindings id rest
+  | _ :: rest => privateBindings id rest
+
+def expose (id : Nat) (members : List Member) : Action Unit :=
+  match privateBindings id members with
+  | [] => Act.pure ()
+  | names => .read fun s =>
+    match s.frames with
+    | [] => .blocked "missing class scope"
+    | frame :: rest => .write {s with frames := (names ++ frame) :: rest} (Act.pure ())
+
+def field (data : ClassData) (staticSide : Bool) (name : ClassKey) (init : Expr) : ClassData :=
+  if staticSide then {data with statics := (name,init) :: data.statics}
+  else {data with fields := (name,init) :: data.fields}
 
 def collect (m : Module) (id : Nat) (data : ClassData) (staticSide : Bool)
     (k : Key) : Expr → Action ClassData
@@ -69,16 +100,53 @@ def collect (m : Module) (id : Nat) (data : ClassData) (staticSide : Bool)
     Act.bind (method m home k kind ps body) fun _ => Act.pure data
   | init =>
     let name := match k with | .string units => some units | .symbol _ => none
-    let field := (k,init.named name)
-    if staticSide then Act.pure {data with statics := field :: data.statics}
-    else Act.pure {data with fields := field :: data.fields}
+    Act.pure (field data staticSide (.publicKey k) (init.named name))
+
+def privateMethod (kind : MethodKind) (fn : Nat) : Brand.Slot :=
+  match kind with
+  | .plain => .method fn
+  | .getter => .accessor (some fn) none
+  | .setter => .accessor none (some fn)
+
+/-- Early errors rule out all repeats except a getter/setter pair.
+The first definition fixes the order of installation for a pair. -/
+def merge (x : String) (v : Brand.Slot) :
+    List (String × Brand.Slot) → Option (List (String × Brand.Slot))
+  | [] => some [(x,v)]
+  | (y,w) :: rest =>
+    if x ≠ y then (merge x v rest).map ((y,w) :: ·)
+    else match w,v with
+      | .accessor (some g) none,.accessor none (some s)
+      | .accessor none (some s),.accessor (some g) none =>
+        some ((x,.accessor (some g) (some s)) :: rest)
+      | _,_ => none
+
+def collectPrivate (id : Nat) (data : ClassData) (side : Bool)
+    (x : String) : Expr → Action ClassData
+  | .method kind ps body =>
+    let home := if side then id else data.prototype
+    Act.bind (Closure.createMethod home (key ("#" ++ x)) kind ps body) fun
+      | .object fn =>
+        let ms := if side then data.staticMethods else data.methods
+        match merge x (privateMethod kind fn) ms with
+        | none => .blocked "duplicate private method"
+        | some entries =>
+          Act.pure (if side then {data with staticMethods := entries}
+            else {data with methods := entries})
+      | _ => .blocked "invalid private method"
+  | init =>
+    let display := (bytes ("#" ++ x)).map Char.toNat
+    Act.pure (field data side (.hidden x) (init.named (some display)))
 
 def defineMembers (m : Module) (id : Nat) (data : ClassData) : List Member → Action ClassData
   | [] => Act.pure {data with fields := data.fields.reverse,statics := data.statics.reverse}
-  | (side,p,init) :: more =>
+  | (side,.computed p,init) :: more =>
     Act.bind p fun raw =>
     Act.bind (Act.toKey raw) fun k =>
     Act.bind (collect m id data side k init) fun next => defineMembers m id next more
+  | (side,.hidden x,init) :: more =>
+    Act.bind (collectPrivate id data side x init) fun next => defineMembers m id next more
+  | (_, .block, init) :: more => defineMembers m id (field data true .block init) more
 
 /-- All methods, computed names and field lists are present before the
 class binding is initialized. The static initializers can call new. -/
@@ -108,9 +176,10 @@ def define (m : Module) (inner : Option String) (display : Option Values.Text)
   Act.scope [] <| Act.bind reserve fun _ =>
     Act.bind (heritage m parent) fun base =>
     Act.bind (pair base ps display) fun id =>
-    Act.bind (defineMembers m id ⟨id+1,base.derived,explicit.isNone,[],[]⟩ members) fun data =>
+    Act.bind (expose id members) fun _ =>
+    Act.bind (defineMembers m id ⟨id+1,base.derived,explicit.isNone,[],[],[],[]⟩ members) fun data =>
       .read fun s => .write (save s id ps body display data) <|
         Act.bind (initName id inner) fun _ =>
-        if data.statics.isEmpty then Act.pure (.object id) else initFields id id true
+        if data.statics.isEmpty && data.staticMethods.isEmpty then Act.pure (.object id) else initFields id id true
 
 end JsProof.Flow.Heritage

@@ -97,13 +97,26 @@ def executeIn (start : World → World) (code : Action Val) : Action Val :=
     .write (start s) (code.bind fun out =>
       .read fun t => .write {s with heap := t.heap} (.done out))
 
-def addFields (m : Module) (target : Nat) : List (Key × Expr) → Action Val
+/-- Evaluate the field initializer before checking for duplicate private
+installation. Earlier effects survive a failing brand check. Static blocks
+run in their own lexical scope at their position in the field list. -/
+def addField (m : Module) (id target : Nat) (k : ClassKey) (e : Expr) : Action Unit :=
+  match k with
+  | .block =>
+    match e with
+    | .staticBlock body => Act.scope [] (execList m body)
+    | _ => .blocked "invalid static block"
+  | .hidden x =>
+    Act.bind (eval m e) fun v => Brand.install ⟨target,id,x⟩ (.field v)
+  | .publicKey name =>
+    Act.bind (eval m e) fun v =>
+    Act.discard (Defs.install m target name {
+      value := some v,writable := some true,enumerable := some true,configurable := some true})
+
+def addFields (m : Module) (id target : Nat) : List (ClassKey × Expr) → Action Val
   | [] => Act.pure (.object target)
   | (k,e) :: rest =>
-    Act.bind (eval m e) fun v =>
-    Act.bind (Defs.install m target k {
-      value := some v,writable := some true,enumerable := some true,configurable := some true}) fun _ =>
-      addFields m target rest
+    Act.bind (addField m id target k e) fun _ => addFields m id target rest
 
 /-- The initializer closes over the class environment, without the
 constructor's parameter frame. Its receiver can be a replacement object
@@ -118,8 +131,9 @@ def fields (m : Module) (id target : Nat) (staticSide : Bool) : Action Val :=
       | some data =>
         let home := if staticSide then id else data.prototype
         let items := if staticSide then data.statics else data.fields
+        let methods := if staticSide then data.staticMethods else data.methods
         executeIn (fun t => ⟨t.heap,Env.methodFrame home :: fn.frames,.object target⟩)
-          (addFields m target items)
+          (Act.bind (Brand.installAll id target methods) fun _ => addFields m id target items)
 
 def baseStart (fn : Closure) (home fresh nt : Nat) (args : List Val) (s : World) : World :=
   ⟨s.heap,Env.params fn.params args ::

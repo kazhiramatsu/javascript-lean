@@ -53,6 +53,7 @@ Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 | [bound](bound.mjs) | [Bound](Bound.lean) | A saved zero violates the invocation precondition. Every nonzero BigInt yields the specified quotient. |
 | [construct](construct.mjs) | [Construct](Construct.lean) | Construction returns a fresh object containing the argument. `unpack` returns that value. |
 | [inherited](inherited.mjs) | [Inherited](Inherited.lean) | For any list of arguments in the initial realm, `super.copy()` returns the first value or `undefined` and leaves that value on the new instance. |
+| [privateitem](privateitem.mjs) | [PrivateItem](PrivateItem.lean) | A setter, a brand check, a private method and a getter preserve the first argument in the initial realm. The receiver has no public `"#item"` key. |
 | [parity](parity.mjs) | [Parity](Parity.lean) | `even` and `odd` call one another. Both terminate for every nonnegative BigInt and classify the input by the remainder modulo two. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
@@ -224,6 +225,12 @@ records 2. In `resolver_store` Flow completes the compound assignment
 with 4. Node throws TypeError after the prototype becomes null. The
 [differential harness](../../tests/flow.mjs) checks the precise sources
 and records those observations separately from matches.
+
+One [constructor regression](../../tests/FlowHeritageTests.lean) changes
+the parent during argument evaluation. The [SuperCall steps](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-super-keyword-runtime-semantics-evaluation)
+read the parent before the arguments. Flow records 12, encoding the old
+parent on the first call and the new parent on the second. Node 25.2.1
+records 22. Only this exact source and result qualify for that discrepancy.
 
 A closure with a known name has real own `length` and `name` descriptors.
 Both start non-writable, non-enumerable and configurable. [Field
@@ -520,7 +527,7 @@ The final result is a derivation in the unbounded guarded semantics.
 [Class definition](../../lean/FlowDefineClass.lean) follows
 [ClassDefinitionEvaluation](https://tc39.es/ecma262/multipage/ecmascript-language-functions-and-classes.html#sec-runtime-semantics-classdefinitionevaluation).
 A local class can have a name, a heritage expression, methods, paired
-accessors, and public fields on either side. Computed names run in source
+accessors, public and private fields on either side, and static blocks. Computed names run in source
 order. A named class has an immutable inner binding that remains
 uninitialized until the computed names have run. Static initializers
 can then use it. The outer declaration is mutable.
@@ -543,6 +550,52 @@ argument list. These statements cover the stage order and use the same
 underlying operations for each stage. They do not certify an external
 engine or a transpiler.
 
+## Private elements and static blocks
+
+```sh
+./js-proof flow check examples/flow/privateitem.mjs \
+  --trusted-proof examples/flow/PrivateItem.lean
+```
+
+[PrivateItem.lean](PrivateItem.lean) checks the whole [module](privateitem.mjs)
+for an arbitrary receiver and argument list in the initial realm. Its
+setter stores the first argument or `undefined`. A brand test selects a
+private method, which reads that same value through a getter. The proof
+checks the result, the hidden slot, the receiver's public surface and
+the number of allocations. No comparison or conversion of the input is
+required.
+
+Each evaluation of a class expression reserves a fresh constructor identity.
+[Private storage](../../lean/FlowPrivate.lean) uses the receiver, this identity
+and the private spelling. Changing a prototype cannot confer access.
+A derived constructor can install private elements on an object returned by
+its parent, even a non-extensible object. The model uses the default host
+policy for [private elements](https://tc39.es/ecma262/multipage/abstract-operations.html#sec-privateelementfind).
+It lets `#name in obj` check membership without invoking a getter.
+
+[Reference rules](../../lean/FlowPrivateAccess.lean) place the access check
+at GetValue or PutValue, as required by
+[MakePrivateReference](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-makeprivatereference).
+In `obj.#x = rhs()` the call can install the field before the write checks
+it. In `obj.#x += rhs()` an invalid receiver prevents that call.
+[Initialization rules](../../lean/FlowPrivateFields.lean) install private
+methods and paired accessors before fields. A repeated installation of
+a field fails **after** evaluating its initializer. Static blocks have
+their own lexical scopes and run in order among the static fields.
+
+The [store relation](../../lean/FlowPrivateStore.lean) preserves all public
+nodes and the full sequence of private entries from the
+[Test262 class model](../../lean/Test262ClassPrivate.lean). The
+[read and write](../../lean/FlowPrivateAgreement.lean) and
+[call](../../lean/FlowPrivateCall.lean) theorems require a live receiver
+and agreement on any invoked callback. For a result represented by that
+profile they give a Flow execution with the corresponding normal or abrupt
+outcome and related final store. The small profile has primitive field
+values and supplies a single primitive method argument. Its missing
+results confer no proof. The [source regressions](../../tests/FlowPrivateTests.lean)
+and [initialization cases](../../tests/FlowPrivateInstallTests.lean)
+also exercise object-valued fields, closures, shadowing and early errors.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
@@ -550,6 +603,7 @@ parameters, ordinary function expressions, expression and block arrows,
 optional named exports, block-scoped `let` and `const`,
 single-statement and braced control flow, ordinary calls through values, `this`,
 `new`, `new.target`, `Reflect.construct`, local class declarations and expressions,
+`#x in obj`, public and private methods, fields and accessors, static blocks,
 `super()` in derived constructors, `super.x` and `super[k]` inside methods, data record literals
 (including shorthand, computed keys, concise methods, getters, setters and a prototype setter), property
 reads, `delete`, simple and compound assignments, prefix and postfix updates,
@@ -586,7 +640,7 @@ objects, most intrinsic properties, primitive boxing beyond String
 length and indexed code-unit hits, and materialization of
 a caught native error object. Setting a class constructor's parent directly
 to Object.prototype is also outside this model. Nested function declarations,
-private elements, static initialization blocks, mutable exports, re-exports,
+mutable exports, re-exports,
 dynamic imports, Proxy, promises,
 generators and the full ECMAScript grammar require additional semantics.
 The [Test262 profiles](../../test262/README.md) and the

@@ -12,7 +12,9 @@ namespace JsProof.Flow.Lexical
 
 mutual
   def mentions (x : String) : Expr → Bool
-    | .lit _ | .self | .newTarget => false
+    | .lit _ | .self | .newTarget | .privateName _ => false
+    | .staticBlock body => inBlock x body
+    | .privateGet base _ | .privateIn _ base => mentions x base
     | .ident y => x == y
     | .arrow _ body _ | .function _ _ body _ | .method _ _ body => inBlock x body
     | .nextBinding y e => x == y || mentions x e

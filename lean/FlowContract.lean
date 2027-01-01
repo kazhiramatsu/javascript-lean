@@ -37,6 +37,7 @@ structure Extension (m : Module) (h : Heap) : Prop where
       n ≤ Objects.Arrays.maxLength ∧ Objects.Arrays.Fits o n
   /-- External inputs cannot inject executable code or dangling lexical slots. -/
   lexical : h.extra.closures = [] ∧ h.extra.cells = [] ∧ h.extra.bound = []
+  closedPrivate : h.extra.privateSlots = []
 
 def admissible (m : Module) (h : Heap) (r : Val) (args : List Val) : Prop :=
   (h = (Module.initial m).heap ∨ Extension m h) ∧

@@ -39,6 +39,39 @@ private def ordinaryEnv (env : Env) : Env :=
 
 private def methodEnv (env : Env) : Env := ("super.",.localVar) :: ordinaryEnv env
 
+/-- A private name can be repeated only to form an accessor pair on
+one side of a class. The finished pair reserves the whole name. -/
+private def names (env : Env) (members : List (Bool × Expr × Expr)) : Result Env := do
+  let mut seen : List (String × Bool × MethodKind) := []
+  for (side,name,elem) in members do
+    if let .privateName x := name then
+      if x = "constructor" then reject "flow-private" "invalid private name #constructor"
+      let kind := match elem with | .method k .. => k | _ => MethodKind.plain
+      match seen.find? (fun entry => entry.1 == x) with
+      | none => seen := (x,side,kind) :: seen
+      | some (_,other,prev) =>
+        let pair := match prev,kind with
+          | .getter,.setter | .setter,.getter => true
+          | _,_ => false
+        if side != other || !pair then reject "flow-private" ("duplicate private name #" ++ x)
+        seen := (x,side,.plain) :: seen
+  return (seen.map fun p => ("#" ++ p.1,Status.localVar)) ++ env
+
+mutual
+  private def returns : Stmt → Bool
+    | .ret .. => true
+    | .block ss => inStatements ss
+    | .branch _ a b | .handle a _ b | .cleanup a b => returns a || returns b
+    | .loop _ b | .forLoop _ _ b => returns b
+    | _ => false
+  termination_by structural s => s
+
+  private def inStatements : List Stmt → Bool
+    | [] => false
+    | s :: ss => returns s || inStatements ss
+  termination_by structural ss => ss
+end
+
 private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Result Unit
   | 0, _ => reject "flow-limit" "expression nesting limit"
   | n+1, e => do
@@ -46,6 +79,10 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     match e with
     | .lit _ | .self | .newTarget => return ()
     | .ident name => reference name false env
+    | .privateGet base x | .privateIn x base =>
+      reference ("#" ++ x) false env
+      visit base
+    | .privateName _ | .staticBlock .. => reject "flow-private" "misplaced class element"
     | .arrow params body _ => nested env params body
     | .superGet k =>
       if !(env.any fun p => p.1 == "super.") then
@@ -62,15 +99,24 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
           if !binding x then reject "flow-binding" ("invalid class name " ++ x)
           pure ((x,Status.localVar) :: env)
       if let some base := parent then expression nested classEnv n base
-      let method := methodEnv classEnv
+      -- The heritage expression sees only the outer private environment.
+      -- Keys and closures can refer to a name declared later in this class.
+      let bodyEnv ← names classEnv members
+      let method := methodEnv bodyEnv
       if let some (ps,stmts) := ctor then
         let bodyEnv := if parent.isSome then ("super()",Status.localVar) :: method else method
         nested bodyEnv ps stmts
-      for (_,key,value) in members do
+      for (side,key,value) in members do
         -- A computed key uses the enclosing this environment. A field
         -- initializer or method body has its own super binding.
-        expression nested classEnv n key
-        expression nested method n value
+        match key with
+        | .privateName _ => pure ()
+        | _ => expression nested bodyEnv n key
+        match value with
+        | .staticBlock body =>
+          if !side || inStatements body then reject "flow-static" "return in class static block"
+          nested method [] body
+        | _ => expression nested method n value
     | .function inner params body _ =>
       -- An ordinary nested function is a boundary. Arrows inherit the
       -- nearest method environment, including its lexical super binding.
@@ -86,6 +132,7 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
       | .plain => pure ()
       nested (methodEnv env) params body
     | .nextBinding name update => reference name true env; visit update
+    | .delete (.privateGet ..) => reject "flow-private" "private references cannot be deleted"
     | .delete (.ident _) | .delete (.lit (.primitive .undef)) =>
       reject "flow-delete" "cannot delete an unqualified name in a module"
     | .delete a | .typeOf a | .unary _ a | .get a _ => visit a
@@ -111,12 +158,12 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .update _ _ lhs =>
       match lhs with
       | .ident name => reference name true env
-      | .get .. | .index .. | .superGet .. => visit lhs
+      | .get .. | .index .. | .superGet .. | .privateGet .. => visit lhs
       | _ => reject "flow-write" "invalid update target"
     | .assign lhs rhs | .modify _ lhs rhs =>
       match lhs with
       | .ident name => reference name true env
-      | .get .. | .index .. | .superGet .. => visit lhs
+      | .get .. | .index .. | .superGet .. | .privateGet .. => visit lhs
       | _ => reject "flow-write" "invalid assignment target"
       visit rhs
 

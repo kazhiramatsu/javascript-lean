@@ -9,6 +9,7 @@ namespace JsProof.Flow.Reader
 
 inductive Kind where
   | word (name : String)
+  | privateId (name : String)
   | decimal (n : Nat)
   | bigint (n : Nat)
   | str (units : Values.Text)
@@ -67,6 +68,11 @@ private def numeral (pos : Nat) (chars rest : List Char) : Result Kind := do
 
 private def token (p : Nat) (c : Char) (cs : List Char) :
     Result (Kind × Nat × List Char) := do
+  if c = '#' then
+    let first :: rest := cs | reject "flow-private" "missing private name" p
+    if !idStart first then reject "flow-private" "expected a private identifier" p
+    let name := first :: rest.takeWhile idPart
+    return (.privateId (String.ofList name),p + 1 + name.length,rest.dropWhile idPart)
   if idPart c then
     -- Take the whole word, including an invalid suffix after a digit.
     let chars := c :: cs.takeWhile idPart

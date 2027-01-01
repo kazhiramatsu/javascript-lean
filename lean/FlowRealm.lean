@@ -31,14 +31,40 @@ structure Cell where
 
 abbrev Frame := List Cell
 
+namespace Brand
+
+/-- Each evaluation of a class allocates a fresh constructor. Its identity
+distinguishes private names even when two definitions have the same text. -/
+structure Address where
+  receiver : Nat
+  owner : Nat
+  label : String
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+inductive Slot where
+  | field (value : Val)
+  | method (fn : Nat)
+  | accessor (getter setter : Option Nat)
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+end Brand
+
+inductive ClassKey where
+  | publicKey (name : Key)
+  | hidden (label : String)
+  | block
+  deriving Repr, Lean.ToExpr
+
 /-- Keys are evaluated once when defining the class. Initializer code
 runs later with its own receiver and the defining lexical environment. -/
 structure ClassData where
   prototype : Nat
   derived : Bool
   automatic : Bool
-  fields : List (Key × Expr)
-  statics : List (Key × Expr)
+  fields : List (ClassKey × Expr)
+  statics : List (ClassKey × Expr)
+  methods : List (String × Brand.Slot) := []
+  staticMethods : List (String × Brand.Slot) := []
   deriving Repr, Lean.ToExpr
 
 inductive ClosureMode where
@@ -83,6 +109,7 @@ structure Slots where
   closures : List (Nat × Closure) := []
   cells : CellStore := []
   bound : List (Nat × BoundFunction) := []
+  privateSlots : List (Brand.Address × Brand.Slot) := []
   deriving Repr, Lean.ToExpr
 
 abbrev Heap := Objects.Heap Slots

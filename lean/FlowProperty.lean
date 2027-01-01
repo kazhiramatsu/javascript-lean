@@ -1,4 +1,5 @@
 import FlowArrayStore
+import FlowPrivate
 import ObjectPrototypeChange
 import ObjectStringExotic
 
@@ -20,12 +21,14 @@ inductive Reference where
   | localVar (name : String)
   | member (base raw : Val)
   | inherited (base raw receiver : Val)
+  | hidden (base : Val) (owner : Nat) (name : String)
   deriving Repr, DecidableEq
 
 def Reference.receiver : Reference → Val
   | .localVar _ => .undef
   | .member base _ => base
   | .inherited _ _ self => self
+  | .hidden base .. => base
 
 namespace Act
 
@@ -312,6 +315,7 @@ def superWriteAt (m : Module) (receiver : Val) (v : Val) (id : Nat) (k : Key) : 
 
 def read (m : Module) : Reference → Action Val
   | .localVar x => localValue m x
+  | .hidden base owner name => Brand.read base owner name
   | .inherited base raw recv => member base raw (superReadAt m recv)
   | .member (.primitive (.text s)) raw => stringMember s raw pure
   | .member base raw => member base raw (readAt m)
@@ -319,6 +323,7 @@ def read (m : Module) : Reference → Action Val
 def write (m : Module) (ref : Reference) (v : Val) : Action Val :=
   match ref with
   | .localVar x => assignLocal x v
+  | .hidden base owner name => Brand.write base owner name v
   | .inherited base raw recv => member base raw (superWriteAt m recv v)
   | .member (.primitive (.text s)) raw => stringMember s raw (fun _ => stop .typeError)
   | .member base raw => member base raw (fun i k => writeAt m i k v)

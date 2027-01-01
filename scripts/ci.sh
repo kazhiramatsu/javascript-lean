@@ -94,6 +94,7 @@ check_driver() {
     examples/flow/bound.mjs --trusted-proof examples/flow/Bound.lean \
     examples/flow/construct.mjs --trusted-proof examples/flow/Construct.lean \
     examples/flow/inherited.mjs --trusted-proof examples/flow/Inherited.lean \
+    examples/flow/privateitem.mjs --trusted-proof examples/flow/PrivateItem.lean \
     examples/flow/linked.mjs --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
       --trusted-proof examples/flow/Linked.lean \
     --json > "$artifacts/flow-batch.json" \
@@ -102,11 +103,6 @@ check_driver() {
 }
 
 check_bindings() {
-  check_module_graph modules synchronous-modules-v1 8 '["./store.js","./public.mjs","./entry.js"]' \
-    ModuleLive examples/esm/live/{entry.js,store.js,public.mjs}
-  check_module_graph namespace namespace-modules-v1 12 '["./store.js","./entry.mjs"]' \
-    ModuleNamespace examples/esm/namespace/{entry.mjs,store.js}
-
   ./js-proof suite --manifest examples/cases.json --json > "$artifacts/m1.json"
   jq -e '
     .schema == "js-lean.suite-report/1" and .suite == "pure-bigint-v1.1" and .ok
@@ -162,6 +158,13 @@ check_metadata_and_json() {
 }
 
 check_values_and_descent() {
+  # Balance the hosted groups as the independent Flow regression set grows.
+  # Both live-binding graphs still run through verification and replay.
+  check_module_graph modules synchronous-modules-v1 8 '["./store.js","./public.mjs","./entry.js"]' \
+    ModuleLive examples/esm/live/{entry.js,store.js,public.mjs}
+  check_module_graph namespace namespace-modules-v1 12 '["./store.js","./entry.mjs"]' \
+    ModuleNamespace examples/esm/namespace/{entry.mjs,store.js}
+
   # Check both accepted and refuted files against independent expectations.
   ./js-proof values suite --manifest examples/value-cases.json > "$artifacts/m2.json"
   jq -e '

@@ -27,7 +27,7 @@ private def precedence : Binary → Nat
   | .mul | .div | .rem => 8
 
 private def target : Expr → Bool
-  | .ident _ | .get .. | .index .. | .superGet .. => true
+  | .ident _ | .get .. | .index .. | .superGet .. | .privateGet .. => true
   | _ => false
 
 -- The callback consumes one level of expression nesting. Each separate
@@ -120,7 +120,7 @@ data field or shorthand. Look ahead for a separate property name. -/
 private def accessorHead : Tokens → Option (MethodKind × Tokens)
   | ⟨.word x,_,_⟩ :: t :: tail =>
     match t.kind with
-    | .word _ | .str _ | .decimal _ | .bigint _ | .lb =>
+    | .word _ | .privateId _ | .str _ | .decimal _ | .bigint _ | .lb =>
       if x = "get" then some (.getter, t :: tail)
       else if x = "set" then some (.setter, t :: tail) else none
     | _ => none
@@ -149,7 +149,7 @@ named static, or an initialized field of that name, has no modifier. -/
 private def staticHead : Tokens → Bool × Tokens
   | ts@(⟨.word "static",_,_⟩ :: t :: rest) =>
     match t.kind with
-    | .word _ | .str _ | .decimal _ | .bigint _ | .lb => (true,t :: rest)
+    | .word _ | .privateId _ | .str _ | .decimal _ | .bigint _ | .lb => (true,t :: rest)
     | _ => (false,ts)
   | ts => (false,ts)
 
@@ -157,11 +157,17 @@ private def classBody (block : Read (List Stmt)) (parse : Parse) : Nat → Read 
   | 0, ts => failAt ts "class element limit"
   | _+1, ⟨.rc,_,_⟩ :: rest => .ok ((none,[]),rest)
   | n+1, ⟨.semi,_,_⟩ :: rest => classBody block parse n rest
+  | n+1, ⟨.word "static",_,_⟩ :: ⟨.lc,_,_⟩ :: tail => do
+    let (body,rest) ← block tail
+    let ((ctor,items),more) ← classBody block parse n rest
+    return ((ctor,(true,.lit .undef,.staticBlock body)::items),more)
   | n+1, ts => do
     let (isStatic,head) := staticHead ts
     let (kind,start) := (accessorHead head).getD (.plain,head)
     let computed := match start with | ⟨.lb,_,_⟩ :: _ => true | _ => false
-    let (name,rest) ← propertyName parse start
+    let (name,rest) ← match start with
+      | ⟨.privateId x,_,_⟩ :: tail => pure (Expr.privateName x,tail)
+      | _ => propertyName parse start
     let fixedName := match name with
       | .lit v => if computed then none else some v
       | _ => none
@@ -299,6 +305,7 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
   | .word "delete" =>
     let (arg, tail) ← parse 9 rest
     match arg.value with
+    | .privateGet .. => failAt ts "private references cannot be deleted"
     | .ident _ | .lit (.primitive .undef) =>
       failAt ts "cannot delete an unqualified name in a module"
     | _ => return (.delete arg.value, tail)
@@ -338,8 +345,12 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
   | n+1, left, t :: ts => do
     match t.kind with
     | .dot =>
-      let ⟨.word name,_,_⟩ :: rest := ts | failAt ts "expected a property name after '.'"
-      more parse floor false n ⟨.get left.value (key name), none⟩ rest
+      match ts with
+      | ⟨.word name,_,_⟩ :: rest =>
+        more parse floor false n ⟨.get left.value (key name), none⟩ rest
+      | ⟨.privateId name,_,_⟩ :: rest =>
+        more parse floor false n ⟨.privateGet left.value name, none⟩ rest
+      | _ => failAt ts "expected a property name after '.'"
     | .lb =>
       let (field, tail) ← parse 1 ts
       let rest ← expect .rb "expected ']' after property expression" tail
@@ -410,6 +421,10 @@ private def climb (block : Read (List Stmt)) : Nat → Parse
       if let some (params, rest) := arrowHead (n+1) ts then
         let (body, tail) ← concise block (climb block n) rest
         return (⟨.arrow params body (some []), none⟩, tail)
+    if floor ≤ 6 then
+      if let ⟨.privateId name,_,_⟩ :: ⟨.word "in",_,_⟩ :: tail := ts then
+        let (right,rest) ← climb block n 7 tail
+        return ← more (climb block n) floor false (n+1) ⟨.privateIn name right.value,none⟩ rest
     let (first, rest) ← atom block (climb block n) (n+1) ts
     let direct := match ts with
       | ⟨.word _,_,_⟩ :: _ => true
