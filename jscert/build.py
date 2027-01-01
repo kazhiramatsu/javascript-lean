@@ -20,6 +20,7 @@ ROOTS = (
     "Test262CompletionFlow", "Test262Reflexivity", "Test262NumericInvalid",
     "Test262CallbackBranch", "Test262Accessor", "Test262TypedSetPrimitive",
     "Test262BindingCorrect", "Test262AsyncBinding", "Test262AsyncForBinding",
+    "Test262WriteCorrect",
 )
 
 

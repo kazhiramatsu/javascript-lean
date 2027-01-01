@@ -232,6 +232,15 @@ preserves the final heap, bindings, assertion count and event order.
 This includes setup, the holder for a method, suspension before the
 generator body, a possible exception assertion and subsequent tests.
 
+The four `write` profiles preserve the [assignment reference](../../lean/FlowWriteReference.lean)
+before advancing the iterator. For example, in `[obj[key()] = fallback()] = xs`,
+the call to `key` precedes the step, and the initializer only runs when
+the element is missing or undefined. A reference failure closes a live
+iterator. A failed step skips cleanup. The [pattern proof](../../lean/FlowWritePattern.lean)
+returns the original right-hand value, including its identity. The
+[file proof](../../lean/FlowWriteFile.lean) checks every required mode
+through the loop body, exception handler and final observations.
+
 For `asyncBinding`, `asyncBindingCompare` and `asyncBindingProperties`,
 a [single machine](../../lean/FlowAsyncBinding.lean) executes generator
 parameter initialization, the body, and each reaction. It distinguishes

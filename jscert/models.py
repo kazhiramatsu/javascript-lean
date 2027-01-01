@@ -208,6 +208,14 @@ def mapped(r):
         return "async-parameters", NAMESPACE + "Files.async_parameters", (
             "binding state, first request, ordered reactions, final capabilities and host verdict"), (
             "profile generator, observer and source grammar with the exact helper flag")
+    if r.judgment == "Destructuring.Write.Pass":
+        return "assignment-file", NAMESPACE + "Files.assignments", (
+            "resolved references, ordered reads, iterator closes, writes and exact terminal state"), (
+            "effective strictness, helper flag, assignment grammar and nested pattern depth")
+    if r.judgment == "AsyncForBinding.Pass":
+        return "async-iterations", NAMESPACE + "Files.async_iterations", (
+            "ordered resumes, post-binding state, observation jobs and final completion"), (
+            "registered queue protocol, delegate and accepted observer trace")
     if r.judgment == "Completions.Pass":
         return "direct-eval", NAMESPACE + "Files.completions", (
             "ordered raw completions, comparison values, events, messages and final caller bindings"), (
@@ -262,6 +270,8 @@ def ledgers(rows, definitions):
                        "callback-file": "independent proof of every supplied callback and property primitive",
                        "binding-file": "full destructuring grammar and external iterator implementations",
                        "async-parameters": "general yield and external thenable resolution",
+                       "assignment-file": "external properties and general expression evaluation",
+                       "async-iterations": "arbitrary asynchronous iterables and external hosts",
                        "direct-eval": "correspondence for each selected nested evaluator",
                        "string-index": "unrestricted signed conversion and exotic-object traces outside the gate",
                        "": "no translation of this profile to the common machine"}[common]))
@@ -320,7 +330,8 @@ def verify_tables(ledger, judgments, names):
             and counts["module-graph"] == 2 and counts["callback-file"] == 3
             and counts["direct-eval"] == 4 and counts["string-index"] == 3
             and counts["binding-file"] == 3 and counts["async-parameters"] == 3
-            and counts[""] == 2189, "program adapters")
+            and counts["assignment-file"] == 4 and counts["async-iterations"] == 2
+            and counts[""] == 2183, "program adapters")
     return counts
 
 

@@ -8274,12 +8274,13 @@ const modules = [
   "FlowCompletionStep", "FlowCompletionFile",
   "FlowEffect", "FlowBindingSteps", "FlowBindingPattern", "FlowBindingMachine",
   "FlowBindingDispatch", "FlowBindingFile",
+  "FlowWriteReference", "FlowWritePattern", "FlowWriteBody", "FlowWriteFile",
   "FlowComponent", "FlowQueue", "FlowAsyncBinding", "FlowBindingLifecycle", "FlowBindingAsyncFile",
   "FlowJobQueue", "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
   "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
-  "FlowIterationAudit",
+  "FlowIterationAudit", "FlowWriteAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
   "Test262IntlLunarCompareTests",
   "Test262SmTypedSpeciesTests",

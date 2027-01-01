@@ -2,6 +2,8 @@ import JModelPipeline
 import FlowCallbackVariants
 import FlowCompletionFile
 import FlowBindingAsyncFile
+import FlowIterationFile
+import FlowWriteFile
 
 /-!
 A source-bound continuation can use every final heap and trace result
@@ -39,6 +41,30 @@ theorem async_parameters {helpers} :
     exact ⟨ts,p,lex,parsed,d,ran,host⟩
   · rintro ⟨ts,p,lex,parsed,d,ran,host⟩
     exact ⟨ts,p,d,lex,parsed,ran,host⟩
+
+theorem assignments {helpers} :
+    Destructuring.Write.Pass helpers mode src ↔
+      Accepted sys s Destructuring.Write.lexAll Destructuring.Write.parse mode src
+        (fun p => ∃ t, BindingComposition.Evaluates (AssignmentComposition.program mode helpers p)
+          (Destructuring.Write.begin p) (.ok ()) t) := by
+  rw [accepted_iff,← AssignmentComposition.pass_iff]
+  constructor
+  · rintro ⟨ts,p,t,lex,parsed,ran⟩
+    exact ⟨ts,p,lex,parsed,t,ran⟩
+  · rintro ⟨ts,p,lex,parsed,t,ran⟩
+    exact ⟨ts,p,t,lex,parsed,ran⟩
+
+theorem async_iterations {helpers} :
+    AsyncForBinding.Pass helpers mode src ↔
+      Accepted sys s AsyncForBinding.lexAll AsyncForBinding.parse mode src
+        (fun p => ∃ start jobs final, IterationComposition.Executes p helpers start jobs final ∧
+          AsyncForBinding.Accepted p final) := by
+  rw [accepted_iff,← IterationComposition.pass_iff]
+  constructor
+  · rintro ⟨ts,p,u,js,t,lex,parsed,ran,ok⟩
+    exact ⟨ts,p,lex,parsed,u,js,t,ran,ok⟩
+  · rintro ⟨ts,p,lex,parsed,u,js,t,ran,ok⟩
+    exact ⟨ts,p,u,js,t,lex,parsed,ran,ok⟩
 
 theorem callbacks :
     CallbackScripts.Pass mode src ↔

@@ -15,6 +15,11 @@ theorem proved : ∀ strict, required.includes strict = true →
     Destructuring.Write.Pass HELPERS strict (script strict raw) :=
   Destructuring.Write.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, required.includes strict = true →
+    AssignmentComposition.Pass HELPERS strict (script strict raw) :=
+  fun mode active => AssignmentComposition.pass_iff.mpr (proved mode active)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
