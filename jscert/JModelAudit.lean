@@ -27,6 +27,7 @@ import JModelObservedTags
 import JModelLiteralBoundary
 import JModelProxyObservation
 import JModelResumptions
+import JModelInitialization
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -316,3 +317,9 @@ import JModelResumptions
 #print axioms JsProof.JSCert.Registered.Files.async_eval_parameters
 #print axioms JsProof.JSCert.Registered.Files.generator_control
 #print axioms JsProof.JSCert.Registered.Files.temporal_future
+#print axioms JsProof.JSCert.Registered.Files.finite_scan
+#print axioms JsProof.JSCert.Registered.Files.lex_iff
+#print axioms JsProof.JSCert.Registered.Files.parameter_defaults
+#print axioms JsProof.JSCert.Registered.Files.object_defaults
+#print axioms JsProof.JSCert.Registered.Files.async_thenable
+#print axioms JsProof.JSCert.Registered.Files.temporal_zone

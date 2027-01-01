@@ -40,7 +40,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelObservedTags",
          "JModelLiteralBoundary",
          "JModelProxyObservation",
-         "JModelResumptions")
+         "JModelResumptions",
+         "JModelInitialization")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1002,6 +1003,22 @@ def mapped(r):
         return "resumption-files", NAMESPACE + "Files.temporal_future", (
             "calendar conversions and comparisons with the final world"), (
             "the accepted future calendar trials over all modeled hosts")
+    if r.judgment == "Defaults.Pass":
+        return "initialization-effect", NAMESPACE + "Files.parameter_defaults", (
+            "a finite scan, distinct bindings and the initialization trace"), (
+            "a nonempty postcondition and the declared grammar")
+    if r.judgment == "ObjectDefaults.Pass":
+        return "initialization-effect", NAMESPACE + "Files.object_defaults", (
+            "method installation, receiver and default parameter execution"), (
+            "a valid holder with checked outcomes")
+    if r.judgment == "AsyncThenable.Pass":
+        return "initialization-effect", NAMESPACE + "Files.async_thenable", (
+            "thenable assimilation, nested reactions and final observations"), (
+            "the selected helper and observed postconditions")
+    if r.judgment == "TemporalZone.Pass":
+        return "initialization-effect", NAMESPACE + "Files.temporal_zone", (
+            "time zone labels on created and existing objects"), (
+            "temporal calls admitting the retained label map")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1098,6 +1115,7 @@ def ledgers(rows, definitions):
                        "proxy-creation": "Program execution uses the source profile's own heap and call schedule.",
                        "proxy-observations": "Match guards and observed state for each admitted source",
                        "resumption-files": "Recover receiver state, resumption and host assumptions at each file",
+                       "initialization-effect": "Relate binding and temporal state to the selected programs",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1183,7 +1201,8 @@ def verify_tables(ledger, judgments, names):
             and counts["proxy-creation"] == 7
             and counts["proxy-observations"] == 3
             and counts["resumption-files"] == 5
-            and counts[""] == 1881, "program adapters")
+            and counts["initialization-effect"] == 5
+            and counts[""] == 1876, "program adapters")
     return counts
 
 
