@@ -180,12 +180,64 @@ fn graph_inputs_are_explicit_siblings_and_keep_their_order() -> Result<()> {
     Ok(())
 }
 
+// Each check writes only in its own temporary directory. The two hosted
+// workers read the same sealed model and draw a fresh index for each job.
+// Keep the ordinary test invocation sequential.
+fn each_fixture<T: Sync>(
+    items: &[T],
+    parallel: bool,
+    check: impl Fn(&T) -> Result<()> + Sync,
+) -> Result<()> {
+    if !parallel {
+        return items.iter().try_for_each(check);
+    }
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let next = AtomicUsize::new(0);
+    let run = || -> Result<()> {
+        while let Some(item) = items.get(next.fetch_add(1, Ordering::Relaxed)) {
+            check(item)?;
+        }
+        Ok(())
+    };
+    std::thread::scope(|scope| {
+        let peer = scope.spawn(run);
+        let current = run();
+        let other = peer.join().expect("Flow regression worker panicked");
+        current.and(other)
+    })
+}
+
+#[test]
+fn every_fixture_is_checked_once_and_errors_propagate() -> Result<()> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    for parallel in [false, true] {
+        for count in [0, 1, 2, 17] {
+            let visits = (0..count).map(|_| AtomicUsize::new(0)).collect::<Vec<_>>();
+            each_fixture(&visits, parallel, |seen| {
+                seen.fetch_add(1, Ordering::Relaxed);
+                Ok(())
+            })?;
+            assert!(visits.iter().all(|n| n.load(Ordering::Relaxed) == 1));
+        }
+        for failed in 0..5 {
+            let result = each_fixture(&[0, 1, 2, 3, 4], parallel, |&i| {
+                if failed == i {
+                    return Err(Error::new("fixture", "expected failure"));
+                }
+                Ok(())
+            });
+            assert_eq!(result.unwrap_err().code, "fixture");
+        }
+    }
+    Ok(())
+}
+
 // The CLI checks proofs in fresh job directories. Exercise the same
 // per-job path with a shared build so the negative controls stay cheap.
 #[test]
 fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
     let build = Build::for_modules(Duration::from_secs(90), MODEL, AUDIT, &gates(AUDIT)?)?;
-    for (name, code) in [
+    let fixtures = [
         (
             "FlowPrimitiveTests",
             include_str!("../tests/FlowPrimitiveTests.lean"),
@@ -355,7 +407,11 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
             "FlowExecutionTests",
             include_str!("../tests/FlowExecutionTests.lean"),
         ),
-    ] {
+    ];
+    let parallel = std::env::var("JS_PROOF_PARALLEL").as_deref() == Ok("1");
+    let start = Instant::now();
+    each_fixture(&fixtures, parallel, |&(name, code)| {
+        let begin = Instant::now();
         let input = Snapshot {
             module: "test.mjs".into(),
             source: String::new(),
@@ -367,7 +423,15 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         fs::write(job.path().join(&file), code)?;
         let output = build.lean(job.path(), name, &[&file])?;
         lean::audit(&output, &gates(code)?)?;
-    }
+        println!("Flow fixture {name} {} ms", begin.elapsed().as_millis());
+        Ok(())
+    })?;
+    println!(
+        "Flow fixtures {} in {} ms, model {} ms, parallel {parallel}",
+        fixtures.len(),
+        start.elapsed().as_millis(),
+        build.cold_ms
+    );
 
     let identity = include_str!("../examples/flow/identity.mjs");
     let quotient = include_str!("../examples/flow/quotient.mjs");

@@ -252,17 +252,20 @@ check_values_and_descent() {
 }
 
 groups_to_run=(check_driver check_bindings check_metadata_and_json check_values_and_descent)
-# Use spare capacity in the existing four jobs. The test harness and each
-# Lean invocation stay single-threaded. Include new tests by default.
+# Each test harness and Lean invocation stays single-threaded. The Flow
+# kernel test can feed two separate Lean processes after its shared build.
 check_hosted_group() {
   local group=$1 name
-  local -a tests=()
+  local -a tests=() options=()
   local start=$SECONDS
+  if [[ "$group" == check_bindings ]]; then
+    options+=(--show-output)
+  fi
   while IFS= read -r name; do
     tests+=("$name")
   done < "$artifacts/$group.tests"
   if (( ${#tests[@]} )); then
-    cargo test --locked --jobs 1 -- --test-threads=1 --exact "${tests[@]}" \
+    cargo test --locked --jobs 1 -- --test-threads=1 "${options[@]}" --exact "${tests[@]}" \
       | tee "$artifacts/$group.log"
   fi
   "$group"
