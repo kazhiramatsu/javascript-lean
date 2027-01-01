@@ -27,6 +27,8 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "keyedRecord", "typedCtorNew", "typedCtorProto", "typedCtorRealm", "stringSearch",
+  "stringSearchUnits", "stringPosition", "stringSplit", "stringForm",
   "keyedBrand", "keyedTable", "typedArrayBigConversion", "typedArrayConversion",
   "regExpModifier", "regExpModifierParts",
   "typedArrayConstructor", "typedArrayConcrete", "typedArrayConcreteProperty",

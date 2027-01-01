@@ -12,6 +12,7 @@ import Test262TypedFromTruncate
 import Test262TypedOfEdit
 import Test262TypedFromEdit
 import Test262TypedCtorNew
+import FlowTypedCtorNewFile
 
 set_option backward.match.sparseCases false
 set_option Elab.async false

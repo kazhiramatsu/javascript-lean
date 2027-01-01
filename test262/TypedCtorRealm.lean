@@ -15,6 +15,10 @@ theorem evaluated : TypedCtorRealm.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedCtorRealm.Pass strict (script strict raw) :=
   TypedCtorRealm.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedCtorProtoComposition.PassWith true strict (script strict raw) :=
+  fun mode => TypedCtorProtoComposition.realm_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

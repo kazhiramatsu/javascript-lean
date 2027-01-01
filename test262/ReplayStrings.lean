@@ -37,6 +37,9 @@ import Test262StringPosition
 import Test262ObjectLocale
 import Test262StringMethodRealm
 import Test262StringMethod
+import FlowClassStringSearchFile
+import FlowClassStringPositionFile
+import FlowClassStringFormFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
