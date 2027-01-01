@@ -2,6 +2,7 @@ import ReplayBasis
 import Test262TypedArrayConversion
 import Test262DataViewConversion
 import ByteConversionValues
+import FlowTypedArrayConversionFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

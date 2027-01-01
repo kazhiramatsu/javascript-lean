@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262EditLex
 import Test262RegExpModifier
+import FlowClassRegExpModifierFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

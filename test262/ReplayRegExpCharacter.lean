@@ -10,6 +10,7 @@ import Test262RegExpEscapeLoop
 import Test262RegExpEscapeType
 import Test262RegExpGuard
 import Test262RegExpModifierParts
+import FlowClassRegExpModifierPartsFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -91,6 +91,10 @@ theorem evaluated : RegExpModifier.check program = true := by
 theorem proved : ∀ strict, RegExpModifierParts.Pass strict (script strict raw) :=
   fun strict => RegExpModifierParts.pass_parts (strict := strict) bind comment spelling covered parsed evaluated
 
+theorem composed : ∀ strict, RegExpModifier.ModifierFlow.PartsPass strict (script strict raw) :=
+  fun mode => RegExpModifier.ModifierFlow.parts_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

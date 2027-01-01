@@ -29,6 +29,10 @@ theorem evaluated : TypedArrayBigConversion.check program = true := by kernel_rf
 theorem proved : ∀ strict, TypedArrayBigConversion.Pass strict (script strict raw) :=
   TypedArrayBigConversion.pass_cut bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedArrayBigConversionComposition.Pass strict (script strict raw) :=
+  fun mode => TypedArrayBigConversionComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
