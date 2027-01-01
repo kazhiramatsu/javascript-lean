@@ -7,7 +7,6 @@ set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
 set_option Elab.async false
 
-theorem marker922 : Index "stat_for_2" none [] := by decide +kernel
 theorem marker923 : Index "stat_for_3" (some ("stat_for_3",3,true)) [] := by decide +kernel
 theorem marker924 : Index "stat_for_4" none [] := by decide +kernel
 theorem marker925 : Index "stat_for_5" (some ("stat_for_5",3,false)) [] := by decide +kernel

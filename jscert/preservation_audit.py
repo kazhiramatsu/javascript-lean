@@ -135,6 +135,8 @@ MODULES = (
     "JPreservationLocalEvalRoot", "JPreservationLocalEvalReceipt", "JPreservationBridgeEval",
     "JPreservationBridgeEvalRows", "JPreservationBridgeEvalCore", "JPreservationBridgeEvalLink",
     "JPreservationBridgeEvalExamples", "JPreservationBridgeEvalUse",
+    "JPreservationForAdvance", "JPreservationForExpression", "JPreservationForInitialize",
+    "JPreservationForRound",
 )
 
 

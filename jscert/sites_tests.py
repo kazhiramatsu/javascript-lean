@@ -207,6 +207,9 @@ class Safety(unittest.TestCase):
         self.assertEqual({r["constructor"] for r in rows if "object_write_3" in r["steps"].split(";")},
                          {"red_spec_arguments_object_map_8_cons", "red_spec_call_object_object_create_2",
                           "red_spec_call_object_prevent_extensions_object"})
+        deletions = [r for r in rows if "env_record_binds_3" in r["steps"].split(";")]
+        self.assertEqual([r["constructor"] for r in deletions], ["red_spec_env_record_delete_binding"])
+        self.assertEqual(deletions[0]["sources"], "input2=before2+g1+origin;answer=d2")
         for r, plain in zip(rows, self.indexes[sites_plain.TABLE], strict=True):
             for key in ("family", "constructor", "source_order", "revised_order"):
                 self.assertEqual(r[key], plain[key])
@@ -241,6 +244,15 @@ class Safety(unittest.TestCase):
         arbitrary = sites.Expr("op", [sites.Expr(v, []) for v in ("s", "l", "val")], "object_write_3")
         with self.assertRaisesRegex(ValueError, "unjustified object update"):
             plan.state(arbitrary)
+        s, l, k, e = [sites.Expr(v, []) for v in ("s", "l", "k", "env")]
+        continuation = sites.Expr("continuation", [l, k, e], "spec_env_record_delete_binding_1_3")
+        with self.assertRaisesRegex(ValueError, "missing environment lookup"):
+            plan.admitted(s, continuation, "p4.1.2.2")
+        lookup = sites.Expr("lookup", [s, l, e], "env_record_binds_3")
+        plan.accept(sites.Expr("read", [lookup], kind="holds"), "g1")
+        self.assertEqual(plan.admitted(s, continuation, "p4.1.2.2"), "(admittedDelete k g1 p4.1.2.2)")
+        with self.assertRaisesRegex(ValueError, "missing environment lookup"):
+            plan.admitted(sites.Expr("otherState", []), continuation, "p4.1.2.2")
 
     def test_plain_box_needs_the_canonical_guard(self):
         rows = {r["constructor"]: r for r in self.indexes[sites_plain.TABLE]}

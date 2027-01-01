@@ -58,11 +58,27 @@ theorem syntaxWithin (h : Syntactic x) (path : Within x y) : Syntactic y := by
   | descend mem _ ih =>
     apply ih (syntaxStep h _ _)
     intro leaf
-    rw [leaf.2] at mem
+    rw [leaf.2.1] at mem
     cases mem
 
+theorem syntaxGate (h : Syntactic x) : Gate base x := by
+  intro tag nonempty
+  rcases h with h|rfl
+  · cases h with
+    | atom _ | value _ => exact (nonempty (by simp [T.atN,T.args,atom])).elim
+    | @plain k xs ordinary _ =>
+      change k = deletion at tag
+      subst k
+      cases ordinary
+    | _ =>
+      simp only [T.tag] at tag
+      exfalso; revert tag; decide
+  · exact (nonempty (by simp [T.atN,T.args])).elim
+
 theorem syntaxControl (h : Stored.Scanned x) : Control base x := by
-  exact fun _ path => syntaxDirect (syntaxWithin (.inl h) path)
+  intro y path
+  have a := syntaxWithin (.inl h) path
+  exact ⟨syntaxDirect a,syntaxGate a⟩
 
 theorem expression (x : E .t_expr) (ok : x.val.ok = true) : Control base x.val :=
   syntaxControl (Stored.typed x.property ok)

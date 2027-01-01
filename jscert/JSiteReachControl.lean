@@ -6,7 +6,7 @@ also carry a nested expression. Selection of an abrupt outcome alone
 would skip both cases. Indices are zero-based, as in outPositions.
 -/
 namespace JsProof.JSCert.Typed.Reach
-open Concrete Total
+open Concrete Total Total.Heap
 set_option maxRecDepth 18000
 set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
@@ -27,8 +27,10 @@ def embedded : String → List Nat
 
 abbrev Position := Option (String × Nat × Bool)
 
+abbrev deletion := "spec_env_record_delete_binding_1"
+
 abbrev Index (k : String) (p : Position) (ns : List Nat) :=
-  OutSelection.plan k = p ∧ embedded k = ns
+  OutSelection.plan k = p ∧ embedded k = ns ∧ k ≠ deletion
 
 def Payload (base : T) : Bool → T → Prop
   | true => Reply base
@@ -49,12 +51,22 @@ inductive Within : T → T → Prop where
   | self {x} : Within x x
   | descend {x y : T} {i} : i ∈ embedded x.tag → Within (x.atN i) y → Within x y
 
-def Control (base x : T) := ∀ y, Within x y → Direct base y
+/-- A deletion already in the input must refer to an existing environment.
+An atom with the same spelling cannot match the nonempty constructor. -/
+def Gate (base x : T) : Prop :=
+  x.tag = deletion → x.atN 0 ≠ .fault "index" → Bound (base.atN 1) (x.atN 0)
 
-variable {base x y : T} {k : String} {p : Position} {ns : List Nat} {xs : List T}
+def Control (base x : T) := ∀ y, Within x y → Direct base y ∧ Gate base y
+
+/-- A deletion introduced by this step may target an environment
+allocated since the root. Only the active operation can do so. -/
+def Admitted (base s x : T) :=
+  Control base x ∨ (x.tag = deletion ∧ Bound (s.atN 1) (x.atN 0))
+
+variable {base s x y : T} {k : String} {p : Position} {ns : List Nat} {xs : List T}
 
 theorem control_iff :
-    Control base x ↔ Direct base x ∧ ∀ i ∈ embedded x.tag, Control base (x.atN i) := by
+    Control base x ↔ (Direct base x ∧ Gate base x) ∧ ∀ i ∈ embedded x.tag, Control base (x.atN i) := by
   constructor
   · exact fun h => ⟨h _ .self, fun _ mem _ sub => h _ (.descend mem sub)⟩
   · intro h y sub
@@ -64,12 +76,31 @@ theorem control_iff :
 
 theorem clear (idx : Index x.tag none []) : Control base x := by
   apply control_iff.mpr
-  constructor
+  refine ⟨⟨?_,fun e => (idx.2.2 e).elim⟩,?_⟩
   · intro k i b hit
     rw [idx.1] at hit
     contradiction
-  · rw [idx.2]
+  · rw [idx.2.1]
     exact fun _ h => nomatch h
+
+theorem Admitted.direct (c : Admitted base s x) (y : T) (path : Within x y) : Direct base y := by
+  rcases c with c | ⟨tag,_⟩
+  · exact (c y path).1
+  · cases path with
+    | self =>
+      intro k i b hit
+      rw [tag] at hit
+      change none = some (k,i,b) at hit
+      cases hit
+    | descend h _ =>
+      rw [tag] at h
+      change _ ∈ ([] : List Nat) at h
+      cases h
+
+theorem Admitted.bound (c : Admitted base s x) (keep : Retains base s)
+    (tag : x.tag = deletion) (present : x.atN 0 ≠ .fault "index") :
+    Bound (s.atN 1) (x.atN 0) :=
+  c.elim (fun yes => keep.environments _ ((yes _ .self).2 tag present)) And.right
 
 theorem presentInj {x y : T} (eq : present x = present y) : x = y :=
   congrArg (fun z : T => z.atN 0) eq
@@ -77,12 +108,12 @@ theorem presentInj {x y : T} (eq : present x = present y) : x = y :=
 theorem absentNe {x : T} (eq : absent = present x) : False :=
   absurd (congrArg T.tag eq) (by decide : "None" ≠ "Some")
 
-theorem fromAbort (c : Control base x) (ok : y.ok = true) (eq : outAt x = present y) : Outcome base y := by
+theorem fromAbort (c : Admitted base s x) (ok : y.ok = true) (eq : outAt x = present y) : Outcome base y := by
   unfold outAt at eq
   split at eq
   · exact (absentNe eq).elim
   next k i b hit =>
-    have d := c _ .self k i b hit
+    have d := c.direct _ .self k i b hit
     cases b
     · have same := presentInj (show present (x.atN i) = present y from eq)
       rw [same] at d
@@ -126,13 +157,21 @@ theorem selectSlot (hit : OutSelection.plan k = p) :
 
 theorem selectedNode (idx : Index k p ns) :
     Control base (.node k xs) ↔ Selected base xs p ∧ Nested base xs ns := by
-  rw [control_iff,selectSlot idx.1,unpackNested,← idx.2]
-  rfl
+  rw [control_iff,selectSlot idx.1,unpackNested,← idx.2.1]
+  exact ⟨fun h => ⟨h.1.1,h.2⟩,fun h => ⟨⟨h.1,fun tag => (idx.2.2 tag).elim⟩,h.2⟩⟩
 
 theorem node (rt : route k xs.length = some (k,xs.length,"node")) (idx : Index k p ns)
     (ok : (op {} k xs).ok = true) :
     Control base (op {} k xs) ↔ Selected base xs p ∧ Nested base xs ns := by
   rw [Invariant.node_eq rt (Site.inputs _ _ ok)]
   exact selectedNode idx
+
+theorem readNode (rt : route k xs.length = some (k,xs.length,"node")) (idx : Index k p ns)
+    (ok : (op {} k xs).ok = true) (c : Admitted base s (op {} k xs)) :
+    Selected base xs p ∧ Nested base xs ns := by
+  rcases c with c | ⟨tag,_⟩
+  · exact (node rt idx ok).mp c
+  · rw [Invariant.node_eq rt (Site.inputs _ _ ok)] at tag
+    exact (idx.2.2 tag).elim
 
 end JsProof.JSCert.Typed.Reach

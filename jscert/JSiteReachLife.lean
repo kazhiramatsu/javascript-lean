@@ -1,4 +1,5 @@
 import JSiteReachStates
+import JSiteReachDelta
 import JPreservationTransfer
 
 /-!
@@ -49,14 +50,44 @@ theorem Seen.accessor {i : Option Nat} (h : Seen cfg g s) (table : NoSymbols.Tab
     (input : Invariant.InputOK g) (old : LiveAccessor (initialState g) i) :
     LiveAccessor s i := (h.later table input).call old
 
+theorem Seen.supply (h : Seen cfg g s) (table : NoSymbols.Tables cfg)
+    (input : Invariant.InputOK g) : Supply s :=
+  (h.kept table input).supply (initialOK input)
+
+theorem Seen.allocation (h : Seen cfg g s) (table : NoSymbols.Tables cfg)
+    (input : Invariant.InputOK g) :
+    ∃ n m, Allocation (initialState g) n ∧ Allocation s m ∧ n ≤ m := by
+  obtain ⟨n,a⟩ := (initialOK input).allocation
+  obtain ⟨m,b⟩ := h.supply table input
+  have keep := h.kept table input
+  exact ⟨n,m,a,b,clock_of_allocation a b keep.objects keep.environments⟩
+
+theorem Seen.separate (h : Seen cfg g s) (table : NoSymbols.Tables cfg)
+    (input : Invariant.InputOK g) (obj : Bound (s.atN 0) k) :
+    ¬ Bound (s.atN 1) k := by
+  obtain ⟨_,a⟩ := h.supply table input
+  exact a.separate obj
+
+theorem Seen.fresh (h : Seen cfg g s) (table : NoSymbols.Tables cfg)
+    (input : Invariant.InputOK g) :
+    ∃ m, s.atN 2 = index m ∧ getObj s (address m) = .fault "dangling" ∧
+      getKey (s.atN 1) (index m) = absent := by
+  obtain ⟨m,a⟩ := h.supply table input
+  exact ⟨m,a.counter,a.fresh⟩
+
+theorem Seen.delta (h : Seen cfg g s) (table : NoSymbols.Tables cfg)
+    (input : Invariant.InputOK g) :
+    ∃ n m, Allocation (initialState g) n ∧ Allocation s m ∧ n ≤ m ∧
+      (∀ i, Additional (initialState g) s i ↔ n ≤ i ∧ i < m) ∧
+      (SameKeys (initialState g) s ↔ n = m) := by
+  obtain ⟨n,m,a,b,le⟩ := h.allocation table input
+  exact ⟨n,m,a,b,le,fun _ => additional_iff a b,(h.kept table input).same_iff a b⟩
+
 theorem Seen.counter (h : Seen cfg g s) (table : NoSymbols.Tables cfg)
     (input : Invariant.InputOK g) :
     ∃ n m : Nat, Allocation (initialState g) n ∧ s.atN 2 = index m ∧ n ≤ m := by
-  obtain ⟨n,a⟩ := (initialOK input).allocation
-  obtain ⟨i,eq,le⟩ := (h.kept table input).clock n a.counter
-  have nn : 0 ≤ i := Int.le_trans (Int.natCast_nonneg n) le
-  exact ⟨n,i.toNat,a,by rw [index,Int.toNat_of_nonneg nn]; exact eq,
-    by simpa using Int.toNat_le_toNat le⟩
+  obtain ⟨n,m,a,b,le⟩ := h.allocation table input
+  exact ⟨n,m,a,b.counter,le⟩
 
 theorem Seen.object (h : Seen cfg g s) (table : NoSymbols.Tables cfg)
     (input : Invariant.InputOK g) (live : IsObj (getObj (initialState g) k)) :
@@ -116,5 +147,19 @@ theorem javascriptEvery {p : Program} {o : E .t_out}
   have input : Invariant.InputOK (.javascript p o) := ⟨program.clean,program⟩
   have keep : Retains initial s := h.kept (NoSymbols.sourceTables parser) input
   exact ⟨keep.later Invariant.initial_state,keep,keep.good Invariant.initial_state⟩
+
+/-- The first shared serial number is one. Every intervening number
+belongs to exactly one of the two heaps and the next one is unused. -/
+theorem javascriptSupply {p : Program} {o : E .t_out}
+    (program : Invariant.Source .t_prog p.val)
+    (parser : ∀ s b x, (s,b,some x) ∈ cfg.parses → Invariant.Source .t_prog x)
+    (h : Seen cfg (.javascript p o) s) :
+    ∃ m, Allocation s m ∧
+      (∀ i, Additional initial s i ↔ 1 ≤ i ∧ i < m) ∧
+      (SameKeys initial s ↔ 1 = m) ∧ getObj s (address m) = .fault "dangling" ∧
+      getKey (s.atN 1) (index m) = absent := by
+  have keep := (javascriptEvery program parser h).2.1
+  obtain ⟨m,b⟩ := keep.supply Invariant.initial_state
+  exact ⟨m,b,fun _ => additional_iff allocation_start b,keep.same_iff allocation_start b,b.fresh⟩
 
 end JsProof.JSCert.Typed.Reach

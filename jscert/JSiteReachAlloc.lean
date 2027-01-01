@@ -54,13 +54,14 @@ theorem alloc (s : State) (obj : E .t_object) (p : Retains base s.val) :
   rw [Invariant.compute_eq r323 hs call]
   unfold v
   rw [eq] at p ⊢
-  exact p.advance.store l obj.val (fun root hit => (p.fresh root hit).elim)
+  exact ⟨p.toProjection.advance.store l obj.val (fun root hit => (p.fresh root hit).elim),
+    fun root => (p.supply root).objectStep obj.val⟩
 
 theorem allocateEnvironment (s : State) (l record : T) (good : s.val.ok = true)
     (p : Retains base s.val) : Retains base ((allocEnv s.val l record).atN 1) := by
   obtain ⟨o,e,i,eq,_,_⟩ := Stored.Frame.isLive (Stored.typed s.property) good
   rw [eq] at p ⊢
-  exact p.advance.env (.z i) record
+  exact ⟨p.toProjection.advance.env (.z i) record,fun root => (p.supply root).envStep record⟩
 
 theorem declarative (s : State) (l : Environments) (p : Retains base s.val) :
     Issued base (F.lexical_env_alloc_decl_2 s l) := by

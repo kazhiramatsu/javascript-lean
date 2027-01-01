@@ -434,7 +434,7 @@ Family17,red_spec_env_record_get_binding_value_1_decl_initialized,guard;guard;ex
 Family18,red_spec_env_record_get_binding_value_1_object,expr;expr,d1;d2,forward,2,input1=origin;input2=before2+d1+origin;answer=d2,,JsProof.JSCert.Typed.Reach.transferFamily18
 Family18,red_spec_env_record_get_binding_value_obj_2_false,expr,d1,forward,1,input1=entry+origin;answer=d1,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily18
 Family18,red_spec_env_record_get_binding_value_obj_2_true,expr,d1,forward,1,input1=entry+origin;answer=d1,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily18
-Family18,red_spec_env_record_delete_binding,guard;expr,g1;d2,forward,1,input2=origin;answer=d2,,JsProof.JSCert.Typed.Reach.transferFamily18
+Family18,red_spec_env_record_delete_binding,guard;expr,g1;d2,forward,1,input2=before2+g1+origin;answer=d2,env_record_binds_3,JsProof.JSCert.Typed.Reach.transferFamily18
 Family18,red_spec_env_record_delete_binding_1_decl_indom,guard;guard,g1;g2,return,0,answer=entry+g1+g2+origin+result,conditional;out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily18
 Family18,red_spec_env_record_delete_binding_1_decl_not_indom,guard,g1,return,0,answer=origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily18
 Family18,red_spec_env_record_delete_binding_1_object,expr,d1,forward,1,input1=origin;answer=d1,,JsProof.JSCert.Typed.Reach.transferFamily18

@@ -7,7 +7,6 @@ set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
 set_option Elab.async false
 
-theorem marker807 : Index "spec_object_define_own_prop_array_3l_ii" none [] := by decide +kernel
 theorem marker808 : Index "spec_object_define_own_prop_array_3l_ii_1" (some ("spec_object_define_own_prop_array_3l_ii_1",6,false)) [] := by decide +kernel
 theorem marker809 : Index "spec_object_define_own_prop_array_3l_ii_2" (some ("spec_object_define_own_prop_array_3l_ii_2",6,false)) [] := by decide +kernel
 theorem marker810 : Index "spec_object_define_own_prop_array_3l_iii_1" none [] := by decide +kernel
@@ -107,4 +106,5 @@ theorem marker916 : Index "stat_do_while_6" none [] := by decide +kernel
 theorem marker917 : Index "stat_do_while_7" (some ("stat_do_while_7",4,true)) [] := by decide +kernel
 theorem marker919 : Index "stat_expr_1" (some ("stat_expr_1",0,true)) [] := by decide +kernel
 theorem marker921 : Index "stat_for_1" (some ("stat_for_1",1,true)) [] := by decide +kernel
+theorem marker922 : Index "stat_for_2" none [] := by decide +kernel
 end JsProof.JSCert.Typed.Reach

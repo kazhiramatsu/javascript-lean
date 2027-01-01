@@ -6,7 +6,7 @@ both live state regions and each saved completion. Check the exceptional
 and nested slots against constructor signatures independently.
 -/
 namespace JsProof.JSCert.Typed.Reach
-open Concrete Total SiteModel OutSelection
+open Concrete Total SiteModel OutSelection Total.Heap
 set_option maxRecDepth 18000
 set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
@@ -34,14 +34,47 @@ theorem embeddedChecked (sig : Signature k ts a)
   split at hit <;> simp at hit
   all_goals first | exact hit ▸ rfl | rcases hit with rfl|rfl <;> rfl
 
+theorem locationBound (h : Invariant.Code s .t_env_loc x) : Bound (s.atN 1) x := by
+  cases h with
+  | source src => cases src; contradiction
+  | answer ans => cases ans
+  | environment hit => exact hit
+  | node sig rt _ =>
+    cases sig <;> rename_i group <;> cases group
+    change route "env_loc_global_env_record" 0 = some ("env_loc_global_env_record",0,"node") at rt
+    rw [r178] at rt
+    exact (by decide : some ("env_loc_global_env_record",0,"compute") ≠
+      some ("env_loc_global_env_record",0,"node")) rt |>.elim
+    change route "unsome_default" 2 = some ("unsome_default",2,"node") at rt
+    rw [r1013] at rt
+    exact (by decide : some ("unsome_default",2,"compute") ≠
+      some ("unsome_default",2,"node")) rt |>.elim
+
+theorem deleteInput (sig : Signature k ts a) (rt : route k ts.length = some (k,ts.length,"node"))
+    (visible : channel a = true) (args : Invariant.Codes s ts xs) : Gate s (.node k xs) := by
+  intro tag nonempty
+  change k = deletion at tag
+  subst k
+  have pos : ts ≠ [] := by
+    rintro rfl
+    cases args
+    exact nonempty rfl
+  have read := reads (checked sig rt) visible pos
+  have ty : ts[0]? = some .t_env_loc := by
+    suffices (expected deletion 1 .t_expr).bind (fun types => types[0]?) = some .t_env_loc by
+      rw [read] at this
+      exact this
+    rfl
+  exact locationBound (project (k:=deletion) args ty).2
+
 def Prepared (s x : T) : Prop :=
-  Direct s x ∧ ∀ i ∈ embedded x.tag, Invariant.Code s .t_ext_expr (x.atN i)
+  (Direct s x ∧ Gate s x) ∧ ∀ i ∈ embedded x.tag, Invariant.Code s .t_ext_expr (x.atN i)
 
 theorem preparedNode (ok : Invariant.StateOK s)
     (sig : Signature k ts a) (rt : route k ts.length = some (k,ts.length,"node"))
     (visible : channel a = true) (args : Invariant.Codes s ts xs) :
     Prepared s (.node k xs) := by
-  constructor
+  refine ⟨⟨?_,deleteInput sig rt visible args⟩,?_⟩
   · intro l i b hit
     have pick := selected sig rt visible (l:=l) (i:=i) (b:=b) hit
     cases b
@@ -58,10 +91,13 @@ theorem preparedSource (ok : Invariant.StateOK s) (visible : channel a = true)
   cases h with
   | node _ sig rt args => exact preparedNode ok sig rt visible (Negatives.sourceCodes s args)
   | forIn | forInVar =>
-    refine ⟨?_,?_⟩
+    refine ⟨⟨?_,?_⟩,?_⟩
     · intro l i b bad
       change none = some (l,i,b) at bad
       cases bad
+    · intro tag
+      simp only [T.tag] at tag
+      exfalso; revert tag; decide
     · intro i bad
       change i ∈ ([] : List Nat) at bad
       cases bad
@@ -92,6 +128,6 @@ def initialState : Judgment → T
 theorem ofInput {g : Judgment} (ok : Invariant.InputOK g) : Entry (initialState g) g := by
   cases g with
   | javascript => rfl
-  | _ => exact ⟨Retains.refl _,controlOfInput ok.state rfl ok.code⟩
+  | _ => exact ⟨Retains.refl _,.inl (controlOfInput ok.state rfl ok.code)⟩
 
 end JsProof.JSCert.Typed.Reach

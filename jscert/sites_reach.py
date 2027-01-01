@@ -121,7 +121,7 @@ class Plan:
         self.routes, self.plans = routes, plans
         self.variables = solver.leaves
         self.memory = {}
-        self.reads, self.replacements = {}, {}
+        self.reads, self.replacements, self.environments = {}, {}, {}
         self.refs, self.sources, self.lines = {}, [], []
         self.order, self.allowed = [], {"entry", "origin"}
         self.methods = set()
@@ -163,10 +163,10 @@ class Plan:
         r = self.solver.totals[x.fn]
         return r, self.routes[key(r)]
 
-    def marker(self, x, ok):
+    def marker(self, x, ok, rule="node"):
         r, n = self.route(x)
         calls.require(r["route"] == "node", f"{self.name}: missing node {x.text}")
-        return f'(node (k:="{r["symbol"]}") (xs:={raw(x)}) r{n} marker{n} {ok})'
+        return f'({rule} (k:="{r["symbol"]}") (xs:={raw(x)}) r{n} marker{n} {ok})'
 
     def offer(self, x, h, ok):
         """Project selected normal and abrupt outcomes, including nested controls."""
@@ -184,7 +184,10 @@ class Plan:
         slot = self.plans.get(r["symbol"])
         if not slot and not nest(r):
             return
-        projected = f"({self.marker(x,ok)}.mp {h})"
+        if h == "origin.2":
+            projected = f"({self.marker(x, ok, 'readNode')} {h})"
+        else:
+            projected = f"({self.marker(x, ok)}.mp {h})"
         if slot:
             i = slot[0]
             ok_child = sub_ok(x, r["symbol"], i, ok)
@@ -223,6 +226,16 @@ class Plan:
         s = x.children[0]
         code = self.state(s, sub_ok(x, self.route(x)[0]["symbol"], 0, ok))
         return f"((Reach.{WRAPS[x.fn]} {args(x)} {ok}).mpr {code})"
+
+    def admitted(self, s, x, ok):
+        expr = drop(x)
+        if expr.fn == "spec_env_record_delete_binding_1_3":
+            l, k, e = expr.children
+            read = self.environments.get((s.text, l.text, e.text))
+            calls.require(read is not None, f"{self.name}: missing environment lookup")
+            self.methods.add("env_record_binds_3")
+            return f"(admittedDelete {k.text} {read} {ok})"
+        return f"(.inl {self.current(x, ok)})"
 
     def current(self, x, ok):
         x = drop(x)
@@ -278,6 +291,9 @@ class Plan:
             if test.fn == "object_binds_3":
                 s, l, old = test.children
                 self.reads[old.text] = (s.text, l.text, h)
+            if test.fn == "env_record_binds_3":
+                s, l, record = test.children
+                self.environments[s.text, l.text, record.text] = h
             if update := UPDATES.get(test.fn):
                 method, i = update
                 proof = f"Reach.{method} {args(test)} {h} {self.known(test.children[i])}"
@@ -296,7 +312,8 @@ class Plan:
         elif self.name == "red_spec_env_record_delete_binding_1_decl_indom" and h == "g2":
             t = self.api.Expr("v7", [])
             s = self.api.Expr("v2", [])
-            proof = f"branch v7 v2 v4 v6 v5 v0 v8 {self.clean(t)} {h} {self.known(s)}"
+            live = "(deleteBound v2 v4 v5 (F.env_record_decl_1 v6) i3 origin.1 origin.2)"
+            proof = f"branch v7 v2 v4 v6 v5 v0 v8 {live} {self.clean(t)} {h} {self.known(s)}"
             self.bind(t, "Retains", proof, "conditional")
 
     def abort(self):
@@ -333,7 +350,7 @@ def prove(api, solver, terms, routes, plans, rule, arguments, reference):
             select = "later" if earlier else "firstChild"
             post = plan.record(f"p{i}", "Post base " + x.text, f"{select} prior")
             plan.allowed.add(f"before{i}")
-            req = combine([plan.state(s), plan.current(e, f"{post}.1.2.2")])
+            req = combine([plan.state(s), plan.admitted(s, e, f"{post}.1.2.2")])
             plan.trace(f"input{i}", req)
             ready = plan.record(f"h{i}", "Entry base " + x.text, req)
             answered = plan.record(f"d{i}", "Return base " + x.text, f"{post}.2.2 {ready}")
@@ -406,7 +423,7 @@ def blocks(api, revised=Path("JExecution.lean")):
 AUDIT = BASE + "Audit"
 RULES = BASE + "Rules"
 TREE = BASE + "Tree"
-MANUAL = [BASE + suffix for suffix in ("Maps", "", "Update", "Write", "Alloc", "Post", "Control",
+MANUAL = [BASE + suffix for suffix in ("Maps", "Supply", "", "Delta", "Update", "Write", "Alloc", "Post", "Control",
                                         "Source", "Apply", "Transfer", "Entry")]
 
 

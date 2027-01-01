@@ -7,7 +7,6 @@ set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
 set_option Elab.async false
 
-theorem marker705 : Index "spec_env_record_get_binding_value_2" (some ("spec_env_record_get_binding_value_2",3,false)) [] := by decide +kernel
 theorem marker706 : Index "spec_env_record_has_binding" none [] := by decide +kernel
 theorem marker707 : Index "spec_env_record_has_binding_1" none [] := by decide +kernel
 theorem marker708 : Index "spec_env_record_implicit_this_value" none [] := by decide +kernel
@@ -107,4 +106,5 @@ theorem marker803 : Index "spec_object_define_own_prop_array_3h_i" none [] := by
 theorem marker804 : Index "spec_object_define_own_prop_array_3j" none [] := by decide +kernel
 theorem marker805 : Index "spec_object_define_own_prop_array_3k_l" (some ("spec_object_define_own_prop_array_3k_l",1,false)) [] := by decide +kernel
 theorem marker806 : Index "spec_object_define_own_prop_array_3l" none [] := by decide +kernel
+theorem marker807 : Index "spec_object_define_own_prop_array_3l_ii" none [] := by decide +kernel
 end JsProof.JSCert.Typed.Reach

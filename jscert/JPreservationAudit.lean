@@ -319,6 +319,10 @@ import JPreservationBridgeEvalCore
 import JPreservationBridgeEvalLink
 import JPreservationBridgeEvalExamples
 import JPreservationBridgeEvalUse
+import JPreservationForAdvance
+import JPreservationForExpression
+import JPreservationForInitialize
+import JPreservationForRound
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2326,3 +2330,17 @@ import JPreservationBridgeEvalUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.edition_demo
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.eval_all
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.eval_all
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.no_break
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.progress
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.no_update
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.reply_ok
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.vret
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.increment_tail
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.increment
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.init_tail
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.start_expr
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.declarations_tail
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.declarations
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.off
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.again
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.prepend

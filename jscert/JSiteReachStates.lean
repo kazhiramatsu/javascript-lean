@@ -51,10 +51,14 @@ theorem Entry.current (h : Entry base g) : Retains base (initialState g) := by
     exact Retains.refl _
   | _ => exact h.1
 
-theorem Entry.control (h : Entry base g) : Control base (Routing.payload g) := by
+theorem Entry.control (h : Entry base g) :
+    ∀ y, Within (Routing.payload g) y → Direct base y := by
   cases g with
-  | javascript => exact clear (by change Index "javascript" none []; decide +kernel)
-  | _ => exact h.2
+  | javascript =>
+    intro y path
+    have ok : Control base (atom "javascript") := clear (by change Index "javascript" none []; decide +kernel)
+    exact (ok y path).1
+  | _ => exact Admitted.direct h.2
 
 theorem Return.kept (h : Return base g) (out : Released g s) : Retains base s := by
   cases g with

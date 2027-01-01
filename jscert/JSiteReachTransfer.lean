@@ -7,7 +7,7 @@ child's store postcondition, establish the store precondition of that
 child, including saved states in its control term.
 -/
 namespace JsProof.JSCert.Typed.Reach
-open Concrete Total Total.Site
+open Concrete Total Total.Site Total.Heap
 set_option maxRecDepth 18000
 set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
@@ -15,10 +15,10 @@ set_option Elab.async false
 
 def Entry (base : T) : Judgment → Prop
   | .javascript _ _ => base = initial
-  | .prog s _ p _ => Retains base s.val ∧ Control base p.val
-  | .stat s _ p _ => Retains base s.val ∧ Control base p.val
-  | .expr s _ p _ => Retains base s.val ∧ Control base p.val
-  | .spec s _ p _ => Retains base s.val ∧ Control base p.val
+  | .prog s _ p _ => Retains base s.val ∧ Admitted base s.val p.val
+  | .stat s _ p _ => Retains base s.val ∧ Admitted base s.val p.val
+  | .expr s _ p _ => Retains base s.val ∧ Admitted base s.val p.val
+  | .spec s _ p _ => Retains base s.val ∧ Admitted base s.val p.val
 
 def Return (base : T) : Judgment → Prop
   | .javascript _ o | .prog _ _ _ o | .stat _ _ _ o | .expr _ _ _ o => Outcome base o.val
@@ -62,6 +62,30 @@ theorem neutral {k : String} {xs : List T}
   · have bad : op {} k xs = .fault k := by simp [op,ready]
     rw [bad]
     exact clear (by change Index "" none []; decide +kernel)
+
+theorem admittedDelete {s : State} {l : E .t_env_loc} (k : E .t_string)
+    {e : E .t_env_record} (read : holds (F.env_record_binds_3 s l e))
+    (ok : (F.spec_env_record_delete_binding_1_3 l k e).val.ok = true) :
+    Admitted base s.val (F.spec_env_record_delete_binding_1_3 l k e).val := by
+  have ready := Site.inputs deletion [l.val,k.val,e.val] ok
+  change Admitted base s.val (op {} deletion [l.val,k.val,e.val])
+  rw [Invariant.node_eq r702 ready]
+  exact .inr ⟨rfl,envKnown read⟩
+
+theorem deleteBound (s : State) (l : E .t_env_loc) (k : E .t_string) (e : E .t_env_record)
+    (ok : (F.spec_env_record_delete_binding_1_3 l k e).val.ok = true)
+    (keep : Retains base s.val)
+    (ctrl : Admitted base s.val (F.spec_env_record_delete_binding_1_3 l k e).val) :
+    Bound (s.val.atN 1) l.val := by
+  have ready := Site.inputs deletion [l.val,k.val,e.val] ok
+  change Admitted base s.val (op {} deletion [l.val,k.val,e.val]) at ctrl
+  rw [Invariant.node_eq r702 ready] at ctrl
+  have good : l.val.ok = true := Site.first ready
+  refine ctrl.bound keep rfl ?_
+  change l.val ≠ .fault "index"
+  intro bad
+  rw [bad] at good
+  simp [T.ok] at good
 
 theorem chooseControl {t : Ty} (p : Prop) (x y : E t)
     (a : Control base x.val) (b : Control base y.val) :

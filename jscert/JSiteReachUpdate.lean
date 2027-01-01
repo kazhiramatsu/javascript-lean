@@ -70,13 +70,55 @@ theorem arguments (o : E .t_object) (m : E .t_object_loc) (g : E .t_builtin_get)
   replace (k:="object_for_args_object") (xs:=[o.val,m.val,g.val,h.val,d.val,r.val])
     r339 rfl (mapped o.val m.val g.val h.val d.val r.val) ok
 
+theorem objectKnown {s l : T} (clean : (getObj s l).ok = true) : Bound (s.atN 0) l := by
+  by_cases h : Bound (s.atN 0) l
+  · exact h
+  · have bad : getObj s l = .fault "dangling" := getKey_missing h _
+    rw [bad] at clean
+    simp [T.ok] at clean
+
+theorem modifiedKnown {s l : T} (f : Objects.Object → Objects.Object)
+    (clean : (modify (getObj s l) f).ok = true) : Bound (s.atN 0) l := by
+  by_cases h : Bound (s.atN 0) l
+  · exact h
+  · have bad : getObj s l = .fault "dangling" := getKey_missing h _
+    rw [bad] at clean
+    simp [Concrete.modify,T.atN,T.args,T.ok] at clean
+
+theorem envKnown {s : State} {l : E .t_env_loc} {e : E .t_env_record}
+    (read : holds (F.env_record_binds_3 s l e)) : Bound (s.val.atN 1) l.val := by
+  by_cases h : Bound (s.val.atN 1) l.val
+  · exact h
+  · have found : getKey (s.val.atN 1) l.val = e.val :=
+      (T.beq_iff _ _).mp ((Arguments.accepts (xs:=[s.val,l.val,e.val])
+        (b:=getKey (s.val.atN 1) l.val == e.val) r179 rfl).mp read).2
+    rw [getKey_missing h] at found
+    have stored : Stored.EnvEntry e.val := Stored.typed e.property
+    have ne {v : T} (a : Stored.EnvEntry v) : absent ≠ v := by
+      cases a <;> intro bad <;> have eq := congrArg T.tag bad
+      · exact (by decide : "None" ≠ "") eq
+      · exact (by decide : "None" ≠ "env_record_decl") eq
+      · exact (by decide : "None" ≠ "env_record_object") eq
+    exact (ne stored found).elim
+
+theorem declared {m k : T} (h : ((getKey m k).tag == "env_record_decl") = true) :
+    Bound m k := by
+  by_cases mem : Bound m k
+  · exact mem
+  · rw [getKey_missing mem] at h
+    contradiction
+
 theorem replaced {s : State} {l : E .t_object_loc} {o old v : E .t_object}
     (read : holds (F.object_binds_3 s l old)) (eq : o = v)
     (same : v.val.ok = true → Keeps old.val v.val) (ok : o.val.ok = true) :
-    Keeps (getObj s.val l.val) o.val := by
+    Bound (s.val.atN 0) l.val ∧ Keeps (getObj s.val l.val) o.val := by
   have lookup : getObj s.val l.val = old.val :=
     (T.beq_iff _ _).mp ((Arguments.accepts (xs:=[s.val,l.val,old.val])
       (b:=getObj s.val l.val == old.val) r324 rfl).mp read).2
+  have ready := Site.inputs "object_binds" [s.val,l.val,old.val] (Site.positive read)
+  refine ⟨objectKnown ?_,?_⟩
+  · rw [lookup]
+    exact Site.first (Site.rest (Site.rest ready))
   rw [lookup,eq]
   exact same (eq ▸ ok)
 

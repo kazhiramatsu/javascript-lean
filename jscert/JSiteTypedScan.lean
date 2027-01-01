@@ -22,9 +22,11 @@ def Params (x : T) := ∃ xs, x = ls xs ∧ Names xs
 def Rows (x : T) := ∃ xs, x = ls xs ∧ ∀ y ∈ xs, ∃ u rest, y = pair (units u) rest
 
 /-- A nonempty ordinary syntax node cannot be an intermediate control
-with an outcome slot. The four tagged binder forms have dedicated cases. -/
+with an outcome slot or the intermediate environment write.
+The four tagged binder forms have dedicated cases. -/
 def Plain (k : String) :=
-  !["stat_var_decl","stat_for_var","stat_for_in_var","stat_switch"].contains k &&
+  !["stat_var_decl","stat_for_var","stat_for_in_var","stat_switch",
+     "spec_env_record_delete_binding_1"].contains k &&
     (outPositions.find? (fun p => p.1 == k)).isNone
 
 inductive Scanned : T → Prop where

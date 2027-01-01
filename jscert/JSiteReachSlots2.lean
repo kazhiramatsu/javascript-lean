@@ -104,7 +104,7 @@ theorem marker698 : Index "spec_env_record_create_mutable_binding_3" (some ("spe
 theorem marker699 : Index "spec_env_record_create_set_mutable_binding" none [] := by decide +kernel
 theorem marker700 : Index "spec_env_record_create_set_mutable_binding_1" (some ("spec_env_record_create_set_mutable_binding_1",0,false)) [] := by decide +kernel
 theorem marker701 : Index "spec_env_record_delete_binding" none [] := by decide +kernel
-theorem marker702 : Index "spec_env_record_delete_binding_1" none [] := by decide +kernel
 theorem marker703 : Index "spec_env_record_get_binding_value" none [] := by decide +kernel
 theorem marker704 : Index "spec_env_record_get_binding_value_1" none [] := by decide +kernel
+theorem marker705 : Index "spec_env_record_get_binding_value_2" (some ("spec_env_record_get_binding_value_2",3,false)) [] := by decide +kernel
 end JsProof.JSCert.Typed.Reach
