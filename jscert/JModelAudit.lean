@@ -19,6 +19,7 @@ import JModelRequests
 import JModelGraphs
 import JModelFragments
 import JModelDeclarations
+import JModelPromises
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -253,3 +254,19 @@ import JModelDeclarations
 #print axioms JsProof.JSCert.Registered.Files.namespace_space
 #print axioms JsProof.JSCert.Registered.Files.deferred_import
 #print axioms JsProof.JSCert.Registered.Files.deferred_jobs
+#print axioms JsProof.JSCert.Registered.Files.field_key
+#print axioms JsProof.JSCert.Registered.Files.field_value
+#print axioms JsProof.JSCert.Registered.Files.field_special
+#print axioms JsProof.JSCert.Registered.Files.field_shape
+#print axioms JsProof.JSCert.Registered.Files.reference_key
+#print axioms JsProof.JSCert.Registered.Files.unbound_super
+#print axioms JsProof.JSCert.Registered.Files.temporal_string_options
+#print axioms JsProof.JSCert.Registered.Files.temporal_rejection
+#print axioms JsProof.JSCert.Registered.Files.temporal_record
+#print axioms JsProof.JSCert.Registered.Files.promise_identity
+#print axioms JsProof.JSCert.Registered.Files.promise_barrier
+#print axioms JsProof.JSCert.Registered.Files.promise_executor
+#print axioms JsProof.JSCert.Registered.Files.promise_try
+#print axioms JsProof.JSCert.Registered.Files.promise_static
+#print axioms JsProof.JSCert.Registered.Files.async_promise_try
+#print axioms JsProof.JSCert.Registered.Files.async_promise_order

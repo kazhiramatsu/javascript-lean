@@ -32,7 +32,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelRequests",
          "JModelGraphs",
          "JModelFragments",
-         "JModelDeclarations")
+         "JModelDeclarations",
+         "JModelPromises")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -786,6 +787,70 @@ def mapped(r):
         return "initialization-files", NAMESPACE + "Files.deferred_jobs", (
             "root selection, graph loading, linking, scheduled work and queue completion"), (
             "accepted dependency graph, completion and comparison flags")
+    if r.judgment == "ClassFieldKeys.Pass":
+        return "promise-programs", NAMESPACE + "Files.field_key", (
+            "computed field keys, symbol conversion, mutations and cleanup"), (
+            "the recognized key clients with the selected comparison helper")
+    if r.judgment == "ClassFieldValue.Pass":
+        return "promise-programs", NAMESPACE + "Files.field_value", (
+            "field initialization, inherited access and later method calls"), (
+            "supported key and receiver schedules")
+    if r.judgment == "ClassSpecial.Pass":
+        return "promise-programs", NAMESPACE + "Files.field_special", (
+            "class installation and descriptor checks with the projected heap"), (
+            "class methods remain dormant and the helper mode matches")
+    if r.judgment == "ClassShape.Pass":
+        return "promise-programs", NAMESPACE + "Files.field_shape", (
+            "descriptor queries and retained effects after the class definition"), (
+            "supported queries and class bodies")
+    if r.judgment == "SuperKey.Pass":
+        return "promise-programs", NAMESPACE + "Files.reference_key", (
+            "the original super reference and all effects of key conversion"), (
+            "recognized computed super expressions")
+    if r.judgment == "SuperUnbound.Pass":
+        return "promise-programs", NAMESPACE + "Files.unbound_super", (
+            "unbound this rejection and the skipped key expression"), (
+            "supported derived constructors before initialization")
+    if r.judgment == "TemporalStringOption.Pass":
+        return "promise-programs", NAMESPACE + "Files.temporal_string_options", (
+            "calendar option getters, conversion, the selected fault and result"), (
+            "accepted receiver and option cases")
+    if r.judgment == "TemporalDurationReject.Pass":
+        return "promise-programs", NAMESPACE + "Files.temporal_rejection", (
+            "duration field reads, numeric reconstruction and rejection stage"), (
+            "supported duration failure programs")
+    if r.judgment == "TemporalRecord.Pass":
+        return "promise-programs", NAMESPACE + "Files.temporal_record", (
+            "calendar records, field copying, updates and repeated observations"), (
+            "recognized record clients and helper selection")
+    if r.judgment == "PromiseCallable.Pass":
+        return "promise-programs", NAMESPACE + "Files.promise_identity", (
+            "promise callable identity, constructor exposure and descriptors"), (
+            "supported helper and intrinsic observations")
+    if r.judgment == "PromiseBarrier.Pass":
+        return "promise-programs", NAMESPACE + "Files.promise_barrier", (
+            "settlement callbacks, repeated elements and completion observations"), (
+            "enumerated input actions and helper selection")
+    if r.judgment == "PromiseExecutor.Pass":
+        return "promise-programs", NAMESPACE + "Files.promise_executor", (
+            "executor calls, repeated settlement and reaction scheduling"), (
+            "supported executor and subscription programs")
+    if r.judgment == "PromiseTry.Pass":
+        return "promise-programs", NAMESPACE + "Files.promise_try", (
+            "synchronous invocation, subscription and resulting reaction trace"), (
+            "recognized Promise.try clients")
+    if r.judgment == "PromiseStatic.Pass":
+        return "promise-programs", NAMESPACE + "Files.promise_static", (
+            "promise static method calls and the final observable state"), (
+            "supported static calls with a positive trace")
+    if r.judgment == "AsyncPromiseTry.Pass":
+        return "promise-programs", NAMESPACE + "Files.async_promise_try", (
+            "Promise.try launch, argument forwarding and consumed jobs"), (
+            "the selected argument grammar and helper")
+    if r.judgment == "AsyncPromiseOrder.Pass":
+        return "promise-programs", NAMESPACE + "Files.async_promise_order", (
+            "registration, launch, callback ordering and the complete FIFO trace"), (
+            "matching comparison grammar and modeled handlers")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -874,6 +939,7 @@ def ledgers(rows, definitions):
                        "graph-program": "Verify a caller in a shared realm and compose its live store, heap and pending requests with the next program",
                        "fragment-file": "full source grammar, host resources and programs outside the class, async and calendar profiles",
                        "initialization-files": "extend declaration, job and dependency execution beyond recognized clients",
+                       "promise-programs": "compose property callbacks and jobs with an external calling context",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -951,7 +1017,8 @@ def verify_tables(ledger, judgments, names):
             and counts["graph-program"] == 28
             and counts["fragment-file"] == 25
             and counts["initialization-files"] == 24
-            and counts[""] == 1956, "program adapters")
+            and counts["promise-programs"] == 24
+            and counts[""] == 1932, "program adapters")
     return counts
 
 
