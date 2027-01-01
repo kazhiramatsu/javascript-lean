@@ -17,8 +17,8 @@ def audit(p):
 entries=audit('intro.audit')
 assert len(entries)==938 and {'JsProof.JSCert.Derives.'+k for k in names}==set(entries)
 assert len(audit('checks.audit'))==18
-for p in Path('.').glob('*.lean'):
- assert not re.search(r'\b(sorry|admit|axiom|native_decide)\b',p.read_text()),p
+import verify_sources
+verify_sources.check()
 refs=collections.defaultdict(list)
 for f in ['JOrdinary.lean','JFinally.lean']:
  for k in set(re.findall(r'Derives\.(red_\w+)',Path(f).read_text())):
@@ -138,3 +138,5 @@ import source_box
 source_box.check(audit)
 import source_copy
 source_copy.check(audit)
+import source_get
+source_get.check(audit)

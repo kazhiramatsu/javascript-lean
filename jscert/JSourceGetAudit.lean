@@ -1,0 +1,32 @@
+import JSourceGetTests
+
+#print axioms JsProof.JSCert.Source.DataGet.repack
+#print axioms JsProof.JSCert.Source.DataGet.read
+#print axioms JsProof.JSCert.Source.DataGet.dret
+#print axioms JsProof.JSCert.Source.DataGet.normal
+#print axioms JsProof.JSCert.Source.DataGet.methods
+#print axioms JsProof.JSCert.Source.DataGet.convert
+#print axioms JsProof.JSCert.Source.DataGet.property
+#print axioms JsProof.JSCert.Source.DataGet.finish
+#print axioms JsProof.JSCert.Source.DataGet.access
+#print axioms JsProof.JSCert.Source.DataGet.present
+#print axioms JsProof.JSCert.Source.DataGet.string
+#print axioms JsProof.JSCert.Source.DataGet.from_own
+#print axioms JsProof.JSCert.Source.DataGet.fresh_write
+#print axioms JsProof.JSCert.Source.DataGet.from_common
+#print axioms JsProof.JSCert.Source.DataGet.edge
+#print axioms JsProof.JSCert.Source.DataGet.empty
+#print axioms JsProof.JSCert.Source.DataGet.undefined
+#print axioms JsProof.JSCert.Source.DataGet.absent
+#print axioms JsProof.JSCert.Source.DataGet.null_frame
+#print axioms JsProof.JSCert.Source.DataGet.line
+#print axioms JsProof.JSCert.Source.DataGet.sequence
+#print axioms JsProof.JSCert.Source.DataGet.replay
+#print axioms JsProof.JSCert.Source.DataGet.receipt
+#print axioms JsProof.JSCert.Source.DataGet.position
+#print axioms JsProof.JSCert.Source.DataGet.copy
+#print axioms JsProof.JSCert.Source.DataGet.result_only
+#print axioms JsProof.JSCert.Source.DataGet.false_value
+#print axioms JsProof.JSCert.Source.DataGet.copy_digits
+#print axioms JsProof.JSCert.Source.DataGet.surrogates
+#print axioms JsProof.JSCert.Source.DataGet.assign_then_read

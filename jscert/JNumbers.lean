@@ -46,7 +46,7 @@ def fromTextUnchecked (s : List Nat) : Number := Id.run do
     return Number.ofNat v
   return (decimalParts str).getD .nan
 
-/-- Lean's integer readers admit digit separators. Removing a leading
+/-- Lean's integer readers accept digit separators. Removing a leading
 plus from an exponent can also expose a second sign to `toInt?`. Neither
 an underscore nor adjacent + and - can occur in a StringNumericLiteral. -/
 def malformedNumberText (s : List Nat) : Bool :=

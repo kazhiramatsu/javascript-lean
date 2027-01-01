@@ -23,6 +23,7 @@ for f in JModelAudit.lean JModelRejects.lean models.csv model-judgments.csv; do
   cmp "$f" "../$f"
 done
 python3 test_models.py
+python3 verify_sources.py
 python3 build.py "$repo" >dependencies.log
 for unit in JBase JRules JKernel JIntro JOrdinary CoreSlice JExamples JFinally JData JNumbers JFields JStore JOut JInitial JControl JSyntaxOps JCatalog JConcrete JSpecialize JRegression JTypes JFunctions JTyped JTIntro JTAudit JTChecks JTBridge; do
   echo "$unit"
@@ -59,6 +60,7 @@ python3 source_blocked.py --write
 python3 source_own.py --write
 python3 source_box.py --write
 python3 source_copy.py --write
+python3 source_get.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"
 python3 flow_audit.py

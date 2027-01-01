@@ -3,8 +3,8 @@ import JSourceOwnIff
 /-! An independent idealized decimal string-index rule. This file
     separates the 2^32-1 ceiling of the pinned array-index recognizer
     from the larger ECMAScript string-length ceiling 2^53-1. The ideal
-    is a mathematical characterization of canonical decimal positions,
-    not an axiom about JavaScript number printing or host allocation. -/
+    is a mathematical characterization of canonical decimal positions.
+    JavaScript number printing and host allocation lie outside its scope. -/
 
 set_option backward.match.sparseCases false
 set_option maxHeartbeats 6000000

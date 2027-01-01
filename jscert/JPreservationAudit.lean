@@ -262,6 +262,20 @@ import JPreservationBridgeWithModern
 import JPreservationBridgeWithRead
 import JPreservationBridgeWithExamples
 import JPreservationBridgeWithUse
+import JPreservationLocalStore
+import JPreservationLocalCell
+import JPreservationLocalOps
+import JPreservationLocalView
+import JPreservationLocalSelect
+import JPreservationLocalQuery
+import JPreservationLocalRead
+import JPreservationLocalWrite
+import JPreservationLocalCreate
+import JPreservationLocalSeed
+import JPreservationLocalPlace
+import JPreservationLocalPut
+import JPreservationLocalGet
+import JPreservationLocalLaws
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1920,3 +1934,120 @@ import JPreservationBridgeWithUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.reject_loop
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.all_agreement
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.replay_all
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Edited.bound
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Edited.written
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Edited.other
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Edited.read
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Edited.later
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Edited.ends
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Edited.objectAt
+#print axioms JsProof.JSCert.Typed.Invariant.Local.editing
+#print axioms JsProof.JSCert.Typed.Invariant.Local.allocation
+#print axioms JsProof.JSCert.Typed.Invariant.Local.replace_record
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.live
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.local_key
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.bindings
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.later
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.edited
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.write
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.write_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.write_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.lookup
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.elsewhere
+#print axioms JsProof.JSCert.Typed.Invariant.Local.mode_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Local.mode_valid
+#print axioms JsProof.JSCert.Typed.Invariant.Local.mode_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Local.mode_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Local.writable
+#print axioms JsProof.JSCert.Typed.Invariant.Local.ready
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.present
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.contains
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.name
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.value
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.found
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.binds
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.fields
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.install
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.later
+#print axioms JsProof.JSCert.Typed.Invariant.Local.project
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family05
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family10
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family11
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family17
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family18
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family37
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family38
+#print axioms JsProof.JSCert.Typed.Invariant.Local.select
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_env_record_create_mutable_binding
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_env_record_create_mutable_binding_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_env_record_create_set_mutable_binding
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_env_record_create_set_mutable_binding_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_env_record_set_mutable_binding
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_env_record_set_mutable_binding_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_env_record_get_binding_value
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_env_record_get_binding_value_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_lexical_env_get_identifier_ref
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_lexical_env_get_identifier_ref_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_lexical_env_get_identifier_ref_2
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_expr_identifier
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_expr_identifier_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_get_value
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_get_value_ref_c_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_put_value
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_returns
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_expr_assign
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_expr_assign_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_expr_assign_4
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_expr_assign_5
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Response.iff
+#print axioms JsProof.JSCert.Typed.Invariant.Local.returns
+#print axioms JsProof.JSCert.Typed.Invariant.Local.test_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.found_only
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.test
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.presence
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.components
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.read_final
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.read
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.assign_final
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.assign
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.post_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.changed
+#print axioms JsProof.JSCert.Typed.Invariant.Local.option_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Local.option_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Local.assigned
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.newCell
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.create_only
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.created
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.create
+#print axioms JsProof.JSCert.Typed.Invariant.Local.collapse
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.rewrite
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.seed_tail
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Record.initialize
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.place
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.later
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.valid
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.live_key
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.built
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.projections
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.base
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.box
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.unbox
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.distinct
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.no_property
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.resolved
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.matches
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.put
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.put
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Query.iff
+#print axioms JsProof.JSCert.Typed.Invariant.Local.received
+#print axioms JsProof.JSCert.Typed.Invariant.Local.get_tail
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Place.get
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.get
+#print axioms JsProof.JSCert.Typed.Invariant.Local.overwrite
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.write_read
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.write_other
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.write_outer
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.write_twice
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.reject_stale
