@@ -71,6 +71,28 @@ theorem compared (cfg : JsProof.JSCert.Concrete.Input)
     (cx : JsProof.JSCert.Typed.E .t_execution_ctx) :
     JsProof.JSCert.Source.StringGet.Comparison cfg cx EXPECT_HELPER program :=
   JsProof.JSCert.Source.StringGet.compared cfg cx lex parse evaluated domain
+theorem assignment_equivalent (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
+    JsProof.JSCert.Source.StringDefine.Pass cfg cx EXPECT_HELPER EXPECT_POWER mode (script mode raw) ↔
+      StringExotic.Pass EXPECT_HELPER EXPECT_POWER mode (script mode raw) :=
+  JsProof.JSCert.Source.StringDefine.pass_iff cfg cx
+theorem assignment (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
+    JsProof.JSCert.Source.StringDefine.Pass cfg cx EXPECT_HELPER EXPECT_POWER mode (script mode raw) :=
+  (assignment_equivalent cfg cx mode).mpr (proved mode)
+theorem assignment_compared (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
+    ∃ left right ts p, LexedWith (DataViewNumericScan.lexCut left right) mode (script mode raw) ts ∧
+      StringExotic.parse ts = some p ∧ StringExotic.operands p = EXPECT_POWER ∧
+      ∃ st l, JsProof.JSCert.Source.StringDefine.Frame cfg cx mode p.setup st l ∧
+        (∀ word x, p.setup.write = some (word,x) →
+          ∀ call : JsProof.Objects.Calls BoxedBrand.State, ∀ outcome,
+          JsProof.Objects.Set call (StringExotic.heap p.setup.text) BoxedBrand.freshId
+            (.string word) (.primitive x) (.object BoxedBrand.freshId) 3 outcome ↔
+              outcome = (.normal true,p.setup.after)) ∧
+        ∀ (i : Nat) a, p.tests[i]? = some a →
+          JsProof.JSCert.Source.StringGet.Certified cfg st cx l p.setup a :=
+  JsProof.JSCert.Source.StringDefine.compare cfg cx (proved mode)
 """
 
 
@@ -122,7 +144,7 @@ class Adapter:
 
 
 ADAPTERS = {
-    name: Adapter("JSourceReadPaired", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
+    name: Adapter("JSourceDefineSource", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
 ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
