@@ -98,6 +98,10 @@ if block.count(old.encode()) != 1:
 src.write_bytes(block.replace(old.encode(), new.encode()))
 PY
   diff -u "$js/coq/JsSyntaxAux.v" coq/JsSyntaxAux.v > prealloc.diff.txt || test "$?" = 1
+  # In 8.4 both lo and lv are object locations (see JInventory).
+  # The newer elaborator needs those types to resolve the coercion.
+  sed -i '/red_spec_function_has_instance_3_eq : forall S C lo lv,/s/lo lv,/(lo lv : object_loc),/' coq/JsPrettyRules.v
+  diff -u "$js/coq/JsPrettyRules.v" coq/JsPrettyRules.v > binder.diff.txt || test "$?" = 1
   for file in LibTactics LibRelation LibOrder LibSet LibHeap; do
     diff -u "$tlc/src/$file.v" "tlc/$file.v" >> tlc.diff.txt || test "$?" = 1
   done
@@ -118,7 +122,7 @@ language.require(Path("JSourceCheck.v").read_bytes() == expected.encode(), "Coq 
 language.require(expected.count("Print Assumptions ") == 24, "Coq projection inventory")
 PY
 )
-cp "$here"/../JSource{Check,Bits,Fields}.v coq/
+cp "$here"/../JSource{Check,Bits,Fields,Global}.v coq/
 if [[ "$version" == "8.4pl4" ]]; then
   flags=(-coqlib "$COQLIB" -I coq -I tlc -R flocq/src Flocq)
   compat=()
@@ -136,7 +140,7 @@ printf ' "$@"\n' >> compile.sh
 coqdep "${flags[@]}" tlc/*.v flocq/src/*.v flocq/src/*/*.v coq/*.v > deps.mk
 cat >> deps.mk <<'RULES'
 %.vo: %.v
-	if [ "$<" = coq/JsSyntaxAux.v ]; then bash compile.sh -time "$<"; else bash compile.sh "$<"; fi
+	bash compile.sh "$<"
 RULES
 # Use the dependency graph, bypassing the upstream fast target which
 # strips proofs. The input hash check also covers all compiled .v files.
@@ -154,6 +158,12 @@ if bash compile.sh coq/JSourceBits.v > bits.txt 2>&1; then
   check+=(JSourceBits)
   if bash compile.sh coq/JSourceFields.v > fields.txt 2>&1; then
     check+=(JSourceFields)
+    if bash compile.sh coq/JSourceGlobal.v > global.txt 2>&1; then
+      check+=(JSourceGlobal)
+    else
+      tail -42 global.txt
+      status=1
+    fi
   else
     tail -40 fields.txt
     status=1
@@ -177,4 +187,4 @@ sha256sum --check --quiet inputs.sha256
 find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
 wc -l compiled.txt inventory.txt projected.txt bits.txt
 if ((status)); then exit "$status"; fi
-echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies, 10 binary64 and 6 descriptor checks"
+echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies, 10 binary64, 6 descriptor and 7 global checks"

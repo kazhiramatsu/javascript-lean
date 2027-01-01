@@ -20,6 +20,14 @@ with out.open("x") as f:
     print("Require Import JsPrettyRules.", file=f)
     for n in (*families, *names):
         print(f"Check @JsPrettyRules.{n}.", file=f)
+    # Compare the implicit coercion inferred in 8.4 with the annotation
+    # needed by 8.5. Both compilers check this exact full constructor type.
+    print("""Definition check_has_instance :
+  forall (s : JsSyntax.state) (c : JsSyntax.execution_ctx)
+    (lo lv : JsSyntax.object_loc), lv = lo ->
+    JsPrettyRules.red_expr s c
+      (JsPrettyInterm.spec_function_has_instance_3 lo (JsSyntax.value_object lv))
+      (JsSyntax.out_ter s (JsSyntax.res_val (JsSyntax.value_prim (JsSyntax.prim_bool true)))) := @JsPrettyRules.red_spec_function_has_instance_3_eq.""", file=f)
     for n in families:
         print(f"Print Assumptions JsPrettyRules.{n}.", file=f)
 print("Coq constructor queries", len(names), dict(counts))
