@@ -1,5 +1,5 @@
 import Test262ValueChoiceLaws
-import Test262CompoundNumbers
+import NumberArithmetic
 import Test262AnnexPropertyHeap
 import Test262FunctionNewRead
 import Test262GeneratorMetaRealm
@@ -146,7 +146,7 @@ def read : Action State Atom
     let s ← h.extra.functions.more
     pure (.throwValue (.primitive (.text s)),called h true)
   | .bits op x y,h => do
-    let n ← Compound.ArithmeticNumber.run (.ofNat x) (.ofNat y) op.op
+    let n ← Compound.BinaryArithmetic.run (.ofNat x) (.ofNat y) op.op
     pure (.normal (.primitive (.number n)),h)
 
 theorem symbol_fresh (h : World) :

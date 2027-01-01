@@ -47,7 +47,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelContinuations",
          "JModelTrapJobs",
          "JModelScopeJobs",
-         "JModelObservedIterators")
+         "JModelObservedIterators",
+         "JModelOptionalSearch")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1133,6 +1134,26 @@ def mapped(r):
         return "observed-iterators", NAMESPACE + "Files.temporal_wrong", (
             "wrong receiver, type checks and thrown completion"), (
             "a complete parameter table and error trace")
+    if r.judgment == "ChainFlow.Pass":
+        return "optional-search", NAMESPACE + "Files.optional_chain", (
+            "short-circuiting, grouping and invocation history"), (
+            "the required setup, link operations and exact final events")
+    if r.judgment == "SearchScripts.Power.Pass":
+        return "optional-search", NAMESPACE + "Files.search_power", (
+            "restoration of pre-reduction token kinds, offsets, reads and assertions"), (
+            "a justified Math.pow reduction and completed search script")
+    if r.judgment == "AsyncIteratorIsolation.Pass":
+        return "optional-search", NAMESPACE + "Files.async_array_isolation", (
+            "receiver isolation through a complete assertion trace"), (
+            "a saved binding and a correctly scheduled reaction")
+    if r.judgment == "AsyncIteratorMap.Pass":
+        return "optional-search", NAMESPACE + "Files.async_array_map", (
+            "asynchronous map, counter and values variants"), (
+            "a matching mapping kind and callback queue")
+    if r.judgment == "AsyncIteratorConstruct.Pass":
+        return "optional-search", NAMESPACE + "Files.async_array_construct", (
+            "async array constructor and final length effects"), (
+            "the requested construction order and an observed termination")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1236,6 +1257,7 @@ def ledgers(rows, definitions):
                        "trap-jobs": "Link the handler or iterator record and the active queue to the enclosing program.",
                        "lookup-jobs": "Connect the active scope, registry or execution queue to the enclosing realm.",
                        "observed-iterators": "Provide the surrounding job queue, parameter state or shared registry before composing another call.",
+                       "optional-search": "Link the reached query, receiver or queue to a source expression with a matching state.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1328,7 +1350,8 @@ def verify_tables(ledger, judgments, names):
             and counts["trap-jobs"] == 4
             and counts["lookup-jobs"] == 10
             and counts["observed-iterators"] == 8
-            and counts[""] == 1836, "program adapters")
+            and counts["optional-search"] == 8
+            and counts[""] == 1828, "program adapters")
     return counts
 
 

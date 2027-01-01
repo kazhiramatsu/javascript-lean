@@ -34,6 +34,7 @@ import JModelContinuations
 import JModelTrapJobs
 import JModelScopeJobs
 import JModelObservedIterators
+import JModelOptionalSearch
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -360,3 +361,8 @@ import JModelObservedIterators
 #print axioms JsProof.JSCert.Registered.Files.iterator_copy
 #print axioms JsProof.JSCert.Registered.Files.iterator_observe
 #print axioms JsProof.JSCert.Registered.Files.temporal_wrong
+#print axioms JsProof.JSCert.Registered.Files.search_power
+#print axioms JsProof.JSCert.Registered.Files.optional_chain
+#print axioms JsProof.JSCert.Registered.Files.async_array_isolation
+#print axioms JsProof.JSCert.Registered.Files.async_array_map
+#print axioms JsProof.JSCert.Registered.Files.async_array_construct

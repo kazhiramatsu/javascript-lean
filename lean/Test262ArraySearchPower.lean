@@ -1,5 +1,5 @@
 import Test262ArraySearch
-import Test262CompoundNumbers
+import NumberArithmetic
 import ObjectCompoundPower
 
 /-!
@@ -24,8 +24,8 @@ inductive Offset where
   deriving Repr, Lean.ToExpr
 
 def Offset.difference (v : Number) : Offset → Option Number
-  | .index d | .expected d => ArithmeticNumber.sum v (Number.ofNat d).negate
-  | .length d => ArithmeticNumber.sum (Number.ofNat d) v.negate
+  | .index d | .expected d => BinaryArithmetic.sum v (Number.ofNat d).negate
+  | .length d => BinaryArithmetic.sum (Number.ofNat d) v.negate
 
 def Offset.original : Offset → List Lex.Kind
   | .index d => [.lb,.word "Math",.dot,.word "pow",.lp,.decimal 2,.comma,.decimal 32,

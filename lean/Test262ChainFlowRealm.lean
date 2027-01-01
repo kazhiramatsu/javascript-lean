@@ -103,7 +103,7 @@ def skippedHeap (n : Nat) := put (put initial "a" .undef) "x" (num n)
 
 def increment (h : World) : Option (Outcome State V) := do
   let .primitive (.number x) ← fetch h "x" | none
-  let y ← Compound.ArithmeticNumber.sum x (.ofNat 1)
+  let y ← Compound.BinaryArithmetic.sum x (.ofNat 1)
   let v := Objects.Value.primitive (.number y)
   pure (.normal v,record (put h "x" v) .increment)
 
