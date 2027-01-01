@@ -74,6 +74,7 @@ jobs:
             test/built-ins/String
             test/language/statements/if
             test/language/statements/labeled
+            test/language/statements/switch
             test/language/statements/try
             test/language/statements/while
             test/language/statements/do-while

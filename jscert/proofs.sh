@@ -10,7 +10,10 @@ batch() {
  for pid in "${pids[@]}";do wait "$pid";done
 }
 build_proof JTotal
+build_proof JRouteProof
+build_proof JRouteIndex
 batch JRoute{0..5}
+build_proof JRouteAudit
 for m in JValid JStoreProof JInitialProof JCommonProof JMoreProof JSyntaxProof;do build_proof "$m";done
 batch JStatic JProof{Numbers,Fields,Control,Store,SyntaxOps}
 build_proof JBoundary
@@ -21,4 +24,4 @@ cp JTotalAudit.log totality.audit
 build_proof JCheckedAudit
 cp JCheckedAudit.log checked.audit
 python3 build_extensions.py audit_decls erase_audit erase_execution restore_rules restore_strings \
-  flow_audit preservation_audit sites_proofs models source_projection source_bits source_fields source_global source_coercion source_string source_replay source_numeric
+  flow_audit preservation_audit sites_proofs models source_projection source_bits source_fields source_global source_coercion source_string source_replay source_numeric source_index

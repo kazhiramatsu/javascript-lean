@@ -86,6 +86,8 @@ print('checked audits',len(ac),'negative type checks 2')
 # Additional proof obligations have their own exact inventories.
 import audit_decls
 audit_decls.check(audit)
+import routes as route_certificates
+route_certificates.check(audit)
 import sites_proofs
 groups=sites_proofs.check(audit)
 for name,group in groups.items():print(name,len(group))
@@ -126,3 +128,5 @@ import source_replay
 source_replay.check(audit)
 import source_numeric
 source_numeric.check(audit)
+import source_index
+source_index.check(audit)

@@ -68,15 +68,15 @@ def completions(case):
     # A missing comparison cannot be counted as either true or false.
     lines = [f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) (mode : Bool) :
     ∃ events target, {CMP}.FileEvidence cfg mode (script mode raw) proposal.2 events target ∧
-      {CMP}.Outer.complete.Each cfg mode proposal.2 events :=
-  {CMP}.Outer.replay_all cfg bind comment lex parse evaluated mode
+      {CMP}.Cases.complete.Each cfg mode proposal.2 events :=
+  {CMP}.Cases.replay_all cfg bind comment lex parse evaluated mode
 """]
     for label, strict in MODES:
         values = ", ".join("some true" if b == "T" else "some false" for b in case[label])
         lines.append(f"""theorem {label}_scope :
-    {CMP}.Outer.complete.covered {strict} proposal.2 = true := by kernel_rfl
+    {CMP}.Cases.complete.covered {strict} proposal.2 = true := by kernel_rfl
 theorem {label}_verdicts :
-    proposal.2.map ({CMP}.Outer.allAgreement {strict}) = [{values}] := by kernel_rfl
+    proposal.2.map ({CMP}.Cases.allAgreement {strict}) = [{values}] := by kernel_rfl
 """)
     return "".join(lines)
 
@@ -94,8 +94,8 @@ ADAPTERS = {
     name: Adapter("JSourceReplay", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
-ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeOuterUse", "ReplayInvocation",
-                                     "completionComparisons", completions, 19)
+ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeSwitchUse", "ReplayInvocation",
+                                     "completionComparisons", completions, 25)
 
 
 def manifest(path):
@@ -163,6 +163,33 @@ def validate(output, names, raw):
     return audits
 
 
+def failure_vectors(work, cmd, source):
+    # Diagnostic only, after the certificate has already failed. Reuse the
+    # pinned snapshot, parser and evaluator, then print the actual maps.
+    # Do not use this child, its output or its exit status to accept a proof.
+    prefix, sep, _ = source.partition("\ntheorem replay (")
+    if not sep:
+        return ""
+    output = [prefix]
+    for label, strict in MODES:
+        expr = f"proposal.2.map ({CMP}.Cases.allAgreement {strict})"
+        _, found, suffix = source.partition(f"theorem {label}_verdicts :\n    {expr} = ")
+        if not found:
+            return ""
+        expected = suffix.split(" := ", 1)[0]
+        output.append(f'#eval IO.println ("{label} expected {expected}, actual " ++ reprStr ({expr}))')
+    output.append("end Case0\n")
+    probe = work / "Compare.lean"
+    try:
+        probe.write_text("\n".join(output), encoding="utf-8")
+        child = subprocess.run([*cmd[:-1], "./Compare.lean"], cwd=work, timeout=90,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        reported = child.stdout[:2400].decode(errors="replace").strip()
+        return f"\nComparison diagnostic ({child.returncode}):\n{reported}"
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"\nComparison diagnostic unavailable: {exc}"
+
+
 def check_case(work, source, names, raw):
     header, body = split(raw)
     for suffix, data in (("raw", raw), ("header", header), ("body", body), ("lean", source)):
@@ -171,7 +198,8 @@ def check_case(work, source, names, raw):
     child = subprocess.run(cmd, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if child.returncode or child.stderr:
         raise ValueError(f"Lean failed ({child.returncode}): " +
-                         (child.stderr + child.stdout.split(b"source ", 1)[0])[:2400].decode(errors="replace"))
+                         (child.stderr + child.stdout.split(b"source ", 1)[0])[:2400].decode(errors="replace") +
+                         failure_vectors(work, cmd, source))
     return validate(child.stdout.decode("utf-8"), names, raw)
 
 

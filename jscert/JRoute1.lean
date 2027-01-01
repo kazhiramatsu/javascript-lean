@@ -1,178 +1,178 @@
-import JTotal
+import JRouteIndex
 namespace JsProof.JSCert.Typed.Total
 open Concrete
 set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
 
-theorem r1 : route "\"\"" 0 = some ("\"\"",0,"text") := by decide +kernel
-theorem r7 : route "\"Array\"" 0 = some ("\"Array\"",0,"text") := by decide +kernel
-theorem r13 : route "\"String\"" 0 = some ("\"String\"",0,"text") := by decide +kernel
-theorem r19 : route "\"arguments\"" 0 = some ("\"arguments\"",0,"text") := by decide +kernel
-theorem r25 : route "\"get\"" 0 = some ("\"get\"",0,"text") := by decide +kernel
-theorem r31 : route "\"return \"" 0 = some ("\"return \"",0,"text") := by decide +kernel
-theorem r37 : route "%string" 1 = some ("%string",1,"compute") := by decide +kernel
-theorem r43 : route "-" 2 = some ("-",2,"compute") := by decide +kernel
-theorem r49 : route "<=" 2 = some ("<=",2,"compute") := by decide +kernel
-theorem r55 : route "JsNumber.add" 0 = some ("JsNumber.add",0,"node") := by decide +kernel
-theorem r61 : route "JsNumber.neg_infinity" 0 = some ("JsNumber.neg_infinity",0,"compute") := by decide +kernel
-theorem r67 : route "LibList.append" 2 = some ("LibList.append",2,"compute") := by decide +kernel
-theorem r73 : route "ZNth" 3 = some ("ZNth",3,"compute") := by decide +kernel
-theorem r79 : route "abrupt_res" 1 = some ("abrupt_res",1,"compute") := by decide +kernel
-theorem r85 : route "arguments_from" 2 = some ("arguments_from",2,"compute") := by decide +kernel
-theorem r91 : route "attributes_accessor_of_descriptor" 1 = some ("attributes_accessor_of_descriptor",1,"compute") := by decide +kernel
-theorem r97 : route "attributes_data_intro" 4 = some ("attributes_data_intro",4,"compute") := by decide +kernel
-theorem r103 : route "attributes_data_value" 1 = some ("attributes_data_value",1,"compute") := by decide +kernel
-theorem r109 : route "attributes_update" 2 = some ("attributes_update",2,"compute") := by decide +kernel
-theorem r115 : route "binary_op_equal" 0 = some ("binary_op_equal",0,"node") := by decide +kernel
-theorem r121 : route "builtin_can_put_default" 0 = some ("builtin_can_put_default",0,"node") := by decide +kernel
-theorem r127 : route "builtin_delete_default" 0 = some ("builtin_delete_default",0,"node") := by decide +kernel
-theorem r133 : route "builtin_get_own_prop_string" 0 = some ("builtin_get_own_prop_string",0,"node") := by decide +kernel
-theorem r139 : route "call_after_bind" 0 = some ("call_after_bind",0,"node") := by decide +kernel
-theorem r145 : route "codetype_global" 0 = some ("codetype_global",0,"node") := by decide +kernel
-theorem r151 : route "convert_number_to_integer" 1 = some ("convert_number_to_integer",1,"compute") := by decide +kernel
-theorem r157 : route "decl_env_record_rem" 2 = some ("decl_env_record_rem",2,"compute") := by decide +kernel
-theorem r163 : route "descriptor_is_accessor" 1 = some ("descriptor_is_accessor",1,"compute") := by decide +kernel
-theorem r169 : route "descriptor_with_enumerable" 2 = some ("descriptor_with_enumerable",2,"compute") := by decide +kernel
-theorem r175 : route "dret" 2 = some ("dret",2,"compute") := by decide +kernel
-theorem r181 : route "env_record_object" 2 = some ("env_record_object",2,"node") := by decide +kernel
-theorem r187 : route "execution_ctx_intro_same" 3 = some ("execution_ctx_intro_same",3,"compute") := by decide +kernel
-theorem r193 : route "execution_ctx_with_lex_same" 2 = some ("execution_ctx_with_lex_same",2,"compute") := by decide +kernel
-theorem r199 : route "expr_array" 1 = some ("expr_array",1,"node") := by decide +kernel
-theorem r205 : route "expr_array_3_2" 5 = some ("expr_array_3_2",5,"node") := by decide +kernel
-theorem r211 : route "expr_array_add_length_1" 3 = some ("expr_array_add_length_1",3,"node") := by decide +kernel
-theorem r217 : route "expr_assign_2" 4 = some ("expr_assign_2",4,"node") := by decide +kernel
-theorem r223 : route "expr_binary_op_1" 3 = some ("expr_binary_op_1",3,"node") := by decide +kernel
-theorem r229 : route "expr_binary_op_in_1" 2 = some ("expr_binary_op_in_1",2,"node") := by decide +kernel
-theorem r235 : route "expr_call_3" 4 = some ("expr_call_3",4,"node") := by decide +kernel
-theorem r241 : route "expr_delete_1" 1 = some ("expr_delete_1",1,"node") := by decide +kernel
-theorem r247 : route "expr_function_2" 3 = some ("expr_function_2",3,"node") := by decide +kernel
-theorem r253 : route "expr_lazy_op_1" 3 = some ("expr_lazy_op_1",3,"node") := by decide +kernel
-theorem r259 : route "expr_new_1" 2 = some ("expr_new_1",2,"node") := by decide +kernel
-theorem r265 : route "expr_object_3_get" 4 = some ("expr_object_3_get",4,"node") := by decide +kernel
-theorem r271 : route "expr_prepost_2" 3 = some ("expr_prepost_2",3,"node") := by decide +kernel
-theorem r277 : route "expr_this" 0 = some ("expr_this",0,"node") := by decide +kernel
-theorem r283 : route "expr_unary_op_bitwise_not_1" 1 = some ("expr_unary_op_bitwise_not_1",1,"node") := by decide +kernel
-theorem r289 : route "funcbody_empty" 1 = some ("funcbody_empty",1,"compute") := by decide +kernel
-theorem r295 : route "funcdecl_parameters" 1 = some ("funcdecl_parameters",1,"compute") := by decide +kernel
-theorem r301 : route "is_syntactic_eval" 1 = some ("is_syntactic_eval",1,"compute") := by decide +kernel
-theorem r307 : route "lexical_env_alloc_object" 4 = some ("lexical_env_alloc_object",4,"compute") := by decide +kernel
-theorem r313 : route "mutability_of_bool" 1 = some ("mutability_of_bool",1,"compute") := by decide +kernel
-theorem r319 : route "neg" 1 = some ("neg",1,"compute") := by decide +kernel
-theorem r325 : route "object_bound_args_" 0 = some ("object_bound_args_",0,"node") := by decide +kernel
-theorem r331 : route "object_class_" 1 = some ("object_class_",1,"compute") := by decide +kernel
-theorem r337 : route "object_extensible" 3 = some ("object_extensible",3,"compute") := by decide +kernel
-theorem r343 : route "object_get_own_prop_" 0 = some ("object_get_own_prop_",0,"node") := by decide +kernel
-theorem r349 : route "object_method" 4 = some ("object_method",4,"compute") := by decide +kernel
-theorem r355 : route "object_properties_keys_as_list" 3 = some ("object_properties_keys_as_list",3,"compute") := by decide +kernel
-theorem r361 : route "object_scope_" 0 = some ("object_scope_",0,"node") := by decide +kernel
-theorem r367 : route "object_with_details" 8 = some ("object_with_details",8,"compute") := by decide +kernel
-theorem r373 : route "object_write" 3 = some ("object_write",3,"compute") := by decide +kernel
-theorem r379 : route "out_ter" 2 = some ("out_ter",2,"compute") := by decide +kernel
-theorem r385 : route "prealloc_array_proto_join" 0 = some ("prealloc_array_proto_join",0,"pre") := by decide +kernel
-theorem r391 : route "prealloc_bool_proto_to_string" 0 = some ("prealloc_bool_proto_to_string",0,"pre") := by decide +kernel
-theorem r397 : route "prealloc_function_proto_apply" 0 = some ("prealloc_function_proto_apply",0,"pre") := by decide +kernel
-theorem r403 : route "prealloc_global_is_finite" 0 = some ("prealloc_global_is_finite",0,"pre") := by decide +kernel
-theorem r409 : route "prealloc_number_proto_value_of" 0 = some ("prealloc_number_proto_value_of",0,"pre") := by decide +kernel
-theorem r415 : route "prealloc_object_get_own_prop_descriptor" 0 = some ("prealloc_object_get_own_prop_descriptor",0,"pre") := by decide +kernel
-theorem r421 : route "prealloc_object_proto" 0 = some ("prealloc_object_proto",0,"pre") := by decide +kernel
-theorem r427 : route "prealloc_object_seal" 0 = some ("prealloc_object_seal",0,"pre") := by decide +kernel
-theorem r433 : route "preftype_number" 0 = some ("preftype_number",0,"node") := by decide +kernel
-theorem r439 : route "prim_number" 1 = some ("prim_number",1,"compute") := by decide +kernel
-theorem r445 : route "prog_intro" 2 = some ("prog_intro",2,"node") := by decide +kernel
-theorem r451 : route "provide_this_true" 0 = some ("provide_this_true",0,"compute") := by decide +kernel
-theorem r457 : route "ref_create_value" 3 = some ("ref_create_value",3,"compute") := by decide +kernel
-theorem r463 : route "ref_name" 1 = some ("ref_name",1,"compute") := by decide +kernel
-theorem r469 : route "res_empty" 0 = some ("res_empty",0,"compute") := by decide +kernel
-theorem r475 : route "res_throw" 1 = some ("res_throw",1,"compute") := by decide +kernel
-theorem r481 : route "restype_throw" 0 = some ("restype_throw",0,"node") := by decide +kernel
-theorem r487 : route "shift_op" 3 = some ("shift_op",3,"compute") := by decide +kernel
-theorem r493 : route "spec_args_obj_define_own_prop_6" 0 = some ("spec_args_obj_define_own_prop_6",0,"node") := by decide +kernel
-theorem r499 : route "spec_args_obj_get_own_prop_1" 3 = some ("spec_args_obj_get_own_prop_1",3,"node") := by decide +kernel
-theorem r505 : route "spec_arguments_object_map_2" 8 = some ("spec_arguments_object_map_2",8,"node") := by decide +kernel
-theorem r511 : route "spec_arguments_object_map_8" 3 = some ("spec_arguments_object_map_8",3,"node") := by decide +kernel
-theorem r517 : route "spec_binding_inst_5" 7 = some ("spec_binding_inst_5",7,"node") := by decide +kernel
-theorem r523 : route "spec_binding_inst_arg_obj_2" 3 = some ("spec_binding_inst_arg_obj_2",3,"node") := by decide +kernel
-theorem r529 : route "spec_binding_inst_function_decls" 4 = some ("spec_binding_inst_function_decls",4,"node") := by decide +kernel
-theorem r535 : route "spec_binding_inst_function_decls_5" 6 = some ("spec_binding_inst_function_decls_5",6,"node") := by decide +kernel
-theorem r541 : route "spec_build_error_1" 2 = some ("spec_build_error_1",2,"node") := by decide +kernel
-theorem r547 : route "spec_call_array_new_1" 1 = some ("spec_call_array_new_1",1,"node") := by decide +kernel
-theorem r553 : route "spec_call_array_new_single_4" 2 = some ("spec_call_array_new_single_4",2,"node") := by decide +kernel
-theorem r559 : route "spec_call_array_proto_join_5" 4 = some ("spec_call_array_proto_join_5",4,"node") := by decide +kernel
-theorem r565 : route "spec_call_array_proto_join_vtsfj_2" 2 = some ("spec_call_array_proto_join_vtsfj_2",2,"node") := by decide +kernel
-theorem r571 : route "spec_call_array_proto_pop_3_empty_2" 1 = some ("spec_call_array_proto_pop_3_empty_2",1,"node") := by decide +kernel
-theorem r577 : route "spec_call_array_proto_push_1" 2 = some ("spec_call_array_proto_push_1",2,"node") := by decide +kernel
-theorem r583 : route "spec_call_array_proto_push_4_nonempty_3" 5 = some ("spec_call_array_proto_push_4_nonempty_3",5,"node") := by decide +kernel
-theorem r589 : route "spec_call_default_1" 1 = some ("spec_call_default_1",1,"node") := by decide +kernel
-theorem r595 : route "spec_call_error_proto_to_string_4" 3 = some ("spec_call_error_proto_to_string_4",3,"node") := by decide +kernel
-theorem r601 : route "spec_call_global_eval_3" 1 = some ("spec_call_global_eval_3",1,"node") := by decide +kernel
-theorem r607 : route "spec_call_object_create_3" 2 = some ("spec_call_object_create_3",2,"node") := by decide +kernel
-theorem r613 : route "spec_call_object_define_props_2" 2 = some ("spec_call_object_define_props_2",2,"node") := by decide +kernel
-theorem r619 : route "spec_call_object_freeze_1" 1 = some ("spec_call_object_freeze_1",1,"node") := by decide +kernel
-theorem r625 : route "spec_call_object_get_own_prop_descriptor_2" 2 = some ("spec_call_object_get_own_prop_descriptor_2",2,"node") := by decide +kernel
-theorem r631 : route "spec_call_object_is_frozen_4" 3 = some ("spec_call_object_is_frozen_4",3,"node") := by decide +kernel
-theorem r637 : route "spec_call_object_prevent_extensions_1" 1 = some ("spec_call_object_prevent_extensions_1",1,"node") := by decide +kernel
-theorem r643 : route "spec_call_object_proto_is_prototype_of_2_3" 2 = some ("spec_call_object_proto_is_prototype_of_2_3",2,"node") := by decide +kernel
-theorem r649 : route "spec_call_object_proto_to_string_1" 1 = some ("spec_call_object_proto_to_string_1",1,"node") := by decide +kernel
-theorem r655 : route "spec_call_prealloc" 3 = some ("spec_call_prealloc",3,"node") := by decide +kernel
-theorem r661 : route "spec_construct_bool_1" 1 = some ("spec_construct_bool_1",1,"node") := by decide +kernel
-theorem r667 : route "spec_construct_string_1" 1 = some ("spec_construct_string_1",1,"node") := by decide +kernel
-theorem r673 : route "spec_create_arguments_object_1" 7 = some ("spec_create_arguments_object_1",7,"node") := by decide +kernel
-theorem r679 : route "spec_creating_function_object_1" 3 = some ("spec_creating_function_object_1",3,"node") := by decide +kernel
-theorem r685 : route "spec_creating_function_object_proto_2" 3 = some ("spec_creating_function_object_proto_2",3,"node") := by decide +kernel
-theorem r691 : route "spec_entering_func_code_2" 5 = some ("spec_entering_func_code_2",5,"node") := by decide +kernel
-theorem r697 : route "spec_env_record_create_mutable_binding_2" 5 = some ("spec_env_record_create_mutable_binding_2",5,"node") := by decide +kernel
-theorem r703 : route "spec_env_record_get_binding_value" 3 = some ("spec_env_record_get_binding_value",3,"node") := by decide +kernel
-theorem r709 : route "spec_env_record_implicit_this_value_1" 2 = some ("spec_env_record_implicit_this_value_1",2,"node") := by decide +kernel
-theorem r715 : route "spec_equal_2" 1 = some ("spec_equal_2",1,"node") := by decide +kernel
-theorem r721 : route "spec_error_or_void" 2 = some ("spec_error_or_void",2,"node") := by decide +kernel
-theorem r727 : route "spec_expr_get_value_conv_1" 2 = some ("spec_expr_get_value_conv_1",2,"node") := by decide +kernel
-theorem r733 : route "spec_from_descriptor_4" 3 = some ("spec_from_descriptor_4",3,"node") := by decide +kernel
-theorem r739 : route "spec_function_has_instance_2" 2 = some ("spec_function_has_instance_2",2,"node") := by decide +kernel
-theorem r745 : route "spec_function_proto_apply_2" 4 = some ("spec_function_proto_apply_2",4,"node") := by decide +kernel
-theorem r751 : route "spec_function_proto_bind_1" 3 = some ("spec_function_proto_bind_1",3,"node") := by decide +kernel
-theorem r757 : route "spec_function_proto_bind_7" 2 = some ("spec_function_proto_bind_7",2,"node") := by decide +kernel
-theorem r763 : route "spec_get_value_ref_b_1" 1 = some ("spec_get_value_ref_b_1",1,"node") := by decide +kernel
-theorem r769 : route "spec_list_expr" 1 = some ("spec_list_expr",1,"node") := by decide +kernel
-theorem r775 : route "spec_object_can_put_1" 3 = some ("spec_object_can_put_1",3,"node") := by decide +kernel
-theorem r781 : route "spec_object_default_value_1" 3 = some ("spec_object_default_value_1",3,"node") := by decide +kernel
-theorem r787 : route "spec_object_default_value_sub_3" 2 = some ("spec_object_default_value_sub_3",2,"node") := by decide +kernel
-theorem r793 : route "spec_object_define_own_prop_5" 5 = some ("spec_object_define_own_prop_5",5,"node") := by decide +kernel
-theorem r799 : route "spec_object_define_own_prop_array_3" 5 = some ("spec_object_define_own_prop_array_3",5,"node") := by decide +kernel
-theorem r805 : route "spec_object_define_own_prop_array_3k_l" 8 = some ("spec_object_define_own_prop_array_3k_l",8,"node") := by decide +kernel
-theorem r811 : route "spec_object_define_own_prop_array_3l_iii_2" 4 = some ("spec_object_define_own_prop_array_3l_iii_2",4,"node") := by decide +kernel
-theorem r817 : route "spec_object_define_own_prop_array_4c" 7 = some ("spec_object_define_own_prop_array_4c",7,"node") := by decide +kernel
-theorem r823 : route "spec_object_define_own_prop_reject" 1 = some ("spec_object_define_own_prop_reject",1,"node") := by decide +kernel
-theorem r829 : route "spec_object_get_1" 4 = some ("spec_object_get_1",4,"node") := by decide +kernel
-theorem r835 : route "spec_object_get_prop" 2 = some ("spec_object_get_prop",2,"node") := by decide +kernel
-theorem r841 : route "spec_object_has_prop" 2 = some ("spec_object_has_prop",2,"node") := by decide +kernel
-theorem r847 : route "spec_object_put_3" 6 = some ("spec_object_put_3",6,"node") := by decide +kernel
-theorem r853 : route "spec_prim_value_put" 4 = some ("spec_prim_value_put",4,"node") := by decide +kernel
-theorem r859 : route "spec_string_get_own_prop_3" 3 = some ("spec_string_get_own_prop_3",3,"node") := by decide +kernel
-theorem r865 : route "spec_to_descriptor" 1 = some ("spec_to_descriptor",1,"node") := by decide +kernel
-theorem r871 : route "spec_to_descriptor_2c" 3 = some ("spec_to_descriptor_2c",3,"node") := by decide +kernel
-theorem r877 : route "spec_to_descriptor_4c" 3 = some ("spec_to_descriptor_4c",3,"node") := by decide +kernel
-theorem r883 : route "spec_to_descriptor_6c" 3 = some ("spec_to_descriptor_6c",3,"node") := by decide +kernel
-theorem r889 : route "spec_to_integer_1" 1 = some ("spec_to_integer_1",1,"node") := by decide +kernel
-theorem r895 : route "spec_to_primitive" 2 = some ("spec_to_primitive",2,"node") := by decide +kernel
-theorem r901 : route "spec_to_uint32" 1 = some ("spec_to_uint32",1,"node") := by decide +kernel
-theorem r907 : route "stat_break" 1 = some ("stat_break",1,"node") := by decide +kernel
-theorem r913 : route "stat_do_while_3" 5 = some ("stat_do_while_3",5,"node") := by decide +kernel
-theorem r919 : route "stat_expr_1" 1 = some ("stat_expr_1",1,"node") := by decide +kernel
-theorem r925 : route "stat_for_5" 6 = some ("stat_for_5",6,"node") := by decide +kernel
-theorem r931 : route "stat_for_var_1" 5 = some ("stat_for_var_1",5,"node") := by decide +kernel
-theorem r937 : route "stat_return_1" 1 = some ("stat_return_1",1,"node") := by decide +kernel
-theorem r943 : route "stat_switch_default_7" 2 = some ("stat_switch_default_7",2,"node") := by decide +kernel
-theorem r949 : route "stat_switch_default_A_5" 6 = some ("stat_switch_default_A_5",6,"node") := by decide +kernel
-theorem r955 : route "stat_switch_nodefault_2" 5 = some ("stat_switch_nodefault_2",5,"node") := by decide +kernel
-theorem r961 : route "stat_throw_1" 1 = some ("stat_throw_1",1,"node") := by decide +kernel
-theorem r967 : route "stat_try_5" 2 = some ("stat_try_5",2,"node") := by decide +kernel
-theorem r973 : route "stat_var_decl_item_3" 2 = some ("stat_var_decl_item_3",2,"node") := by decide +kernel
-theorem r979 : route "stat_while_5" 5 = some ("stat_while_5",5,"node") := by decide +kernel
-theorem r985 : route "strictness_false" 0 = some ("strictness_false",0,"compute") := by decide +kernel
-theorem r991 : route "switchbody_withdefault" 3 = some ("switchbody_withdefault",3,"node") := by decide +kernel
-theorem r997 : route "type_bool" 0 = some ("type_bool",0,"node") := by decide +kernel
-theorem r1003 : route "type_undef" 0 = some ("type_undef",0,"node") := by decide +kernel
-theorem r1009 : route "unary_op_not" 0 = some ("unary_op_not",0,"node") := by decide +kernel
-theorem r1015 : route "value_object" 1 = some ("value_object",1,"compute") := by decide +kernel
+theorem r1 : route "\"\"" 0 = some ("\"\"",0,"text") := Index.block0.2.1
+theorem r7 : route "\"Array\"" 0 = some ("\"Array\"",0,"text") := Index.block0.2.2.2.2.2.2.2.1
+theorem r13 : route "\"String\"" 0 = some ("\"String\"",0,"text") := Index.block0.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r19 : route "\"arguments\"" 0 = some ("\"arguments\"",0,"text") := Index.block0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r25 : route "\"get\"" 0 = some ("\"get\"",0,"text") := Index.block1.2.1
+theorem r31 : route "\"return \"" 0 = some ("\"return \"",0,"text") := Index.block1.2.2.2.2.2.2.2.1
+theorem r37 : route "%string" 1 = some ("%string",1,"compute") := Index.block1.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r43 : route "-" 2 = some ("-",2,"compute") := Index.block1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r49 : route "<=" 2 = some ("<=",2,"compute") := Index.block2.2.1
+theorem r55 : route "JsNumber.add" 0 = some ("JsNumber.add",0,"node") := Index.block2.2.2.2.2.2.2.2.1
+theorem r61 : route "JsNumber.neg_infinity" 0 = some ("JsNumber.neg_infinity",0,"compute") := Index.block2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r67 : route "LibList.append" 2 = some ("LibList.append",2,"compute") := Index.block2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r73 : route "ZNth" 3 = some ("ZNth",3,"compute") := Index.block3.2.1
+theorem r79 : route "abrupt_res" 1 = some ("abrupt_res",1,"compute") := Index.block3.2.2.2.2.2.2.2.1
+theorem r85 : route "arguments_from" 2 = some ("arguments_from",2,"compute") := Index.block3.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r91 : route "attributes_accessor_of_descriptor" 1 = some ("attributes_accessor_of_descriptor",1,"compute") := Index.block3.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r97 : route "attributes_data_intro" 4 = some ("attributes_data_intro",4,"compute") := Index.block4.2.1
+theorem r103 : route "attributes_data_value" 1 = some ("attributes_data_value",1,"compute") := Index.block4.2.2.2.2.2.2.2.1
+theorem r109 : route "attributes_update" 2 = some ("attributes_update",2,"compute") := Index.block4.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r115 : route "binary_op_equal" 0 = some ("binary_op_equal",0,"node") := Index.block4.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r121 : route "builtin_can_put_default" 0 = some ("builtin_can_put_default",0,"node") := Index.block5.2.1
+theorem r127 : route "builtin_delete_default" 0 = some ("builtin_delete_default",0,"node") := Index.block5.2.2.2.2.2.2.2.1
+theorem r133 : route "builtin_get_own_prop_string" 0 = some ("builtin_get_own_prop_string",0,"node") := Index.block5.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r139 : route "call_after_bind" 0 = some ("call_after_bind",0,"node") := Index.block5.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r145 : route "codetype_global" 0 = some ("codetype_global",0,"node") := Index.block6.2.1
+theorem r151 : route "convert_number_to_integer" 1 = some ("convert_number_to_integer",1,"compute") := Index.block6.2.2.2.2.2.2.2.1
+theorem r157 : route "decl_env_record_rem" 2 = some ("decl_env_record_rem",2,"compute") := Index.block6.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r163 : route "descriptor_is_accessor" 1 = some ("descriptor_is_accessor",1,"compute") := Index.block6.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r169 : route "descriptor_with_enumerable" 2 = some ("descriptor_with_enumerable",2,"compute") := Index.block7.2.1
+theorem r175 : route "dret" 2 = some ("dret",2,"compute") := Index.block7.2.2.2.2.2.2.2.1
+theorem r181 : route "env_record_object" 2 = some ("env_record_object",2,"node") := Index.block7.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r187 : route "execution_ctx_intro_same" 3 = some ("execution_ctx_intro_same",3,"compute") := Index.block7.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r193 : route "execution_ctx_with_lex_same" 2 = some ("execution_ctx_with_lex_same",2,"compute") := Index.block8.2.1
+theorem r199 : route "expr_array" 1 = some ("expr_array",1,"node") := Index.block8.2.2.2.2.2.2.2.1
+theorem r205 : route "expr_array_3_2" 5 = some ("expr_array_3_2",5,"node") := Index.block8.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r211 : route "expr_array_add_length_1" 3 = some ("expr_array_add_length_1",3,"node") := Index.block8.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r217 : route "expr_assign_2" 4 = some ("expr_assign_2",4,"node") := Index.block9.2.1
+theorem r223 : route "expr_binary_op_1" 3 = some ("expr_binary_op_1",3,"node") := Index.block9.2.2.2.2.2.2.2.1
+theorem r229 : route "expr_binary_op_in_1" 2 = some ("expr_binary_op_in_1",2,"node") := Index.block9.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r235 : route "expr_call_3" 4 = some ("expr_call_3",4,"node") := Index.block9.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r241 : route "expr_delete_1" 1 = some ("expr_delete_1",1,"node") := Index.block10.2.1
+theorem r247 : route "expr_function_2" 3 = some ("expr_function_2",3,"node") := Index.block10.2.2.2.2.2.2.2.1
+theorem r253 : route "expr_lazy_op_1" 3 = some ("expr_lazy_op_1",3,"node") := Index.block10.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r259 : route "expr_new_1" 2 = some ("expr_new_1",2,"node") := Index.block10.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r265 : route "expr_object_3_get" 4 = some ("expr_object_3_get",4,"node") := Index.block11.2.1
+theorem r271 : route "expr_prepost_2" 3 = some ("expr_prepost_2",3,"node") := Index.block11.2.2.2.2.2.2.2.1
+theorem r277 : route "expr_this" 0 = some ("expr_this",0,"node") := Index.block11.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r283 : route "expr_unary_op_bitwise_not_1" 1 = some ("expr_unary_op_bitwise_not_1",1,"node") := Index.block11.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r289 : route "funcbody_empty" 1 = some ("funcbody_empty",1,"compute") := Index.block12.2.1
+theorem r295 : route "funcdecl_parameters" 1 = some ("funcdecl_parameters",1,"compute") := Index.block12.2.2.2.2.2.2.2.1
+theorem r301 : route "is_syntactic_eval" 1 = some ("is_syntactic_eval",1,"compute") := Index.block12.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r307 : route "lexical_env_alloc_object" 4 = some ("lexical_env_alloc_object",4,"compute") := Index.block12.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r313 : route "mutability_of_bool" 1 = some ("mutability_of_bool",1,"compute") := Index.block13.2.1
+theorem r319 : route "neg" 1 = some ("neg",1,"compute") := Index.block13.2.2.2.2.2.2.2.1
+theorem r325 : route "object_bound_args_" 0 = some ("object_bound_args_",0,"node") := Index.block13.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r331 : route "object_class_" 1 = some ("object_class_",1,"compute") := Index.block13.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r337 : route "object_extensible" 3 = some ("object_extensible",3,"compute") := Index.block14.2.1
+theorem r343 : route "object_get_own_prop_" 0 = some ("object_get_own_prop_",0,"node") := Index.block14.2.2.2.2.2.2.2.1
+theorem r349 : route "object_method" 4 = some ("object_method",4,"compute") := Index.block14.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r355 : route "object_properties_keys_as_list" 3 = some ("object_properties_keys_as_list",3,"compute") := Index.block14.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r361 : route "object_scope_" 0 = some ("object_scope_",0,"node") := Index.block15.2.1
+theorem r367 : route "object_with_details" 8 = some ("object_with_details",8,"compute") := Index.block15.2.2.2.2.2.2.2.1
+theorem r373 : route "object_write" 3 = some ("object_write",3,"compute") := Index.block15.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r379 : route "out_ter" 2 = some ("out_ter",2,"compute") := Index.block15.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r385 : route "prealloc_array_proto_join" 0 = some ("prealloc_array_proto_join",0,"pre") := Index.block16.2.1
+theorem r391 : route "prealloc_bool_proto_to_string" 0 = some ("prealloc_bool_proto_to_string",0,"pre") := Index.block16.2.2.2.2.2.2.2.1
+theorem r397 : route "prealloc_function_proto_apply" 0 = some ("prealloc_function_proto_apply",0,"pre") := Index.block16.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r403 : route "prealloc_global_is_finite" 0 = some ("prealloc_global_is_finite",0,"pre") := Index.block16.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r409 : route "prealloc_number_proto_value_of" 0 = some ("prealloc_number_proto_value_of",0,"pre") := Index.block17.2.1
+theorem r415 : route "prealloc_object_get_own_prop_descriptor" 0 = some ("prealloc_object_get_own_prop_descriptor",0,"pre") := Index.block17.2.2.2.2.2.2.2.1
+theorem r421 : route "prealloc_object_proto" 0 = some ("prealloc_object_proto",0,"pre") := Index.block17.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r427 : route "prealloc_object_seal" 0 = some ("prealloc_object_seal",0,"pre") := Index.block17.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r433 : route "preftype_number" 0 = some ("preftype_number",0,"node") := Index.block18.2.1
+theorem r439 : route "prim_number" 1 = some ("prim_number",1,"compute") := Index.block18.2.2.2.2.2.2.2.1
+theorem r445 : route "prog_intro" 2 = some ("prog_intro",2,"node") := Index.block18.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r451 : route "provide_this_true" 0 = some ("provide_this_true",0,"compute") := Index.block18.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r457 : route "ref_create_value" 3 = some ("ref_create_value",3,"compute") := Index.block19.2.1
+theorem r463 : route "ref_name" 1 = some ("ref_name",1,"compute") := Index.block19.2.2.2.2.2.2.2.1
+theorem r469 : route "res_empty" 0 = some ("res_empty",0,"compute") := Index.block19.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r475 : route "res_throw" 1 = some ("res_throw",1,"compute") := Index.block19.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r481 : route "restype_throw" 0 = some ("restype_throw",0,"node") := Index.block20.2.1
+theorem r487 : route "shift_op" 3 = some ("shift_op",3,"compute") := Index.block20.2.2.2.2.2.2.2.1
+theorem r493 : route "spec_args_obj_define_own_prop_6" 0 = some ("spec_args_obj_define_own_prop_6",0,"node") := Index.block20.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r499 : route "spec_args_obj_get_own_prop_1" 3 = some ("spec_args_obj_get_own_prop_1",3,"node") := Index.block20.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r505 : route "spec_arguments_object_map_2" 8 = some ("spec_arguments_object_map_2",8,"node") := Index.block21.2.1
+theorem r511 : route "spec_arguments_object_map_8" 3 = some ("spec_arguments_object_map_8",3,"node") := Index.block21.2.2.2.2.2.2.2.1
+theorem r517 : route "spec_binding_inst_5" 7 = some ("spec_binding_inst_5",7,"node") := Index.block21.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r523 : route "spec_binding_inst_arg_obj_2" 3 = some ("spec_binding_inst_arg_obj_2",3,"node") := Index.block21.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r529 : route "spec_binding_inst_function_decls" 4 = some ("spec_binding_inst_function_decls",4,"node") := Index.block22.2.1
+theorem r535 : route "spec_binding_inst_function_decls_5" 6 = some ("spec_binding_inst_function_decls_5",6,"node") := Index.block22.2.2.2.2.2.2.2.1
+theorem r541 : route "spec_build_error_1" 2 = some ("spec_build_error_1",2,"node") := Index.block22.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r547 : route "spec_call_array_new_1" 1 = some ("spec_call_array_new_1",1,"node") := Index.block22.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r553 : route "spec_call_array_new_single_4" 2 = some ("spec_call_array_new_single_4",2,"node") := Index.block23.2.1
+theorem r559 : route "spec_call_array_proto_join_5" 4 = some ("spec_call_array_proto_join_5",4,"node") := Index.block23.2.2.2.2.2.2.2.1
+theorem r565 : route "spec_call_array_proto_join_vtsfj_2" 2 = some ("spec_call_array_proto_join_vtsfj_2",2,"node") := Index.block23.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r571 : route "spec_call_array_proto_pop_3_empty_2" 1 = some ("spec_call_array_proto_pop_3_empty_2",1,"node") := Index.block23.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r577 : route "spec_call_array_proto_push_1" 2 = some ("spec_call_array_proto_push_1",2,"node") := Index.block24.2.1
+theorem r583 : route "spec_call_array_proto_push_4_nonempty_3" 5 = some ("spec_call_array_proto_push_4_nonempty_3",5,"node") := Index.block24.2.2.2.2.2.2.2.1
+theorem r589 : route "spec_call_default_1" 1 = some ("spec_call_default_1",1,"node") := Index.block24.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r595 : route "spec_call_error_proto_to_string_4" 3 = some ("spec_call_error_proto_to_string_4",3,"node") := Index.block24.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r601 : route "spec_call_global_eval_3" 1 = some ("spec_call_global_eval_3",1,"node") := Index.block25.2.1
+theorem r607 : route "spec_call_object_create_3" 2 = some ("spec_call_object_create_3",2,"node") := Index.block25.2.2.2.2.2.2.2.1
+theorem r613 : route "spec_call_object_define_props_2" 2 = some ("spec_call_object_define_props_2",2,"node") := Index.block25.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r619 : route "spec_call_object_freeze_1" 1 = some ("spec_call_object_freeze_1",1,"node") := Index.block25.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r625 : route "spec_call_object_get_own_prop_descriptor_2" 2 = some ("spec_call_object_get_own_prop_descriptor_2",2,"node") := Index.block26.2.1
+theorem r631 : route "spec_call_object_is_frozen_4" 3 = some ("spec_call_object_is_frozen_4",3,"node") := Index.block26.2.2.2.2.2.2.2.1
+theorem r637 : route "spec_call_object_prevent_extensions_1" 1 = some ("spec_call_object_prevent_extensions_1",1,"node") := Index.block26.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r643 : route "spec_call_object_proto_is_prototype_of_2_3" 2 = some ("spec_call_object_proto_is_prototype_of_2_3",2,"node") := Index.block26.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r649 : route "spec_call_object_proto_to_string_1" 1 = some ("spec_call_object_proto_to_string_1",1,"node") := Index.block27.2.1
+theorem r655 : route "spec_call_prealloc" 3 = some ("spec_call_prealloc",3,"node") := Index.block27.2.2.2.2.2.2.2.1
+theorem r661 : route "spec_construct_bool_1" 1 = some ("spec_construct_bool_1",1,"node") := Index.block27.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r667 : route "spec_construct_string_1" 1 = some ("spec_construct_string_1",1,"node") := Index.block27.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r673 : route "spec_create_arguments_object_1" 7 = some ("spec_create_arguments_object_1",7,"node") := Index.block28.2.1
+theorem r679 : route "spec_creating_function_object_1" 3 = some ("spec_creating_function_object_1",3,"node") := Index.block28.2.2.2.2.2.2.2.1
+theorem r685 : route "spec_creating_function_object_proto_2" 3 = some ("spec_creating_function_object_proto_2",3,"node") := Index.block28.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r691 : route "spec_entering_func_code_2" 5 = some ("spec_entering_func_code_2",5,"node") := Index.block28.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r697 : route "spec_env_record_create_mutable_binding_2" 5 = some ("spec_env_record_create_mutable_binding_2",5,"node") := Index.block29.2.1
+theorem r703 : route "spec_env_record_get_binding_value" 3 = some ("spec_env_record_get_binding_value",3,"node") := Index.block29.2.2.2.2.2.2.2.1
+theorem r709 : route "spec_env_record_implicit_this_value_1" 2 = some ("spec_env_record_implicit_this_value_1",2,"node") := Index.block29.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r715 : route "spec_equal_2" 1 = some ("spec_equal_2",1,"node") := Index.block29.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r721 : route "spec_error_or_void" 2 = some ("spec_error_or_void",2,"node") := Index.block30.2.1
+theorem r727 : route "spec_expr_get_value_conv_1" 2 = some ("spec_expr_get_value_conv_1",2,"node") := Index.block30.2.2.2.2.2.2.2.1
+theorem r733 : route "spec_from_descriptor_4" 3 = some ("spec_from_descriptor_4",3,"node") := Index.block30.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r739 : route "spec_function_has_instance_2" 2 = some ("spec_function_has_instance_2",2,"node") := Index.block30.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r745 : route "spec_function_proto_apply_2" 4 = some ("spec_function_proto_apply_2",4,"node") := Index.block31.2.1
+theorem r751 : route "spec_function_proto_bind_1" 3 = some ("spec_function_proto_bind_1",3,"node") := Index.block31.2.2.2.2.2.2.2.1
+theorem r757 : route "spec_function_proto_bind_7" 2 = some ("spec_function_proto_bind_7",2,"node") := Index.block31.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r763 : route "spec_get_value_ref_b_1" 1 = some ("spec_get_value_ref_b_1",1,"node") := Index.block31.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r769 : route "spec_list_expr" 1 = some ("spec_list_expr",1,"node") := Index.block32.2.1
+theorem r775 : route "spec_object_can_put_1" 3 = some ("spec_object_can_put_1",3,"node") := Index.block32.2.2.2.2.2.2.2.1
+theorem r781 : route "spec_object_default_value_1" 3 = some ("spec_object_default_value_1",3,"node") := Index.block32.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r787 : route "spec_object_default_value_sub_3" 2 = some ("spec_object_default_value_sub_3",2,"node") := Index.block32.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r793 : route "spec_object_define_own_prop_5" 5 = some ("spec_object_define_own_prop_5",5,"node") := Index.block33.2.1
+theorem r799 : route "spec_object_define_own_prop_array_3" 5 = some ("spec_object_define_own_prop_array_3",5,"node") := Index.block33.2.2.2.2.2.2.2.1
+theorem r805 : route "spec_object_define_own_prop_array_3k_l" 8 = some ("spec_object_define_own_prop_array_3k_l",8,"node") := Index.block33.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r811 : route "spec_object_define_own_prop_array_3l_iii_2" 4 = some ("spec_object_define_own_prop_array_3l_iii_2",4,"node") := Index.block33.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r817 : route "spec_object_define_own_prop_array_4c" 7 = some ("spec_object_define_own_prop_array_4c",7,"node") := Index.block34.2.1
+theorem r823 : route "spec_object_define_own_prop_reject" 1 = some ("spec_object_define_own_prop_reject",1,"node") := Index.block34.2.2.2.2.2.2.2.1
+theorem r829 : route "spec_object_get_1" 4 = some ("spec_object_get_1",4,"node") := Index.block34.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r835 : route "spec_object_get_prop" 2 = some ("spec_object_get_prop",2,"node") := Index.block34.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r841 : route "spec_object_has_prop" 2 = some ("spec_object_has_prop",2,"node") := Index.block35.2.1
+theorem r847 : route "spec_object_put_3" 6 = some ("spec_object_put_3",6,"node") := Index.block35.2.2.2.2.2.2.2.1
+theorem r853 : route "spec_prim_value_put" 4 = some ("spec_prim_value_put",4,"node") := Index.block35.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r859 : route "spec_string_get_own_prop_3" 3 = some ("spec_string_get_own_prop_3",3,"node") := Index.block35.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r865 : route "spec_to_descriptor" 1 = some ("spec_to_descriptor",1,"node") := Index.block36.2.1
+theorem r871 : route "spec_to_descriptor_2c" 3 = some ("spec_to_descriptor_2c",3,"node") := Index.block36.2.2.2.2.2.2.2.1
+theorem r877 : route "spec_to_descriptor_4c" 3 = some ("spec_to_descriptor_4c",3,"node") := Index.block36.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r883 : route "spec_to_descriptor_6c" 3 = some ("spec_to_descriptor_6c",3,"node") := Index.block36.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r889 : route "spec_to_integer_1" 1 = some ("spec_to_integer_1",1,"node") := Index.block37.2.1
+theorem r895 : route "spec_to_primitive" 2 = some ("spec_to_primitive",2,"node") := Index.block37.2.2.2.2.2.2.2.1
+theorem r901 : route "spec_to_uint32" 1 = some ("spec_to_uint32",1,"node") := Index.block37.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r907 : route "stat_break" 1 = some ("stat_break",1,"node") := Index.block37.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r913 : route "stat_do_while_3" 5 = some ("stat_do_while_3",5,"node") := Index.block38.2.1
+theorem r919 : route "stat_expr_1" 1 = some ("stat_expr_1",1,"node") := Index.block38.2.2.2.2.2.2.2.1
+theorem r925 : route "stat_for_5" 6 = some ("stat_for_5",6,"node") := Index.block38.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r931 : route "stat_for_var_1" 5 = some ("stat_for_var_1",5,"node") := Index.block38.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r937 : route "stat_return_1" 1 = some ("stat_return_1",1,"node") := Index.block39.2.1
+theorem r943 : route "stat_switch_default_7" 2 = some ("stat_switch_default_7",2,"node") := Index.block39.2.2.2.2.2.2.2.1
+theorem r949 : route "stat_switch_default_A_5" 6 = some ("stat_switch_default_A_5",6,"node") := Index.block39.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r955 : route "stat_switch_nodefault_2" 5 = some ("stat_switch_nodefault_2",5,"node") := Index.block39.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r961 : route "stat_throw_1" 1 = some ("stat_throw_1",1,"node") := Index.block40.2.1
+theorem r967 : route "stat_try_5" 2 = some ("stat_try_5",2,"node") := Index.block40.2.2.2.2.2.2.2.1
+theorem r973 : route "stat_var_decl_item_3" 2 = some ("stat_var_decl_item_3",2,"node") := Index.block40.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r979 : route "stat_while_5" 5 = some ("stat_while_5",5,"node") := Index.block40.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r985 : route "strictness_false" 0 = some ("strictness_false",0,"compute") := Index.block41.2.1
+theorem r991 : route "switchbody_withdefault" 3 = some ("switchbody_withdefault",3,"node") := Index.block41.2.2.2.2.2.2.2.1
+theorem r997 : route "type_bool" 0 = some ("type_bool",0,"node") := Index.block41.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r1003 : route "type_undef" 0 = some ("type_undef",0,"node") := Index.block41.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem r1009 : route "unary_op_not" 0 = some ("unary_op_not",0,"node") := Index.block42.2.1
+theorem r1015 : route "value_object" 1 = some ("value_object",1,"compute") := Index.block42.2.2.2.2.2.2.2.1
 end JsProof.JSCert.Typed.Total
 

@@ -202,6 +202,17 @@ import JPreservationSwitchFall
 import JPreservationSwitchMerge
 import JPreservationSwitchFinish
 import JPreservationSwitchEntry
+import JPreservationBridgeMark
+import JPreservationBridgeSelector
+import JPreservationBridgeSegment
+import JPreservationBridgeTable
+import JPreservationBridgeSearch
+import JPreservationBridgeSwitch
+import JPreservationBridgeSwitchShell
+import JPreservationBridgeSwitchModern
+import JPreservationBridgeSwitchRead
+import JPreservationBridgeSwitchExamples
+import JPreservationBridgeSwitchUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1535,3 +1546,75 @@ import JPreservationSwitchEntry
 #print axioms JsProof.JSCert.Typed.Invariant.Switch.plain_begin
 #print axioms JsProof.JSCert.Typed.Invariant.Switch.default_begin
 #print axioms JsProof.JSCert.Typed.Invariant.Switch.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.skip
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.step
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.left
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.right
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.assoc
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.append
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.normal_result
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.valid
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.report
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.regular
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.jump
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.updated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.filled
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Selector.source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Selector.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Selector.fetched
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Selector.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Selector.test
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Selector.yes
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Selector.no
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.branch_plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Line.plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Line.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Line.runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Segment.block
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Segment.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Segment.runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Segment.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Segment.exact
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Row.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.pack_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Row.source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.table_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.table_code
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.table_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.choose
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.no_more
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.remaining
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.at_match
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.searching
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.plain_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.finished
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.selector_runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Valid.raw
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Valid.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Plain.valid
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Valid.raw_loop
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Valid.loop_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.resume
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.finished_value
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Valid.legacy
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.visited
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.value_now
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.proceed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Mark.done_now
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Valid.run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Valid.loop_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Valid.law
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.Decoder.sound
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.complete_sound
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.prior_unchanged
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.expected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.compared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.duplicate_first
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.visits_later
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.rejects_dead_continue
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.rejects_suffix
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.rejects_rounded
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.last_key
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.all_agreement
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Cases.replay_all

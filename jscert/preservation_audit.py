@@ -88,6 +88,10 @@ MODULES = (
     "JPreservationSwitch", "JPreservationSwitchInput", "JPreservationSwitchFields",
     "JPreservationSwitchReport", "JPreservationSwitchSearch", "JPreservationSwitchFall",
     "JPreservationSwitchMerge", "JPreservationSwitchFinish", "JPreservationSwitchEntry",
+    "JPreservationBridgeMark", "JPreservationBridgeSelector", "JPreservationBridgeSegment",
+    "JPreservationBridgeTable", "JPreservationBridgeSearch", "JPreservationBridgeSwitch",
+    "JPreservationBridgeSwitchShell", "JPreservationBridgeSwitchModern", "JPreservationBridgeSwitchRead",
+    "JPreservationBridgeSwitchExamples", "JPreservationBridgeSwitchUse",
 )
 
 

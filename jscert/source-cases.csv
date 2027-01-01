@@ -26,6 +26,12 @@ completionFlow,test/language/statements/if/cptn-no-else-true-abrupt-empty.js,94b
 completionFlow,test/language/statements/if/cptn-no-else-true-nrml.js,2dd098d9167f12a535293c7deb5ee208e6289ea1b054228e1bdf23f1f5b0fd14,FT,FT
 completionFlow,test/language/statements/labeled/cptn-break.js,cb08236a1a8f862802cb2dac13895705d35a72b6705fa83530d8f8626c01076f,T,T
 completionFlow,test/language/statements/labeled/cptn-nrml.js,ea13f4c384ab874d7808ada7fc88d967afe3a726092b2dc8cc05cc1a210bc3d7,T,T
+completionFlow,test/language/statements/switch/cptn-abrupt-empty.js,c54a1c8216c82b443fa55ffc25bdac7728fac1e5ebae5bba9b00d39ce68ff30c,F,F
+completionFlow,test/language/statements/switch/cptn-no-dflt-match-abrupt-empty.js,0e9f332613b10bad29174f12cd2787017c8fcff70a75946e5704d78178c3302d,FTFT,FTFT
+completionFlow,test/language/statements/switch/cptn-no-dflt-match-fall-thru-abrupt-empty.js,de552d163ff437124534488da95ac75abcd2ffccf2bbd58557ab7f7aaf858af0,TTTTTT,TTTTTT
+completionFlow,test/language/statements/switch/cptn-no-dflt-match-fall-thru-nrml.js,b69edb93c199a4b2e4b8dc56f735395d6b0fb99ddcd677c3e5384d82d648cf86,TTT,TTT
+completionFlow,test/language/statements/switch/cptn-no-dflt-match-final.js,54a41bc9e986b74324fdc6b250e94d2c0039460fb8e78bb1e8c2666dc0891365,FTFTFT,FTFTFT
+completionFlow,test/language/statements/switch/cptn-no-dflt-no-match.js,e5fe4345003b20ad5a9ed928782d66cc559d356d768a0079f15955e16888b781,FF,FF
 completionFlow,test/language/statements/try/cptn-catch.js,f7de3b6dc00c3891ad10fbf4ca88a14a4be01a2b0e684c1b92e107421449c432,FT,FT
 completionFlow,test/language/statements/try/cptn-finally-from-catch.js,1c9053ba0c444224b5f65a65f2746b920eb9d63cae14dc9c7c7e5dcd493644e2,FTFT,FTFT
 completionFlow,test/language/statements/try/cptn-finally-skip-catch.js,0bb64a4a5a88dd339275edd2e62b35b881f6162603b970917f55aaf2bdbbfb54,FFFFTTTT,FFFFTTTT

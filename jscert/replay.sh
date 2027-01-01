@@ -35,7 +35,7 @@ cmp review.csv ../review.csv
 python3 routes.py
 python3 initialproof.py
 python3 computations.py
-for f in JRoute{0..5}.lean JStatic.lean JInitialProof.lean JProof*.lean JTotalAudit.lean JChecked.lean JCheckedAudit.lean totality.csv; do cmp "$f" "../$f"; done
+for f in JRoute{0..5}.lean JRouteIndex.lean JRouteAudit.lean JStatic.lean JInitialProof.lean JProof*.lean JTotalAudit.lean JChecked.lean JCheckedAudit.lean totality.csv; do cmp "$f" "../$f"; done
 python3 calls.py
 python3 sites_proofs.py
 for f in JSite*.lean sites-*.csv; do cmp "$f" "../$f"; done
@@ -54,6 +54,7 @@ python3 source_coercion.py --write
 python3 source_string.py --write
 python3 source_replay.py --write
 python3 source_numeric.py --write
+python3 source_index.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"
 python3 flow_audit.py
