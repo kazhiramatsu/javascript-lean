@@ -8,7 +8,7 @@ set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
 set_option Elab.async false
 
-variable {base : T}
+variable {base : Watch}
 
 theorem computed {k : String} {xs : List T} {t : T}
     (rt : route k xs.length = some (k,xs.length,"compute"))
@@ -59,10 +59,10 @@ theorem alt1 (f : E .t_specfn) (x : E .t_value)
     (ok : (F.alt1 f x).val.ok = true) : Control base (F.alt1 f x).val :=
   apply (f:=f.val) x (Stored.typed f.property) ok
 
-theorem start (eq : base = initial) : Retains base F.state_initial_0.val := by
-  cases eq
-  change Retains initial (op {} "state_initial" [])
+theorem start (eq : base.root = initial) : Retains base F.state_initial_0.val := by
+  change Retains base (op {} "state_initial" [])
   rw [Invariant.compute_eq (v:=initial) r983 rfl rfl]
-  exact Retains.refl _
+  rw [← eq]
+  exact Retains.identity _
 
 end JsProof.JSCert.Typed.Reach

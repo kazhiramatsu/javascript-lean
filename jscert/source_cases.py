@@ -99,6 +99,41 @@ theorem assignment_compared (cfg : JsProof.JSCert.Concrete.Input)
 CMP = "JsProof.JSCert.Typed.Invariant.Script.Comparison"
 
 
+STRICT_ONLY = frozenset({
+    "test/language/statements/for/cptn-decl-expr-iter.js",
+    "test/language/statements/for/cptn-decl-expr-no-iter.js",
+    "test/language/statements/for/cptn-expr-expr-iter.js",
+})
+
+
+def mutable(case):
+    # The same pinned Case0.proved still covers both modes. The additional
+    # derivation relies on the fresh declarative environment of strict eval.
+    bridge = f"{CMP}.Mutable"
+    values = ", ".join("some true" if b == "T" else "some false" for b in case["strict"])
+    return f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) :
+    ∃ events target, {bridge}.Evidence cfg (script true raw) proposal.2 events target :=
+  {bridge}.replay_all cfg bind comment lex parse evaluated
+theorem strict_scope :
+    {bridge}.covered true proposal.2 = true := by kernel_rfl
+theorem strict_verdicts :
+    proposal.2.map ({bridge}.allAgreement true) = [{values}] := by kernel_rfl
+open JsProof.JSCert.Typed.Invariant JsProof.JSCert.Typed.Invariant.Script
+theorem strict_sequence (cfg : JsProof.JSCert.Concrete.Input) :
+    ∃ events target last, {bridge}.Evidence cfg (script true raw) proposal.2 events target ∧
+      {bridge}.History ({bridge}.configuration cfg proposal.2)
+        (Global.entry true) Local.strictRoot {{}} proposal.2 events target last ∧
+      {bridge}.Each ({bridge}.configuration cfg proposal.2)
+        (Global.entry true) 1 proposal.2 events last ∧
+      target.globals = [] ∧ Local.FreshEval last (Global.entry true) (1 + proposal.2.length) ∧
+      last.val.atN 0 = JsProof.JSCert.Typed.F.state_initial_0.val.atN 0 := by
+  obtain ⟨events,target,evidence⟩ := replay cfg
+  obtain ⟨last,chain⟩ := evidence.chain strict_scope
+  obtain ⟨closed,fresh,heap,_⟩ := chain.frame
+  exact ⟨events,target,last,evidence,chain,chain.each,closed,fresh,heap⟩
+"""
+
+
 def completions(case):
     # The expected vectors are observations to be proved by reduction.
     # A missing comparison cannot be counted as either true or false.
@@ -148,9 +183,20 @@ ADAPTERS = {
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
 ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
-                                     "completionComparisons", completions, 41)
+                                     "completionComparisons", completions, 41 + len(STRICT_ONLY))
 ADAPTERS["completionFlowSloppy"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
                                            "completionComparisons", completions, 2, MODES[:1])
+
+
+MUTABLE = Adapter("JPreservationBridgeMutableUse", "ReplayInvocation",
+                  "completionComparisons", mutable, len(STRICT_ONLY), MODES[1:])
+
+
+def comparison(case):
+    if case["path"] in STRICT_ONLY:
+        require(case["profile"] == "completionFlow", "unexpected profile for strict comparison")
+        return MUTABLE
+    return ADAPTERS[case["profile"]]
 
 
 def manifest(path):
@@ -159,8 +205,9 @@ def manifest(path):
     require(Counter(c["profile"] for c in rows) == {k: v.count for k, v in ADAPTERS.items()},
             "wrong profile totals")
     require(len(set(c["path"] for c in rows)) == len(rows), "repeated Test262 input")
+    require(STRICT_ONLY.issubset(c["path"] for c in rows), "missing strict-only comparison")
     for c in rows:
-        modes = dict(ADAPTERS[c["profile"]].modes)
+        modes = dict(comparison(c).modes)
         require(set(c) == {"profile", "path", "sha256", "sloppy", "strict"} and
                 re.fullmatch(r"test/[\w./-]+\.js", c["path"]) and ".." not in c["path"] and
                 re.fullmatch("[0-9a-f]{64}", c["sha256"]) and
@@ -181,7 +228,7 @@ def snapshot(root, adapter):
 def generate(root, registration, case, *, adapter=None):
     """Instantiate the pinned template and append a separately audited proof."""
     profile = case["profile"]
-    a = adapter if adapter is not None else ADAPTERS[profile]
+    a = adapter if adapter is not None else comparison(case)
     require(registration["phase"] == "positive" and registration["template_audits"] == "proved",
             f"unexpected source theorem for {profile}")
     template = checked(root / (registration["template"] + ".lean"), registration["template_sha256"])
@@ -228,9 +275,13 @@ def failure_vectors(work, cmd, source):
     if not sep:
         return ""
     output = [prefix]
-    sloppy_only = f"{CMP}.WithScopes.complete.Each" in source
-    bridge = f"{CMP}.WithScopes" if sloppy_only else f"{CMP}.Counted"
-    for label, strict in (MODES[:1] if sloppy_only else MODES):
+    if f"{CMP}.Mutable.Evidence" in source:
+        bridge, modes = f"{CMP}.Mutable", MUTABLE.modes
+    elif f"{CMP}.WithScopes.complete.Each" in source:
+        bridge, modes = f"{CMP}.WithScopes", MODES[:1]
+    else:
+        bridge, modes = f"{CMP}.Counted", MODES
+    for label, strict in modes:
         expr = f"proposal.2.map ({bridge}.allAgreement {strict})"
         _, found, suffix = source.partition(f"theorem {label}_verdicts :\n    {expr} = ")
         if not found:
@@ -275,7 +326,7 @@ def run(js, suite):
         checked(suite / "harness" / name, digest)
     rows = manifest(HERE / "source-cases.csv")
     registry = registrations()
-    results = []
+    results, partial = [], []
     with TemporaryDirectory(dir=HERE) as directory, (HERE / "source-cases.log").open("w", encoding="utf-8") as log:
         work = Path(directory)
         for row in rows:
@@ -287,21 +338,36 @@ def run(js, suite):
             audits = check_case(work, text, names, raw)
             digest = sha256(text.encode("utf-8")).hexdigest()
             log.write(f"{profile} {path} {digest}\n{audits}")
-            for mode, _ in ADAPTERS[profile].modes:
+            adapter = comparison(row)
+            pinned_modes = ADAPTERS[profile].modes
+            dest = partial if adapter.modes != pinned_modes else results
+            for mode, _ in adapter.modes:
                 vector = row[mode]
                 # The pinned theorem certifies each modern assertion. Its
                 # legacy comparison is a separate, kernel-checked vector.
-                results.append([profile, path, row["sha256"], mode, "T" * len(vector),
-                                vector, len(vector), vector.count("T"), vector.count("F"), digest])
+                dest.append([profile, path, row["sha256"], mode, "T" * len(vector),
+                             vector, len(vector), vector.count("T"), vector.count("F"), digest])
+    require({r[1] for r in partial} == STRICT_ONLY and len(partial) == len(STRICT_ONLY)
+            and all(r[3] == "strict" for r in partial), "wrong strict-only comparison scope")
+    columns = ["profile", "path", "sha256", "mode", "modern", "legacy",
+               "modern_agreements", "legacy_agreements", "legacy_differences", "case_sha256"]
     with (HERE / "source-cases-results.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
-        writer.writerow(["profile", "path", "sha256", "mode", "modern", "legacy",
-                         "modern_agreements", "legacy_agreements", "legacy_differences", "case_sha256"])
+        writer.writerow(columns)
         writer.writerows(results)
-    print("Test262 paired sources", len(rows), "modes", len(results),
+    with (HERE / "source-cases-partial-results.csv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow([*columns, "pinned_modes", "comparison_scope", "uncompared_mode"])
+        for result in partial:
+            writer.writerow([*result, "sloppy strict", "strict only", "sloppy"])
+    print("Test262 paired sources", len({r[1] for r in results}), "modes", len(results),
           "modern agreements", sum(r[6] for r in results),
           "legacy agreements", sum(r[7] for r in results),
           "legacy differences", sum(r[8] for r in results))
+    print("Test262 partial sources", len(partial), "pinned modes both, paired strict only",
+          "modern agreements", sum(r[6] for r in partial),
+          "legacy agreements", sum(r[7] for r in partial),
+          "legacy differences", sum(r[8] for r in partial))
 
 
 if __name__ == "__main__":

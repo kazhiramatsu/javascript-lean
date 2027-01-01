@@ -85,13 +85,16 @@ theorem modifiedKnown {s l : T} (f : Objects.Object → Objects.Object)
     rw [bad] at clean
     simp [Concrete.modify,T.atN,T.args,T.ok] at clean
 
+theorem envRead {s : State} {l : E .t_env_loc} {e : E .t_env_record}
+    (read : holds (F.env_record_binds_3 s l e)) : getKey (s.val.atN 1) l.val = e.val :=
+  (T.beq_iff _ _).mp ((Arguments.accepts (xs:=[s.val,l.val,e.val])
+    (b:=getKey (s.val.atN 1) l.val == e.val) r179 rfl).mp read).2
+
 theorem envKnown {s : State} {l : E .t_env_loc} {e : E .t_env_record}
     (read : holds (F.env_record_binds_3 s l e)) : Bound (s.val.atN 1) l.val := by
   by_cases h : Bound (s.val.atN 1) l.val
   · exact h
-  · have found : getKey (s.val.atN 1) l.val = e.val :=
-      (T.beq_iff _ _).mp ((Arguments.accepts (xs:=[s.val,l.val,e.val])
-        (b:=getKey (s.val.atN 1) l.val == e.val) r179 rfl).mp read).2
+  · have found := envRead read
     rw [getKey_missing h] at found
     have stored : Stored.EnvEntry e.val := Stored.typed e.property
     have ne {v : T} (a : Stored.EnvEntry v) : absent ≠ v := by
@@ -100,6 +103,10 @@ theorem envKnown {s : State} {l : E .t_env_loc} {e : E .t_env_record}
       · exact (by decide : "None" ≠ "env_record_decl") eq
       · exact (by decide : "None" ≠ "env_record_object") eq
     exact (ne stored found).elim
+
+theorem isDeclaration {e : E .t_decl_env_record}
+    (ok : (F.env_record_decl_1 e).val.ok = true) : (F.env_record_decl_1 e).val = envDecl e.val :=
+  Invariant.node_eq (k:="env_record_decl") (xs:=[e.val]) r180 (Site.inputs "env_record_decl" [e.val] ok)
 
 theorem declared {m k : T} (h : ((getKey m k).tag == "env_record_decl") = true) :
     Bound m k := by

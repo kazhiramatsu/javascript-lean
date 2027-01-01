@@ -9,7 +9,7 @@ set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
 set_option Elab.async false
 
-variable {root : T}
+variable {root : Watch}
 
 theorem move {s t : State} (eq : s = t) (h : Retains root t.val) : Retains root s.val :=
   eq.symm ▸ h
@@ -22,11 +22,11 @@ theorem put (s : State) (hs : s.val.ok = true) (l v : T) (p : Retains root s.val
   exact p.store l v live (fun _ _ => ⟨hv,same⟩)
 
 theorem bind (s : State) (hs : s.val.ok = true) (l v : T) (p : Retains root s.val)
-    (live : Bound (s.val.atN 1) l) :
+    (live : Bound (s.val.atN 1) l) (step : Edited (getKey (s.val.atN 1) l) v) :
     Retains root (envWrite s.val l v) := by
   obtain ⟨_,_,_,eq,_,_⟩ := Stored.Frame.isLive (Stored.typed s.property) hs
-  rw [eq] at p live ⊢
-  exact p.env l v live
+  rw [eq] at p live step ⊢
+  exact p.env l v live step
 
 theorem objectWrite (s : State) (l : E .t_object_loc) (o : E .t_object)
     (same : o.val.ok = true → Bound (s.val.atN 0) l.val ∧ Keeps (getObj s.val l.val) o.val)
@@ -40,12 +40,13 @@ theorem objectWrite (s : State) (l : E .t_object_loc) (o : E .t_object)
 
 theorem environmentWrite (s : State) (l : E .t_env_loc) (e : E .t_env_record)
     (live : Bound (s.val.atN 1) l.val)
+    (step : e.val.ok = true → Edited (getKey (s.val.atN 1) l.val) e.val)
     (ok : (F.env_record_write_3 s l e).val.ok = true) (p : Retains root s.val) :
     Retains root (F.env_record_write_3 s l e).val := by
   change Retains root (op {} "env_record_write" [s.val,l.val,e.val])
   have ready := Site.inputs "env_record_write" [s.val,l.val,e.val] ok
   rw [Invariant.compute_eq (v:=envWrite s.val l.val e.val) r182 ready rfl]
-  exact bind s (Site.first ready) _ _ p live
+  exact bind s (Site.first ready) _ _ p live (step (Site.first (Site.rest (Site.rest ready))))
 
 theorem declarationWrite (s : State) (l : E .t_env_loc) (k : E .t_string)
     (m : E .t_mutability) (v : E .t_value)
@@ -58,19 +59,23 @@ theorem declarationWrite (s : State) (l : E .t_env_loc) (k : E .t_string)
   rw [Invariant.compute_eq (v:=if e.tag == "env_record_decl" then envWrite s.val l.val next else s.val)
     r183 ready rfl]
   split
-  next isDecl => exact bind s (Site.first ready) _ _ p (declared isDecl)
+  next isDecl =>
+    exact bind s (Site.first ready) _ _ p (declared isDecl)
+      (.inr ⟨beq_iff_eq.mp isDecl,_,rfl⟩)
   · exact p
 
 theorem branch (t s : State) (l : E .t_env_loc) (env : E .t_decl_env_record)
     (k : E .t_string) (m : E .t_mutability) (b : E .t_bool)
-    (live : Bound (s.val.atN 1) l.val) (ok : t.val.ok = true)
+    (live : Bound (s.val.atN 1) l.val ∧
+      (getKey (s.val.atN 1) l.val).tag = "env_record_decl") (ok : t.val.ok = true)
     (guarded : choose (m = F.mutability_deletable_0)
       (t = F.env_record_write_3 s l (F.decl_env_record_rem_2 env k) ∧ b = F.true_0)
       (t = s ∧ b = F.false_0)) (p : Retains root s.val) : Retains root t.val := by
   unfold choose at guarded
   split at guarded
   · obtain ⟨rfl,_⟩ := guarded
-    exact environmentWrite s l _ live ok p
+    exact environmentWrite s l _ live.1 (fun good =>
+      .inr ⟨live.2,_,isDeclaration good⟩) ok p
   · exact move guarded.1 p
 
 theorem changed {k : String} {xs : List T} {s : State} {l v t : T}

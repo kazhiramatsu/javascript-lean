@@ -13,13 +13,13 @@ set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
 set_option Elab.async false
 
-variable {cfg : Input} {p r : Execution.Needs} {g q : Judgment} {base : T}
+variable {cfg : Input} {p r : Execution.Needs} {g q : Judgment} {base : Watch}
 
-def Contract (base : T) (need : Execution.Needs) : Prop :=
+def Contract (base : Watch) (need : Execution.Needs) : Prop :=
   ∀ g, need g → NoSymbols.Ready g →
     NoSymbols.Delivered g ∧ (Entry base g → Return base g)
 
-def Interface (base : T) (need : Execution.Needs) (g : Judgment) : Prop :=
+def Interface (base : Watch) (need : Execution.Needs) (g : Judgment) : Prop :=
   need g ∧ NoSymbols.Ready g ∧ Entry base g ∧ NoSymbols.Delivered g ∧ Return base g
 
 theorem vacant : Contract base (fun _ => False) := fun _ impossible => impossible.elim

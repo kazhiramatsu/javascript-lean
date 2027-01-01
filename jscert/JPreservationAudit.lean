@@ -331,6 +331,18 @@ import JPreservationBridgeMutableRun
 import JPreservationBridgeMutablePlan
 import JPreservationBridgeMutableAnnotation
 import JPreservationBridgeMutableFile
+import JPreservationBridgeMutableWork
+import JPreservationBridgeMutableReceipt
+import JPreservationBridgeMutableWorld
+import JPreservationBridgeMutableModern
+import JPreservationBridgeMutableRead
+import JPreservationBridgeMutableInput
+import JPreservationBridgeMutablePair
+import JPreservationBridgeMutableChain
+import JPreservationBridgeMutableEach
+import JPreservationBridgeMutableEvidence
+import JPreservationBridgeMutableExamples
+import JPreservationBridgeMutableUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2380,3 +2392,44 @@ import JPreservationBridgeMutableFile
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.original
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.annotated
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.declared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.prepare
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Work.frame
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Work.later
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Receipt.restart
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Work.receipt
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.call
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.configured
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.reserve
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.setup
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.last_read
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.final_read
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.log
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.unrelated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.resume
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.update_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.evaluates
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.decoded
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Shared.names
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.selected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.agreement
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.configured
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.modern_step
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.step_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.history
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.History.frame
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.History.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Evidence.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.replay
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.expected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.selected_all
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.compared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.reject_sloppy
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.reject_changed_test
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.reject_wrong_variable
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.reject_skipped_update
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.reject_script_variable
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.reject_extra_statement
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.checked_history
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.replay_all
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.repeated

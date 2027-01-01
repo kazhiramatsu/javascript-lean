@@ -19,6 +19,7 @@ BASE = "JSiteReach"
 TABLE = "sites-reach.csv"
 SLOTS = BASE + "Slots"
 WIDTH = 2
+BUCKETS = 19
 
 
 def header(imports, extra=""):
@@ -46,6 +47,24 @@ def control(t):
     return t in {".t_ext_expr", ".t_ext_stat", ".t_ext_prog", ".t_expr", ".t_stat", ".t_prog"} or t.startswith("(.request ")
 
 
+def bucket(key):
+    return len(key.encode("utf-8")) % BUCKETS
+
+
+def bucket_unit():
+    # Keep the JOut order within every group. Exposure of these lists
+    # is justified by kernel equalities to a filter over all 303 slots.
+    rows = [[] for _ in range(BUCKETS)]
+    for k, (i, b) in positions().items():
+        rows[bucket(k)].append(f'("{k}",{i},{b})')
+    lines = header([BASE + "Bucket"])
+    for i, table in enumerate(rows):
+        values = ",\n  ".join(table)
+        lines.extend([f"def rows{i} : List Row := [\n  {values}]",
+                      f"theorem bucket{i} : narrowed {i} = rows{i} := by decide +kernel", ""])
+    return "\n".join([*lines, f"end {NS}", ""])
+
+
 def markers():
     plans = positions()
     routes = {key(r): i for i, r in enumerate(calls.table("operations.csv"))}
@@ -60,7 +79,8 @@ def markers():
             slot = f'(some ("{k}",{i},{b}))'
         ns = str(nest(r))
         n = routes[key(r)]
-        line = f'theorem marker{n} : Index "{k}" {slot} {ns} := by decide +kernel'
+        line = (f'theorem marker{n} : Index "{k}" {slot} {ns} := '
+                f'indexed bucket{bucket(k)} (by decide +kernel)')
         calls.require(n not in result or result[n] == line, f"overloaded control slot {key(r)}")
         result[n] = line
     return result
@@ -71,7 +91,7 @@ def slot_units(used):
     calls.require(len(entries) == len(used), "missing marker")
     for i in range(0, len(entries), 100):
         name = SLOTS + str(i // 100)
-        yield name, "\n".join([*header([BASE + "Control"]), *entries[i:i + 100], f"end {NS}", ""])
+        yield name, "\n".join([*header([BASE + "Buckets"]), *entries[i:i + 100], f"end {NS}", ""])
 
 
 WRAPS = {"out_ter_2": "outState", "out_void_1": "outVoid", "specret_val_2": "specret",
@@ -312,7 +332,7 @@ class Plan:
         elif self.name == "red_spec_env_record_delete_binding_1_decl_indom" and h == "g2":
             t = self.api.Expr("v7", [])
             s = self.api.Expr("v2", [])
-            live = "(deleteBound v2 v4 v5 (F.env_record_decl_1 v6) i3 origin.1 origin.2)"
+            live = "(deleteBound v2 v4 v5 v6 i3 origin.1 origin.2)"
             proof = f"branch v7 v2 v4 v6 v5 v0 v8 {live} {self.clean(t)} {h} {self.known(s)}"
             self.bind(t, "Retains", proof, "conditional")
 
@@ -423,15 +443,15 @@ def blocks(api, revised=Path("JExecution.lean")):
 AUDIT = BASE + "Audit"
 RULES = BASE + "Rules"
 TREE = BASE + "Tree"
-MANUAL = [BASE + suffix for suffix in ("Maps", "Supply", "", "Delta", "Update", "Write", "Alloc", "Post", "Control",
-                                        "Source", "Apply", "Transfer", "Entry")]
+MANUAL = [BASE + suffix for suffix in ("Maps", "Supply", "Cell", "", "Delta", "Update", "Write", "Alloc", "Post", "Control",
+                                        "Source", "Apply", "Transfer", "Entry", "Bucket")]
 
 
 def statement(name, target):
     elim = " by\n  cases step with" if target == "Applies" else (
         f"\n  Execution.{target}.rec (motive := fun g xs _ => Transfer base g xs)")
     return [f"theorem {name} {{cfg : Input}} {{g : Judgment}} {{xs : List Judgment}}",
-            f"    (base : T) (step : Execution.{target} cfg g xs) : Transfer base g xs :={elim}"]
+            f"    (base : Watch) (step : Execution.{target} cfg g xs) : Transfer base g xs :={elim}"]
 
 
 def generate(api):
@@ -443,6 +463,7 @@ def generate(api):
                           proof=f"{NS}.transfer{family}"))
     families = [f"Family{i:02d}" for i in range(40)]
     calls.require(list(groups) == families, "unexpected family order")
+    units[BASE + "Buckets.lean"] = bucket_unit()
     slots = []
     for name, text in slot_units(marks):
         slots.append(name)
@@ -461,7 +482,7 @@ def generate(api):
                                       *dispatch, "", f"end {NS}", ""])
     return units, index
 
-AFTER = [TREE, BASE + "States", BASE + "Life"]
+AFTER = [TREE, BASE + "States", BASE + "Life", BASE + "Watch", BASE + "Branches", BASE + "History"]
 
 
 def build(api):

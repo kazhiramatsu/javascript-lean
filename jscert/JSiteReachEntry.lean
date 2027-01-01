@@ -34,6 +34,11 @@ theorem embeddedChecked (sig : Signature k ts a)
   split at hit <;> simp at hit
   all_goals first | exact hit ▸ rfl | rcases hit with rfl|rfl <;> rfl
 
+theorem computedOnly {n : Nat}
+    (computed : route k n = some (k,n,"compute"))
+    (node : route k n = some (k,n,"node")) : False :=
+  (by decide : "compute" ≠ "node") (congrArg (fun t => t.2.2) (Option.some.inj (computed.symm.trans node)))
+
 theorem locationBound (h : Invariant.Code s .t_env_loc x) : Bound (s.atN 1) x := by
   cases h with
   | source src => cases src; contradiction
@@ -41,14 +46,30 @@ theorem locationBound (h : Invariant.Code s .t_env_loc x) : Bound (s.atN 1) x :=
   | environment hit => exact hit
   | node sig rt _ =>
     cases sig <;> rename_i group <;> cases group
-    change route "env_loc_global_env_record" 0 = some ("env_loc_global_env_record",0,"node") at rt
-    rw [r178] at rt
-    exact (by decide : some ("env_loc_global_env_record",0,"compute") ≠
-      some ("env_loc_global_env_record",0,"node")) rt |>.elim
-    change route "unsome_default" 2 = some ("unsome_default",2,"node") at rt
-    rw [r1013] at rt
-    exact (by decide : some ("unsome_default",2,"compute") ≠
-      some ("unsome_default",2,"node")) rt |>.elim
+    · exact (computedOnly r178 rt).elim
+    · exact (computedOnly r1013 rt).elim
+
+/-- Empty declarations are available to Has, not to the code grammar.
+    Constructing a typed argument alone is insufficient for InputOK. -/
+theorem noDeclaration (h : Invariant.Code s .t_decl_env_record x) : False := by
+  cases h with
+  | source src => cases src; contradiction
+  | answer ans => cases ans
+  | node sig rt _ =>
+    cases sig <;> rename_i group <;> cases group
+    · exact computedOnly r157 rt
+    · exact computedOnly r1013 rt
+
+theorem recordInput (h : Invariant.Code s .t_env_record x) : x.tag ≠ "env_record_decl" := by
+  cases h with
+  | source src => cases src; contradiction
+  | answer ans => cases ans
+  | node sig rt args =>
+    cases sig <;> rename_i group <;> cases group
+    · exact (computedOnly r1013 rt).elim
+    · cases args with
+      | args inner _ => exact (noDeclaration inner).elim
+    · exact (by decide : "env_record_object" ≠ "env_record_decl")
 
 theorem deleteInput (sig : Signature k ts a) (rt : route k ts.length = some (k,ts.length,"node"))
     (visible : channel a = true) (args : Invariant.Codes s ts xs) : Gate s (.node k xs) := by
@@ -65,7 +86,13 @@ theorem deleteInput (sig : Signature k ts a) (rt : route k ts.length = some (k,t
       rw [read] at this
       exact this
     rfl
-  exact locationBound (project (k:=deletion) args ty).2
+  have value : ts[2]? = some .t_env_record := by
+    suffices (expected deletion 1 .t_expr).bind (fun types => types[2]?) = some .t_env_record by
+      rw [read] at this
+      exact this
+    rfl
+  exact ⟨locationBound (project (k:=deletion) args ty).2,
+    recordInput (project (k:=deletion) args value).2⟩
 
 def Prepared (s x : T) : Prop :=
   (Direct s x ∧ Gate s x) ∧ ∀ i ∈ embedded x.tag, Invariant.Code s .t_ext_expr (x.atN i)

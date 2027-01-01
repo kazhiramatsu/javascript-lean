@@ -27,7 +27,7 @@ set_option backward.match.sparseCases false
 set_option Elab.async false
 
 theorem transferRule {cfg : Input} {g : Judgment} {xs : List Judgment}
-    (base : T) (step : Execution.Applies cfg g xs) : Transfer base g xs := by
+    (base : Watch) (step : Execution.Applies cfg g xs) : Transfer base g xs := by
   cases step with
   | useFamily00 r => exact transferFamily00 base r
   | useFamily01 r => exact transferFamily01 base r

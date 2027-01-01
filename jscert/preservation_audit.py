@@ -140,6 +140,10 @@ MODULES = (
     "JPreservationForBinding", "JPreservationForFlip", "JPreservationBridgeMutableSyntax",
     "JPreservationBridgeMutableTree", "JPreservationBridgeMutableRun", "JPreservationBridgeMutablePlan",
     "JPreservationBridgeMutableAnnotation", "JPreservationBridgeMutableFile",
+    "JPreservationBridgeMutableWork", "JPreservationBridgeMutableReceipt", "JPreservationBridgeMutableWorld",
+    "JPreservationBridgeMutableModern", "JPreservationBridgeMutableRead", "JPreservationBridgeMutableInput",
+    "JPreservationBridgeMutablePair", "JPreservationBridgeMutableChain", "JPreservationBridgeMutableEach",
+    "JPreservationBridgeMutableEvidence", "JPreservationBridgeMutableExamples", "JPreservationBridgeMutableUse",
 )
 
 

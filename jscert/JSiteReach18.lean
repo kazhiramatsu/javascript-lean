@@ -14,7 +14,7 @@ set_option backward.match.sparseCases false
 set_option Elab.async false
 
 theorem transferFamily18 {cfg : Input} {g : Judgment} {xs : List Judgment}
-    (base : T) (step : Execution.Family18 cfg g xs) : Transfer base g xs :=
+    (base : Watch) (step : Execution.Family18 cfg g xs) : Transfer base g xs :=
   Execution.Family18.rec (motive := fun g xs _ => Transfer base g xs)
   (fun v0 v1 v2 _v3 v4 v5 v6 _v7 v8 _entry _result origin prior => by
     have p1 : Post base (.expr v1 v2 (F.spec_object_has_prop_2 v6 v4) v0) := firstChild prior
@@ -46,7 +46,7 @@ theorem transferFamily18 {cfg : Input} {g : Judgment} {xs : List Judgment}
   (fun v0 v1 v2 _v3 v4 v5 v6 v7 v8 g1 g2 entry result origin _prior => by
     have i1 : v2.val.ok = true := entry.1
     have i3 : (@F.spec_env_record_delete_binding_1_3 v4 v5 (@F.env_record_decl_1 v6)).val.ok = true := entry.2.2
-    have z3 : Retains base v7.val := branch v7 v2 v4 v6 v5 v0 v8 (deleteBound v2 v4 v5 (F.env_record_decl_1 v6) i3 origin.1 origin.2) (transfer (branchValue (branchAnd g2).1) (alternatives (v0 = (F.mutability_deletable_0)) (@F.env_record_write_3 v2 v4 (@F.env_record_decl_1 (@F.decl_env_record_rem_2 v6 v5))) v2 (by exact (@total_env_record_write_3 v2 v4 (@F.env_record_decl_1 (@F.decl_env_record_rem_2 v6 v5)) i1 (Witness.total v4 rfl) (@total_env_record_decl_1 (@F.decl_env_record_rem_2 v6 v5) (@total_decl_env_record_rem_2 v6 v5 (first (inputs "decl_env_record_binds" [v6.val,v5.val,v0.val,v1.val] (positive g1))) (first (rest (inputs "decl_env_record_binds" [v6.val,v5.val,v0.val,v1.val] (positive g1))))).2).2 (by rw [widthState v2 (Stored.stateFits v2 i1)]; decide)).2) i1)) g2 origin.1
+    have z3 : Retains base v7.val := branch v7 v2 v4 v6 v5 v0 v8 (deleteBound v2 v4 v5 v6 i3 origin.1 origin.2) (transfer (branchValue (branchAnd g2).1) (alternatives (v0 = (F.mutability_deletable_0)) (@F.env_record_write_3 v2 v4 (@F.env_record_decl_1 (@F.decl_env_record_rem_2 v6 v5))) v2 (by exact (@total_env_record_write_3 v2 v4 (@F.env_record_decl_1 (@F.decl_env_record_rem_2 v6 v5)) i1 (Witness.total v4 rfl) (@total_env_record_decl_1 (@F.decl_env_record_rem_2 v6 v5) (@total_decl_env_record_rem_2 v6 v5 (first (inputs "decl_env_record_binds" [v6.val,v5.val,v0.val,v1.val] (positive g1))) (first (rest (inputs "decl_env_record_binds" [v6.val,v5.val,v0.val,v1.val] (positive g1))))).2).2 (by rw [widthState v2 (Stored.stateFits v2 i1)]; decide)).2) i1)) g2 origin.1
     exact ⟨((Reach.outState v7 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 v8)))) result).mpr z3), noMore⟩)
   (fun v0 _v1 _v2 _v3 _v4 _g1 _entry result origin _prior => by
     exact ⟨((Reach.outState v0 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.true_0))))) result).mpr origin.1), noMore⟩)
@@ -165,7 +165,7 @@ theorem transferFamily18 {cfg : Input} {g : Judgment} {xs : List Judgment}
   step
 
 theorem transferFamily19 {cfg : Input} {g : Judgment} {xs : List Judgment}
-    (base : T) (step : Execution.Family19 cfg g xs) : Transfer base g xs :=
+    (base : Watch) (step : Execution.Family19 cfg g xs) : Transfer base g xs :=
   Execution.Family19.rec (motive := fun g xs _ => Transfer base g xs)
   (fun _v0 v1 v2 v3 v4 entry _result origin prior => by
     have i3 : (@F.spec_entering_func_code_4_2 (@F.out_void_1 v1) v3).val.ok = true := entry.2.2

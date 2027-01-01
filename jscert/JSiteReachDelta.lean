@@ -13,7 +13,7 @@ set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
 set_option Elab.async false
 
-variable {root s : T} {n m i : Nat}
+variable {root s : T} {base : Watch} {n m i : Nat}
 
 def Additional (root s : T) (i : Nat) :=
   ¬ Bound (root.atN 0) (address i) ∧ ¬ Bound (root.atN 1) (index i) ∧
@@ -42,8 +42,8 @@ theorem additional_iff (a : Allocation root n) (b : Allocation s m) :
     · exact .inr ⟨env,fun obj => split.mp obj env⟩
     · exact .inl ⟨split.mpr env,env⟩
 
-theorem Retains.objects_iff (h : Retains root s) (a : Allocation root n) (b : Allocation s m) (k : T) :
-    Bound (s.atN 0) k ↔ Bound (root.atN 0) k ∨
+theorem Retains.objects_iff (h : Retains base s) (a : Allocation base.root n) (b : Allocation s m) (k : T) :
+    Bound (s.atN 0) k ↔ Bound (base.root.atN 0) k ∨
       ∃ i, n ≤ i ∧ i < m ∧ k = address i ∧ ¬ Bound (s.atN 1) (index i) := by
   constructor
   · intro mem
@@ -57,9 +57,9 @@ theorem Retains.objects_iff (h : Retains root s) (a : Allocation root n) (b : Al
     · exact h.objects _ mem
     · exact (b.issued i (Nat.lt_of_lt_of_le a.positive lo) hi).mpr excluded
 
-theorem Retains.environments_iff (h : Retains root s) (a : Allocation root n)
+theorem Retains.environments_iff (h : Retains base s) (a : Allocation base.root n)
     (b : Allocation s m) (k : T) :
-    Bound (s.atN 1) k ↔ Bound (root.atN 1) k ∨
+    Bound (s.atN 1) k ↔ Bound (base.root.atN 1) k ∨
       ∃ i, n ≤ i ∧ i < m ∧ k = index i ∧ ¬ Bound (s.atN 0) (address i) := by
   constructor
   · intro mem
@@ -70,7 +70,7 @@ theorem Retains.environments_iff (h : Retains root s) (a : Allocation root n)
       have excluded : ¬ Bound (s.atN 0) (address (i+1)) :=
         fun obj => (b.issued _ (Nat.zero_lt_succ i) lt).mp obj mem
       by_cases old : i+1 < n
-      · have ne : ¬¬ Bound (root.atN 1) (index (i+1)) := by
+      · have ne : ¬¬ Bound (base.root.atN 1) (index (i+1)) := by
           intro missing
           exact excluded (h.objects _ ((a.issued _ (Nat.zero_lt_succ i) old).mpr missing))
         exact .inl (Classical.byContradiction ne)
@@ -84,8 +84,8 @@ def SameKeys (root s : T) :=
   (∀ k, Bound (root.atN 0) k ↔ Bound (s.atN 0) k) ∧
   (∀ k, Bound (root.atN 1) k ↔ Bound (s.atN 1) k)
 
-theorem Retains.same_iff (h : Retains root s) (a : Allocation root n) (b : Allocation s m) :
-    SameKeys root s ↔ n = m := by
+theorem Retains.same_iff (h : Retains base s) (a : Allocation base.root n) (b : Allocation s m) :
+    SameKeys base.root s ↔ n = m := by
   constructor
   · intro keys
     exact Nat.le_antisymm (clock_of_allocation a b h.objects h.environments)

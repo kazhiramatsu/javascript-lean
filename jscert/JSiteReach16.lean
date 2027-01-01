@@ -14,7 +14,7 @@ set_option backward.match.sparseCases false
 set_option Elab.async false
 
 theorem transferFamily16 {cfg : Input} {g : Judgment} {xs : List Judgment}
-    (base : T) (step : Execution.Family16 cfg g xs) : Transfer base g xs :=
+    (base : Watch) (step : Execution.Family16 cfg g xs) : Transfer base g xs :=
   Execution.Family16.rec (motive := fun g xs _ => Transfer base g xs)
   (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 _gextra1 entry _result origin prior => by
     have i3 : (@F.spec_object_define_own_prop_array_3d_e_7 v3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_number_1 v5))))) v4 v6 v7 (@F.descriptor_of_attributes_1 (@F.attributes_data_of_1 v8)) v9).val.ok = true := entry.2.2
@@ -164,7 +164,7 @@ theorem transferFamily16 {cfg : Input} {g : Judgment} {xs : List Judgment}
   step
 
 theorem transferFamily17 {cfg : Input} {g : Judgment} {xs : List Judgment}
-    (base : T) (step : Execution.Family17 cfg g xs) : Transfer base g xs :=
+    (base : Watch) (step : Execution.Family17 cfg g xs) : Transfer base g xs :=
   Execution.Family17.rec (motive := fun g xs _ => Transfer base g xs)
   (fun _v0 v1 v2 v3 v4 v5 v6 entry _result origin prior => by
     have i3 : (@F.spec_prim_value_get_1_3 v3 v4 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v5))))).val.ok = true := entry.2.2

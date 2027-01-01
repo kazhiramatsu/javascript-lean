@@ -32,7 +32,7 @@ inductive Snapshot (g : Judgment) : T → Prop where
 inductive Seen (cfg : Input) (g : Judgment) (s : T) : Prop where
   | node {q} : NoSymbols.Visit cfg g q → Snapshot q s → Seen cfg g s
 
-variable {cfg : Input} {g q : Judgment} {base s x : T} {b : Bool}
+variable {cfg : Input} {g q : Judgment} {base : Watch} {s x : T} {b : Bool}
 
 theorem Carries.actual (h : Carries b x s) : x ≠ .fault "index" := by
   cases h <;> intro bad <;> cases bad
@@ -46,9 +46,10 @@ theorem Carries.kept (h : Carries b x s) (value : Payload base b x) : Retains ba
 theorem Entry.current (h : Entry base g) : Retains base (initialState g) := by
   cases g with
   | javascript =>
-    change base = initial at h
-    cases h
-    exact Retains.refl _
+    change base.root = initial at h
+    change Retains base initial
+    rw [← h]
+    exact Retains.identity _
   | _ => exact h.1
 
 theorem Entry.control (h : Entry base g) :

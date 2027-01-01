@@ -9,11 +9,11 @@ set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
 set_option Elab.async false
 
-variable {base : T} {a : Ty}
+variable {base : Watch} {a : Ty}
 abbrev AllocationPair (a : Ty) := E (.pair a .t_state)
 abbrev Environments := E (.seq .t_env_loc)
 
-def Issued (base : T) (p : AllocationPair a) : Prop :=
+def Issued (base : Watch) (p : AllocationPair a) : Prop :=
   p.val.ok = true → Retains base (p.val.atN 1)
 
 theorem paired (x : E a) (s : State) (h : Retains base s.val) :
@@ -55,13 +55,15 @@ theorem alloc (s : State) (obj : E .t_object) (p : Retains base s.val) :
   unfold v
   rw [eq] at p ⊢
   exact ⟨p.toProjection.advance.store l obj.val (fun root hit => (p.fresh root hit).elim),
-    fun root => (p.supply root).objectStep obj.val⟩
+    fun root => (p.supply root).objectStep obj.val,fun root => (p.edits root).transport rfl⟩
 
 theorem allocateEnvironment (s : State) (l record : T) (good : s.val.ok = true)
     (p : Retains base s.val) : Retains base ((allocEnv s.val l record).atN 1) := by
   obtain ⟨o,e,i,eq,_,_⟩ := Stored.Frame.isLive (Stored.typed s.property) good
   rw [eq] at p ⊢
-  exact ⟨p.toProjection.advance.env (.z i) record,fun root => (p.supply root).envStep record⟩
+  exact ⟨p.toProjection.advance.env (.z i) record,fun root => (p.supply root).envStep record,
+    fun root => (p.edits root).change (l:=.z i) (v:=record) (p.good root).environments.1
+      rfl (fun mem => (p.freshEnv root mem).elim)⟩
 
 theorem declarative (s : State) (l : Environments) (p : Retains base s.val) :
     Issued base (F.lexical_env_alloc_decl_2 s l) := by

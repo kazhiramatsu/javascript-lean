@@ -13,28 +13,28 @@ set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
 set_option Elab.async false
 
-def Entry (base : T) : Judgment → Prop
-  | .javascript _ _ => base = initial
+def Entry (base : Watch) : Judgment → Prop
+  | .javascript _ _ => base.root = initial
   | .prog s _ p _ => Retains base s.val ∧ Admitted base s.val p.val
   | .stat s _ p _ => Retains base s.val ∧ Admitted base s.val p.val
   | .expr s _ p _ => Retains base s.val ∧ Admitted base s.val p.val
   | .spec s _ p _ => Retains base s.val ∧ Admitted base s.val p.val
 
-def Return (base : T) : Judgment → Prop
+def Return (base : Watch) : Judgment → Prop
   | .javascript _ o | .prog _ _ _ o | .stat _ _ _ o | .expr _ _ _ o => Outcome base o.val
   | .spec _ _ _ r => Reply base r.val
 
-def Entries (base : T) (xs : List Judgment) := ∀ x ∈ xs, Entry base x
+def Entries (base : Watch) (xs : List Judgment) := ∀ x ∈ xs, Entry base x
 
-def Post (base : T) (g : Judgment) :=
+def Post (base : Watch) (g : Judgment) :=
   Inputs g ∧ Output g ∧ (Entry base g → Return base g)
 
-def Prior (base : T) (xs : List Judgment) := ∀ x ∈ xs, Post base x
+def Prior (base : Watch) (xs : List Judgment) := ∀ x ∈ xs, Post base x
 
-def Transfer (base : T) (g : Judgment) (xs : List Judgment) :=
+def Transfer (base : Watch) (g : Judgment) (xs : List Judgment) :=
   Inputs g → Output g → Entry base g → Prior base xs → Return base g ∧ Entries base xs
 
-variable {base : T} {a b : Judgment} {xs : List Judgment}
+variable {base : Watch} {a b : Judgment} {xs : List Judgment}
 
 theorem noMore : Entries base [] := by intro _ mem; cases mem
 
@@ -70,22 +70,27 @@ theorem admittedDelete {s : State} {l : E .t_env_loc} (k : E .t_string)
   have ready := Site.inputs deletion [l.val,k.val,e.val] ok
   change Admitted base s.val (op {} deletion [l.val,k.val,e.val])
   rw [Invariant.node_eq r702 ready]
-  exact .inr ⟨rfl,envKnown read⟩
+  exact .inr ⟨rfl,envKnown read,envRead read⟩
 
-theorem deleteBound (s : State) (l : E .t_env_loc) (k : E .t_string) (e : E .t_env_record)
-    (ok : (F.spec_env_record_delete_binding_1_3 l k e).val.ok = true)
+theorem deleteBound (s : State) (l : E .t_env_loc) (k : E .t_string) (d : E .t_decl_env_record)
+    (ok : (F.spec_env_record_delete_binding_1_3 l k (F.env_record_decl_1 d)).val.ok = true)
     (keep : Retains base s.val)
-    (ctrl : Admitted base s.val (F.spec_env_record_delete_binding_1_3 l k e).val) :
-    Bound (s.val.atN 1) l.val := by
+    (ctrl : Admitted base s.val (F.spec_env_record_delete_binding_1_3 l k (F.env_record_decl_1 d)).val) :
+    Bound (s.val.atN 1) l.val ∧ (getKey (s.val.atN 1) l.val).tag = "env_record_decl" := by
+  let e := F.env_record_decl_1 d
   have ready := Site.inputs deletion [l.val,k.val,e.val] ok
   change Admitted base s.val (op {} deletion [l.val,k.val,e.val]) at ctrl
   rw [Invariant.node_eq r702 ready] at ctrl
   have good : l.val.ok = true := Site.first ready
-  refine ctrl.bound keep rfl ?_
-  change l.val ≠ .fault "index"
-  intro bad
-  rw [bad] at good
-  simp [T.ok] at good
+  have nonempty : l.val ≠ .fault "index" := by
+    intro bad
+    rw [bad] at good
+    simp [T.ok] at good
+  have kept := ctrl.bound keep rfl nonempty
+  refine ⟨kept.1,kept.2 ?_⟩
+  change (F.env_record_decl_1 d).val.tag = _
+  rw [isDeclaration (Site.first (Site.rest (Site.rest ready)))]
+  rfl
 
 theorem chooseControl {t : Ty} (p : Prop) (x y : E t)
     (a : Control base x.val) (b : Control base y.val) :

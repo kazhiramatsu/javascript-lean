@@ -16,7 +16,7 @@ def Syntactic (t : T) := Stored.Scanned t ∨ t = .fault "index"
 
 abbrev Leaf (k : String) := Index k none []
 
-variable {base x y : T}
+variable {base : Watch} {x y : T}
 
 theorem syntaxStep (h : Syntactic x) (active : ¬Leaf x.tag) (i : Nat) :
     Syntactic (x.atN i) := by

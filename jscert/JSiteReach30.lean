@@ -14,7 +14,7 @@ set_option backward.match.sparseCases false
 set_option Elab.async false
 
 theorem transferFamily30 {cfg : Input} {g : Judgment} {xs : List Judgment}
-    (base : T) (step : Execution.Family30 cfg g xs) : Transfer base g xs :=
+    (base : Watch) (step : Execution.Family30 cfg g xs) : Transfer base g xs :=
   Execution.Family30.rec (motive := fun g xs _ => Transfer base g xs)
   (fun v0 v1 _v2 v3 v4 v5 _g1 _entry _result origin prior => by
     have p2 : Post base (.expr v0 v1 (F.spec_function_has_instance_after_bind_2_2 v3 v4) v5) := firstChild prior
@@ -145,7 +145,7 @@ theorem transferFamily30 {cfg : Input} {g : Judgment} {xs : List Judgment}
   step
 
 theorem transferFamily31 {cfg : Input} {g : Judgment} {xs : List Judgment}
-    (base : T) (step : Execution.Family31 cfg g xs) : Transfer base g xs :=
+    (base : Watch) (step : Execution.Family31 cfg g xs) : Transfer base g xs :=
   Execution.Family31.rec (motive := fun g xs _ => Transfer base g xs)
   (fun _v0 v1 v2 v3 v4 v5 _g1 entry _result origin prior => by
     have i3 : (@F.spec_call_array_proto_to_string_1_2 v3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v5)))).val.ok = true := entry.2.2

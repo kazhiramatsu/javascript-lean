@@ -12,14 +12,14 @@ set_option maxHeartbeats 125000
 set_option backward.match.sparseCases false
 set_option Elab.async false
 
-def Outcome (base o : T) : Prop :=
+def Outcome (base : Watch) (o : T) : Prop :=
   o = atom "out_div" ∨ ∃ s r, o = .node "out_ter" [s,r] ∧ Retains base s
 
-def Reply (base r : T) : Prop :=
+def Reply (base : Watch) (r : T) : Prop :=
   (∃ s v, r = .node "specret_val" [s,v] ∧ Retains base s) ∨
   ∃ o, r = .node "specret_out" [o] ∧ Outcome base o
 
-variable {base s r x : T} {a : Ty}
+variable {base : Watch} {s r x : T} {a : Ty}
 
 theorem Outcome.published (h : Retains base s) : Outcome base (.node "out_ter" [s,x]) :=
   .inr ⟨s,x,rfl,h⟩
@@ -93,7 +93,7 @@ theorem value (s : State) (x : E .t_value)
     Reply base (F.vret_2 s x).val ↔ Retains base s.val :=
   fromState (k:="vret") (r:=asVal x.val) s x.val r1018 rfl ok
 
-theorem posted (ok : Invariant.StateOK base) (value : Invariant.Outcome x)
+theorem posted {base : T} (ok : Invariant.StateOK base) (value : Invariant.Outcome x)
     (later : Invariant.Advances base x) : Outcome base x := by
   cases value with
   | diverged => exact .inl rfl
@@ -102,7 +102,7 @@ theorem posted (ok : Invariant.StateOK base) (value : Invariant.Outcome x)
     · exact absurd (congrArg T.tag false) (by decide : "out_ter" ≠ "out_div")
     · exact Outcome.published (ofLater ok state next)
 
-theorem replied (ok : Invariant.StateOK base) (value : Invariant.Reply a x)
+theorem replied {base : T} (ok : Invariant.StateOK base) (value : Invariant.Reply a x)
     (later : Invariant.ReplyAdvances base x) : Reply base x := by
   cases value with
   | returned state _ => exact Reply.published (ofLater ok state later)

@@ -32,38 +32,41 @@ abbrev deletion := "spec_env_record_delete_binding_1"
 abbrev Index (k : String) (p : Position) (ns : List Nat) :=
   OutSelection.plan k = p ∧ embedded k = ns ∧ k ≠ deletion
 
-def Payload (base : T) : Bool → T → Prop
+def Payload (base : Watch) : Bool → T → Prop
   | true => Reply base
   | false => Outcome base
 
 /-- Out-of-range indices are never dispatched by a successful rule.
     This guard admits a nullary atom regardless of its spelling. -/
-def Slot (base : T) (b : Bool) (x : T) :=
+def Slot (base : Watch) (b : Bool) (x : T) :=
   x ≠ .fault "index" → Payload base b x
 
-theorem availableSlot {base x : T} {b : Bool} (h : Slot base b x) (ok : x.ok = true) :
+theorem availableSlot {base : Watch} {x : T} {b : Bool} (h : Slot base b x) (ok : x.ok = true) :
     Payload base b x := h (by rintro rfl; simp [T.ok] at ok)
 
-def Direct (base x : T) : Prop :=
+def Direct (base : Watch) (x : T) : Prop :=
   ∀ k i b, OutSelection.plan x.tag = some (k,i,b) → Slot base b (x.atN i)
 
 inductive Within : T → T → Prop where
   | self {x} : Within x x
   | descend {x y : T} {i} : i ∈ embedded x.tag → Within (x.atN i) y → Within x y
 
-/-- A deletion already in the input must refer to an existing environment.
+/-- An initial deletion can only carry the object form. The source-code
+typing judgment has no declaration-record producer at a structural node.
 An atom with the same spelling cannot match the nonempty constructor. -/
-def Gate (base x : T) : Prop :=
-  x.tag = deletion → x.atN 0 ≠ .fault "index" → Bound (base.atN 1) (x.atN 0)
+def Gate (base : Watch) (x : T) : Prop :=
+  x.tag = deletion → x.atN 0 ≠ .fault "index" →
+    Bound (base.root.atN 1) (x.atN 0) ∧ (x.atN 2).tag ≠ "env_record_decl"
 
-def Control (base x : T) := ∀ y, Within x y → Direct base y ∧ Gate base y
+def Control (base : Watch) (x : T) := ∀ y, Within x y → Direct base y ∧ Gate base y
 
 /-- A deletion introduced by this step may target an environment
 allocated since the root. Only the active operation can do so. -/
-def Admitted (base s x : T) :=
-  Control base x ∨ (x.tag = deletion ∧ Bound (s.atN 1) (x.atN 0))
+def Admitted (base : Watch) (s x : T) :=
+  Control base x ∨ (x.tag = deletion ∧ Bound (s.atN 1) (x.atN 0) ∧
+    getKey (s.atN 1) (x.atN 0) = x.atN 2)
 
-variable {base s x y : T} {k : String} {p : Position} {ns : List Nat} {xs : List T}
+variable {base : Watch} {s x y : T} {k : String} {p : Position} {ns : List Nat} {xs : List T}
 
 theorem control_iff :
     Control base x ↔ (Direct base x ∧ Gate base x) ∧ ∀ i ∈ embedded x.tag, Control base (x.atN i) := by
@@ -99,8 +102,12 @@ theorem Admitted.direct (c : Admitted base s x) (y : T) (path : Within x y) : Di
 
 theorem Admitted.bound (c : Admitted base s x) (keep : Retains base s)
     (tag : x.tag = deletion) (present : x.atN 0 ≠ .fault "index") :
-    Bound (s.atN 1) (x.atN 0) :=
-  c.elim (fun yes => keep.environments _ ((yes _ .self).2 tag present)) And.right
+    Bound (s.atN 1) (x.atN 0) ∧
+      ((x.atN 2).tag = "env_record_decl" → (getKey (s.atN 1) (x.atN 0)).tag = "env_record_decl") := by
+  rcases c with c | ⟨_,live,lookup⟩
+  · have allowed := (c _ .self).2 tag present
+    exact ⟨keep.environments _ allowed.1,fun bad => (allowed.2 bad).elim⟩
+  · exact ⟨live,fun yes => (congrArg T.tag lookup).trans yes⟩
 
 theorem presentInj {x y : T} (eq : present x = present y) : x = y :=
   congrArg (fun z : T => z.atN 0) eq
@@ -130,11 +137,11 @@ theorem fromAbort (c : Admitted base s x) (ok : y.ok = true) (eq : outAt x = pre
         exact presentInj eq ▸ passed.thrown tag
       · exact (absentNe eq).elim
 
-def Selected (base : T) (xs : List T) : Position → Prop
+def Selected (base : Watch) (xs : List T) : Position → Prop
   | none => True
   | some (_,i,b) => Slot base b (xs[i]?.getD (.fault "index"))
 
-def Nested (base : T) (xs : List T) : List Nat → Prop
+def Nested (base : Watch) (xs : List T) : List Nat → Prop
   | [] => True
   | i::is => Control base (xs[i]?.getD (.fault "index")) ∧ Nested base xs is
 

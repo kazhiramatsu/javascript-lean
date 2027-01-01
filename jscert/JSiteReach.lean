@@ -1,4 +1,4 @@
-import JSiteReachSupply
+import JSiteReachCell
 
 /-!
 An observing state contributes two key sets, one in each region. The
@@ -19,22 +19,27 @@ structure Projection (root s : T) : Prop where
   clock : ∀ n : Int, root.atN 2 = .z n → ∃ m : Int, s.atN 2 = .z m ∧ n ≤ m
 
 /-- Only complete allocations can be passed to an evaluation premise. -/
-structure Retains (root s : T) : Prop extends Projection root s where
-  supply : Invariant.StateOK root → Supply s
+structure Retains (base : Watch) (s : T) : Prop extends Projection base.root s where
+  supply : Invariant.StateOK base.root → Supply s
+  edits : Invariant.StateOK base.root → Editing base s
 
-variable {root s t u m k x : T}
+variable {root s t u m k x : T} {base : Watch}
 
-theorem Retains.refl (s : T) : Retains s s :=
-  ⟨⟨fun _ h => h,fun _ h => h,Protected.initial,fun n eq => ⟨n,eq,Int.le_refl _⟩⟩,fun ok => ok.allocation⟩
+theorem Retains.identity (base : Watch) : Retains base base.root :=
+  ⟨⟨fun _ h => h,fun _ h => h,Protected.initial,fun n eq => ⟨n,eq,Int.le_refl _⟩⟩,fun ok => ok.allocation,
+    fun _ => Editing.refl base⟩
 
-theorem Retains.later (h : Retains s t) (ok : Invariant.StateOK s) :
-    Invariant.Later s t :=
+theorem Retains.refl (s : T) : Retains s s := Retains.identity s
+
+theorem Retains.later (h : Retains base t) (ok : Invariant.StateOK base.root) :
+    Invariant.Later base.root t :=
   (h.good ok).later h.environments
 
-theorem Retains.trans (a : Retains s t) (b : Retains t u) (mid : Invariant.StateOK t) :
-    Retains s u := by
+theorem Retains.trans (a : Retains base t) (b : Retains ⟨t,base.keys⟩ u)
+    (mid : Invariant.StateOK t) : Retains base u := by
   refine ⟨⟨fun k h => b.objects k (a.objects k h),
-          fun k h => b.environments k (a.environments k h),?_,?_⟩,fun _ => b.supply mid⟩
+          fun k h => b.environments k (a.environments k h),?_,?_⟩,fun _ => b.supply mid,
+          fun ok => (a.edits ok).trans (b.edits mid) a.environments⟩
   · intro ok
     have p := b.good mid
     exact ⟨p.objects,p.environments,fun k mem => p.records k (a.objects k mem),
@@ -70,16 +75,19 @@ theorem Projection.advance {o e : T} {i : Int}
   exact ⟨_,rfl,Int.le_add_one lt⟩
 
 theorem Retains.store {o e : T} {i : Int}
-    (h : Retains root (.node "state" [o,e,.z i])) (l v : T) (live : Bound o l)
-    (kept : Invariant.StateOK root → Bound (root.atN 0) l →
+    (h : Retains base (.node "state" [o,e,.z i])) (l v : T) (live : Bound o l)
+    (kept : Invariant.StateOK base.root → Bound (base.root.atN 0) l →
       v.ok = true ∧ Keeps (getObj (.node "state" [o,e,.z i]) l) v) :
-    Retains root (store (.node "state" [o,e,.z i]) l v) :=
-  ⟨h.toProjection.store l v kept,fun ok => (h.supply ok).store live v⟩
+    Retains base (store (.node "state" [o,e,.z i]) l v) :=
+  ⟨h.toProjection.store l v kept,fun ok => (h.supply ok).store live v,
+    fun ok => (h.edits ok).transport rfl⟩
 
 theorem Retains.env {o e : T} {i : Int}
-    (h : Retains root (.node "state" [o,e,.z i])) (l v : T) (live : Bound e l) :
-    Retains root (envWrite (.node "state" [o,e,.z i]) l v) :=
-  ⟨h.toProjection.env l v,fun ok => (h.supply ok).env live v⟩
+    (h : Retains base (.node "state" [o,e,.z i])) (l v : T) (live : Bound e l)
+    (step : Edited (getKey e l) v) :
+    Retains base (envWrite (.node "state" [o,e,.z i]) l v) :=
+  ⟨h.toProjection.env l v,fun ok => (h.supply ok).env live v,
+    fun ok => (h.edits ok).change (l:=l) (v:=v) (h.good ok).environments.1 rfl (fun _ => step)⟩
 
 theorem readCell {P : T → Prop} (table : Stored.Table P m) (good : m.ok = true)
     (present : Bound m k) (d : T) : P (getKey m k d) ∧ (getKey m k d).ok = true := by
@@ -108,8 +116,8 @@ theorem record_of_bound (s : State) (ok : s.val.ok = true) (present : Bound (s.v
   have clean : e.ok = true := Site.first (Site.rest (goodArgs ok))
   exact readCell table clean present absent
 
-theorem Retains.live {t : State} (keep : Retains root t.val) (ok : t.val.ok = true)
-    (live : IsObj (getObj root k)) : IsObj (getObj t.val k) :=
+theorem Retains.live {t : State} (keep : Retains base t.val) (ok : t.val.ok = true)
+    (live : IsObj (getObj base.root k)) : IsObj (getObj t.val k) :=
   live_of_bound t ok (keep.objects k (bound_of_live live))
 
 theorem clock_of_allocation {n i : Nat} (a : Allocation s n) (b : Allocation t i)
@@ -132,20 +140,33 @@ theorem ofLater (initial : Invariant.StateOK s) (new : Invariant.StateOK t)
     rcases first.objectKeys _ hk with ⟨j,_,rfl⟩|⟨j,_,_,rfl⟩
     · exact bound_of_live (later.object _ live)
     · exact bound_of_live (later.object _ live)
-  refine ⟨⟨included,later.environment,fun _ => Protected.ofLater new included later,?_⟩,fun _ => new.allocation⟩
+  refine ⟨⟨included,later.environment,fun _ => Protected.ofLater new included later,?_⟩,
+          fun _ => new.allocation,fun _ => Editing.ofLater initial new⟩
   intro m eq
+  change s.atN 2 = .z m at eq
   rw [first.counter] at eq
   change T.z n = T.z m at eq
   cases eq
   exact ⟨i,last.counter,Int.ofNat_le.mpr (clock_of_allocation first last included later.environment)⟩
 
 theorem Retains.fresh {o e : T} {i : Int}
-    (p : Retains root (.node "state" [o,e,.z i])) (ok : Invariant.StateOK root) :
-    ¬ Bound (root.atN 0) (address i.toNat) := by
+    (p : Retains base (.node "state" [o,e,.z i])) (ok : Invariant.StateOK base.root) :
+    ¬ Bound (base.root.atN 0) (address i.toNat) := by
   obtain ⟨n,old⟩ := ok.allocation
   obtain ⟨j,eq,h⟩ := p.clock n old.counter
   change T.z i = T.z j at eq
   cases eq
   exact old.future_object (by simpa using Int.toNat_le_toNat h)
+
+theorem Retains.freshEnv {o e : T} {i : Int}
+    (p : Retains base (.node "state" [o,e,.z i])) (ok : Invariant.StateOK base.root) :
+    ¬ Bound (base.root.atN 1) (.z i) := by
+  obtain ⟨n,old⟩ := ok.allocation
+  obtain ⟨j,eq,h⟩ := p.clock n old.counter
+  change T.z i = T.z j at eq
+  cases eq
+  have nn := Int.le_trans (Int.natCast_nonneg n) h
+  rw [← Int.toNat_of_nonneg nn]
+  exact old.future_env (i:=i.toNat) (by simpa using Int.toNat_le_toNat h)
 
 end JsProof.JSCert.Typed.Reach
