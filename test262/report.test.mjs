@@ -158,7 +158,7 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
       { ...stopped, "Case52.strictStop": [] }, { ...stopped, "Case42.proved": [] }])
       assert.throws(() => check({ ...row, audit }), /unexpected disagreement audit/);
   }
-  for (const profile of ["moduleLive", "moduleNamespace"]) {
+  for (const profile of ["moduleLive", "moduleNamespace", "moduleDeferred"]) {
     const row = { ...both, profile, modes: ["module"], audit: pair };
     assert.equal(check(row), "true\n");
     for (const changed of [{ modes: ["strict"] }, { audit: both.audit },
@@ -179,9 +179,21 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
       assert.throws(() => check({ ...receipt, ...invalid }), /unexpected disagreement audit/);
     }
   }
-  for (const profile of ["asyncEvalParams", "generatorEvalParams", "syncEvalParams", "assignmentEnv", "compoundEnv", "updateEnv", "withCapture", "withTyped", "callTailSloppy"]) {
-    const receipt = { ...both, profile, modes: ["sloppy"] };
+  for (const [profile, mode] of [["runtime", "strict"], ["resolution", "module"]]) {
+    const row = { ...both, profile, modes: [mode], audit: { ["Case42." + mode]: [] } };
+    assert.equal(check(row), "true\n");
+    assert.throws(() => check({ ...row, audit: both.audit }), /unexpected disagreement audit/);
+  }
+  assert.throws(() => check({ ...both, profile: "unclassified", audit: split }), /unexpected disagreement audit/);
+  for (const profile of ["proxyWith", "proxyWithLog", "annexNested", "asyncEvalParams", "generatorEvalParams", "syncEvalParams", "assignmentEnv", "compoundEnv", "updateEnv", "withCapture", "withTyped", "callTailSloppy"]) {
+    const composed = Object.hasOwn(composition.profiles, profile);
+    const receipt = { ...both, profile, modes: ["sloppy"], audit: composed ? pair : both.audit };
     assert.equal(check(receipt), "true\n");
+    assert.throws(() => check({ ...receipt, audit: composed ? both.audit : pair }), /unexpected disagreement audit/);
+    if (composed) {
+      for (const audit of [{ ...both.audit, "Case43.composed": [] }, { ...pair, "Case42.composed": ["sorryAx"] }])
+        assert.throws(() => check({ ...receipt, audit }), /unexpected disagreement audit/);
+    }
     for (const invalid of [{ audit: split }, { modes: both.modes }, { modes: ["strict"] },
       { audit: { "Case42.sloppy": [] } }]) {
       assert.throws(() => check({ ...receipt, ...invalid }), /unexpected disagreement audit/);
