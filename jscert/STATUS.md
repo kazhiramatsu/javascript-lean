@@ -288,8 +288,13 @@ arguments of the declared arity is in the domain. Extra arguments,
 the receiver and the incoming heap are arbitrary. Each call preserves the
 heap and returns the exact mathematical answer or JavaScript exception
 computed by [Integers](JFlowIntegers.lean), with a separate equality
-to the Test262 evaluation. Generated contracts describe observable
-behavior. Checking a requirement supplied by the caller is a further step.
+to the Test262 evaluation. [Require](JFlowRequire.lean) checks user-provided contracts on the same
+report. Its obligations are a matching name, a live domain and an equation
+or relation on the mathematical result. [Claims](JFlowClaims.lean) supplies
+five independent requirements, including the short-circuit behavior of
+`d && n / d`. Replacing `&&` with `||` still passes the syntax check.
+`Claims.mutation` refutes the original specification for every possible
+module at input `(0n, 0n)` by deriving a range error from the call rules.
 
 The automatic fragment permits a single return expression per function,
 parameter references, BigInt constants, unary signs, complement, integer

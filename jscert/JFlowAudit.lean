@@ -17,6 +17,8 @@ import JFlowIntegers
 import JFlowArguments
 import JFlowAnalyze
 import JFlowGenerated
+import JFlowRequire
+import JFlowClaims
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -162,3 +164,16 @@ import JFlowGenerated
 #print axioms JsProof.JSCert.FlowBridge.Generated.wrong_number_domain
 #print axioms JsProof.JSCert.FlowBridge.Generated.empty
 #print axioms JsProof.JSCert.FlowBridge.Generated.shallow
+#print axioms JsProof.JSCert.FlowBridge.Require.Claim.proof
+#print axioms JsProof.JSCert.FlowBridge.Require.aligned
+#print axioms JsProof.JSCert.FlowBridge.Require.checked
+#print axioms JsProof.JSCert.FlowBridge.Require.unary
+#print axioms JsProof.JSCert.FlowBridge.Require.binary
+#print axioms JsProof.JSCert.FlowBridge.Require.selected
+#print axioms JsProof.JSCert.FlowBridge.Require.resolved
+#print axioms JsProof.JSCert.FlowBridge.Require.necessary
+#print axioms JsProof.JSCert.FlowBridge.Claims.goals
+#print axioms JsProof.JSCert.FlowBridge.Claims.verified
+#print axioms JsProof.JSCert.FlowBridge.Claims.changed_supported
+#print axioms JsProof.JSCert.FlowBridge.Claims.present
+#print axioms JsProof.JSCert.FlowBridge.Claims.mutation
