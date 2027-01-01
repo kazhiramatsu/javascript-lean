@@ -71,7 +71,7 @@ structure Installed (cfg : Input) (h : FreshEval st cx n) (p : T)
   table : Record post.val (index n) (freshTable st.val n xs)
 
 theorem FreshEval.bind (h : FreshEval st cx n)
-    (declared : Declarations p xs strict) (names : ∀ k ∈ xs, Name k) :
+    (declared : EvalDeclarations p xs strict) (names : ∀ k ∈ xs, Name k) :
     ∃ post : St, Installed cfg h p xs strict post := by
   obtain ⟨post,eq,table,run⟩ :=
     h.record.hoist (cfg := cfg) (cx := inEval cx n) names true strict

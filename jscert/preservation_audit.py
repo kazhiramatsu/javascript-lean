@@ -137,6 +137,9 @@ MODULES = (
     "JPreservationBridgeEvalExamples", "JPreservationBridgeEvalUse",
     "JPreservationForAdvance", "JPreservationForExpression", "JPreservationForInitialize",
     "JPreservationForRound",
+    "JPreservationForBinding", "JPreservationForFlip", "JPreservationBridgeMutableSyntax",
+    "JPreservationBridgeMutableTree", "JPreservationBridgeMutableRun", "JPreservationBridgeMutablePlan",
+    "JPreservationBridgeMutableAnnotation", "JPreservationBridgeMutableFile",
 )
 
 

@@ -39,7 +39,7 @@ theorem differ : F.codetype_eval_0 ≠ F.codetype_func_0 := by
   intro h
   exact not_function ((congrArg Subtype.val h.symm).trans eval_ct)
 
-structure Declarations (p : T) (xs : List T) (strict : Bool) : Prop where
+structure EvalDeclarations (p : T) (xs : List T) (strict : Bool) : Prop where
   clean : p.ok = true
   strictness : op {} "prog_intro_strictness" [p] = flag strict
   functions : op {} "prog_funcdecl" [p] = nilV
@@ -47,7 +47,7 @@ structure Declarations (p : T) (xs : List T) (strict : Bool) : Prop where
 
 structure Plan (cfg : Input) (st : St) (cx : Ctx) (p l : T)
     (xs : List T) (strict bit : Bool) (post : St) : Prop where
-  declarations : Declarations p xs strict
+  declarations : EvalDeclarations p xs strict
   head : ∃ env tail, F.execution_ctx_variable_env_1 cx = F.sym47 env tail ∧
     env.val = l ∧ tail.val.ok = true
   probe : Asked cfg st cx l (units arguments) bit

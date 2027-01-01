@@ -48,19 +48,19 @@ theorem Installed.entry {h : FreshEval st cx n} (a : Installed cfg h p xs strict
       (index n) xs false post :=
   ⟨mode,useFresh.symm ▸ h.layout,a.action⟩
 
-theorem Declarations.first (a : Declarations p xs strict) : p.atN 0 = flag strict :=
+theorem EvalDeclarations.first (a : EvalDeclarations p xs strict) : p.atN 0 = flag strict :=
   (compute_eq (v := p.atN 0) r446 (single_ok a.clean) rfl).symm.trans a.strictness
 
 def evalBody (p text : T) := T.node "funcbody_intro" [p,text]
 
-theorem Declarations.body (a : Declarations program.val xs strict) (ok : src.val.ok = true) :
+theorem EvalDeclarations.body (a : EvalDeclarations program.val xs strict) (ok : src.val.ok = true) :
     (F.funcbody_intro_2 program src).val = evalBody program.val src.val :=
   node_eq r290 (both_ok a.clean ok)
 
-theorem Declarations.body_ok (a : Declarations p xs strict) (ok : x.ok = true) :
+theorem EvalDeclarations.body_ok (a : EvalDeclarations p xs strict) (ok : x.ok = true) :
     (evalBody p x).ok = true := by simp [evalBody,T.ok,a.clean,ok]
 
-theorem Declarations.select (a : Declarations program.val xs strict) (ok : src.val.ok = true) :
+theorem EvalDeclarations.select (a : EvalDeclarations program.val xs strict) (ok : src.val.ok = true) :
     F.funcbody_prog_1 (F.funcbody_intro_2 program src) = program := by
   apply Subtype.ext
   change op {} _ [(F.funcbody_intro_2 program src).val] = _

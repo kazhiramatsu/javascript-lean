@@ -323,6 +323,14 @@ import JPreservationForAdvance
 import JPreservationForExpression
 import JPreservationForInitialize
 import JPreservationForRound
+import JPreservationForBinding
+import JPreservationForFlip
+import JPreservationBridgeMutableSyntax
+import JPreservationBridgeMutableTree
+import JPreservationBridgeMutableRun
+import JPreservationBridgeMutablePlan
+import JPreservationBridgeMutableAnnotation
+import JPreservationBridgeMutableFile
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2253,10 +2261,10 @@ import JPreservationForRound
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Installed.untouched
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.reuse
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Installed.entry
-#print axioms JsProof.JSCert.Typed.Invariant.Local.Declarations.first
-#print axioms JsProof.JSCert.Typed.Invariant.Local.Declarations.body
-#print axioms JsProof.JSCert.Typed.Invariant.Local.Declarations.body_ok
-#print axioms JsProof.JSCert.Typed.Invariant.Local.Declarations.select
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalDeclarations.first
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalDeclarations.body
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalDeclarations.body_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalDeclarations.select
 #print axioms JsProof.JSCert.Typed.Invariant.Local.directAnd
 #print axioms JsProof.JSCert.Typed.Invariant.Local.flagsOr
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.chosen
@@ -2344,3 +2352,31 @@ import JPreservationForRound
 #print axioms JsProof.JSCert.Typed.Invariant.ForLoop.off
 #print axioms JsProof.JSCert.Typed.Invariant.ForLoop.again
 #print axioms JsProof.JSCert.Typed.Invariant.ForLoop.prepend
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.SetBit.test
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.constant_source
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.decl_eq
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.set_cell
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Flip.frame
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Flip.final
+#print axioms JsProof.JSCert.Typed.Invariant.ForLoop.flip_cell
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.named
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.normal
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.store_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.store_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.update_code
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.update_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.layout
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.more
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.block_code
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.block_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.rounds
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.exact
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.bare_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.loop_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.script
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.term_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.entries
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.original
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.annotated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Mutable.Counter.declared

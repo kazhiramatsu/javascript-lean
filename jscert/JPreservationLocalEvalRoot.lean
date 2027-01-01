@@ -92,12 +92,12 @@ theorem eval_alloc (strict : Bool) :
   · exact Script.Series.at_start.env_step _
 
 theorem ready_declarations (ready : Ready file strict items) (itemsOk : Entries items) :
-    Declarations (prepare file).val [] strict := by
+    EvalDeclarations (prepare file).val [] strict := by
   have fields := ready.plain itemsOk
   refine ⟨fields.clean,?_,fields.functions,fields.variables⟩
   rw [ready.annotated,Script.Series.mode_raw itemsOk]
 
-theorem no_variables (cfg : Input) (declared : Declarations p [] strict) :
+theorem no_variables (cfg : Input) (declared : EvalDeclarations p [] strict) :
     ∃ lex l, Entry cfg F.state_initial_0 (entry strict) strict p strict lex
       (evalStart strict) (evalCaller strict) l [] false (evalStart strict) := by
   cases strict
