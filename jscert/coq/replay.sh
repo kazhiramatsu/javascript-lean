@@ -80,6 +80,10 @@ if [[ "$version" != "8.4pl4" ]]; then
   perl -0777 -i -pe 's/\bunfolds (\w+(?:,\s*\w+)*)\./unfold $1 in *./g' tlc/Lib{Set,Heap}.v
   # Only e is bound in the three set image notations.
   sed -i '297,305s/P at level 200/e at level 200/' tlc/LibSet.v
+  # Five declarations were left open by TLC. In 8.5 these inherit
+  # hypotheses absent from their signatures unless the section
+  # dependencies are made explicit, as in the upstream TLC fix.
+  sed -i '149,200s/^Admitted\./Proof using. Admitted./' tlc/LibHeap.v
   for file in LibTactics LibRelation LibOrder LibSet LibHeap; do
     diff -u "$tlc/src/$file.v" "tlc/$file.v" >> tlc.diff.txt || test "$?" = 1
   done
@@ -100,7 +104,7 @@ language.require(Path("JSourceCheck.v").read_bytes() == expected.encode(), "Coq 
 language.require(expected.count("Print Assumptions ") == 24, "Coq projection inventory")
 PY
 )
-cp "$here"/../JSource{Check,Bits}.v coq/
+cp "$here"/../JSource{Check,Bits,Fields}.v coq/
 if [[ "$version" == "8.4pl4" ]]; then
   flags=(-coqlib "$COQLIB" -I coq -I tlc -R flocq/src Flocq)
   compat=()
@@ -130,6 +134,12 @@ else
 fi
 if bash compile.sh coq/JSourceBits.v > bits.txt 2>&1; then
   check+=(JSourceBits)
+  if bash compile.sh coq/JSourceFields.v > fields.txt 2>&1; then
+    check+=(JSourceFields)
+  else
+    tail -40 fields.txt
+    status=1
+  fi
 else
   tail -35 bits.txt
   status=1
@@ -149,4 +159,4 @@ sha256sum --check --quiet inputs.sha256
 find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
 wc -l compiled.txt inventory.txt projected.txt bits.txt
 if ((status)); then exit "$status"; fi
-echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies and 10 binary64 checks"
+echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies , 10 binary64 and 6 descriptor checks"

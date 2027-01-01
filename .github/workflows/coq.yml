@@ -5,8 +5,7 @@ on:
     branches: [main, proof-jscert]
     paths:
       - 'jscert/coq/**'
-      - 'jscert/JSourceCheck.v'
-      - 'jscert/JSourceBits.v'
+      - 'jscert/JSource*.v'
       - 'jscert/source_language.py'
       - 'jscert/source_render.py'
       - 'jscert/audit_coq.py'
@@ -16,8 +15,7 @@ on:
   pull_request:
     paths:
       - 'jscert/coq/**'
-      - 'jscert/JSourceCheck.v'
-      - 'jscert/JSourceBits.v'
+      - 'jscert/JSource*.v'
       - 'jscert/source_language.py'
       - 'jscert/source_render.py'
       - 'jscert/audit_coq.py'
@@ -74,8 +72,7 @@ jobs:
             ${{ runner.temp }}/replay/*.log
             ${{ runner.temp }}/replay/deps.mk
             ${{ runner.temp }}/replay/coq/JInventory.v
-            ${{ runner.temp }}/replay/coq/JSourceCheck.v
-            ${{ runner.temp }}/replay/coq/JSourceBits.v
+            ${{ runner.temp }}/replay/coq/JSource*.v
             ${{ runner.temp }}/replay/compile.sh
           retention-days: 30
           if-no-files-found: error
