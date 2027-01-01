@@ -32,7 +32,7 @@ def classify (m : Module) : Val → TypeTag
   | .primitive (.big _) => .bigint
   | .primitive (.text _) => .string
   | .symbol _ => .symbol
-  | .object i => if (Module.functionAt m i).isSome then .function else .object
+  | .object i => if (Module.callableAt m i).isSome then .function else .object
 
 theorem TypeTag.compare (a b : TypeTag) :
     strictEqual a.literal b.literal = decide (a = b) := by
@@ -62,13 +62,13 @@ theorem classify_bigint (m : Module) (x : Val) :
     rfl
 
 theorem classify_function (m : Module) (x : Val) :
-    classify m x = .function ↔ ∃ i fn, x = .object i ∧ Module.functionAt m i = some fn := by
+    classify m x = .function ↔ ∃ i fn, x = .object i ∧ Module.callableAt m i = some fn := by
   cases x with
   | primitive d => cases d <;> exact ⟨nofun,fun ⟨_,_,eq,_⟩ => by cases eq⟩
   | symbol _ => exact ⟨nofun,fun ⟨_,_,eq,_⟩ => by cases eq⟩
   | object i =>
     rw [classify]
-    cases found : Module.functionAt m i with
+    cases found : Module.callableAt m i with
     | none =>
       refine ⟨nofun,?_⟩
       rintro ⟨_,_,eq,someFn⟩; cases eq; rw [found] at someFn; cases someFn
@@ -76,7 +76,7 @@ theorem classify_function (m : Module) (x : Val) :
 
 theorem classify_object (m : Module) (x : Val) :
     classify m x = .object ↔ x = .primitive .null ∨
-      ∃ i, x = .object i ∧ Module.functionAt m i = none := by
+      ∃ i, x = .object i ∧ Module.callableAt m i = none := by
   cases x with
   | primitive d =>
     cases d with
@@ -89,7 +89,7 @@ theorem classify_object (m : Module) (x : Val) :
     rintro (eq | ⟨_,eq,_⟩) <;> cases eq
   | object i =>
     rw [classify]
-    cases found : Module.functionAt m i with
+    cases found : Module.callableAt m i with
     | none => exact ⟨fun _ => .inr ⟨i,rfl,found⟩,fun _ => rfl⟩
     | some fn =>
       refine ⟨nofun,?_⟩

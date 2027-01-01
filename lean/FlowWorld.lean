@@ -1,6 +1,5 @@
 import FlowRun
-import FlowPrimitive
-import ObjectAccess
+import FlowRealm
 
 /-!
 Lexical bindings belong to invocation frames. Allocated objects outlive a
@@ -18,7 +17,6 @@ structure Cell where
   deriving Repr, DecidableEq, Lean.ToExpr
 
 abbrev Frame := List Cell
-abbrev Heap := Objects.Heap Unit
 
 structure World where
   heap : Heap
@@ -70,25 +68,13 @@ end Env
 
 namespace Module
 
-/-- Slot zero is the intrinsic Object.prototype. Slots 1 through the
-number of declarations identify their function objects. -/
-def entryAt {α : Type} : List α → Nat → Option α
-  | [], _ => none
-  | x::_, 0 => some x
-  | _::xs, n+1 => entryAt xs n
-
-def functionAt (m : Module) : Nat → Option Decl
-  | 0 => none
-  | n+1 => entryAt m n
-
 def address (name : String) : Module → Nat → Option Nat
   | [], _ => none
   | d :: ds, i => if d.name == name then some i else address name ds (i+1)
 
 def resolve (m : Module) (name : String) := address name m 1
 
-def initial (m : Module) : World :=
-  { heap := { extra := (), nodes := ({} : Objects.Object) :: m.map (fun _ => {prototype := some 0}) } }
+def initial (m : Module) : World := { heap := initialHeap m }
 
 def lookup (m : Module) (s : World) (x : String) : Option Val :=
   match Env.find x s.frames with
@@ -103,7 +89,7 @@ def typeName (m : Module) : Val → String
   | .primitive (.big _) => "bigint"
   | .primitive (.text _) => "string"
   | .symbol _ => "symbol"
-  | .object id => if (functionAt m id).isSome then "function" else "object"
+  | .object id => if (callableAt m id).isSome then "function" else "object"
 
 def typeOf (m : Module) (v : Val) : Val := text ((bytes (typeName m v)).map Char.toNat)
 

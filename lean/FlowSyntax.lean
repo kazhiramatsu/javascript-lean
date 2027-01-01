@@ -66,6 +66,8 @@ inductive Expr where
   | index (base field : Expr)
   | call (target : Expr) (args : List Expr)
   | objectCall (method : ObjectMethod) (args : List Expr)
+  | isArrayCall (args : List Expr)
+  | array (items : List (Option Expr))
   | assign (target value : Expr)
   | modify (op : Binary) (target value : Expr)
   | update (increment returnOld : Bool) (target : Expr)
@@ -76,6 +78,8 @@ inductive Expr where
 
 def Expr.application (callee : Expr) (args : List Expr) : Expr :=
   match callee with
+  | .get (.ident "Array") k =>
+    if k = key "isArray" then .isArrayCall args else .call callee args
   | .get (.ident "Object") k =>
     match ObjectMethod.parse k with
     | some op => .objectCall op args

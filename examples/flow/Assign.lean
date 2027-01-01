@@ -67,23 +67,26 @@ theorem pair_ok (h : Heap) (n : Int) (w : Bool) : RecordOK m h (pair n w) := by
       cases List.mem_singleton.mp tail
       exact ⟨(JsProof.Values.Datum.wellFormed_iff (.text [121])).mp rfl,trivial⟩
 
+def targetId := (Module.initial m).heap.nodes.length
+def sourceId := targetId+1
+
 /-- A genuinely changed property survives the exception. -/
-theorem partial_live : ∃ h t, admissible m h .undef [.object 2,.object 3] ∧
-    Copy h [.object 2,.object 3] (.error .typeError) t ∧
-    h.node 2 = some (pair 0 false) ∧ t.node 2 = some (pair 1 false) := by
+theorem partial_live : ∃ h t, admissible m h .undef [.object targetId,.object sourceId] ∧
+    Copy h [.object targetId,.object sourceId] (.error .typeError) t ∧
+    h.node targetId = some (pair 0 false) ∧ t.node targetId = some (pair 1 false) := by
   let ext := ((Extension.initial m).allocate (pair_ok _ 0 false)).allocate (pair_ok _ 1 true)
   refine ⟨_,_,⟨.inr ext,trivial,?_⟩,Copy.partialWrite (k := first) (q := last)
     (x := big 1) (y := .undef) (old := big 0) (saved := .undef)
     (a := pair 0 false) (b := pair 1 true) (e := true) (c := true)
     (w := true) (d := true) (w' := true) (d' := false) (e' := true) (c' := false)
-    ⟨rfl,rfl,rfl⟩ rfl ⟨rfl,rfl,rfl⟩ (by decide) ⟨rfl,rfl,rfl⟩ ⟨rfl,rfl,rfl⟩,rfl,rfl⟩
+    ⟨rfl,rfl,rfl,rfl⟩ rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) ⟨rfl,rfl,rfl,rfl⟩ ⟨rfl,rfl,rfl,rfl⟩,rfl,rfl⟩
   intro v mem
   cases mem with
   | head => exact ⟨pair 0 false,rfl⟩
   | tail _ mem => cases List.mem_singleton.mp mem; exact ⟨pair 1 true,rfl⟩
 
-theorem single_live : ∃ h t, admissible m h .undef [.object 2,.object 2] ∧
-    Copy h [.object 2,.object 2] (.ok (.object 2)) t := by
+theorem single_live : ∃ h t, admissible m h .undef [.object targetId,.object targetId] ∧
+    Copy h [.object targetId,.object targetId] (.ok (.object targetId)) t := by
   let o : Object := {properties := [(first,.fresh .undef)]}
   have ok : RecordOK m (Module.initial m).heap o := by
     refine ⟨trivial,(by intro i eq; cases eq),.cons (by intro _ mem; cases mem) .nil,?_⟩
@@ -92,7 +95,7 @@ theorem single_live : ∃ h t, admissible m h .undef [.object 2,.object 2] ∧
     exact ⟨(JsProof.Values.Datum.wellFormed_iff (.text [120])).mp rfl,trivial⟩
   refine ⟨_,_,⟨.inr ((Extension.initial m).allocate ok),trivial,?_⟩,
     Copy.single (a := o) (b := o) (v := .undef) (old := .undef) (k := first)
-      (e := true) (c := true) (w := true) (d := true) ⟨rfl,rfl,rfl⟩ rfl ⟨rfl,rfl,rfl⟩⟩
+      (e := true) (c := true) (w := true) (d := true) ⟨rfl,rfl,rfl,rfl⟩ rfl ⟨rfl,rfl,rfl,rfl⟩⟩
   intro v mem
   cases mem with
   | head => exact ⟨o,rfl⟩

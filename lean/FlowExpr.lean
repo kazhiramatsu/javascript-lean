@@ -46,6 +46,23 @@ private def arguments (parse : Parse) : Nat → Read (List Expr)
     | ⟨.rp,_,_⟩ :: rest => return ([arg.value], rest)
     | _ => failAt tail "expected ',' or ')' in call"
 
+/-- Only a comma in element position is an elision. A comma directly
+after an expression terminates the element, including before ']'. -/
+private def elements (parse : Parse) : Nat → Read (List (Option Expr))
+  | 0, ts => failAt ts "array literal limit"
+  | _+1, ⟨.rb,_,_⟩ :: rest => .ok ([], rest)
+  | n+1, ⟨.comma,_,_⟩ :: rest => do
+    let (tail, more) ← elements parse n rest
+    return (none :: tail, more)
+  | n+1, ts => do
+    let (item, tail) ← parse 1 ts
+    match tail with
+    | ⟨.comma,_,_⟩ :: rest =>
+      let (items, more) ← elements parse n rest
+      return (some item.value :: items, more)
+    | ⟨.rb,_,_⟩ :: rest => return ([some item.value], rest)
+    | _ => failAt tail "expected ',' or ']' in array literal"
+
 private def property (ts : Tokens) : Result (Key × Tokens) := do
   let t :: rest := ts | failAt ts "expected a data property name"
   let k ← match t.kind with
@@ -121,6 +138,9 @@ private def atom (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × 
   | .lp =>
     let (inner, tail) ← parse 1 rest
     return (inner.value, ← expect .rp "expected ')' after expression" tail)
+  | .lb =>
+    let (xs, tail) ← elements parse budget rest
+    return (.array xs, tail)
   | .lc =>
     let (xs, tail) ← fields parse false budget rest
     return (.record xs, tail)

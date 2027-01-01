@@ -94,8 +94,9 @@ theorem install_ok : Satisfies m contracts third install := by
   · have ok : RecordOK m (Module.initial m).heap {} :=
       ⟨trivial,(by intro _ bad; cases bad),.nil,(by intro _ _ bad; cases bad)⟩
     have ext := (Extension.initial m).allocate ok
-    refine ⟨_,.undef,[.object 4,.undef],⟨.inr ext,trivial,?_⟩,ext,4,{},.undef,rfl,
-      ⟨rfl,by decide,rfl,rfl,rfl⟩⟩
+    let fresh := (Module.initial m).heap.nodes.length
+    refine ⟨_,.undef,[.object fresh,.undef],⟨.inr ext,trivial,?_⟩,ext,fresh,{},.undef,rfl,
+      ⟨rfl,by decide,rfl,rfl,rfl,rfl⟩⟩
     intro x mem
     cases mem with
     | head => exact ⟨{},rfl⟩

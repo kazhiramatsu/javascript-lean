@@ -1,4 +1,4 @@
-import FlowConversions
+import FlowArrayStore
 import ObjectPrototypeChange
 import ObjectStringExotic
 
@@ -25,24 +25,15 @@ def Reference.receiver : Reference → Val
   | .localVar _ => .undef
   | .member base _ => base
 
-/-- An imported function keeps its source name when bound under an alias.
-The linker uses a colon to separate two names whose source grammars both
-exclude that character. It never becomes part of Function.prototype.name. -/
-def Decl.functionName (d : Decl) : Values.Text :=
-  let name := ascii d.name
-  match name.dropWhile (· != 58) with
-  | [] => name
-  | _ :: base => base
-
 namespace Act
 
-def complete (s : World) (r : Objects.Outcome Unit Val) : Action Val :=
+def complete (s : World) (r : Objects.Outcome Slots Val) : Action Val :=
   .write {s with heap := r.2} (match r.1 with
     | .normal v => pure v
     | .typeError => stop .typeError
     | .throwValue e => stop (.throwValue e))
 
-def writeResult (s : World) (value : Val) : Option (Objects.Outcome Unit Bool) → Action Val
+def writeResult (s : World) (value : Val) : Option (Objects.Outcome Slots Bool) → Action Val
   | none => .blocked "invalid object graph"
   | some r => complete s (Objects.strictResult value r)
 
@@ -54,11 +45,21 @@ def intrinsic (k : Key) : Bool :=
     "__defineSetter__", "__lookupGetter__", "__lookupSetter__" ].any
     (fun name => decide (key name = k))
 
-def fromRoot (h : Heap) (id : Nat) (k : Key) : Option Bool :=
+/-- The represented realm has no host additions. Stop on omitted
+standard properties before treating a prototype hit as an absence. -/
+def arrayIntrinsic (k : Key) : Bool :=
+  ["at", "concat", "constructor", "copyWithin", "entries", "fill", "flat", "flatMap",
+   "includes", "indexOf", "join", "keys", "lastIndexOf", "pop", "push", "reverse",
+   "shift", "slice", "sort", "splice", "toLocaleString", "toReversed", "toSorted",
+   "toSpliced", "toString", "unshift", "values", "with"].any fun name => decide (key name = k)
+
+def fromRoot (m : Module) (h : Heap) (id : Nat) (k : Key) : Option Bool := do
+  if arrayIntrinsic k then
+    if ← walk h (Module.arrayProto m) (some id) h.nodes.length then return true
   if intrinsic k then walk h 0 (some id) h.nodes.length else some false
 
-def readMissing (s : World) (id : Nat) (k : Key) : Action Val :=
-  match fromRoot s.heap id k with
+def readMissing (m : Module) (s : World) (id : Nat) (k : Key) : Action Val :=
+  match fromRoot m s.heap id k with
   | none => .blocked "invalid prototype path"
   | some false => pure .undef
   | some true =>
@@ -76,34 +77,37 @@ def readOwn (id : Nat) (d : Descriptor) : Action Val :=
 
 def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
-    match Module.functionAt m id with
+    match Module.callableAt m id with
     | some fn =>
       if k = key "name" then pure (text fn.functionName)
-      else if k = key "length" then pure (num fn.params.length)
+      else if k = key "length" then pure (num fn.arity)
       else .blocked "function property"
     | none =>
       match Objects.search s.heap id k s.heap.nodes.length with
       | none => .blocked "invalid prototype path"
-      | some none => readMissing s id k
+      | some none => readMissing m s id k
       | some (some hit) => readOwn id hit.descriptor
 
 def changeProto (m : Module) (s : World) (id : Nat) (v : Val) : Action Val :=
   match decode v with
   | none => pure v
   | some proposed =>
-    if proposed.any (fun i => (Module.functionAt m i).isSome) then
+    if id = Module.arrayProto m && proposed != some 0 then
+      .blocked "intrinsic array prototype chain"
+    else if proposed.any (fun i => (Module.callableAt m i).isSome) then
       .blocked "prototype is a function"
     else writeResult s v (Objects.Prototypes.Change.update 0 s.heap id proposed)
 
 def writeAt (m : Module) (id : Nat) (k : Key) (v : Val) : Action Val :=
   .read fun s =>
-    if (Module.functionAt m id).isSome then .blocked "function property"
+    if (Module.callableAt m id).isSome then .blocked "function property"
     else
-      let data := writeResult s v (Objects.writeData s.heap k v (.object id))
+      let data := if isArray s.heap id then ArrayStore.write s id k v
+        else writeResult s v (Objects.writeData s.heap k v (.object id))
       match Objects.search s.heap id k s.heap.nodes.length with
       | none => .blocked "invalid prototype path"
       | some none =>
-        match fromRoot s.heap id k with
+        match fromRoot m s.heap id k with
         | none => .blocked "invalid prototype path"
         | some true =>
           if k = legacyKey then changeProto m s id v

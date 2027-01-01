@@ -1,0 +1,132 @@
+import FlowEffects
+import FlowCallbackEvents
+import ObjectArrayDenseMapCreate
+
+/-!
+Preconditions and postconditions for pointwise map. A hole is absence
+along the entire current prototype chain. A data element may be inherited,
+read-only or non-enumerable. The output has its own fresh descriptors.
+-/
+set_option Elab.async false
+set_option backward.match.sparseCases false
+namespace JsProof.Flow.Mapping
+open Objects (Object Descriptor Search Found)
+open Objects.Arrays (maxLength)
+open Objects.Assign (indexKey lengthKey)
+open Objects.ArrayCallback.DenseMap (Fresh field)
+
+abbrev Items := Nat → Option Val
+
+def Data (h : Heap) (i : Nat) (k : Key) (x : Val) : Prop :=
+  ∃ j w e c, Search h i k h.nodes.length (some ⟨j,.data x w e c⟩)
+
+def Slot (h : Heap) (i k : Nat) : Option Val → Prop
+  | none => Search h i (indexKey k) h.nodes.length none
+  | some v => Data h i (indexKey k) v
+
+/-- Only facts about the input graph, no premises about executing map.
+The default species path does not read any user-defined constructor. -/
+structure Source (m : Module) (h : Heap) (i n : Nat) (xs : Items) : Prop where
+  ordinary : Module.callableAt m i = none
+  small : n ≤ maxLength
+  method : Data h i (key "map") (.object (Module.builtin m 0))
+  length : Data h i lengthKey (num n)
+  species : isArray h i = false ∨
+    (Search h i (key "constructor") h.nodes.length none ∧
+     Objects.Prototypes.walk h (Module.arrayProto m) (some i) h.nodes.length = some true)
+  slots : ∀ k, k < n → Slot h i k (xs k)
+
+def proto (m : Module) := some (Module.arrayProto m)
+
+def loop (i fn r n : Nat) : Callback.Loop :=
+  ⟨Callback.request .map (.object i) [.object fn],i,n,some r⟩
+
+structure Extends (h t : Heap) : Prop where
+  nodes : t.nodes.length = h.nodes.length + 1
+  tags : t.extra.arrays = h.nodes.length :: h.extra.arrays
+  keeps : ∀ j o, h.node j = some o → t.node j = some o
+
+structure Output (m : Module) (h t : Heap) (n : Nat) (ys : Items) : Prop where
+  preserves : Extends h t
+  shape : Fresh t (proto m) h.nodes.length n n
+  slots : ∀ k, k < n → field t h.nodes.length k = (ys k).map Descriptor.fresh
+
+variable {h t u : Heap} {i n j k fn : Nat} {key' : Key} {x : Val} {xs : Items}
+  {m : Module} {s : World} {sys : Machine}
+
+theorem Data.read (data : Data s.heap i key' x) (plain : Module.callableAt m i = none) :
+    Runs sys (Act.readAt m i key') s (.ok x) s := by
+  obtain ⟨_,_,_,_,path⟩ := data
+  exact .readFound plain path .done
+
+theorem Extends.fresh (h : Heap) (n : Nat) (m : Module) :
+    Extends h (ArrayStore.fresh m h n) := by
+  refine ⟨?_,rfl,fun _ _ node => Objects.Heap.allocate_preserves node _⟩
+  exact List.length_append (as := h.nodes)
+    (bs := [Objects.Arrays.build (proto m) n []])
+
+theorem Extends.after (base : Extends h t) (same : u.nodes.length = t.nodes.length)
+    (frame : Objects.ArrayCallback.DenseMap.Frame t u h.nodes.length) : Extends h u := by
+  refine ⟨same.trans base.nodes,?_,?_⟩
+  · rw [frame.1,base.tags]
+  · intro j o node
+    rw [frame.2 j (Nat.ne_of_lt (Objects.Heap.node_lt node))]
+    exact base.keeps _ _ node
+
+theorem Extends.keepSearch {key : Key} {budget : Nat} {hit : Option Found}
+    (ext : Extends h t) (path : Search h i key budget hit) :
+    Search t i key (budget+1) hit := by
+  induction path with
+  | own node f => exact .own (ext.keeps _ _ node) f
+  | missing node f p => exact .missing (ext.keeps _ _ node) f p
+  | parent node f p _ ih => exact .parent (ext.keeps _ _ node) f p ih
+
+theorem Extends.slot (ext : Extends h t) {v : Option Val} (src : Slot h i k v) :
+    Slot t i k v := by
+  cases v with
+  | none =>
+    rw [Slot,ext.nodes]
+    exact ext.keepSearch src
+  | some x =>
+    obtain ⟨j,w,e,c,seen⟩ := src
+    refine ⟨j,w,e,c,?_⟩
+    rw [ext.nodes]
+    exact ext.keepSearch seen
+
+theorem Source.species_run (src : Source m s.heap i n xs) :
+    Runs sys (Callback.species m i) s (.ok ()) s := by
+  unfold Callback.species
+  apply Runs.read
+  split
+  · exact .done
+  · next yes =>
+    rcases src.species with no | ⟨lookup,seen⟩
+    · rw [no] at yes; exact False.elim (yes rfl)
+    · rw [lookup.run]
+      dsimp only
+      rw [decide_eq_true seen]
+      exact .done
+
+theorem Source.prepared (src : Source m s.heap i n xs)
+    (f : (Module.callableAt m fn).isSome = true) :
+    Runs sys (Callback.prepare m (Callback.request .map (.object i) [.object fn]))
+      s (.ok (loop i fn s.heap.nodes.length n)) {s with heap := ArrayStore.fresh m s.heap n} := by
+  have size : Runs sys (Callback.convert (num n)) s
+      (.ok (Objects.ArraySearch.truncate (.ofNat n))) s := .done
+  rw [Callback.prepare]
+  apply Runs.thenDo (a := i) (u := s) .done
+  apply Runs.thenDo (src.length.read src.ordinary)
+  apply Runs.thenDo size
+  rw [Objects.ArraySearch.length_nat (Nat.le_trans src.small (by decide))]
+  rw [Callback.ready]
+  have yes : Callback.callable m (Callback.request .map (.object i) [.object fn]).callback = true := f
+  rw [ite_eq_left yes]
+  dsimp only [Callback.request,Objects.ArrayCallback.Method.allocation]
+  have alloc : Runs sys (Callback.allocate m i n) s (.ok s.heap.nodes.length)
+      {s with heap := ArrayStore.fresh m s.heap n} := by
+    apply src.species_run.thenDo
+    rw [ArrayStore.allocate,ite_eq_left src.small]
+    exact .read (.write .done)
+  exact alloc.thenDo .done
+
+end JsProof.Flow.Mapping

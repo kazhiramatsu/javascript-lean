@@ -46,6 +46,12 @@ private def expression (env : Env) : Nat → Expr → Result Unit
     | .objectCall _ args =>
       if env.any (fun p => p.1 == "Object") then reference "Object" false env
       args.forM visit
+    | .isArrayCall args =>
+      if env.any (fun p => p.1 == "Array") then reference "Array" false env
+      args.forM visit
+    | .array items =>
+      for item in items do
+        if let some e := item then visit e
     | .record fields =>
       for (k, value) in fields do
         if let some name := k then visit name

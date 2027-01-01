@@ -78,6 +78,15 @@ def objectCall (m : Module) (method : ObjectMethod) (args : Action (List Val)) :
     | none => Act.bind args (Act.intrinsicCall m method)
     | some v => callTarget m (.ref (.member v (keyValue method.property))) args
 
+def checkArray (m : Module) (args : Action (List Val)) : Action Val :=
+  .read fun s =>
+    match Module.lookup m s "Array" with
+    | none => Act.bind args fun vs => .read fun t =>
+      Act.pure (flag (match vs.headD .undef with
+        | .object i => isArray t.heap i
+        | _ => false))
+    | some v => callTarget m (.ref (.member v (keyValue (key "isArray")))) args
+
 mutual
   def evaluate (m : Module) : Expr → Action Operand
     | .lit v => Act.pure (.value v)
@@ -112,6 +121,10 @@ mutual
     | .call fn xs =>
       Act.bind (evaluate m fn) fun target => rvalue (callTarget m target (arguments m xs))
     | .objectCall method xs => rvalue (objectCall m method (arguments m xs))
+    | .isArrayCall xs => rvalue (checkArray m (arguments m xs))
+    | .array items =>
+      Act.bind (ArrayStore.allocate m 0) fun id =>
+        Act.bind (elements m id 0 items) fun _ => Act.pure (.value (.object id))
     | .record fields =>
       Act.bind Act.allocate fun id =>
         Act.bind (members m id fields) fun _ => Act.pure (.value (.object id))
@@ -122,6 +135,14 @@ mutual
     | x :: xs =>
       Act.bind (force m (evaluate m x)) fun v =>
         Act.bind (arguments m xs) fun vs => Act.pure (v :: vs)
+  termination_by structural xs => xs
+
+  def elements (m : Module) (id pos : Nat) : List (Option Expr) → Action Unit
+    | [] => ArrayStore.size id pos
+    | none :: tail => elements m id (pos+1) tail
+    | some e :: tail =>
+      Act.bind (force m (evaluate m e)) fun v =>
+        Act.bind (ArrayStore.create id pos v) fun _ => elements m id (pos+1) tail
   termination_by structural xs => xs
 
   def members (m : Module) (id : Nat) : List (Option Expr × Expr) → Action Unit

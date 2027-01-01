@@ -13,9 +13,10 @@ namespace JsProof.Flow
 open Objects (Object Descriptor Search)
 
 structure Own (m : Module) (h : Heap) (i : Nat) (o : Object) (k : Key) (d : Descriptor) : Prop where
-  ordinary : Module.functionAt m i = none
+  ordinary : Module.callableAt m i = none
   node : h.node i = some o
   field : o.own k = some d
+  plain : isArray h i = false
 
 def updateOwn (h : Heap) (i : Nat) (o : Object) (k : Key) (d : Descriptor) : Heap :=
   h.setNode i (o.put k d)
@@ -32,7 +33,7 @@ theorem Own.lookup (hit : Own m h i o k d) :
 
 theorem Own.after (hit : Own m h i o k d) (d' : Descriptor) :
     Own m (updateOwn h i o k d') i (o.put k d') k d' :=
-  ⟨hit.ordinary,Objects.Heap.node_setNode hit.node _,o.own_put k d'⟩
+  ⟨hit.ordinary,Objects.Heap.node_setNode hit.node _,o.own_put k d',hit.plain⟩
 
 theorem Own.frame (hit : Own m h i o k d) (d' : Descriptor) :
     (∀ j, j ≠ i → (updateOwn h i o k d').node j = h.node j) ∧
@@ -44,7 +45,7 @@ theorem Own.frame (hit : Own m h i o k d) (d' : Descriptor) :
     rfl,rfl,List.length_set, (hit.after d').node⟩
 
 theorem Runs.readFound {out : Reply}
-    (ordinary : Module.functionAt m i = none)
+    (ordinary : Module.callableAt m i = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,d⟩))
     (descriptor : Runs sys (Act.readOwn i d) s out t) :
     Runs sys (Act.readAt m i k) s out t := by
@@ -64,7 +65,7 @@ theorem Own.write (hit : Own m s.heap i o k (.data x true e c)) (v : Val) :
   apply Runs.read
   have data := Objects.writeData_iff.mp
     (Objects.WriteData.replace (v := v) hit.node hit.field)
-  rw [hit.ordinary,data,hit.lookup.run]
+  rw [hit.ordinary,hit.plain,data,hit.lookup.run]
   exact .write .done
 
 theorem Own.readonly (hit : Own m s.heap i o k (.data x false e c)) (v : Val) :
@@ -75,7 +76,7 @@ theorem Own.readonly (hit : Own m s.heap i o k (.data x false e c)) (v : Val) :
   exact .done
 
 theorem Runs.getter {out : Reply} {g : Nat} {setter : Option Nat}
-    (ordinary : Module.functionAt m i = none)
+    (ordinary : Module.callableAt m i = none)
     (path : Search s.heap i k s.heap.nodes.length
       (some ⟨j,.accessor (some g) setter e c⟩))
     (call : Runs sys (.send (.invoke g (.object i) [])) s out t) :
@@ -83,7 +84,7 @@ theorem Runs.getter {out : Reply} {g : Nat} {setter : Option Nat}
   .readFound ordinary path call
 
 theorem Runs.setter {g : Option Nat} {setter : Nat} {out : Reply}
-    (ordinary : Module.functionAt m i = none)
+    (ordinary : Module.callableAt m i = none)
     (path : Search s.heap i k s.heap.nodes.length
       (some ⟨j,.accessor g (some setter) e c⟩))
     (call : Runs sys (.send (.invoke setter (.object i) [v])) s out t) :
@@ -150,7 +151,7 @@ theorem Own.witness (m : Module) (k : Key) (d : Descriptor) (keyOK : k.Valid)
       exact ⟨keyOK,desc⟩
   let ext := Extension.initial m
   have linked := Objects.Heap.node_allocate (Module.initial m).heap obj
-  refine ⟨_,_,obj,ext.allocate record,⟨obj,linked⟩,ext.fresh obj,linked,?_⟩
+  refine ⟨_,_,obj,ext.allocate record,⟨obj,linked⟩,ext.fresh obj,linked,?_,ext.untagged⟩
   change (if k = k then some d else none) = _
   rw [ite_eq_left rfl]
 

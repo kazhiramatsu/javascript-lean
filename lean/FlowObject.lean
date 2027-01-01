@@ -43,7 +43,7 @@ def objectCreate (m : Module) (proto desc : Val) : Action Val :=
   match decode proto with
   | none => stop .typeError
   | some p =>
-    if p.any (fun i => (Module.functionAt m i).isSome) then .blocked "function prototype"
+    if p.any (fun i => (Module.callableAt m i).isSome) then .blocked "function prototype"
     else .read fun s =>
       let (id,h) := s.heap.allocate {prototype := p}
       .write {s with heap := h}
@@ -58,7 +58,7 @@ def objectSetProto (m : Module) (target proto : Val) : Action Val :=
   match target, decode proto with
   | .primitive .null, _ | .primitive .undef, _ | _, none => stop .typeError
   | .object i, some _ =>
-    if (Module.functionAt m i).isSome then .blocked "function prototype"
+    if (Module.callableAt m i).isSome then .blocked "function prototype"
     else .read fun s => bind (changeProto m s i proto) fun _ => pure target
   | _, some _ => pure target
 
@@ -68,8 +68,9 @@ def objectHas (m : Module) (base raw : Val) : Action Val :=
   | _ => bind (toKey raw) fun k =>
     match base with
     | .object i =>
-      if (Module.functionAt m i).isSome then .blocked "function descriptors"
-      else if i = 0 && intrinsic k then pure (flag true)
+      if (Module.callableAt m i).isSome then .blocked "function descriptors"
+      else if (i = 0 && intrinsic k) || (i = Module.arrayProto m && arrayIntrinsic k) then
+        pure (flag true)
       else Transfer.inspect m i fun o => flag (o.own k).isSome
     | .primitive (.text s) =>
       pure (flag (decide (k = Objects.Assign.lengthKey) || (Objects.StringIndex.property s k).isSome))
@@ -82,7 +83,7 @@ def extensible (m : Module) : Val → Action Val
 def closeObject (m : Module) (v : Val) : Action Val :=
   match v with
   | .object i =>
-    if (Module.functionAt m i).isSome then .blocked "function extensibility"
+    if (Module.callableAt m i).isSome then .blocked "function extensibility"
     else .read fun s =>
       match s.heap.node i with
       | none => .blocked "missing object"

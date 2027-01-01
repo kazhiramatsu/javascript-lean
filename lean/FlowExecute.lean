@@ -1,5 +1,6 @@
 import FlowEvaluate
 import FlowSource
+import FlowCallback
 
 /-!
 Function bodies and loop iterations expand to plans. Calls in getters,
@@ -81,8 +82,11 @@ def expand (m : Module) : Request → Action Val
   | .invoke id receiver args =>
     match Module.functionAt m id with
     | some fn => functionBody m fn receiver args
-    | none => .read fun s =>
-      if (s.heap.node id).isSome then Act.stop .typeError else .blocked "dangling call target"
+    | none =>
+      match Module.nativeAt m id with
+      | some (_,method) => Act.enter [] receiver (Callback.execute m method receiver args)
+      | none => .read fun s =>
+        if (s.heap.node id).isSome then Act.stop .typeError else .blocked "dangling call target"
   | .iterate test body update => iteration m test body update
 
 def system (m : Module) (permit : Permission := fun _ _ => True) : Machine :=

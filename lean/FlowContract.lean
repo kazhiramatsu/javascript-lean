@@ -18,8 +18,8 @@ def validValue (h : Heap) : Val → Prop
 def validDescriptor (m : Module) (h : Heap) : Objects.Descriptor → Prop
   | .data v .. => validValue h v
   | .accessor g s .. =>
-    (∀ i, g = some i → (Module.functionAt m i).isSome = true) ∧
-    (∀ i, s = some i → (Module.functionAt m i).isSome = true)
+    (∀ i, g = some i → (Module.callableAt m i).isSome = true) ∧
+    (∀ i, s = some i → (Module.callableAt m i).isSome = true)
 
 /-- External inputs can extend a fresh realm by an ordinary finite graph.
 Sharing and cycles in property values are allowed. Only prototype chains
@@ -28,9 +28,13 @@ structure Extension (m : Module) (h : Heap) : Prop where
   registry : ∃ extras, h.nodes = (Module.initial m).heap.nodes ++ extras
   linked : h.Linked
   acyclic : h.Acyclic
-  prototypes : ∀ o ∈ h.nodes, ∀ i, o.prototype = some i → Module.functionAt m i = none
+  prototypes : ∀ o ∈ h.nodes, ∀ i, o.prototype = some i → Module.callableAt m i = none
   unique : ∀ o ∈ h.nodes, o.Unique
   properties : ∀ o ∈ h.nodes, ∀ k d, (k,d) ∈ o.properties → k.Valid ∧ validDescriptor m h d
+  prototypeArray : Module.arrayProto m ∈ h.extra.arrays
+  tagged : ∀ i ∈ h.extra.arrays, i ≠ 0 ∧ Module.callableAt m i = none ∧
+    ∃ o n w, h.node i = some o ∧ o.own Objects.Assign.lengthKey = some (Objects.Arrays.lengthDesc n w) ∧
+      n ≤ Objects.Arrays.maxLength ∧ Objects.Arrays.Fits o n
 
 def admissible (m : Module) (h : Heap) (r : Val) (args : List Val) : Prop :=
   (h = (Module.initial m).heap ∨ Extension m h) ∧

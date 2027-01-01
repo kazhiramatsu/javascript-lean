@@ -2,7 +2,7 @@ import FlowEffects
 import JOrdinary
 
 /-!
-Use the same identities, descriptor flags and actual Heap Unit on both
+Use the same identities, descriptor flags and actual Heap Flow.Slots on both
 sides. A write in the function machine feeds the independent Test262
 ordinary-object rules and then the positive JSCert ordinary-get rules.
 -/
@@ -15,7 +15,7 @@ set_option backward.match.sparseCases false
 variable {m : Module} {i j : Nat} {o : Object} {k : Flow.Key} {x v : Val}
   {w e c : Bool} {sys : Machine} {s t : World}
 
-theorem data_get (ordinary : Module.functionAt m i = none)
+theorem data_get (ordinary : Module.callableAt m i = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,.data v w e c⟩)) :
     Runs sys (Act.readAt m i k) s (.ok v) s ∧
     (∀ call, Objects.Get call s.heap i k (.object i) s.heap.nodes.length (.normal v,s.heap)) ∧
@@ -28,9 +28,9 @@ theorem data_get (ordinary : Module.functionAt m i = none)
   cases search.deterministic path
   trivial
 
-theorem accessor_get {g : Nat} {setter : Option Nat} {call : Objects.Calls Unit}
-    {out : Reply} {ans : Objects.Outcome Unit Val}
-    (ordinary : Module.functionAt m i = none)
+theorem accessor_get {g : Nat} {setter : Option Nat} {call : Objects.Calls Flow.Slots}
+    {out : Reply} {ans : Objects.Outcome Flow.Slots Val}
+    (ordinary : Module.callableAt m i = none)
     (path : Search s.heap i k s.heap.nodes.length
       (some ⟨j,.accessor (some g) setter e c⟩))
     (ran : Runs sys (.send (.invoke g (.object i) [])) s out t)

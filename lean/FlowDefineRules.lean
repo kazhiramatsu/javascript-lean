@@ -18,7 +18,7 @@ def exitOf : Objects.Completion Val → Reply
 
 variable {sys : Machine} {m : Module} {s t u : World} {i j : Nat} {k : Key}
   {f : Field} {d : Fields} {out : Reply} {ds : Entries}
-  {op : Heap → Option (Objects.Outcome Unit Val)}
+  {op : Heap → Option (Objects.Outcome Slots Val)}
 
 theorem runHeap_iff :
     Runs sys (runHeap op) s out t ↔
@@ -39,24 +39,26 @@ theorem runHeap_iff :
       cases eq
       cases r <;> exact .write .done
 
-theorem install_iff (supported : (decide (i = 0) && Act.intrinsic k || callable m i) = false) :
+theorem install_iff (supported : (decide (i = 0) && Act.intrinsic k || callable m i) = false)
+    (plain : isArray s.heap i = false) :
     Runs sys (install m i k d) s out t ↔
       ∃ r h, Objects.Properties.Applies .object s.heap i k d (r,h) ∧
         out = exitOf r ∧ t = {s with heap := h} := by
   rw [install,supported]
-  simp only [Bool.false_eq_true,↓reduceIte,runHeap_iff]
+  simp only [Bool.false_eq_true,↓reduceIte,Runs.read_iff,plain,runHeap_iff]
   constructor
   · rintro ⟨r,h,hit,same,state⟩
     exact ⟨r,h,Objects.Properties.applyOne_iff.mp hit,same,state⟩
   · rintro ⟨r,h,hit,same,state⟩
     exact ⟨r,h,Objects.Properties.applyOne_iff.mpr hit,same,state⟩
 
-theorem commit_iff (supported : (decide (i = 0) || callable m i) = false) :
+theorem commit_iff (supported : (decide (i = 0) || callable m i) = false)
+    (plain : isArray s.heap i = false) :
     Runs sys (commit m i ds) s out t ↔
       ∃ r h, Objects.Properties.Writes i s.heap ds (r,h) ∧
         out = exitOf r ∧ t = {s with heap := h} := by
   rw [commit,supported]
-  simp only [Bool.false_eq_true,↓reduceIte,runHeap_iff]
+  simp only [Bool.false_eq_true,↓reduceIte,Runs.read_iff,plain,runHeap_iff]
   constructor
   · rintro ⟨r,h,hit,same,state⟩
     exact ⟨r,h,Objects.Properties.commit_iff.mp hit,same,state⟩

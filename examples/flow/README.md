@@ -45,6 +45,7 @@ Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 | [bump](bump.mjs) | [Bump](Bump.lean) | In `box.x++` the getter increments `this.n`, then the setter adds its argument to that **updated** value. Starting at any BigInt `n`, the result is `n` and storage becomes `2n * (n + 1n)`. All other keys and identities are preserved. |
 | [assign](assign.mjs) | [Assign](Assign.lean) | A single enumerable data property copies into an own writable slot, preserving the flags and returning the target. If a second enumerable property encounters a read-only slot, the first write survives the TypeError. Both input shapes have witnesses and determine the entire resulting heap. |
 | [install](install.mjs) | [Install](Install.lean) | Given an extensible ordinary object without an own `x`, install a getter and setter from a literal. Reading `box.x` returns the receiver. Assigning `box.x.x = value` then throws the exact argument. The descriptor stays installed and other keys survive. |
+| [map](map.mjs) | [Map](Map.lean) | Each present value `x` yields `120n / x` at its original index. Holes remain holes, the output is fresh and all old objects are unchanged. |
 | [parity](parity.mjs) | [Parity](Parity.lean) | `even` and `odd` call one another. Both terminate for every nonnegative BigInt and classify the input by the remainder modulo two. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
@@ -143,6 +144,44 @@ interpretation of a completed run. [Progress](../../lean/FlowProgress.lean)
 also proves divergence of an empty infinite loop. Running out of fuel alone
 proves neither divergence nor a failed postcondition.
 
+## Calls made by array methods
+
+```sh
+./js-proof flow check examples/flow/map.mjs \
+  --trusted-proof examples/flow/Map.lean
+```
+
+For `ratios(xs)`, the precondition describes the [input heap](../../lean/FlowMapShape.lean).
+The receiver must resolve `map` to the standard method, have an integral
+length in the array range, and use the default allocation path. At each
+index the prototype chain either supplies a nonzero BigInt data property
+or has no property there. The proof quantifies over the length, the
+indices, the values, the receiver and the rest of the heap. It uses the
+actual callback arguments `(value, index, xs)`. A separate
+[construction](../../lean/FlowArrayBuilt.lean) supplies valid inputs,
+including `[2n, , -3n]`. Three additional theorems show that for `[0n]`
+the callback is reached, the contract rejects that invocation, and
+unguarded execution ends in a RangeError after allocating the result.
+
+The [callback implementation](../../lean/FlowCallback.lean) covers
+`map`, `filter`, `forEach`, `some`, `every`, `find`, `findIndex`,
+`findLast`, `findLastIndex`, `reduce` and `reduceRight`. These are function
+values on the modeled Array.prototype. Reading the length, probing the
+current heap and invoking getters and callbacks are distinct steps.
+[Array updates](../../lean/FlowArrayStore.lean) include partial deletion
+on a failed length reduction. Custom species, unmodeled built-ins and
+implicit calls for object coercion block execution when needed.
+
+[`Callback.execute_iff`](../../lean/FlowCallbackAgreement.lean) compares
+finite executions with the Test262 array callback model in both
+directions. Its operation table evaluates individual effects using Flow.
+It compares the result, post-state and restoration of the caller, for
+normal completion, explicit throws and TypeError. The [event proof](../../lean/FlowCallbackEvents.lean)
+identifies the same sequence of probes and calls across successful
+evaluation budgets. The reference completion type has no RangeError
+case. The comparison concerns the shared algorithm and these operations.
+A new JavaScript source still needs a proof of its contract.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
@@ -154,7 +193,9 @@ arithmetic, strict comparisons, short-circuit operators, `typeof`, conditionals,
 uses a restricted lexical grammar and rejects unresolved names and early
 lexical reads. The heap can contain externally supplied ordinary objects
 with data or accessor descriptors. The fresh realm reserves slot zero for
-the ordinary object prototype and subsequent slots for module functions.
+the ordinary object prototype and subsequent slots for module functions,
+the array methods and Array.prototype. Array literals support holes.
+The internal array tag used by `Array.isArray` survives prototype changes.
 
 Direct calls to `Object.assign`, `Object.create`,
 `Object.defineProperty`, `Object.defineProperties`,
