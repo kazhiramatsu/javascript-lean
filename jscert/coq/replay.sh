@@ -63,11 +63,11 @@ sed 's/@PACKAGE_VERSION@/2.5.2/g' flocq/src/Flocq_version.v.in > flocq/src/Flocq
 mkdir coq tlc
 cp "$js"/coq/*.v coq/
 cp "$tlc"/src/*.v tlc/
-if [[ "$version" == "8.6" ]]; then
+if [[ "$version" != "8.4pl4" ]]; then
   # Coq 8.5 removed the collective argument-level notation.
-  # Spell out the two levels on this auxiliary TLC notation.
+  # Specify the right-hand operand level on this auxiliary TLC notation.
   grep -F 'arguments at next level' tlc/LibTactics.v
-  sed -i '565s/arguments at next level/x at next level, y at next level/' tlc/LibTactics.v
+  sed -i '565s/arguments at next level/y at next level/' tlc/LibTactics.v
   diff -u "$tlc/src/LibTactics.v" tlc/LibTactics.v > tlc.diff.txt || test "$?" = 1
 fi
 sha256sum coq/*.v tlc/*.v flocq/src/**/*.v flocq/src/*.v > inputs.sha256
