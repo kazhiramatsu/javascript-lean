@@ -38,6 +38,10 @@ theorem evaluated : RangeScripts.check false program = true :=
 theorem proved : ∀ strict, RangeScripts.Pass false strict (script strict raw) :=
   RangeScripts.pass_cut bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, RangeScripts.RangeFlow.Pass false strict (script strict raw) :=
+  fun mode => RangeScripts.RangeFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -13,6 +13,10 @@ theorem evaluated : ArrayScripts.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayScripts.Pass strict (script strict raw) :=
   ArrayScripts.pass bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, ArrayScripts.ArrayFlow.Pass strict (script strict raw) :=
+  fun mode => ArrayScripts.ArrayFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
