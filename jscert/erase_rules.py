@@ -371,8 +371,19 @@ class Proof(Port):
         for t in self.typed.children:
             self.render(t, peel=steps)
         self.actions.append(self.peel(["erase", *self.names([self.typed.conclusion,*self.typed.children])]))
+        self.also_raw = []
         if steps:
             self.actions.append(self.peel(steps))
+            # A cast can be implicit at a child and explicit at the parent
+            # (or the other way around). The projected simplifier visits
+            # both, so mirror precisely these identities on the raw side.
+            for term in [self.original.conclusion, *self.original.children]:
+                for u in term.walk():
+                    if u.tag.startswith("op:") and len(u.args) == 1:
+                        field = self.gates.get(self.render(u.args[0], normal=True))
+                        rule = f"{field}.{u.tag[3:]}"
+                        if rule in steps:
+                            self.also_raw.append(rule)
         if self.name == "red_spec_abort":
             self.actions.append("rw [← raw_abnormal _ (accept_ok s4)]")
         if self.name == "red_spec_function_apply_get_args_false":
@@ -454,6 +465,7 @@ class Proof(Port):
                 "  have rule := " + call + self.name + " " + " ".join(self.args),
                 "  simp only [stage,interpreted] at rule",
                 "  simp (disch := decide) only [configured_plain] at rule",
+                *(["  " + self.peel(self.also_raw, " at rule")] if self.also_raw else []),
                 "  exact " + raw, ""]
 
     def arm(self):

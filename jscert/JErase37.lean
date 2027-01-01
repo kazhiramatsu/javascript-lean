@@ -41,6 +41,7 @@ theorem forward_red_spec_object_get_own_prop_args_obj_4 (cfg : Input) (v0 : E .t
   have rule := JSCert.Family37.red_spec_object_get_own_prop_args_obj_4 (bind cfg s0) (bind cfg s1) (bind cfg s2)
   simp only [stage,interpreted] at rule
   simp (disch := decide) only [configured_plain] at rule
+  simp only [p0.full_descriptor_some] at rule
   exact .legacy (.useFamily37 (rule))
 
 theorem forward_red_spec_object_get_own_prop_string (cfg : Input) (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_object_loc) (v3 : E .t_string) (v4 : E (.reply .t_full_descriptor)) (v5 : E (.reply .t_full_descriptor))

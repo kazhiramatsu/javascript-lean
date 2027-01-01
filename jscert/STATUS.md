@@ -69,11 +69,11 @@ occurrences. Identical proof statements can serve more than one occurrence.
 |---|---:|---|
 | Strict accessor, using the preceding binding | 5 | `calls.csv` |
 | No hypotheses | 1,733 | `sites-local.csv` |
-| Previous guards | 189 | `sites-local.csv` |
-| Conditional on clean inputs | 2,323 | `sites-conditional.csv` |
-| Conditional on earlier child judgments | 244 | `sites-conditional.csv` |
-| Conditional on representation invariants | 396 | `sites-representation.csv` |
-| Open | 1,635 | `sites-open.csv` |
+| Previous guards | 215 | `sites-local.csv` |
+| Conditional on clean inputs | 2,462 | `sites-conditional.csv` |
+| Conditional on earlier child judgments | 252 | `sites-conditional.csv` |
+| Conditional on representation invariants | 355 | `sites-representation.csv` |
+| Open | 1,503 | `sites-open.csv` |
 
 The 933 constructor patterns in `sites-patterns.csv` are an independent
 inversion view of the same sites. They are not additive. The local proof
@@ -92,6 +92,15 @@ They are about Lean judgments. Equivalence with the Coq development and
 the reverse direction are open. The heap-aware preservation proofs use a
 projection of the judgments onto selected command tags. Each projected
 case has a proof for the original and the repaired execution relation.
+
+[Run 53099966960](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53099966960)
+reported an error at `JErase11.lean:149` in `jscert/run.KmtYQS`. The same
+cast appeared implicitly and explicitly inside one rule. Simplifying the
+former had also simplified the latter, leaving the original side unmatched.
+The generator now transports both sides with the existing payload evidence
+in seven affected rules. The 866/72 partition and premises have not changed.
+The extension builder follows imports and finishes independent branches
+when one fails. Replay fails on any missing or unsuccessful module.
 
 The projection in `erase-execution.csv` handles all 938 rows. Two numeric
 branches can reach an actual negative-zero discrepancy. The theorem

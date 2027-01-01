@@ -311,10 +311,19 @@ class Solver:
 
 
 class Composition(Solver):
-    """Only enrich unsolved calls, keeping the earlier theorem names stable."""
-    def __init__(self, totals, projection, closure):
+    """Use existing shapes or those implied by a checked type and cleanliness."""
+    def __init__(self, totals, projection, closure, env):
         super().__init__(totals, projection)
         self.closure = closure
+        self.leaves = {x: t for x, t in env.items() if isinstance(t, str)}
+
+    def offer(self, expr, proof):
+        super().offer(expr, proof)
+        if self.known[expr.text] is not proof:
+            return
+        ty = self.totals[expr.fn]["result"] if expr.fn else self.leaves.get(expr.text)
+        if intro := sites_forward.TYPED.get(ty):
+            self.represent(expr, derived(f"(Stored.{intro} {expr.text} {proof.proof})", proof))
 
     def forward(self, expr):
         super().forward(expr)
@@ -390,7 +399,7 @@ def candidates(rows, closure=None):
     for rule, (_, expressions, _) in zip(calls.table("rules.csv"), source, strict=True):
         name, binders, _, _, _ = expressions
         terms = TermMap(ops, edges, calls.bind({}, binders))
-        solver = Solver(totals, projection) if closure is None else Composition(totals, projection, closure)
+        solver = Solver(totals, projection) if closure is None else Composition(totals, projection, closure, terms.env)
         schedule = list(calls.schedule(rule, expressions))
         goal = terms.start(*schedule[-1])
         solver.start(goal)
@@ -415,6 +424,7 @@ CSV_FILES = ("sites-local.csv", "sites-conditional.csv", "sites-open.csv", "site
 HEADER = [f"namespace {NS}", "open Concrete Objects Values",
           "set_option maxRecDepth 16000", "set_option maxHeartbeats 4000000"]
 CHUNK = 360
+TYPED_UNITS = ("JSiteTypedShape", "JSiteTypedSteps", "JSiteTyped")
 
 
 def compile_sites():
@@ -441,14 +451,20 @@ def compile_sites():
     derived_sites = uniques["Derived"] = {}
     for site, result in candidates(rows, sites_forward.Closure()):
         k = key(site)
-        if k in selected or not result:
+        if not result:
             continue
         level, header, proof, deps = result
+        if k in selected and LEVELS.index(selected[k][0]) <= LEVELS.index(level):
+            continue
         calls.require(header.endswith(" : " + site["goal"]), k)
         if header not in derived_sites:
             name = f"derived_{len(derived_sites) + 1:04d}"
             derived_sites[header] = name, proof
         selected[k] = level, derived_sites[header][0], deps
+    # A stronger proof can replace the last use of a weaker one.
+    active = {name for _, name, _ in selected.values()}
+    for level, terms in uniques.items():
+        uniques[level] = {k: v for k, v in terms.items() if v[0] in active}
     return rows, selected, uniques
 
 
@@ -540,7 +556,7 @@ def modules(uniques):
             if level == "Representation":
                 imports = ["import JSiteForms", "import JProofSyntaxOps", "import JProofStore"]
             if level == "Derived":
-                imports = ["import JSiteClosure", "import JProofSyntaxOps", "import JProofStore"]
+                imports = ["import JSiteTyped", "import JProofSyntaxOps", "import JProofStore"]
             sources[title] = [*imports, "", *HEADER]
             for name, statement, proof in ordinary[offset:offset + CHUNK]:
                 positions[name] = title, len(sources[title]) + 1
@@ -561,6 +577,10 @@ def modules(uniques):
         if audit == "JSiteDerivedAudit":
             source = Path("JSiteClosure.lean").read_text()
             qualified.extend(NS + "." + n for n in re.findall(r"^theorem ([\w.]+)\b", source, re.M))
+            for unit in TYPED_UNITS:
+                source = Path(unit + ".lean").read_text()
+                qualified.extend("JsProof.JSCert.Typed.Stored." + n
+                                 for n in re.findall(r"^theorem ([\w.]+)\b", source, re.M))
         if audit == "JSitePatternAudit":
             source = Path("JSitePattern.lean").read_text()
             qualified.extend(NS + "." + n for n in re.findall(r"^theorem ([\w.]+)\b", source, re.M))
@@ -650,6 +670,8 @@ def main():
             print("JSiteForms")
             print("JSiteLink")
             print("JSiteClosure")
+            for unit in TYPED_UNITS:
+                print(unit)
             for name in sources:
                 if name == "JSiteEntryAudit.lean":
                     print("JSiteNode")

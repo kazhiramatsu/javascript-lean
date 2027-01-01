@@ -187,6 +187,7 @@ theorem forward_red_spec_binding_inst_function_decls_3_false (cfg : Input) (v0 :
   have rule := JSCert.Family19.red_spec_binding_inst_function_decls_3_false (bind cfg s0) (bind cfg s1) (bind cfg s2) (bind cfg s3) (bind cfg s4) (bind cfg s5) (bind cfg s6) (bind cfg s7) (bind cfg s8) (bind cfg s9)
   simp only [stage,interpreted] at rule
   simp (disch := decide) only [configured_plain] at rule
+  simp only [p0.full_descriptor_some] at rule
   exact .legacy (.useFamily19 (rule g0))
 
 theorem forward_red_spec_binding_inst_function_decls_3a_type_error (cfg : Input) (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_funcdecl) (v3 : E (.seq .t_funcdecl)) (v4 : E .t_bool) (v5 : E .t_object_loc) (v6 : E .t_attributes) (v7 : E .t_bool) (v8 : E .t_out)

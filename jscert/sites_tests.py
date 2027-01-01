@@ -114,6 +114,25 @@ class Safety(unittest.TestCase):
             solver = sites.Solver({"sym40": {"route": "compute"}})
             list(sites.sites_forward.Closure().prove(malformed, solver))
 
+    def test_typed_inversion(self):
+        conditional = self.indexes["sites-conditional.csv"]
+        # The terminal operation normalizes r, so no backwards transfer
+        # of its representation is available. Has plus cleanliness does
+        # suffice to recover r's width before either res_value load.
+        reads = [r for r in conditional if r["constructor"] == "red_stat_do_while_2"
+                 and r["function"] == "res_value_1"]
+        self.assertEqual([r["assumptions"] for r in reads], ["i3", "i3"])
+        refs = [r for r in self.indexes["sites-local.csv"]
+                if r["constructor"] == "red_spec_ref_put_value_ref_a_2"
+                and r["function"] in ("ref_name_1", "ref_strict_1")]
+        self.assertEqual([r["assumptions"] for r in refs], ["g1", "g1"])
+        # A fresh type derivation by itself contributes no safety fact.
+        x = sites.Expr("v1", [])
+        solver = sites.Composition({}, None, sites.sites_forward.Closure(),
+                                   {x.text: ".t_attributes_accessor"})
+        self.assertIsNone(solver.evidence(x))
+        self.assertNotIn(x.text, solver.representations)
+
     def test_self_and_implicit_identity(self):
         # An erased coercion must not turn an assumption into a new theorem.
         t = sites.Expr("v2", [])

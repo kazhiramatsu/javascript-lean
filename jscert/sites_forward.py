@@ -84,3 +84,14 @@ class Closure:
             witnesses.append(table[arg.text])
         terms = [name, *(arg.text for arg in expr.children), *(w.proof for w in witnesses)]
         yield "(" + " ".join(terms) + ")", witnesses
+
+
+# Each listed theorem takes a typed term and *independent* evidence that
+# it is clean. No representation can be manufactured from typing alone.
+TYPED = {
+    ".t_ref": "refFits",
+    ".t_res": "resFits",
+    ".t_attributes": "attrFits",
+    ".t_attributes_data": "dataFits",
+    ".t_attributes_accessor": "accessorFits",
+}

@@ -1,0 +1,181 @@
+import JSiteClosure
+
+/-!
+A fragment of shape information already follows from the *construction*
+of Has. Internal faults are possible, so the leaf guarantees apply only
+after an independent cleanliness proof. The compound clauses are needed
+for polymorphic pairs, membership, and option elimination. In particular
+no cleanliness of the parent collection is assumed by those projections.
+-/
+namespace JsProof.JSCert.Typed.Stored
+open Concrete Total Objects SiteModel
+set_option maxRecDepth 16000
+set_option maxHeartbeats 5000000
+set_option backward.match.sparseCases false
+
+def tracked : Ty → Bool
+  | .t_ref | .t_res | .t_attributes | .t_attributes_data | .t_attributes_accessor => true
+  | .opt a | .seq a => tracked a
+  | .pair a b => tracked a || tracked b
+  | _ => false
+
+def Stable : Ty → T → Prop
+  | .seq a, x =>
+      (tracked a = true → x.ok = true → ∃ ys, x = ls ys) ∧
+      ∀ y ∈ x.args, Stable a y
+  | .opt a, x => ∀ y ∈ x.args, Stable a y
+  | .pair a b, x => ∀ y z, x = pair y z → Stable a y ∧ Stable b z
+  | .t_ref, x => x.ok = true → ∃ a b c, x = .node "ref" [a,b,c]
+  | .t_res, x => x.ok = true → ∃ a b c, x = .node "res" [a,b,c]
+  | .t_attributes, x => x.ok = true → ∃ d, x = .attr d
+  | .t_attributes_data, x => x.ok = true → ∃ v w e c, x = .attr (.data v w e c)
+  | .t_attributes_accessor, x => x.ok = true → ∃ g s e c, x = .attr (.accessor g s e c)
+  | _, _ => True
+
+inductive Many : List Ty → List T → Prop where
+  | nil : Many [] []
+  | cons : Stable a x → Many ts xs → Many (a :: ts) (x :: xs)
+
+def Produces (k : String) (ts : List Ty) (s : Ty) : Prop :=
+  ∀ {xs}, Many ts xs → Stable s (op {} k xs)
+
+variable {a b : Ty} {k : String} {ts : List Ty} {xs : List T} {x y : T}
+
+theorem irrelevant (h : tracked a = false) : Stable a x := by
+  induction a generalizing x <;> first | exact True.intro | contradiction | skip
+  case opt _ ih => exact fun _ _ => ih h
+  case seq _ ih => exact ⟨fun no => by simp [tracked, no] at h, fun _ _ => ih h⟩
+  case pair u v left right =>
+    have e : tracked u = false ∧ tracked v = false := by simpa [tracked] using h
+    exact fun _ _ _ => ⟨left e.1, right e.2⟩
+
+theorem unrelated (h : tracked a = false) : Produces k ts a :=
+  fun _ => irrelevant h
+
+theorem fault (a : Ty) (k : String) : Stable a (.fault k) := by
+  cases a <;> first | exact True.intro | simp [Stable, T.ok, T.args, pair]
+
+theorem computed (r : route k xs.length = some (k,xs.length,"compute"))
+    (h : xs.all T.ok = true → Stable a ((compute {} k xs).getD (.fault k))) :
+    Stable a (op {} k xs) := by
+  unfold route at r
+  cases c : xs.all T.ok with
+  | false => simpa [op,c] using fault a k
+  | true => simpa [op,c,r] using h c
+
+theorem stored (r : route k xs.length = some (k,xs.length,"node"))
+    (h : Stable a (.node k xs)) : Stable a (op {} k xs) := by
+  cases c : xs.all T.ok with
+  | false => simpa [op,c] using fault a k
+  | true => rw [(Site.node_iff r k xs).mpr ⟨rfl,rfl,c⟩]; exact h
+
+theorem noneRule : Produces "None" [] (.opt a) := by
+  intro _ h
+  cases h
+  apply stored (xs:=[]) r69
+  exact fun _ el => nomatch el
+
+theorem someRule : Produces "Some" [a] (.opt a) := by
+  intro _ h
+  cases h with
+  | cons hx rest =>
+    cases rest
+    apply stored (xs:=[_]) r70
+    intro v el
+    cases List.mem_singleton.mp el
+    exact hx
+
+theorem pairRule : Produces "," [a,b] (.pair a b) := by
+  intro _ h
+  cases h with
+  | cons hx tail =>
+    cases tail with
+    | cons hy rest =>
+      cases rest
+      apply stored (xs:=[_,_]) r42
+      intro u v eq
+      cases eq
+      exact ⟨hx,hy⟩
+
+theorem unboxRule : Produces "unsome_default" [a,.opt a] a := by
+  intro _ h
+  cases h with
+  | @cons _ d _ _ hd tail =>
+    cases tail with
+    | @cons _ o _ _ ho rest =>
+      cases rest
+      apply computed (xs:=[d,o]) r1013
+      intro _
+      change Stable a (o.orElseV d)
+      unfold T.orElseV
+      split
+      · exact hd
+      · unfold T.atN
+        cases val : o.args[0]? with
+        | none => exact fault _ _
+        | some v => exact ho v (List.mem_of_getElem? val)
+
+theorem listRule (h : ∀ y ∈ xs, Stable a y) : Stable (.seq a) (ls xs) :=
+  ⟨fun _ _ => ⟨xs,rfl⟩,h⟩
+
+theorem nilRule : Produces "nil" [] (.seq a) := by
+  intro _ h
+  cases h
+  apply computed (xs:=[]) r321
+  exact fun _ => listRule (xs:=[]) (fun _ p => nomatch p)
+
+theorem consRule : Produces "::" [a,.seq a] (.seq a) := by
+  intro _ h
+  cases h with
+  | @cons _ x _ _ hx tail =>
+    cases tail with
+    | @cons _ t _ _ ht rest =>
+      cases rest
+      apply computed (xs:=[x,t]) r47
+      intro _
+      apply listRule (xs:=x :: t.args)
+      intro y p
+      rcases List.mem_cons.mp p with rfl | p
+      · exact hx
+      · exact ht.2 y p
+
+theorem snocRule : Produces "&" [.seq a,a] (.seq a) := by
+  intro _ h
+  cases h with
+  | @cons _ t _ _ ht tail =>
+    cases tail with
+    | @cons _ x _ _ hx rest =>
+      cases rest
+      apply computed (xs:=[t,x]) r38
+      intro _
+      apply listRule (xs:=t.args ++ [x])
+      intro y p
+      rcases List.mem_append.mp p with p | p
+      · exact ht.2 y p
+      · cases List.mem_singleton.mp p
+        exact hx
+
+theorem appendRule (r : route k 2 = some (k,2,"compute"))
+    (eval : ∀ u v, compute {} k [ls u, ls v] = some (ls (u ++ v))) :
+    Produces k [.seq a,.seq a] (.seq a) := by
+  cases tr : tracked a with
+  | false => exact unrelated (by simpa [tracked] using tr)
+  | true =>
+    intro _ h
+    cases h with
+    | @cons _ x _ _ hx tail =>
+      cases tail with
+      | @cons _ y _ _ hy rest =>
+        cases rest
+        apply computed (xs:=[x,y]) r
+        intro ok
+        obtain ⟨u,rfl⟩ := hx.1 tr (Site.first ok)
+        obtain ⟨v,rfl⟩ := hy.1 tr (Site.first (Site.rest ok))
+        rw [eval]
+        apply listRule (xs:=u ++ v)
+        intro z p
+        rcases List.mem_append.mp p with p | p
+        · exact hx.2 z p
+        · exact hy.2 z p
+
+end JsProof.JSCert.Typed.Stored

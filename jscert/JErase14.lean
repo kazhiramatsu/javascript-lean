@@ -284,6 +284,7 @@ theorem forward_red_spec_object_define_own_prop_5_b (cfg : Input) (v0 : E .t_sta
   have rule := JSCert.Family14.red_spec_object_define_own_prop_5_b (bind cfg s0) (bind cfg s1) (bind cfg s2) (bind cfg s3) (bind cfg s4) (bind cfg s5) (bind cfg s6) (bind cfg s7)
   simp only [stage,interpreted] at rule
   simp (disch := decide) only [configured_plain] at rule
+  simp only [p0.attributes_data_of] at rule
   exact .legacy (.useFamily14 (rule g0))
 
 theorem forward_red_spec_object_define_own_prop_6b_false_reject (cfg : Input) (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_object_loc) (v3 : E .t_string) (v4 : E .t_attributes_data) (v5 : E .t_descriptor) (v6 : E .t_bool) (v7 : E .t_out)

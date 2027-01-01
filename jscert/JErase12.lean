@@ -19,6 +19,7 @@ theorem forward_red_spec_to_object_object (cfg : Input) (v0 : E .t_state) (v1 : 
   have rule := JSCert.Family12.red_spec_to_object_object (bind cfg s0) (bind cfg s1) (bind cfg s2)
   simp only [stage,interpreted] at rule
   simp (disch := decide) only [configured_plain] at rule
+  simp only [p0.value_object] at rule
   exact .legacy (.useFamily12 (rule))
 
 theorem forward_red_spec_check_object_coercible_undef_or_null (cfg : Input) (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_out)
