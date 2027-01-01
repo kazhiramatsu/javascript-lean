@@ -42,23 +42,20 @@ Proof.
   rewrite Z.abs_neq. reflexivity. unfold Z.le. discriminate.
 Qed.
 
-Theorem slice_empty : string_sub sample minimum 1 = EmptyString.
+Theorem slice_empty : forall count : int, string_sub sample minimum count = EmptyString.
 Proof.
-  unfold string_sub, sample.
-  assert (U : abs 1%Z = 1%nat).
-    apply Nat2Z.inj. rewrite Zabs2Nat.id_abs. rewrite Z.abs_eq.
-    reflexivity. unfold Z.le. discriminate.
-  rewrite U.
+  intro count. unfold string_sub, sample.
   pose proof magnitude as H. rewrite my_Z_of_nat_def in H.
-  destruct (abs minimum) as [|[|n]].
-  discriminate H. discriminate H. destruct n; reflexivity.
+  revert H. destruct (abs minimum) as [|[|n]]; intro H.
+  discriminate H. discriminate H.
+  destruct n; destruct (abs count); reflexivity.
 Qed.
 
 Theorem last_step : forall S C,
   red_spec S C (spec_string_get_own_prop_6 sample minimum (String.length sample))
     (ret S empty_result).
 Proof.
-  intros S C. unfold empty_result. rewrite <- slice_empty.
+  intros S C. unfold empty_result. rewrite <- (slice_empty 1).
   apply red_spec_object_get_own_prop_string_6_inbounds.
   rewrite gt_zarith. rewrite my_Z_of_nat_def. reflexivity.
 Qed.
