@@ -1,6 +1,6 @@
 # JSCert port verification status
 
-This snapshot describes `fd1eae5034e7ec327152b2a56fb6bf6c300fb2c8`.
+This snapshot describes `6ece8de018ab22ad7437d1f03192e1b4e0b40a60`.
 Evidence is tied to the revisions in the run table. The latest extensions
 are awaiting the combined replay. [Earlier results and failure
 diagnoses](REPLAY-HISTORY.md) include the initial bundle and the first
@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 46 local projections, 2,183 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 58 local projections, 2,171 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -99,10 +99,16 @@ the Test262 object rules and the ordinary fragment of JSCert. A getter
 needs its own call derivation. [JFlowFinally](JFlowFinally.lean) compares
 the two directions of completed cleanup and [JFlowSource](JFlowSource.lean)
 connects one source-bound throwing finalizer. [JModelNumbers](JModelNumbers.lean)
-checks arithmetic against the pinned model. None of these transfers
+checks arithmetic against the pinned model. The pinned compound profile
+imports its own numeric implementation. The current program verifier
+imports [NumberArithmetic](../lean/NumberArithmetic.lean). The dependency
+ledger identifies the excluded current wrapper and both expected hashes.
+[Flow audit](flow_audit.py) checks every other private dependency against the
+pinned tree. A new direct dependency on the old module fails this check.
+None of these transfers
 arbitrary property hooks to every profile.
 
-The 46 registry projections include 19 isolated parse violations and 27
+The 58 registry projections include 19 isolated parse violations and 39
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -117,11 +123,15 @@ the full source grammars or all heap representations.
 | [Original replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53093995269) | `5bc09536` | Exit 0, all 938 introductions and both checked APIs |
 | [Repaired replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53115428808) | `af8ccd84` | Exit 0 on this earlier revision |
 | [Full Test262](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53114646586) | `c5fb58cc` | Exit 0, 50,750 of 54,112 files and 97,707 modes |
-| [Driver](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53126261627) | `180a602d` | Exit 0, 40 Rust tests, 447 model audit entries, 11 file or graph proofs, 534 Node observations |
+| [Driver](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53138918178) | `43adab55` | Exit 0, 40 Rust tests, 543 model audit entries, 13 file or graph proofs, 964 Node observations |
+| [Composed files](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53130757686) | `67777df4` | All 16 workers passed. The uploaded report counts 8,065 composed files and 16,031 modes. The tracked publication lacked this section and one driver control exhausted its bound. |
+| [Function metadata](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53133299757) | `cf215536` | Exit 0, 69 files and 138 modes |
+| [Deletion and variable assignments](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53140881089) | `6ece8de0` | Exit 0, 73 files and 117 modes. The uninitialized super reference discrepancy stays outside that total. |
+| [Port replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53128934454) | `7a5f50c9` | Exit 0, 58 paired sources and 114 modes. The modern model agreed in 372 observations. The historical comparison recorded 193 matches and 179 differences. |
 | [Port replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53126247362) | `180a602d` | Failed after compilation. Two forbidden words in comments triggered the source audit. The comments were fixed and the same check now runs before dependency compilation as well. |
 | [Historical Coq](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53126589161) | `f26563c1` | Exit 0 for both versions including the selected dependency checks |
 
-The driver recorded 99,252 ms for a cold standalone check and 115,396 ms
+The driver recorded 111,652 ms for a cold standalone check and 105,863 ms
 for the whole batch in the cited run. See the individual run for setup,
 worker and model-build times. Node observations are differential tests.
 

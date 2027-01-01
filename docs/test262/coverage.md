@@ -263,11 +263,22 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **8,134 files** (16,169 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **8,207 files** (16,286 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
 | `functionMetadata` | 69 | 138 |
+| `deleteReference` | 9 | 18 |
+| `deleteOrdinary` | 7 | 14 |
+| `deleteOrdinarySloppy` | 12 | 12 |
+| `deleteOrdinaryStrict` | 2 | 2 |
+| `deleteArgs` | 1 | 2 |
+| `deleteArgsSloppy` | 3 | 3 |
+| `deleteScript` | 13 | 26 |
+| `deleteScriptSloppy` | 10 | 10 |
+| `deleteFinal` | 1 | 2 |
+| `deleteFinalStrict` | 2 | 2 |
+| `assignmentVariable` | 13 | 26 |
 | `binding` | 4,234 | 8,468 |
 | `bindingCompare` | 56 | 112 |
 | `bindingProperties` | 168 | 336 |

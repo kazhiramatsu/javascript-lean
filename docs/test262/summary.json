@@ -3,12 +3,56 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 8134,
-    "variants": 16169,
+    "files": 8207,
+    "variants": 16286,
     "profiles": {
       "functionMetadata": {
         "files": 69,
         "variants": 138
+      },
+      "deleteReference": {
+        "files": 9,
+        "variants": 18
+      },
+      "deleteOrdinary": {
+        "files": 7,
+        "variants": 14
+      },
+      "deleteOrdinarySloppy": {
+        "files": 12,
+        "variants": 12
+      },
+      "deleteOrdinaryStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "deleteArgs": {
+        "files": 1,
+        "variants": 2
+      },
+      "deleteArgsSloppy": {
+        "files": 3,
+        "variants": 3
+      },
+      "deleteScript": {
+        "files": 13,
+        "variants": 26
+      },
+      "deleteScriptSloppy": {
+        "files": 10,
+        "variants": 10
+      },
+      "deleteFinal": {
+        "files": 1,
+        "variants": 2
+      },
+      "deleteFinalStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "assignmentVariable": {
+        "files": 13,
+        "variants": 26
       },
       "binding": {
         "files": 4234,

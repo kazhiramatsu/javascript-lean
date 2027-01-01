@@ -318,6 +318,21 @@ The final heap and event sequence agree for every call handler. A
 [separate comparison](../../jscert/JModelFunctions.lean) relates these
 descriptors to strict-module arrows with simple parameters.
 
+The ten delete profiles share a [reference operator](../../lean/FlowDeleteOperator.lean).
+Each [statement](../../lean/FlowDeleteScriptFile.lean) passes its final heap
+to the next. A successful [arguments deletion](../../lean/FlowDeleteArguments.lean)
+also cuts the corresponding link to a parameter. A
+[loop over own names](../../lean/FlowDeleteLoop.lean) preserves both the
+enumeration snapshot and the excluded property, even when a deletion
+is caught. The extra proof for the uninitialized `super` case is checked
+in the separate engine differences lane.
+
+The `assignmentVariable` profile [hoists declarations](../../lean/FlowVariableSteps.lean)
+before the first statement. Its [assignment chain](../../lean/FlowVariableTarget.lean)
+resolves outer references first and writes inner references first. An
+unresolvable base raises a ReferenceError before [any right-hand side](../../lean/FlowVariableFile.lean)
+can execute.
+
 For `asyncBinding`, `asyncBindingCompare` and `asyncBindingProperties`,
 a [single machine](../../lean/FlowAsyncBinding.lean) executes generator
 parameter initialization, the body, and each reaction. It distinguishes
