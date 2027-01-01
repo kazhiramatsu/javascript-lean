@@ -3,9 +3,33 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 29122,
-    "variants": 57092,
+    "files": 29204,
+    "variants": 57256,
     "profiles": {
+      "typedSpeciesRegionArgs": {
+        "files": 0,
+        "variants": 0
+      },
+      "typedSpeciesCount": {
+        "files": 12,
+        "variants": 24
+      },
+      "typedSpeciesIdentity": {
+        "files": 16,
+        "variants": 32
+      },
+      "bufferAttempt": {
+        "files": 28,
+        "variants": 56
+      },
+      "bufferAttemptDetach": {
+        "files": 4,
+        "variants": 8
+      },
+      "bufferSpecies": {
+        "files": 22,
+        "variants": 44
+      },
       "isArrayScript": {
         "files": 26,
         "variants": 52
