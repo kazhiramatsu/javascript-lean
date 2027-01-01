@@ -80,11 +80,11 @@ language.require(expected.count("Print Assumptions ") == 24, "Coq projection inv
 PY
 )
 cp "$here/../JSourceCheck.v" coq/
-flags=(-coqlib "$COQLIB" -I coq -I tlc -R flocq/src Flocq)
+flags=(-coqlib "$COQLIB" -R coq "" -R tlc "" -R flocq/src Flocq)
 coqdep "${flags[@]}" tlc/*.v flocq/src/*.v flocq/src/*/*.v coq/*.v > deps.mk
 cat >> deps.mk <<'RULES'
 %.vo: %.v
-	coqc -q -coqlib "$(COQLIB)" -I coq -I tlc -R flocq/src Flocq "$<"
+	coqc -q -coqlib "$(COQLIB)" -R coq "" -R tlc "" -R flocq/src Flocq "$<"
 RULES
 # Use the dependency graph, bypassing the upstream fast target which
 # strips proofs. The input hash check also covers all compiled .v files.
