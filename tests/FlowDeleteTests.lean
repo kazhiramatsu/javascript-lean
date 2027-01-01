@@ -147,3 +147,35 @@ theorem hidden_function :
       .blocked "omitted own descriptor" := by kernel_rfl
 
 end JsProof.Flow.DeleteTests
+
+#print axioms JsProof.Flow.DeleteTests.remove_name
+#print axioms JsProof.Flow.DeleteTests.remove_arity
+#print axioms JsProof.Flow.DeleteTests.delete_twice
+#print axioms JsProof.Flow.DeleteTests.inherited_name
+#print axioms JsProof.Flow.DeleteTests.inherited_arity
+#print axioms JsProof.Flow.DeleteTests.restore_name
+#print axioms JsProof.Flow.DeleteTests.fixed_name
+#print axioms JsProof.Flow.DeleteTests.absent
+#print axioms JsProof.Flow.DeleteTests.closed
+#print axioms JsProof.Flow.DeleteTests.actual_base
+#print axioms JsProof.Flow.DeleteTests.no_getter
+#print axioms JsProof.Flow.DeleteTests.no_setter
+#print axioms JsProof.Flow.DeleteTests.fixed_accessor
+#print axioms JsProof.Flow.DeleteTests.base_before_key
+#print axioms JsProof.Flow.DeleteTests.key_rebind
+#print axioms JsProof.Flow.DeleteTests.key_abrupt
+#print axioms JsProof.Flow.DeleteTests.null_after_key
+#print axioms JsProof.Flow.DeleteTests.null_base
+#print axioms JsProof.Flow.DeleteTests.index_hole
+#print axioms JsProof.Flow.DeleteTests.locked_size
+#print axioms JsProof.Flow.DeleteTests.escape_arrow
+#print axioms JsProof.Flow.DeleteTests.not_reference
+#print axioms JsProof.Flow.DeleteTests.copied
+#print axioms JsProof.Flow.DeleteTests.legacy_own
+#print axioms JsProof.Flow.DeleteTests.string_char
+#print axioms JsProof.Flow.DeleteTests.string_length
+#print axioms JsProof.Flow.DeleteTests.primitive_miss
+#print axioms JsProof.Flow.DeleteTests.binding
+#print axioms JsProof.Flow.DeleteTests.grouped_binding
+#print axioms JsProof.Flow.DeleteTests.undefined_binding
+#print axioms JsProof.Flow.DeleteTests.hidden_function
