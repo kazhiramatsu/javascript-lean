@@ -60,7 +60,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelTypedStorage",
          "JModelBufferTrace",
          "JModelViewCreation",
-         "JModelViewUpdates")
+         "JModelViewUpdates",
+         "JModelArrayBrand")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1382,6 +1383,30 @@ def mapped(r):
         return "view-access", NAMESPACE + "Files.array_shadow", (
             "shadowed array operations in the selected mode"), (
             "a matching sequence with lexical scope restoration")
+    if r.judgment == "BufferTarget.Verified":
+        return "array-brands", NAMESPACE + "Files.buffer_target", (
+            "the requested constructor and allocation policy"), (
+            "a file trace and the actual empty argument flag")
+    if r.judgment == "IsArrayScripts.Pass":
+        return "array-brands", NAMESPACE + "Files.array_brand", (
+            "array recognition through a proxy chain"), (
+            "non-empty observations including revoked proxy failures")
+    if r.judgment == "TypedSpeciesResize.Pass":
+        return "array-brands", NAMESPACE + "Files.typed_species_resize", (
+            "typed species output after possible resizing"), (
+            "successful validation or its expected length failure")
+    if r.judgment == "TypedSpeciesDestination.Pass":
+        return "array-brands", NAMESPACE + "Files.typed_species_destination", (
+            "typed destination selection and output bounds"), (
+            "a valid construction and post-resize check trace")
+    if r.judgment == "BufferBuild.Pass":
+        return "array-brands", NAMESPACE + "Files.buffer_build", (
+            "conversion and allocation of a new buffer"), (
+            "a complete build with the selected policy")
+    if r.judgment == "BufferIndex.Pass":
+        return "array-brands", NAMESPACE + "Files.buffer_index", (
+            "buffer length and index conversion effects"), (
+            "all checked index observations")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1498,6 +1523,7 @@ def ledgers(rows, definitions):
                        "storage-realms": "sorting, cross-realm editing and buffer operation traces",
                        "view-creation": "concat and view constructor traces",
                        "view-access": "typed species lookup, view changes and array shadowing",
+                       "array-brands": "array branding, typed species bounds and buffer creation",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1603,7 +1629,8 @@ def verify_tables(ledger, judgments, names):
             and counts["storage-realms"] == 5
             and counts["view-creation"] == 4
             and counts["view-access"] == 6
-            and counts[""] == 1758, "program adapters")
+            and counts["array-brands"] == 7
+            and counts[""] == 1751, "program adapters")
     return counts
 
 
