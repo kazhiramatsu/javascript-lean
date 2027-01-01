@@ -50,6 +50,10 @@ value at runtime, and returns `null` for a missing or non-BigInt value.
 The [sparse array example](examples/flow/Map.lean) proves the same
 divisor condition at every callback in [`xs.map(quotient)`](examples/flow/map.mjs).
 It accounts for inherited data, holes and the newly allocated result.
+The [counter proof](examples/flow/Counter.lean) follows an escaping
+[arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
+call returns the next value. The result covers any finite sequence of
+receivers and arguments and includes the final shared binding.
 
 ```sh
 ./js-proof flow check examples/flow/quotient.mjs \

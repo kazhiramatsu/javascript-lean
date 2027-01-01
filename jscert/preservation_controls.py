@@ -24,7 +24,7 @@ attribute [local irreducible] JsProof.JSCert.Concrete.op
 """
 END = "\nend JsProof.JSCert.Typed.Invariant.Control\n"
 SUPPORTED = ("stat_try", "stat_label", "stat_block", "stat_if", "stat_while", "stat_do_while",
-             "stat_switch", "stat_for", "stat_with")
+             "stat_switch", "stat_for", "stat_with", "stat_expr", "stat_var_decl")
 MODULE = "JPreservationControl"
 
 

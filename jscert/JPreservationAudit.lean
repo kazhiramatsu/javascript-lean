@@ -280,6 +280,12 @@ import JPreservationLocalSearch
 import JPreservationLocalPath
 import JPreservationLocalResolve
 import JPreservationLocalFetch
+import JPreservationLocalEvaluate
+import JPreservationLocalTest
+import JPreservationLocalPutResult
+import JPreservationLocalAssignment
+import JPreservationLocalStatement
+import JPreservationLocalNested
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2087,3 +2093,33 @@ import JPreservationLocalFetch
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Resolution.fetch
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Resolution.reject_alias
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.reject_outer
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Evaluation.run
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Evaluation.force
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Evaluation.preserved
+#print axioms JsProof.JSCert.Typed.Invariant.Local.pure_read
+#print axioms JsProof.JSCert.Typed.Invariant.Local.evaluated
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Resolution.read
+#print axioms JsProof.JSCert.Typed.Invariant.Local.return_boolean
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Evaluation.convert
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Evaluation.test_only
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Evaluation.test
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Cell.write
+#print axioms JsProof.JSCert.Typed.Invariant.Local.normal_slot
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Write.stored
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Write.finished
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Write.force
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Write.run
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Resolution.target
+#print axioms JsProof.JSCert.Typed.Invariant.Local.assign_source
+#print axioms JsProof.JSCert.Typed.Invariant.Local.assign_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Target.tail
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Target.response_assign
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Target.assign
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Resolution.assign
+#print axioms JsProof.JSCert.Typed.Invariant.Local.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Evaluation.statement_tail
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Evaluation.statement_exact
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Evaluation.statement
+#print axioms JsProof.JSCert.Typed.Invariant.Local.nested_update
+#print axioms JsProof.JSCert.Typed.Invariant.Local.nested_same
+#print axioms JsProof.JSCert.Typed.Invariant.Local.write_observed

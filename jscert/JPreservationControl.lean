@@ -14,6 +14,14 @@ inductive Tag where
   | stat_block
   | stat_block_1
   | stat_block_2
+  | stat_var_decl
+  | stat_var_decl_1
+  | stat_var_decl_item
+  | stat_var_decl_item_1
+  | stat_var_decl_item_2
+  | stat_var_decl_item_3
+  | stat_expr
+  | stat_expr_1
   | stat_if
   | stat_if_1
   | stat_do_while
@@ -80,6 +88,14 @@ def tag : String → Tag
   | "stat_block" => .stat_block
   | "stat_block_1" => .stat_block_1
   | "stat_block_2" => .stat_block_2
+  | "stat_var_decl" => .stat_var_decl
+  | "stat_var_decl_1" => .stat_var_decl_1
+  | "stat_var_decl_item" => .stat_var_decl_item
+  | "stat_var_decl_item_1" => .stat_var_decl_item_1
+  | "stat_var_decl_item_2" => .stat_var_decl_item_2
+  | "stat_var_decl_item_3" => .stat_var_decl_item_3
+  | "stat_expr" => .stat_expr
+  | "stat_expr_1" => .stat_expr_1
   | "stat_if" => .stat_if
   | "stat_if_1" => .stat_if_1
   | "stat_do_while" => .stat_do_while
@@ -169,6 +185,37 @@ inductive Layer (child : Judgment → Prop) :
       ((F.res_type_1 v3) ≠ (F.restype_throw_0)) →
       (v4 = (F.res_overwrite_value_if_empty_2 v5 v3)) →
       Layer child .stat_block_2 v0 v2 (F.stat_block_2_2 v5 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 v4)
+  | red_stat_var_decl_nil (v0 : E .t_state) (v1 : E .t_execution_ctx) :
+      Layer child .stat_var_decl v0 v1 (F.stat_var_decl_1 (F.nil_0)) (F.out_ter_2 v0 (F.res_empty_0))
+  | red_stat_var_decl_cons (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_out) (v3 : E .t_out) (v4 : E (.pair .t_string (.opt .t_expr))) (v5 : E (.seq (.pair .t_string (.opt .t_expr)))) :
+      child (.stat v0 v1 (F.stat_var_decl_item_1 v4) v3) →
+      child (.stat v0 v1 (F.stat_var_decl_1_2 v3 v5) v2) →
+      Layer child .stat_var_decl v0 v1 (F.stat_var_decl_1 (F.sym47 v4 v5)) v2
+  | red_stat_var_decl_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq (.pair .t_string (.opt .t_expr)))) (v4 : E .t_out) (v5 : E .t_resvalue) :
+      child (.stat v0 v2 (F.stat_var_decl_1 v3) v4) →
+      Layer child .stat_var_decl_1 v1 v2 (F.stat_var_decl_1_2 (F.out_ter_2 v0 v5) v3) v4
+  | red_stat_var_decl_item_none (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_string) :
+      Layer child .stat_var_decl_item v0 v1 (F.stat_var_decl_item_1 (F.sym42 v2 (F.None_0))) (F.out_ter_2 v0 v2)
+  | red_stat_var_decl_item_some (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_string) (v3 : E .t_expr) (v4 : E (.reply .t_ref)) (v5 : E .t_out) :
+      child (.spec v0 v1 (F.spec_identifier_resolution_2 v1 v2) v4) →
+      child (.stat v0 v1 (F.stat_var_decl_item_1_3 v2 v4 v3) v5) →
+      Layer child .stat_var_decl_item v0 v1 (F.stat_var_decl_item_1 (F.sym42 v2 (F.Some_1 v3))) v5
+  | red_stat_var_decl_item_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_string) (v4 : E .t_expr) (v5 : E .t_ref) (v6 : E (.reply .t_value)) (v7 : E .t_out) :
+      child (.spec v0 v2 (F.spec_expr_get_value_1 v4) v6) →
+      child (.stat v0 v2 (F.stat_var_decl_item_2_3 v3 v5 v6) v7) →
+      Layer child .stat_var_decl_item_1 v1 v2 (F.stat_var_decl_item_1_3 v3 (F.ret_2 v0 v5) v4) v7
+  | red_stat_var_decl_item_2 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_ref) (v4 : E .t_value) (v5 : E .t_out) (v6 : E .t_out) (v7 : E .t_string) :
+      child (.expr v0 v2 (F.spec_put_value_2 v3 v4) v6) →
+      child (.stat v0 v2 (F.stat_var_decl_item_3_2 v7 v6) v5) →
+      Layer child .stat_var_decl_item_2 v1 v2 (F.stat_var_decl_item_2_3 v7 v3 (F.ret_2 v0 v4)) v5
+  | red_stat_var_decl_item_3 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_string) :
+      Layer child .stat_var_decl_item_3 v1 v2 (F.stat_var_decl_item_3_2 v3 (F.out_void_1 v0)) (F.out_ter_2 v0 v3)
+  | red_stat_expr (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_out) (v4 : E (.reply .t_value)) :
+      child (.spec v0 v1 (F.spec_expr_get_value_1 v2) v4) →
+      child (.stat v0 v1 (F.stat_expr_1_1 v4) v3) →
+      Layer child .stat_expr v0 v1 (F.stat_expr_1 v2) v3
+  | red_stat_expr_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) :
+      Layer child .stat_expr_1 v0 v2 (F.stat_expr_1_1 (F.ret_2 v1 v3)) (F.out_ter_2 v1 v3)
   | red_stat_if (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_stat) (v4 : E (.opt .t_stat)) (v5 : E (.reply .t_value)) (v6 : E .t_out) :
       child (.spec v0 v1 (F.spec_expr_get_value_conv_2 (F.spec_to_boolean_0) v2) v5) →
       child (.stat v0 v1 (F.stat_if_1_3 v5 v3 v4) v6) →
@@ -561,25 +608,25 @@ private theorem family00 (h : Execution.Family00 cfg (.stat s c e o) xs)
   | red_stat_block_2_not_throw v0 v1 v2 v3 v4 v5 h0 h1 =>
     exact listed (k := "stat_block_2") [v5.val, (F.out_ter_2 v1 v3).val] r906 rfl (.red_stat_block_2_not_throw s v1 c v3 v4 v5 h0 h1)
   | red_stat_var_decl_nil v0 v1 =>
-    exact listed (k := "stat_var_decl") [(F.nil_0).val] r968 rfl .untracked
+    exact listed (k := "stat_var_decl") [(F.nil_0).val] r968 rfl (.red_stat_var_decl_nil s c)
   | red_stat_var_decl_cons v0 v1 v2 v3 v4 v5 =>
-    exact listed (k := "stat_var_decl") [(F.sym47 v4 v5).val] r968 rfl .untracked
+    exact listed (k := "stat_var_decl") [(F.sym47 v4 v5).val] r968 rfl (.red_stat_var_decl_cons s c o v3 v4 v5 (first children) (second children))
   | red_stat_var_decl_1 v0 v1 v2 v3 v4 v5 =>
-    exact listed (k := "stat_var_decl_1") [(F.out_ter_2 v0 v5).val, v3.val] r969 rfl .untracked
+    exact listed (k := "stat_var_decl_1") [(F.out_ter_2 v0 v5).val, v3.val] r969 rfl (.red_stat_var_decl_1 v0 s c v3 o v5 (first children))
   | red_stat_var_decl_item_none v0 v1 v2 =>
-    exact listed (k := "stat_var_decl_item") [(F.sym42 v2 (F.None_0)).val] r970 rfl .untracked
+    exact listed (k := "stat_var_decl_item") [(F.sym42 v2 (F.None_0)).val] r970 rfl (.red_stat_var_decl_item_none s c v2)
   | red_stat_var_decl_item_some v0 v1 v2 v3 v4 v5 =>
-    exact listed (k := "stat_var_decl_item") [(F.sym42 v2 (F.Some_1 v3)).val] r970 rfl .untracked
+    exact listed (k := "stat_var_decl_item") [(F.sym42 v2 (F.Some_1 v3)).val] r970 rfl (.red_stat_var_decl_item_some s c v2 v3 v4 o (first children) (second children))
   | red_stat_var_decl_item_1 v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_var_decl_item_1") [v3.val, (F.ret_2 v0 v5).val, v4.val] r971 rfl .untracked
+    exact listed (k := "stat_var_decl_item_1") [v3.val, (F.ret_2 v0 v5).val, v4.val] r971 rfl (.red_stat_var_decl_item_1 v0 s c v3 v4 v5 v6 o (first children) (second children))
   | red_stat_var_decl_item_2 v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_var_decl_item_2") [v7.val, v3.val, (F.ret_2 v0 v4).val] r972 rfl .untracked
+    exact listed (k := "stat_var_decl_item_2") [v7.val, v3.val, (F.ret_2 v0 v4).val] r972 rfl (.red_stat_var_decl_item_2 v0 s c v3 v4 o v6 v7 (first children) (second children))
   | red_stat_var_decl_item_3 v0 v1 v2 v3 =>
-    exact listed (k := "stat_var_decl_item_3") [v3.val, (F.out_void_1 v0).val] r973 rfl .untracked
+    exact listed (k := "stat_var_decl_item_3") [v3.val, (F.out_void_1 v0).val] r973 rfl (.red_stat_var_decl_item_3 v0 s c v3)
   | red_stat_expr v0 v1 v2 v3 v4 =>
-    exact listed (k := "stat_expr") [v2.val] r918 rfl .untracked
+    exact listed (k := "stat_expr") [v2.val] r918 rfl (.red_stat_expr s c v2 o v4 (first children) (second children))
   | red_stat_expr_1 v0 v1 v2 v3 =>
-    exact listed (k := "stat_expr_1") [(F.ret_2 v1 v3).val] r919 rfl .untracked
+    exact listed (k := "stat_expr_1") [(F.ret_2 v1 v3).val] r919 rfl (.red_stat_expr_1 s v1 c v3)
 
 private theorem family01 (h : Execution.Family01 cfg (.stat s c e o) xs)
     (children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by

@@ -119,6 +119,8 @@ MODULES = (
     "JPreservationLocalGet", "JPreservationLocalLaws",
     "JPreservationLocalSearch", "JPreservationLocalPath", "JPreservationLocalResolve",
     "JPreservationLocalFetch",
+    "JPreservationLocalEvaluate", "JPreservationLocalTest", "JPreservationLocalPutResult",
+    "JPreservationLocalAssignment", "JPreservationLocalStatement", "JPreservationLocalNested",
 )
 
 
