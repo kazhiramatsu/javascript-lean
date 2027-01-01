@@ -14,6 +14,10 @@ import FlowSpecs
 #print axioms JsProof.Flow.Body
 #print axioms JsProof.Flow.CorrectCall
 #print axioms JsProof.Flow.ModuleResult
+#print axioms JsProof.Flow.Graph.read
+#print axioms JsProof.Flow.Graph.link
+#print axioms JsProof.Flow.Graph.program
+#print axioms JsProof.Flow.GraphResult
 #print axioms JsProof.Flow.Runs.erase
 #print axioms JsProof.Flow.Runs.done_iff
 #print axioms JsProof.Flow.Runs.read_iff
@@ -195,6 +199,16 @@ import FlowSpecs
 #print axioms JsProof.Flow.Runs.argumentsCons
 #print axioms JsProof.Flow.Runs.callValue
 #print axioms JsProof.Flow.Runs.namedCall
+#print axioms JsProof.Flow.Graph.read_exact
+#print axioms JsProof.Flow.Graph.valid_exact
+#print axioms JsProof.Flow.Graph.absent_exact
+#print axioms JsProof.Flow.Graph.unique_exact
+#print axioms JsProof.Flow.Graph.link_exact
+#print axioms JsProof.Flow.Graph.install_iff
+#print axioms JsProof.Flow.Graph.body_iff
+#print axioms JsProof.Flow.Graph.compiled_body
+#print axioms JsProof.Flow.Verified.graph
+#print axioms JsProof.Flow.GraphResult.target
 #print axioms JsProof.Flow.single_live
 #print axioms JsProof.Flow.bigint_live
 #print axioms JsProof.Flow.single_body

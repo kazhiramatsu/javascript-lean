@@ -66,6 +66,40 @@ callee, heap, receiver and argument list. The result is the same
 models an unbounded stack. A particular JavaScript engine can run out
 of physical stack or memory even when termination holds in the model.
 
+## Link a set of modules
+
+[linked.mjs](linked.mjs) imports `quotient` from [ratio.mjs](ratio.mjs)
+under the local name `inverse` and passes it to [invoke.mjs](invoke.mjs).
+[Linked.lean](Linked.lean) proves that the indirect call meets the nonzero
+precondition for every BigInt passed to `safe`.
+
+```sh
+./js-proof flow check examples/flow/linked.mjs \
+  --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
+  --trusted-proof examples/flow/Linked.lean
+```
+
+The same `--with` arguments work with `flow init` and within a batch.
+List each sibling file once. The driver reads only the named inputs and
+records every source digest in `sources`. The declarations follow input
+order, starting with the first file. Each file contributes all its
+functions, including unused helpers, named `file.mjs:function` in the
+contract list. Preserve that order when replaying a proof.
+
+[Graph.link_exact](../../lean/FlowLink.lean) checks each input and
+resolves named imports to exported function identities. Put imports
+before the declarations and use relative specifiers such as
+`"./ratio.mjs"`. Cycles are allowed in this fragment. No top-level
+initializer or assignment can replace a function. The linker reserves
+the identities first and installs immutable references on entry to each
+function. [Graph.body_iff](../../lean/FlowGraph.lean) removes those
+steps from a proof, preserving the heap and receiver. Every function
+body then runs with the same shared heap and guarded calls as in a single
+module. The driver's checked goal is `CheckedFlow.graph_result` for the
+entire input list.
+
+## Check a batch
+
 Check several independent modules with one fresh model build.
 
 ```sh
@@ -76,7 +110,7 @@ Check several independent modules with one fresh model build.
 
 Each pair gets a separate working directory, source snapshot and proof audit.
 The report includes individual timings, hashes and results. A batch succeeds
-only if every case succeeds. This command does no cross-file linking.
+only if every case succeeds. Each case links only its own explicit dependencies.
 
 ## What the checker establishes
 
@@ -124,7 +158,7 @@ A missing semantics rule blocks the computation. It cannot count as a JS
 throw or as successful verification. Examples include conversion hooks on
 objects, most intrinsic properties, primitive boxing beyond String
 length and indexed code-unit hits, and materialization of
-a caught native error object. Imports, closures, classes, Proxy, promises,
+a caught native error object. Mutable exports, re-exports, dynamic imports, closures, classes, Proxy, promises,
 generators and the full ECMAScript grammar require additional semantics.
 The [Test262 profiles](../../test262/README.md) and the
 [JSCert port](../../jscert/STATUS.md) have their own coverage boundaries.

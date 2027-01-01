@@ -10,6 +10,7 @@ import { even, odd } from "../examples/flow/parity.mjs";
 import { bump, read, write } from "../examples/flow/bump.mjs";
 import { count } from "../examples/flow/count.mjs";
 import { get, set, raise, ignore } from "../examples/flow/accessors.mjs";
+import { safe as linked } from "../examples/flow/linked.mjs";
 import { safe, fromUnknown } from "../examples/flow/quotient.mjs";
 
 const { declarations } = sync();
@@ -35,7 +36,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Parity"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Parity", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -49,10 +50,19 @@ for (const [i, name] of fixtures.entries()) {
   const item = batch.cases[i];
   assert.equal(item.status, "proved");
   assert.equal(item.module, name.toLowerCase() + ".mjs");
-  assert.equal(item.goal, report.goal);
+  const graph = name === "Linked";
+  assert.equal(item.goal, graph ? "CheckedFlow.graph_result" : report.goal);
+  const files = graph ? [item.module, "ratio.mjs", "invoke.mjs"] : [item.module];
+  assert.deepEqual(item.sources, files.map(module => ({
+    module, sourceSha256: digest("examples/flow/" + module),
+    sourceBytes: readFileSync("examples/flow/" + module).length,
+  })));
   assert.equal(item.sourceSha256, digest("examples/flow/" + item.module));
   assert.equal(item.proofSha256, digest("examples/flow/" + name + ".lean"));
-  assert.deepEqual(item.proofAudit, report.proofAudit);
+  assert.deepEqual(Object.keys(item.proofAudit).sort(), [item.goal, "FlowInput.binding"]);
+  for (const deps of Object.values(item.proofAudit)) {
+    if (deps.length) assert.deepEqual(deps, ["propext"]);
+  }
   assert(item.inputMs >= 0 && item.proofMs >= 0);
 }
 
@@ -81,7 +91,11 @@ for (const box of children) {
 const totals = [0n, 1n, 10n, 1234n];
 for (const n of totals) assert.equal(count(n), n);
 const inputs = [0n, -1n, 1n, -5n, 7n, 121n, 10n ** 200n, -(10n ** 200n)];
-for (const x of inputs) assert.equal(safe(x), x === 0n ? 0n : 120n / x);
+for (const x of inputs) {
+  const expected = x === 0n ? 0n : 120n / x;
+  assert.equal(safe(x), expected);
+  assert.equal(linked(x), expected);
+}
 const untyped = [...arbitrary, ...inputs, {
   [Symbol.toPrimitive]() { throw new Error("unexpected coercion"); },
 }];
@@ -115,6 +129,6 @@ for (const n of depths) {
   assert.equal(even(n), n % 2n === 0n);
   assert.equal(odd(n), n % 2n === 1n);
 }
-const observations = 2 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + inputs.length + totals.length + children.length * (1 + arbitrary.length);
+const observations = 2 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

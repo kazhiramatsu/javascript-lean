@@ -51,7 +51,8 @@ export function sync(write = false) {
   const units = inventory();
   const names = [
     ...["parse", "primitiveBinary", "eval", "exec", "expand", "execute", "run",
-      "VM.step", "guarded", "admissible", "Body", "CorrectCall", "ModuleResult"]
+      "VM.step", "guarded", "admissible", "Body", "CorrectCall", "ModuleResult",
+      "Graph.read", "Graph.link", "Graph.program", "GraphResult"]
       .map(n => "JsProof.Flow." + n),
     ...declarations(units),
   ];

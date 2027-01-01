@@ -84,6 +84,8 @@ check_driver() {
     examples/flow/accessors.mjs --trusted-proof examples/flow/Accessors.lean \
     examples/flow/bump.mjs --trusted-proof examples/flow/Bump.lean \
     examples/flow/parity.mjs --trusted-proof examples/flow/Parity.lean \
+    examples/flow/linked.mjs --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
+      --trusted-proof examples/flow/Linked.lean \
     --json > "$artifacts/flow-batch.json" \
     || { cat "$artifacts/flow-batch.json"; return 1; }
   node tests/flow.mjs "$artifacts/flow.json" "$artifacts/flow-batch.json"

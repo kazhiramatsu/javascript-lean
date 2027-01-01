@@ -114,6 +114,9 @@ const MODEL: &[Module] = embedded!(
     FlowUpdates,
     FlowFrames,
     FlowRanking,
+    FlowFiles,
+    FlowLink,
+    FlowGraph,
     FlowSpecs,
     Test262Reflexivity,
 );
@@ -123,6 +126,10 @@ const INIT: &str = include_str!("../lean/FlowInit.lean");
 const CHECK: &str = include_str!("../lean/FlowCheck.lean");
 const GOAL: &str = "CheckedFlow.module_result";
 const GOALS: &[&str] = &["FlowInput.binding", GOAL];
+const GRAPH_INPUT: &str = include_str!("../lean/FlowGraphInput.lean");
+const GRAPH_CHECK: &str = include_str!("../lean/FlowGraphCheck.lean");
+const GRAPH_GOAL: &str = "CheckedFlow.graph_result";
+const GRAPH_GOALS: &[&str] = &["FlowInput.binding", GRAPH_GOAL];
 
 fn model_id() -> String {
     let mut parts = vec![PROFILE.to_owned()];
@@ -131,6 +138,8 @@ fn model_id() -> String {
         ("FlowInput", INPUT),
         ("FlowInit", INIT),
         ("FlowCheck", CHECK),
+        ("FlowGraphInput", GRAPH_INPUT),
+        ("FlowGraphCheck", GRAPH_CHECK),
         ("toolchain", lean::TOOLCHAIN),
     ]) {
         parts.push(format!("{name}={}", sha256(source)));
@@ -162,6 +171,7 @@ fn gates(source: &str) -> Result<Vec<&str>> {
 
 struct Request {
     input: Snapshot,
+    dependencies: Vec<Snapshot>,
     path: PathBuf,
     trusted_proof: Option<String>,
     timeout: Duration,
@@ -186,17 +196,12 @@ fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
     if let Some(i) = args.iter().position(|s| s == "--json") {
         args.remove(i);
     }
+    let mut paths = Vec::new();
+    while let Some(dependency) = argument(&mut args, "--with")? {
+        paths.push(PathBuf::from(dependency));
+    }
     let src = single_path(&args)?;
-    let module = src
-        .file_name()
-        .and_then(|s| s.to_str())
-        .filter(|name| inputs::valid_module(name))
-        .ok_or_else(|| {
-            Error::new(
-                "unsupported-extension",
-                "expected an ASCII .js or .mjs module",
-            )
-        })?;
+    let module = module_name(src)?;
     if path.extension().is_none_or(|s| s != "lean") {
         return Err(Error::new(
             "unsupported-extension",
@@ -209,6 +214,32 @@ fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
         spec: String::new(),
         paths: None,
     };
+    let mut dependencies = Vec::with_capacity(paths.len());
+    if !paths.is_empty() {
+        let parent = fs::canonicalize(src)?.parent().map(Path::to_owned);
+        let mut seen = std::collections::BTreeSet::from([module.to_owned()]);
+        for file in paths {
+            let name = module_name(&file)?;
+            if !seen.insert(name.to_owned()) {
+                return Err(Error::new(
+                    "flow-duplicate",
+                    format!("repeated module {name}"),
+                ));
+            }
+            if fs::canonicalize(&file)?.parent() != parent.as_deref() {
+                return Err(Error::new(
+                    "flow-path",
+                    "--with files must be siblings of the entry module",
+                ));
+            }
+            dependencies.push(Snapshot {
+                module: name.to_owned(),
+                source: read(&file, inputs::MAX_INPUT)?,
+                spec: String::new(),
+                paths: None,
+            });
+        }
+    }
     let trusted_proof = if command == "check" {
         Some(read(&path, inputs::MAX_CERT)?)
     } else {
@@ -221,10 +252,23 @@ fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
     };
     Ok(Request {
         input,
+        dependencies,
         path,
         trusted_proof,
         timeout,
     })
+}
+
+fn module_name(src: &Path) -> Result<&str> {
+    src.file_name()
+        .and_then(|s| s.to_str())
+        .filter(|name| inputs::valid_module(name))
+        .ok_or_else(|| {
+            Error::new(
+                "unsupported-extension",
+                "expected an ASCII .js or .mjs module",
+            )
+        })
 }
 
 fn exists(path: &Path) -> Error {
@@ -262,11 +306,44 @@ fn compile(build: &Build, cwd: &Path, name: &str, text: &str) -> Result<()> {
     Ok(())
 }
 
-fn check(build: &Build, cwd: &Path, proof: &str) -> Result<Audit> {
+fn bind_sources(build: &Build, cwd: &Path, dependencies: &[Snapshot]) -> Result<()> {
+    if dependencies.is_empty() {
+        return compile(build, cwd, "FlowInput", INPUT);
+    }
+    // Only indices from this loop enter the Lean template. Names and sources
+    // are read from the snapshots by include_str, never interpolated as code.
+    let mut includes = String::new();
+    for (i, file) in dependencies.iter().enumerate() {
+        fs::write(cwd.join(format!("name{i}.txt")), &file.module)?;
+        fs::write(cwd.join(format!("file{i}.mjs")), &file.source)?;
+        includes.push_str(&format!(
+            r#",⟨include_str "name{i}.txt", include_str "file{i}.mjs"⟩"#
+        ));
+    }
+    let template = GRAPH_INPUT.replace("-- DEPENDENCIES", &includes).replace(
+        "flowImage% 0",
+        &format!("flowImage% {}", dependencies.len()),
+    );
+    compile(build, cwd, "FlowInput", &template)
+}
+
+fn check_proof(build: &Build, cwd: &Path, proof: &str, graph: bool) -> Result<Audit> {
     compile(build, cwd, "UserProof", proof)?;
-    fs::write(cwd.join("FlowCheck.lean"), CHECK)?;
+    let (source, goals) = if graph {
+        (GRAPH_CHECK, GRAPH_GOALS)
+    } else {
+        (CHECK, GOALS)
+    };
+    fs::write(cwd.join("FlowCheck.lean"), source)?;
     let output = build.lean(cwd, "FlowCheck", &["./FlowCheck.lean"])?;
-    lean::audit(&output, GOALS)
+    lean::audit(&output, goals)
+}
+
+fn sources(req: &Request) -> Vec<serde_json::Value> {
+    std::iter::once(&req.input).chain(&req.dependencies)
+        .map(|file| json!({
+            "module":file.module, "sourceBytes":file.source.len(), "sourceSha256":sha256(&file.source),
+        })).collect()
 }
 
 fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
@@ -276,14 +353,20 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
     let input_start = Instant::now();
     let job = build.job(input)?;
     let cwd = job.path();
-    compile(build, cwd, "FlowInput", INPUT)
+    let graph = !req.dependencies.is_empty();
+    bind_sources(build, cwd, &req.dependencies)
         .map_err(|e| Error::new(&e.code, format!("{}: {}", input.module, e.message)))?;
     let input_ms = input_start.elapsed().as_millis();
     let action = Instant::now();
     let (status, proof, audit, goal) = if let Some(proof) = &req.trusted_proof {
-        let audit = check(build, cwd, proof)
+        let audit = check_proof(build, cwd, proof, graph)
             .map_err(|e| Error::new(&e.code, format!("{}: {}", path.display(), e.message)))?;
-        ("proved", proof.as_str(), audit, Some(GOAL))
+        (
+            "proved",
+            proof.as_str(),
+            audit,
+            Some(if graph { GRAPH_GOAL } else { GOAL }),
+        )
     } else {
         fs::write(cwd.join("FlowInit.lean"), INIT)?;
         template = build.lean(cwd, "FlowInit", &["--run", "./FlowInit.lean"])?;
@@ -294,7 +377,7 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
     let checked = goal.is_some();
     Ok(json!({
         "ok":true, "status":status, "goal":goal, "executedTrustedProof":checked,
-        "module":input.module, "sourceBytes":input.source.len(), "sourceSha256":sha256(&input.source),
+        "sources":sources(req), "module":input.module, "sourceBytes":input.source.len(), "sourceSha256":sha256(&input.source),
         "proofFile":path, "proofBytes":proof.len(), "proofSha256":sha256(proof),
         "proofAudit":audit, "inputMs":input_ms,
         "proofMs":checked.then_some(elapsed), "initMs":(!checked).then_some(elapsed),
@@ -322,17 +405,35 @@ fn batch_requests(mut args: Vec<String>) -> Result<(Duration, Vec<Request>)> {
     if let Some(i) = args.iter().position(|s| s == "--json") {
         args.remove(i);
     }
-    if args.is_empty()
-        || !args.len().is_multiple_of(3)
-        || args.chunks_exact(3).any(|pair| {
-            pair[0].starts_with("--") || pair[1] != "--trusted-proof" || pair[2].starts_with("--")
-        })
-    {
+    if args.is_empty() {
         return Err(Error::new("usage", HELP));
     }
+    // Validate every group before reading any inputs. Each --with belongs
+    // to the module before the next explicit proof.
+    let mut groups = Vec::new();
+    let mut tail = &args[..];
+    while !tail.is_empty() {
+        if tail[0].starts_with("--") {
+            return Err(Error::new("usage", HELP));
+        }
+        let mut end = 1;
+        while tail.get(end).is_some_and(|arg| arg == "--with") {
+            if tail.get(end + 1).is_none_or(|arg| arg.starts_with("--")) {
+                return Err(Error::new("usage", HELP));
+            }
+            end += 2;
+        }
+        if tail.get(end).is_none_or(|arg| arg != "--trusted-proof")
+            || tail.get(end + 1).is_none_or(|arg| arg.starts_with("--"))
+        {
+            return Err(Error::new("usage", HELP));
+        }
+        groups.push(&tail[..end + 2]);
+        tail = &tail[end + 2..];
+    }
     let mut pairs = Vec::new();
-    for pair in args.chunks_exact(3) {
-        let mut job = request("check", pair.to_vec())?;
+    for group in groups {
+        let mut job = request("check", group.to_vec())?;
         job.timeout = timeout;
         pairs.push(job);
     }
@@ -351,7 +452,7 @@ fn batch(build: &Build, start: Instant, timeout: Duration, pairs: &[Request]) ->
                 data
             }
             Err(e) => json!({
-                "module":req.input.module, "sourceSha256":sha256(&req.input.source),
+                "sources":sources(req), "module":req.input.module, "sourceSha256":sha256(&req.input.source),
                 "proofFile":req.path, "proofSha256":req.trusted_proof.as_deref().map(sha256),
                 "ok":false,"status":"unknown","goal":null,"proofAudit":{},"errors":[e],
             }),

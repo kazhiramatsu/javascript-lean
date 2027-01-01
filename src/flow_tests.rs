@@ -1,6 +1,10 @@
 use super::*;
 use tempfile::tempdir;
 
+fn check(build: &Build, cwd: &Path, proof: &str) -> Result<Audit> {
+    check_proof(build, cwd, proof, false)
+}
+
 fn args(xs: &[&str]) -> Vec<String> {
     xs.iter().map(|x| x.to_string()).collect()
 }
@@ -112,6 +116,9 @@ fn output_is_exclusive_and_inputs_are_snapshotted() -> Result<()> {
 #[test]
 fn proof_and_model_audits_are_separate_and_closed() -> Result<()> {
     assert!(!gates(AUDIT)?.is_empty());
+    assert_eq!(gates(GRAPH_CHECK)?, GRAPH_GOALS);
+    assert_eq!(GRAPH_INPUT.matches("-- DEPENDENCIES").count(), 1);
+    assert_eq!(GRAPH_INPUT.matches("flowImage% 0").count(), 1);
     let requested = gates(CHECK)?;
     assert_eq!(requested.len(), GOALS.len());
     assert!(GOALS.iter().all(|g| requested.contains(g)));
@@ -143,6 +150,36 @@ fn proof_and_model_audits_are_separate_and_closed() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn graph_inputs_are_explicit_siblings_and_keep_their_order() -> Result<()> {
+    let base = tempdir()?;
+    let path = |s: &str| base.path().join(s).to_str().unwrap().to_owned();
+    fs::create_dir(base.path().join("other"))?;
+    for name in ["entry.js", "a.mjs", "b.js", "other/c.js", "Proof.lean"] {
+        fs::write(path(name), name)?;
+    }
+    let query = |deps: &[&str]| {
+        let mut args = vec![path("entry.js")];
+        for d in deps {
+            args.extend(["--with".to_owned(), path(d)]);
+        }
+        args.extend(["--trusted-proof".to_owned(), path("Proof.lean")]);
+        request("check", args)
+    };
+    assert_eq!(query(&["entry.js"]).err().unwrap().code, "flow-duplicate");
+    assert_eq!(
+        query(&["a.mjs", "a.mjs"]).err().unwrap().code,
+        "flow-duplicate"
+    );
+    assert_eq!(query(&["other/c.js"]).err().unwrap().code, "flow-path");
+    let req = query(&["b.js", "a.mjs"])?;
+    fs::write(path("a.mjs"), "changed")?;
+    assert_eq!(req.dependencies[0].module, "b.js");
+    assert_eq!(req.dependencies[1].source, "a.mjs");
+    assert_eq!(sources(&req)[2]["sourceSha256"], sha256("a.mjs"));
+    Ok(())
+}
+
 // The CLI checks proofs in fresh job directories. Exercise the same
 // per-job path with a shared build so the negative controls stay cheap.
 #[test]
@@ -156,6 +193,10 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         (
             "FlowSourceTests",
             include_str!("../tests/FlowSourceTests.lean"),
+        ),
+        (
+            "FlowGraphTests",
+            include_str!("../tests/FlowGraphTests.lean"),
         ),
         (
             "FlowExecutionTests",
@@ -264,6 +305,31 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         )
         .is_err()
     );
+
+    // Changing only an imported body keeps the entry module unchanged.
+    // A changed graph must still invalidate the old behavior proof.
+    let mut graph = request(
+        "check",
+        args(&[
+            "examples/flow/linked.mjs",
+            "--with",
+            "examples/flow/ratio.mjs",
+            "--with",
+            "examples/flow/invoke.mjs",
+            "--trusted-proof",
+            "examples/flow/Linked.lean",
+        ]),
+    )?;
+    let original = one(&build, &graph)?;
+    assert_eq!(original["goal"], GRAPH_GOAL);
+    assert_eq!(original["sources"].as_array().unwrap().len(), 3);
+    let ratio = &mut graph.dependencies[0].source;
+    *ratio = ratio.replace("120n", "121n");
+    assert!(one(&build, &graph).is_err());
+    graph.dependencies[0].source = "function quotient(x){return x;}".to_owned();
+    assert!(one(&build, &graph).is_err());
+    graph.dependencies.pop();
+    assert!(one(&build, &graph).is_err());
 
     // The check goal is generated independently. Arbitrary new axioms
     // can typecheck Lean source but the separate final audit rejects them.

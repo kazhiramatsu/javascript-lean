@@ -102,10 +102,12 @@ private def statement (budget : Nat) : Nat → Bool → Visit
 
 /-- Module declarations are visible throughout the module. No host names
 are supplied. The token count bounds syntax recursion, not execution. -/
-def check (budget : Nat) (m : Module) : Result Unit := do
-  let names := m.map Decl.name
+def checkWith (imports : List String) (budget : Nat) (m : Module) : Result Unit := do
+  let names := imports ++ m.map Decl.name
   unique [] names
   let env := names.map (·, Status.function)
   m.forM fun f => frame (statement budget budget false) env f.params f.body
+
+def check := checkWith []
 
 end JsProof.Flow.Scope
