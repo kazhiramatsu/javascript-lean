@@ -41,23 +41,38 @@ theorem past_functions (large : m.length < i) : functionAt m i = none := by
 
 theorem past_builtins (large : arrayProto m ≤ i) : callableAt m i = none := by
   have low : m.length + 1 ≤ i :=
-    Nat.le_trans (Nat.le_add_right (m.length + 1) methodTable.length) large
-  have after : methodTable.length ≤ i - (m.length + 1) := by
+    Nat.le_trans (Nat.le_add_right (m.length + 1) nativeTable.length) large
+  have after : nativeTable.length ≤ i - (m.length + 1) := by
     exact (Nat.le_sub_iff_add_le low).mpr (by rw [Nat.add_comm]; exact large)
   rw [callableAt,past_functions low,nativeAt,ite_eq_right (Nat.not_le_of_gt low),
-    past methodTable _ after]
+    past nativeTable _ after]
   rfl
 
-theorem builtin_hit {offset : Nat} {p : String × Objects.ArrayCallback.Method}
-    (m : Module) (hit : entryAt methodTable offset = some p) :
+private theorem mapped {α β : Type} {p : α} {n : Nat} {xs : List α} (f : α → β)
+    (ys : List β) (hit : entryAt xs n = some p) :
+    entryAt (xs.map f ++ ys) n = some (f p) := by
+  induction xs generalizing n with
+  | nil => cases hit
+  | cons a xs ih =>
+    cases n with
+    | zero => cases hit; rfl
+    | succ n => exact ih hit
+
+theorem native_hit {offset : Nat} {p : String × Native} (m : Module)
+    (hit : entryAt nativeTable offset = some p) :
     functionAt m (builtin m offset) = none ∧ nativeAt m (builtin m offset) = some p := by
   have low : m.length < builtin m offset := Nat.le_add_right (m.length + 1) offset
   refine ⟨past_functions low,?_⟩
   rw [nativeAt,ite_eq_right (Nat.not_le_of_gt low),builtin,Nat.add_sub_cancel_left,hit]
 
+theorem builtin_hit {offset : Nat} {p : String × Objects.ArrayCallback.Method}
+    (m : Module) (hit : entryAt methodTable offset = some p) :
+    functionAt m (builtin m offset) = none ∧ nativeAt m (builtin m offset) = some (asNative p) :=
+  native_hit m (mapped asNative functionTable hit)
+
 theorem initial_length (m : Module) :
     (initial m).heap.nodes.length = arrayProto m + 1 := by
-  change (({} : Object) :: (List.replicate (m.length + methodTable.length)
+  change (({} : Object) :: (List.replicate (m.length + nativeTable.length)
     ({prototype := some 0} : Object) ++ [arrayObject m])).length = _
   rw [List.length_cons, List.length_append, List.length_replicate]
   rfl
@@ -75,9 +90,9 @@ theorem initial_member (mem : o ∈ (initial m).heap.nodes) :
 theorem initial_array (m : Module) :
     (initial m).heap.node (arrayProto m) = some (arrayObject m) := by
   let pre : Heap := { extra := {arrays := [arrayProto m]}, nodes :=
-    ({} : Object) :: List.replicate (m.length + methodTable.length) {prototype := some 0} }
+    ({} : Object) :: List.replicate (m.length + nativeTable.length) {prototype := some 0} }
   have same : (pre.allocate (arrayObject m)).1 = arrayProto m := by
-    change (({} : Object) :: List.replicate (m.length + methodTable.length)
+    change (({} : Object) :: List.replicate (m.length + nativeTable.length)
       ({prototype := some 0} : Object)).length = _
     rw [List.length_cons, List.length_replicate]
     rfl
@@ -143,7 +158,9 @@ theorem prototype_fields (m : Module) (k : Key) (d : Descriptor)
     rw [eq]
     apply heap_valid_of_lt
     rw [initial_length]
-    exact Nat.lt_succ_of_lt lt
+    apply Nat.lt_succ_of_lt
+    exact Nat.lt_of_lt_of_le lt (Nat.add_le_add_left
+      (show methodTable.length ≤ nativeTable.length from by decide) _)
 
 end Module
 end JsProof.Flow

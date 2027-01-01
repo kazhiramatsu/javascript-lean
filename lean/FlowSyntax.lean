@@ -82,6 +82,7 @@ mutual
     | call (target : Expr) (args : List Expr)
     | objectCall (method : ObjectMethod) (args : List Expr)
     | isArrayCall (args : List Expr)
+    | reflectApply (args : List Expr)
     | array (items : List (Option Expr))
     | assign (target value : Expr)
     | modify (op : Binary) (target value : Expr)
@@ -124,6 +125,8 @@ def Expr.namedLocal (name : String) (e : Expr) :=
 
 def Expr.application (callee : Expr) (args : List Expr) : Expr :=
   match callee with
+  | .get (.ident "Reflect") k =>
+    if k = key "apply" then .reflectApply args else .call callee args
   | .get (.ident "Array") k =>
     if k = key "isArray" then .isArrayCall args else .call callee args
   | .get (.ident "Object") k =>

@@ -88,10 +88,10 @@ theorem empty_proto (m : Module) {i : Nat} (lt : i < maxLength) :
 
 theorem positions (m : Module) (xs : List (Option Val)) :
     address m = Module.arrayProto m + 1 ∧
-    (heap m xs).nodes.length = m.length + 14 :=
+    (heap m xs).nodes.length = Module.arrayProto m + 2 :=
   ⟨Module.initial_length m, by
     have len : (heap m xs).nodes.length = address m + 1 := List.length_append
-    rw [len,address,base,Module.initial_length]; rfl⟩
+    rw [len,address,base,Module.initial_length]⟩
 
 theorem source (m : Module) (small : xs.length ≤ maxLength) :
     Mapping.Source m (heap m xs) (address m) xs.length (slot xs) := by

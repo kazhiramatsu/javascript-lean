@@ -21,6 +21,7 @@ mutual
       mentions x a || mentions x b
     | .choose e a b => mentions x e || mentions x a || mentions x b
     | .call e args => mentions x e || inArgs x args
+    | .reflectApply args => x == "Reflect" || inArgs x args
     | .isArrayCall args => x == "Array" || inArgs x args
     | .objectCall _ args => x == "Object" || inArgs x args
     | .array items => inItems x items

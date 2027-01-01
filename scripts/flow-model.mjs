@@ -60,7 +60,10 @@ export function sync(write = false) {
       "Closure.allocate", "Closure.enter", "CallableMeets", "fieldValue",
       "Lexical.prepare", "Lexical.header", "Module.reference", "Act.reserve",
       "Act.initLexical", "Env.assignment", "Closure.surface", "Module.opaqueFunction",
-      "Act.hiddenFunctionKey",
+      "Act.hiddenFunctionKey", "Act.inheritedMethod", "Module.functionMethod",
+      "Module.Native.execute", "Forward.provide", "Forward.collect", "Forward.run",
+      "Forward.applyWith", "Forward.active", "Forward.reference", "Forward.referenceApply",
+      "Forward.Profile.arrayLike", "Forward.reflect", "reflectApply",
       "ArrayStore.modify", "ArrayStore.fresh", "Callback.execute", "Callback.opsFor",
       "Callback.Algorithm.execute", "Callback.active", "Callback.Profile.hooks",
       "Callback.Profile.execute", "Callback.Profile.bounded", "Callback.Profile.reference"]

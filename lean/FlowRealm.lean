@@ -102,18 +102,38 @@ def methodTable : List (String × Method) :=
    ("findLast",.findLast), ("findLastIndex",.findLastIndex),
    ("reduce",.reduce), ("reduceRight",.reduceRight)]
 
+inductive Native where
+  | array (method : Method)
+  | call | apply
+  deriving Repr, DecidableEq
+
+def Native.arity : Native → Nat
+  | .apply => 2
+  | _ => 1
+
+def asNative (p : String × Method) : String × Native := (p.1,.array p.2)
+
+def functionTable : List (String × Native) := [("call",.call),("apply",.apply)]
+
+def nativeTable := methodTable.map asNative ++ functionTable
+
 def builtin (m : Module) (offset : Nat) := m.length + 1 + offset
 
-def arrayProto (m : Module) := builtin m methodTable.length
+def functionMethod (m : Module) (k : Key) : Option Nat :=
+  if k = key "call" then some (builtin m methodTable.length)
+  else if k = key "apply" then some (builtin m (methodTable.length + 1))
+  else none
 
-def nativeAt (m : Module) (id : Nat) : Option (String × Method) :=
-  if id ≤ m.length then none else entryAt methodTable (id - (m.length + 1))
+def arrayProto (m : Module) := builtin m nativeTable.length
+
+def nativeAt (m : Module) (id : Nat) : Option (String × Native) :=
+  if id ≤ m.length then none else entryAt nativeTable (id - (m.length + 1))
 
 /-- The static function registry is independent of the dynamic heap. -/
 def callableAt (m : Module) (id : Nat) : Option Callable :=
   match functionAt m id with
   | some d => some ⟨some d.functionName,d.params.length⟩
-  | none => (nativeAt m id).map fun p => ⟨some ((bytes p.1).map Char.toNat),1⟩
+  | none => (nativeAt m id).map fun p => ⟨some ((bytes p.1).map Char.toNat),p.2.arity⟩
 
 /-- All operations that inspect callability use the heap at the point
 of the check. Static functions retain their original identities. -/
@@ -148,7 +168,7 @@ def arrayObject (m : Module) : Objects.Object :=
 def initialHeap (m : Module) : Heap :=
   { extra := { arrays := [arrayProto m] }
     nodes := ({} : Objects.Object) ::
-      (List.replicate (m.length + methodTable.length) {prototype := some 0} ++ [arrayObject m]) }
+      (List.replicate (m.length + nativeTable.length) {prototype := some 0} ++ [arrayObject m]) }
 
 end Module
 end JsProof.Flow

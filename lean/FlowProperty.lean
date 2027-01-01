@@ -91,6 +91,11 @@ def hiddenFunctionKey (h : Heap) (id : Nat) (k : Key) : Bool :=
       ["apply","bind","call","arguments","caller","constructor","toString","__proto__",
        "name","length"].any fun x => decide (key x = k)
 
+def inheritedMethod (m : Module) (k : Key) : Action Val :=
+  match Module.functionMethod m k with
+  | some id => pure (.object id)
+  | none => .blocked "function property"
+
 def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
     let ordinary : Action Val :=
@@ -105,14 +110,14 @@ def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
         if hiddenFunctionKey s.heap id k then
           if k = key "name" then pure (text [])
           else if k = key "length" then pure (num 0)
-          else .blocked "function property"
+          else inheritedMethod m k
         else ordinary
       else if k = key "name" then
         match fn.functionName with
         | some name => pure (text name)
         | none => .blocked "unknown function name"
       else if k = key "length" then pure (num fn.arity)
-      else .blocked "function property"
+      else inheritedMethod m k
 
 def changeProto (m : Module) (s : World) (id : Nat) (v : Val) : Action Val :=
   match decode v with
@@ -133,6 +138,8 @@ def writeAt (m : Module) (id : Nat) (k : Key) (v : Val) : Action Val :=
     if hidden then
       if !Module.opaqueFunction m s.heap id && (k == key "name" || k == key "length") then
         stop .typeError
+      else if !Module.opaqueFunction m s.heap id && (Module.functionMethod m k).isSome then
+        writeResult s v (Objects.writeData s.heap k v (.object id))
       else .blocked "function property"
     else
       let data := if isArray s.heap id then ArrayStore.write s id k v

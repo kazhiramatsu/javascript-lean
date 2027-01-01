@@ -93,7 +93,7 @@ theorem Stable.miss (m : Module) (s : World) (i : Nat) (key : Key) :
 theorem Stable.get (m : Module) (i : Nat) (key : Key) :
     Stable m (Act.readAt m i key) := by
   intro s
-  unfold Act.readAt
+  unfold Act.readAt Act.inheritedMethod
   apply StableAt.read
   repeat' first | exact StableAt.done | exact StableAt.blocked |
     exact Stable.miss m s i key | exact Stable.own m _ _ s | split

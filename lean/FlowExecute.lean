@@ -1,6 +1,6 @@
 import FlowEvaluate
 import FlowSource
-import FlowCallback
+import FlowForward
 
 /-!
 Function bodies and loop iterations expand to plans. Calls in getters,
@@ -89,7 +89,7 @@ def expand (m : Module) : Request → Action Val
     | some fn => functionBody m fn receiver args
     | none =>
       match Module.nativeAt m id with
-      | some (_,method) => Act.enter [] receiver (Callback.execute m method receiver args)
+      | some (_,method) => Act.enter [] receiver (Module.Native.execute m method receiver args)
       | none => .read fun s =>
         match closureAt s.heap id with
         | some fn => closureBody m fn receiver args

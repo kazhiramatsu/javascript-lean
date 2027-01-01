@@ -1,6 +1,7 @@
 import FlowObject
 import FlowOrdinaryFunction
 import FlowDelete
+import FlowForward
 
 /-!
 An expression can yield a reference until its enclosing operation
@@ -86,6 +87,13 @@ def objectCall (m : Module) (method : ObjectMethod) (args : Action (List Val)) :
     | some none => Act.stop .referenceError
     | some (some v) => callTarget m (.ref (.member v (keyValue method.property))) args
 
+def reflectApply (m : Module) (args : Action (List Val)) : Action Val :=
+  .read fun s =>
+    match Module.reference m s "Reflect" with
+    | none => Act.bind args (Forward.reflect m)
+    | some none => Act.stop .referenceError
+    | some (some v) => callTarget m (.ref (.member v (keyValue (key "apply")))) args
+
 def checkArray (m : Module) (args : Action (List Val)) : Action Val :=
   .read fun s =>
     match Module.reference m s "Array" with
@@ -161,6 +169,7 @@ mutual
     | .call fn xs =>
       Act.bind (evaluate m fn) fun target => rvalue (callTarget m target (arguments m xs))
     | .objectCall method xs => rvalue (objectCall m method (arguments m xs))
+    | .reflectApply xs => rvalue (reflectApply m (arguments m xs))
     | .isArrayCall xs => rvalue (checkArray m (arguments m xs))
     | .array items =>
       Act.bind (ArrayStore.allocate m 0) fun id =>
