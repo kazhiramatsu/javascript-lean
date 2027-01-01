@@ -62,8 +62,8 @@ theorem live : ∃ h i o, Extension m h ∧ validValue h (.object i) ∧ Slot h 
   let ext := Extension.initial m
   have node := JsProof.Objects.Heap.node_allocate (Module.initial m).heap o
   have ord := ext.freshObject o
-  refine ⟨_,_,o,ext.allocate ok,⟨o,node⟩,⟨ord,node,rfl,rfl⟩,?_⟩
-  exact Own.lookup (m := m) (o := o) ⟨ord,node,rfl,rfl⟩
+  refine ⟨_,_,o,ext.allocate ok,⟨o,node⟩,⟨ord,node,rfl,rfl,rfl⟩,?_⟩
+  exact Own.lookup (m := m) (o := o) ⟨ord,node,rfl,rfl,rfl⟩
 
 theorem same {h i o o' a b} (slot : Slot h i o a) (other : Slot h i o' b) :
     o = o' ∧ a = b := by
@@ -127,7 +127,7 @@ theorem bump_ok : Satisfies m contracts third bump := by
     obtain ⟨a,u,get,post,_,_⟩ := read_ok.invoke (s := s) (id := 1)
       (args := []) (r := .object i) rfl rfl ⟨rfl,i,o,n,rfl,hit⟩
     obtain ⟨rfl,firstWrite⟩ := post i o n rfl hit
-    have read := Runs.getter (s := s) (m := m) hit.ordinary (j := j)
+    have read := Runs.getter (s := s) (m := m) hit.ordinary hit.regular (j := j)
       (k := field) (e := true) (c := true) (setter := some 2) path get
     have ne : field ≠ storage := by decide
     have now : Slot u.heap i (o.put storage (data (n+1))) (n+1) := by
@@ -137,7 +137,7 @@ theorem bump_ok : Satisfies m contracts third bump := by
     obtain ⟨b,t,set,post',_,_⟩ := write_ok.invoke (s := u) (id := 2)
       (args := [big (n+1)]) (r := .object i) rfl rfl ⟨i,_,n+1,n+1,rfl,now,rfl⟩
     obtain ⟨rfl,secondWrite⟩ := post' i _ (n+1) (n+1) rfl now rfl
-    have write := Runs.setter (s := u) (m := m) now.ordinary (j := j)
+    have write := Runs.setter (s := u) (m := m) now.ordinary now.regular (j := j)
       (k := field) (e := true) (c := true) (g := some 1) path' set
     have base : Runs (guarded m contracts) (eval m (.ident "box")) s (.ok (.object i)) s :=
       .localValue rfl

@@ -1,4 +1,4 @@
-import FlowObject
+import FlowProxyReflect
 import FlowOrdinaryFunction
 import FlowDelete
 import FlowSuperCall
@@ -108,6 +108,27 @@ def objectCall (m : Module) (method : ObjectMethod) (args : Action (List Val)) :
     | some none => Act.stop .referenceError
     | some (some v) => callTarget m (.ref (.member v (keyValue method.property))) args
 
+def reflectCall (m : Module) (method : ReflectMethod) (args : Action (List Val)) : Action Val :=
+  .read fun s =>
+    match Module.reference m s "Reflect" with
+    | none => Act.bind args (Proxy.reflect m method)
+    | some none => Act.stop .referenceError
+    | some (some v) => callTarget m (.ref (.member v (keyValue method.property))) args
+
+def proxyCall (m : Module) (use : ProxyUse) (args : Action (List Val)) : Action Val :=
+  .read fun s =>
+    match Module.reference m s "Proxy" with
+    | none =>
+      Act.bind args fun vs => match use with
+        | .call => Act.stop .typeError
+        | .create => Proxy.create m false vs
+        | .revocable => Proxy.create m true vs
+    | some none => Act.stop .referenceError
+    | some (some v) => match use with
+      | .call => callTarget m (.value v) args
+      | .create => Act.bind args (Construction.direct m v)
+      | .revocable => callTarget m (.ref (.member v (keyValue (key "revocable")))) args
+
 def reflectApply (m : Module) (args : Action (List Val)) : Action Val :=
   .read fun s =>
     match Module.reference m s "Reflect" with
@@ -126,9 +147,9 @@ def checkArray (m : Module) (args : Action (List Val)) : Action Val :=
   .read fun s =>
     match Module.reference m s "Array" with
     | none => Act.bind args fun vs => .read fun t =>
-      Act.pure (flag (match vs.headD .undef with
-        | .object i => isArray t.heap i
-        | _ => false))
+      match vs.headD .undef with
+      | .object i => Act.bind (Proxy.array t.heap i) fun yes => Act.pure (flag yes)
+      | _ => Act.pure (flag false)
     | some none => Act.stop .referenceError
     | some (some v) => callTarget m (.ref (.member v (keyValue (key "isArray")))) args
 
@@ -163,6 +184,11 @@ mutual
     | .privateGet base name =>
       Act.bind (force m (evaluate m base)) fun v =>
         Act.bind (Brand.owner name) fun id => Act.pure (.ref (.hidden v id name))
+    | .hasKey lhs rhs =>
+      Act.bind (force m (evaluate m lhs)) fun raw =>
+      Act.bind (force m (evaluate m rhs)) fun
+        | .object i => rvalue (Act.bind (Act.toKey raw) (Proxy.has m i))
+        | _ => Act.stop .typeError
     | .privateIn name rhs =>
       Act.bind (force m (evaluate m rhs)) fun v =>
         Act.bind (Brand.owner name) fun id => rvalue (Brand.has v id name)
@@ -212,6 +238,8 @@ mutual
       Act.bind (force m (evaluate m fn)) fun target =>
         rvalue (Act.bind (arguments m xs) (Construction.direct m target))
     | .objectCall method xs => rvalue (objectCall m method (arguments m xs))
+    | .proxy use xs => rvalue (proxyCall m use (arguments m xs))
+    | .reflect method xs => rvalue (reflectCall m method (arguments m xs))
     | .reflectApply xs => rvalue (reflectApply m (arguments m xs))
     | .reflectConstruct xs => rvalue (reflectConstruct m (arguments m xs))
     | .isArrayCall xs => rvalue (checkArray m (arguments m xs))

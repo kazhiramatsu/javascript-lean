@@ -24,17 +24,18 @@ theorem Pointwise.step (f : Pointwise sys i fn n xs ys) (src : Source m h i n xs
     (inside : k < n) (part : Partial m h s.heap n k ys) :
     ∃ u, Runs sys ((loop i fn h.nodes.length n).tick m {} k) s (.ok (.more {}))
         {s with heap := u} ∧ Partial m h u n (k+1) ys := by
+  have regular := (part.extendsHeap.exotic i).trans src.regular
   have slot := part.extendsHeap.slot (src.slots k inside)
   cases seen : xs k with
   | none =>
     rw [seen] at slot
-    exact ⟨s.heap,skipped slot fn _ _,part.skip inside (f.skip k inside seen)⟩
+    exact ⟨s.heap,skipped regular slot fn _ _,part.skip inside (f.skip k inside seen)⟩
   | some x =>
     rw [seen] at slot
     obtain ⟨y,eq,called⟩ := f.call k x inside seen
     obtain ⟨u,written,valid⟩ := part.push (sys := sys) (s := s) src.small inside eq
     have ordinary := (part.extendsHeap.callable m i).trans src.ordinary
-    exact ⟨u,tapped ordinary slot (called s) written n,valid⟩
+    exact ⟨u,tapped ordinary regular slot (called s) written n,valid⟩
 
 theorem Pointwise.scan (f : Pointwise sys i fn n xs ys) (src : Source m h i n xs)
     (part : Partial m h s.heap n k ys) {count : Nat} (atEnd : k + count = n) :
@@ -90,6 +91,6 @@ theorem Pointwise.expression (f : Pointwise (guarded m cs) i fn n xs ys)
       (.ok (.object s.heap.nodes.length)) {s with heap := t} ∧ Output m s.heap t n ys := by
   obtain ⟨t,call,valid⟩ := f.invoke (s := s) src callable
   refine ⟨t,Runs.callValue (base.memberRef _) ?_ (Runs.argumentsCons arg .done) call,valid⟩
-  exact src.method.read src.ordinary
+  exact src.method.read src.ordinary src.regular
 
 end JsProof.Flow.Mapping

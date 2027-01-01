@@ -34,6 +34,7 @@ theorem FunctionField.erased (hit : FunctionField m s.heap i o k d fn)
     Runs sys (Act.readAt m i k) t (.ok v) t ∧
     (∀ x, Runs sys (Act.writeAt m i k x) t (.error .typeError) t) := by
   let t := {s with heap := s.heap.setNode i (o.erase k)}
+  have regular : Proxy.exotic t.heap i = false := hit.regular
   have vis : Module.opaqueFunction m t.heap i = false := hit.visible
   have code : closureAt t.heap i = some fn := hit.executable
   have node : t.heap.node i = some (o.erase k) := Objects.Heap.node_setNode hit.node _
@@ -46,15 +47,15 @@ theorem FunctionField.erased (hit : FunctionField m s.heap i o k d fn)
     rw [root]
     rfl
   refine ⟨hit.delete (known.visible _ _) cfg,code,?_,?_,?_⟩
-  · rw [Transfer.inspect,Runs.read_iff,vis,node]
+  · rw [Transfer.inspect,Runs.read_iff,regular,vis,node]
     simp only [o.own_erase]
     exact .done
-  · rw [Act.readAt,Runs.read_iff,Module.callableIn,hit.dynamic,code]
+  · rw [Act.readAt,Runs.read_iff,regular,Bool.false_and,ite_eq_right (by decide : ¬ false = true),Module.callableIn,hit.dynamic,code]
     simp only [Option.map_some,Option.orElse,hit.named]
     rw [hidden,Act.readExtra,Act.extraProperty,compact]
     cases known <;> exact .done
   · intro x
-    rw [Act.writeAt,Runs.read_iff,vis,Module.callableIn,hit.dynamic,code]
+    rw [Act.writeAt,Runs.read_iff,regular,ite_eq_right (by decide : ¬ false = true),vis,Module.callableIn,hit.dynamic,code]
     rw [Option.map_some,Option.orElse]
     dsimp only
     rw [hidden, Bool.or_true]

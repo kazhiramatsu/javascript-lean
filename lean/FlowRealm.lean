@@ -72,6 +72,7 @@ inductive ClosureMode where
   | ordinary
   | method (home : Nat)
   | classCtor (data : ClassData)
+  | revoker (proxy : Nat)
   deriving Repr, Lean.ToExpr
 
 structure Closure where
@@ -102,6 +103,31 @@ structure BoundFunction where
   label : Values.Text
   deriving Repr, Lean.ToExpr
 
+namespace Proxy
+
+/-- A live cell keeps the target and handler together. Revocation
+discards both identities. A method already in progress keeps its copy. -/
+structure Pair where
+  target : Nat
+  handler : Nat
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+inductive Link where
+  | ordinary
+  | revoked
+  | live (pair : Pair)
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+def lookup (i : Nat) : List (Nat × Option Pair) → Link
+  | [] => .ordinary
+  | (j,p) :: rest =>
+    if i = j then match p with
+      | none => .revoked
+      | some a => .live a
+    else lookup i rest
+
+end Proxy
+
 /-- Array brands, function bodies and shared binding cells are internal.
 Only object allocation chooses a new function identity. -/
 structure Slots where
@@ -110,9 +136,17 @@ structure Slots where
   cells : CellStore := []
   bound : List (Nat × BoundFunction) := []
   privateSlots : List (Brand.Address × Brand.Slot) := []
+  proxies : List (Nat × Option Proxy.Pair) := []
   deriving Repr, Lean.ToExpr
 
 abbrev Heap := Objects.Heap Slots
+
+def Proxy.link (h : Heap) (i : Nat) := lookup i h.extra.proxies
+
+def Proxy.exotic (h : Heap) (i : Nat) : Bool :=
+  match link h i with
+  | .ordinary => false
+  | _ => true
 
 def Slots.findClosure (i : Nat) : List (Nat × Closure) → Option Closure
   | [] => none

@@ -81,9 +81,10 @@ theorem static_read {fn : Callable} (hit : Module.callableAt m id = some fn)
     (s : World) (sys : Machine) :
     Runs sys (Act.readAt m id (key "call")) s (.ok (.object (callId m))) s ∧
     Runs sys (Act.readAt m id (key "apply")) s (.ok (.object (applyId m))) s := by
-  constructor <;> rw [Act.readAt,Runs.read_iff,Module.callableIn,hit] <;> exact .done
+  constructor <;> rw [Act.readAt,Runs.read_iff,Module.callableIn,hit] <;>
+    cases Proxy.exotic s.heap id <;> exact .done
 
-theorem inherited {fn : Callable} (root : Act.compact s.heap id = true)
+theorem inherited {fn : Callable} (regular : Proxy.exotic s.heap id = false) (root : Act.compact s.heap id = true)
     (hit : Module.callableIn m s.heap id = some fn)
     (a : (s.heap.node id).bind (·.own (key "call")) = none)
     (b : (s.heap.node id).bind (·.own (key "apply")) = none) (sys : Machine) :
@@ -94,11 +95,11 @@ theorem inherited {fn : Callable} (root : Act.compact s.heap id = true)
   have y : Act.hiddenFunctionKey s.heap id (key "apply") = true := by
     rw [Act.hiddenFunctionKey.eq_def,b]; rfl
   constructor
-  · rw [Act.readAt,Runs.read_iff,hit,x]
+  · rw [Act.readAt,Runs.read_iff,regular,hit,x]
     dsimp only
     cases (Module.callableAt m id).isNone && fn.functionName.isSome <;>
       first | exact .done | rw [Act.readExtra,Act.extraProperty,root]; exact .done
-  · rw [Act.readAt,Runs.read_iff,hit,y]
+  · rw [Act.readAt,Runs.read_iff,regular,hit,y]
     dsimp only
     cases (Module.callableAt m id).isNone && fn.functionName.isSome <;>
       first | exact .done | rw [Act.readExtra,Act.extraProperty,root]; exact .done

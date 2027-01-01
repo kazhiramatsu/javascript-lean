@@ -12,6 +12,7 @@ import FlowBindProfile
 import FlowConstructionFields
 import FlowHeritageDefault
 import FlowPrivateCall
+import FlowProxyInvariants
 import FlowScreen
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/

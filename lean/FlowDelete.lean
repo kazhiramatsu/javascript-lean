@@ -19,7 +19,8 @@ def canDelete (m : Module) (h : Heap) (i : Nat) (k : Key) : Bool :=
 
 def deleteAt (m : Module) (i : Nat) (k : Key) : Action Val :=
   .read fun s =>
-    if canDelete m s.heap i k then
+    if Proxy.exotic s.heap i then .send (.intercept i (.remove k true))
+    else if canDelete m s.heap i k then
       writeResult s (flag true) (Objects.Deletion.remove s.heap i k)
     else .blocked "omitted own descriptor"
 

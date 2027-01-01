@@ -18,6 +18,7 @@ structure Vacant (m : Module) (h : Heap) (i : Nat) (o : Object) (k : Key) : Prop
   absent : o.own k = none
   extensible : o.extensible = true
   plain : isArray h i = false
+  regular : Proxy.exotic h i = false
 
 variable {m : Module} {sys : Machine} {s t : World} {h : Heap} {o : Object}
   {i g p : Nat} {k : Key} {d : Fields} {getter setter : Expr}
@@ -28,7 +29,7 @@ theorem Vacant.extend (slot : Vacant m h i o k) (a : Object) :
 
 theorem Vacant.after (slot : Vacant m h i o k) (next : Descriptor) :
     Own m (updateOwn h i o k next) i (o.put k next) k next :=
-  ⟨slot.ordinary,Objects.Heap.node_setNode slot.node _,o.own_put k next,slot.plain⟩
+  ⟨slot.ordinary,Objects.Heap.node_setNode slot.node _,o.own_put k next,slot.plain,slot.regular⟩
 
 theorem Vacant.install (slot : Vacant m s.heap i o k) (valid : d.valid = true) :
     Runs sys (Defs.install m i k d) s (.ok (.object i))
@@ -36,7 +37,7 @@ theorem Vacant.install (slot : Vacant m s.heap i o k) (valid : d.valid = true) :
   have supported : (decide (i = 0) && Act.hiddenRootKey k || Module.opaqueFunction m s.heap i) = false := by
     rw [decide_eq_false slot.distinct,Module.opaqueFunction,slot.ordinary]
     rfl
-  apply (Defs.install_iff supported slot.plain).mpr
+  apply (Defs.install_iff supported slot.plain slot.regular).mpr
   have success : Objects.Properties.Applied o k d (o.put k d.complete) := by
     apply Objects.Properties.define_iff.mp
     rw [Objects.Properties.define,Objects.Properties.validate.eq_def,slot.absent,slot.extensible,valid]
@@ -70,21 +71,22 @@ theorem convert (ext : Extension m s.heap) (first : Defs.callable m s.heap g = t
   let j := s.heap.nodes.length
   have ordinary : Module.callableIn m z.heap j = none := ext.freshObject a
   have node : z.heap.node j = some a := s.heap.node_allocate a
-  have get : Own m z.heap j a Field.getter.key (.fresh (.object g)) := ⟨ordinary,node,rfl,ext.untagged⟩
-  have put : Own m z.heap j a Field.setter.key (.fresh (.object p)) := ⟨ordinary,node,rfl,ext.untagged⟩
+  have regular : Proxy.exotic z.heap j = false := ext.regular j
+  have get : Own m z.heap j a Field.getter.key (.fresh (.object g)) := ⟨ordinary,node,rfl,ext.untagged,regular⟩
+  have put : Own m z.heap j a Field.setter.key (.fresh (.object p)) := ⟨ordinary,node,rfl,ext.untagged,regular⟩
   have missing (f : Field) (absent : a.own f.key = none) :
       Runs sys (Defs.fetch m j {} f) z (.ok {}) z :=
-    Defs.skip (Extension.field_absent (s := s) ext rfl absent)
+    Defs.skip regular (Extension.field_absent (s := s) ext rfl absent)
   change Runs sys (Defs.toFields m (.object j)) z _ z
   rw [Defs.toFields,Runs.read_iff,Defs.callable,ordinary]
   apply Defs.convert_iff.mpr
   refine .next (missing .enumerable rfl) (.next (missing .configurable rfl)
     (.next (missing .value rfl) (.next (missing .writable rfl)
       (.next (u := z) (e := {getter := some (some g)}) ?_ (.next ?_ (.done rfl))))))
-  · apply Defs.read (x := .object g) get.lookup .done
+  · apply Defs.read (x := .object g) regular get.lookup .done
     have first : Defs.callable m z.heap g = true := first
     rw [Field.fill,Objects.Properties.functionId,first]; rfl
-  · apply Defs.read (x := .object p) put.lookup .done
+  · apply Defs.read (x := .object p) regular put.lookup .done
     have second : Defs.callable m z.heap p = true := second
     rw [Field.fill,Objects.Properties.functionId,second]; rfl
 

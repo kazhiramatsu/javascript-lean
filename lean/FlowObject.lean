@@ -17,8 +17,10 @@ namespace Transfer
 
 def perform (m : Module) {A : Type} : Objects.Assign.Request A → Action A
   | .box v => sourceBox v
-  | .keys i => inspect m i Object.ownKeys
-  | .own i k => inspect m i (·.own k)
+  | .keys i => .read fun s =>
+    if Proxy.exotic s.heap i then Proxy.keys m i else inspect m i Object.ownKeys
+  | .own i k => .read fun s =>
+    if Proxy.exotic s.heap i then Proxy.own m i k else inspect m i (·.own k)
   | .read i k => Act.readAt m i k
   | .write i k v => Act.bind (Act.writeAt m i k v) fun _ => Act.pure true
 
@@ -43,7 +45,8 @@ def objectCreate (m : Module) (proto desc : Val) : Action Val :=
   match decode proto with
   | none => stop .typeError
   | some p => .read fun s =>
-    if p.any (fun i => (Module.callableIn m s.heap i).isSome) then .blocked "function prototype"
+    if p.any (Proxy.exotic s.heap) then .blocked "proxy as prototype"
+    else if p.any (fun i => (Module.callableIn m s.heap i).isSome) then .blocked "function prototype"
     else
       let (id,h) := s.heap.allocate {prototype := p}
       .write {s with heap := h}
@@ -55,7 +58,8 @@ def isClass (h : Heap) (i : Nat) : Bool :=
 def objectProto (m : Module) : Val → Action Val
   | .primitive .null | .primitive .undef => stop .typeError
   | .object i => .read fun s =>
-    if i = Module.functionProto m then pure (.object 0)
+    if Proxy.exotic s.heap i then Proxy.prototype m i
+    else if i = Module.functionProto m then pure (.object 0)
     else if (Module.callableIn m s.heap i).isSome && !isClass s.heap i then
       .blocked "function prototype"
     else Transfer.inspect m i (fun o => encode o.prototype)
@@ -65,7 +69,9 @@ def objectSetProto (m : Module) (target proto : Val) : Action Val :=
   match target, decode proto with
   | .primitive .null, _ | .primitive .undef, _ | _, none => stop .typeError
   | .object i, some proposed => .read fun s =>
-    if isClass s.heap i then
+    if Proxy.exotic s.heap i then Proxy.setPrototype m i proposed true
+    else if proposed.any (Proxy.exotic s.heap) then .blocked "proxy as prototype"
+    else if isClass s.heap i then
       if proposed = some 0 then .blocked "class inheriting directly from Object.prototype"
       else writeResult s target (Objects.Prototypes.Change.update 0 s.heap i proposed)
     else if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
@@ -78,7 +84,8 @@ def objectHas (m : Module) (base raw : Val) : Action Val :=
   | _ => bind (toKey raw) fun k =>
     match base with
     | .object i => .read fun s =>
-      if Module.opaqueFunction m s.heap i then .blocked "function descriptors"
+      if Proxy.exotic s.heap i then bind (Proxy.own m i k) fun d => pure (flag d.isSome)
+      else if Module.opaqueFunction m s.heap i then .blocked "function descriptors"
       else if (i = 0 && intrinsic k) || (i = Module.arrayProto m && arrayIntrinsic k) then
         pure (flag true)
       else Transfer.inspect m i fun o => flag (o.own k).isSome
@@ -87,13 +94,14 @@ def objectHas (m : Module) (base raw : Val) : Action Val :=
     | _ => pure (flag false)
 
 def extensible (m : Module) : Val → Action Val
-  | .object i => Transfer.inspect m i fun o => flag o.extensible
+  | .object i => Proxy.extensible m i
   | _ => pure (flag false)
 
 def closeObject (m : Module) (v : Val) : Action Val :=
   match v with
   | .object i => .read fun s =>
-    if Module.opaqueFunction m s.heap i then .blocked "function extensibility"
+    if Proxy.exotic s.heap i then Proxy.prevent m i true
+    else if Module.opaqueFunction m s.heap i then .blocked "function extensibility"
     else
       match s.heap.node i with
       | none => .blocked "missing object"

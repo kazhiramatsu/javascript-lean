@@ -25,26 +25,29 @@ theorem write_iff (conversion : propertyKey raw = some k) :
   rw [Act.write,Act.member,conversion]
 
 theorem found_iff (ordinary : Module.callableIn m s.heap i = none)
+    (regular : Proxy.exotic s.heap i = false)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,d⟩)) :
     Runs sys (Act.superReadAt m receiver i k) s out t ↔
       Runs sys (Act.readDescriptor receiver d) s out t := by
-  rw [Act.superReadAt,Runs.read_iff,ordinary,path.run]
+  rw [Act.superReadAt,Runs.read_iff,regular,ordinary,path.run]
   rfl
 
 theorem getter_iff {set : Option Nat}
     (ordinary : Module.callableIn m s.heap i = none)
+    (regular : Proxy.exotic s.heap i = false)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,.accessor (some g) set e c⟩)) :
     Runs sys (Act.superReadAt m receiver i k) s out t ↔
       Runs sys (.send (.invoke g receiver [])) s out t :=
-  found_iff ordinary path
+  found_iff ordinary regular path
 
 theorem setter_iff {get : Option Nat}
     (ordinary : Module.callableIn m s.heap i = none)
+    (regular : Proxy.exotic s.heap i = false)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,.accessor get (some setter) e c⟩)) :
     Runs sys (Act.superWriteAt m receiver v i k) s out t ↔
       ∃ r, Runs sys (.send (.invoke setter receiver [v])) s r t ∧
         r.map (fun _ => v) = out := by
-  rw [Act.superWriteAt,Runs.read_iff,ordinary,path.run]
+  rw [Act.superWriteAt,Runs.read_iff,regular,ordinary,path.run]
   change Runs sys (Act.bind (.send (.invoke setter receiver [v])) _) _ _ _ ↔ _
   rw [Act.bind,Runs.bind_iff]
   constructor
@@ -54,16 +57,18 @@ theorem setter_iff {get : Option Nat}
     cases r <;> exact ⟨_,_,ran,.done⟩
 
 theorem data_iff (ordinary : Module.callableIn m s.heap i = none)
+    (regular : Proxy.exotic s.heap i = false)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,.data x true e c⟩)) :
     Runs sys (Act.superWriteAt m receiver v i k) s out t ↔
       Runs sys (Act.writeReceiver m s k v receiver) s out t := by
-  rw [Act.superWriteAt,Runs.read_iff,ordinary,path.run]
+  rw [Act.superWriteAt,Runs.read_iff,regular,ordinary,path.run]
   rfl
 
 theorem readonly (ordinary : Module.callableIn m s.heap i = none)
+    (regular : Proxy.exotic s.heap i = false)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,.data x false e c⟩)) :
     Runs sys (Act.superWriteAt m receiver v i k) s (.error .typeError) s := by
-  rw [Act.superWriteAt,Runs.read_iff,ordinary,path.run]
+  rw [Act.superWriteAt,Runs.read_iff,regular,ordinary,path.run]
   exact .done
 
 theorem replace (hit : Own m s.heap id o k (.data x true e c)) :
@@ -71,7 +76,7 @@ theorem replace (hit : Own m s.heap id o k (.data x true e c)) :
       {s with heap := updateOwn s.heap id o k (.data v true e c)} := by
   have data := Objects.writeData_iff.mp
     (Objects.WriteData.replace (v := v) hit.node hit.field)
-  rw [Act.writeReceiver,hit.ordinary,hit.node]
+  rw [Act.writeReceiver,hit.regular,hit.ordinary,hit.node]
   dsimp only
   rw [hit.field,hit.plain,data]
   exact .write .done
@@ -79,7 +84,7 @@ theorem replace (hit : Own m s.heap id o k (.data x true e c)) :
 theorem receiver_accessor {get set : Option Nat}
     (hit : Own m s.heap id o k (.accessor get set e c)) :
     Runs sys (Act.writeReceiver m s k v (.object id)) s (.error .typeError) s := by
-  rw [Act.writeReceiver,hit.ordinary,hit.node]
+  rw [Act.writeReceiver,hit.regular,hit.ordinary,hit.node]
   dsimp only
   rw [hit.field]
   exact .done

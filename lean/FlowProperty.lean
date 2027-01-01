@@ -154,31 +154,38 @@ def writeExtra (m : Module) (s : World) (i : Nat) (k : Key) (v receiver : Val)
 
 def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
-    let ordinary : Action Val :=
-      match Objects.search s.heap id k s.heap.nodes.length with
-      | none => .blocked "invalid prototype path"
-      | some none => readMissing m s id k
-      | some (some hit) => readOwn id hit.descriptor
-    match Module.callableIn m s.heap id with
-    | none => ordinary
-    | some fn =>
-      if (Module.callableAt m id).isNone && fn.functionName.isSome then
-        if hiddenFunctionKey s.heap id k then
-          readExtra m s.heap id k (.object id)
-        else ordinary
-      else if k = key "name" then
-        match fn.functionName with
-        | some name => pure (text name)
-        | none => .blocked "unknown function name"
-      else if k = key "length" then pure (num fn.arity)
-      else if k = key "prototype" then ordinary
-      else inheritedMethod m k
+    -- A statically reserved function identity cannot be allocated as a proxy.
+    if Proxy.exotic s.heap id && (Module.callableAt m id).isNone then
+      .send (.intercept id (.read k (.object id)))
+    else
+      let ordinary : Action Val :=
+        match Objects.search s.heap id k s.heap.nodes.length with
+        | none => .blocked "invalid prototype path"
+        | some none => readMissing m s id k
+        | some (some hit) => readOwn id hit.descriptor
+      match Module.callableIn m s.heap id with
+      | none => ordinary
+      | some fn =>
+        if (Module.callableAt m id).isNone && fn.functionName.isSome then
+          if hiddenFunctionKey s.heap id k then
+            readExtra m s.heap id k (.object id)
+          else ordinary
+        else if k = key "name" then
+          match fn.functionName with
+          | some name => pure (text name)
+          | none => .blocked "unknown function name"
+        else if k = key "length" then pure (num fn.arity)
+        else if k = key "prototype" then ordinary
+        else inheritedMethod m k
 
 def changeProto (m : Module) (s : World) (id : Nat) (v : Val) : Action Val :=
   match decode v with
   | none => pure v
   | some proposed =>
-    if id = Module.arrayProto m && proposed != some 0 then
+    if Proxy.exotic s.heap id then
+      bind (.send (.intercept id (.setPrototype proposed true))) fun _ => pure v
+    else if proposed.any (Proxy.exotic s.heap) then .blocked "proxy as prototype"
+    else if id = Module.arrayProto m && proposed != some 0 then
       .blocked "intrinsic array prototype chain"
     else if proposed.any (fun i => (Module.callableIn m s.heap i).isSome) then
       .blocked "prototype is a function"
@@ -186,34 +193,36 @@ def changeProto (m : Module) (s : World) (id : Nat) (v : Val) : Action Val :=
 
 def writeAt (m : Module) (id : Nat) (k : Key) (v : Val) : Action Val :=
   .read fun s =>
-    let hidden := match Module.callableIn m s.heap id with
-      | none => false
-      | some fn => ((Module.callableAt m id).isSome || fn.functionName.isNone) &&
-          k != key "prototype" || hiddenFunctionKey s.heap id k
-    if hidden then
-      if Module.opaqueFunction m s.heap id then .blocked "function property"
-      else writeExtra m s id k v (.object id)
-        (writeResult s v (Objects.writeData s.heap k v (.object id)))
+    if Proxy.exotic s.heap id then .send (.intercept id (.write k v (.object id) true))
     else
-      let data := if isArray s.heap id then ArrayStore.write s id k v
-        else writeResult s v (Objects.writeData s.heap k v (.object id))
-      match Objects.search s.heap id k s.heap.nodes.length with
-      | none => .blocked "invalid prototype path"
-      | some none =>
-        if k = legacyKey then
-          match fromRoot m s.heap id k with
-          | none => .blocked "invalid prototype path"
-          | some true => changeProto m s id v
-          | some false => data
-        else if (id = 0 && hiddenRootKey k) ||
-            (id = Module.arrayProto m && arrayIntrinsic k) then
-          .blocked "intrinsic property"
-        else data
-      | some (some ⟨_,.data _ true ..⟩) => data
-      | some (some ⟨_,.data _ false ..⟩)
-      | some (some ⟨_,.accessor _ none ..⟩) => stop .typeError
-      | some (some ⟨_,.accessor _ (some setter) ..⟩) =>
-        bind (.send (.invoke setter (.object id) [v])) fun _ => pure v
+      let hidden := match Module.callableIn m s.heap id with
+        | none => false
+        | some fn => ((Module.callableAt m id).isSome || fn.functionName.isNone) &&
+            k != key "prototype" || hiddenFunctionKey s.heap id k
+      if hidden then
+        if Module.opaqueFunction m s.heap id then .blocked "function property"
+        else writeExtra m s id k v (.object id)
+          (writeResult s v (Objects.writeData s.heap k v (.object id)))
+      else
+        let data := if isArray s.heap id then ArrayStore.write s id k v
+          else writeResult s v (Objects.writeData s.heap k v (.object id))
+        match Objects.search s.heap id k s.heap.nodes.length with
+        | none => .blocked "invalid prototype path"
+        | some none =>
+          if k = legacyKey then
+            match fromRoot m s.heap id k with
+            | none => .blocked "invalid prototype path"
+            | some true => changeProto m s id v
+            | some false => data
+          else if (id = 0 && hiddenRootKey k) ||
+              (id = Module.arrayProto m && arrayIntrinsic k) then
+            .blocked "intrinsic property"
+          else data
+        | some (some ⟨_,.data _ true ..⟩) => data
+        | some (some ⟨_,.data _ false ..⟩)
+        | some (some ⟨_,.accessor _ none ..⟩) => stop .typeError
+        | some (some ⟨_,.accessor _ (some setter) ..⟩) =>
+          bind (.send (.invoke setter (.object id) [v])) fun _ => pure v
 
 def member (base raw : Val) (next : Nat → Key → Action Val) : Action Val :=
   match base with
@@ -244,30 +253,33 @@ def stringMember (s : Values.Text) (raw : Val) (next : Val → Action Val) : Act
 extracted method. Accessors receive the actual this binding. -/
 def superReadAt (m : Module) (receiver : Val) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
-    if (Module.callableIn m s.heap id).isSome && hiddenFunctionKey s.heap id k then
-      match Module.callableAt m id with
-      | some _ =>
-        match special m s.heap k s.heap.nodes.length (some id) with
-        | some (some d) => readDescriptor receiver d
-        | _ => .blocked "function property"
-      | none => readExtra m s.heap id k receiver
-    else match Objects.search s.heap id k s.heap.nodes.length with
-    | none => .blocked "invalid prototype path"
-    | some (some hit) => readDescriptor receiver hit.descriptor
-    | some none =>
-      match fromRoot m s.heap id k with
+    if Proxy.exotic s.heap id then .send (.intercept id (.read k receiver))
+    else
+      if (Module.callableIn m s.heap id).isSome && hiddenFunctionKey s.heap id k then
+        match Module.callableAt m id with
+        | some _ =>
+          match special m s.heap k s.heap.nodes.length (some id) with
+          | some (some d) => readDescriptor receiver d
+          | _ => .blocked "function property"
+        | none => readExtra m s.heap id k receiver
+      else match Objects.search s.heap id k s.heap.nodes.length with
       | none => .blocked "invalid prototype path"
-      | some false => pure .undef
-      | some true =>
-        if k ≠ legacyKey then .blocked "intrinsic property"
-        else match receiver with
-        | .primitive .undef | .primitive .null => stop .typeError
-        | .object i =>
-          if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
-          else match s.heap.node i with
-          | none => .blocked "missing receiver"
-          | some o => pure (encode o.prototype)
-        | _ => .blocked "primitive wrapper"
+      | some (some hit) => readDescriptor receiver hit.descriptor
+      | some none =>
+        match fromRoot m s.heap id k with
+        | none => .blocked "invalid prototype path"
+        | some false => pure .undef
+        | some true =>
+          if k ≠ legacyKey then .blocked "intrinsic property"
+          else match receiver with
+          | .primitive .undef | .primitive .null => stop .typeError
+          | .object i =>
+            if Proxy.exotic s.heap i then .send (.intercept i .prototype)
+            else if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
+            else match s.heap.node i with
+            | none => .blocked "missing receiver"
+            | some o => pure (encode o.prototype)
+          | _ => .blocked "primitive wrapper"
 
 /-- OrdinarySetWithOwnDescriptor checks the receiver's own descriptor
 without following the receiver's prototype. A receiver accessor cannot
@@ -275,7 +287,8 @@ replace a writable data descriptor on the base. Array length is checked
 for writability before performing either value conversion. -/
 def writeReceiver (m : Module) (s : World) (k : Key) (v : Val) : Val → Action Val
   | .object i =>
-    if (Module.callableIn m s.heap i).isSome && Module.opaqueFunction m s.heap i then
+    if Proxy.exotic s.heap i then .send (.intercept i (.receiver k v true))
+    else if (Module.callableIn m s.heap i).isSome && Module.opaqueFunction m s.heap i then
       .blocked "opaque super receiver"
     else match s.heap.node i with
     | none => .blocked "missing receiver"
@@ -291,27 +304,29 @@ def writeReceiver (m : Module) (s : World) (k : Key) (v : Val) : Val → Action 
 
 def superWriteAt (m : Module) (receiver : Val) (v : Val) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
-    if (Module.callableIn m s.heap id).isSome && hiddenFunctionKey s.heap id k then
-      writeExtra m s id k v receiver (writeReceiver m s k v receiver)
-    else match Objects.search s.heap id k s.heap.nodes.length with
-    | none => .blocked "invalid prototype path"
-    | some (some ⟨_,.data _ false ..⟩)
-    | some (some ⟨_,.accessor _ none ..⟩) => stop .typeError
-    | some (some ⟨_,.accessor _ (some setter) ..⟩) =>
-      bind (.send (.invoke setter receiver [v])) fun _ => pure v
-    | some (some ⟨_,.data _ true ..⟩) => writeReceiver m s k v receiver
-    | some none =>
-      if k ≠ legacyKey then writeReceiver m s k v receiver
-      else match fromRoot m s.heap id k with
+    if Proxy.exotic s.heap id then .send (.intercept id (.write k v receiver true))
+    else
+      if (Module.callableIn m s.heap id).isSome && hiddenFunctionKey s.heap id k then
+        writeExtra m s id k v receiver (writeReceiver m s k v receiver)
+      else match Objects.search s.heap id k s.heap.nodes.length with
       | none => .blocked "invalid prototype path"
-      | some false => writeReceiver m s k v receiver
-      | some true =>
-        match receiver with
-        | .primitive .undef | .primitive .null => stop .typeError
-        | .object i =>
-          if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
-          else changeProto m s i v
-        | _ => pure v
+      | some (some ⟨_,.data _ false ..⟩)
+      | some (some ⟨_,.accessor _ none ..⟩) => stop .typeError
+      | some (some ⟨_,.accessor _ (some setter) ..⟩) =>
+        bind (.send (.invoke setter receiver [v])) fun _ => pure v
+      | some (some ⟨_,.data _ true ..⟩) => writeReceiver m s k v receiver
+      | some none =>
+        if k ≠ legacyKey then writeReceiver m s k v receiver
+        else match fromRoot m s.heap id k with
+        | none => .blocked "invalid prototype path"
+        | some false => writeReceiver m s k v receiver
+        | some true =>
+          match receiver with
+          | .primitive .undef | .primitive .null => stop .typeError
+          | .object i =>
+            if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
+            else changeProto m s i v
+          | _ => pure v
 
 def read (m : Module) : Reference → Action Val
   | .localVar x => localValue m x

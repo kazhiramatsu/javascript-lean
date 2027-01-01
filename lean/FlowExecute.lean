@@ -69,7 +69,9 @@ def functionBody (m : Module) (fn : Decl) (receiver : Val) (args : List Val) : A
 def Closure.callCode (fn : Closure) (m : Module) : Action Val :=
   match fn.classData with
   | some _ => Act.stop .typeError
-  | none => Act.finishCall (execList m fn.body)
+  | none => match fn.mode with
+    | .revoker i => Proxy.revoke i
+    | _ => Act.finishCall (execList m fn.body)
 
 def closureBody (m : Module) (fn : Closure) (receiver : Val) (args : List Val) : Action Val :=
   fn.enter args (fn.callCode m) receiver
@@ -195,6 +197,7 @@ def initializeBody (m : Module) (i fresh nt : Nat) (args : List Val) : Action Va
 end Construction
 
 def expand (m : Module) : Request → Action Val
+  | .intercept i op => Act.enter [] .undef (Proxy.perform m i op)
   | .invoke id receiver args =>
     match Module.functionAt m id with
     | some fn => functionBody m fn receiver args

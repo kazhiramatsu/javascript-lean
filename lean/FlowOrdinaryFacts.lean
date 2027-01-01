@@ -53,12 +53,13 @@ theorem ordinary_frame (binding ps body name) (hit : s.heap.node i = some o) :
     registered_other _ _ _ (Nat.ne_of_lt (Objects.Heap.node_lt hit))⟩
 
 theorem constructor_field (binding ps body units)
+    (regular : Proxy.exotic s.heap s.heap.nodes.length = false)
     (fresh : Module.callableAt m s.heap.nodes.length = none) :
     FunctionField m (ordinary s binding ps body (some units)).heap s.heap.nodes.length
       (constructor ps (some units) (s.heap.nodes.length + 1)) (key "prototype")
       (.data (.object (s.heap.nodes.length + 1)) true false false)
       (bind s binding ps body (some units) .ordinary) :=
-  ⟨fresh,ordinary_saved _ _ _ _ _,rfl,ordinary_node _ _ _ _ _,Objects.Object.own_put _ _ _⟩
+  ⟨fresh,ordinary_saved _ _ _ _ _,rfl,ordinary_node _ _ _ _ _,Objects.Object.own_put _ _ _,regular⟩
 
 theorem constructor_backlink (s : World) (binding ps body name) :
     let t := ordinary s binding ps body name

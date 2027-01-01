@@ -38,6 +38,14 @@ theorem StableAt.bind (first : StableAt m s p) (rest : ∀ x, Stable m (k x)) :
     | error e => exact StableAt.done (m := m) (s := u) (a := .error e) _ _ right
   exact ⟨after.1.trans before.1, after.2.trans before.2⟩
 
+theorem Stable.intercept (m : Module) (i : Nat) (op : Intercept) :
+    Stable m (.send (.intercept i op)) := by
+  intro s r t ran
+  have body := (Runs.send_iff.mp ran).2
+  change Runs (system m) (expand m (.intercept i op)) s r t at body
+  rw [expand] at body
+  exact body.restore
+
 theorem Stable.request (m : Module) (i : Nat) (v : Val) (args : List Val) :
     Stable m (.send (.invoke i v args)) := by
   intro s r t ran
@@ -109,7 +117,7 @@ theorem Stable.get (m : Module) (i : Nat) (key : Key) :
   unfold Act.readAt Act.inheritedMethod
   apply StableAt.read
   repeat' first | exact StableAt.done | exact StableAt.blocked |
-    exact Stable.miss m s i key | exact Stable.extra m s i key | exact Stable.own m _ _ s | split
+    exact Stable.intercept m i _ s | exact Stable.miss m s i key | exact Stable.extra m s i key | exact Stable.own m _ _ s | split
 
 theorem Stable.has (m : Module) (i : Nat) (key : Key) :
     Stable m (Callback.has i key) := by
@@ -117,8 +125,10 @@ theorem Stable.has (m : Module) (i : Nat) (key : Key) :
   unfold Callback.has
   apply StableAt.read
   split
-  · exact .blocked
-  · exact .done
+  · exact (intercept m i _ s).bind fun _ _ => .done
+  · split
+    · exact .blocked
+    · exact .done
 
 theorem Stable.number (m : Module) (x : Val) : Stable m (ArrayStore.asNumber x) := by
   intro s
@@ -143,10 +153,28 @@ theorem Stable.box (m : Module) (v : Val) : Stable m (Callback.box v) := by
   | symbol => exact .blocked
   | primitive d => cases d <;> first | exact StableAt.done | exact StableAt.blocked
 
+theorem Stable.brand (m : Module) (s : World) (i : Nat) :
+    StableAt m s (Proxy.array s.heap i) := by
+  unfold Proxy.array Act.lift
+  split
+  · exact .blocked
+  · exact .done
+
 theorem Stable.species (m : Module) (i : Nat) : Stable m (Callback.species m i) := by
   intro s
   unfold Callback.species
   apply StableAt.read
+  split
+  · apply StableAt.bind (brand m s i)
+    intro arr t
+    split
+    · exact .done
+    · apply StableAt.bind (get m i _ t)
+      intro v u
+      cases v with
+      | primitive p => cases p <;> exact .done
+      | symbol => exact .done
+      | object => exact .blocked
   split
   · exact .done
   · split

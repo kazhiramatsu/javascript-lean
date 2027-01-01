@@ -40,11 +40,11 @@ theorem runHeap_iff :
       cases r <;> exact .write .done
 
 theorem install_iff (supported : (decide (i = 0) && Act.hiddenRootKey k || Module.opaqueFunction m s.heap i) = false)
-    (plain : isArray s.heap i = false) :
+    (plain : isArray s.heap i = false) (regular : Proxy.exotic s.heap i = false) :
     Runs sys (install m i k d) s out t ↔
       ∃ r h, Objects.Properties.Applies .object s.heap i k d (r,h) ∧
         out = exitOf r ∧ t = {s with heap := h} := by
-  rw [install,Runs.read_iff,supported]
+  rw [install,Runs.read_iff,regular,supported]
   simp only [Bool.false_eq_true,↓reduceIte,plain,runHeap_iff]
   constructor
   · rintro ⟨r,h,hit,same,state⟩
@@ -53,11 +53,11 @@ theorem install_iff (supported : (decide (i = 0) && Act.hiddenRootKey k || Modul
     exact ⟨r,h,Objects.Properties.applyOne_iff.mpr hit,same,state⟩
 
 theorem commit_iff (supported : (decide (i = 0) || Module.opaqueFunction m s.heap i) = false)
-    (plain : isArray s.heap i = false) :
+    (plain : isArray s.heap i = false) (regular : Proxy.exotic s.heap i = false) :
     Runs sys (commit m i ds) s out t ↔
       ∃ r h, Objects.Properties.Writes i s.heap ds (r,h) ∧
         out = exitOf r ∧ t = {s with heap := h} := by
-  rw [commit,Runs.read_iff,supported]
+  rw [commit,Runs.read_iff,regular,supported]
   simp only [Bool.false_eq_true,↓reduceIte,plain,runHeap_iff]
   constructor
   · rintro ⟨r,h,hit,same,state⟩
@@ -65,32 +65,37 @@ theorem commit_iff (supported : (decide (i = 0) || Module.opaqueFunction m s.hea
   · rintro ⟨r,h,hit,same,state⟩
     exact ⟨r,h,Objects.Properties.commit_iff.mpr hit,same,state⟩
 
-theorem skip (absent : Search s.heap i f.key s.heap.nodes.length none) :
+theorem skip (regular : Proxy.exotic s.heap i = false)
+    (absent : Search s.heap i f.key s.heap.nodes.length none) :
     Runs sys (fetch m i d f) s (.ok d) s := by
-  rw [fetch,Runs.read_iff,absent.run]
+  rw [fetch,Runs.read_iff,regular,absent.run]
   exact .done
 
 theorem field {result : Exit Fields} {hit : Found}
+    (regular : Proxy.exotic s.heap i = false)
     (present : Search s.heap i f.key s.heap.nodes.length (some hit)) :
     Runs sys (fetch m i d f) s result t ↔
       Runs sys (Act.bind (Act.readOwn i hit.descriptor) (fill m d f)) s result t := by
-  rw [fetch,Runs.read_iff,present.run]
+  rw [fetch,Runs.read_iff,regular,present.run]
+  rfl
 
 theorem read {x : Val} {next : Fields} {hit : Found}
+    (regular : Proxy.exotic s.heap i = false)
     (present : Search s.heap i f.key s.heap.nodes.length (some hit))
     (got : Runs sys (Act.readOwn i hit.descriptor) s (.ok x) t)
     (kept : f.fill (callable m t.heap) d x = some next) :
     Runs sys (fetch m i d f) s (.ok next) t := by
-  apply (field present).mpr
+  apply (field regular present).mpr
   apply got.thenDo
   rw [fill,Runs.read_iff,kept]
   exact .done
 
 theorem propagate {err : Abrupt} {hit : Found}
+    (regular : Proxy.exotic s.heap i = false)
     (present : Search s.heap i f.key s.heap.nodes.length (some hit))
     (got : Runs sys (Act.readOwn i hit.descriptor) s (.error err) t) :
     Runs sys (fetch m i d f) s (.error err) t := by
-  apply (field present).mpr
+  apply (field regular present).mpr
   rw [Act.bind]
   exact got.bind .done
 

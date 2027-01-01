@@ -19,9 +19,9 @@ theorem one_key
     (target : Own m s.heap i a k (.data before true e c)) :
     Runs sys (assign m (.object i) [.object j]) s (.ok (.object i))
       {s with heap := updateOwn s.heap i a k (.data v true e c)} := by
-  have snapshot := keys (sys := sys) (s := s) source.ordinary source.node
+  have snapshot := keys (sys := sys) (s := s) source.ordinary source.regular source.node
   rw [order] at snapshot
-  have lookup := own (sys := sys) (s := s) source.ordinary source.node k
+  have lookup := own (sys := sys) (s := s) source.ordinary source.regular source.node k
   rw [source.field] at lookup
   refine assign_iff.mpr ⟨rfl,?_⟩
   exact .next snapshot (.next lookup (.next (Own.read (s := s) source)
@@ -34,11 +34,11 @@ theorem two_keys
     (next : Own m u.heap j post q (.data y b₁ true b₂))
     (last : Runs sys (Act.writeAt m i q y) u (.error err) t) :
     Runs sys (assign m (.object i) [.object j]) s (.error err) t := by
-  have snapshot := keys (sys := sys) (s := s) src.ordinary src.node
+  have snapshot := keys (sys := sys) (s := s) src.ordinary src.regular src.node
   rw [order] at snapshot
-  have lookup := own (sys := sys) (s := s) src.ordinary src.node k
+  have lookup := own (sys := sys) (s := s) src.ordinary src.regular src.node k
   rw [src.field] at lookup
-  have current := own (sys := sys) (s := u) next.ordinary next.node q
+  have current := own (sys := sys) (s := u) next.ordinary next.regular next.node q
   rw [next.field] at current
   refine assign_iff.mpr ⟨rfl,?_⟩
   refine .next snapshot (.next lookup (.next ?_ (.next (write first)

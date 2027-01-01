@@ -68,7 +68,8 @@ def freshWorld (s : World) (proto : Nat) : World :=
 def allocate (m : Module) (proto : Val) : Action Nat :=
   let i := match proto with | .object i => i | _ => 0
   .read fun s =>
-    if (Module.callableIn m s.heap i).isSome then .blocked "prototype is a function"
+    if Proxy.exotic s.heap i then .blocked "proxy as prototype"
+    else if (Module.callableIn m s.heap i).isSome then .blocked "prototype is a function"
     else if (s.heap.node i).isSome then
       .write (freshWorld s i) (Act.pure s.heap.nodes.length)
     else .blocked "missing construction prototype"

@@ -35,7 +35,7 @@ theorem Vacant.write (slot : Vacant m s.heap i o k)
       {s with heap := updateOwn s.heap i o k (.fresh v)} := by
   have data := Objects.writeData_iff.mp
     (Objects.WriteData.create (v := v) slot.node slot.absent slot.extensible)
-  rw [Act.writeAt,Runs.read_iff,slot.ordinary,slot.plain,data,miss.run]
+  rw [Act.writeAt,Runs.read_iff,slot.regular,slot.ordinary,slot.plain,data,miss.run]
   dsimp only
   rw [ite_eq_right normal,decide_eq_false slot.distinct,decide_eq_false away]
   exact .write .done
@@ -52,7 +52,7 @@ def installed (h : Heap) (p : Nat) (k : Key) (v : Val) :=
 theorem vacancy (before : Extension m h) (p : Nat) (k : Key) :
     Vacant m (instanceHeap h p) h.nodes.length (shell p) k :=
   ⟨before.freshObject _,Nat.ne_of_gt (Nat.lt_of_le_of_lt (Nat.zero_le _) before.after_intrinsics),
-    h.node_allocate _,rfl,rfl,before.untagged⟩
+    h.node_allocate _,rfl,rfl,before.untagged,before.regular _⟩
 
 theorem miss (before : Extension m h) (parent : h.node p = some o)
     (positive : 0 < p) (next : o.prototype = some 0) (absent : o.own k = none) :
@@ -81,7 +81,7 @@ theorem initialize_field (before : Extension m h) (parent : h.node p = some o)
 
 theorem initialized (before : Extension m h) (p : Nat) (k : Key) (v : Val) :
     Own m (installed h p k v) h.nodes.length ((shell p).put k (.fresh v)) k (.fresh v) :=
-  ⟨before.freshObject _,h.node_allocate _,(shell p).own_put k _,before.untagged⟩
+  ⟨before.freshObject _,h.node_allocate _,(shell p).own_put k _,before.untagged,before.regular _⟩
 
 theorem prototype {fn : Decl} (found : Module.functionAt m i = some fn)
     (atId : s.heap.node i = some o)
@@ -94,12 +94,12 @@ theorem prototype {fn : Decl} (found : Module.functionAt m i = some fn)
     | zero => rw [n] at lt; cases lt
     | succ _ => exact .own atId owns
   rw [Act.readAt,Runs.read_iff,Module.callableIn,Module.callableAt,found,path.run]
-  exact .done
+  cases Proxy.exotic s.heap i <;> exact .done
 
 theorem ready (before : Extension m s.heap) (plain : Module.callableAt m p = none)
     (atId : s.heap.node p = some o) : Ready m s p := by
-  rw [Ready,before.registryOnly,plain,atId]
-  exact ⟨rfl,rfl⟩
+  rw [Ready,before.regular,before.registryOnly,plain,atId]
+  exact ⟨rfl,rfl,rfl⟩
 
 /-- Assemble a construction after argument evaluation. The following
 prototype lookup can itself have changed the heap. -/

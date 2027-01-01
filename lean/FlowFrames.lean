@@ -29,7 +29,7 @@ theorem Own.keep {a : Object} {next : Descriptor}
     (ne : q ≠ k) (other : Own m h j a q next) :
     ∃ b, Own m (updateOwn h i o k change) j b q next := by
   obtain ⟨b,node,unchanged,_⟩ := slot.otherNode change ne other.node
-  exact ⟨b,other.ordinary,node,unchanged.trans other.field,other.plain⟩
+  exact ⟨b,other.ordinary,node,unchanged.trans other.field,other.plain,other.regular⟩
 
 theorem Own.otherSearch (slot : Own m h i o k d) (next : Descriptor)
     (ne : q ≠ k) (path : Search h j q fuel hit) :

@@ -70,7 +70,7 @@ theorem sound {B : Type} {p : Action B} {out : Exit B} {n : Nat}
 declared module function requires a separate precondition proof. -/
 def localOnly (m : Module) : Policy
   | .invoke i .., _ | .enterNew i .., _ => (Module.functionAt m i).isNone
-  | .iterate .., _ | .fields .., _ | .derived .., _ => true
+  | .iterate .., _ | .fields .., _ | .derived .., _ | .intercept .., _ => true
 
 theorem local_allowed (m : Module) (cs : Contracts) : Admissible m cs (localOnly m) := by
   intro q s ok

@@ -17,12 +17,18 @@ structure Own (m : Module) (h : Heap) (i : Nat) (o : Object) (k : Key) (d : Desc
   node : h.node i = some o
   field : o.own k = some d
   plain : isArray h i = false
+  regular : Proxy.exotic h i = false
 
 def updateOwn (h : Heap) (i : Nat) (o : Object) (k : Key) (d : Descriptor) : Heap :=
   h.setNode i (o.put k d)
 
 variable {m : Module} {h : Heap} {i j : Nat} {o : Object} {k q : Key} {d : Descriptor}
   {x v : Val} {w e c : Bool} {sys : Machine} {s t u : World}
+
+theorem Extension.regular (ext : Extension m h) (id : Nat) : Proxy.exotic h id = false := by
+  unfold Proxy.exotic Proxy.link
+  rw [ext.noProxies]
+  rfl
 
 theorem Own.lookup (hit : Own m h i o k d) :
     Search h i k h.nodes.length (some ⟨i,d⟩) := by
@@ -33,7 +39,7 @@ theorem Own.lookup (hit : Own m h i o k d) :
 
 theorem Own.after (hit : Own m h i o k d) (d' : Descriptor) :
     Own m (updateOwn h i o k d') i (o.put k d') k d' :=
-  ⟨hit.ordinary,Objects.Heap.node_setNode hit.node _,o.own_put k d',hit.plain⟩
+  ⟨hit.ordinary,Objects.Heap.node_setNode hit.node _,o.own_put k d',hit.plain,hit.regular⟩
 
 theorem Own.frame (hit : Own m h i o k d) (d' : Descriptor) :
     (∀ j, j ≠ i → (updateOwn h i o k d').node j = h.node j) ∧
@@ -45,18 +51,18 @@ theorem Own.frame (hit : Own m h i o k d) (d' : Descriptor) :
     rfl,rfl,List.length_set, (hit.after d').node⟩
 
 theorem Runs.readFound {out : Reply}
-    (ordinary : Module.callableIn m s.heap i = none)
+    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.exotic s.heap i = false)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,d⟩))
     (descriptor : Runs sys (Act.readOwn i d) s out t) :
     Runs sys (Act.readAt m i k) s out t := by
   unfold Act.readAt
   apply Runs.read
-  rw [ordinary,path.run]
+  rw [regular,ordinary,path.run]
   exact descriptor
 
 theorem Own.read (hit : Own m s.heap i o k (.data v w e c)) :
     Runs sys (Act.readAt m i k) s (.ok v) s :=
-  .readFound hit.ordinary hit.lookup .done
+  .readFound hit.ordinary hit.regular hit.lookup .done
 
 theorem Own.write (hit : Own m s.heap i o k (.data x true e c)) (v : Val) :
     Runs sys (Act.writeAt m i k v) s (.ok v)
@@ -65,33 +71,33 @@ theorem Own.write (hit : Own m s.heap i o k (.data x true e c)) (v : Val) :
   apply Runs.read
   have data := Objects.writeData_iff.mp
     (Objects.WriteData.replace (v := v) hit.node hit.field)
-  rw [hit.ordinary,hit.plain,data,hit.lookup.run]
+  rw [hit.regular,hit.ordinary,hit.plain,data,hit.lookup.run]
   exact .write .done
 
 theorem Own.readonly (hit : Own m s.heap i o k (.data x false e c)) (v : Val) :
     Runs sys (Act.writeAt m i k v) s (.error .typeError) s := by
   unfold Act.writeAt
   apply Runs.read
-  rw [hit.ordinary,hit.lookup.run]
+  rw [hit.regular,hit.ordinary,hit.lookup.run]
   exact .done
 
 theorem Runs.getter {out : Reply} {g : Nat} {setter : Option Nat}
-    (ordinary : Module.callableIn m s.heap i = none)
+    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.exotic s.heap i = false)
     (path : Search s.heap i k s.heap.nodes.length
       (some ⟨j,.accessor (some g) setter e c⟩))
     (call : Runs sys (.send (.invoke g (.object i) [])) s out t) :
     Runs sys (Act.readAt m i k) s out t :=
-  .readFound ordinary path call
+  .readFound ordinary regular path call
 
 theorem Runs.setter {g : Option Nat} {setter : Nat} {out : Reply}
-    (ordinary : Module.callableIn m s.heap i = none)
+    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.exotic s.heap i = false)
     (path : Search s.heap i k s.heap.nodes.length
       (some ⟨j,.accessor g (some setter) e c⟩))
     (call : Runs sys (.send (.invoke setter (.object i) [v])) s out t) :
     Runs sys (Act.writeAt m i k v) s (out.map (fun _ => v)) t := by
   unfold Act.writeAt
   apply Runs.read
-  rw [ordinary,path.run]
+  rw [regular,ordinary,path.run]
   change Runs sys (Act.bind (.send (.invoke setter (.object i) [v])) _) _ _ _
   unfold Act.bind
   apply call.bind
@@ -151,7 +157,7 @@ theorem Own.witness (m : Module) (k : Key) (d : Descriptor) (keyOK : k.Valid)
       exact ⟨keyOK,desc⟩
   let ext := Extension.initial m
   have linked := Objects.Heap.node_allocate (Module.initial m).heap obj
-  refine ⟨_,_,obj,ext.allocate record,⟨obj,linked⟩,ext.freshObject obj,linked,?_,ext.untagged⟩
+  refine ⟨_,_,obj,ext.allocate record,⟨obj,linked⟩,ext.freshObject obj,linked,?_,ext.untagged,(ext.allocate record).regular _⟩
   change (if k = k then some d else none) = _
   rw [ite_eq_left rfl]
 

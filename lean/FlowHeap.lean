@@ -33,7 +33,7 @@ theorem Module.root_valid (m : Module) : (Module.initial m).heap.Valid (some 0) 
   ⟨_,rfl⟩
 
 theorem Extension.initial (m : Module) : Extension m (Module.initial m).heap := by
-  refine ⟨⟨[],(List.append_nil _).symm⟩,?_,?_,?_,?_,?_,.head _,?_,⟨rfl,rfl,rfl⟩,rfl⟩
+  refine ⟨⟨[],(List.append_nil _).symm⟩,?_,?_,?_,?_,?_,.head _,?_,⟨rfl,rfl,rfl⟩,rfl,rfl⟩
   · intro i a node
     rcases Module.initial_member (m := m) (heap_member node) with rfl | ⟨parent,_⟩
     · trivial
@@ -84,7 +84,7 @@ theorem Extension.allocate (before : Extension m h) (ok : RecordOK m h o) :
     Extension m (h.allocate o).2 := by
   obtain ⟨parent,proto,unique,fields⟩ := ok
   refine ⟨?_,before.linked.allocate parent,before.acyclic.allocate before.linked parent,?_,?_,?_,
-    before.prototypeArray,?_,before.lexical,before.closedPrivate⟩
+    before.prototypeArray,?_,before.lexical,before.closedPrivate,before.noProxies⟩
   · obtain ⟨extra,eq⟩ := before.registry
     refine ⟨extra ++ [o],?_⟩
     change h.nodes ++ [o] = _

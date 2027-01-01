@@ -1,4 +1,5 @@
 import FlowObject
+import FlowProxyTrap
 import FlowCallbackProgram
 
 /-!
@@ -15,7 +16,9 @@ open Objects.Assign (lengthKey indexKey)
 
 def has (i : Nat) (key : Key) : Action Bool :=
   .read fun s =>
-    match Objects.search s.heap i key s.heap.nodes.length with
+    if Proxy.exotic s.heap i then
+      Act.bind (.send (.intercept i (.has key))) fun v => Act.pure (truth v)
+    else match Objects.search s.heap i key s.heap.nodes.length with
     | none => .blocked "invalid indexed prototype path"
     | some hit => Act.pure hit.isSome
 
@@ -24,7 +27,14 @@ allocate. A custom species needs a constructible-function model. The
 omitted default constructor on Array.prototype is known in a fresh realm. -/
 def species (m : Module) (i : Nat) : Action Unit :=
   .read fun s =>
-    if !isArray s.heap i then Act.pure ()
+    if Proxy.exotic s.heap i then
+      Act.bind (Proxy.array s.heap i) fun arr =>
+        if !arr then Act.pure ()
+        else Act.bind (Act.readAt m i (key "constructor")) fun
+          | .primitive .undef => Act.pure ()
+          | .object _ => .blocked "custom array species"
+          | _ => Act.stop .typeError
+    else if !isArray s.heap i then Act.pure ()
     else
       match Objects.search s.heap i (key "constructor") s.heap.nodes.length with
       | none => .blocked "invalid constructor lookup"

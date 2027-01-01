@@ -35,21 +35,21 @@ theorem create_run (small : k < maxLength)
   rw [entry]
   exact .write .done
 
-theorem skipped
+theorem skipped (regular : Proxy.exotic s.heap i = false)
     (missing : Slot s.heap i k none) (fn r n : Nat) :
     Runs sys ((loop i fn r n).tick m {} k) s (.ok (.more {})) s := by
   have miss : Search s.heap i (indexKey k) s.heap.nodes.length none := missing
   have absent : Runs sys (Callback.has i (indexKey k)) s (.ok false) s := by
     rw [Callback.has]
     apply Runs.read
-    rw [miss.run]
+    rw [regular,miss.run]
     exact .done
   have observe : Runs sys ((loop i fn r n).probe m k) s (.ok none) s :=
     absent.thenDo .done
   exact observe.thenDo .done
 
 theorem tapped (plain : Module.callableIn m s.heap i = none)
-    (data : Slot s.heap i k (some x))
+    (regular : Proxy.exotic s.heap i = false) (data : Slot s.heap i k (some x))
     (called : Runs sys (.send (.invoke fn .undef [x,num k,.object i])) s (.ok y) s)
     (stored : Runs sys (ArrayStore.create r k y) s (.ok ()) {s with heap := t}) (n : Nat) :
     Runs sys ((loop i fn r n).tick m {} k) s (.ok (.more {})) {s with heap := t} := by
@@ -57,9 +57,9 @@ theorem tapped (plain : Module.callableIn m s.heap i = none)
   have present : Runs sys (Callback.has i (indexKey k)) s (.ok true) s := by
     rw [Callback.has]
     apply Runs.read
-    rw [seen.run]
+    rw [regular,seen.run]
     exact .done
-  have get : Runs sys (Act.readAt m i (indexKey k)) s (.ok x) s := .readFound plain seen .done
+  have get : Runs sys (Act.readAt m i (indexKey k)) s (.ok x) s := .readFound plain regular seen .done
   have observe : Runs sys ((loop i fn r n).probe m k) s (.ok (some x)) s :=
     present.thenDo (get.thenDo .done)
   have callback : Runs sys ((loop i fn r n).present {} k x) s (.ok (.more {}))

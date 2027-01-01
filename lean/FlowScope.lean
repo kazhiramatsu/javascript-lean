@@ -136,13 +136,16 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .delete (.ident _) | .delete (.lit (.primitive .undef)) =>
       reject "flow-delete" "cannot delete an unqualified name in a module"
     | .delete a | .typeOf a | .unary _ a | .get a _ => visit a
-    | .binary _ a b | .index a b => visit a; visit b
+    | .binary _ a b | .hasKey a b | .index a b => visit a; visit b
     | .choose test yes no => visit test; visit yes; visit no
     | .call fn args | .construct fn args => visit fn; args.forM visit
     | .objectCall _ args =>
       if env.any (fun p => p.1 == "Object") then reference "Object" false env
       args.forM visit
-    | .reflectApply args | .reflectConstruct args =>
+    | .proxy _ args =>
+      if env.any (fun p => p.1 == "Proxy") then reference "Proxy" false env
+      args.forM visit
+    | .reflect _ args | .reflectApply args | .reflectConstruct args =>
       if env.any (fun p => p.1 == "Reflect") then reference "Reflect" false env
       args.forM visit
     | .isArrayCall args =>

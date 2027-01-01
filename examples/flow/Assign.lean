@@ -79,7 +79,7 @@ theorem partial_live : ∃ h t, admissible m h .undef [.object targetId,.object 
     (x := big 1) (y := .undef) (old := big 0) (saved := .undef)
     (a := pair 0 false) (b := pair 1 true) (e := true) (c := true)
     (w := true) (d := true) (w' := true) (d' := false) (e' := true) (c' := false)
-    ⟨rfl,rfl,rfl,rfl⟩ rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) ⟨rfl,rfl,rfl,rfl⟩ ⟨rfl,rfl,rfl,rfl⟩,rfl,rfl⟩
+    ⟨rfl,rfl,rfl,rfl,rfl⟩ rfl ⟨rfl,rfl,rfl,rfl,rfl⟩ (by decide) ⟨rfl,rfl,rfl,rfl,rfl⟩ ⟨rfl,rfl,rfl,rfl,rfl⟩,rfl,rfl⟩
   intro v mem
   cases mem with
   | head => exact ⟨pair 0 false,rfl⟩
@@ -95,7 +95,7 @@ theorem single_live : ∃ h t, admissible m h .undef [.object targetId,.object t
     exact ⟨(JsProof.Values.Datum.wellFormed_iff (.text [120])).mp rfl,trivial⟩
   refine ⟨_,_,⟨.inr ((Extension.initial m).allocate ok),trivial,?_⟩,
     Copy.single (a := o) (b := o) (v := .undef) (old := .undef) (k := first)
-      (e := true) (c := true) (w := true) (d := true) ⟨rfl,rfl,rfl,rfl⟩ rfl ⟨rfl,rfl,rfl,rfl⟩⟩
+      (e := true) (c := true) (w := true) (d := true) ⟨rfl,rfl,rfl,rfl,rfl⟩ rfl ⟨rfl,rfl,rfl,rfl,rfl⟩⟩
   intro v mem
   cases mem with
   | head => exact ⟨o,rfl⟩

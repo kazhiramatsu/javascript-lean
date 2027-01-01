@@ -28,6 +28,7 @@ def Slot (h : Heap) (i k : Nat) : Option Val → Prop
 The default species path does not read any user-defined constructor. -/
 structure Source (m : Module) (h : Heap) (i n : Nat) (xs : Items) : Prop where
   ordinary : Module.callableIn m h i = none
+  regular : Proxy.exotic h i = false
   small : n ≤ maxLength
   method : Data h i (key "map") (.object (Module.builtin m 0))
   length : Data h i lengthKey (num n)
@@ -47,6 +48,8 @@ structure Extends (h t : Heap) : Prop where
   bindings : t.extra.cells = h.extra.cells
   functions : t.extra.closures = h.extra.closures
   bounds : t.extra.bound = h.extra.bound
+  privateSlots : t.extra.privateSlots = h.extra.privateSlots
+  proxies : t.extra.proxies = h.extra.proxies
   keeps : ∀ j o, h.node j = some o → t.node j = some o
 
 structure Output (m : Module) (h t : Heap) (n : Nat) (ys : Items) : Prop where
@@ -57,27 +60,35 @@ structure Output (m : Module) (h t : Heap) (n : Nat) (ys : Items) : Prop where
 variable {h t u : Heap} {i n j k fn : Nat} {key' : Key} {x : Val} {xs : Items}
   {m : Module} {s : World} {sys : Machine}
 
-theorem Data.read (data : Data s.heap i key' x) (plain : Module.callableIn m s.heap i = none) :
+theorem Data.read (data : Data s.heap i key' x) (plain : Module.callableIn m s.heap i = none)
+    (regular : Proxy.exotic s.heap i = false) :
     Runs sys (Act.readAt m i key') s (.ok x) s := by
   obtain ⟨_,_,_,_,path⟩ := data
-  exact .readFound plain path .done
+  exact .readFound plain regular path .done
 
 theorem Extends.fresh (h : Heap) (n : Nat) (m : Module) :
     Extends h (ArrayStore.fresh m h n) := by
-  refine ⟨?_,rfl,rfl,rfl,rfl,fun _ _ node => Objects.Heap.allocate_preserves node _⟩
+  refine ⟨?_,rfl,rfl,rfl,rfl,rfl,rfl,fun _ _ node => Objects.Heap.allocate_preserves node _⟩
   exact List.length_append (as := h.nodes)
     (bs := [Objects.Arrays.build (proto m) n []])
 
 theorem Extends.after (base : Extends h t) (same : u.nodes.length = t.nodes.length)
     (frame : Objects.ArrayCallback.DenseMap.Frame t u h.nodes.length) : Extends h u := by
-  refine ⟨same.trans base.nodes,?_,?_,?_,?_,?_⟩
+  refine ⟨same.trans base.nodes,?_,?_,?_,?_,?_,?_,?_⟩
   · rw [frame.1,base.tags]
   · rw [frame.1,base.bindings]
   · rw [frame.1,base.functions]
   · rw [frame.1,base.bounds]
+  · rw [frame.1,base.privateSlots]
+  · rw [frame.1,base.proxies]
   · intro j o node
     rw [frame.2 j (Nat.ne_of_lt (Objects.Heap.node_lt node))]
     exact base.keeps _ _ node
+
+theorem Extends.exotic (ext : Extends h t) (i : Nat) :
+    Proxy.exotic t i = Proxy.exotic h i := by
+  unfold Proxy.exotic Proxy.link
+  rw [ext.proxies]
 
 theorem Extends.callable (ext : Extends h t) (m : Module) (i : Nat) :
     Module.callableIn m t i = Module.callableIn m h i := by
@@ -108,6 +119,7 @@ theorem Source.species_run (src : Source m s.heap i n xs) :
     Runs sys (Callback.species m i) s (.ok ()) s := by
   unfold Callback.species
   apply Runs.read
+  simp only [src.regular,Bool.false_eq_true,↓reduceIte]
   split
   · exact .done
   · next yes =>
@@ -126,7 +138,7 @@ theorem Source.prepared (src : Source m s.heap i n xs)
       (.ok (Objects.ArraySearch.truncate (.ofNat n))) s := .done
   rw [Callback.prepare_eq]
   apply Runs.thenDo (a := i) (u := s) .done
-  apply Runs.thenDo (src.length.read src.ordinary)
+  apply Runs.thenDo (src.length.read src.ordinary src.regular)
   apply Runs.thenDo size
   rw [Objects.ArraySearch.length_nat (Nat.le_trans src.small (by decide))]
   rw [Callback.ready,Runs.read_iff,Callback.Algorithm.select]

@@ -99,19 +99,27 @@ theorem source_box {o : Objects.Object} (wrapped : Objects.Assign.wrapper (fun _
 /-- An ordinary source snapshots its keys exactly once. A descriptor
 lookup is a separate request against the then-current heap. -/
 theorem keys {i : Nat} {o : Objects.Object}
-    (ordinary : Module.callableIn m s.heap i = none) (node : s.heap.node i = some o) :
+    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.exotic s.heap i = false)
+    (node : s.heap.node i = some o) :
     Runs sys (perform m (.keys i)) s (.ok o.ownKeys) s := by
-  rw [perform,inspect]
+  rw [perform]
   apply Runs.read
-  rw [Module.opaqueFunction,ordinary,node]
+  simp only [regular,Bool.false_eq_true,↓reduceIte]
+  rw [inspect]
+  apply Runs.read
+  rw [regular,Module.opaqueFunction,ordinary,node]
   exact .done
 
 theorem own {i : Nat} {o : Objects.Object}
-    (ordinary : Module.callableIn m s.heap i = none) (node : s.heap.node i = some o) (k : Key) :
+    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.exotic s.heap i = false)
+    (node : s.heap.node i = some o) (k : Key) :
     Runs sys (perform m (.own i k)) s (.ok (o.own k)) s := by
-  rw [perform,inspect]
+  rw [perform]
   apply Runs.read
-  rw [Module.opaqueFunction,ordinary,node]
+  simp only [regular,Bool.false_eq_true,↓reduceIte]
+  rw [inspect]
+  apply Runs.read
+  rw [regular,Module.opaqueFunction,ordinary,node]
   exact .done
 
 theorem write {i : Nat} {k : Key} {v : Val}

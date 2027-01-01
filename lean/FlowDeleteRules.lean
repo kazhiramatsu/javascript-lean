@@ -20,20 +20,22 @@ variable {sys : Machine} {m : Module} {s t u z : World} {h : Heap} {i : Nat}
   {k : Key} {o : Object} {d : Descriptor} {out : Reply} {b : Bool}
   {e a : Expr} {x raw : Val} {fn : Closure}
 
-theorem Runs.deleteAt (available : Act.canDelete m s.heap i k = true)
+theorem Runs.deleteAt (regular : Proxy.exotic s.heap i = false)
+    (available : Act.canDelete m s.heap i k = true)
     (removed : Removed s.heap i k (.normal b,h)) :
     Runs sys (Act.deleteAt m i k) s (deletionReply b) {s with heap := h} := by
-  rw [Act.deleteAt,Runs.read_iff,ite_eq_left available,remove_iff.mpr removed]
+  rw [Act.deleteAt,Runs.read_iff,regular,ite_eq_right (by decide : ¬ false = true),
+    ite_eq_left available,remove_iff.mpr removed]
   cases b <;> exact .write .done
 
-theorem Runs.deleteAt_iff :
+theorem Runs.deleteAt_iff (regular : Proxy.exotic s.heap i = false) :
     Runs sys (Act.deleteAt m i k) s out t ↔
       Act.canDelete m s.heap i k = true ∧
       ∃ b h, Removed s.heap i k (.normal b,h) ∧
         out = deletionReply b ∧ t = {s with heap := h} := by
   constructor
   · intro ran
-    rw [Act.deleteAt,Runs.read_iff] at ran
+    rw [Act.deleteAt,Runs.read_iff,regular,ite_eq_right (by decide : ¬ false = true)] at ran
     split at ran
     · rename_i valid
       refine ⟨valid,?_⟩
@@ -50,25 +52,27 @@ theorem Runs.deleteAt_iff :
         | write done => cases done; exact ⟨rfl,rfl⟩
     · cases ran
   · rintro ⟨valid,_,_,step,rfl,rfl⟩
-    exact .deleteAt valid step
+    exact .deleteAt regular valid step
 
-theorem Runs.deleteSuccess (ok : Runs sys (Act.deleteAt m i k) s (.ok x) t) :
+theorem Runs.deleteSuccess (regular : Proxy.exotic s.heap i = false)
+    (ok : Runs sys (Act.deleteAt m i k) s (.ok x) t) :
     x = flag true ∧ Removed s.heap i k (.normal true,t.heap) ∧
     t.frames = s.frames ∧ t.receiver = s.receiver ∧ t.heap.extra = s.heap.extra ∧
     (∀ j, j ≠ i → t.heap.node j = s.heap.node j) ∧
     ∃ before after, s.heap.node i = some before ∧ t.heap.node i = some after ∧
       after.own k = none ∧ after.prototype = before.prototype ∧
       after.extensible = before.extensible ∧ ∀ q, q ≠ k → after.own q = before.own q := by
-  obtain ⟨_,b,h,removed,reply,rfl⟩ := Runs.deleteAt_iff.mp ok
+  obtain ⟨_,b,h,removed,reply,rfl⟩ := (Runs.deleteAt_iff regular).mp ok
   cases b <;> cases reply
   refine ⟨rfl,removed,rfl,rfl,?_,fun _ ne => (removed.frame ne).1,removed.gone⟩
   cases removed <;> rfl
 
-theorem Runs.deleteFailure (ok : Runs sys (Act.deleteAt m i k) s (.error err) t) :
+theorem Runs.deleteFailure (regular : Proxy.exotic s.heap i = false)
+    (ok : Runs sys (Act.deleteAt m i k) s (.error err) t) :
     err = .typeError ∧ t = s ∧
     ∃ before desc, s.heap.node i = some before ∧ before.own k = some desc ∧
       desc.configurable = false := by
-  obtain ⟨_,b,h,removed,reply,rfl⟩ := Runs.deleteAt_iff.mp ok
+  obtain ⟨_,b,h,removed,reply,rfl⟩ := (Runs.deleteAt_iff regular).mp ok
   cases b <;> cases reply
   obtain ⟨rfl,locked⟩ := removed.denied
   exact ⟨rfl,rfl,locked⟩
@@ -113,7 +117,7 @@ theorem Own.delete (hit : Own m s.heap i o k d)
     (visible : Act.omittedOwn m i k = false) (cfg : d.configurable = true) :
     Runs sys (Act.deleteAt m i k) s (.ok (flag true))
       {s with heap := s.heap.setNode i (o.erase k)} := by
-  apply Runs.deleteAt (b := true) _ (.erase hit.node hit.field cfg)
+  apply Runs.deleteAt (b := true) hit.regular _ (.erase hit.node hit.field cfg)
   rw [Act.canDelete,Module.opaqueFunction,hit.ordinary,visible]
   rfl
 
@@ -121,7 +125,7 @@ theorem FunctionField.delete (hit : FunctionField m s.heap i o k d fn)
     (visible : Act.omittedOwn m i k = false) (cfg : d.configurable = true) :
     Runs sys (Act.deleteAt m i k) s (.ok (flag true))
       {s with heap := s.heap.setNode i (o.erase k)} := by
-  apply Runs.deleteAt (b := true) _ (.erase hit.node hit.field cfg)
+  apply Runs.deleteAt (b := true) hit.regular _ (.erase hit.node hit.field cfg)
   rw [Act.canDelete,hit.visible,visible]
   rfl
 

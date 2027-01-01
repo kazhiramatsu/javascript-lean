@@ -16,9 +16,25 @@ structure World where
   receiver : Val := .undef
   deriving Repr, Lean.ToExpr
 
+/-- A proxy request re-enters the same machine for handler access,
+traps and forwarding. Strict writes throw when the internal result is
+false. Reflective writes expose that Boolean to their caller. -/
+inductive Intercept where
+  | read (k : Key) (receiver : Val)
+  | write (k : Key) (value receiver : Val) (strict : Bool)
+  | remove (k : Key) (strict : Bool)
+  | receiver (k : Key) (value : Val) (strict : Bool)
+  | prototype
+  | setPrototype (proto : Option Nat) (strict : Bool)
+  | extensible
+  | prevent (strict : Bool)
+  | has (k : Key)
+  deriving Repr, Lean.ToExpr
+
 /-- The caller saves its lexical environment but shares the object store. -/
 inductive Request where
   | invoke (id : Nat) (receiver : Val) (args : List Val)
+  | intercept (id : Nat) (op : Intercept)
   | enterNew (id fresh newTarget : Nat) (args : List Val)
   | derived (id newTarget : Nat) (args : List Val)
   | fields (id receiver : Nat) (staticSide : Bool)

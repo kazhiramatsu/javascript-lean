@@ -54,6 +54,32 @@ def ObjectMethod.parse (k : Key) : Option ObjectMethod :=
     .assign, .create, .isValue, .hasOwn, .getProto, .setProto, .extensible,
     .preventExtensions].find? fun tag => decide (tag.property = k)
 
+inductive ProxyUse where
+  | create | revocable | call
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+inductive ReflectMethod where
+  | read | write | has | remove | keys | own | define
+  | getProto | setProto | extensible | preventExtensions
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+def ReflectMethod.property : ReflectMethod → Key
+  | .read => key "get"
+  | .write => key "set"
+  | .has => key "has"
+  | .remove => key "deleteProperty"
+  | .keys => key "ownKeys"
+  | .own => key "getOwnPropertyDescriptor"
+  | .define => key "defineProperty"
+  | .getProto => key "getPrototypeOf"
+  | .setProto => key "setPrototypeOf"
+  | .extensible => key "isExtensible"
+  | .preventExtensions => key "preventExtensions"
+
+def ReflectMethod.parse (k : Key) : Option ReflectMethod :=
+  [.read,.write,.has,.remove,.keys,.own,.define,.getProto,.setProto,.extensible,
+    .preventExtensions].find? fun tag => decide (tag.property = k)
+
 inductive MethodKind where
   | plain | getter | setter
   deriving Repr, DecidableEq, Lean.ToExpr
@@ -72,6 +98,7 @@ mutual
     | privateName (name : String)
     | privateGet (base : Expr) (name : String)
     | privateIn (name : String) (rhs : Expr)
+    | hasKey (lhs rhs : Expr)
     | staticBlock (body : List Stmt)
     /-- Constructor code is distinct from ordinary methods. The ordered
     elements carry staticness, a key expression and a method or initializer. -/
@@ -98,6 +125,8 @@ mutual
     | construct (target : Expr) (args : List Expr)
     | objectCall (method : ObjectMethod) (args : List Expr)
     | isArrayCall (args : List Expr)
+    | proxy (use : ProxyUse) (args : List Expr)
+    | reflect (op : ReflectMethod) (args : List Expr)
     | reflectApply (args : List Expr)
     | reflectConstruct (args : List Expr)
     | array (items : List (Option Expr))
@@ -141,11 +170,22 @@ def Expr.named (name : Option Values.Text) : Expr → Expr
 def Expr.namedLocal (name : String) (e : Expr) :=
   e.named (some ((bytes name).map Char.toNat))
 
+def Expr.construction (callee : Expr) (args : List Expr) : Expr :=
+  match callee with
+  | .ident "Proxy" => .proxy .create args
+  | _ => .construct callee args
+
 def Expr.application (callee : Expr) (args : List Expr) : Expr :=
   match callee with
   | .get (.ident "Reflect") k =>
     if k = key "apply" then .reflectApply args
-    else if k = key "construct" then .reflectConstruct args else .call callee args
+    else if k = key "construct" then .reflectConstruct args
+    else match ReflectMethod.parse k with
+      | some op => .reflect op args
+      | none => .call callee args
+  | .ident "Proxy" => .proxy .call args
+  | .get (.ident "Proxy") k =>
+    if k = key "revocable" then .proxy .revocable args else .call callee args
   | .get (.ident "Array") k =>
     if k = key "isArray" then .isArrayCall args else .call callee args
   | .get (.ident "Object") k =>

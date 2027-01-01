@@ -12,7 +12,7 @@ def access := Descriptor.accessor (some 1) (some 2) true true
 
 -- The lookup can reach an inherited getter. The original base is this.
 def target (h : Heap) (i : Nat) : Prop :=
-  Module.callableIn m h i = none ∧
+  Module.callableIn m h i = none ∧ Proxy.exotic h i = false ∧
     ∃ owner, Search h i field h.nodes.length (some ⟨owner,access⟩)
 
 def getter : Contract where
@@ -44,7 +44,7 @@ theorem live : ∃ h i, Extension m h ∧ validValue h (.object i) ∧ target h 
   have descOK : validDescriptor m (Module.initial m).heap access := by
     constructor <;> intro i eq <;> cases eq <;> rfl
   obtain ⟨h,i,_,ext,valid,hit⟩ := Own.witness m field access keyOK descOK
-  exact ⟨h,i,ext,valid,hit.ordinary,i,hit.lookup⟩
+  exact ⟨h,i,ext,valid,hit.ordinary,hit.regular,i,hit.lookup⟩
 
 theorem raise_ok : Satisfies m contracts first getter := by
   refine ⟨rfl,Contract.witness (args := []) (fun _ bad => by cases bad) rfl,?_⟩
@@ -66,13 +66,13 @@ theorem get_ok : Satisfies m contracts third read := by
     intro v mem
     cases List.mem_singleton.mp mem
     exact val
-  · rintro h r _ ⟨i,rfl,ordinary,j,path⟩
+  · rintro h r _ ⟨i,rfl,ordinary,regular,j,path⟩
     let s : World := ⟨h,[Env.params third.params [.object i]],r⟩
     obtain ⟨out,t,call,post,_,_⟩ := raise_ok.invoke (s := s) (id := 1) (r := .object i)
       (args := []) rfl rfl rfl
     have err := post.2
     subst out
-    have readAt := Runs.getter (s := s) (m := m) ordinary
+    have readAt := Runs.getter (s := s) (m := m) ordinary regular
       (j := j) (k := field) (e := true) (c := true) (setter := some 2) path call
     refine ⟨_,_,Runs.return_throw (Runs.member (.localValue rfl) readAt),post.1,?_⟩
     intro q eq
@@ -87,13 +87,13 @@ theorem set_ok : Satisfies m contracts fourth write := by
     cases mem with
     | head => exact val
     | tail _ rest => cases List.mem_singleton.mp rest; trivial
-  · rintro h r _ ⟨i,v,rfl,ordinary,j,path⟩
+  · rintro h r _ ⟨i,v,rfl,ordinary,regular,j,path⟩
     let s : World := ⟨h,[Env.params fourth.params [.object i,v]],r⟩
     obtain ⟨out,t,call,post,_,_⟩ := ignore_ok.invoke (s := s) (id := 2) (r := .object i)
       (args := [v]) rfl rfl ⟨v,rfl,trivial⟩
     have normal := post.2 v rfl trivial
     subst out
-    have writeAt := Runs.setter (s := s) (m := m) ordinary
+    have writeAt := Runs.setter (s := s) (m := m) ordinary regular
       (j := j) (k := field) (e := true) (c := true) (g := some 1) path call
     refine ⟨.ok v,t,Runs.returned ?_,post.1,?_⟩
     · exact Runs.assignMember (u := s) (z := s) (.localValue rfl) (.localValue rfl) writeAt

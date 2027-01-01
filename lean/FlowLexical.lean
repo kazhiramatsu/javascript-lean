@@ -19,14 +19,15 @@ mutual
     | .arrow _ body _ | .function _ _ body _ | .method _ _ body => inBlock x body
     | .nextBinding y e => x == y || mentions x e
     | .delete e | .typeOf e | .unary _ e | .get e _ | .superGet e | .update _ _ e => mentions x e
-    | .binary _ a b | .index a b | .assign a b | .modify _ a b =>
+    | .binary _ a b | .hasKey a b | .index a b | .assign a b | .modify _ a b =>
       mentions x a || mentions x b
     | .choose e a b => mentions x e || mentions x a || mentions x b
     | .call e args | .construct e args => mentions x e || inArgs x args
     | .superCall args => inArgs x args
     | .classDef _ parent ctor members _ =>
       inParent x parent || inConstructor x ctor || inClass x members
-    | .reflectApply args | .reflectConstruct args => x == "Reflect" || inArgs x args
+    | .proxy _ args => x == "Proxy" || inArgs x args
+    | .reflect _ args | .reflectApply args | .reflectConstruct args => x == "Reflect" || inArgs x args
     | .isArrayCall args => x == "Array" || inArgs x args
     | .objectCall _ args => x == "Object" || inArgs x args
     | .array items => inItems x items

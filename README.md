@@ -78,6 +78,12 @@ all argument lists in the initial realm, including an omitted argument.
 It checks the internal field and the absence of an ordinary property
 named `"#item"` on the receiver.
 
+In [relay](examples/flow/relay.mjs), a revocable proxy forwards both
+a write and a read through `Reflect`. The [contract](examples/flow/Relay.lean)
+proves that both traps receive the proxy, the target retains the first
+argument, and the link is revoked before the function returns that value.
+It covers every receiver and argument list in the initial realm.
+
 The [counter proof](examples/flow/Counter.lean) follows an escaping
 [arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
 call returns the next value. The result covers any finite sequence of

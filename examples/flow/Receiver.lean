@@ -24,11 +24,11 @@ def available (h : Heap) (i : Nat) (result : Val → Val) : Prop :=
 theorem ready {h i fn result}
     (fresh : Module.callableAt m i = none)
     (saved : closureAt h i = some fn) (code : fn.body = body)
-    (callable : fn.classData = none) (direct : ∀ args, Env.thisSlot (Env.params fn.params args :: fn.frames) = none)
+    (scripted : fn.scripted = true) (direct : ∀ args, Env.thisSlot (Env.params fn.params args :: fn.frames) = none)
     (select : ∀ v, fn.effective v = result v) : available h i result := by
   refine ⟨fn,saved,?_⟩
   intro cs s r args now
-  exact ⟨_,s,Runs.returnThis r args fresh (fn := fn) now code callable (direct args),
+  exact ⟨_,s,Runs.returnThis r args fresh (fn := fn) now code scripted (direct args),
     ⟨congrArg Except.ok (select r),rfl⟩,rfl,rfl⟩
 
 def lexical : Contract where
@@ -123,7 +123,7 @@ theorem object_ok : Satisfies m contracts objectFn literal := by
     have own : Own m now.heap i (Method.placed blank k .plain j) k (.fresh (.object j)) := by
       rw [same]
       exact ⟨ordinary,Method.home node k .plain [] body,JsProof.Objects.Object.own_put _ _ _,
-        before.untagged⟩
+        before.untagged,before.regular _⟩
     exact own.read
 
 theorem checked : Verified m contracts :=

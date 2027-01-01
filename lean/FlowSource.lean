@@ -49,9 +49,26 @@ private def branch (expr : Read Expr) (block : Read Stmt) (ts : Tokens) :
     return (.branch test yes no, more)
   | _ => return (.branch test yes .skip, rest)
 
+/-- A three-clause for initializer uses the grammar with [In] disabled.
+Grouping and a conditional consequent restore [In]. A property named
+"in" after a dot is an IdentifierName, even at the outermost level. -/
+private def exposedIn : Tokens → Nat → Nat → Bool → Bool
+  | [],_,_,_ => false
+  | t::ts,depth,questions,property => match t.kind with
+    | .semi => if depth = 0 then false else exposedIn ts depth questions false
+    | .lp | .lb | .lc => exposedIn ts (depth+1) questions false
+    | .rp | .rb | .rc => exposedIn ts (depth-1) questions false
+    | .dot => exposedIn ts depth questions true
+    | .question => exposedIn ts depth (if depth = 0 then questions+1 else questions) false
+    | .colon => exposedIn ts depth (if depth = 0 then questions-1 else questions) false
+    | .word "in" =>
+      if depth = 0 && questions = 0 && !property then true else exposedIn ts depth questions false
+    | _ => exposedIn ts depth questions false
+
 private def forHeader (expr : Read Expr) (ts : Tokens) :
     Result (Option Stmt × Expr × Expr × Tokens) := do
   let ts ← expect .lp "expected '(' after for" ts
+  if exposedIn ts 0 0 false then failAt ts "invalid in operator in for initializer"
   let (init, rest) ← match ts with
     | ⟨.semi,_,_⟩ :: tail => pure (none, tail)
     | _ => do

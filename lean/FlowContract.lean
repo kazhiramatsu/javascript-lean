@@ -38,6 +38,7 @@ structure Extension (m : Module) (h : Heap) : Prop where
   /-- External inputs cannot inject executable code or dangling lexical slots. -/
   lexical : h.extra.closures = [] ∧ h.extra.cells = [] ∧ h.extra.bound = []
   closedPrivate : h.extra.privateSlots = []
+  noProxies : h.extra.proxies = []
 
 def admissible (m : Module) (h : Heap) (r : Val) (args : List Val) : Prop :=
   (h = (Module.initial m).heap ∨ Extension m h) ∧
@@ -67,7 +68,7 @@ def contractAt (cs : Contracts) : Nat → Option Contract
   | i+1 => Module.entryAt cs i
 
 def permit (m : Module) (cs : Contracts) : Permission
-  | .iterate .., _ | .derived .., _ | .fields .., _ => True
+  | .iterate .., _ | .derived .., _ | .fields .., _ | .intercept .., _ => True
   | .enterNew id fresh _ args, s =>
     match Module.functionAt m id with
     | none => True

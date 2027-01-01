@@ -299,8 +299,8 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
       match tail with
       | ⟨.lp,_,_⟩ :: after =>
         let (args, more) ← arguments parse budget after
-        return (.construct ctor.value args,more)
-      | _ => return (.construct ctor.value [],tail)
+        return (.construction ctor.value args,more)
+      | _ => return (.construction ctor.value [],tail)
   | .word "void" => unary parse .voidOp rest
   | .word "delete" =>
     let (arg, tail) ← parse 9 rest
@@ -359,6 +359,10 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
       if floor = 10 then return (left, t :: ts)
       let (args, tail) ← arguments parse n ts
       more parse floor false n ⟨Expr.application left.value args, none⟩ tail
+    | .word "in" =>
+      if 6 < floor then return (left, t :: ts)
+      let (right, rest) ← parse 7 ts
+      more parse floor false n ⟨.hasKey left.value right.value, none⟩ rest
     | .op op =>
       let power := precedence op
       if power < floor then return (left, t :: ts)

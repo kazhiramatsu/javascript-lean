@@ -78,7 +78,7 @@ theorem access {s : World} {i o v}
   have eq : t = s := by cases t; cases s; cases ht; cases env; cases recv; rfl
   subst reply t
   have read := Runs.getter (m := m) (k := field) (s := s) (g := 1)
-    (setter := some 2) (e := false) (c := false) hit.ordinary hit.lookup call
+    (setter := some 2) (e := false) (c := false) hit.ordinary hit.regular hit.lookup call
   obtain ⟨result,u,thrown,post,env',recv'⟩ := reject_ok.invoke
     (s := s) (id := 2) (r := .object i) (args := [v]) rfl rfl ⟨v,rfl,trivial⟩
   have heap := post.1
@@ -86,7 +86,7 @@ theorem access {s : World} {i o v}
   have eq' : u = s := by cases u; cases s; cases heap; cases env'; cases recv'; rfl
   subst result u
   have write := Runs.setter (m := m) (k := field) (s := s) (g := some 1)
-    (setter := 2) (e := false) (c := false) hit.ordinary hit.lookup thrown
+    (setter := 2) (e := false) (c := false) hit.ordinary hit.regular hit.lookup thrown
   exact Runs.assignMemberError (Runs.member (.localValue box) read) (.localValue input) write
 
 theorem install_ok : Satisfies m contracts third install := by
@@ -96,7 +96,7 @@ theorem install_ok : Satisfies m contracts third install := by
     have ext := (Extension.initial m).allocate ok
     let fresh := (Module.initial m).heap.nodes.length
     refine ⟨_,.undef,[.object fresh,.undef],⟨.inr ext,trivial,?_⟩,ext,fresh,{},.undef,rfl,
-      ⟨rfl,by decide,rfl,rfl,rfl,rfl⟩⟩
+      ⟨rfl,by decide,rfl,rfl,rfl,rfl,rfl⟩⟩
     intro x mem
     cases mem with
     | head => exact ⟨{},rfl⟩

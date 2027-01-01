@@ -105,18 +105,26 @@ theorem Runs.thisValue {s : World} {sys : Machine} (m : Module)
     Runs sys (eval m .self) s (.ok s.receiver) s :=
   Runs.thisResolved m (by rw [Env.current,direct])
 
+def Closure.scripted (fn : Closure) : Bool :=
+  match fn.mode with
+  | .lexical | .method _ | .ordinary => true
+  | _ => false
+
 theorem Runs.returnThis {s : World} {m : Module} {fn : Closure} {i : Nat}
     {cs : Contracts} (receiver : Val) (args : List Val)
     (fresh : Module.callableAt m i = none) (saved : closureAt s.heap i = some fn)
-    (body : fn.body = [.ret .self]) (callable : fn.classData = none)
+    (body : fn.body = [.ret .self]) (scripted : fn.scripted = true)
     (direct : Env.thisSlot (Env.params fn.params args :: fn.frames) = none) :
     Runs (guarded m cs) (.send (.invoke i receiver args)) s
       (.ok (fn.effective receiver)) s := by
   apply (Runs.guarded_closure fresh saved).mpr
   refine ⟨fn.start args s.heap receiver,?_,rfl⟩
-  rw [Closure.callCode,callable]
-  dsimp only
-  rw [body]
-  exact Runs.returned (Runs.thisValue m direct)
+  have run : Runs (guarded m cs) (Act.finishCall (execList m fn.body))
+      (fn.start args s.heap receiver) (.ok (fn.effective receiver)) (fn.start args s.heap receiver) := by
+    rw [body]
+    exact Runs.returned (Runs.thisValue m direct)
+  unfold Closure.callCode Closure.classData
+  unfold Closure.scripted at scripted
+  cases kind : fn.mode <;> rw [kind] at scripted <;> first | exact run | contradiction
 
 end JsProof.Flow

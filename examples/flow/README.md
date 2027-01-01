@@ -54,6 +54,7 @@ Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 | [construct](construct.mjs) | [Construct](Construct.lean) | Construction returns a fresh object containing the argument. `unpack` returns that value. |
 | [inherited](inherited.mjs) | [Inherited](Inherited.lean) | For any list of arguments in the initial realm, `super.copy()` returns the first value or `undefined` and leaves that value on the new instance. |
 | [privateitem](privateitem.mjs) | [PrivateItem](PrivateItem.lean) | A setter, a brand check, a private method and a getter preserve the first argument in the initial realm. The receiver has no public `"#item"` key. |
+| [relay](relay.mjs) | [Relay](Relay.lean) | A revocable proxy forwards a value through both traps and preserves the receiver on each operation. |
 | [parity](parity.mjs) | [Parity](Parity.lean) | `even` and `odd` call one another. Both terminate for every nonnegative BigInt and classify the input by the remainder modulo two. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
@@ -596,6 +597,47 @@ results confer no proof. The [source regressions](../../tests/FlowPrivateTests.l
 and [initialization cases](../../tests/FlowPrivateInstallTests.lean)
 also exercise object-valued fields, closures, shadowing and early errors.
 
+## Proxies and reflection
+
+```sh
+./js-proof flow check examples/flow/relay.mjs \
+  --trusted-proof examples/flow/Relay.lean
+```
+
+[Relay.lean](Relay.lean) checks [one complete function](relay.mjs) with a
+symbolic first argument. Both traps record their receiver on the target.
+The postcondition checks both identities, the stored value, the returned
+value and the revoked link. It assumes the initial realm. Extra arguments
+and an arbitrary call receiver are permitted.
+
+A proxy stores its own identity separately from its target. The
+[route theorem](../../lean/FlowProxyRoute.lean) connects Flow to the
+[Test262 forwarding relation](../../lean/ObjectProxyForward.lean) whenever
+the handler reads actually used by a route agree. [Ordinary handler
+rules](../../lean/FlowProxyHandler.lean) discharge this for data, missing
+properties and accessors with a matching getter call. A getter that
+revokes the proxy still leaves the current operation with its captured
+target and handler. [Revocation](../../lean/FlowProxyRevocation.lean)
+clears that slot, preserves the others and prevents further dispatch.
+
+The [trap checks](../../lean/FlowProxyInvariants.lean) use the post-call
+descriptor for reads and writes. A descriptor report instead observes the
+target before converting the report fields. Those conversions can invoke
+more user code. The [key-list proof](../../lean/FlowProxyKeyRules.lean)
+recovers the ordinary target invariant for arbitrary property lists.
+The evaluator checks each returned key's type as it reads it, then checks
+the full list for duplicates and queries target descriptors in order.
+`Object.assign` uses the same operations at every step.
+
+The [lookup](../../tests/FlowProxyTests.lean),
+[write](../../tests/FlowProxyWriteTests.lean),
+[enumeration](../../tests/FlowProxyKeyTests.lean) and
+[prototype](../../tests/FlowProxyProtoTests.lean) controls cover
+`new Proxy`, `Proxy.revocable`, non-callable targets, the `in` operator,
+array brands and the corresponding `Reflect` methods. A reflective
+rejection can return false. An exception in the trap propagates. A strict
+assignment or deletion turns a false internal result into a TypeError.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
@@ -603,7 +645,7 @@ parameters, ordinary function expressions, expression and block arrows,
 optional named exports, block-scoped `let` and `const`,
 single-statement and braced control flow, ordinary calls through values, `this`,
 `new`, `new.target`, `Reflect.construct`, local class declarations and expressions,
-`#x in obj`, public and private methods, fields and accessors, static blocks,
+`key in obj`, `#x in obj`, public and private methods, fields and accessors, static blocks,
 `super()` in derived constructors, `super.x` and `super[k]` inside methods, data record literals
 (including shorthand, computed keys, concise methods, getters, setters and a prototype setter), property
 reads, `delete`, simple and compound assignments, prefix and postfix updates,
@@ -641,7 +683,7 @@ length and indexed code-unit hits, and materialization of
 a caught native error object. Setting a class constructor's parent directly
 to Object.prototype is also outside this model. Nested function declarations,
 mutable exports, re-exports,
-dynamic imports, Proxy, promises,
+dynamic imports, callable proxy targets, proxy objects used as prototypes, promises,
 generators and the full ECMAScript grammar require additional semantics.
 The [Test262 profiles](../../test262/README.md) and the
 [JSCert port](../../jscert/STATUS.md) have their own coverage boundaries.
