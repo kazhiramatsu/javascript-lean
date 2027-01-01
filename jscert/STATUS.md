@@ -406,6 +406,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Concatenation, view construction and species](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53212950167) | `0bb55488` | 121 files, 242 observations. Both modes of Array/prototype/concat/arg-length-near-integer-limit.js remain in the separate disagreement ledger. No new findings. |
+| [Sorting, indexed stores and buffer slots](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53212349027) | `7e8a231a` | 98 files and 196 matched observations. The helper requirement follows the detach count. |
 | [Resizing, deletion and species callbacks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53211926040) | `81d3d55b` | 121 files and 218 matched observations. The strict-only and sloppy-only deletions run in their own modes. Resize traces retain each modeled resource decision. |
 | [Array construction and typed updates](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53211145437) | `1bf35035` | 179 files and 358 matched observations including cross-realm species, typed indexed access, store results and detachment. |
 | [Typed visits, searches and writes](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53210694093) | `40d81942` | 152 new files and 219 repeated after sharing the initialization proof. All 726 observations matched across 371 files, including NaN representations and both byte orders. |

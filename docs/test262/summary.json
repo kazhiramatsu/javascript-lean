@@ -3,9 +3,45 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 28732,
-    "variants": 56312,
+    "files": 28951,
+    "variants": 56750,
     "profiles": {
+      "arrayConcat": {
+        "files": 26,
+        "variants": 52
+      },
+      "arrayConcatCompare": {
+        "files": 7,
+        "variants": 14
+      },
+      "dataViewDirect": {
+        "files": 42,
+        "variants": 84
+      },
+      "typedSpeciesGate": {
+        "files": 46,
+        "variants": 92
+      },
+      "arraySort": {
+        "files": 27,
+        "variants": 54
+      },
+      "arraySortCompare": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedArrayIndexRealm": {
+        "files": 12,
+        "variants": 24
+      },
+      "bufferSlots": {
+        "files": 44,
+        "variants": 88
+      },
+      "bufferSlotsDetach": {
+        "files": 5,
+        "variants": 10
+      },
       "arraySpecies": {
         "files": 27,
         "variants": 54
