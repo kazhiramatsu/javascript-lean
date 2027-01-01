@@ -14,6 +14,10 @@ theorem evaluated : BufferSlice.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, BufferSlice.Pass strict (script strict raw) :=
   BufferSlice.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, BufferSliceComposition.Pass strict (script strict raw) :=
+  fun mode => BufferSliceComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

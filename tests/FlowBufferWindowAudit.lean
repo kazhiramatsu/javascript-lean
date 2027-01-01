@@ -1,0 +1,41 @@
+import FlowBufferSliceFile
+import FlowBufferMoveFile
+
+#print axioms JsProof.Test262.BufferSliceComposition.ordered
+#print axioms JsProof.Test262.BufferSliceComposition.evaluate_eq
+#print axioms JsProof.Test262.BufferSliceComposition.prepare_eq
+#print axioms JsProof.Test262.BufferSliceComposition.collected
+#print axioms JsProof.Test262.BufferSliceComposition.call_iff
+#print axioms JsProof.Test262.BufferSliceComposition.copied
+#print axioms JsProof.Test262.BufferSliceComposition.append
+#print axioms JsProof.Test262.BufferSliceComposition.sound
+#print axioms JsProof.Test262.BufferSliceComposition.complete
+#print axioms JsProof.Test262.BufferSliceComposition.calls_iff
+#print axioms JsProof.Test262.BufferSliceComposition.fresh
+#print axioms JsProof.Test262.BufferSliceComposition.projected_calls
+#print axioms JsProof.Test262.BufferSliceComposition.method_ready
+#print axioms JsProof.Test262.BufferSliceComposition.rejected_iff
+#print axioms JsProof.Test262.BufferSliceComposition.program_iff
+#print axioms JsProof.Test262.BufferSliceComposition.file_iff
+#print axioms JsProof.Test262.BufferSliceComposition.check_iff
+#print axioms JsProof.Test262.BufferSliceComposition.pass_iff
+#print axioms JsProof.Test262.BufferSliceComposition.pass_both
+#print axioms JsProof.Test262.BufferMoveComposition.byte_eq
+#print axioms JsProof.Test262.BufferMoveComposition.fill_eq
+#print axioms JsProof.Test262.BufferMoveComposition.encoded
+#print axioms JsProof.Test262.BufferMoveComposition.transfer_eq
+#print axioms JsProof.Test262.BufferMoveComposition.transfer_iff
+#print axioms JsProof.Test262.BufferMoveComposition.transferred
+#print axioms JsProof.Test262.BufferMoveComposition.form_eq
+#print axioms JsProof.Test262.BufferMoveComposition.formed
+#print axioms JsProof.Test262.BufferMoveComposition.stages
+#print axioms JsProof.Test262.BufferMoveComposition.inspect_iff
+#print axioms JsProof.Test262.BufferMoveComposition.getSlot_iff
+#print axioms JsProof.Test262.BufferMoveComposition.verify_iff
+#print axioms JsProof.Test262.BufferMoveComposition.execute_iff
+#print axioms JsProof.Test262.BufferMoveComposition.program_iff
+#print axioms JsProof.Test262.BufferMoveComposition.file_iff
+#print axioms JsProof.Test262.BufferMoveComposition.check_iff
+#print axioms JsProof.Test262.BufferMoveComposition.pass_iff
+#print axioms JsProof.Test262.BufferMoveComposition.pass_both
+#print axioms JsProof.Test262.BufferMoveComposition.observations

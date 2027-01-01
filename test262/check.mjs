@@ -9085,6 +9085,15 @@ const modules = [
   "FlowBufferSpeciesChoose", "FlowBufferSpeciesAllocate", "FlowBufferSpeciesCopy",
   "FlowBufferSpeciesAction", "FlowBufferSpeciesFile",
   "FlowBufferLimitRequest", "FlowBufferLimitFile",
+  "FlowBufferSliceArgs", "FlowBufferSliceCall", "FlowBufferSliceSequence", "FlowBufferSliceFile",
+  "FlowBufferMoveBytes", "FlowBufferMoveForm", "FlowBufferMoveObserve", "FlowBufferMoveFile",
+  "FlowClassConfirm", "FlowClassStringSimple", "FlowClassStringOperand",
+  "FlowClassStringConvert", "FlowClassStringCall", "FlowClassJoinPrepare", "FlowClassJoinRun",
+  "FlowClassStringJoin", "FlowClassStringArguments", "FlowClassRegExpAccess",
+  "FlowClassRegExpSearch", "FlowClassRegExpCommit", "FlowClassRegExpExecute",
+  "FlowClassRegExpOperand", "FlowClassRegExpCall", "FlowClassRegExpOrigin",
+  "FlowClassRegExpExpected", "FlowClassRegExpCompare", "FlowClassRegExpInspect",
+  "FlowClassRegExpRow", "FlowClassRegExpArrayFile",
   "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
@@ -9166,6 +9175,7 @@ const checks = [
   "FlowArrayBrandAudit", "FlowSpeciesMinimumAudit", "FlowBufferCreationAudit",
   "FlowTypedArgumentListsAudit", "FlowBufferCallbacksAudit",
   "FlowBufferLimitsAudit",
+  "FlowBufferWindowAudit", "FlowRegExpMatchAudit",
   "FlowEarlyAudit", "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
