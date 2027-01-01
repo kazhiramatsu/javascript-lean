@@ -164,6 +164,7 @@ const MODEL: &[Module] = embedded!(
     FlowProfileScan,
     ObjectArrayCallbackTrace,
     FlowProfileAgreement,
+    FlowProfileCompose,
     FlowFiles,
     FlowLink,
     FlowGraph,

@@ -44,6 +44,8 @@ structure System (W Q R : Type) where
   expand : Expansion W Q R
   permit : Q → W → Prop := fun _ _ => True
 
+def plain (e : Expansion W Q R) : System W Q R := ⟨e,fun _ _ => True⟩
+
 def System.erase (m : System W Q R) : System W Q R := ⟨m.expand,fun _ _ => True⟩
 
 /-- Every request needs a derivation for its expansion before its continuation

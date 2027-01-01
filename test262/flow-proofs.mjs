@@ -1,0 +1,36 @@
+// Secondary theorems use the same CaseN and the same source echo as
+// the existing Test262 verdict. Keep queue and Flow counts independent.
+import assert from "node:assert/strict";
+import { queueTheorems } from "./queue-proofs.mjs";
+
+const composed = new Set(["arrayCallback", "callbackBranch", "arrayAccessor"]);
+
+export function extraTheorems(profile, diagnostic) {
+  if (!composed.has(profile)) return queueTheorems(profile, diagnostic);
+  assert.equal(diagnostic, false, profile);
+  return ["composed"];
+}
+
+export function compositionCoverage(proofs, diagnostics) {
+  const count = () => ({ files: 0, variants: 0 });
+  const profiles = Object.fromEntries([...composed].map(name => [name, count()]));
+  const result = { ...count(), profiles };
+  const paths = new Set();
+  for (const row of diagnostics) assert.ok(!composed.has(row.profile), row.path);
+  for (const { path, modes, profile, audit } of proofs) {
+    if (!composed.has(profile)) continue;
+    assert(!paths.has(path), "duplicate composed source " + path);
+    paths.add(path);
+    const keys = Object.keys(audit);
+    const id = keys[0]?.split(".")[0];
+    assert.match(id, /^Case[0-9]+$/, path);
+    assert.deepEqual(keys, [id + ".proved", id + ".composed"], path);
+    for (const key of keys)
+      assert.deepEqual(audit[key], audit[key].length ? ["propext"] : [], key);
+    for (const total of [result, profiles[profile]]) {
+      ++total.files;
+      total.variants += modes.length;
+    }
+  }
+  return result;
+}

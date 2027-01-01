@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { extraTheorems, compositionCoverage } from "./flow-proofs.mjs";
+import { theoremNames } from "./parts.mjs";
+
+const source = {
+  path: "test/built-ins/Array/prototype/map/example.js",
+  profile: "arrayCallback", phase: "positive", modes: ["strict", "sloppy"],
+  audit: { "Case31.proved": [], "Case31.composed": ["propext"] },
+};
+
+test("both kernel judgments refer to the same source in every required mode", () => {
+  const rows = [source, { ...source, path: "b", profile: "callbackBranch", modes: ["strict"] },
+    { ...source, path: "c", profile: "arrayAccessor" }];
+  for (const row of rows) {
+    assert.deepEqual(theoremNames(row, 31, "proofs", row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage([...rows, { ...source, profile: "other" }], []);
+  assert.equal(totals.files, 3);
+  assert.equal(totals.variants, 5);
+  assert.deepEqual(totals.profiles.callbackBranch, { files: 1, variants: 1 });
+  assert.deepEqual(extraTheorems("asyncHead", false), ["queue", "reactions"]);
+});
+
+test("a verdict alone, a different case, and an unapproved axiom are insufficient", () => {
+  for (const audit of [
+    { "Case31.proved": [] },
+    { "Case31.composed": [] },
+    { "Case31.proved": [], "Case42.composed": [] },
+    { "Case31.proved": [], "Case31.composed": ["Quot.sound"] },
+    { "Case31.proved": ["Classical.choice"], "Case31.composed": [] },
+  ]) assert.throws(() => compositionCoverage([{ ...source, audit }], []));
+  assert.throws(() => compositionCoverage([source, source], []));
+  assert.throws(() => compositionCoverage([], [source]));
+});

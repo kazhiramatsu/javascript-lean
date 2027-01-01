@@ -1,4 +1,5 @@
 import ReplayBasis
+import FlowCallbackVariants
 import Test262Setter
 import Test262ObjectLiteral
 import Test262ObjectDefaults

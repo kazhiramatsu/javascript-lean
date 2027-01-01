@@ -13,6 +13,10 @@ theorem evaluated : BranchScripts.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, BranchScripts.Pass strict (script strict raw) :=
   BranchScripts.pass bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, CallbackComposition.Branch strict (script strict raw) :=
+  fun mode => CallbackComposition.branch_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

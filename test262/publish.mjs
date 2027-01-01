@@ -674,6 +674,15 @@ export function markdown(summary, series, pages) {
       " mode variants) including those with a missing or differing engine result. " +
       "The table and milestone history count only files with a matching result in every required mode.", "",
     ...table("Outcome", Object.fromEntries(Object.entries(outcomes).map(([phase, name]) => [name, phases[phase]]))), "",
+    ...(summary.composition?.files ? [
+      "## Composed executions", "",
+      "For **" + format(summary.composition.files) + " files** (" + format(summary.composition.variants) +
+        " mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) " +
+        "on the same source. Each file contributes once to the totals above.", "",
+      "| Array callback profile | Files | Mode variants |", "| --- | ---: | ---: |",
+      ...Object.entries(summary.composition.profiles).map(([label,n]) =>
+        "| `" + label + "` | " + format(n.files) + " | " + format(n.variants) + " |"),
+      ""] : []),
     ...(summary.queue?.native.files ? [
       "## Promise queue semantics", "",
       "These [additional proofs](../../test262/README.md#promise-queue-semantics) share their sources with the conformance totals. " +

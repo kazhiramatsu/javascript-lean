@@ -11,8 +11,6 @@ namespace JsProof.Flow
 
 variable {W Q R A : Type}
 
-def plain (e : Expansion W Q R) : System W Q R := ⟨e,fun _ _ => True⟩
-
 inductive Visits (e : Expansion W Q R) :
     {A : Type} → Plan W Q R A → W → Q → W → Prop where
   | read : Visits e (f s) s target atState → Visits e (.read f) s target atState

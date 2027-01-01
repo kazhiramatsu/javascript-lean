@@ -1,4 +1,4 @@
-import FlowResult
+import FlowPlan
 
 /-!
 A deterministic stack machine. Each transition evaluates one instruction,

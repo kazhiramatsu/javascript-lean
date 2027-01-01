@@ -415,7 +415,7 @@ import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
 import { literalReplay } from "./long-literal.mjs";
 import { operatorReplay } from "./operator-groups.mjs";
-import { queueTheorems } from "./queue-proofs.mjs";
+import { extraTheorems } from "./flow-proofs.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, isolateBatches, plan, theoremNames, validate } from "./parts.mjs";
 import { componentReplay, liveReplay, overlapReplay } from "./live-replay.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
@@ -8265,8 +8265,15 @@ const modules = [
   "Test262FunctionNativeSpellingsGrammar", "Test262FunctionNativeSpellingsConvert",
   "Test262FunctionNativeSpellingsWitness", "Test262FunctionNativeSpellingsRead",
   "Test262FunctionNativeSpellingsRun", "Test262FunctionNativeSpellings",
+  "FlowPlan", "FlowCompare", "FlowRun", "FlowSyntax",
+  "FlowNumber", "Machine", "Correspondence", "FlowPrimitive",
+  "FlowRealm", "FlowWorld", "FlowCompletion", "FlowCallbackProgram",
+  "FlowProfile", "FlowProfileActions", "FlowProfileTick", "FlowProfileScan",
+  "FlowProfileAgreement", "FlowProfileCompose", "FlowCallbackScript", "FlowCallbackStatements",
+  "FlowMachine", "FlowCallbackFile", "FlowCallbackVariants",
 ];
 const checks = [
+  "FlowCallbackAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
   "Test262IntlLunarCompareTests",
   "Test262SmTypedSpeciesTests",
@@ -18740,7 +18747,7 @@ export function receipts(cases, audits, output) {
   const rows = cases.map(({ row, source, profile, dependencies }, index) => {
     const gates = audits[index];
     const diagnostic = Object.hasOwn(diagnosticTemplates, profile);
-    const extra = queueTheorems(profile,diagnostic);
+    const extra = extraTheorems(profile,diagnostic);
     assert.equal(gates.length, row.phase === "positive" ? 1 + extra.length : row.modes.length, row.path);
     if (extra.length) {
       const id = gates[0].split(".")[0];

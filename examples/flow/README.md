@@ -192,6 +192,30 @@ recovers the file checker's budget convention, including calls that
 finish early. Neither statement makes a claim about arbitrary host hooks
 outside the supplied operation table.
 
+## Test262 script agreement
+
+The `arrayCallback`, `callbackBranch` and `arrayAccessor` profiles
+each require two Lean judgments for the same source. The first uses the
+profile's existing reader, function table and semantic checks. The second
+requires a finite [stack machine execution](../../lean/FlowMachine.lean)
+of the [translated statements](../../lean/FlowCallbackStatements.lean).
+The two proofs share the exact source binding, mode and initial realm.
+
+* [Call and expression rules](../../lean/FlowCallbackScript.lean) evaluate
+  the receiver and arguments before entering the common array algorithm.
+  Both operands of an assertion use the latest heap.
+* [File equivalence](../../lean/FlowCallbackFile.lean) relates each
+  intermediate state and the final heap. It also proves how to append
+  statement sequences using a common function table.
+* [Two additional readers](../../lean/FlowCallbackVariants.lean) retain
+  the original requirements for a conditional callback or an accessor.
+
+The Test262 report counts these files once. Its separate composition
+table requires both theorem names and the same source echo. The file
+proof uses the Test262 grammar and primitive hooks for that profile.
+The CLI reads closed modules with a different reader. This comparison
+does not expand the CLI grammar to the whole Test262 language.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
