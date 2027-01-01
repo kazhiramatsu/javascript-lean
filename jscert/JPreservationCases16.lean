@@ -78,15 +78,22 @@ theorem reference17 {cfg : Input} {g xs} (h : Family17 cfg g xs) :
   | red_spec_env_record_has_binding => exact .other (out2 (k := "spec_env_record_has_binding") r706 rfl _ _)
   | red_spec_env_record_has_binding_1_decl => exact .other (out3 (k := "spec_env_record_has_binding_1") r707 rfl _ _ _)
   | red_spec_env_record_has_binding_1_object => exact .other (out3 (k := "spec_env_record_has_binding_1") r707 rfl _ _ _)
-  | red_spec_env_record_create_mutable_binding => exact .other (out3 (k := "spec_env_record_create_mutable_binding") r695 rfl _ _ _)
-  | red_spec_env_record_create_mutable_binding_1_decl_indom => exact .other (out4 (k := "spec_env_record_create_mutable_binding_1") r696 rfl _ _ _ _)
-  | red_spec_env_record_create_mutable_binding_1_object => exact .other (out4 (k := "spec_env_record_create_mutable_binding_1") r696 rfl _ _ _ _)
+  | red_spec_env_record_create_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 =>
+    exact .red_spec_env_record_create_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 h0 h1
+  | red_spec_env_record_create_mutable_binding_1_decl_indom v0 v1 v2 v3 v4 v5 v6 h0 h1 =>
+    exact .red_spec_env_record_create_mutable_binding_1_decl_indom v0 v1 v2 v3 v4 v5 v6 h0 h1
+  | red_spec_env_record_create_mutable_binding_1_object v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact .red_spec_env_record_create_mutable_binding_1_object v0 v1 v2 v3 v4 v5 v6 v7 v8
   | red_spec_env_record_create_mutable_binding_obj_2 => exact .other (out5 (k := "spec_env_record_create_mutable_binding_2") r697 rfl _ _ _ _ _)
   | red_spec_env_record_create_mutable_binding_obj_3 => exact .other (out1 (k := "spec_env_record_create_mutable_binding_3") r698 rfl _)
-  | red_spec_env_record_set_mutable_binding => exact .other (out4 (k := "spec_env_record_set_mutable_binding") r711 rfl _ _ _ _)
-  | red_spec_env_record_set_mutable_binding_1_decl_mutable => exact .other (out5 (k := "spec_env_record_set_mutable_binding_1") r712 rfl _ _ _ _ _)
-  | red_spec_env_record_set_mutable_binding_1_decl_non_mutable => exact .other (out5 (k := "spec_env_record_set_mutable_binding_1") r712 rfl _ _ _ _ _)
-  | red_spec_env_record_set_mutable_binding_1_object => exact .other (out5 (k := "spec_env_record_set_mutable_binding_1") r712 rfl _ _ _ _ _)
+  | red_spec_env_record_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
+    exact .red_spec_env_record_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 h0
+  | red_spec_env_record_set_mutable_binding_1_decl_mutable v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1 =>
+    exact .red_spec_env_record_set_mutable_binding_1_decl_mutable v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1
+  | red_spec_env_record_set_mutable_binding_1_decl_non_mutable v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1 =>
+    exact .red_spec_env_record_set_mutable_binding_1_decl_non_mutable v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1
+  | red_spec_env_record_set_mutable_binding_1_object v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact .red_spec_env_record_set_mutable_binding_1_object v0 v1 v2 v3 v4 v5 v6 v7 v8
   | red_spec_env_record_get_binding_value => exact .other (out3 (k := "spec_env_record_get_binding_value") r703 rfl _ _ _)
   | red_spec_env_record_get_binding_value_1_decl_uninitialized => exact .other (out4 (k := "spec_env_record_get_binding_value_1") r704 rfl _ _ _ _)
   | red_spec_env_record_get_binding_value_1_decl_initialized => exact .other (out4 (k := "spec_env_record_get_binding_value_1") r704 rfl _ _ _ _)
@@ -106,15 +113,22 @@ theorem execution17 {cfg : Input} {g xs} (h : Execution.Family17 cfg g xs) :
   | red_spec_env_record_has_binding => exact .other (out2 (k := "spec_env_record_has_binding") r706 rfl _ _)
   | red_spec_env_record_has_binding_1_decl => exact .other (out3 (k := "spec_env_record_has_binding_1") r707 rfl _ _ _)
   | red_spec_env_record_has_binding_1_object => exact .other (out3 (k := "spec_env_record_has_binding_1") r707 rfl _ _ _)
-  | red_spec_env_record_create_mutable_binding => exact .other (out3 (k := "spec_env_record_create_mutable_binding") r695 rfl _ _ _)
-  | red_spec_env_record_create_mutable_binding_1_decl_indom => exact .other (out4 (k := "spec_env_record_create_mutable_binding_1") r696 rfl _ _ _ _)
-  | red_spec_env_record_create_mutable_binding_1_object => exact .other (out4 (k := "spec_env_record_create_mutable_binding_1") r696 rfl _ _ _ _)
+  | red_spec_env_record_create_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 =>
+    exact .red_spec_env_record_create_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 h0 h1
+  | red_spec_env_record_create_mutable_binding_1_decl_indom v0 v1 v2 v3 v4 v5 v6 h0 h1 =>
+    exact .red_spec_env_record_create_mutable_binding_1_decl_indom v0 v1 v2 v3 v4 v5 v6 h0 h1
+  | red_spec_env_record_create_mutable_binding_1_object v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact .red_spec_env_record_create_mutable_binding_1_object v0 v1 v2 v3 v4 v5 v6 v7 v8
   | red_spec_env_record_create_mutable_binding_obj_2 => exact .other (out5 (k := "spec_env_record_create_mutable_binding_2") r697 rfl _ _ _ _ _)
   | red_spec_env_record_create_mutable_binding_obj_3 => exact .other (out1 (k := "spec_env_record_create_mutable_binding_3") r698 rfl _)
-  | red_spec_env_record_set_mutable_binding => exact .other (out4 (k := "spec_env_record_set_mutable_binding") r711 rfl _ _ _ _)
-  | red_spec_env_record_set_mutable_binding_1_decl_mutable => exact .other (out5 (k := "spec_env_record_set_mutable_binding_1") r712 rfl _ _ _ _ _)
-  | red_spec_env_record_set_mutable_binding_1_decl_non_mutable => exact .other (out5 (k := "spec_env_record_set_mutable_binding_1") r712 rfl _ _ _ _ _)
-  | red_spec_env_record_set_mutable_binding_1_object => exact .other (out5 (k := "spec_env_record_set_mutable_binding_1") r712 rfl _ _ _ _ _)
+  | red_spec_env_record_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
+    exact .red_spec_env_record_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 h0
+  | red_spec_env_record_set_mutable_binding_1_decl_mutable v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1 =>
+    exact .red_spec_env_record_set_mutable_binding_1_decl_mutable v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1
+  | red_spec_env_record_set_mutable_binding_1_decl_non_mutable v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1 =>
+    exact .red_spec_env_record_set_mutable_binding_1_decl_non_mutable v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1
+  | red_spec_env_record_set_mutable_binding_1_object v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact .red_spec_env_record_set_mutable_binding_1_object v0 v1 v2 v3 v4 v5 v6 v7 v8
   | red_spec_env_record_get_binding_value => exact .other (out3 (k := "spec_env_record_get_binding_value") r703 rfl _ _ _)
   | red_spec_env_record_get_binding_value_1_decl_uninitialized => exact .other (out4 (k := "spec_env_record_get_binding_value_1") r704 rfl _ _ _ _)
   | red_spec_env_record_get_binding_value_1_decl_initialized => exact .other (out4 (k := "spec_env_record_get_binding_value_1") r704 rfl _ _ _ _)
@@ -134,8 +148,10 @@ theorem reference18 {cfg : Input} {g xs} (h : Family18 cfg g xs) :
   | red_spec_env_record_implicit_this_value_1_object => exact .other (out2 (k := "spec_env_record_implicit_this_value_1") r709 rfl _ _)
   | red_spec_env_record_create_immutable_binding => exact .other (out2 (k := "spec_env_record_create_immutable_binding") r694 rfl _ _)
   | red_spec_env_record_initialize_immutable_binding => exact .other (out3 (k := "spec_env_record_initialize_immutable_binding") r710 rfl _ _ _)
-  | red_spec_env_record_create_set_mutable_binding => exact .other (out5 (k := "spec_env_record_create_set_mutable_binding") r699 rfl _ _ _ _ _)
-  | red_spec_env_record_create_set_mutable_binding_1 => exact .other (out5 (k := "spec_env_record_create_set_mutable_binding_1") r700 rfl _ _ _ _ _)
+  | red_spec_env_record_create_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact .red_spec_env_record_create_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 v8
+  | red_spec_env_record_create_set_mutable_binding_1 v0 v1 v2 v3 v4 v5 v6 v7 =>
+    exact .red_spec_env_record_create_set_mutable_binding_1 v0 v1 v2 v3 v4 v5 v6 v7
   | red_spec_entering_eval_code => exact .other (out3 (k := "spec_entering_eval_code") r686 rfl _ _ _)
   | red_spec_entering_eval_code_1 => exact .other (out3 (k := "spec_entering_eval_code_1") r687 rfl _ _ _)
   | red_spec_entering_eval_code_2 => exact .other (out2 (k := "spec_entering_eval_code_2") r688 rfl _ _)
@@ -162,8 +178,10 @@ theorem execution18 {cfg : Input} {g xs} (h : Execution.Family18 cfg g xs) :
   | red_spec_env_record_implicit_this_value_1_object => exact .other (out2 (k := "spec_env_record_implicit_this_value_1") r709 rfl _ _)
   | red_spec_env_record_create_immutable_binding => exact .other (out2 (k := "spec_env_record_create_immutable_binding") r694 rfl _ _)
   | red_spec_env_record_initialize_immutable_binding => exact .other (out3 (k := "spec_env_record_initialize_immutable_binding") r710 rfl _ _ _)
-  | red_spec_env_record_create_set_mutable_binding => exact .other (out5 (k := "spec_env_record_create_set_mutable_binding") r699 rfl _ _ _ _ _)
-  | red_spec_env_record_create_set_mutable_binding_1 => exact .other (out5 (k := "spec_env_record_create_set_mutable_binding_1") r700 rfl _ _ _ _ _)
+  | red_spec_env_record_create_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact .red_spec_env_record_create_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 v8
+  | red_spec_env_record_create_set_mutable_binding_1 v0 v1 v2 v3 v4 v5 v6 v7 =>
+    exact .red_spec_env_record_create_set_mutable_binding_1 v0 v1 v2 v3 v4 v5 v6 v7
   | red_spec_entering_eval_code => exact .other (out3 (k := "spec_entering_eval_code") r686 rfl _ _ _)
   | red_spec_entering_eval_code_1 => exact .other (out3 (k := "spec_entering_eval_code_1") r687 rfl _ _ _)
   | red_spec_entering_eval_code_2 => exact .other (out2 (k := "spec_entering_eval_code_2") r688 rfl _ _)

@@ -20,5 +20,5 @@ build_proof JTotalAudit
 cp JTotalAudit.log totality.audit
 build_proof JCheckedAudit
 cp JCheckedAudit.log checked.audit
-python3 build_extensions.py audit_decls erase_audit erase_execution \
-  flow_audit preservation_audit sites_proofs
+python3 build_extensions.py audit_decls erase_audit erase_execution restore_rules \
+  flow_audit preservation_audit sites_proofs models

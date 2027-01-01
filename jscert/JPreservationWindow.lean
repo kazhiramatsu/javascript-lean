@@ -16,7 +16,13 @@ def watch : String → Bool
   | "expr_this" | "expr_literal" | "stat_debugger" | "stat_break" | "stat_continue"
   | "stat_return" | "stat_return_1" | "stat_throw" | "stat_throw_1" | "stat_expr"
   | "stat_expr_1" | "spec_get_value" | "spec_expr_get_value" | "spec_expr_get_value_1"
-  | "prog_intro" | "spec_returns" | "stat_try_5" => true
+  | "prog_intro" | "spec_returns" | "stat_try_5"
+  | "spec_env_record_create_mutable_binding"
+  | "spec_env_record_create_mutable_binding_1"
+  | "spec_env_record_create_set_mutable_binding"
+  | "spec_env_record_create_set_mutable_binding_1"
+  | "spec_env_record_set_mutable_binding"
+  | "spec_env_record_set_mutable_binding_1" => true
   | _ => false
 
 def head : Judgment → String

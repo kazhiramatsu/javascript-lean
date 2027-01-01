@@ -183,7 +183,9 @@ def rows_with_proofs(rows):
         witness = WITNESS.get(name, {})
         er.require(set(witness) == set(p.values)-set(inputs), name + ": binder change")
         p.witness = witness
-        p.args = [witness.get(v,v) for v in p.values]
+        # Keep these typed arguments separate from the raw slot proofs
+        # installed by Proof.fill when emitting the signed-zero clauses.
+        p.typed_args = [witness.get(v,v) for v in p.values]
         if name in PROOF:
             p.rest = PROOF[name]
         else:
@@ -199,13 +201,15 @@ def rows_with_proofs(rows):
 
 
 def branch(p):
+    er.require(p.typed_args == [p.witness.get(v,v) for v in p.values],
+               p.name + ": typed argument mismatch")
     goal = ".inl (.use" + p.family + " (Typed." + p.family + "." + p.name + " " + \
-           " ".join([*p.args, *p.rest]) + "))"
+           " ".join([*p.typed_args, *p.rest]) + "))"
     lines = ["  | " + p.name + " " + " ".join(p.pattern) + " =>"]
     if p.name not in ZERO:
         return [*lines, "    exact " + goal]
     i, y = ZERO[p.name]
-    args = " ".join([*p.args, "a", "b", *p.rest[1:]])
+    args = " ".join([*p.typed_args, "a", "b", *p.rest[1:]])
     return [*lines,
             f"    rcases compared_zero (i := {i}) (x := {y}) h0 with eq | ⟨a,b⟩",
             "    · exact " + goal,

@@ -88,8 +88,13 @@ fresh allocation. See `Heap.initial_invariant` and
 `erase-rules.csv` records the typed-to-raw obligations for all constructors.
 866 reuse the literal raw rule and 72 require a supplement. The forward
 proofs record binder constraints, coercions and child evidence explicitly.
-They are about Lean judgments. Equivalence with the Coq development and
-the reverse direction are open. The heap-aware preservation proofs use a
+The reverse inventory in `restore-rules.csv` uses the same partition.
+`Restore.reverseChecked` needs a domain closed under local restoration and
+entry evidence. `Restore.exactChecked` also uses the typed goal. Merely
+checking the raw term cannot supply these hypotheses. For example,
+`Restore` includes negative controls for missing indices and a code unit
+of 65536. Equivalence with the Coq development is open.
+The heap-aware preservation proofs use a
 projection of the judgments onto selected command tags. Each projected
 case has a proof for the original and the repaired execution relation.
 
@@ -101,6 +106,14 @@ The generator now transports both sides with the existing payload evidence
 in seven affected rules. The 866/72 partition and premises have not changed.
 The extension builder follows imports and finishes independent branches
 when one fails. Replay fails on any missing or unsuccessful module.
+
+[Run 53101884997](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53101884997)
+checked the cast fix on `c902709fce8740641be5b6a885c672b7d5ace4c9`
+and failed on two independent pages, `JExecutionEraseD.lean:71` and
+`JExecutionEraseG.lean:45` in `jscert/run.5ttCo1`. A raw proof step had
+overwritten the typed arguments used in two generated negative-zero
+proofs. The generator now keeps both argument lists separate and checks
+for this substitution.
 
 The projection in `erase-execution.csv` handles all 938 rows. Two numeric
 branches can reach an actual negative-zero discrepancy. The theorem
@@ -126,6 +139,21 @@ locations and keys. For a getter the JSCert call derivation is a separate
 premise. `JFlowFinally.lean` proves both directions for completed cleanup
 runs and Test262 control flow. `JFlowSource.lean` compares a source-bound
 throwing finalizer with the corrected typed rules.
+
+## Model registry
+
+The replay checks the pinned Test262 harness and Rust profile list. The
+`models.csv` ledger has 2,229 registrations, linked to 1,710 distinct
+primary judgments in `model-judgments.csv`. These counts measure harness
+entries and reused judgments, independent of the number of passing files.
+The 19 parse rejections prove an isolated violation, an unchanged state
+and absence of requests before any continuation. The assertion and class
+profiles expose local executions. The latter retains the class store and
+supports a subsequent property observation. These 21 projections do not
+extend to all modules. The other 2,208 registrations are inventory only.
+`JModelPipeline.lean` binds parser evidence for an exact source to an
+arbitrary continuation. A parse failure without a violation witness
+blocks verification.
 
 The next obligations are remaining call-site domains, preservation,
 runtime progress, semantic correspondence and profile coverage. The

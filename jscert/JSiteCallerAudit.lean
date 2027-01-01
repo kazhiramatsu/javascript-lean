@@ -1,0 +1,19 @@
+import JSiteCallerExamples
+#print axioms JsProof.JSCert.Typed.CallerSite.dispatched
+#print axioms JsProof.JSCert.Typed.CallerSite.strict_eq
+#print axioms JsProof.JSCert.Typed.CallerSite.exact_body
+#print axioms JsProof.JSCert.Typed.CallerSite.incomplete
+#print axioms JsProof.JSCert.Typed.CallerSite.nonobject
+#print axioms JsProof.JSCert.Typed.CallerSite.miss
+#print axioms JsProof.JSCert.Typed.CallerSite.lookup
+#print axioms JsProof.JSCert.Typed.CallerSite.preserved
+#print axioms JsProof.JSCert.Typed.CallerSite.typed
+#print axioms JsProof.JSCert.Typed.CallerSite.primitive_miss
+#print axioms JsProof.JSCert.Typed.CallerSite.forged
+#print axioms JsProof.JSCert.Typed.CallerSite.finishBlank
+#print axioms JsProof.JSCert.Typed.CallerSite.blankReturn
+#print axioms JsProof.JSCert.Typed.CallerSite.callerKey
+#print axioms JsProof.JSCert.Typed.CallerSite.enter
+#print axioms JsProof.JSCert.Typed.CallerSite.primitivePath
+#print axioms JsProof.JSCert.Typed.CallerSite.intermediate
+#print axioms JsProof.JSCert.Typed.CallerSite.initialPath

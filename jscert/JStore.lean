@@ -53,6 +53,23 @@ def ownKeys (s l xs : T) (enumerable : Bool) : T :=
   | _ => no
 def callSlot (s v : T) := if v.ty == "object" then slot (getObj s v) "object_call_" else absent
 def objTest (s l : T) (k : String) (v : T) := flag (slot (getObj s l) k == v)
+/-- JsCommon.v, spec_function_get_error_case first requires an object.
+A primitive or missing location provides no function body. In particular
+we never project a slot from a "dangling" lookup or a non-object. -/
+def callerCode (s v : T) : T :=
+  match v with
+  | .val (.object _) =>
+    match getKey (s.atN 0) v with
+    | .node "object" [.obj _,_,m] => getKey m (atom "object_code_")
+    | _ => absent
+  | _ => absent
+
+/-- Some body → its program → the program's strict flag. A missing
+component means no match, without generating a failed index read. -/
+def callerStrict (code : T) : Bool :=
+  code.tag == "Some" &&
+    (((code.args[0]?.bind fun body => body.args[0]?).bind fun prog => prog.args[0]?) == some yes)
+
 def heapOps : String → List T → Option T
   | "object_new", [p,c] => some (newObject p c)
   | "object_binds", [s,l,o] => some (flag (getObj s l == o))
@@ -114,8 +131,7 @@ def heapOps : String → List T → Option T
     | "bool" => "boolean"
     | t => t))
   | "spec_function_get_error_case", [s,x,v] =>
-    let code := slot (getObj s v) "object_code_"
-    some (flag (x == text "caller" && code.tag == "Some" && ((code.atN 0).atN 0).atN 0 == yes))
+    some (flag (x == text "caller" && callerStrict (callerCode s v)))
   | _,_ => none
 
 def refs : String → List T → Option T

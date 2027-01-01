@@ -1,0 +1,305 @@
+"""Reconstruct Test262 proof registrations from the pinned checker.
+
+These registrations are separate from the three Rust contract profiles.
+A source link or declaration match alone earns no execution credit.
+"""
+from collections import Counter
+import csv
+from dataclasses import dataclass
+from hashlib import sha256
+from io import StringIO
+from pathlib import Path
+import re
+import sys
+from types import SimpleNamespace
+
+import audit_decls
+
+BASE = Path(__file__).resolve().parent
+PIN = {
+    "src/profile.rs": "20fea60e3305fa7e5d34c069ad3e6226ff06f64bbd6468fb159224b6faca2d38",
+    "test262/check.mjs": "2829dffd921b2eac93c4ae7c50e97aec6c089cc5ff49d2a9506fd54352526087",
+}
+UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRejects")
+AUDIT = "JModelAudit"
+NAMESPACE = "JsProof.JSCert.Registered."
+EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
+SHARED = {1: 1329, 2: 278, 3: 74, 4: 25, 5: 3, 7: 1}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+@dataclass(frozen=True)
+class Registration:
+    name: str
+    line: int
+    template: str
+    phase: str
+    checks: tuple[str, ...]
+    goals: tuple[str, ...]
+    options: str
+    judgment: str
+    sha: str
+
+
+def registration(root, name, line, config):
+    terms = dict(re.findall(r'(\w+): "([^"]+)"', config))
+    phase = terms["phase"]
+    template = terms.get("template") or ("Runtime" if phase == "runtime" else "Negative")
+    require(re.fullmatch(r"\w+", template), "unexpected template name")
+    file = root / "test262" / (template + ".lean")
+    data = file.read_bytes()
+    src = data.decode()
+    if "namespace" in terms:
+        require(template == "Negative", "unknown namespace substitution")
+        src = src.replace("Negative.", terms["namespace"] + ".")
+    checks = tuple(re.findall(r"^#print axioms Case0\.(\w+)$", src, re.M))
+    require(checks and len(checks) == len(set(checks)), f"{name}: audit missing or repeated")
+    goals = []
+    for check in checks:
+        found = re.findall(r"^theorem «?" + check + r"»?\s*:\s*(.*?)\s*(?::=|^\s*\|)",
+                           src, re.M | re.S)
+        require(len(found) == 1, f"{name}: cannot resolve audited theorem {check}")
+        goals.append(" ".join(found[0].split()))
+    # The first audit is the primary conclusion. Record all auxiliary
+    # conclusions separately, including queue and reaction observations.
+    key = re.search(r"\b[A-Z]\w*(?:\.\w+)+", goals[0].split("→")[-1])
+    require(key is not None, f"missing primary judgment in {name}")
+    return Registration(name, line, template, phase, checks, tuple(goals),
+                        " ".join(config.split()), key[0], sha256(data).hexdigest())
+
+
+def registry(root):
+    for name, digest in PIN.items():
+        require(sha256((root / name).read_bytes()).hexdigest() == digest,
+                f"unexpected pinned file {name}")
+    profiles = (root / "src/profile.rs").read_text().split("pub enum Profile {")[1].split("}")[0]
+    require(profiles.split() == ["BigInt,", "Values,", "Descent,"], "unexpected Rust profiles")
+    driver = (root / "test262/check.mjs").read_text()
+    begin = driver.index("\nconst profiles = {\n") + len("\nconst profiles = {\n")
+    end = driver.index("\n};", begin)
+    rows = []
+    cursor = begin
+    lineno = 1 + driver.count("\n", 0, begin)
+    last = begin
+    for m in re.finditer(r"^  (\w+): \{([^{}]*)\},?", driver[begin:end], re.M):
+        require(not driver[cursor:begin+m.start()].strip(), "skipped registration text")
+        lineno += driver.count("\n", last, begin + m.start())
+        line = lineno
+        last = begin + m.start()
+        rows.append(registration(root, m[1], line, m[2]))
+        cursor = begin + m.end()
+    require(not driver[cursor:end].strip(), "registration tail")
+    require(len(rows) == len(set(r.name for r in rows)) == 2229, "profile coverage")
+    require(len(set(r.template for r in rows)) == 2111, "template coverage")
+    require(Counter(r.phase for r in rows) == EXPECTED, "phase totals")
+    require(Counter(Counter(r.judgment for r in rows).values()) == SHARED, "alias histogram")
+    return rows
+
+
+def definitions(root, keys):
+    entries = {}
+    endings = {k.split(".")[-1] for k in keys}
+    referenced = re.compile(r"\b(?:" + "|".join(sorted(endings)) + r")\b")
+    for path in sorted((root / "lean").glob("*.lean")):
+        text = path.read_text()
+        if not referenced.search(text):
+            continue
+        scopes = []
+        lines = text.splitlines()
+        for i, line in enumerate(lines):
+            if m := re.fullmatch(r"(namespace|section)\s+([\w.]+)\s*", line):
+                scopes.append(m[2] if m[1] == "namespace" else "")
+            elif m := re.fullmatch(r"end\s+([\w.]+)\s*", line):
+                if scopes and scopes[-1] in (m[1], ""):
+                    scopes.pop()
+            elif m := re.match(r"^(?:@\[[^\]]*\]\s*)?(?:noncomputable\s+)?"
+                               r"(?:def|structure|inductive|abbrev|class)\s+([\w.]+)", line):
+                ns = ".".join(x for x in [*scopes, m[1]] if x)
+                key = ns.removeprefix("JsProof.Test262.")
+                if key not in keys:
+                    continue
+                require(key not in entries, f"ambiguous judgment: {key}")
+                body = [line]
+                for child in lines[i+1:]:
+                    if child and not child.startswith((" ", "|")):
+                        break
+                    if child.strip():
+                        body.append(child)
+                entries[key] = (path.stem, i+1, " ".join(" ".join(body).split()))
+    require(len(entries) == 1710 and entries.keys() == keys,
+            f"judgment inventory missing {keys - entries.keys()}")
+    return entries
+
+
+def reject_rule(r):
+    ns = r.judgment.removesuffix(".SyntaxError")
+    require(ns.startswith("Negative") and r.judgment.endswith(".SyntaxError"),
+            f"rejection judgment mismatch {r.name}")
+    raw = r.name in ("rawErrors", "moduleErrors")
+    args = "src" if raw else "strict src"
+    claim = "use target" if r.name == "assignment" else "claim"
+    parameters = "{src : String}" if raw else "{strict : Bool} {src : String}"
+    goal = "String → Prop" if raw else "Bool → String → Prop"
+    inputs = "s" if raw else "mode s"
+    permits = claim if raw else "mode " + claim
+    return f"""
+theorem rejects_{r.name} {parameters}
+    (h : {ns}.rejects {args} = true) :
+    Rejected ({ns}.SyntaxError {args}) ({ns}.rejects {args}) ∧
+    ∀ grammar : {goal},
+      (∀ {inputs} {claim}, grammar {inputs} →
+        {ns}.Isolated {inputs} {claim} → {ns}.Permitted {permits}) →
+      ¬ grammar {args} := by
+  have bad := {ns}.rejects_sound h
+  exact ⟨rejected h bad, bad.excludes⟩
+"""
+
+
+def rejection_proofs(rows, defs):
+    rejects = [r for r in rows if r.phase == "parse"]
+    src = "-- Generated by models.py. All 19 parse rejections.\nimport JModelPipeline\n"
+    src += "".join(f"import {defs[r.judgment][0]}\n" for r in rejects)
+    src += """
+set_option Elab.async false
+set_option backward.match.sparseCases false
+namespace JsProof.JSCert.Registered
+open Test262
+"""
+    return src + "".join(map(reject_rule, rejects)) + "\nend JsProof.JSCert.Registered\n"
+
+
+def mapped(r):
+    if r.phase == "parse":
+        return "screen", NAMESPACE + "rejects_" + r.name, (
+            "isolated violation; excludes any grammar satisfying the necessary condition; no evaluation"), (
+            "the grammar must entail the local Permitted rule")
+    if r.judgment == "Positive.Pass":
+        return "assertions", NAMESPACE + "Assertions.positive", (
+            "all closed assertions pass; caller state unchanged"), (
+            "fresh synchronous intrinsics and assertion bindings")
+    if r.judgment == "Classes.Pass":
+        return "class-store", NAMESPACE + "ClassProgram.class_pass", (
+            "declarations and statements pass in order; final Store and private memory retained"), (
+            "initial class store; existential execution budget and a successful derivation")
+    return "", "", "", ""
+
+
+def input_kind(r, source):
+    if r.phase == "parse":
+        return "raw" if r.name == "rawErrors" else ("module" if r.name == "moduleErrors" else "script")
+    if "graph" in r.goals[0]:
+        return "source graph"
+    if "LexedWith" in source or "Lexed " in source:
+        return "script lexer"
+    if "headerOK " in source:
+        return "script spelling"
+    return "profile-specific source"
+
+
+def table(rows):
+    target = StringIO()
+    writer = csv.DictWriter(target, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return target.getvalue()
+
+
+def ledgers(rows, definitions):
+    counts = Counter(r.judgment for r in rows)
+    records = []
+    for row in rows:
+        unit, ln, source = definitions[row.judgment]
+        common, theorem, observation, pre = mapped(row)
+        phase = dict(parse="rejection", runtime="exception", resolution="link", positive="evaluation")[row.phase]
+        records.append(dict(
+            registration=row.name, registration_line=row.line, phase=row.phase,
+            required_stage=phase, template=row.template, template_sha256=row.sha,
+            judgment=row.judgment, shared=counts[row.judgment], unit=unit, line=ln,
+            input=input_kind(row, source), arguments=row.options,
+            template_audits=" | ".join(row.checks), goals=" | ".join(row.goals),
+            common_judgment=common, observation=observation, premises=pre, theorem=theorem,
+            scope="local" if theorem else "inventory",
+            remaining={"screen": "connection to the complete language grammar",
+                       "class-store": "extension to arbitrary pre-existing JS realms",
+                       "assertions": "extension to user-defined intrinsics",
+                       "": "no translation of this profile to the common machine"}[common]))
+    groups = []
+    for name in sorted(counts):
+        unit, line, declaration = definitions[name]
+        aliases = [r.name for r in rows if r.judgment == name]
+        groups.append(dict(judgment=name, unit=unit, line=line,
+                           count=len(aliases), registrations=" ".join(aliases),
+                           declaration=declaration))
+    return {"models.csv": table(records), "model-judgments.csv": table(groups)}
+
+
+def build(root):
+    rows = registry(root)
+    defs = definitions(root, set(r.judgment for r in rows))
+    artifacts = ledgers(rows, defs)
+    artifacts["JModelRejects.lean"] = rejection_proofs(rows, defs)
+    return artifacts
+
+
+def public():
+    names = [name for unit in UNITS for name in audit_decls.public(unit)]
+    require(len(set(names)) == len(names), "duplicate model theorem")
+    return names
+
+
+def render():
+    return ("".join(f"import {unit}\n" for unit in UNITS)
+            + "".join(f"#print axioms {name}\n" for name in public()))
+
+
+def verify_tables(ledger, judgments, names):
+    entries = list(csv.DictReader(StringIO(ledger)))
+    groups = list(csv.DictReader(StringIO(judgments)))
+    require(len(entries) == len(set(e["registration"] for e in entries)) == 2229,
+            "registration count")
+    require(len(groups) == len(set(g["judgment"] for g in groups)) == 1710, "judgment count")
+    require(Counter(e["phase"] for e in entries) == EXPECTED, "phase totals")
+    require(Counter(int(g["count"]) for g in groups) == SHARED, "alias counts")
+    index = {g["judgment"]: g for g in groups}
+    for row in entries:
+        g = index[row["judgment"]]
+        require((row["unit"], row["line"], row["shared"]) == (g["unit"], g["line"], g["count"])
+                and row["registration"] in g["registrations"].split(), "judgment link")
+        expect = mapped(SimpleNamespace(name=row["registration"], phase=row["phase"],
+                                         judgment=row["judgment"]))
+        require(expect == tuple(row[k] for k in ("common_judgment", "theorem", "observation", "premises")),
+                "projection uses a different judgment")
+        require(not row["theorem"] or row["theorem"] in names, "unknown projection theorem")
+        require((row["scope"] == "local") == bool(row["theorem"]), "wrong proof scope")
+        require(row["scope"] in ("local", "inventory"), "unverified execution claim")
+    counts = Counter(e["common_judgment"] for e in entries)
+    require(counts["screen"] == 19 and counts["class-store"] == 1
+            and counts["assertions"] == 1 and counts[""] == 2208, "program adapters")
+    return counts
+
+
+def check(audit):
+    require(Path(AUDIT + ".lean").read_text() == render(), "model audit differs")
+    names = public()
+    audit_decls.exact(audit, AUDIT + ".log", names)
+    counts = verify_tables(Path("models.csv").read_text(),
+                           Path("model-judgments.csv").read_text(), set(names))
+    print("registered models 2229, distinct judgments 1710, projections", counts)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["modules"]:
+        print(*UNITS, AUDIT, sep="\n")
+    elif len(sys.argv) == 2:
+        files = build(Path(sys.argv[1]))
+        for file, data in files.items():
+            (BASE / file).write_text(data)
+        (BASE / (AUDIT + ".lean")).write_text(render())
+        print("registered models", verify_tables(files["models.csv"],
+              files["model-judgments.csv"], set(public())))
+    else:
+        raise ValueError("expected pinned javascript-lean root or modules")

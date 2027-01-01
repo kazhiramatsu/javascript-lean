@@ -68,8 +68,8 @@ theorem family16 {cfg : Input} {g xs}
     exact .inl (.useFamily16 (Typed.Family16.red_spec_object_define_own_prop_array_3d v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 (unequalLength h0)))
   | red_spec_object_define_own_prop_array_3e v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 h0 h1 =>
     rcases compared_zero (i := v4) (x := v5) h0 with eq | ⟨a,b⟩
-    · exact .inl (.useFamily16 (Typed.Family16.red_spec_object_define_own_prop_array_3e (bind cfg s0) (bind cfg s1) (bind cfg s2) (bind cfg s3) (bind cfg s4) (bind cfg s5) (bind cfg s6) (bind cfg s7) (bind cfg s8) (bind cfg s9) (bind cfg s10) (bind cfg s11) eq h1))
-    · exact .inr (.red_spec_object_define_own_prop_array_3e (bind cfg s0) (bind cfg s1) (bind cfg s2) (bind cfg s3) (bind cfg s4) (bind cfg s5) (bind cfg s6) (bind cfg s7) (bind cfg s8) (bind cfg s9) (bind cfg s10) (bind cfg s11) a b h1)
+    · exact .inl (.useFamily16 (Typed.Family16.red_spec_object_define_own_prop_array_3e v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 eq h1))
+    · exact .inr (.red_spec_object_define_own_prop_array_3e v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 a b h1)
   | red_spec_object_define_own_prop_array_3f v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 =>
     exact .inl (.useFamily16 (Typed.Family16.red_spec_object_define_own_prop_array_3f v0 v1 v2 v3 v4 v5 v6 v7 v8 h0))
   | red_spec_object_define_own_prop_array_3g v0 v1 v2 v3 v4 v5 v6 v7 v8 _ h1 =>

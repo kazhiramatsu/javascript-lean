@@ -45,7 +45,10 @@ jobs:
           ref: ${{ env.JS_COMMIT }}
           persist-credentials: false
           path: snapshots/js
-          sparse-checkout: lean
+          sparse-checkout: |
+            lean
+            src
+            test262
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: jscert/jscert

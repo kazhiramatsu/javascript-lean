@@ -37,6 +37,14 @@ import JPreservationFinally
 import JPreservationCompose
 import JPreservationOverride
 import JPreservationControlUse
+import JPreservationBinding
+import JPreservationBindOps
+import JPreservationBindPlan
+import JPreservationBindCreate
+import JPreservationBindAssign
+import JPreservationBindRun
+import JPreservationBindTyped
+import JPreservationBindExists
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -330,3 +338,85 @@ import JPreservationControlUse
 #print axioms JsProof.JSCert.Typed.Invariant.Control.Effect.of_segment
 #print axioms JsProof.JSCert.Typed.Invariant.Control.finally_exact
 #print axioms JsProof.JSCert.Typed.Invariant.Control.initial_repair
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.put_twice
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.replace_cell
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.binding
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.written_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.opened_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.opened_read
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.written_read
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.written_lookup
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.written_distinct
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.written_frame
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.lexical
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.scoped_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.scoped_receiver
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.index_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.chain_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.four_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.five_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.quad
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.quint
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.fixed_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.undef_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.cell_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.decl_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.decl_node
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.decl_same
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.decl_ne_object
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.default_false
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.fixed_binding
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.fixed_mutable
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.not_bound
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.read_env
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.read_cell
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.reads_env
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.reads_cell
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.write_new
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.write_assigned
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.void_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.void_input
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.open_state
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.init_state
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.finish
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.init_ctx
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.catch_ctx
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.created_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.output_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Stage.inj
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Stage.watched
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.onStage
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.outside
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.not_abrupt
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.no_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.none_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.nil_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.flag_false
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.flag_skip
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.none_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.undefined_value
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.create_action
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.declare_action
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.declare_not_object
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.start_action
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.created_action
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.store_action
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.assign_action
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.assign_not_frozen
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.assign_not_object
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.verified
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.requested
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.lex
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.alloc_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.has_scope
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.caught
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.has_context
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.has_init
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.has_cell
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.has_written
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.Ready.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.create_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.store_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.initial_command
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.bind_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Catch.bind_iff

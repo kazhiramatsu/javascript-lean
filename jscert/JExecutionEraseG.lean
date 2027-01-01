@@ -42,8 +42,8 @@ theorem family30 {cfg : Input} {g xs}
     exact .inl (.useFamily30 (Typed.Family30.red_spec_call_array_new_single_prim_number v0 v1 v2 v3 v4 v5 v6 h0))
   | red_spec_call_array_new_single_number_correct v0 v1 v2 v3 v4 v5 v6 h0 =>
     rcases compared_zero (i := v5) (x := v4) h0 with eq | ⟨a,b⟩
-    · exact .inl (.useFamily30 (Typed.Family30.red_spec_call_array_new_single_number_correct (bind cfg s0) (bind cfg s1) (bind cfg s2) (bind cfg s3) (bind cfg s4) (bind cfg s5) (bind cfg s6) eq))
-    · exact .inr (.red_spec_call_array_new_single_number_correct (bind cfg s0) (bind cfg s1) (bind cfg s2) (bind cfg s3) (bind cfg s4) (bind cfg s5) (bind cfg s6) a b)
+    · exact .inl (.useFamily30 (Typed.Family30.red_spec_call_array_new_single_number_correct v0 v1 v2 v3 v4 v5 v6 eq))
+    · exact .inr (.red_spec_call_array_new_single_number_correct v0 v1 v2 v3 v4 v5 v6 a b)
   | red_spec_call_array_new_single_set_length v0 v1 v2 v3 v4 h0 =>
     exact .inl (.useFamily30 (Typed.Family30.red_spec_call_array_new_single_set_length v0 v1 v2 v3 v4 h0))
   | red_spec_call_array_new_single_number_incorrect v0 v1 v2 v3 v4 v5 v6 h0 =>

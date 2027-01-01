@@ -100,5 +100,11 @@ import erase_execution
 projection = erase_execution.check(audit)
 assert len(projection['erase-execution.csv']) == len(names)
 print("execution erasure rows", len(projection['erase-execution.csv']))
+import restore_rules
+restored = restore_rules.check(audit)
+assert len(restored['restore-rules.csv']) == len(names)
+print("restoration rows", len(restored['restore-rules.csv']))
 import flow_audit
 flow_audit.check(audit)
+import models
+models.check(audit)

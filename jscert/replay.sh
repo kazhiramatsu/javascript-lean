@@ -18,6 +18,11 @@ python3 repair.py
 python3 audit_decls.py
 for f in JOpen{Intro,Audit}.lean JExecution{,Intro,Audit}.lean JRepairAudit.lean repairs.csv JIntro.lean JRules.lean JAudit.lean rules.csv symbols.csv JCatalog.lean JInitial.lean JOut.lean JSpecialize.lean operations.csv JTypes.lean JFunctions.lean JTyped.lean JTIntro.lean JTAudit.lean typed-ops.csv typed-rules.csv; do cmp "$f" "../$f"; done
 export LEAN_PATH="$PWD/out"
+python3 models.py "$repo"
+for f in JModelAudit.lean JModelRejects.lean models.csv model-judgments.csv; do
+  cmp "$f" "../$f"
+done
+python3 test_models.py
 python3 build.py "$repo" >dependencies.log
 for unit in JBase JRules JKernel JIntro JOrdinary CoreSlice JExamples JFinally JData JNumbers JFields JStore JOut JInitial JControl JSyntaxOps JCatalog JConcrete JSpecialize JRegression JTypes JFunctions JTyped JTIntro JTAudit JTChecks JTBridge; do
   echo "$unit"
@@ -39,9 +44,10 @@ for f in audit-rules.csv calls.csv unused-calls.csv execution-calls.csv; do cmp 
 python3 preservation_audit.py
 python3 erase_audit.py
 python3 erase_execution.py
+python3 restore_rules.py --write
 python3 flow_audit.py
 for f in JPreservationAudit.lean JEraseAudit.lean erase-rules.csv \
-    JExecutionEraseAudit.lean erase-execution.csv JFlowAudit.lean; do
+    JExecutionEraseAudit.lean erase-execution.csv JRestoreAudit.lean restore-rules.csv JFlowAudit.lean; do
   cmp "$f" "../$f"
 done
 python3 test_coq.py "$js"

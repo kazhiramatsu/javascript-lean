@@ -58,6 +58,33 @@ inductive Action : Judgment → List Judgment → Prop where
       Action (.expr v0 v1 (F.expr_literal_1 v2) (F.out_ter_2 v0 v3)) []
   | red_spec_returns (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_out) :
       Action (.expr v0 v1 (F.spec_returns_1 v2) v2) []
+  | red_spec_env_record_create_mutable_binding (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_env_loc) (v3 : E .t_string) (v4 : E (.opt .t_bool)) (v5 : E .t_bool) (v6 : E .t_out) (v7 : E .t_env_record) :
+      (v5 = (F.unsome_default_2 (F.false_0) v4)) →
+      (holds (F.env_record_binds_3 v0 v2 v7)) →
+      Action (.expr v0 v1 (F.spec_env_record_create_mutable_binding_3 v2 v3 v4) v6) [(.expr v0 v1 (F.spec_env_record_create_mutable_binding_1_4 v2 v3 v5 v7) v6)]
+  | red_spec_env_record_create_mutable_binding_1_decl_indom (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_env_loc) (v3 : E .t_string) (v4 : E .t_bool) (v5 : E .t_decl_env_record) (v6 : E .t_state) :
+      (¬ (holds (F.decl_env_record_indom_2 v5 v3))) →
+      (v6 = (F.env_record_write_decl_env_5 v0 v2 v3 (F.mutability_of_bool_1 v4) (F.undef_0))) →
+      Action (.expr v0 v1 (F.spec_env_record_create_mutable_binding_1_4 v2 v3 v4 (F.env_record_decl_1 v5)) (F.out_void_1 v6)) []
+  | red_spec_env_record_create_mutable_binding_1_object (v0 : E .t_out) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_env_loc) (v4 : E .t_string) (v5 : E .t_bool) (v6 : E .t_object_loc) (v7 : E .t_bool) (v8 : E .t_out) :
+      Action (.expr v1 v2 (F.spec_env_record_create_mutable_binding_1_4 v3 v4 v5 (F.env_record_object_2 v6 v7)) v8) [(.expr v1 v2 (F.spec_object_has_prop_2 v6 v4) v0), (.expr v1 v2 (F.spec_env_record_create_mutable_binding_2_5 v3 v4 v5 v6 v0) v8)]
+  | red_spec_env_record_set_mutable_binding (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_env_loc) (v3 : E .t_string) (v4 : E .t_value) (v5 : E .t_bool) (v6 : E .t_out) (v7 : E .t_env_record) :
+      (holds (F.env_record_binds_3 v0 v2 v7)) →
+      Action (.expr v0 v1 (F.spec_env_record_set_mutable_binding_4 v2 v3 v4 v5) v6) [(.expr v0 v1 (F.spec_env_record_set_mutable_binding_1_5 v2 v3 v4 v5 v7) v6)]
+  | red_spec_env_record_set_mutable_binding_1_decl_mutable (v0 : E .t_value) (v1 : E .t_mutability) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_env_loc) (v5 : E .t_string) (v6 : E .t_value) (v7 : E .t_bool) (v8 : E .t_decl_env_record) (v9 : E .t_out) :
+      (holds (F.decl_env_record_binds_4 v8 v5 v1 v0)) →
+      (holds (F.mutability_is_mutable_1 v1)) →
+      Action (.expr v2 v3 (F.spec_env_record_set_mutable_binding_1_5 v4 v5 v6 v7 (F.env_record_decl_1 v8)) v9) [(.expr v2 v3 (F.spec_returns_1 (F.out_void_1 (F.env_record_write_decl_env_5 v2 v4 v5 v1 v6))) v9)]
+  | red_spec_env_record_set_mutable_binding_1_decl_non_mutable (v0 : E .t_value) (v1 : E .t_mutability) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_env_loc) (v5 : E .t_string) (v6 : E .t_value) (v7 : E .t_bool) (v8 : E .t_decl_env_record) (v9 : E .t_out) :
+      (holds (F.decl_env_record_binds_4 v8 v5 v1 v0)) →
+      (¬ (holds (F.mutability_is_mutable_1 v1))) →
+      Action (.expr v2 v3 (F.spec_env_record_set_mutable_binding_1_5 v4 v5 v6 v7 (F.env_record_decl_1 v8)) v9) [(.expr v2 v3 (F.spec_error_or_void_2 v7 (F.native_error_type_0)) v9)]
+  | red_spec_env_record_set_mutable_binding_1_object (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_env_loc) (v3 : E .t_string) (v4 : E .t_value) (v5 : E .t_bool) (v6 : E .t_object_loc) (v7 : E .t_bool) (v8 : E .t_out) :
+      Action (.expr v0 v1 (F.spec_env_record_set_mutable_binding_1_5 v2 v3 v4 v5 (F.env_record_object_2 v6 v7)) v8) [(.expr v0 v1 (F.spec_object_put_4 v6 v3 v4 v5) v8)]
+  | red_spec_env_record_create_set_mutable_binding (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_env_loc) (v3 : E .t_string) (v4 : E (.opt .t_bool)) (v5 : E .t_value) (v6 : E .t_bool) (v7 : E .t_out) (v8 : E .t_out) :
+      Action (.expr v0 v1 (F.spec_env_record_create_set_mutable_binding_5 v2 v3 v4 v5 v6) v7) [(.expr v0 v1 (F.spec_env_record_create_mutable_binding_3 v2 v3 v4) v8), (.expr v0 v1 (F.spec_env_record_create_set_mutable_binding_1_5 v8 v2 v3 v5 v6) v7)]
+  | red_spec_env_record_create_set_mutable_binding_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_env_loc) (v4 : E .t_string) (v5 : E .t_value) (v6 : E .t_bool) (v7 : E .t_out) :
+      Action (.expr v1 v2 (F.spec_env_record_create_set_mutable_binding_1_5 (F.out_void_1 v0) v3 v4 v5 v6) v7) [(.expr v0 v2 (F.spec_env_record_set_mutable_binding_4 v3 v4 v5 v6) v7)]
   | red_spec_abort (α : Ty) (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.request α)) (v4 : E .t_out) :
       ((F.out_of_ext_spec_1 v2) = (F.Some_1 v4)) →
       (holds (F.abort_1 v4)) →

@@ -11,6 +11,24 @@ set_option maxHeartbeats 2600000
 set_option maxRecDepth 18000
 set_option backward.match.sparseCases false
 
+private def bindingHead : String → Bool
+  | "spec_env_record_create_mutable_binding"
+  | "spec_env_record_create_mutable_binding_1"
+  | "spec_env_record_create_set_mutable_binding"
+  | "spec_env_record_create_set_mutable_binding_1"
+  | "spec_env_record_set_mutable_binding"
+  | "spec_env_record_set_mutable_binding_1" => true
+  | _ => false
+
+/-- The retained binding transitions have their own specification. -/
+private theorem separate {s c o : T} {k : String} {xs : List T}
+    (r : route k xs.length = some (k,xs.length,"node")) (bind : bindingHead k = true) :
+    Agrees s c (op {} k xs) o := by
+  intro key args post _ _ _ code
+  have old : bindingHead key.spelling = false := by cases key <;> rfl
+  rw [(unwrap r code).1,old] at bind
+  contradiction
+
 private theorem first {x xs} (ih : ∀ j ∈ x :: xs, Claim j) : Claim x :=
   ih _ (.head _)
 
@@ -54,6 +72,33 @@ theorem Action.agrees {j xs} (h : Action j xs) (ih : ∀ a ∈ xs, Claim a) : Cl
     exact no_environment_action (congrArg Subtype.val eq)
   | red_spec_expr_get_value => exact read_action (first ih) (second ih)
   | red_spec_expr_get_value_1 => exact read_result_action (first ih)
+  | red_spec_env_record_create_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 _ _ =>
+    exact separate (k := "spec_env_record_create_mutable_binding")
+      (xs := [v2.val, v3.val, v4.val]) r695 rfl
+  | red_spec_env_record_create_mutable_binding_1_decl_indom v0 v1 v2 v3 v4 v5 v6 _ _ =>
+    exact separate (k := "spec_env_record_create_mutable_binding_1")
+      (xs := [v2.val, v3.val, v4.val, (F.env_record_decl_1 v5).val]) r696 rfl
+  | red_spec_env_record_create_mutable_binding_1_object v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact separate (k := "spec_env_record_create_mutable_binding_1")
+      (xs := [v3.val, v4.val, v5.val, (F.env_record_object_2 v6 v7).val]) r696 rfl
+  | red_spec_env_record_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 _ =>
+    exact separate (k := "spec_env_record_set_mutable_binding")
+      (xs := [v2.val, v3.val, v4.val, v5.val]) r711 rfl
+  | red_spec_env_record_set_mutable_binding_1_decl_mutable v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 _ _ =>
+    exact separate (k := "spec_env_record_set_mutable_binding_1")
+      (xs := [v4.val, v5.val, v6.val, v7.val, (F.env_record_decl_1 v8).val]) r712 rfl
+  | red_spec_env_record_set_mutable_binding_1_decl_non_mutable v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 _ _ =>
+    exact separate (k := "spec_env_record_set_mutable_binding_1")
+      (xs := [v4.val, v5.val, v6.val, v7.val, (F.env_record_decl_1 v8).val]) r712 rfl
+  | red_spec_env_record_set_mutable_binding_1_object v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact separate (k := "spec_env_record_set_mutable_binding_1")
+      (xs := [v2.val, v3.val, v4.val, v5.val, (F.env_record_object_2 v6 v7).val]) r712 rfl
+  | red_spec_env_record_create_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact separate (k := "spec_env_record_create_set_mutable_binding")
+      (xs := [v2.val, v3.val, v4.val, v5.val, v6.val]) r699 rfl
+  | red_spec_env_record_create_set_mutable_binding_1 v0 v1 v2 v3 v4 v5 v6 v7 =>
+    exact separate (k := "spec_env_record_create_set_mutable_binding_1")
+      (xs := [(F.out_void_1 v0).val, v3.val, v4.val, v5.val, v6.val]) r700 rfl
 
 theorem Trace.agrees {j} (h : Trace j) : Claim j := by
   induction h with

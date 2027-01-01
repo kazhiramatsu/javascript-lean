@@ -24,6 +24,9 @@ MODULES = (
     "JPreservationEquivalence", "JPreservationControl", "JPreservationInspect",
     "JPreservationEffect", "JPreservationFinally", "JPreservationCompose",
     "JPreservationOverride", "JPreservationControlUse",
+    "JPreservationBinding", "JPreservationBindOps", "JPreservationBindPlan",
+    "JPreservationBindCreate", "JPreservationBindAssign", "JPreservationBindRun",
+    "JPreservationBindTyped", "JPreservationBindExists",
 )
 
 
