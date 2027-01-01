@@ -1,5 +1,7 @@
 import JEraseTests
 
+#print axioms JsProof.JSCert.Erasure.routedCompute
+#print axioms JsProof.JSCert.Erasure.routedAtom
 #print axioms JsProof.JSCert.Erasure.syntax_closed
 #print axioms JsProof.JSCert.Erasure.compute_closed
 #print axioms JsProof.JSCert.Erasure.except_parse

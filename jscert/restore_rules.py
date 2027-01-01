@@ -129,12 +129,15 @@ def recover(name, s, ty, hyp):
     return 'Has ' + lean(ty) + ' ' + x, hyp
 
 
+# Public witnesses name the unreduced applications. The expensive
+# operation-table lookups are checked once in JRestoreConstants.
 CONSTANT = {
-    'undef': 'undefinedPayload', 'prim_undef': 'undefinedPayload',
-    'null': 'payload_literal .null', 'prim_null': 'payload_literal .null',
-    'false': 'payload_literal (.flag false)', 'true': 'payload_literal (.flag true)',
-    'JsNumber.zero': 'payload_literal (.number .posZero)',
-    'resvalue_empty': 'empty_payload',
+    'undef': 'constantUndef', 'prim_undef': 'constantPrimUndef',
+    'null': 'constantNull', 'prim_null': 'constantPrimNull',
+    'false': 'constantFalse', 'true': 'constantTrue',
+    'JsNumber.zero': 'constantZero', 'resvalue_empty': 'empty_payload',
+    '""': 'constantEmpty', '"undefined"': 'constantTextUndefined',
+    '"Error"': 'constantError', '","': 'constantComma',
 }
 
 
@@ -154,8 +157,6 @@ def payload(r, k):
     if tail == ' [])':
         if head.startswith('prealloc_'):
             return head[len('prealloc_'):] + 'Payload'
-        if head.startswith('"'):
-            return 'textPayload ' + head
         return CONSTANT[head]
     if head == '%string':
         text = json.JSONDecoder().raw_decode(tail[len(' [(op {} '):])[0]
@@ -187,7 +188,7 @@ def payload(r, k):
     if head == 'attributes_data_intro':
         flags = re.findall(r'"(true|false)"',tail)
         er.require(len(flags) == 3, k)
-        return 'boxedFlags (' + box(r,tail) + ') ' + ' '.join(flags)
+        return 'writtenFlags (' + box(r,tail) + ') ' + ' '.join(flags)
     return '(' + box(r,k) + ').payload'
 
 
@@ -412,7 +413,7 @@ class Reverse:
 def page(rows):
     tag = rows[0].r.tag
     name = 'Raw' + tag
-    lines = ['import JRestoreNative','import JErase' + tag,PRE]
+    lines = ['import JRestoreConstants','import JErase' + tag,PRE]
     for row in rows:
         lines += row.single()
     lines.append(f'inductive {name} (cfg : Input) : Bool → Mark → List Mark → Prop where')
@@ -523,7 +524,7 @@ def ledger(rs):
 PAGES = tuple(f'{i:02}' for i in range(40))
 MODULES = ('JRestoreScalar','JRestoreKinds','JRestoreCollections','JRestoreContext',
            'JRestoreBase','JRestoreGuards','JRestorePayload','JRestoreBinder',
-           'JRestoreOperands','JRestoreFields','JRestoreNative',
+           'JRestoreOperands','JRestoreFields','JRestoreNative','JRestoreConstants',
            *('JRestore' + i for i in PAGES), 'JRestore','JRestoreControls','JRestoreTests')
 AUDIT = 'JRestoreAudit'
 

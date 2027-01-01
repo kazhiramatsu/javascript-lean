@@ -19,9 +19,28 @@ theorem represented {a x} (h : Has a x) : Valid a x := by
   | unbox _ ih =>
     exact ih (fun eq => (by decide : ("Some" : String) ≠ "None") (T.node.inj eq).1)
   | member _ pos ih => exact ih.1 _ pos
+  | readObj _ _ _ ih _ => exact Storage.SafeState.read ih _
+  | abnormal =>
+    exact fun _ _ eq => False.elim ((by decide : ("specret_out" : String) ≠ "specret_val")
+      (T.node.inj eq).1)
   | nil => exact .nil
   | cons _ _ head tail => exact .cons head tail
   | _ => exact True.intro
+
+theorem canonical {v : T} (h : Has .t_value v) : asVal v = v := represented h
+
+theorem no_integer {v : T} (h : Has .t_value v) (i : Int) : v ≠ .z i :=
+  Storage.no_raw_integer (represented h)
+
+theorem answer_canonical {s v o : T} (h : Has (.reply .t_value) o)
+    (same : o = answer s v) : asVal v = v :=
+  represented h s v same
+
+theorem exact_answer {s v o : T} (h : Has (.reply .t_value) o) (observed : Gives s v o) :
+    o = answer s v := by
+  obtain ⟨raw,rfl,eq⟩ := observed
+  rw [answer_canonical h rfl] at eq
+  rw [eq]
 
 theorem list_form {a x} (h : Has (.seq a) x) (track : needed (.seq a) = true)
     (ok : x.ok = true) : x = ls x.args :=

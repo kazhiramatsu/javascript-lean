@@ -21,6 +21,7 @@ import sites_domains
 import sites_abort
 import sites_repair
 import sites_dispatch
+import sites_composition
 
 
 @dataclass(frozen=True)
@@ -681,6 +682,9 @@ def artifacts():
     dispatch, names = sites_dispatch.build()
     sources.update(dispatch)
     audits[sites_dispatch.AUDIT] = names
+    public, checks = sites_composition.build()
+    sources.update(public)
+    audits.update(checks)
     return sources, indexes, audits
 
 
@@ -720,6 +724,12 @@ def main():
             for name in sources:
                 if name == sites_abort.MODULE + ".lean":
                     for unit in sites_abort.UNITS:
+                        print(unit)
+                if name == sites_composition.INTRO + ".lean":
+                    for unit in sites_composition.BEFORE:
+                        print(unit)
+                if name == sites_composition.COMPOSE + ".lean":
+                    for unit in sites_composition.AFTER:
                         print(unit)
                 if name == sites_dispatch.AUDIT + ".lean":
                     for unit in sites_dispatch.UNITS:

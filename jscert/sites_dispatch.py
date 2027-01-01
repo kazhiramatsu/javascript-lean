@@ -150,16 +150,24 @@ theorem {mode}_only {{cfg : Input}} {{g xs i}}
 
 
 AUDIT = "JSiteDispatchAudit"
-UNITS = ("JSiteFaultMatch", "JSiteFaultBlock")
+UNITS = {
+    "JSiteFaultMatch": "FaultCollision",
+    "JSiteFaultBlock": "FaultCollision",
+    "JSiteTrace": "Inspection",
+    "JSiteSymbol": "Inspection",
+    "JSiteSymbolReject": "Inspection",
+    "JSiteSymbolBlock": "Inspection",
+    "JSiteSymbolGap": "Inspection",
+}
 
 
 def build():
     generated = generate()
     names = [NAMESPACE + "." + n for src in generated.values()
              for n in re.findall(r"^theorem ([\w.]+)\b", src, re.M)]
-    for module in UNITS:
-        names.extend("JsProof.JSCert.Typed.FaultCollision." + n
+    for module, scope in UNITS.items():
+        names.extend("JsProof.JSCert.Typed." + scope + "." + n
                      for n in re.findall(r"^theorem ([\w.]+)\b", Path(module + ".lean").read_text(), re.M))
     calls.require(len(names) == len(set(names)), "duplicate dispatch name")
-    generated[AUDIT] = "import JSiteFaultBlock\n" + "".join("#print axioms " + n + "\n" for n in names)
+    generated[AUDIT] = "import JSiteSymbolGap\n" + "".join("#print axioms " + n + "\n" for n in names)
     return {module + ".lean": src for module, src in generated.items()}, names

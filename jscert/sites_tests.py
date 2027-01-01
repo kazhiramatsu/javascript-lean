@@ -9,6 +9,7 @@ import calls
 import sites_proofs as sites
 import sites_repair
 import sites_dispatch
+import sites_composition
 
 
 class Safety(unittest.TestCase):
@@ -259,6 +260,45 @@ class Safety(unittest.TestCase):
         for key in ("expr_object_3_get", "expr_object_3_set"):
             self.assertEqual([i for i in labels if key in labels[i]], [6])
         self.assertIn("javascript", labels[0])
+        self.assertEqual([i for i in labels if "expr_lazy_op_1" in labels[i]], [10])
+        self.assertEqual([i for i in labels if "spec_to_boolean" in labels[i]], [11])
+
+    def test_whole_tree_audit(self):
+        names = Path(sites_dispatch.AUDIT + ".lean").read_text().splitlines()
+        for lemma in ("reference_split", "execution_split", "outside", "admissible", "healthy",
+                      "notInput", "alwaysBlocked", "firstStep", "gap"):
+            self.assertIn("#print axioms JsProof.JSCert.Typed.Inspection." + lemma, names)
+
+    def test_checked_introductions(self):
+        def blocks(text):
+            lines = text.splitlines()
+            starts = [i for i, line in enumerate(lines) if line.startswith("theorem red_")]
+            self.assertEqual(len(starts), 938)
+            return [lines[i:i+4] for i in starts]
+
+        ordinary = blocks(Path("JOpenIntro.lean").read_text())
+        strict = blocks(Path("JSiteOpenIntro.lean").read_text())
+        for before, after in zip(ordinary, strict, strict=True):
+            header, inputs, result, proof = after
+            self.assertEqual(header, before[0])
+            self.assertEqual(result.replace("Inspection.Open", "Open"), before[2])
+            goal = result.strip().removeprefix("Inspection.Open cfg need ").removesuffix(" :=")
+            ready = f"(definedHere : defined {goal} = true)"
+            self.assertEqual(inputs.count(ready), 1)
+            self.assertNotIn("(d0 : ", inputs.split(ready, 1)[0])
+            self.assertNotRegex(inputs.split(ready, 1)[1], r"[(]h[0-9]+ : ")
+            restored = inputs.replace("Inspection.Open", "Open").replace(ready, "")
+            self.assertEqual(restored.split(), before[1].split())
+            self.assertEqual(proof.count("definedHere"), 1)
+            self.assertEqual(proof.replace("Execution.", "").replace("definedHere ", ""), before[3])
+
+    def test_changed_ordinary_step_is_rejected(self):
+        source = Path("JExecution.lean").read_text()
+        opened = Path("JOpenIntro.lean").read_text()
+        wrong = opened.replace(" d0 d1\n", " d1 d0\n", 1)
+        self.assertNotEqual(opened, wrong)
+        with self.assertRaisesRegex(ValueError, "not aligned"):
+            sites_composition.introductions(source, wrong)
 
     def test_self_and_implicit_identity(self):
         # An erased coercion must not turn an assumption into a new theorem.

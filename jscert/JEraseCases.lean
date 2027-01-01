@@ -23,6 +23,8 @@ theorem bool_ok (b : Bool) : (flag b).ok = true := (payload_literal (.flag b)).1
 theorem descriptor_ok : (T.fields {}).ok = true := by simp [T.ok]
 
 theorem initialState_accept : Accept "state" F.state_initial_0 := by
+  change sortOK "state" (op {} "state_initial" []) = true
+  rw [routedCompute {} [] Total.r983 rfl]
   change sortOK "state" initial = true
   simp (disch := decide) only [sortOK,misses,Total.initial_ok]
   rfl
@@ -30,22 +32,24 @@ theorem initialState_accept : Accept "state" F.state_initial_0 := by
 theorem initialContext_accept :
     Accept "execution_ctx" (F.execution_ctx_initial_1 F.false_0) := by
   have e : op {} "execution_ctx_initial" [no] = ctx rootLex rootLex (pre "prealloc_global") no := by
-    simp only [op,no,bool_ok,List.all_cons,List.all_nil]
+    rw [routedCompute {} [no] Total.r186 (by simp [no,bool_ok])]
     rfl
-  change sortOK "execution_ctx" (op {} "execution_ctx_initial" [no]) = true
-  rw [e]
+  have f : F.false_0.val = no := by
+    change op {} "false" [] = _
+    rw [routedCompute {} [] Total.r286 rfl]
+    rfl
+  change sortOK "execution_ctx" (op {} "execution_ctx_initial" [F.false_0.val]) = true
+  rw [f,e]
   have g : globalEnv.ok = true := by simp [globalEnv,T.ok]
   have p : (pre "prealloc_global").ok = true := Total.preOk _ (by decide +kernel)
   simp (disch := decide) only [sortOK,misses,ctx,T.ok,rootLex,ls,g,p,no,bool_ok,List.all_cons,List.all_nil]
   rfl
 
-theorem empty_payload : Payload (op {} "resvalue_empty" []) := by
-  change Payload emptyRV
-  exact ⟨by simp [emptyRV,atom,T.ok],by exact (by decide : "resvalue_empty" ≠ "res"),fun _ => nofun⟩
+theorem empty_payload : Payload (op {} "resvalue_empty" []) := emptyPayload
 
 theorem bool_convert (b : Bool) :
     op {} "convert_literal_to_prim" [(boolLiteral b).val] = flag b := by
-  simp only [op,boolLiteral,T.ok,bool_ok,List.all_cons,List.all_nil]
+  rw [routedCompute {} [(boolLiteral b).val] Total.r150 (by simp [boolLiteral,T.ok,bool_ok])]
   rfl
 
 theorem bool_value (b : Bool) : (literalValue (boolLiteral b)).val = flag b := by
@@ -86,7 +90,8 @@ theorem bad_append (cfg : Input) :
     simp only [args,nilV,atom,pair,ok,descriptor_ok,T.ok,List.all_cons,List.all_nil,Bool.and_true]
   refine ⟨(except_parse cfg "++" args (by decide)).trans ?_,
     (except_parse cfg "&" args (by decide)).trans ?_⟩
-  all_goals simp only [op,all] <;> rfl
+  · rw [routedCompute {} args Total.r41 all]; rfl
+  · rw [routedCompute {} args Total.r38 all]; rfl
 /-- A node tag must really be a unary node in the dispatch catalog. -/
 def UnaryNode (k : String) :=
   catalog.find? (fun (name,n,_) => name == k && n == 1) = some (k,1,"node")
@@ -120,7 +125,7 @@ theorem accepted_exit {s : State} {v : E .t_value} (hs : Accept "state" s)
 theorem accepted_reply {s : State} {v : E .t_value} (hs : Accept "state" s)
     (p : Payload v.val) : Accept "specret value" (F.ret_2 s v) := by
   have e : op {} "ret" [s.val,v.val] = .node "specret_val" [s.val,v.val] := by
-    simp only [op,List.all_cons,List.all_nil,accept_ok hs,p.1]
+    rw [routedCompute {} [s.val,v.val] Total.r486 (by simp [accept_ok hs,p.1])]
     rfl
   change sortOK "specret value" (op {} "ret" [s.val,v.val]) = true
   rw [e]
@@ -139,17 +144,17 @@ theorem accepted_resvalue (b : Bool) :
   simp (disch := decide) only [sortOK,misses,bool_ok]
   rfl
 
-theorem node_spec_get_value : UnaryNode "spec_get_value" := rfl
+theorem node_spec_get_value : UnaryNode "spec_get_value" := Total.r762
 
-theorem node_spec_expr_get_value_1 : UnaryNode "spec_expr_get_value_1" := rfl
+theorem node_spec_expr_get_value_1 : UnaryNode "spec_expr_get_value_1" := Total.r725
 
-theorem node_expr_literal : UnaryNode "expr_literal" := rfl
+theorem node_expr_literal : UnaryNode "expr_literal" := Total.r256
 
-theorem node_spec_expr_get_value : UnaryNode "spec_expr_get_value" := rfl
+theorem node_spec_expr_get_value : UnaryNode "spec_expr_get_value" := Total.r724
 
-theorem node_stat_expr_1 : UnaryNode "stat_expr_1" := rfl
+theorem node_stat_expr_1 : UnaryNode "stat_expr_1" := Total.r919
 
-theorem node_stat_expr : UnaryNode "stat_expr" := rfl
+theorem node_stat_expr : UnaryNode "stat_expr" := Total.r918
 
 theorem accepted_expr {l : E .t_literal} (h : Accept "literal" l) :
     Accept "expr" (F.expr_literal_1 l) := by

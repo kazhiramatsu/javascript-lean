@@ -1,5 +1,6 @@
 import JPreservationShapeWrapper
 import JPreservationShapeSig
+import JPreservationStorageApply
 
 /-!
 The only recursive fields of the invariant needed by the result
@@ -57,6 +58,7 @@ theorem three (args : AllValid [a,b,c] xs) : ∃ x y z, xs = [x,y,z] := by
 theorem preserve {k ts t} (opKind : Produces k ts t) (live : needed t = true)
     (args : AllValid ts xs) : Valid t (op {} k xs) := by
   cases opKind with
+  | storage h => exact materialized h args
   | snoc =>
     obtain ⟨_,_,rfl,left,right⟩ := two args
     exact list_snoc left right

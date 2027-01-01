@@ -31,7 +31,9 @@ MODULES = (
     "JPreservationCatchForce", "JPreservationCatchWitness", "JPreservationCatchCompose",
     "JPreservationCatchExample", "JPreservationCatchStores", "JPreservationCatchInitial",
     "JPreservationCatchUse",
+    "JPreservationStorage", "JPreservationStorageState",
     "JPreservationShape", "JPreservationShapeSig", "JPreservationShapeWrapper",
+    "JPreservationStorageLayout", "JPreservationStorageApply",
     "JPreservationShapeOp", "JPreservationShapeResult", "JPreservationSequence",
     "JPreservationSequenceAbort", "JPreservationSequenceCode", "JPreservationSequenceLast",
     "JPreservationSequenceForce", "JPreservationSequenceCompose",
@@ -41,6 +43,11 @@ MODULES = (
     "JPreservationBranchTrace", "JPreservationBranchPair", "JPreservationBranchTest",
     "JPreservationBranchArms", "JPreservationBranchSelected", "JPreservationBranchCompose",
     "JPreservationBranchExample", "JPreservationBranchUse",
+    "JPreservationLoop", "JPreservationLoopGuards", "JPreservationLoopPost",
+    "JPreservationLoopPending", "JPreservationLoopBody", "JPreservationLoopSchedule",
+    "JPreservationLoopCount", "JPreservationLoopExample", "JPreservationLoopUse",
+    "JPreservationCanonical", "JPreservationCanonicalBranch",
+    "JPreservationCanonicalExample", "JPreservationCanonicalUse",
 )
 
 

@@ -6,6 +6,7 @@ on:
     paths:
       - 'jscert/**'
       - '!jscert/coq/**'
+      - '!jscert/JSourceBits.v'
       - '!jscert/*.md'
       - 'lean/Flow*.lean'
       - 'lean/NumberArithmetic.lean'

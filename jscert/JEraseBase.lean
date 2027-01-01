@@ -1,4 +1,10 @@
 import JTChecks
+import JRoute0
+import JRoute1
+import JRoute2
+import JRoute3
+import JRoute4
+import JRoute5
 
 /-! Forward erasure into the concrete raw relation. Bindings are checked
 against the legacy model, whose sort tests differ from the typed Has
@@ -10,6 +16,22 @@ set_option Elab.async false
 
 namespace JsProof.JSCert.Erasure
 open Concrete Typed
+
+/-- Reuse the kernel-checked dispatch rows. No reduction of the
+entire catalog is needed when proving a specific operation's result. -/
+theorem routedCompute (cfg : Input) (xs : List T) {k : String}
+    (r : Total.route k xs.length = some (k,xs.length,"compute"))
+    (h : xs.all T.ok = true) :
+    op cfg k xs = (compute cfg k xs).getD (.fault k) := by
+  unfold Total.route at r
+  simp only [op,h,r]
+  rfl
+
+theorem routedAtom (cfg : Input) {k : String}
+    (r : Total.route k 0 = some (k,0,"node")) : op cfg k [] = atom k := by
+  unfold Total.route at r
+  simp only [op,List.all_nil,List.length_nil,r]
+  rfl
 
 theorem syntax_closed (cfg : Input) (k : String) (xs : List T) (h : k ≠ "parse") :
     syntaxOps cfg k xs = syntaxOps {} k xs := by
@@ -84,19 +106,23 @@ theorem Payload.normal {x : T} (p : Payload x) : Concrete.normal x = result "nor
 
 theorem raw_out (s x : T) (ok : x.ok = true) :
     op {} "out_ter" [s,x] = if s.ok then T.node "out_ter" [s,normal x] else .fault "out_ter" := by
-  cases good : s.ok <;>
-    simp only [op,good,ok,List.all_cons,List.all_nil,Bool.and_true] <;> rfl
+  cases good : s.ok
+  · simp [op,good]
+  · rw [routedCompute {} [s,x] Total.r379 (by simp [good,ok])]
+    rfl
 
 theorem wrap (s x : T) (p : Payload x) :
     op {} "out_ter" [s,op {} "res_normal" [x]] = op {} "out_ter" [s,x] := by
   have a : op {} "res_normal" [x] = result "normal" x := by
-    simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true] <;> rfl
+    rw [routedCompute {} [x] Total.r472 (by simp [p.1])]
+    rfl
   have b : (result "normal" x).ok = true := by
     simp [result,p.asValue,emptyLab,atom,T.ok,p.1]
   rw [a,raw_out _ _ b,raw_out _ _ p.1,p.normal]
   rfl
 
 theorem emptyPayload : Payload (op {} "resvalue_empty" []) := by
+  rw [routedAtom {} Total.r482]
   change Payload emptyRV
   exact ⟨by simp [emptyRV,atom,T.ok],by decide,fun _ => nofun⟩
 
@@ -126,7 +152,7 @@ theorem raw_miss (cfg : Input) (x : E .t_string) (b : E .t_bool)
     exact nofun
   · have r : op cfg "parse" [x.val,b.val,p.val] =
         flag (parseEntry cfg x.val b.val == some (some p.val)) := by
-      simp only [op,ok] <;> rfl
+      rw [routedCompute cfg [x.val,b.val,p.val] Total.r381 ok] <;> rfl
     rw [r,miss]
     exact nofun
 
@@ -136,68 +162,72 @@ theorem raw_parse (cfg : Input) (x : E .t_string) (b : E .t_bool) (p : E .t_prog
   change op cfg "parse" [x.val,b.val,p.val] = yes
   have r : op cfg "parse" [x.val,b.val,p.val] =
       flag (parseEntry cfg x.val b.val == some (some p.val)) := by
-    simp only [op,ok] <;> rfl
+    rw [routedCompute cfg [x.val,b.val,p.val] Total.r381 ok] <;> rfl
   unfold parses at found
   rw [r,found]
   simp [yes,flag,T.beq_iff]
 
 theorem Payload.prim_bool {x : T} (p : Payload x) : op {} "prim_bool" [x] = x := by
-  simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedCompute {} [x] Total.r437 (by simp [p.1])]
   exact p.asValue
 
 theorem Payload.prim_string {x : T} (p : Payload x) : op {} "prim_string" [x] = x := by
-  simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedCompute {} [x] Total.r440 (by simp [p.1])]
   exact p.asValue
 
 theorem Payload.prim_number {x : T} (p : Payload x) : op {} "prim_number" [x] = x := by
-  simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedCompute {} [x] Total.r439 (by simp [p.1])]
   exact p.asValue
 
 theorem Payload.value_prim {x : T} (p : Payload x) : op {} "value_prim" [x] = x := by
-  simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedCompute {} [x] Total.r1016 (by simp [p.1])]
   exact p.asValue
 
 theorem Payload.value_object {x : T} (p : Payload x) : op {} "value_object" [x] = x := by
-  simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedCompute {} [x] Total.r1015 (by simp [p.1])]
   exact p.asValue
 
 theorem Payload.resvalue_value {x : T} (p : Payload x) : op {} "resvalue_value" [x] = x := by
-  simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedCompute {} [x] Total.r485 (by simp [p.1])]
   exact p.asValue
 
 theorem Payload.resvalue_ref {x : T} (p : Payload x) : op {} "resvalue_ref" [x] = x := by
-  simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedCompute {} [x] Total.r484 (by simp [p.1])]
   exact p.asValue
 
 theorem Payload.attributes_accessor_of {x : T} (p : Payload x) : op {} "attributes_accessor_of" [x] = x := by
-  simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedCompute {} [x] Total.r89 (by simp [p.1])]
   rfl
 
 theorem Payload.attributes_data_of {x : T} (p : Payload x) : op {} "attributes_data_of" [x] = x := by
-  simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedCompute {} [x] Total.r100 (by simp [p.1])]
   rfl
 
 theorem Payload.full_descriptor_some {x : T} (p : Payload x) : op {} "full_descriptor_some" [x] = x := by
-  simp only [op,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedCompute {} [x] Total.r287 (by simp [p.1])]
   rfl
 
 
 theorem raw_abnormal (o : T) (ok : o.ok = true) :
     op {} "@specret_out" [atom "value",o] = T.node "specret_out" [o] := by
-  simp only [op,atom,T.ok,ok,List.all_cons,List.all_nil,Bool.and_true] <;> rfl
+  rw [routedCompute {} [atom "value",o] Total.r53 (by simp [ok,atom,T.ok])]
+  rfl
 
 theorem explicit_empty : op {} "@nil" [op {} "value" []] = op {} "nil" [] := by
-  change op {} "@nil" [atom "value"] = _
-  simp only [op,atom,T.ok,List.all_cons,List.all_nil,Bool.and_true] <;> rfl
+  rw [routedAtom {} Total.r1014,routedCompute {} [atom "value"] Total.r52 (by simp [atom,T.ok]),
+    routedCompute {} [] Total.r321 rfl]
+  rfl
 
 theorem as_int : op {} "asType" [op {} "0" [],op {} "int" []] = op {} "0" [] := by
-  change op {} "asType" [.z 0,atom "int"] = _
-  simp only [op,atom,T.ok,List.all_cons,List.all_nil,Bool.and_true] <;> rfl
+  have zero : op {} "0" [] = .z 0 := by rw [routedCompute {} [] Total.r44 rfl]; rfl
+  rw [zero,routedAtom {} Total.r299,
+    routedCompute {} [.z 0,atom "int"] Total.r86 (by simp [atom,T.ok])]
+  rfl
 
 theorem as_value {x : T} (p : Payload x) :
     op {} "asType" [x,op {} "value" []] = x := by
-  change op {} "asType" [x,atom "value"] = _
-  simp only [op,atom,T.ok,p.1,List.all_cons,List.all_nil,Bool.and_true]
+  rw [routedAtom {} Total.r1014,
+    routedCompute {} [x,atom "value"] Total.r86 (by simp [atom,T.ok,p.1])]
   exact p.asValue
 
 theorem payload_literal (d : Values.Datum) : Payload (.val (.primitive d)) :=
@@ -219,8 +249,14 @@ theorem bool_slot (cfg : Input) (x : B (stage cfg) "bool") :
       cases d with
       | flag b =>
         cases b
-        · exact ⟨F.false_0,rfl,payload_literal (.flag false)⟩
-        · exact ⟨F.true_0,rfl,payload_literal (.flag true)⟩
+        · refine ⟨F.false_0,?_⟩
+          change op {} "false" [] = flag false ∧ Payload (op {} "false" [])
+          rw [routedCompute {} [] Total.r286 rfl]
+          exact ⟨rfl,payload_literal (.flag false)⟩
+        · refine ⟨F.true_0,?_⟩
+          change op {} "true" [] = flag true ∧ Payload (op {} "true" [])
+          rw [routedCompute {} [] Total.r996 rfl]
+          exact ⟨rfl,payload_literal (.flag true)⟩
       | _ => exact False.elim (Bool.false_ne_true kind)
     | _ => exact False.elim (Bool.false_ne_true kind)
   | _ => exact False.elim (Bool.false_ne_true kind)
@@ -248,6 +284,8 @@ theorem number_slot (cfg : Input) (x : B (stage cfg) "number") :
 
 end JsProof.JSCert.Erasure
 
+#print axioms JsProof.JSCert.Erasure.routedCompute
+#print axioms JsProof.JSCert.Erasure.routedAtom
 #print axioms JsProof.JSCert.Erasure.syntax_closed
 #print axioms JsProof.JSCert.Erasure.compute_closed
 #print axioms JsProof.JSCert.Erasure.except_parse
