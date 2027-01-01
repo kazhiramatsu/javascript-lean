@@ -20,14 +20,16 @@ Theorem read_word : forall n, readWord (word n) = n.
 Proof.
   intro n. unfold word, readWord, Fappli_IEEE_bits.b64_of_bits,
     Fappli_IEEE_bits.bits_of_b64.
-  apply Fappli_IEEE_bits.binary_float_of_bits_of_binary_float; reflexivity.
+  exact (@Fappli_IEEE_bits.binary_float_of_bits_of_binary_float
+    52 11 (refl_equal _) (refl_equal _) (refl_equal _) n).
 Qed.
 
 Theorem word_read : forall w, (0 <= w < 2^(52+11+1))%Z -> word (readWord w) = w.
 Proof.
   intros w H. unfold word, readWord, Fappli_IEEE_bits.b64_of_bits,
     Fappli_IEEE_bits.bits_of_b64.
-  apply Fappli_IEEE_bits.bits_of_binary_float_of_bits; try reflexivity; assumption.
+  exact (@Fappli_IEEE_bits.bits_of_binary_float_of_bits
+    52 11 (refl_equal _) (refl_equal _) (refl_equal _) w H).
 Qed.
 
 Theorem word_eq : forall x y, word x = word y <-> x = y.
@@ -92,7 +94,7 @@ Qed.
 Theorem different_payloads : ~(word JsNumber.zero = word JsNumber.neg_zero) ->
   ~same_value (val q0) (val q1).
 Proof.
-  intro H. rewrite (same_word H q0 q1).
+  intro H. rewrite (@same_word H q0 q1).
   destruct payloads as [H0 H1]. congruence.
 Qed.
 

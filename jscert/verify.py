@@ -112,3 +112,5 @@ import models
 models.check(audit)
 import source_projection
 source_projection.check(audit)
+import source_bits
+source_bits.check(audit)
