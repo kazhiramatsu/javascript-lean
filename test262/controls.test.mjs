@@ -347,9 +347,12 @@ test("async totals follow each proved execution's flags, including Modules", () 
     const path = "test/language/" + profile + ".js";
     const item = { ...row, path, flags, modes: modes(flags) };
     files.set(path,item);
-    if (profile !== "pending") proofs.push({ ...proof, path, profile, modes: item.modes });
+    if (profile === "pending") continue;
+    const audit = Object.fromEntries(theoremNames(item, proofs.length, "proofs", profile).map(k => [k, []]));
+    proofs.push({ ...proof, path, profile, modes: item.modes, audit });
   }
   const { summary } = coverage({ ...corpus, files },proofs);
+  assert.equal(summary.composition.profiles.asyncSourceText.files, 1);
   assert.deepEqual(summary.asyncVariants,{ scripts: 3, modules: 1 });
   assert.equal(summary.totals.provedVariants,6);
 });
