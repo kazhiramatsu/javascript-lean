@@ -1,5 +1,6 @@
 import ReplayBasis
 import Test262BufferIndex
+import FlowBufferIndexFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

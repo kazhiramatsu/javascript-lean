@@ -22,8 +22,8 @@ def Amount.value : Amount → Nat
   | .largest => 2^53 - 1
 
 def Amount.evaluate : Amount → Option Number
-  | .seven => Compound.ArithmeticNumber.product (.ofNat 7) (.ofNat 1125899906842624)
-  | .largest => Compound.ArithmeticNumber.sum (.ofNat (2^53)) (Number.ofNat 1).negate
+  | .seven => Compound.BinaryArithmetic.product (.ofNat 7) (.ofNat 1125899906842624)
+  | .largest => Compound.BinaryArithmetic.sum (.ofNat (2^53)) (Number.ofNat 1).negate
 
 theorem Amount.exact (m : Amount) :
     m.evaluate = some (.ofNat m.value) := by

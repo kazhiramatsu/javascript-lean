@@ -3,6 +3,7 @@ import Test262Array
 import Test262IsArray
 import Test262Literal
 import FlowClassArrayFile
+import FlowClassArrayBrandFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

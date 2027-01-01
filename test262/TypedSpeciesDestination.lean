@@ -15,6 +15,10 @@ theorem evaluated : TypedSpeciesDestination.verify proposal.2 = true := by kerne
 theorem proved : ∀ strict, TypedSpeciesDestination.Pass strict (script strict raw) :=
   TypedSpeciesDestination.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedSpeciesDestinationComposition.Pass strict (script strict raw) :=
+  fun mode => TypedSpeciesDestinationComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -9068,6 +9068,13 @@ const modules = [
   "FlowTypedSpeciesDefaultRead", "FlowTypedSpeciesDefaultAction", "FlowTypedSpeciesDefaultFile",
   "FlowTypedSpeciesInheritedFile", "FlowClassShadowInit", "FlowClassShadowScope",
   "FlowClassShadowPrefix", "FlowClassShadowFile",
+  "FlowClassArrayBrand", "FlowClassArrayBrandInput", "FlowClassArrayBrandProxy",
+  "FlowClassArrayBrandStep", "FlowClassArrayBrandFile", "FlowTypedSpeciesMinimumCheck",
+  "FlowTypedSpeciesMinimumRun", "FlowTypedSpeciesResizeTrace", "FlowTypedSpeciesResizeFile",
+  "FlowTypedSpeciesDestinationSetup", "FlowTypedSpeciesDestinationFile", "FlowBufferConvert",
+  "FlowBufferBuildConvert", "FlowBufferBuildOptions", "FlowBufferBuildCreate",
+  "FlowBufferBuildObserve", "FlowLinearSample", "FlowBufferBuildFile", "FlowBufferIndexFile",
+  "FlowBufferTargetPrepare", "FlowBufferTargetFile",
   "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
@@ -9146,6 +9153,7 @@ const checks = [
   "FlowSortJobsAudit", "FlowStorageRealmAudit",
   "FlowConcatScheduleAudit", "FlowViewCreationAudit", "FlowTypedSpeciesAudit",
   "FlowViewAccessAudit", "FlowInheritedSpeciesAudit",
+  "FlowArrayBrandAudit", "FlowSpeciesMinimumAudit", "FlowBufferCreationAudit",
   "FlowEarlyAudit", "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",

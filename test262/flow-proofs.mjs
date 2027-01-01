@@ -27,6 +27,8 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "isArrayScript", "typedSpeciesResize", "typedSpeciesDestination", "bufferBuild", "bufferIndex",
+  "bufferTarget", "bufferTargetEmpty",
   "dataViewConstruct", "dataViewConstructDetach", "dataViewResize", "typedSpeciesDefault",
   "typedSpeciesInherited", "arrayShadow",
   "arrayConcat", "arrayConcatCompare", "dataViewDirect", "typedSpeciesGate",

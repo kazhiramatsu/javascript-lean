@@ -1,6 +1,6 @@
 import Test262BufferBuild
 import Test262Reflexivity
-import Test262CompoundNumbers
+import NumberArithmetic
 import ObjectDefineOwn
 
 /-!
@@ -21,7 +21,7 @@ open JsProof.Objects.Buffers.Build
 def large : Nat := 7 * 1125899906842624
 
 theorem seven_pib :
-    Compound.ArithmeticNumber.product (.ofNat 7) (.ofNat 1125899906842624) =
+    Compound.BinaryArithmetic.product (.ofNat 7) (.ofNat 1125899906842624) =
       some (.ofNat large) := by kernel_rfl
 
 theorem valid_size : DataViews.toIndex (.ofNat large) = .ok large :=
