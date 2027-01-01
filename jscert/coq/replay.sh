@@ -81,15 +81,21 @@ RULES
 # strips proofs. The input hash check also covers all compiled .v files.
 make -j2 -f deps.mk coq/JsPrettyRules.vo
 coqc -q "${flags[@]}" coq/JInventory.v > inventory.txt
-coqc -q "${flags[@]}" coq/JSourceCheck.v > projected.txt 2>&1 || {
+check=(JsPrettyRules JInventory)
+status=0
+if coqc -q "${flags[@]}" coq/JSourceCheck.v > projected.txt 2>&1; then
+  check+=(JSourceCheck)
+else
   tail -60 projected.txt
-  exit 1
-}
-coqchk "${flags[@]}" -silent -o JsPrettyRules JInventory JSourceCheck > assumptions.txt 2>&1 || {
-  tail -80 assumptions.txt
-  exit 1
+  status=1
+fi
+# Keep the full checking trace. The separate verifier must also succeed.
+coqchk "${flags[@]}" -o "${check[@]}" > assumptions.txt 2>&1 || {
+  tail -35 assumptions.txt
+  status=1
 }
 sha256sum --check --quiet inputs.sha256
 find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
 wc -l compiled.txt inventory.txt projected.txt assumptions.txt
+if ((status)); then exit "$status"; fi
 echo "Checked JsPrettyRules, five judgments, 938 constructor queries and 24 helper bodies"
