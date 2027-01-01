@@ -15,14 +15,14 @@ theorem reference00 {cfg : Input} {g xs} (r : Family00 cfg g xs) :
     Covered 0 g := by
   cases r with
   | red_javascript_intro => exact .inr (.inr (List.mem_of_getElem? (i:=0) rfl))
-  | red_prog_abort v0 v1 v2 v3 same abrupt _ => exact .inl ⟨v3,(OutSelection.prog v2 v3 same).2.2,abrupt⟩
+  | red_prog_abort v0 v1 v2 v3 same abrupt pass => exact .inl ⟨⟨v3,(OutSelection.prog v2 v3 same).2.2,abrupt⟩,pass⟩
   | red_javascript_intro_1 => exact .inr (node2 (i:=0) (k:="javascript_1") r302 1 rfl _ _)
   | red_prog_nil => exact .inr (node2 (i:=0) (k:="prog_intro") r445 2 rfl _ _)
   | red_prog_cons => exact .inr (node2 (i:=0) (k:="prog_intro") r445 2 rfl _ _)
   | red_prog_1_funcdecl => exact .inr (node2 (i:=0) (k:="prog_1") r442 3 rfl _ _)
   | red_prog_1_stat => exact .inr (node2 (i:=0) (k:="prog_1") r442 3 rfl _ _)
   | red_prog_2 => exact .inr (node2 (i:=0) (k:="prog_2") r443 4 rfl _ _)
-  | red_stat_abort v0 v1 v2 v3 same abrupt _ => exact .inl ⟨v3,(OutSelection.stat v2 v3 same).2.2,abrupt⟩
+  | red_stat_abort v0 v1 v2 v3 same abrupt pass => exact .inl ⟨⟨v3,(OutSelection.stat v2 v3 same).2.2,abrupt⟩,pass⟩
   | red_stat_block_nil => exact .inr (node1 (i:=0) (k:="stat_block") r904 5 rfl _)
   | red_stat_block_cons => exact .inr (node1 (i:=0) (k:="stat_block") r904 5 rfl _)
   | red_stat_block_1 => exact .inr (node2 (i:=0) (k:="stat_block_1") r905 6 rfl _ _)
@@ -162,7 +162,7 @@ theorem reference05 {cfg : Input} {g xs} (r : Family05 cfg g xs) :
   | red_stat_try_4_finally => exact .inr (node2 (i:=5) (k:="stat_try_4") r966 3 rfl _ _)
   | red_stat_try_5_finally_result => exact .inr (node2 (i:=5) (k:="stat_try_5") r967 4 rfl _ _)
   | red_stat_debugger => exact .inr (node0 (i:=5) (k:="stat_debugger") r909 5 rfl)
-  | red_expr_abort v0 v1 v2 v3 same abrupt _ => exact .inl ⟨v3,(OutSelection.expr v2 v3 same).2.2,abrupt⟩
+  | red_expr_abort v0 v1 v2 v3 same abrupt pass => exact .inl ⟨⟨v3,(OutSelection.expr v2 v3 same).2.2,abrupt⟩,pass⟩
   | red_expr_this => exact .inr (node0 (i:=5) (k:="expr_this") r277 6 rfl)
   | red_expr_identifier => exact .inr (node1 (i:=5) (k:="expr_identifier") r249 7 rfl _)
   | red_expr_identifier_1 => exact .inr (node1 (i:=5) (k:="expr_identifier_1") r250 8 rfl _)
@@ -239,14 +239,14 @@ theorem execution00 {cfg : Input} {g xs} (r : Execution.Family00 cfg g xs) :
     Covered 0 g := by
   cases r with
   | red_javascript_intro => exact .inr (.inr (List.mem_of_getElem? (i:=0) rfl))
-  | red_prog_abort v0 v1 v2 v3 same abrupt _ => exact .inl ⟨v3,(OutSelection.prog v2 v3 same).2.2,abrupt⟩
+  | red_prog_abort v0 v1 v2 v3 same abrupt pass => exact .inl ⟨⟨v3,(OutSelection.prog v2 v3 same).2.2,abrupt⟩,pass⟩
   | red_javascript_intro_1 => exact .inr (node2 (i:=0) (k:="javascript_1") r302 1 rfl _ _)
   | red_prog_nil => exact .inr (node2 (i:=0) (k:="prog_intro") r445 2 rfl _ _)
   | red_prog_cons => exact .inr (node2 (i:=0) (k:="prog_intro") r445 2 rfl _ _)
   | red_prog_1_funcdecl => exact .inr (node2 (i:=0) (k:="prog_1") r442 3 rfl _ _)
   | red_prog_1_stat => exact .inr (node2 (i:=0) (k:="prog_1") r442 3 rfl _ _)
   | red_prog_2 => exact .inr (node2 (i:=0) (k:="prog_2") r443 4 rfl _ _)
-  | red_stat_abort v0 v1 v2 v3 same abrupt _ _ => exact .inl ⟨v3,(OutSelection.stat v2 v3 same).2.2,abrupt⟩
+  | red_stat_abort v0 v1 v2 v3 same abrupt pass _ => exact .inl ⟨⟨v3,(OutSelection.stat v2 v3 same).2.2,abrupt⟩,pass⟩
   | red_stat_block_nil => exact .inr (node1 (i:=0) (k:="stat_block") r904 5 rfl _)
   | red_stat_block_cons => exact .inr (node1 (i:=0) (k:="stat_block") r904 5 rfl _)
   | red_stat_block_1 => exact .inr (node2 (i:=0) (k:="stat_block_1") r905 6 rfl _ _)
@@ -386,7 +386,7 @@ theorem execution05 {cfg : Input} {g xs} (r : Execution.Family05 cfg g xs) :
   | red_stat_try_4_finally => exact .inr (node2 (i:=5) (k:="stat_try_4") r966 3 rfl _ _)
   | red_stat_try_5_finally_result => exact .inr (node2 (i:=5) (k:="stat_try_5") r967 4 rfl _ _)
   | red_stat_debugger => exact .inr (node0 (i:=5) (k:="stat_debugger") r909 5 rfl)
-  | red_expr_abort v0 v1 v2 v3 same abrupt _ => exact .inl ⟨v3,(OutSelection.expr v2 v3 same).2.2,abrupt⟩
+  | red_expr_abort v0 v1 v2 v3 same abrupt pass => exact .inl ⟨⟨v3,(OutSelection.expr v2 v3 same).2.2,abrupt⟩,pass⟩
   | red_expr_this => exact .inr (node0 (i:=5) (k:="expr_this") r277 6 rfl)
   | red_expr_identifier => exact .inr (node1 (i:=5) (k:="expr_identifier") r249 7 rfl _)
   | red_expr_identifier_1 => exact .inr (node1 (i:=5) (k:="expr_identifier_1") r250 8 rfl _)

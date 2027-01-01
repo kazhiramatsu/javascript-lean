@@ -304,6 +304,10 @@ import JPreservationLocalEvalFresh
 import JPreservationLocalEvalEntry
 import JPreservationLocalEvalRun
 import JPreservationLocalEvalForce
+import JPreservationLocalEvalExit
+import JPreservationLocalEvalFinish
+import JPreservationLocalEvalIntercept
+import JPreservationLocalEvalProgram
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2244,3 +2248,21 @@ import JPreservationLocalEvalForce
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.afterChoice
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.force
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.iff
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.before
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.after
+#print axioms JsProof.JSCert.Typed.Invariant.Local.no_empty_slot
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.normal_value
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.normal_empty
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.throwing
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.selected
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.produced
+#print axioms JsProof.JSCert.Typed.Invariant.Local.eval_intercepted
+#print axioms JsProof.JSCert.Typed.Invariant.Local.eval_throws
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.forced
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.exact
+#print axioms JsProof.JSCert.Typed.Invariant.Local.continuation_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Local.continuation_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.program_force
+#print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.program_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.eval_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.eval_exists

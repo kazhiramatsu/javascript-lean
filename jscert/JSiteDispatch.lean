@@ -15,13 +15,18 @@ set_option Elab.async false
 def candidates (name : String) :=
   (List.range 40).filter (fun i => (labels i).contains name)
 
-theorem allowed {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
-    (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
+theorem allowed_if {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
+    (valid : (payload g).tag ≠ "") (normal : ¬ (Bypass (payload g) ∧ Uncaught g)) :
     i ∈ candidates (payload g).tag := by
   rcases head with bypass | bad | listed
   · exact False.elim (normal bypass)
   · exact False.elim (valid bad)
   · exact List.mem_filter.mpr ⟨List.mem_range.mpr bound,List.contains_iff_mem.mpr listed⟩
+
+theorem allowed {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
+    (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
+    i ∈ candidates (payload g).tag :=
+  allowed_if head bound valid (fun pass => normal pass.1)
 
 def referenceAt (cfg : Input) (g : Judgment) (xs : List Judgment) : Nat → Prop
   | 0 => Family00 cfg g xs
@@ -66,50 +71,68 @@ def referenceAt (cfg : Input) (g : Judgment) (xs : List Judgment) : Nat → Prop
   | 39 => Family39 cfg g xs
   | _ => False
 
-theorem reference_cases {cfg : Input} {g xs}
-    (act : Applies cfg g xs) (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
+theorem reference_filtered {cfg : Input} {g xs}
+    (act : Applies cfg g xs) (valid : (payload g).tag ≠ "")
+    (normal : ¬ (Bypass (payload g) ∧ Uncaught g)) :
     ∃ i ∈ candidates (payload g).tag, referenceAt cfg g xs i := by
   cases act with
-  | useFamily00 h => exact ⟨0,allowed (reference00 h) (by decide) valid normal,h⟩
-  | useFamily01 h => exact ⟨1,allowed (reference01 h) (by decide) valid normal,h⟩
-  | useFamily02 h => exact ⟨2,allowed (reference02 h) (by decide) valid normal,h⟩
-  | useFamily03 h => exact ⟨3,allowed (reference03 h) (by decide) valid normal,h⟩
-  | useFamily04 h => exact ⟨4,allowed (reference04 h) (by decide) valid normal,h⟩
-  | useFamily05 h => exact ⟨5,allowed (reference05 h) (by decide) valid normal,h⟩
-  | useFamily06 h => exact ⟨6,allowed (reference06 h) (by decide) valid normal,h⟩
-  | useFamily07 h => exact ⟨7,allowed (reference07 h) (by decide) valid normal,h⟩
-  | useFamily08 h => exact ⟨8,allowed (reference08 h) (by decide) valid normal,h⟩
-  | useFamily09 h => exact ⟨9,allowed (reference09 h) (by decide) valid normal,h⟩
-  | useFamily10 h => exact ⟨10,allowed (reference10 h) (by decide) valid normal,h⟩
-  | useFamily11 h => exact ⟨11,allowed (reference11 h) (by decide) valid normal,h⟩
-  | useFamily12 h => exact ⟨12,allowed (reference12 h) (by decide) valid normal,h⟩
-  | useFamily13 h => exact ⟨13,allowed (reference13 h) (by decide) valid normal,h⟩
-  | useFamily14 h => exact ⟨14,allowed (reference14 h) (by decide) valid normal,h⟩
-  | useFamily15 h => exact ⟨15,allowed (reference15 h) (by decide) valid normal,h⟩
-  | useFamily16 h => exact ⟨16,allowed (reference16 h) (by decide) valid normal,h⟩
-  | useFamily17 h => exact ⟨17,allowed (reference17 h) (by decide) valid normal,h⟩
-  | useFamily18 h => exact ⟨18,allowed (reference18 h) (by decide) valid normal,h⟩
-  | useFamily19 h => exact ⟨19,allowed (reference19 h) (by decide) valid normal,h⟩
-  | useFamily20 h => exact ⟨20,allowed (reference20 h) (by decide) valid normal,h⟩
-  | useFamily21 h => exact ⟨21,allowed (reference21 h) (by decide) valid normal,h⟩
-  | useFamily22 h => exact ⟨22,allowed (reference22 h) (by decide) valid normal,h⟩
-  | useFamily23 h => exact ⟨23,allowed (reference23 h) (by decide) valid normal,h⟩
-  | useFamily24 h => exact ⟨24,allowed (reference24 h) (by decide) valid normal,h⟩
-  | useFamily25 h => exact ⟨25,allowed (reference25 h) (by decide) valid normal,h⟩
-  | useFamily26 h => exact ⟨26,allowed (reference26 h) (by decide) valid normal,h⟩
-  | useFamily27 h => exact ⟨27,allowed (reference27 h) (by decide) valid normal,h⟩
-  | useFamily28 h => exact ⟨28,allowed (reference28 h) (by decide) valid normal,h⟩
-  | useFamily29 h => exact ⟨29,allowed (reference29 h) (by decide) valid normal,h⟩
-  | useFamily30 h => exact ⟨30,allowed (reference30 h) (by decide) valid normal,h⟩
-  | useFamily31 h => exact ⟨31,allowed (reference31 h) (by decide) valid normal,h⟩
-  | useFamily32 h => exact ⟨32,allowed (reference32 h) (by decide) valid normal,h⟩
-  | useFamily33 h => exact ⟨33,allowed (reference33 h) (by decide) valid normal,h⟩
-  | useFamily34 h => exact ⟨34,allowed (reference34 h) (by decide) valid normal,h⟩
-  | useFamily35 h => exact ⟨35,allowed (reference35 h) (by decide) valid normal,h⟩
-  | useFamily36 h => exact ⟨36,allowed (reference36 h) (by decide) valid normal,h⟩
-  | useFamily37 h => exact ⟨37,allowed (reference37 h) (by decide) valid normal,h⟩
-  | useFamily38 h => exact ⟨38,allowed (reference38 h) (by decide) valid normal,h⟩
-  | useFamily39 h => exact ⟨39,allowed (reference39 h) (by decide) valid normal,h⟩
+  | useFamily00 h => exact ⟨0,allowed_if (reference00 h) (by decide) valid normal,h⟩
+  | useFamily01 h => exact ⟨1,allowed_if (reference01 h) (by decide) valid normal,h⟩
+  | useFamily02 h => exact ⟨2,allowed_if (reference02 h) (by decide) valid normal,h⟩
+  | useFamily03 h => exact ⟨3,allowed_if (reference03 h) (by decide) valid normal,h⟩
+  | useFamily04 h => exact ⟨4,allowed_if (reference04 h) (by decide) valid normal,h⟩
+  | useFamily05 h => exact ⟨5,allowed_if (reference05 h) (by decide) valid normal,h⟩
+  | useFamily06 h => exact ⟨6,allowed_if (reference06 h) (by decide) valid normal,h⟩
+  | useFamily07 h => exact ⟨7,allowed_if (reference07 h) (by decide) valid normal,h⟩
+  | useFamily08 h => exact ⟨8,allowed_if (reference08 h) (by decide) valid normal,h⟩
+  | useFamily09 h => exact ⟨9,allowed_if (reference09 h) (by decide) valid normal,h⟩
+  | useFamily10 h => exact ⟨10,allowed_if (reference10 h) (by decide) valid normal,h⟩
+  | useFamily11 h => exact ⟨11,allowed_if (reference11 h) (by decide) valid normal,h⟩
+  | useFamily12 h => exact ⟨12,allowed_if (reference12 h) (by decide) valid normal,h⟩
+  | useFamily13 h => exact ⟨13,allowed_if (reference13 h) (by decide) valid normal,h⟩
+  | useFamily14 h => exact ⟨14,allowed_if (reference14 h) (by decide) valid normal,h⟩
+  | useFamily15 h => exact ⟨15,allowed_if (reference15 h) (by decide) valid normal,h⟩
+  | useFamily16 h => exact ⟨16,allowed_if (reference16 h) (by decide) valid normal,h⟩
+  | useFamily17 h => exact ⟨17,allowed_if (reference17 h) (by decide) valid normal,h⟩
+  | useFamily18 h => exact ⟨18,allowed_if (reference18 h) (by decide) valid normal,h⟩
+  | useFamily19 h => exact ⟨19,allowed_if (reference19 h) (by decide) valid normal,h⟩
+  | useFamily20 h => exact ⟨20,allowed_if (reference20 h) (by decide) valid normal,h⟩
+  | useFamily21 h => exact ⟨21,allowed_if (reference21 h) (by decide) valid normal,h⟩
+  | useFamily22 h => exact ⟨22,allowed_if (reference22 h) (by decide) valid normal,h⟩
+  | useFamily23 h => exact ⟨23,allowed_if (reference23 h) (by decide) valid normal,h⟩
+  | useFamily24 h => exact ⟨24,allowed_if (reference24 h) (by decide) valid normal,h⟩
+  | useFamily25 h => exact ⟨25,allowed_if (reference25 h) (by decide) valid normal,h⟩
+  | useFamily26 h => exact ⟨26,allowed_if (reference26 h) (by decide) valid normal,h⟩
+  | useFamily27 h => exact ⟨27,allowed_if (reference27 h) (by decide) valid normal,h⟩
+  | useFamily28 h => exact ⟨28,allowed_if (reference28 h) (by decide) valid normal,h⟩
+  | useFamily29 h => exact ⟨29,allowed_if (reference29 h) (by decide) valid normal,h⟩
+  | useFamily30 h => exact ⟨30,allowed_if (reference30 h) (by decide) valid normal,h⟩
+  | useFamily31 h => exact ⟨31,allowed_if (reference31 h) (by decide) valid normal,h⟩
+  | useFamily32 h => exact ⟨32,allowed_if (reference32 h) (by decide) valid normal,h⟩
+  | useFamily33 h => exact ⟨33,allowed_if (reference33 h) (by decide) valid normal,h⟩
+  | useFamily34 h => exact ⟨34,allowed_if (reference34 h) (by decide) valid normal,h⟩
+  | useFamily35 h => exact ⟨35,allowed_if (reference35 h) (by decide) valid normal,h⟩
+  | useFamily36 h => exact ⟨36,allowed_if (reference36 h) (by decide) valid normal,h⟩
+  | useFamily37 h => exact ⟨37,allowed_if (reference37 h) (by decide) valid normal,h⟩
+  | useFamily38 h => exact ⟨38,allowed_if (reference38 h) (by decide) valid normal,h⟩
+  | useFamily39 h => exact ⟨39,allowed_if (reference39 h) (by decide) valid normal,h⟩
+
+theorem reference_cases {cfg : Input} {g xs}
+    (act : Applies cfg g xs) (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
+    ∃ i ∈ candidates (payload g).tag, referenceAt cfg g xs i :=
+  reference_filtered act valid (fun pass => normal pass.1)
+
+theorem reference_intercepted_cases {cfg : Input} {g xs}
+    (act : Applies cfg g xs) (valid : (payload g).tag ≠ "") (caught : ¬ Uncaught g) :
+    ∃ i ∈ candidates (payload g).tag, referenceAt cfg g xs i :=
+  reference_filtered act valid (fun pass => caught pass.2)
+
+theorem reference_intercepted {cfg : Input} {g xs i}
+    (act : Applies cfg g xs) (valid : (payload g).tag ≠ "") (caught : ¬ Uncaught g)
+    (one : candidates (payload g).tag = [i]) : referenceAt cfg g xs i := by
+  obtain ⟨j,mem,h⟩ := reference_intercepted_cases act valid caught
+  rw [one,List.mem_singleton] at mem
+  exact mem ▸ h
 
 theorem reference_only {cfg : Input} {g xs i}
     (act : Applies cfg g xs) (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g))
@@ -161,50 +184,68 @@ def executionAt (cfg : Input) (g : Judgment) (xs : List Judgment) : Nat → Prop
   | 39 => Execution.Family39 cfg g xs
   | _ => False
 
-theorem execution_cases {cfg : Input} {g xs}
-    (act : Execution.Applies cfg g xs) (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
+theorem execution_filtered {cfg : Input} {g xs}
+    (act : Execution.Applies cfg g xs) (valid : (payload g).tag ≠ "")
+    (normal : ¬ (Bypass (payload g) ∧ Uncaught g)) :
     ∃ i ∈ candidates (payload g).tag, executionAt cfg g xs i := by
   cases act with
-  | useFamily00 h => exact ⟨0,allowed (execution00 h) (by decide) valid normal,h⟩
-  | useFamily01 h => exact ⟨1,allowed (execution01 h) (by decide) valid normal,h⟩
-  | useFamily02 h => exact ⟨2,allowed (execution02 h) (by decide) valid normal,h⟩
-  | useFamily03 h => exact ⟨3,allowed (execution03 h) (by decide) valid normal,h⟩
-  | useFamily04 h => exact ⟨4,allowed (execution04 h) (by decide) valid normal,h⟩
-  | useFamily05 h => exact ⟨5,allowed (execution05 h) (by decide) valid normal,h⟩
-  | useFamily06 h => exact ⟨6,allowed (execution06 h) (by decide) valid normal,h⟩
-  | useFamily07 h => exact ⟨7,allowed (execution07 h) (by decide) valid normal,h⟩
-  | useFamily08 h => exact ⟨8,allowed (execution08 h) (by decide) valid normal,h⟩
-  | useFamily09 h => exact ⟨9,allowed (execution09 h) (by decide) valid normal,h⟩
-  | useFamily10 h => exact ⟨10,allowed (execution10 h) (by decide) valid normal,h⟩
-  | useFamily11 h => exact ⟨11,allowed (execution11 h) (by decide) valid normal,h⟩
-  | useFamily12 h => exact ⟨12,allowed (execution12 h) (by decide) valid normal,h⟩
-  | useFamily13 h => exact ⟨13,allowed (execution13 h) (by decide) valid normal,h⟩
-  | useFamily14 h => exact ⟨14,allowed (execution14 h) (by decide) valid normal,h⟩
-  | useFamily15 h => exact ⟨15,allowed (execution15 h) (by decide) valid normal,h⟩
-  | useFamily16 h => exact ⟨16,allowed (execution16 h) (by decide) valid normal,h⟩
-  | useFamily17 h => exact ⟨17,allowed (execution17 h) (by decide) valid normal,h⟩
-  | useFamily18 h => exact ⟨18,allowed (execution18 h) (by decide) valid normal,h⟩
-  | useFamily19 h => exact ⟨19,allowed (execution19 h) (by decide) valid normal,h⟩
-  | useFamily20 h => exact ⟨20,allowed (execution20 h) (by decide) valid normal,h⟩
-  | useFamily21 h => exact ⟨21,allowed (execution21 h) (by decide) valid normal,h⟩
-  | useFamily22 h => exact ⟨22,allowed (execution22 h) (by decide) valid normal,h⟩
-  | useFamily23 h => exact ⟨23,allowed (execution23 h) (by decide) valid normal,h⟩
-  | useFamily24 h => exact ⟨24,allowed (execution24 h) (by decide) valid normal,h⟩
-  | useFamily25 h => exact ⟨25,allowed (execution25 h) (by decide) valid normal,h⟩
-  | useFamily26 h => exact ⟨26,allowed (execution26 h) (by decide) valid normal,h⟩
-  | useFamily27 h => exact ⟨27,allowed (execution27 h) (by decide) valid normal,h⟩
-  | useFamily28 h => exact ⟨28,allowed (execution28 h) (by decide) valid normal,h⟩
-  | useFamily29 h => exact ⟨29,allowed (execution29 h) (by decide) valid normal,h⟩
-  | useFamily30 h => exact ⟨30,allowed (execution30 h) (by decide) valid normal,h⟩
-  | useFamily31 h => exact ⟨31,allowed (execution31 h) (by decide) valid normal,h⟩
-  | useFamily32 h => exact ⟨32,allowed (execution32 h) (by decide) valid normal,h⟩
-  | useFamily33 h => exact ⟨33,allowed (execution33 h) (by decide) valid normal,h⟩
-  | useFamily34 h => exact ⟨34,allowed (execution34 h) (by decide) valid normal,h⟩
-  | useFamily35 h => exact ⟨35,allowed (execution35 h) (by decide) valid normal,h⟩
-  | useFamily36 h => exact ⟨36,allowed (execution36 h) (by decide) valid normal,h⟩
-  | useFamily37 h => exact ⟨37,allowed (execution37 h) (by decide) valid normal,h⟩
-  | useFamily38 h => exact ⟨38,allowed (execution38 h) (by decide) valid normal,h⟩
-  | useFamily39 h => exact ⟨39,allowed (execution39 h) (by decide) valid normal,h⟩
+  | useFamily00 h => exact ⟨0,allowed_if (execution00 h) (by decide) valid normal,h⟩
+  | useFamily01 h => exact ⟨1,allowed_if (execution01 h) (by decide) valid normal,h⟩
+  | useFamily02 h => exact ⟨2,allowed_if (execution02 h) (by decide) valid normal,h⟩
+  | useFamily03 h => exact ⟨3,allowed_if (execution03 h) (by decide) valid normal,h⟩
+  | useFamily04 h => exact ⟨4,allowed_if (execution04 h) (by decide) valid normal,h⟩
+  | useFamily05 h => exact ⟨5,allowed_if (execution05 h) (by decide) valid normal,h⟩
+  | useFamily06 h => exact ⟨6,allowed_if (execution06 h) (by decide) valid normal,h⟩
+  | useFamily07 h => exact ⟨7,allowed_if (execution07 h) (by decide) valid normal,h⟩
+  | useFamily08 h => exact ⟨8,allowed_if (execution08 h) (by decide) valid normal,h⟩
+  | useFamily09 h => exact ⟨9,allowed_if (execution09 h) (by decide) valid normal,h⟩
+  | useFamily10 h => exact ⟨10,allowed_if (execution10 h) (by decide) valid normal,h⟩
+  | useFamily11 h => exact ⟨11,allowed_if (execution11 h) (by decide) valid normal,h⟩
+  | useFamily12 h => exact ⟨12,allowed_if (execution12 h) (by decide) valid normal,h⟩
+  | useFamily13 h => exact ⟨13,allowed_if (execution13 h) (by decide) valid normal,h⟩
+  | useFamily14 h => exact ⟨14,allowed_if (execution14 h) (by decide) valid normal,h⟩
+  | useFamily15 h => exact ⟨15,allowed_if (execution15 h) (by decide) valid normal,h⟩
+  | useFamily16 h => exact ⟨16,allowed_if (execution16 h) (by decide) valid normal,h⟩
+  | useFamily17 h => exact ⟨17,allowed_if (execution17 h) (by decide) valid normal,h⟩
+  | useFamily18 h => exact ⟨18,allowed_if (execution18 h) (by decide) valid normal,h⟩
+  | useFamily19 h => exact ⟨19,allowed_if (execution19 h) (by decide) valid normal,h⟩
+  | useFamily20 h => exact ⟨20,allowed_if (execution20 h) (by decide) valid normal,h⟩
+  | useFamily21 h => exact ⟨21,allowed_if (execution21 h) (by decide) valid normal,h⟩
+  | useFamily22 h => exact ⟨22,allowed_if (execution22 h) (by decide) valid normal,h⟩
+  | useFamily23 h => exact ⟨23,allowed_if (execution23 h) (by decide) valid normal,h⟩
+  | useFamily24 h => exact ⟨24,allowed_if (execution24 h) (by decide) valid normal,h⟩
+  | useFamily25 h => exact ⟨25,allowed_if (execution25 h) (by decide) valid normal,h⟩
+  | useFamily26 h => exact ⟨26,allowed_if (execution26 h) (by decide) valid normal,h⟩
+  | useFamily27 h => exact ⟨27,allowed_if (execution27 h) (by decide) valid normal,h⟩
+  | useFamily28 h => exact ⟨28,allowed_if (execution28 h) (by decide) valid normal,h⟩
+  | useFamily29 h => exact ⟨29,allowed_if (execution29 h) (by decide) valid normal,h⟩
+  | useFamily30 h => exact ⟨30,allowed_if (execution30 h) (by decide) valid normal,h⟩
+  | useFamily31 h => exact ⟨31,allowed_if (execution31 h) (by decide) valid normal,h⟩
+  | useFamily32 h => exact ⟨32,allowed_if (execution32 h) (by decide) valid normal,h⟩
+  | useFamily33 h => exact ⟨33,allowed_if (execution33 h) (by decide) valid normal,h⟩
+  | useFamily34 h => exact ⟨34,allowed_if (execution34 h) (by decide) valid normal,h⟩
+  | useFamily35 h => exact ⟨35,allowed_if (execution35 h) (by decide) valid normal,h⟩
+  | useFamily36 h => exact ⟨36,allowed_if (execution36 h) (by decide) valid normal,h⟩
+  | useFamily37 h => exact ⟨37,allowed_if (execution37 h) (by decide) valid normal,h⟩
+  | useFamily38 h => exact ⟨38,allowed_if (execution38 h) (by decide) valid normal,h⟩
+  | useFamily39 h => exact ⟨39,allowed_if (execution39 h) (by decide) valid normal,h⟩
+
+theorem execution_cases {cfg : Input} {g xs}
+    (act : Execution.Applies cfg g xs) (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
+    ∃ i ∈ candidates (payload g).tag, executionAt cfg g xs i :=
+  execution_filtered act valid (fun pass => normal pass.1)
+
+theorem execution_intercepted_cases {cfg : Input} {g xs}
+    (act : Execution.Applies cfg g xs) (valid : (payload g).tag ≠ "") (caught : ¬ Uncaught g) :
+    ∃ i ∈ candidates (payload g).tag, executionAt cfg g xs i :=
+  execution_filtered act valid (fun pass => caught pass.2)
+
+theorem execution_intercepted {cfg : Input} {g xs i}
+    (act : Execution.Applies cfg g xs) (valid : (payload g).tag ≠ "") (caught : ¬ Uncaught g)
+    (one : candidates (payload g).tag = [i]) : executionAt cfg g xs i := by
+  obtain ⟨j,mem,h⟩ := execution_intercepted_cases act valid caught
+  rw [one,List.mem_singleton] at mem
+  exact mem ▸ h
 
 theorem execution_only {cfg : Input} {g xs i}
     (act : Execution.Applies cfg g xs) (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g))

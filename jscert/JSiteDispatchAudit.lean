@@ -91,10 +91,17 @@ import JSiteSymbolGap
 #print axioms JsProof.JSCert.Typed.Routing.execution37
 #print axioms JsProof.JSCert.Typed.Routing.execution38
 #print axioms JsProof.JSCert.Typed.Routing.execution39
+#print axioms JsProof.JSCert.Typed.Routing.allowed_if
 #print axioms JsProof.JSCert.Typed.Routing.allowed
+#print axioms JsProof.JSCert.Typed.Routing.reference_filtered
 #print axioms JsProof.JSCert.Typed.Routing.reference_cases
+#print axioms JsProof.JSCert.Typed.Routing.reference_intercepted_cases
+#print axioms JsProof.JSCert.Typed.Routing.reference_intercepted
 #print axioms JsProof.JSCert.Typed.Routing.reference_only
+#print axioms JsProof.JSCert.Typed.Routing.execution_filtered
 #print axioms JsProof.JSCert.Typed.Routing.execution_cases
+#print axioms JsProof.JSCert.Typed.Routing.execution_intercepted_cases
+#print axioms JsProof.JSCert.Typed.Routing.execution_intercepted
 #print axioms JsProof.JSCert.Typed.Routing.execution_only
 #print axioms JsProof.JSCert.Typed.FaultCollision.candidatesGet
 #print axioms JsProof.JSCert.Typed.FaultCollision.candidatesSet

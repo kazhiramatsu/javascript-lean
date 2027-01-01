@@ -60,8 +60,15 @@ def payload : Judgment → T
   | .spec _ _ e _ => e.val
 
 def Bypass (x : T) := ∃ o : Typed.Outcome, outAt x = present o.val ∧ holds (F.abort_1 o)
+def Uncaught : Judgment → Prop
+  | .expr _ _ e _ => ¬ holds (F.abort_intercepted_expr_1 e)
+  | .stat _ _ e _ => ¬ holds (F.abort_intercepted_stat_1 e)
+  | .prog _ _ e _ => ¬ holds (F.abort_intercepted_prog_1 e)
+  | .spec _ _ e _ => ¬ holds (F.abort_intercepted_spec_1 e)
+  | .javascript _ _ => False
+
 def Listed (i : Nat) (x : T) := x.tag = "" ∨ x.tag ∈ labels i
-def Covered (i : Nat) (g : Judgment) := Bypass (payload g) ∨ Listed i (payload g)
+def Covered (i : Nat) (g : Judgment) := (Bypass (payload g) ∧ Uncaught g) ∨ Listed i (payload g)
 
 theorem node {i : Nat} {k : String} {xs : List T}
     (rt : route k xs.length = some (k,xs.length,"node")) (pos : Nat) (listed : (labels i)[pos]? = some k) :

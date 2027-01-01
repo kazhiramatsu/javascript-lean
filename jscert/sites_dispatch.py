@@ -46,8 +46,8 @@ def cases():
                 kind = target[0].removeprefix(".")
                 calls.require(name == f"red_{kind}_abort" and target[3] == "v2", name)
                 o = "v4" if kind == "spec" else "v3"
-                args = " ".join([v[0] for v in vs] + ["same", "abrupt"] + ["_"] * (len(gs) - 2))
-                dest.append(f"  | {name} {args} => exact .inl ⟨{o},(OutSelection.{kind} v2 {o} same).2.2,abrupt⟩")
+                args = " ".join([v[0] for v in vs] + ["same", "abrupt", "pass"] + ["_"] * (len(gs) - 3))
+                dest.append(f"  | {name} {args} => exact .inl ⟨⟨{o},(OutSelection.{kind} v2 {o} same).2.2,abrupt⟩,pass⟩")
                 continue
             else:
                 fn, *args = target[3]
@@ -82,8 +82,15 @@ def payload : Judgment → T
   | .spec _ _ e _ => e.val
 
 def Bypass (x : T) := ∃ o : Typed.Outcome, outAt x = present o.val ∧ holds (F.abort_1 o)
+def Uncaught : Judgment → Prop
+  | .expr _ _ e _ => ¬ holds (F.abort_intercepted_expr_1 e)
+  | .stat _ _ e _ => ¬ holds (F.abort_intercepted_stat_1 e)
+  | .prog _ _ e _ => ¬ holds (F.abort_intercepted_prog_1 e)
+  | .spec _ _ e _ => ¬ holds (F.abort_intercepted_spec_1 e)
+  | .javascript _ _ => False
+
 def Listed (i : Nat) (x : T) := x.tag = "" ∨ x.tag ∈ labels i
-def Covered (i : Nat) (g : Judgment) := Bypass (payload g) ∨ Listed i (payload g)
+def Covered (i : Nat) (g : Judgment) := (Bypass (payload g) ∧ Uncaught g) ∨ Listed i (payload g)
 
 theorem node {i : Nat} {k : String} {xs : List T}
     (rt : route k xs.length = some (k,xs.length,"node")) (pos : Nat) (listed : (labels i)[pos]? = some k) :
@@ -116,13 +123,18 @@ theorem node {i : Nat} {k : String} {xs : List T}
     lines = [*imports, HEADER, '''def candidates (name : String) :=
   (List.range 40).filter (fun i => (labels i).contains name)
 
-theorem allowed {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
-    (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
+theorem allowed_if {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
+    (valid : (payload g).tag ≠ "") (normal : ¬ (Bypass (payload g) ∧ Uncaught g)) :
     i ∈ candidates (payload g).tag := by
   rcases head with bypass | bad | listed
   · exact False.elim (normal bypass)
   · exact False.elim (valid bad)
   · exact List.mem_filter.mpr ⟨List.mem_range.mpr bound,List.contains_iff_mem.mpr listed⟩
+
+theorem allowed {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
+    (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
+    i ∈ candidates (payload g).tag :=
+  allowed_if head bound valid (fun pass => normal pass.1)
 ''']
     for mode, prefix, _ in MODES:
         name = mode + "At"
@@ -131,13 +143,31 @@ theorem allowed {i : Nat} {g : Judgment} (head : Covered i g) (bound : i < 40)
             lines.append(f"  | {i} => {prefix}Family{i:02} cfg g xs")
         lines.append(f'''  | _ => False
 
-theorem {mode}_cases {{cfg : Input}} {{g xs}}
-    (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
+theorem {mode}_filtered {{cfg : Input}} {{g xs}}
+    (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "")
+    (normal : ¬ (Bypass (payload g) ∧ Uncaught g)) :
     ∃ i ∈ candidates (payload g).tag, {name} cfg g xs i := by
   cases act with''')
         for i in range(40):
-            lines.append(f"  | useFamily{i:02} h => exact ⟨{i},allowed ({mode}{i:02} h) (by decide) valid normal,h⟩")
+            lines.append(f"  | useFamily{i:02} h => exact ⟨{i},allowed_if ({mode}{i:02} h) (by decide) valid normal,h⟩")
         lines.append(f'''
+theorem {mode}_cases {{cfg : Input}} {{g xs}}
+    (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g)) :
+    ∃ i ∈ candidates (payload g).tag, {name} cfg g xs i :=
+  {mode}_filtered act valid (fun pass => normal pass.1)
+
+theorem {mode}_intercepted_cases {{cfg : Input}} {{g xs}}
+    (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "") (caught : ¬ Uncaught g) :
+    ∃ i ∈ candidates (payload g).tag, {name} cfg g xs i :=
+  {mode}_filtered act valid (fun pass => caught pass.2)
+
+theorem {mode}_intercepted {{cfg : Input}} {{g xs i}}
+    (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "") (caught : ¬ Uncaught g)
+    (one : candidates (payload g).tag = [i]) : {name} cfg g xs i := by
+  obtain ⟨j,mem,h⟩ := {mode}_intercepted_cases act valid caught
+  rw [one,List.mem_singleton] at mem
+  exact mem ▸ h
+
 theorem {mode}_only {{cfg : Input}} {{g xs i}}
     (act : {prefix}Applies cfg g xs) (valid : (payload g).tag ≠ "") (normal : ¬ Bypass (payload g))
     (one : candidates (payload g).tag = [i]) : {name} cfg g xs i := by
