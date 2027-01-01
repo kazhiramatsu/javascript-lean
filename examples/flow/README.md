@@ -700,6 +700,31 @@ with the descriptor as receiver and obtains 9. The test checks the exact
 source, key order, receiver and result, and excludes the discrepancy from
 the count of matching observations.
 
+### Custom instance checks and prototype walks
+
+In [throughBound](throughbound.mjs), a class defines its own
+`Symbol.hasInstance`. Its bound function delegates to the class before
+testing whether the subject is an object. The [proof](ThroughBound.lean)
+checks the result, the recorded subject, the method receiver and the
+bound target for all receivers and argument lists in the initial realm.
+An omitted argument gives the method `undefined`.
+
+[Method selection](../../lean/FlowInstance.lean) can run an accessor
+or a proxy trap. Each prototype lookup starts with the heap left by
+the previous step. The [walk equivalence](../../lean/FlowInstanceWalk.lean)
+and [ordinary check](../../lean/FlowInstanceMatch.lean) relate execution
+in both directions to the Test262 object model. They assume agreement
+on the operations reached by the check, including their effects and
+abrupt completions. The [controls](../../tests/FlowInstanceTrapTests.lean)
+include a trap that changes the next link and one that throws.
+
+An extensible proxy can report itself as its own prototype.
+The [cycle example](../../lean/FlowInstanceCycle.lean) parses the source,
+shows that execution reaches the cycle in 28 steps and proves that the
+machine keeps stepping forever. Every finite execution budget runs out.
+The divergence proof uses the [repeated transition](../../lean/FlowInstanceSpin.lean)
+through the trap.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
@@ -707,7 +732,7 @@ parameters, ordinary function expressions, expression and block arrows,
 optional named exports, block-scoped `let` and `const`,
 single-statement and braced control flow, ordinary calls through values, `this`,
 `new`, `new.target`, `Reflect.construct`, local class declarations and expressions,
-`key in obj`, `#x in obj`, public and private methods, fields and accessors, static blocks,
+`instanceof`, `Symbol.hasInstance`, `key in obj`, `#x in obj`, public and private methods, fields and accessors, static blocks,
 `super()` in derived constructors, `super.x` and `super[k]` inside methods, data record literals
 (including shorthand, computed keys, concise methods, getters, setters and a prototype setter), property
 reads, `delete`, simple and compound assignments, prefix and postfix updates,

@@ -24,7 +24,9 @@ def registeredOwn (m : Module) (k : Key) (i : Nat) (fn : Callable) : Action (Opt
     match fn.functionName with
     | some name => Act.pure (some (.data (text name) false false true))
     | none => .blocked "unknown function name"
-  else if i = Module.functionProto m then .blocked "intrinsic function prototype"
+  else if i = Module.functionProto m then
+    if k = hasInstanceKey then Act.pure (Act.functionDefault m k)
+    else .blocked "intrinsic function prototype"
   else onNode i fun _ o => Act.pure (o.own k)
 
 def ownDirect (m : Module) (k : Key) (i : Nat) : Action (Option Descriptor) :=

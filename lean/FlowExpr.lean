@@ -27,7 +27,7 @@ private def precedence : Binary → Nat
   | .mul | .div | .rem => 8
 
 private def target : Expr → Bool
-  | .ident _ | .get .. | .index .. | .superGet .. | .privateGet .. => true
+  | .ident _ | .get .. | .index .. | .superGet .. | .privateGet .. | .hasInstanceSymbol => true
   | _ => false
 
 -- The callback consumes one level of expression nesting. Each separate
@@ -347,18 +347,30 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
     | .dot =>
       match ts with
       | ⟨.word name,_,_⟩ :: rest =>
-        more parse floor false n ⟨.get left.value (key name), none⟩ rest
+        let member := match left.value, name with
+          | .ident "Symbol", "hasInstance" => Expr.hasInstanceSymbol
+          | _, _ => .get left.value (key name)
+        more parse floor false n ⟨member, none⟩ rest
       | ⟨.privateId name,_,_⟩ :: rest =>
         more parse floor false n ⟨.privateGet left.value name, none⟩ rest
       | _ => failAt ts "expected a property name after '.'"
     | .lb =>
       let (field, tail) ← parse 1 ts
       let rest ← expect .rb "expected ']' after property expression" tail
-      more parse floor false n ⟨.index left.value field.value, none⟩ rest
+      let member := match left.value, field.value with
+        | .ident "Symbol", .lit (.primitive (.text s)) =>
+          if Objects.Key.string s = key "hasInstance" then Expr.hasInstanceSymbol
+          else .index left.value field.value
+        | _, _ => .index left.value field.value
+      more parse floor false n ⟨member, none⟩ rest
     | .lp =>
       if floor = 10 then return (left, t :: ts)
       let (args, tail) ← arguments parse n ts
       more parse floor false n ⟨Expr.application left.value args, none⟩ tail
+    | .word "instanceof" =>
+      if 6 < floor then return (left, t :: ts)
+      let (right, rest) ← parse 7 ts
+      more parse floor false n ⟨.instanceOf left.value right.value, none⟩ rest
     | .word "in" =>
       if 6 < floor then return (left, t :: ts)
       let (right, rest) ← parse 7 ts

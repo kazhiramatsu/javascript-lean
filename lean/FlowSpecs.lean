@@ -13,6 +13,7 @@ import FlowConstructionFields
 import FlowHeritageDefault
 import FlowPrivateCall
 import FlowProxyInheritance
+import FlowInstanceCycle
 import FlowScreen
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/

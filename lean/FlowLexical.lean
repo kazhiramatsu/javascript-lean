@@ -14,12 +14,13 @@ mutual
   def mentions (x : String) : Expr → Bool
     | .lit _ | .self | .newTarget | .privateName _ => false
     | .staticBlock body => inBlock x body
+    | .hasInstanceSymbol => x == "Symbol"
     | .privateGet base _ | .privateIn _ base => mentions x base
     | .ident y => x == y
     | .arrow _ body _ | .function _ _ body _ | .method _ _ body => inBlock x body
     | .nextBinding y e => x == y || mentions x e
     | .delete e | .typeOf e | .unary _ e | .get e _ | .superGet e | .update _ _ e => mentions x e
-    | .binary _ a b | .hasKey a b | .index a b | .assign a b | .modify _ a b =>
+    | .binary _ a b | .hasKey a b | .instanceOf a b | .index a b | .assign a b | .modify _ a b =>
       mentions x a || mentions x b
     | .choose e a b => mentions x e || mentions x a || mentions x b
     | .call e args | .construct e args => mentions x e || inArgs x args

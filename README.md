@@ -96,6 +96,12 @@ The [proof](examples/flow/InheritedTraps.lean) rules out that execution by
 checking both recorded receivers, the handler's store and the absence of
 an own property on `Child`.
 
+The [throughBound example](examples/flow/throughbound.mjs) runs `instanceof`
+against a bound class. Its [proof](examples/flow/ThroughBound.lean) checks
+that the class receives the original subject in its custom
+`Symbol.hasInstance` method, even when the subject is a primitive.
+It covers every receiver and argument list in the initial realm.
+
 The [counter proof](examples/flow/Counter.lean) follows an escaping
 [arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
 call returns the next value. The result covers any finite sequence of

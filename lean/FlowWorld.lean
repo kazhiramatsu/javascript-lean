@@ -35,6 +35,8 @@ inductive Intercept where
 inductive Request where
   | invoke (id : Nat) (receiver : Val) (args : List Val)
   | intercept (id : Nat) (op : Intercept)
+  | instanceCheck (ctor : Nat) (subject : Val)
+  | instanceStep (current target : Nat)
   | enterNew (id fresh newTarget : Nat) (args : List Val)
   | derived (id newTarget : Nat) (args : List Val)
   | fields (id receiver : Nat) (staticSide : Bool)

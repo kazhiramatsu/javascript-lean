@@ -30,6 +30,7 @@ def Operand.delete (m : Module) : Operand → Action Val
   | .value _ => Act.pure (flag true)
   | .ref (.member base raw) => Act.deleteMember m base raw
   | .ref (.localVar _) => .blocked "unqualified delete"
+  | .ref .hasInstanceSymbol => Act.stop .typeError
   | .ref (.inherited ..) => Act.stop .referenceError
   | .ref (.hidden ..) => .blocked "delete of a private reference"
 
@@ -184,6 +185,10 @@ mutual
     | .privateGet base name =>
       Act.bind (force m (evaluate m base)) fun v =>
         Act.bind (Brand.owner name) fun id => Act.pure (.ref (.hidden v id name))
+    | .instanceOf lhs rhs =>
+      Act.bind (force m (evaluate m lhs)) fun subject =>
+      Act.bind (force m (evaluate m rhs)) fun ctor => rvalue (Instance.test subject ctor)
+    | .hasInstanceSymbol => Act.bind (Instance.symbol m) fun ref => Act.pure (.ref ref)
     | .hasKey lhs rhs =>
       Act.bind (force m (evaluate m lhs)) fun raw =>
       Act.bind (force m (evaluate m rhs)) fun

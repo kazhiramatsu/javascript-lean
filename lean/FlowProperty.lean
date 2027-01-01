@@ -20,13 +20,14 @@ open Objects.Prototypes (walk encode decode legacyKey)
 /-- A super reference retains a distinct receiver even for a null base. -/
 inductive Reference where
   | localVar (name : String)
+  | hasInstanceSymbol
   | member (base raw : Val)
   | inherited (base raw receiver : Val)
   | hidden (base : Val) (owner : Nat) (name : String)
   deriving Repr, DecidableEq
 
 def Reference.receiver : Reference → Val
-  | .localVar _ => .undef
+  | .localVar _ | .hasInstanceSymbol => .undef
   | .member base _ => base
   | .inherited _ _ self => self
   | .hidden base .. => base
@@ -122,6 +123,7 @@ theorem compact_path {h : Heap} {i : Nat}
 def functionDefault (m : Module) (k : Key) : Option Descriptor :=
   if k = key "name" then some (.data (text []) false false true)
   else if k = key "length" then some (.data (num 0) false false true)
+  else if k = hasInstanceKey then some (.data (.object (Module.instanceMethod m)) false false false)
   else (Module.functionMethod m k).map fun id => .data (.object id) true false true
 
 /-- Search for a potentially virtual property before falling back to
@@ -340,6 +342,7 @@ def superWriteAt (m : Module) (receiver : Val) (v : Val) (id : Nat) (k : Key) : 
 
 def read (m : Module) : Reference → Action Val
   | .localVar x => localValue m x
+  | .hasInstanceSymbol => pure (keyValue hasInstanceKey)
   | .hidden base owner name => Brand.read base owner name
   | .inherited base raw recv => member base raw (superReadAt m recv)
   | .member (.primitive (.text s)) raw => stringMember s raw pure
@@ -348,6 +351,7 @@ def read (m : Module) : Reference → Action Val
 def write (m : Module) (ref : Reference) (v : Val) : Action Val :=
   match ref with
   | .localVar x => assignLocal x v
+  | .hasInstanceSymbol => stop .typeError
   | .hidden base owner name => Brand.write base owner name v
   | .inherited base raw recv => member base raw (superWriteAt m recv v)
   | .member (.primitive (.text s)) raw => stringMember s raw (fun _ => stop .typeError)

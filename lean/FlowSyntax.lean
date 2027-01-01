@@ -8,6 +8,9 @@ namespace JsProof.Flow
 abbrev Val := Objects.Value
 abbrev Key := Objects.Key
 
+/-- Identity shared with the Test262 well-known symbol table. -/
+def hasInstanceKey : Key := .symbol 2
+
 def big (x : Int) : Val := .primitive (.big x)
 def flag (x : Bool) : Val := .primitive (.flag x)
 def num (x : Nat) : Val := .primitive (.number (.ofNat x))
@@ -99,6 +102,8 @@ mutual
     | privateGet (base : Expr) (name : String)
     | privateIn (name : String) (rhs : Expr)
     | hasKey (lhs rhs : Expr)
+    | instanceOf (lhs rhs : Expr)
+    | hasInstanceSymbol
     | staticBlock (body : List Stmt)
     /-- Constructor code is distinct from ordinary methods. The ordered
     elements carry staticness, a key expression and a method or initializer. -/

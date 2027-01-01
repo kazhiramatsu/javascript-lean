@@ -69,7 +69,8 @@ def contractAt (cs : Contracts) : Nat → Option Contract
   | i+1 => Module.entryAt cs i
 
 def permit (m : Module) (cs : Contracts) : Permission
-  | .iterate .., _ | .derived .., _ | .fields .., _ | .intercept .., _ => True
+  | .iterate .., _ | .derived .., _ | .fields .., _ | .intercept .., _
+  | .instanceCheck .., _ | .instanceStep .., _ => True
   | .enterNew id fresh _ args, s =>
     match Module.functionAt m id with
     | none => True

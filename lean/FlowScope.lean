@@ -79,6 +79,8 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     match e with
     | .lit _ | .self | .newTarget => return ()
     | .ident name => reference name false env
+    | .hasInstanceSymbol =>
+      if env.any (fun p => p.1 == "Symbol") then reference "Symbol" false env
     | .privateGet base x | .privateIn x base =>
       reference ("#" ++ x) false env
       visit base
@@ -136,7 +138,7 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .delete (.ident _) | .delete (.lit (.primitive .undef)) =>
       reject "flow-delete" "cannot delete an unqualified name in a module"
     | .delete a | .typeOf a | .unary _ a | .get a _ => visit a
-    | .binary _ a b | .hasKey a b | .index a b => visit a; visit b
+    | .binary _ a b | .hasKey a b | .instanceOf a b | .index a b => visit a; visit b
     | .choose test yes no => visit test; visit yes; visit no
     | .call fn args | .construct fn args => visit fn; args.forM visit
     | .objectCall _ args =>
@@ -161,12 +163,12 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .update _ _ lhs =>
       match lhs with
       | .ident name => reference name true env
-      | .get .. | .index .. | .superGet .. | .privateGet .. => visit lhs
+      | .get .. | .index .. | .superGet .. | .privateGet .. | .hasInstanceSymbol => visit lhs
       | _ => reject "flow-write" "invalid update target"
     | .assign lhs rhs | .modify _ lhs rhs =>
       match lhs with
       | .ident name => reference name true env
-      | .get .. | .index .. | .superGet .. | .privateGet .. => visit lhs
+      | .get .. | .index .. | .superGet .. | .privateGet .. | .hasInstanceSymbol => visit lhs
       | _ => reject "flow-write" "invalid assignment target"
       visit rhs
 

@@ -203,6 +203,8 @@ end Construction
 
 def expand (m : Module) : Request → Action Val
   | .intercept i op => Act.enter [] .undef (Proxy.perform m i op)
+  | .instanceCheck i subject => Instance.check m i subject
+  | .instanceStep i target => Instance.walk i target
   | .invoke id receiver args =>
     match Module.functionAt m id with
     | some fn => functionBody m fn receiver args

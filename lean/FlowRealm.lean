@@ -204,7 +204,7 @@ def methodTable : List (String × Method) :=
 
 inductive Native where
   | array (method : Method)
-  | call | apply | bind | functionProto
+  | call | apply | bind | functionProto | hasInstance
   deriving Repr, DecidableEq
 
 def Native.arity : Native → Nat
@@ -215,7 +215,7 @@ def Native.arity : Native → Nat
 def asNative (p : String × Method) : String × Native := (p.1,.array p.2)
 
 def functionTable : List (String × Native) := [("call",.call),("apply",.apply),("bind",.bind),
-  ("",.functionProto)]
+  ("",.functionProto),("[Symbol.hasInstance]",.hasInstance)]
 
 def nativeTable := methodTable.map asNative ++ functionTable
 
@@ -225,10 +225,13 @@ def builtin (m : Module) (offset : Nat) := m.length + 1 + offset
 standard descriptors are virtual, like those of the other intrinsics. -/
 def functionProto (m : Module) := builtin m (methodTable.length + 3)
 
+def instanceMethod (m : Module) := builtin m (methodTable.length + 4)
+
 def functionMethod (m : Module) (k : Key) : Option Nat :=
   if k = key "call" then some (builtin m methodTable.length)
   else if k = key "apply" then some (builtin m (methodTable.length + 1))
   else if k = key "bind" then some (builtin m (methodTable.length + 2))
+  else if k = hasInstanceKey then some (instanceMethod m)
   else none
 
 /-- Each declaration has one writable, non-configurable prototype.
