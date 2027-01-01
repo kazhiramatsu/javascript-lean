@@ -6,6 +6,8 @@ import JOrdinary
 Use the same identities, descriptor flags and actual Heap Flow.Slots on both
 sides. A write in the function machine feeds the independent Test262
 ordinary-object rules and then the positive JSCert ordinary-get rules.
+A concrete search is usable only if no internal method interposes on
+that key before reaching its descriptor.
 -/
 namespace JsProof.JSCert.FlowBridge
 open JsProof.Flow
@@ -17,13 +19,14 @@ variable {m : Module} {i j : Nat} {o : Object} {k : Flow.Key} {x v : Val}
   {w e c : Bool} {sys : Machine} {s t : World}
 
 theorem data_get (ordinary : Module.callableIn m s.heap i = none)
+    (clear : Flow.Proxy.barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,.data v w e c⟩)) :
     Runs sys (Act.readAt m i k) s (.ok v) s ∧
     (∀ call, Objects.Get call s.heap i k (.object i) s.heap.nodes.length (.normal v,s.heap)) ∧
     Ordinary.JSGet s.heap i k (.normal v,s.heap) := by
   have get : ∀ call, Objects.Get call s.heap i k (.object i) s.heap.nodes.length
       (.normal v,s.heap) := fun _ => ⟨_,path,.data⟩
-  refine ⟨.readFound ordinary path .done,get,?_⟩
+  refine ⟨.readFound ordinary clear path .done,get,?_⟩
   apply Ordinary.liftGet (get fun _ _ _ h => (.typeError,h))
   intro other search
   cases search.deterministic path
@@ -32,6 +35,7 @@ theorem data_get (ordinary : Module.callableIn m s.heap i = none)
 theorem accessor_get {g : Nat} {setter : Option Nat} {call : Objects.Calls Flow.Slots}
     {out : Reply} {ans : Objects.Outcome Flow.Slots Val}
     (ordinary : Module.callableIn m s.heap i = none)
+    (clear : Flow.Proxy.barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length
       (some ⟨j,.accessor (some g) setter e c⟩))
     (ran : Runs sys (.send (.invoke g (.object i) [])) s out t)
@@ -46,7 +50,7 @@ theorem accessor_get {g : Nat} {setter : Option Nat} {call : Objects.Calls Flow.
     Ordinary.JSGet s.heap i k ans ∧
     ans.2 = t.heap ∧
     (∀ x, ans.1 = .throwValue x → out = .error (.throwValue x)) := by
-  refine ⟨.getter ordinary path ran,?_,store,?_⟩
+  refine ⟨.getter ordinary clear path ran,?_,store,?_⟩
   · have get : Objects.Get call s.heap i k (.object i) s.heap.nodes.length ans := by
       rw [← same]
       exact ⟨_,path,.getter⟩
@@ -77,7 +81,8 @@ theorem replace_read (hit : Own m s.heap i o k (.data x true e c))
   let u := {s with heap := heap}
   have write : Runs sys (Act.writeAt m i k v) s (.ok v) u := hit.write v
   obtain ⟨read,get,js⟩ :=
-    data_get (s := u) (sys := sys) (hit.after d).ordinary (hit.after d).lookup
+    data_get (s := u) (sys := sys) (hit.after d).ordinary (hit.after d).path
+      (hit.after d).lookup
   refine ⟨?_,?_,get,js,(hit.frame d).1,(hit.frame d).2.1⟩
   · have prefixStep : Runs sys (exec m (.expr (.assign (.get .self k) (.ident "x"))))
         s (.ok ()) u := by

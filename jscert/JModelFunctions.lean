@@ -95,6 +95,7 @@ theorem inherited {k : Key} {w e c : Bool}
 theorem matching (body : List Flow.Stmt)
     (aligned : s.heap.nodes.length = r.h.nodes.length)
     (fresh : Flow.Module.callableAt m s.heap.nodes.length = none)
+    (clear : Flow.Proxy.exotic s.heap s.heap.nodes.length = false)
     (verified : Inspected (allocated r ps hint).h s.heap.nodes.length q v t) :
     Flow.FunctionField m (Flow.Closure.allocate s ps body (some hint)).heap
       s.heap.nodes.length (Flow.Closure.surface ps (some hint)) (.string q.label)
@@ -107,11 +108,12 @@ theorem matching (body : List Flow.Stmt)
     rw [aligned]; exact Heap.node_allocate _ _
   cases Option.some.inj (hit.symm.trans node)
   exact ⟨⟨fresh,Flow.Closure.saved _ _ _ _,rfl,Flow.Closure.node _ _ _ _,
-    (own _ _ _).trans has⟩,has⟩
+    (own _ _ _).trans has,clear⟩,has⟩
 
 theorem checked (body : List Flow.Stmt)
     (aligned : s.heap.nodes.length = r.h.nodes.length)
     (fresh : Flow.Module.callableAt m s.heap.nodes.length = none)
+    (clear : Flow.Proxy.exotic s.heap s.heap.nodes.length = false)
     (verified : Inspected (allocated r ps hint).h s.heap.nodes.length q v t) :
     let i := s.heap.nodes.length
     let world := Flow.Closure.allocate s ps body (some hint)
@@ -120,7 +122,7 @@ theorem checked (body : List Flow.Stmt)
         (.ok (some (.data v q.writable q.enumerable q.configurable))) world ∧
     Flow.Runs sys (Flow.Act.readAt m i k) world (.ok v) world ∧
     (∀ value, Flow.Runs sys (Flow.Act.writeAt m i k value) world (.error .typeError) world) := by
-  obtain ⟨found,has⟩ := matching body aligned fresh verified
+  obtain ⟨found,has⟩ := matching body aligned fresh clear verified
   refine ⟨found.inspect,?_⟩
   rw [(flags has).1] at found
   exact ⟨found.data,found.readOnly⟩
@@ -128,6 +130,7 @@ theorem checked (body : List Flow.Stmt)
 theorem deleted (body : List Flow.Stmt)
     (aligned : s.heap.nodes.length = r.h.nodes.length)
     (fresh : Flow.Module.callableAt m s.heap.nodes.length = none)
+    (clear : Flow.Proxy.exotic s.heap s.heap.nodes.length = false)
     (verified : Inspected (allocated r ps hint).h s.heap.nodes.length q v t) :
     let i := s.heap.nodes.length
     let world := Flow.Closure.allocate s ps body (some hint)
@@ -139,7 +142,7 @@ theorem deleted (body : List Flow.Stmt)
       Flow.Runs sys (Flow.Transfer.inspect m i (·.own k)) after (.ok none) after ∧
       Flow.Runs sys (Flow.Act.readAt m i k) after (.ok fallback) after ∧
       (∀ x, Flow.Runs sys (Flow.Act.writeAt m i k x) after (.error .typeError) after) := by
-  obtain ⟨found,has⟩ := matching body aligned fresh verified
+  obtain ⟨found,has⟩ := matching body aligned fresh clear verified
   obtain ⟨fallback,standard⟩ := inherited has
   obtain ⟨o,node,gone⟩ := verified.deleted
   exact ⟨fallback,o,_,standard,node,gone,found.erased rfl standard (flags has).2.2⟩
