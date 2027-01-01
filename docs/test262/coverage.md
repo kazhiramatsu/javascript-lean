@@ -263,10 +263,18 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **25,815 files** (50,522 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **25,904 files** (50,700 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `symbolMethod` | 16 | 32 |
+| `asyncIteratorThenable` | 13 | 26 |
+| `asyncIteratorThenableValues` | 2 | 4 |
+| `asyncIteratorFinally` | 1 | 2 |
+| `asyncIteratorCopy` | 14 | 28 |
+| `asyncIteratorCopyValues` | 4 | 8 |
+| `asyncIteratorObserve` | 8 | 16 |
+| `temporalWrong` | 31 | 62 |
 | `proxyWith` | 17 | 17 |
 | `proxyWithLog` | 2 | 2 |
 | `proxyWithProperty` | 1 | 1 |
