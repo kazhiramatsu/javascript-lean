@@ -1,0 +1,2 @@
+# The original generators write CSV with CRLF even on Linux.
+*.csv -text whitespace=-cr-at-eol,-blank-at-eol

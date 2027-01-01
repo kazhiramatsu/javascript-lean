@@ -1,0 +1,84 @@
+from pathlib import Path
+import re,csv,collections,json
+rows=list(csv.DictReader(open('rules.csv')))
+names={r['constructor'] for r in rows}
+assert len(names)==len(rows)==938
+assert sum(int(r['premises']) for r in rows)==1635
+assert sum(int(r['guards']) for r in rows)==615
+assert all(len(r['premise_order'].split(';'))==int(r['premises']) if r['premise_order'] else int(r['premises'])==0 for r in rows)
+lines=Path('JRules.lean').read_text().splitlines()
+for r in rows:assert lines[int(r['lean_line'])-1].startswith('  | '+r['constructor']+' ')
+def audit(p):
+ a=Path(p).read_text()
+ z=re.findall(r"'(.+)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",a)
+ assert z and len(z)==a.count("'JsProof."),p
+ for k,v in z:assert set(re.split(',\\s*',v.strip()))<=set(['','propext','Classical.choice','Quot.sound']),(k,v)
+ return [k for k,v in z]
+entries=audit('intro.audit')
+assert len(entries)==938 and {'JsProof.JSCert.Derives.'+k for k in names}==set(entries)
+assert len(audit('checks.audit'))==18
+for p in Path('.').glob('*.lean'):
+ assert not re.search(r'\b(sorry|admit|axiom|native_decide)\b',p.read_text()),p
+refs=collections.defaultdict(list)
+for f in ['JOrdinary.lean','JFinally.lean']:
+ for k in set(re.findall(r'Derives\.(red_\w+)',Path(f).read_text())):
+  assert k in names;refs[f].append(k)
+for k,v in refs.items():print(k,len(v))
+print('constructors',len(names),'intro',len(entries),'premises',sum(int(r['premises']) for r in rows))
+print('extra audits',len(audit('checks.audit')))
+print('totals',collections.Counter(r['judgement'] for r in rows))
+ops=list(csv.DictReader(open('operations.csv')))
+assert len(ops)==len(set((r['symbol'],r['arity']) for r in ops))==1020
+spec=Path('JSpecialize.log').read_text()
+assert set(re.findall(r"^Derives\.(red_[\w']+)",spec,re.M))==names
+assert len(audit('JRegression.log'))==3
+log=Path('JRegression.log').read_text()
+assert 'dispatch 1020\nexpected 28\n' in log
+print('specialized',len(names),'routes',collections.Counter(r['route'] for r in ops))
+print(log)
+typed=list(csv.DictReader(open('typed-rules.csv')))
+assert len(typed)==938 and {r['constructor'] for r in typed}==names
+src=Path('JTyped.lean').read_text().splitlines()
+intro=Path('JTIntro.lean').read_text().splitlines()
+for r,orig in zip(typed,rows):
+ k=r['constructor']
+ assert k==orig['constructor'] and r['judgement']==orig['judgement']
+ assert r['guards']==orig['guards'] and int(r['children'])+int(r['guards'])==int(orig['premises'])
+ assert src[int(r['lean_line'])-1].startswith('  | '+k+' ')
+ assert intro[int(r['intro_line'])-1].startswith('theorem '+k+' ')
+ assert not re.search(r'\b(B|Model|String|T|sortOK)\b',r['binders'])
+sigrows=list(csv.DictReader(open('typed-ops.csv')))
+assert {(r['symbol'],r['arity']) for r in sigrows}=={(r['symbol'],r['arity']) for r in ops}
+ta=audit('JTAudit.log')
+assert len(ta)==938 and set(ta)=={'JsProof.JSCert.Typed.Derives.'+k for k in names}
+assert len(audit('JTChecks.log'))==5
+assert 'typed checks 8' in Path('JTChecks.log').read_text()
+assert Path('JTChecks.lean').read_text().count('#check_failure ')==10
+print('typed rules',len(typed),'typed intro audits',len(ta),'typed operation rows',len(sigrows))
+print('typed auxiliary audits 5, negative type checks 10, runtime checks 8')
+assert len(audit('JTBridge.log'))==2
+print('literal evaluation audits 2')
+tot=list(csv.DictReader(open('totality.csv')))
+assert [{k:r[k] for k in sigrows[0]} for r in tot]==sigrows
+routes={(r['symbol'],r['arity']):r['route'] for r in ops}
+srcs={m:Path(m+'.lean').read_text().splitlines() for m in {r['module'] for r in tot}}
+for r in tot:
+ assert routes[r['symbol'],r['arity']]==r['route']
+ line=srcs[r['module']][int(r['lean_line'])-1]
+ assert line.startswith('theorem '+r['theorem']+' ') and line.split(' := by')[0]==r['statement']
+ if r['function']!='elaborated':
+  assert ' : Safe (@F.'+r['function'] in line
+  assert r['theorem']=='total_'+r['function']
+a=audit('totality.audit')
+extra=['accept_iff','success_unique','parseAny','invalidAccessor','makeAccessor','initial_ok']
+assert len(a)==len(set(a))==1030
+assert set(a)=={'JsProof.JSCert.Typed.Total.'+n for n in [r['theorem'] for r in tot]+extra}
+print('totality',len(tot),'operations',len(routes),'audits',len(a),collections.Counter(r['domain'] for r in tot))
+checked=re.findall(r'^def (\S+) .*: Clean ',Path('JChecked.lean').read_text(),re.M)
+assert len(checked)==1019 and set(checked)=={r['function'] for r in tot}-{'elaborated'}
+print('checked helpers',len(checked))
+ac=audit('checked.audit')
+more=['rejected_iff','unrestricted_false','boolValueClean','descriptorExample','checkedAbnormal','emptyValues']
+assert len(ac)==1025 and set(ac)=={'JsProof.JSCert.Typed.Total.'+k for k in more+['Checked.'+n for n in checked]}
+assert Path('JUse.lean').read_text().count('#check_failure ')==2
+print('checked audits',len(ac),'negative type checks 2')

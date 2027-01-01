@@ -1,0 +1,1025 @@
+symbol,arity,function,arguments,result
+%Z,1,sym36,.t_int,.t_int
+abs,1,abs_1,.t_int,.t_int
+JsNumber.modulo_32,1,JsNumber_modulo_32_1,.t_int,.t_int
+JsNumber.int32_bitwise_not,1,JsNumber_int32_bitwise_not_1,.t_int,.t_int
+%string,1,sym37,.t_string,.t_string
+&,2,sym38,(.seq a);a,(.seq a)
+&&,2,sym39,.t_bool;.t_bool,.t_bool
+||,2,sym1019,.t_bool;.t_bool,.t_bool
++,2,sym40,.t_int;.t_int,.t_int
+-,2,sym43,.t_int;.t_int,.t_int
+++,2,sym41,(.seq a);(.seq a),(.seq a)
+LibList.append,2,LibList_append_2,(.seq a);(.seq a),(.seq a)
+",",2,sym42,a;b,(.pair a b)
+0,0,sym44,,.t_int
+1,0,sym45,,.t_int
+4294967295,0,sym46,,.t_int
+<,2,sym48,.t_int;.t_int,.t_bool
+<=,2,sym49,.t_int;.t_int,.t_bool
+>,2,sym50,.t_int;.t_int,.t_bool
+>=,2,sym51,.t_int;.t_int,.t_bool
+Forall,2,Forall_2,(.predicate a);(.seq a),.t_bool
+JsNumber.add,0,JsNumber_add_0,,.t_math
+JsNumber.infinity,0,JsNumber_infinity_0,,.t_number
+JsNumber.nan,0,JsNumber_nan_0,,.t_number
+JsNumber.neg_infinity,0,JsNumber_neg_infinity_0,,.t_number
+JsNumber.zero,0,JsNumber_zero_0,,.t_number
+JsNumber.neg,1,JsNumber_neg_1,.t_number,.t_number
+convert_number_to_integer,1,convert_number_to_integer_1,.t_number,.t_number
+JsNumber.of_int,1,JsNumber_of_int_1,.t_int,.t_number
+JsNumber.to_int32,1,JsNumber_to_int32_1,.t_number,.t_int
+JsNumber.to_uint32,1,JsNumber_to_uint32_1,.t_number,.t_int
+JsNumber.to_string,1,JsNumber_to_string_1,.t_number,.t_string
+Mem,2,Mem_2,a;(.seq a),.t_bool
+None,0,None_0,,(.opt a)
+Some,1,Some_1,a,(.opt a)
+String.append,2,String_append_2,.t_string;.t_string,.t_string
+string_concat,2,string_concat_2,.t_string;.t_string,.t_string
+String.length,1,String_length_1,.t_string,.t_int
+ZNth,3,ZNth_3,.t_int;(.seq a);a,.t_bool
+abort,1,abort_1,.t_out,.t_bool
+abrupt_res,1,abrupt_res_1,.t_res,.t_bool
+add_infos_prog,2,add_infos_prog_2,.t_bool;.t_prog,.t_prog
+arguments_first_and_rest,2,arguments_first_and_rest_2,(.seq .t_value);(.pair .t_value (.seq .t_value)),.t_bool
+arguments_from,2,arguments_from_2,(.seq .t_value);(.seq .t_value),.t_bool
+attributes_accessor_get,1,attributes_accessor_get_1,.t_attributes_accessor,.t_value
+attributes_accessor_set,1,attributes_accessor_set_1,.t_attributes_accessor,.t_value
+attributes_accessor_intro,4,attributes_accessor_intro_4,.t_value;.t_value;.t_bool;.t_bool,.t_attributes_accessor
+attributes_accessor_of_attributes_data,1,attributes_accessor_of_attributes_data_1,.t_attributes_data,.t_attributes_accessor
+attributes_accessor_of_descriptor,1,attributes_accessor_of_descriptor_1,.t_descriptor,.t_attributes_accessor
+attributes_change_accessor_on_non_configurable,2,attributes_change_accessor_on_non_configurable_2,.t_attributes_accessor;.t_descriptor,.t_bool
+attributes_change_data_on_non_configurable,2,attributes_change_data_on_non_configurable_2,.t_attributes_data;.t_descriptor,.t_bool
+attributes_change_enumerable_on_non_configurable,2,attributes_change_enumerable_on_non_configurable_2,.t_attributes;.t_descriptor,.t_bool
+attributes_configurable,1,attributes_configurable_1,.t_attributes,.t_bool
+attributes_enumerable,1,attributes_enumerable_1,.t_attributes,.t_bool
+attributes_is_data,1,attributes_is_data_1,.t_attributes,.t_bool
+attributes_writable,1,attributes_writable_1,.t_attributes,.t_bool
+attributes_data_intro,4,attributes_data_intro_4,.t_value;.t_bool;.t_bool;.t_bool,.t_attributes_data
+attributes_data_intro_all_true,1,attributes_data_intro_all_true_1,.t_value,.t_attributes_data
+attributes_data_intro_constant,1,attributes_data_intro_constant_1,.t_value,.t_attributes_data
+attributes_data_of_attributes_accessor,1,attributes_data_of_attributes_accessor_1,.t_attributes_accessor,.t_attributes_data
+attributes_data_of_descriptor,1,attributes_data_of_descriptor_1,.t_descriptor,.t_attributes_data
+attributes_data_value,1,attributes_data_value_1,.t_attributes_data,.t_value
+attributes_data_with_value,2,attributes_data_with_value_2,.t_attributes_data;.t_value,.t_attributes_data
+attributes_data_with_writable,2,attributes_data_with_writable_2,.t_attributes_data;.t_bool,.t_attributes_data
+attributes_data_writable,1,attributes_data_writable_1,.t_attributes_data,.t_bool
+attributes_update,2,attributes_update_2,.t_attributes;.t_descriptor,.t_attributes
+attributes_with_configurable,2,attributes_with_configurable_2,.t_attributes;.t_bool,.t_attributes
+bitwise_op,2,bitwise_op_2,.t_binary_op;.t_bits,.t_bool
+callable,3,callable_3,.t_state;.t_value;(.opt .t_call),.t_bool
+convert_bool_to_string,1,convert_bool_to_string_1,.t_bool,.t_string
+convert_literal_to_prim,1,convert_literal_to_prim_1,.t_literal,.t_prim
+convert_prim_to_number,1,convert_prim_to_number_1,.t_prim,.t_number
+convert_prim_to_string,1,convert_prim_to_string_1,.t_prim,.t_string
+convert_value_to_boolean,1,convert_value_to_boolean_1,.t_value,.t_bool
+decl_env_record_binds,4,decl_env_record_binds_4,.t_decl_env_record;.t_string;.t_mutability;.t_value,.t_bool
+decl_env_record_indom,2,decl_env_record_indom_2,.t_decl_env_record;.t_string,.t_bool
+decl_env_record_rem,2,decl_env_record_rem_2,.t_decl_env_record;.t_string,.t_decl_env_record
+descriptor_contains,2,descriptor_contains_2,.t_descriptor;.t_descriptor,.t_bool
+descriptor_inconsistent,1,descriptor_inconsistent_1,.t_descriptor,.t_bool
+descriptor_is_accessor,1,descriptor_is_accessor_1,.t_descriptor,.t_bool
+descriptor_is_data,1,descriptor_is_data_1,.t_descriptor,.t_bool
+descriptor_is_generic,1,descriptor_is_generic_1,.t_descriptor,.t_bool
+descriptor_intro,6,descriptor_intro_6,(.opt .t_value);(.opt .t_bool);(.opt .t_value);(.opt .t_value);(.opt .t_bool);(.opt .t_bool),.t_descriptor
+descriptor_intro_data,4,descriptor_intro_data_4,.t_value;.t_bool;.t_bool;.t_bool,.t_descriptor
+descriptor_intro_empty,0,descriptor_intro_empty_0,,.t_descriptor
+descriptor_of_attributes,1,descriptor_of_attributes_1,.t_attributes,.t_descriptor
+descriptor_value,1,descriptor_value_1,.t_descriptor,(.opt .t_value)
+descriptor_writable,1,descriptor_writable_1,.t_descriptor,(.opt .t_bool)
+descriptor_with_configurable,2,descriptor_with_configurable_2,.t_descriptor;(.opt .t_bool),.t_descriptor
+descriptor_with_enumerable,2,descriptor_with_enumerable_2,.t_descriptor;(.opt .t_bool),.t_descriptor
+descriptor_with_writable,2,descriptor_with_writable_2,.t_descriptor;(.opt .t_bool),.t_descriptor
+descriptor_with_get,2,descriptor_with_get_2,.t_descriptor;(.opt .t_value),.t_descriptor
+descriptor_with_set,2,descriptor_with_set_2,.t_descriptor;(.opt .t_value),.t_descriptor
+descriptor_with_value,2,descriptor_with_value_2,.t_descriptor;(.opt .t_value),.t_descriptor
+dret,2,dret_2,.t_state;.t_full_descriptor,(.reply .t_full_descriptor)
+env_loc_global_env_record,0,env_loc_global_env_record_0,,.t_env_loc
+env_record_binds,3,env_record_binds_3,.t_state;.t_env_loc;.t_env_record,.t_bool
+env_record_write,3,env_record_write_3,.t_state;.t_env_loc;.t_env_record,.t_state
+env_record_write_decl_env,5,env_record_write_decl_env_5,.t_state;.t_env_loc;.t_string;.t_mutability;.t_value,.t_state
+eqSection,1,eqSection_1,a,(.predicate a)
+equality_test_for_same_type,3,equality_test_for_same_type_3,.t_type;.t_value;.t_value,.t_bool
+execution_ctx_initial,1,execution_ctx_initial_1,.t_bool,.t_execution_ctx
+execution_ctx_intro_same,3,execution_ctx_intro_same_3,(.seq .t_env_loc);.t_value;.t_bool,.t_execution_ctx
+execution_ctx_lexical_env,1,execution_ctx_lexical_env_1,.t_execution_ctx,(.seq .t_env_loc)
+execution_ctx_variable_env,1,execution_ctx_variable_env_1,.t_execution_ctx,(.seq .t_env_loc)
+execution_ctx_strict,1,execution_ctx_strict_1,.t_execution_ctx,.t_bool
+execution_ctx_this_binding,1,execution_ctx_this_binding_1,.t_execution_ctx,.t_value
+execution_ctx_with_lex,2,execution_ctx_with_lex_2,.t_execution_ctx;(.seq .t_env_loc),.t_execution_ctx
+execution_ctx_with_lex_same,2,execution_ctx_with_lex_same_2,.t_execution_ctx;(.seq .t_env_loc),.t_execution_ctx
+false,0,false_0,,.t_bool
+true,0,true_0,,.t_bool
+strictness_false,0,strictness_false_0,,.t_bool
+strictness_true,0,strictness_true_0,,.t_bool
+throw_true,0,throw_true_0,,.t_bool
+throw_false,0,throw_false_0,,.t_bool
+throw_irrelevant,0,throw_irrelevant_0,,.t_bool
+provide_this_true,0,provide_this_true_0,,.t_bool
+funcbody_empty,1,funcbody_empty_1,.t_funcbody,.t_bool
+funcbody_is_strict,1,funcbody_is_strict_1,.t_funcbody,.t_bool
+funcbody_prog,1,funcbody_prog_1,.t_funcbody,.t_prog
+funcdecl_body,1,funcdecl_body_1,.t_funcdecl,.t_funcbody
+funcdecl_name,1,funcdecl_name_1,.t_funcdecl,.t_string
+funcdecl_parameters,1,funcdecl_parameters_1,.t_funcdecl,(.seq .t_string)
+implementation_prealloc,1,implementation_prealloc_1,.t_prealloc,.t_bool
+inequality_op,3,inequality_op_3,.t_binary_op;.t_bool;.t_bool,.t_bool
+inequality_test_primitive,2,inequality_test_primitive_2,.t_prim;.t_prim,.t_prim
+is_callable,2,is_callable_2,.t_state;.t_value,.t_bool
+is_syntactic_eval,1,is_syntactic_eval_1,.t_expr,.t_bool
+lazy_op,2,lazy_op_2,.t_binary_op;.t_bool,.t_bool
+length,1,length_1,(.seq a),.t_int
+lexical_env_alloc_decl,2,lexical_env_alloc_decl_2,.t_state;(.seq .t_env_loc),(.pair (.seq .t_env_loc) .t_state)
+lexical_env_alloc_object,4,lexical_env_alloc_object_4,.t_state;(.seq .t_env_loc);.t_object_loc;.t_bool,(.pair (.seq .t_env_loc) .t_state)
+method_of_preftype,1,method_of_preftype_1,.t_preftype,.t_string
+mutability_is_mutable,1,mutability_is_mutable_1,.t_mutability,.t_bool
+mutability_of_bool,1,mutability_of_bool_1,.t_bool,.t_mutability
+neg,1,neg_1,.t_bool,.t_bool
+negb,1,negb_1,.t_bool,.t_bool
+nil,0,nil_0,,(.seq a)
+null,0,null_0,,.t_prim
+undef,0,undef_0,,.t_prim
+object_alloc,2,object_alloc_2,.t_state;.t_object,(.pair .t_object_loc .t_state)
+object_binds,3,object_binds_3,.t_state;.t_object_loc;.t_object,.t_bool
+object_class,3,object_class_3,.t_state;.t_object_loc;.t_string,.t_bool
+object_extensible,3,object_extensible_3,.t_state;.t_object_loc;.t_bool,.t_bool
+object_for_args_object,6,object_for_args_object_6,.t_object;.t_object_loc;.t_builtin_get;.t_builtin_get_own_prop;.t_builtin_define_own_prop;.t_builtin_delete,.t_object
+object_for_array,2,object_for_array_2,.t_object;.t_builtin_define_own_prop,.t_object
+object_heap_set_extensible,4,object_heap_set_extensible_4,.t_bool;.t_state;.t_object_loc;.t_state,.t_bool
+object_method,4,object_method_4,(.slot a);.t_state;.t_object_loc;a,.t_bool
+object_new,2,object_new_2,.t_value;.t_string,.t_object
+object_prim_value,3,object_prim_value_3,.t_state;.t_object_loc;.t_value,.t_bool
+object_proto,3,object_proto_3,.t_state;.t_object_loc;.t_value,.t_bool
+object_properties_enumerable_keys_as_list,3,object_properties_enumerable_keys_as_list_3,.t_state;.t_object_loc;(.seq .t_string),.t_bool
+object_properties_keys_as_list,3,object_properties_keys_as_list_3,.t_state;.t_object_loc;(.seq .t_string),.t_bool
+object_property,4,object_property_4,.t_state;.t_object_loc;.t_string;(.opt .t_attributes),.t_bool
+object_rem_property,4,object_rem_property_4,.t_state;.t_object_loc;.t_string;.t_state,.t_bool
+object_set_class,2,object_set_class_2,.t_object;.t_string,.t_object
+object_set_extensible,2,object_set_extensible_2,.t_object;.t_bool,.t_object
+object_with_extension,2,object_with_extension_2,.t_object;.t_bool,.t_object
+object_set_property,5,object_set_property_5,.t_state;.t_object_loc;.t_string;.t_attributes;.t_state,.t_bool
+object_set_proto,2,object_set_proto_2,.t_object;.t_value,.t_object
+object_with_primitive_value,2,object_with_primitive_value_2,.t_object;.t_value,.t_object
+object_with_details,8,object_with_details_8,.t_object;(.opt (.seq .t_env_loc));(.opt (.seq .t_string));(.opt .t_funcbody);(.opt .t_object_loc);(.opt .t_value);(.opt (.seq .t_value));(.opt .t_object_loc),.t_object
+object_with_get,2,object_with_get_2,.t_object;.t_builtin_get,.t_object
+object_with_get_own_property,2,object_with_get_own_property_2,.t_object;.t_builtin_get_own_prop,.t_object
+object_with_invokation,4,object_with_invokation_4,.t_object;(.opt .t_construct);(.opt .t_call);(.opt .t_builtin_has_instance),.t_object
+object_write,3,object_write_3,.t_state;.t_object_loc;.t_object,.t_state
+other_preftypes,1,other_preftypes_1,.t_preftype,.t_preftype
+out_void,1,out_void_1,.t_state,.t_out
+parse,3,parse_3,.t_string;.t_bool;.t_prog,.t_bool
+prepost_op,3,prepost_op_3,.t_unary_op;.t_unary;.t_bool,.t_bool
+prepost_unary_op,1,prepost_unary_op_1,.t_unary_op,.t_bool
+regular_unary_op,1,regular_unary_op_1,.t_unary_op,.t_bool
+prog_funcdecl,1,prog_funcdecl_1,.t_prog,(.seq .t_funcdecl)
+prog_intro_strictness,1,prog_intro_strictness_1,.t_prog,.t_bool
+prog_vardecl,1,prog_vardecl_1,.t_prog,(.seq .t_string)
+puremath_op,2,puremath_op_2,.t_binary_op;.t_math,.t_bool
+ref_base,1,ref_base_1,.t_ref,.t_ref_base_type
+ref_create_env_loc,3,ref_create_env_loc_3,.t_env_loc;.t_string;.t_bool,.t_ref
+ref_create_value,3,ref_create_value_3,.t_value;.t_string;.t_bool,.t_ref
+ref_has_primitive_base,1,ref_has_primitive_base_1,.t_ref,.t_bool
+ref_is_property,1,ref_is_property_1,.t_ref,.t_bool
+ref_is_unresolvable,1,ref_is_unresolvable_1,.t_ref,.t_bool
+ref_strict,1,ref_strict_1,.t_ref,.t_bool
+ref_is_env_record,2,ref_is_env_record_2,.t_ref;.t_env_loc,.t_bool
+ref_is_value,2,ref_is_value_2,.t_ref;.t_value,.t_bool
+ref_name,1,ref_name_1,.t_ref,.t_string
+regular_binary_op,1,regular_binary_op_1,.t_binary_op,.t_bool
+res_break,1,res_break_1,.t_label,.t_res
+res_continue,1,res_continue_1,.t_label,.t_res
+res_empty,0,res_empty_0,,.t_res
+res_intro,3,res_intro_3,.t_restype;.t_resvalue;.t_label,.t_res
+res_label_in,2,res_label_in_2,.t_res;(.seq .t_label),.t_bool
+res_normal,1,res_normal_1,.t_resvalue,.t_res
+res_overwrite_value_if_empty,2,res_overwrite_value_if_empty_2,.t_resvalue;.t_res,.t_res
+res_return,1,res_return_1,.t_resvalue,.t_res
+res_throw,1,res_throw_1,.t_resvalue,.t_res
+res_type,1,res_type_1,.t_res,.t_restype
+res_value,1,res_value_1,.t_res,.t_resvalue
+resvalue_is_ref,1,resvalue_is_ref_1,.t_resvalue,.t_bool
+ret,2,ret_2,.t_state;a,(.reply a)
+specret_val,2,specret_val_2,.t_state;a,(.reply a)
+shift_op,3,shift_op_3,.t_binary_op;.t_bool;.t_bits,.t_bool
+spec_function_get_error_case,3,spec_function_get_error_case_3,.t_state;.t_string;.t_value,.t_bool
+spec_identifier_resolution,2,spec_identifier_resolution_2,.t_execution_ctx;.t_string,(.request .t_ref)
+spec_to_primitive_auto,1,spec_to_primitive_auto_1,.t_value,.t_ext_expr
+state_initial,0,state_initial_0,,.t_state
+strict_equality_test,2,strict_equality_test_2,.t_value;.t_value,.t_bool
+string_of_propname,1,string_of_propname_1,.t_propname,.t_string
+string_sub,3,string_sub_3,.t_string;.t_int;.t_int,.t_string
+type_of,1,type_of_1,.t_value,.t_type
+typeof_value,2,typeof_value_2,.t_state;.t_value,.t_string
+unsome_default,2,unsome_default_2,a;(.opt a),a
+value_viewable_as,4,value_viewable_as_4,.t_string;.t_state;.t_value;.t_prim,.t_bool
+vret,2,vret_2,.t_state;.t_value,(.reply .t_value)
+::,2,sym47,a;(.seq a),(.seq a)
+abort_intercepted_expr,1,abort_intercepted_expr_1,.t_ext_expr,.t_bool
+out_of_ext_expr,1,out_of_ext_expr_1,.t_ext_expr,(.opt .t_out)
+abort_intercepted_stat,1,abort_intercepted_stat_1,.t_ext_stat,.t_bool
+out_of_ext_stat,1,out_of_ext_stat_1,.t_ext_stat,(.opt .t_out)
+abort_intercepted_prog,1,abort_intercepted_prog_1,.t_ext_prog,.t_bool
+out_of_ext_prog,1,out_of_ext_prog_1,.t_ext_prog,(.opt .t_out)
+abort_intercepted_spec,1,abort_intercepted_spec_1,(.request a),.t_bool
+out_of_ext_spec,1,out_of_ext_spec_1,(.request a),(.opt .t_out)
+object_proto_,1,object_proto__1,.t_object,.t_value
+object_class_,0,object_class__0,,(.slot .t_string)
+object_class_,1,object_class__1,.t_object,.t_string
+object_extensible_,1,object_extensible__1,.t_object,.t_bool
+object_prim_value_,1,object_prim_value__1,.t_object,(.opt .t_value)
+object_get_,0,object_get__0,,(.slot .t_builtin_get)
+object_get_own_prop_,0,object_get_own_prop__0,,(.slot .t_builtin_get_own_prop)
+object_get_own_prop_,1,object_get_own_prop__1,.t_object,.t_builtin_get_own_prop
+object_get_prop_,0,object_get_prop__0,,(.slot .t_builtin_get_prop)
+object_put_,0,object_put__0,,(.slot .t_builtin_put)
+object_can_put_,0,object_can_put__0,,(.slot .t_builtin_can_put)
+object_has_prop_,0,object_has_prop__0,,(.slot .t_builtin_has_prop)
+object_delete_,0,object_delete__0,,(.slot .t_builtin_delete)
+object_default_value_,0,object_default_value__0,,(.slot .t_builtin_default_value)
+object_define_own_prop_,0,object_define_own_prop__0,,(.slot .t_builtin_define_own_prop)
+object_construct_,0,object_construct__0,,(.slot (.opt .t_construct))
+object_call_,0,object_call__0,,(.slot (.opt .t_call))
+object_has_instance_,0,object_has_instance__0,,(.slot (.opt .t_builtin_has_instance))
+object_scope_,0,object_scope__0,,(.slot (.opt (.seq .t_env_loc)))
+object_formal_parameters_,0,object_formal_parameters__0,,(.slot (.opt (.seq .t_string)))
+object_code_,0,object_code__0,,(.slot (.opt .t_funcbody))
+object_target_function_,0,object_target_function__0,,(.slot (.opt .t_object_loc))
+object_bound_this_,0,object_bound_this__0,,(.slot (.opt .t_value))
+object_bound_args_,0,object_bound_args__0,,(.slot (.opt (.seq .t_value)))
+object_parameter_map_,0,object_parameter_map__0,,(.slot (.opt .t_object_loc))
+""" = """,0,lit0,,.t_string
+"""""",0,lit1,,.t_string
+""",""",0,lit2,,.t_string
+"""0""",0,lit3,,.t_string
+""": """,0,lit4,,.t_string
+""";""",0,lit5,,.t_string
+"""Arguments""",0,lit6,,.t_string
+"""Array""",0,lit7,,.t_string
+"""Boolean""",0,lit8,,.t_string
+"""Error""",0,lit9,,.t_string
+"""Function""",0,lit10,,.t_string
+"""Number""",0,lit11,,.t_string
+"""Object""",0,lit12,,.t_string
+"""String""",0,lit13,,.t_string
+"""[object """,0,lit14,,.t_string
+"""[object Null]""",0,lit15,,.t_string
+"""[object Undefined]""",0,lit16,,.t_string
+"""]""",0,lit17,,.t_string
+"""_arg""",0,lit18,,.t_string
+"""arguments""",0,lit19,,.t_string
+"""callee""",0,lit20,,.t_string
+"""caller""",0,lit21,,.t_string
+"""configurable""",0,lit22,,.t_string
+"""constructor""",0,lit23,,.t_string
+"""enumerable""",0,lit24,,.t_string
+"""get""",0,lit25,,.t_string
+"""join""",0,lit26,,.t_string
+"""length""",0,lit27,,.t_string
+"""message""",0,lit28,,.t_string
+"""name""",0,lit29,,.t_string
+"""prototype""",0,lit30,,.t_string
+"""return """,0,lit31,,.t_string
+"""set""",0,lit32,,.t_string
+"""undefined""",0,lit33,,.t_string
+"""value""",0,lit34,,.t_string
+"""writable""",0,lit35,,.t_string
+attributes_accessor_of,1,attributes_accessor_of_1,.t_attributes_accessor,.t_attributes
+attributes_data_of,1,attributes_data_of_1,.t_attributes_data,.t_attributes
+binary_op_add,0,binary_op_add_0,,.t_binary_op
+binary_op_coma,0,binary_op_coma_0,,.t_binary_op
+binary_op_disequal,0,binary_op_disequal_0,,.t_binary_op
+binary_op_equal,0,binary_op_equal_0,,.t_binary_op
+binary_op_in,0,binary_op_in_0,,.t_binary_op
+binary_op_instanceof,0,binary_op_instanceof_0,,.t_binary_op
+binary_op_strict_disequal,0,binary_op_strict_disequal_0,,.t_binary_op
+binary_op_strict_equal,0,binary_op_strict_equal_0,,.t_binary_op
+builtin_can_put_default,0,builtin_can_put_default_0,,.t_builtin_can_put
+builtin_default_value_default,0,builtin_default_value_default_0,,.t_builtin_default_value
+builtin_define_own_prop_args_obj,0,builtin_define_own_prop_args_obj_0,,.t_builtin_define_own_prop
+builtin_define_own_prop_array,0,builtin_define_own_prop_array_0,,.t_builtin_define_own_prop
+builtin_define_own_prop_default,0,builtin_define_own_prop_default_0,,.t_builtin_define_own_prop
+builtin_delete_args_obj,0,builtin_delete_args_obj_0,,.t_builtin_delete
+builtin_delete_default,0,builtin_delete_default_0,,.t_builtin_delete
+builtin_get_args_obj,0,builtin_get_args_obj_0,,.t_builtin_get
+builtin_get_default,0,builtin_get_default_0,,.t_builtin_get
+builtin_get_function,0,builtin_get_function_0,,.t_builtin_get
+builtin_get_own_prop_args_obj,0,builtin_get_own_prop_args_obj_0,,.t_builtin_get_own_prop
+builtin_get_own_prop_default,0,builtin_get_own_prop_default_0,,.t_builtin_get_own_prop
+builtin_get_own_prop_string,0,builtin_get_own_prop_string_0,,.t_builtin_get_own_prop
+builtin_get_prop_default,0,builtin_get_prop_default_0,,.t_builtin_get_prop
+builtin_has_instance_after_bind,0,builtin_has_instance_after_bind_0,,.t_builtin_has_instance
+builtin_has_instance_function,0,builtin_has_instance_function_0,,.t_builtin_has_instance
+builtin_has_prop_default,0,builtin_has_prop_default_0,,.t_builtin_has_prop
+builtin_put_default,0,builtin_put_default_0,,.t_builtin_put
+call_after_bind,0,call_after_bind_0,,.t_call
+call_default,0,call_default_0,,.t_call
+call_prealloc,1,call_prealloc_1,.t_prealloc,.t_call
+codetype_eval,0,codetype_eval_0,,.t_codetype
+codetype_func,0,codetype_func_0,,.t_codetype
+codetype_global,0,codetype_global_0,,.t_codetype
+construct_after_bind,0,construct_after_bind_0,,.t_construct
+construct_default,0,construct_default_0,,.t_construct
+construct_prealloc,1,construct_prealloc_1,.t_prealloc,.t_construct
+element_func_decl,3,element_func_decl_3,.t_string;(.seq .t_string);.t_funcbody,.t_element
+element_stat,1,element_stat_1,.t_stat,.t_element
+env_record_decl,1,env_record_decl_1,.t_decl_env_record,.t_env_record
+env_record_object,2,env_record_object_2,.t_object_loc;.t_bool,.t_env_record
+expr_access,2,expr_access_2,.t_expr;.t_expr,.t_expr
+expr_access_1,2,expr_access_1_2,(.reply .t_value);.t_expr,.t_ext_expr
+expr_access_2,2,expr_access_2_2,.t_value;(.reply .t_value),.t_ext_expr
+expr_access_3,3,expr_access_3_3,.t_value;.t_out;.t_value,.t_ext_expr
+expr_access_4,2,expr_access_4_2,.t_value;.t_out,.t_ext_expr
+expr_array,1,expr_array_1,(.seq (.opt .t_expr)),.t_expr
+expr_array_0,2,expr_array_0_2,.t_out;(.seq (.opt .t_expr)),.t_ext_expr
+expr_array_1,2,expr_array_1_2,.t_object_loc;(.seq (.opt .t_expr)),.t_ext_expr
+expr_array_2,3,expr_array_2_3,.t_object_loc;(.seq (.opt .t_expr));.t_int,.t_ext_expr
+expr_array_3,3,expr_array_3_3,.t_object_loc;(.seq (.opt .t_expr));.t_int,.t_ext_expr
+expr_array_3_1,4,expr_array_3_1_4,.t_object_loc;(.reply .t_value);(.seq (.opt .t_expr));.t_int,.t_ext_expr
+expr_array_3_2,5,expr_array_3_2_5,.t_object_loc;.t_value;.t_out;(.seq (.opt .t_expr));.t_int,.t_ext_expr
+expr_array_3_3,5,expr_array_3_3_5,.t_object_loc;.t_value;(.reply .t_int);(.seq (.opt .t_expr));.t_int,.t_ext_expr
+expr_array_3_4,4,expr_array_3_4_4,.t_object_loc;.t_value;.t_out;(.seq (.opt .t_expr)),.t_ext_expr
+expr_array_3_5,3,expr_array_3_5_3,.t_object_loc;.t_out;(.seq (.opt .t_expr)),.t_ext_expr
+expr_array_add_length,3,expr_array_add_length_3,.t_object_loc;.t_int;.t_out,.t_ext_expr
+expr_array_add_length_0,2,expr_array_add_length_0_2,.t_object_loc;.t_int,.t_ext_expr
+expr_array_add_length_1,3,expr_array_add_length_1_3,.t_object_loc;.t_int;.t_out,.t_ext_expr
+expr_array_add_length_2,3,expr_array_add_length_2_3,.t_object_loc;(.reply .t_int);.t_int,.t_ext_expr
+expr_array_add_length_3,2,expr_array_add_length_3_2,.t_object_loc;(.reply .t_int),.t_ext_expr
+expr_array_add_length_4,2,expr_array_add_length_4_2,.t_object_loc;.t_out,.t_ext_expr
+expr_assign,3,expr_assign_3,.t_expr;(.opt .t_binary_op);.t_expr,.t_expr
+expr_assign_1,3,expr_assign_1_3,.t_out;(.opt .t_binary_op);.t_expr,.t_ext_expr
+expr_assign_2,4,expr_assign_2_4,.t_res;(.reply .t_value);.t_binary_op;.t_expr,.t_ext_expr
+expr_assign_3,4,expr_assign_3_4,.t_res;.t_value;.t_binary_op;(.reply .t_value),.t_ext_expr
+expr_assign_3',2,expr_assign_3'_2,.t_res;.t_out,.t_ext_expr
+expr_assign_4,2,expr_assign_4_2,.t_res;(.reply .t_value),.t_ext_expr
+expr_assign_5,2,expr_assign_5_2,.t_value;.t_out,.t_ext_expr
+expr_binary_op,3,expr_binary_op_3,.t_expr;.t_binary_op;.t_expr,.t_expr
+expr_binary_op_1,3,expr_binary_op_1_3,.t_binary_op;(.reply .t_value);.t_expr,.t_ext_expr
+expr_binary_op_2,3,expr_binary_op_2_3,.t_binary_op;.t_value;(.reply .t_value),.t_ext_expr
+expr_binary_op_3,3,expr_binary_op_3_3,.t_binary_op;.t_value;.t_value,.t_ext_expr
+expr_binary_op_add_1,1,expr_binary_op_add_1_1,(.reply (.pair .t_value .t_value)),.t_ext_expr
+expr_binary_op_add_string_1,1,expr_binary_op_add_string_1_1,(.reply (.pair .t_value .t_value)),.t_ext_expr
+expr_binary_op_disequal_1,1,expr_binary_op_disequal_1_1,.t_out,.t_ext_expr
+expr_binary_op_in_1,2,expr_binary_op_in_1_2,.t_object_loc;.t_out,.t_ext_expr
+expr_bitwise_op_1,3,expr_bitwise_op_1_3,.t_bits;(.reply .t_int);.t_value,.t_ext_expr
+expr_bitwise_op_2,3,expr_bitwise_op_2_3,.t_bits;.t_int;(.reply .t_int),.t_ext_expr
+expr_call,2,expr_call_2,.t_expr;(.seq .t_expr),.t_expr
+expr_call_1,3,expr_call_1_3,.t_out;.t_bool;(.seq .t_expr),.t_ext_expr
+expr_call_2,4,expr_call_2_4,.t_res;.t_bool;(.seq .t_expr);(.reply .t_value),.t_ext_expr
+expr_call_3,4,expr_call_3_4,.t_res;.t_value;.t_bool;(.reply (.seq .t_value)),.t_ext_expr
+expr_call_4,4,expr_call_4_4,.t_res;.t_object_loc;.t_bool;(.seq .t_value),.t_ext_expr
+expr_call_5,4,expr_call_5_4,.t_object_loc;.t_bool;(.seq .t_value);.t_out,.t_ext_expr
+expr_conditional,3,expr_conditional_3,.t_expr;.t_expr;.t_expr,.t_expr
+expr_conditional_1,3,expr_conditional_1_3,(.reply .t_value);.t_expr;.t_expr,.t_ext_expr
+expr_conditional_2,1,expr_conditional_2_1,(.reply .t_value),.t_ext_expr
+expr_delete_1,1,expr_delete_1_1,.t_out,.t_ext_expr
+expr_delete_2,1,expr_delete_2_1,.t_ref,.t_ext_expr
+expr_delete_3,2,expr_delete_3_2,.t_ref;.t_out,.t_ext_expr
+expr_delete_4,2,expr_delete_4_2,.t_ref;.t_env_loc,.t_ext_expr
+expr_function,3,expr_function_3,(.opt .t_string);(.seq .t_string);.t_funcbody,.t_expr
+expr_function_1,6,expr_function_1_6,.t_string;(.seq .t_string);.t_funcbody;.t_env_loc;(.seq .t_env_loc);.t_out,.t_ext_expr
+expr_function_2,3,expr_function_2_3,.t_string;.t_env_loc;.t_out,.t_ext_expr
+expr_function_3,2,expr_function_3_2,.t_object_loc;.t_out,.t_ext_expr
+expr_identifier,1,expr_identifier_1,.t_string,.t_expr
+expr_identifier_1,1,expr_identifier_1_1,(.reply .t_ref),.t_ext_expr
+expr_inequality_op_1,4,expr_inequality_op_1_4,.t_bool;.t_bool;.t_value;.t_value,.t_ext_expr
+expr_inequality_op_2,3,expr_inequality_op_2_3,.t_bool;.t_bool;(.reply (.pair .t_value .t_value)),.t_ext_expr
+expr_lazy_op_1,3,expr_lazy_op_1_3,.t_bool;(.reply .t_value);.t_expr,.t_ext_expr
+expr_lazy_op_2,4,expr_lazy_op_2_4,.t_bool;.t_value;.t_out;.t_expr,.t_ext_expr
+expr_lazy_op_2_1,1,expr_lazy_op_2_1_1,(.reply .t_value),.t_ext_expr
+expr_literal,1,expr_literal_1,.t_literal,.t_expr
+expr_member,2,expr_member_2,.t_expr;.t_string,.t_expr
+expr_new,2,expr_new_2,.t_expr;(.seq .t_expr),.t_expr
+expr_new_1,2,expr_new_1_2,(.reply .t_value);(.seq .t_expr),.t_ext_expr
+expr_new_2,2,expr_new_2_2,.t_value;(.reply (.seq .t_value)),.t_ext_expr
+expr_object,1,expr_object_1,(.seq (.pair .t_propname .t_propbody)),.t_expr
+expr_object_0,2,expr_object_0_2,.t_out;(.seq (.pair .t_propname .t_propbody)),.t_ext_expr
+expr_object_1,2,expr_object_1_2,.t_object_loc;(.seq (.pair .t_propname .t_propbody)),.t_ext_expr
+expr_object_2,4,expr_object_2_4,.t_object_loc;.t_string;.t_propbody;(.seq (.pair .t_propname .t_propbody)),.t_ext_expr
+expr_object_3_get,4,expr_object_3_get_4,.t_object_loc;.t_string;.t_out;(.seq (.pair .t_propname .t_propbody)),.t_ext_expr
+expr_object_3_set,4,expr_object_3_set_4,.t_object_loc;.t_string;.t_out;(.seq (.pair .t_propname .t_propbody)),.t_ext_expr
+expr_object_3_val,4,expr_object_3_val_4,.t_object_loc;.t_string;(.reply .t_value);(.seq (.pair .t_propname .t_propbody)),.t_ext_expr
+expr_object_4,4,expr_object_4_4,.t_object_loc;.t_string;.t_descriptor;(.seq (.pair .t_propname .t_propbody)),.t_ext_expr
+expr_object_5,3,expr_object_5_3,.t_object_loc;(.seq (.pair .t_propname .t_propbody));.t_out,.t_ext_expr
+expr_prepost_1,2,expr_prepost_1_2,.t_unary_op;.t_out,.t_ext_expr
+expr_prepost_2,3,expr_prepost_2_3,.t_unary_op;.t_res;(.reply .t_value),.t_ext_expr
+expr_prepost_3,3,expr_prepost_3_3,.t_unary_op;.t_res;.t_out,.t_ext_expr
+expr_prepost_4,2,expr_prepost_4_2,.t_value;.t_out,.t_ext_expr
+expr_puremath_op_1,2,expr_puremath_op_1_2,.t_math;(.reply (.pair .t_value .t_value)),.t_ext_expr
+expr_shift_op_1,3,expr_shift_op_1_3,.t_bits;(.reply .t_int);.t_value,.t_ext_expr
+expr_shift_op_2,3,expr_shift_op_2_3,.t_bits;.t_int;(.reply .t_int),.t_ext_expr
+expr_this,0,expr_this_0,,.t_expr
+expr_typeof_1,1,expr_typeof_1_1,.t_out,.t_ext_expr
+expr_typeof_2,1,expr_typeof_2_1,(.reply .t_value),.t_ext_expr
+expr_unary_op,2,expr_unary_op_2,.t_unary_op;.t_expr,.t_expr
+expr_unary_op_1,2,expr_unary_op_1_2,.t_unary_op;(.reply .t_value),.t_ext_expr
+expr_unary_op_2,2,expr_unary_op_2_2,.t_unary_op;.t_value,.t_ext_expr
+expr_unary_op_bitwise_not_1,1,expr_unary_op_bitwise_not_1_1,(.reply .t_int),.t_ext_expr
+expr_unary_op_neg_1,1,expr_unary_op_neg_1_1,.t_out,.t_ext_expr
+expr_unary_op_not_1,1,expr_unary_op_not_1_1,.t_out,.t_ext_expr
+full_descriptor_some,1,full_descriptor_some_1,.t_attributes,.t_full_descriptor
+full_descriptor_undef,0,full_descriptor_undef_0,,.t_full_descriptor
+funcbody_intro,2,funcbody_intro_2,.t_prog;.t_string,.t_funcbody
+javascript_1,2,javascript_1_2,.t_out;.t_prog,.t_ext_prog
+label_string,1,label_string_1,.t_string,.t_label
+literal_string,1,literal_string_1,.t_string,.t_literal
+mutability_deletable,0,mutability_deletable_0,,.t_mutability
+mutability_immutable,0,mutability_immutable_0,,.t_mutability
+mutability_uninitialized_immutable,0,mutability_uninitialized_immutable_0,,.t_mutability
+native_error_range,0,native_error_range_0,,.t_native_error
+native_error_ref,0,native_error_ref_0,,.t_native_error
+native_error_syntax,0,native_error_syntax_0,,.t_native_error
+native_error_type,0,native_error_type_0,,.t_native_error
+out_ter,2,out_ter_2,.t_state;.t_res,.t_out
+prealloc_array,0,prealloc_array_0,,.t_prealloc
+prealloc_array_is_array,0,prealloc_array_is_array_0,,.t_prealloc
+prealloc_array_proto,0,prealloc_array_proto_0,,.t_prealloc
+prealloc_array_proto_join,0,prealloc_array_proto_join_0,,.t_prealloc
+prealloc_array_proto_pop,0,prealloc_array_proto_pop_0,,.t_prealloc
+prealloc_array_proto_push,0,prealloc_array_proto_push_0,,.t_prealloc
+prealloc_array_proto_to_string,0,prealloc_array_proto_to_string_0,,.t_prealloc
+prealloc_bool,0,prealloc_bool_0,,.t_prealloc
+prealloc_bool_proto,0,prealloc_bool_proto_0,,.t_prealloc
+prealloc_bool_proto_to_string,0,prealloc_bool_proto_to_string_0,,.t_prealloc
+prealloc_bool_proto_value_of,0,prealloc_bool_proto_value_of_0,,.t_prealloc
+prealloc_error,0,prealloc_error_0,,.t_prealloc
+prealloc_error_proto,0,prealloc_error_proto_0,,.t_prealloc
+prealloc_error_proto_to_string,0,prealloc_error_proto_to_string_0,,.t_prealloc
+prealloc_function_proto,0,prealloc_function_proto_0,,.t_prealloc
+prealloc_function_proto_apply,0,prealloc_function_proto_apply_0,,.t_prealloc
+prealloc_function_proto_bind,0,prealloc_function_proto_bind_0,,.t_prealloc
+prealloc_function_proto_call,0,prealloc_function_proto_call_0,,.t_prealloc
+prealloc_function_proto_to_string,0,prealloc_function_proto_to_string_0,,.t_prealloc
+prealloc_global,0,prealloc_global_0,,.t_prealloc
+prealloc_global_eval,0,prealloc_global_eval_0,,.t_prealloc
+prealloc_global_is_finite,0,prealloc_global_is_finite_0,,.t_prealloc
+prealloc_global_is_nan,0,prealloc_global_is_nan_0,,.t_prealloc
+prealloc_native_error,1,prealloc_native_error_1,.t_native_error,.t_prealloc
+prealloc_native_error_proto,1,prealloc_native_error_proto_1,.t_native_error,.t_prealloc
+prealloc_number,0,prealloc_number_0,,.t_prealloc
+prealloc_number_proto,0,prealloc_number_proto_0,,.t_prealloc
+prealloc_number_proto_value_of,0,prealloc_number_proto_value_of_0,,.t_prealloc
+prealloc_object,0,prealloc_object_0,,.t_prealloc
+prealloc_object_create,0,prealloc_object_create_0,,.t_prealloc
+prealloc_object_define_prop,0,prealloc_object_define_prop_0,,.t_prealloc
+prealloc_object_define_props,0,prealloc_object_define_props_0,,.t_prealloc
+prealloc_object_freeze,0,prealloc_object_freeze_0,,.t_prealloc
+prealloc_object_get_own_prop_descriptor,0,prealloc_object_get_own_prop_descriptor_0,,.t_prealloc
+prealloc_object_get_proto_of,0,prealloc_object_get_proto_of_0,,.t_prealloc
+prealloc_object_is_extensible,0,prealloc_object_is_extensible_0,,.t_prealloc
+prealloc_object_is_frozen,0,prealloc_object_is_frozen_0,,.t_prealloc
+prealloc_object_is_sealed,0,prealloc_object_is_sealed_0,,.t_prealloc
+prealloc_object_prevent_extensions,0,prealloc_object_prevent_extensions_0,,.t_prealloc
+prealloc_object_proto,0,prealloc_object_proto_0,,.t_prealloc
+prealloc_object_proto_has_own_prop,0,prealloc_object_proto_has_own_prop_0,,.t_prealloc
+prealloc_object_proto_is_prototype_of,0,prealloc_object_proto_is_prototype_of_0,,.t_prealloc
+prealloc_object_proto_prop_is_enumerable,0,prealloc_object_proto_prop_is_enumerable_0,,.t_prealloc
+prealloc_object_proto_to_string,0,prealloc_object_proto_to_string_0,,.t_prealloc
+prealloc_object_proto_value_of,0,prealloc_object_proto_value_of_0,,.t_prealloc
+prealloc_object_seal,0,prealloc_object_seal_0,,.t_prealloc
+prealloc_string,0,prealloc_string_0,,.t_prealloc
+prealloc_string_proto,0,prealloc_string_proto_0,,.t_prealloc
+prealloc_string_proto_to_string,0,prealloc_string_proto_to_string_0,,.t_prealloc
+prealloc_string_proto_value_of,0,prealloc_string_proto_value_of_0,,.t_prealloc
+prealloc_throw_type_error,0,prealloc_throw_type_error_0,,.t_prealloc
+preftype_number,0,preftype_number_0,,.t_preftype
+preftype_string,0,preftype_string_0,,.t_preftype
+prim_bool,1,prim_bool_1,.t_bool,.t_prim
+prim_null,0,prim_null_0,,.t_prim
+prim_number,1,prim_number_1,.t_number,.t_prim
+prim_string,1,prim_string_1,.t_string,.t_prim
+prim_undef,0,prim_undef_0,,.t_prim
+prog_1,2,prog_1_2,.t_out;.t_element,.t_ext_prog
+prog_2,2,prog_2_2,.t_resvalue;.t_out,.t_ext_prog
+prog_intro,2,prog_intro_2,.t_bool;(.seq .t_element),.t_prog
+propbody_get,1,propbody_get_1,.t_funcbody,.t_propbody
+propbody_set,2,propbody_set_2,(.seq .t_string);.t_funcbody,.t_propbody
+propbody_val,1,propbody_val_1,.t_expr,.t_propbody
+ref_base_type_env_loc,1,ref_base_type_env_loc_1,.t_env_loc,.t_ref_base_type
+ref_base_type_value,1,ref_base_type_value_1,.t_value,.t_ref_base_type
+restype_break,0,restype_break_0,,.t_restype
+restype_continue,0,restype_continue_0,,.t_restype
+restype_normal,0,restype_normal_0,,.t_restype
+restype_throw,0,restype_throw_0,,.t_restype
+resvalue_empty,0,resvalue_empty_0,,.t_resvalue
+resvalue_ref,1,resvalue_ref_1,.t_ref,.t_resvalue
+resvalue_value,1,resvalue_value_1,.t_value,.t_resvalue
+spec_args_obj_define_own_prop_1,6,spec_args_obj_define_own_prop_1_6,.t_object_loc;.t_string;.t_descriptor;.t_bool;.t_object_loc;(.reply .t_full_descriptor),.t_ext_expr
+spec_args_obj_define_own_prop_2,7,spec_args_obj_define_own_prop_2_7,.t_object_loc;.t_string;.t_descriptor;.t_bool;.t_object_loc;.t_full_descriptor;.t_out,.t_ext_expr
+spec_args_obj_define_own_prop_3,6,spec_args_obj_define_own_prop_3_6,.t_object_loc;.t_string;.t_descriptor;.t_bool;.t_object_loc;.t_out,.t_ext_expr
+spec_args_obj_define_own_prop_4,5,spec_args_obj_define_own_prop_4_5,.t_object_loc;.t_string;.t_descriptor;.t_bool;.t_object_loc,.t_ext_expr
+spec_args_obj_define_own_prop_5,1,spec_args_obj_define_own_prop_5_1,.t_out,.t_ext_expr
+spec_args_obj_define_own_prop_6,0,spec_args_obj_define_own_prop_6_0,,.t_ext_expr
+spec_args_obj_delete_1,5,spec_args_obj_delete_1_5,.t_object_loc;.t_string;.t_bool;.t_object_loc;(.reply .t_full_descriptor),.t_ext_expr
+spec_args_obj_delete_2,6,spec_args_obj_delete_2_6,.t_object_loc;.t_string;.t_bool;.t_object_loc;.t_full_descriptor;.t_out,.t_ext_expr
+spec_args_obj_delete_3,1,spec_args_obj_delete_3_1,.t_out,.t_ext_expr
+spec_args_obj_delete_4,1,spec_args_obj_delete_4_1,.t_bool,.t_ext_expr
+spec_args_obj_get_1,5,spec_args_obj_get_1_5,.t_value;.t_object_loc;.t_string;.t_object_loc;(.reply .t_full_descriptor),.t_ext_expr
+spec_args_obj_get_own_prop_1,3,spec_args_obj_get_own_prop_1_3,.t_object_loc;.t_string;(.reply .t_full_descriptor),(.request .t_full_descriptor)
+spec_args_obj_get_own_prop_2,5,spec_args_obj_get_own_prop_2_5,.t_object_loc;.t_string;.t_object_loc;.t_full_descriptor;(.reply .t_full_descriptor),(.request .t_full_descriptor)
+spec_args_obj_get_own_prop_3,2,spec_args_obj_get_own_prop_3_2,.t_full_descriptor;.t_out,(.request .t_full_descriptor)
+spec_args_obj_get_own_prop_4,1,spec_args_obj_get_own_prop_4_1,.t_full_descriptor,(.request .t_full_descriptor)
+spec_arguments_object_map,5,spec_arguments_object_map_5,.t_object_loc;(.seq .t_string);(.seq .t_value);(.seq .t_env_loc);.t_bool,.t_ext_expr
+spec_arguments_object_map_1,6,spec_arguments_object_map_1_6,.t_object_loc;(.seq .t_string);(.seq .t_value);(.seq .t_env_loc);.t_bool;.t_out,.t_ext_expr
+spec_arguments_object_map_2,8,spec_arguments_object_map_2_8,.t_object_loc;(.seq .t_string);(.seq .t_value);(.seq .t_env_loc);.t_bool;.t_object_loc;(.seq .t_string);.t_int,.t_ext_expr
+spec_arguments_object_map_3,9,spec_arguments_object_map_3_9,.t_object_loc;(.seq .t_string);(.seq .t_value);(.seq .t_env_loc);.t_bool;.t_object_loc;(.seq .t_string);.t_int;.t_out,.t_ext_expr
+spec_arguments_object_map_4,9,spec_arguments_object_map_4_9,.t_object_loc;(.seq .t_string);(.seq .t_value);(.seq .t_env_loc);.t_bool;.t_object_loc;(.seq .t_string);.t_int;.t_string,.t_ext_expr
+spec_arguments_object_map_5,10,spec_arguments_object_map_5_10,.t_object_loc;(.seq .t_string);(.seq .t_value);(.seq .t_env_loc);.t_bool;.t_object_loc;(.seq .t_string);.t_int;.t_string;.t_out,.t_ext_expr
+spec_arguments_object_map_6,10,spec_arguments_object_map_6_10,.t_object_loc;(.seq .t_string);(.seq .t_value);(.seq .t_env_loc);.t_bool;.t_object_loc;(.seq .t_string);.t_int;.t_object_loc;.t_out,.t_ext_expr
+spec_arguments_object_map_7,9,spec_arguments_object_map_7_9,.t_object_loc;(.seq .t_string);(.seq .t_value);(.seq .t_env_loc);.t_bool;.t_object_loc;(.seq .t_string);.t_int;.t_out,.t_ext_expr
+spec_arguments_object_map_8,3,spec_arguments_object_map_8_3,.t_object_loc;.t_object_loc;(.seq .t_string),.t_ext_expr
+spec_binding_inst,4,spec_binding_inst_4,.t_codetype;(.opt .t_object_loc);.t_prog;(.seq .t_value),.t_ext_expr
+spec_binding_inst_1,5,spec_binding_inst_1_5,.t_codetype;(.opt .t_object_loc);.t_prog;(.seq .t_value);.t_env_loc,.t_ext_expr
+spec_binding_inst_2,7,spec_binding_inst_2_7,.t_codetype;.t_object_loc;.t_prog;(.seq .t_string);(.seq .t_value);.t_env_loc;.t_out,.t_ext_expr
+spec_binding_inst_3,6,spec_binding_inst_3_6,.t_codetype;(.opt .t_object_loc);.t_prog;(.seq .t_string);(.seq .t_value);.t_env_loc,.t_ext_expr
+spec_binding_inst_4,8,spec_binding_inst_4_8,.t_codetype;(.opt .t_object_loc);.t_prog;(.seq .t_string);(.seq .t_value);.t_bool;.t_env_loc;.t_out,.t_ext_expr
+spec_binding_inst_5,7,spec_binding_inst_5_7,.t_codetype;(.opt .t_object_loc);.t_prog;(.seq .t_string);(.seq .t_value);.t_bool;.t_env_loc,.t_ext_expr
+spec_binding_inst_6,8,spec_binding_inst_6_8,.t_codetype;(.opt .t_object_loc);.t_prog;(.seq .t_string);(.seq .t_value);.t_bool;.t_env_loc;.t_out,.t_ext_expr
+spec_binding_inst_7,4,spec_binding_inst_7_4,.t_prog;.t_bool;.t_env_loc;.t_out,.t_ext_expr
+spec_binding_inst_8,3,spec_binding_inst_8_3,.t_prog;.t_bool;.t_env_loc,.t_ext_expr
+spec_binding_inst_arg_obj,5,spec_binding_inst_arg_obj_5,.t_object_loc;(.seq .t_string);(.seq .t_value);.t_env_loc;.t_bool,.t_ext_expr
+spec_binding_inst_arg_obj_1,3,spec_binding_inst_arg_obj_1_3,.t_env_loc;.t_bool;.t_out,.t_ext_expr
+spec_binding_inst_arg_obj_2,3,spec_binding_inst_arg_obj_2_3,.t_env_loc;.t_object_loc;.t_out,.t_ext_expr
+spec_binding_inst_formal_params,4,spec_binding_inst_formal_params_4,(.seq .t_value);.t_env_loc;(.seq .t_string);.t_bool,.t_ext_expr
+spec_binding_inst_formal_params_1,7,spec_binding_inst_formal_params_1_7,(.seq .t_value);.t_env_loc;.t_string;(.seq .t_string);.t_bool;.t_value;.t_out,.t_ext_expr
+spec_binding_inst_formal_params_2,7,spec_binding_inst_formal_params_2_7,(.seq .t_value);.t_env_loc;.t_string;(.seq .t_string);.t_bool;.t_value;.t_out,.t_ext_expr
+spec_binding_inst_formal_params_3,6,spec_binding_inst_formal_params_3_6,(.seq .t_value);.t_env_loc;.t_string;(.seq .t_string);.t_bool;.t_value,.t_ext_expr
+spec_binding_inst_formal_params_4,5,spec_binding_inst_formal_params_4_5,(.seq .t_value);.t_env_loc;(.seq .t_string);.t_bool;.t_out,.t_ext_expr
+spec_binding_inst_function_decls,4,spec_binding_inst_function_decls_4,.t_env_loc;(.seq .t_funcdecl);.t_bool;.t_bool,.t_ext_expr
+spec_binding_inst_function_decls_1,6,spec_binding_inst_function_decls_1_6,.t_env_loc;.t_funcdecl;(.seq .t_funcdecl);.t_bool;.t_bool;.t_out,.t_ext_expr
+spec_binding_inst_function_decls_2,7,spec_binding_inst_function_decls_2_7,.t_env_loc;.t_funcdecl;(.seq .t_funcdecl);.t_bool;.t_object_loc;.t_bool;.t_out,.t_ext_expr
+spec_binding_inst_function_decls_3,6,spec_binding_inst_function_decls_3_6,.t_funcdecl;(.seq .t_funcdecl);.t_bool;.t_object_loc;.t_bool;(.reply .t_full_descriptor),.t_ext_expr
+spec_binding_inst_function_decls_3a,6,spec_binding_inst_function_decls_3a_6,.t_funcdecl;(.seq .t_funcdecl);.t_bool;.t_object_loc;.t_bool;.t_full_descriptor,.t_ext_expr
+spec_binding_inst_function_decls_4,7,spec_binding_inst_function_decls_4_7,.t_env_loc;.t_funcdecl;(.seq .t_funcdecl);.t_bool;.t_object_loc;.t_bool;.t_out,.t_ext_expr
+spec_binding_inst_function_decls_5,6,spec_binding_inst_function_decls_5_6,.t_env_loc;.t_funcdecl;(.seq .t_funcdecl);.t_bool;.t_object_loc;.t_bool,.t_ext_expr
+spec_binding_inst_function_decls_6,5,spec_binding_inst_function_decls_6_5,.t_env_loc;(.seq .t_funcdecl);.t_bool;.t_bool;.t_out,.t_ext_expr
+spec_binding_inst_var_decls,4,spec_binding_inst_var_decls_4,.t_env_loc;(.seq .t_string);.t_bool;.t_bool,.t_ext_expr
+spec_binding_inst_var_decls_1,6,spec_binding_inst_var_decls_1_6,.t_env_loc;.t_string;(.seq .t_string);.t_bool;.t_bool;.t_out,.t_ext_expr
+spec_binding_inst_var_decls_2,5,spec_binding_inst_var_decls_2_5,.t_env_loc;(.seq .t_string);.t_bool;.t_bool;.t_out,.t_ext_expr
+spec_build_error,2,spec_build_error_2,.t_value;.t_value,.t_ext_expr
+spec_build_error_1,2,spec_build_error_1_2,.t_object_loc;.t_value,.t_ext_expr
+spec_build_error_2,2,spec_build_error_2_2,.t_object_loc;.t_out,.t_ext_expr
+spec_call,3,spec_call_3,.t_object_loc;.t_value;(.seq .t_value),.t_ext_expr
+spec_call_1,4,spec_call_1_4,.t_call;.t_object_loc;.t_value;(.seq .t_value),.t_ext_expr
+spec_call_array_is_array_1,1,spec_call_array_is_array_1_1,.t_value,.t_ext_expr
+spec_call_array_is_array_2_3,1,spec_call_array_is_array_2_3_1,.t_string,.t_ext_expr
+spec_call_array_new_1,1,spec_call_array_new_1_1,(.seq .t_value),.t_ext_expr
+spec_call_array_new_2,2,spec_call_array_new_2_2,.t_object_loc;(.seq .t_value),.t_ext_expr
+spec_call_array_new_3,3,spec_call_array_new_3_3,.t_object_loc;(.seq .t_value);.t_int,.t_ext_expr
+spec_call_array_new_single_1,1,spec_call_array_new_single_1_1,.t_value,.t_ext_expr
+spec_call_array_new_single_2,2,spec_call_array_new_single_2_2,.t_object_loc;.t_value,.t_ext_expr
+spec_call_array_new_single_3,3,spec_call_array_new_single_3_3,.t_object_loc;.t_number;(.reply .t_int),.t_ext_expr
+spec_call_array_new_single_4,2,spec_call_array_new_single_4_2,.t_object_loc;.t_int,.t_ext_expr
+spec_call_array_proto_join,2,spec_call_array_proto_join_2,.t_out;(.seq .t_value),.t_ext_expr
+spec_call_array_proto_join_1,3,spec_call_array_proto_join_1_3,.t_object_loc;.t_out;(.seq .t_value),.t_ext_expr
+spec_call_array_proto_join_2,3,spec_call_array_proto_join_2_3,.t_object_loc;(.reply .t_int);(.seq .t_value),.t_ext_expr
+spec_call_array_proto_join_3,3,spec_call_array_proto_join_3_3,.t_object_loc;.t_int;.t_value,.t_ext_expr
+spec_call_array_proto_join_4,3,spec_call_array_proto_join_4_3,.t_object_loc;.t_int;.t_out,.t_ext_expr
+spec_call_array_proto_join_5,4,spec_call_array_proto_join_5_4,.t_object_loc;.t_int;.t_string;(.reply .t_string),.t_ext_expr
+spec_call_array_proto_join_elements,5,spec_call_array_proto_join_elements_5,.t_object_loc;.t_int;.t_int;.t_string;.t_string,.t_ext_expr
+spec_call_array_proto_join_elements_1,5,spec_call_array_proto_join_elements_1_5,.t_object_loc;.t_int;.t_int;.t_string;.t_string,.t_ext_expr
+spec_call_array_proto_join_elements_2,6,spec_call_array_proto_join_elements_2_6,.t_object_loc;.t_int;.t_int;.t_string;.t_string;(.reply .t_string),.t_ext_expr
+spec_call_array_proto_join_vtsfj,2,spec_call_array_proto_join_vtsfj_2,.t_object_loc;.t_int,(.request .t_string)
+spec_call_array_proto_join_vtsfj_1,2,spec_call_array_proto_join_vtsfj_1_2,.t_object_loc;.t_out,(.request .t_string)
+spec_call_array_proto_join_vtsfj_2,2,spec_call_array_proto_join_vtsfj_2_2,.t_object_loc;.t_out,(.request .t_string)
+spec_call_array_proto_join_vtsfj_3,1,spec_call_array_proto_join_vtsfj_3_1,.t_out,(.request .t_string)
+spec_call_array_proto_pop_1,1,spec_call_array_proto_pop_1_1,.t_out,.t_ext_expr
+spec_call_array_proto_pop_2,2,spec_call_array_proto_pop_2_2,.t_object_loc;.t_out,.t_ext_expr
+spec_call_array_proto_pop_3,2,spec_call_array_proto_pop_3_2,.t_object_loc;(.reply .t_int),.t_ext_expr
+spec_call_array_proto_pop_3_empty_1,1,spec_call_array_proto_pop_3_empty_1_1,.t_object_loc,.t_ext_expr
+spec_call_array_proto_pop_3_empty_2,1,spec_call_array_proto_pop_3_empty_2_1,.t_out,.t_ext_expr
+spec_call_array_proto_pop_3_nonempty_1,2,spec_call_array_proto_pop_3_nonempty_1_2,.t_object_loc;.t_int,.t_ext_expr
+spec_call_array_proto_pop_3_nonempty_2,2,spec_call_array_proto_pop_3_nonempty_2_2,.t_object_loc;.t_out,.t_ext_expr
+spec_call_array_proto_pop_3_nonempty_3,3,spec_call_array_proto_pop_3_nonempty_3_3,.t_object_loc;.t_value;.t_out,.t_ext_expr
+spec_call_array_proto_pop_3_nonempty_4,4,spec_call_array_proto_pop_3_nonempty_4_4,.t_object_loc;.t_value;.t_value;.t_out,.t_ext_expr
+spec_call_array_proto_pop_3_nonempty_5,2,spec_call_array_proto_pop_3_nonempty_5_2,.t_value;.t_out,.t_ext_expr
+spec_call_array_proto_push_1,2,spec_call_array_proto_push_1_2,.t_out;(.seq .t_value),.t_ext_expr
+spec_call_array_proto_push_2,3,spec_call_array_proto_push_2_3,.t_object_loc;(.seq .t_value);.t_out,.t_ext_expr
+spec_call_array_proto_push_3,3,spec_call_array_proto_push_3_3,.t_object_loc;(.seq .t_value);(.reply .t_int),.t_ext_expr
+spec_call_array_proto_push_4,3,spec_call_array_proto_push_4_3,.t_object_loc;(.seq .t_value);.t_int,.t_ext_expr
+spec_call_array_proto_push_4_nonempty_1,4,spec_call_array_proto_push_4_nonempty_1_4,.t_object_loc;(.seq .t_value);.t_int;.t_value,.t_ext_expr
+spec_call_array_proto_push_4_nonempty_2,5,spec_call_array_proto_push_4_nonempty_2_5,.t_object_loc;(.seq .t_value);.t_int;.t_value;.t_out,.t_ext_expr
+spec_call_array_proto_push_4_nonempty_3,5,spec_call_array_proto_push_4_nonempty_3_5,.t_object_loc;(.seq .t_value);.t_int;.t_value;.t_out,.t_ext_expr
+spec_call_array_proto_push_5,2,spec_call_array_proto_push_5_2,.t_object_loc;.t_value,.t_ext_expr
+spec_call_array_proto_push_6,2,spec_call_array_proto_push_6_2,.t_value;.t_out,.t_ext_expr
+spec_call_array_proto_to_string,1,spec_call_array_proto_to_string_1,.t_out,.t_ext_expr
+spec_call_array_proto_to_string_1,2,spec_call_array_proto_to_string_1_2,.t_object_loc;.t_out,.t_ext_expr
+spec_call_default,3,spec_call_default_3,.t_object_loc;.t_value;(.seq .t_value),.t_ext_expr
+spec_call_default_1,1,spec_call_default_1_1,.t_object_loc,.t_ext_expr
+spec_call_default_2,1,spec_call_default_2_1,(.opt .t_funcbody),.t_ext_expr
+spec_call_default_3,1,spec_call_default_3_1,.t_out,.t_ext_expr
+spec_call_error_proto_to_string_1,1,spec_call_error_proto_to_string_1_1,.t_value,.t_ext_expr
+spec_call_error_proto_to_string_2,2,spec_call_error_proto_to_string_2_2,.t_object_loc;.t_out,.t_ext_expr
+spec_call_error_proto_to_string_3,2,spec_call_error_proto_to_string_3_2,.t_object_loc;.t_out,.t_ext_expr
+spec_call_error_proto_to_string_4,3,spec_call_error_proto_to_string_4_3,.t_object_loc;.t_string;.t_out,.t_ext_expr
+spec_call_error_proto_to_string_5,3,spec_call_error_proto_to_string_5_3,.t_object_loc;.t_string;.t_out,.t_ext_expr
+spec_call_error_proto_to_string_6,3,spec_call_error_proto_to_string_6_3,.t_object_loc;.t_string;.t_out,.t_ext_expr
+spec_call_global_eval,2,spec_call_global_eval_2,.t_bool;(.seq .t_value),.t_ext_expr
+spec_call_global_eval_1,2,spec_call_global_eval_1_2,.t_bool;.t_value,.t_ext_expr
+spec_call_global_eval_2,1,spec_call_global_eval_2_1,.t_prog,.t_ext_expr
+spec_call_global_eval_3,1,spec_call_global_eval_3_1,.t_out,.t_ext_expr
+spec_call_global_is_finite_1,1,spec_call_global_is_finite_1_1,.t_out,.t_ext_expr
+spec_call_global_is_nan_1,1,spec_call_global_is_nan_1_1,.t_out,.t_ext_expr
+spec_call_object_call_1,2,spec_call_object_call_1_2,.t_value;(.seq .t_value),.t_ext_expr
+spec_call_object_create_1,2,spec_call_object_create_1_2,.t_value;.t_value,.t_ext_expr
+spec_call_object_create_2,3,spec_call_object_create_2_3,.t_out;.t_value;.t_value,.t_ext_expr
+spec_call_object_create_3,2,spec_call_object_create_3_2,.t_object_loc;.t_value,.t_ext_expr
+spec_call_object_define_prop_1,3,spec_call_object_define_prop_1_3,.t_value;.t_value;.t_value,.t_ext_expr
+spec_call_object_define_prop_2,3,spec_call_object_define_prop_2_3,.t_object_loc;.t_out;.t_value,.t_ext_expr
+spec_call_object_define_prop_3,3,spec_call_object_define_prop_3_3,.t_object_loc;.t_string;(.reply .t_descriptor),.t_ext_expr
+spec_call_object_define_prop_4,2,spec_call_object_define_prop_4_2,.t_object_loc;.t_out,.t_ext_expr
+spec_call_object_define_props_1,2,spec_call_object_define_props_1_2,.t_value;.t_value,.t_ext_expr
+spec_call_object_define_props_2,2,spec_call_object_define_props_2_2,.t_out;.t_object_loc,.t_ext_expr
+spec_call_object_define_props_3,4,spec_call_object_define_props_3_4,.t_object_loc;.t_object_loc;(.seq .t_string);(.seq (.pair .t_string .t_descriptor)),.t_ext_expr
+spec_call_object_define_props_4,6,spec_call_object_define_props_4_6,.t_out;.t_object_loc;.t_object_loc;.t_string;(.seq .t_string);(.seq (.pair .t_string .t_descriptor)),.t_ext_expr
+spec_call_object_define_props_5,6,spec_call_object_define_props_5_6,.t_object_loc;.t_object_loc;.t_string;(.seq .t_string);(.seq (.pair .t_string .t_descriptor));(.reply .t_descriptor),.t_ext_expr
+spec_call_object_define_props_6,2,spec_call_object_define_props_6_2,.t_object_loc;(.seq (.pair .t_string .t_descriptor)),.t_ext_expr
+spec_call_object_define_props_7,3,spec_call_object_define_props_7_3,.t_out;.t_object_loc;(.seq (.pair .t_string .t_descriptor)),.t_ext_expr
+spec_call_object_freeze_1,1,spec_call_object_freeze_1_1,.t_value,.t_ext_expr
+spec_call_object_freeze_2,2,spec_call_object_freeze_2_2,.t_object_loc;(.seq .t_string),.t_ext_expr
+spec_call_object_freeze_3,4,spec_call_object_freeze_3_4,.t_object_loc;.t_string;(.seq .t_string);(.reply .t_full_descriptor),.t_ext_expr
+spec_call_object_freeze_4,4,spec_call_object_freeze_4_4,.t_object_loc;.t_string;(.seq .t_string);.t_full_descriptor,.t_ext_expr
+spec_call_object_freeze_5,3,spec_call_object_freeze_5_3,.t_object_loc;(.seq .t_string);.t_out,.t_ext_expr
+spec_call_object_get_own_prop_descriptor_1,2,spec_call_object_get_own_prop_descriptor_1_2,.t_value;.t_value,.t_ext_expr
+spec_call_object_get_own_prop_descriptor_2,2,spec_call_object_get_own_prop_descriptor_2_2,.t_object_loc;.t_out,.t_ext_expr
+spec_call_object_get_proto_of_1,1,spec_call_object_get_proto_of_1_1,.t_value,.t_ext_expr
+spec_call_object_is_extensible_1,1,spec_call_object_is_extensible_1_1,.t_value,.t_ext_expr
+spec_call_object_is_frozen_1,1,spec_call_object_is_frozen_1_1,.t_value,.t_ext_expr
+spec_call_object_is_frozen_2,2,spec_call_object_is_frozen_2_2,.t_object_loc;(.seq .t_string),.t_ext_expr
+spec_call_object_is_frozen_3,3,spec_call_object_is_frozen_3_3,.t_object_loc;(.seq .t_string);(.reply .t_full_descriptor),.t_ext_expr
+spec_call_object_is_frozen_4,3,spec_call_object_is_frozen_4_3,.t_object_loc;(.seq .t_string);.t_full_descriptor,.t_ext_expr
+spec_call_object_is_frozen_5,3,spec_call_object_is_frozen_5_3,.t_object_loc;(.seq .t_string);.t_full_descriptor,.t_ext_expr
+spec_call_object_is_sealed_1,1,spec_call_object_is_sealed_1_1,.t_value,.t_ext_expr
+spec_call_object_is_sealed_2,2,spec_call_object_is_sealed_2_2,.t_object_loc;(.seq .t_string),.t_ext_expr
+spec_call_object_is_sealed_3,3,spec_call_object_is_sealed_3_3,.t_object_loc;(.seq .t_string);(.reply .t_full_descriptor),.t_ext_expr
+spec_call_object_new_1,1,spec_call_object_new_1_1,.t_value,.t_ext_expr
+spec_call_object_prevent_extensions_1,1,spec_call_object_prevent_extensions_1_1,.t_value,.t_ext_expr
+spec_call_object_proto_has_own_prop_1,2,spec_call_object_proto_has_own_prop_1_2,.t_out;.t_value,.t_ext_expr
+spec_call_object_proto_has_own_prop_2,2,spec_call_object_proto_has_own_prop_2_2,.t_out;.t_string,.t_ext_expr
+spec_call_object_proto_has_own_prop_3,1,spec_call_object_proto_has_own_prop_3_1,(.reply .t_full_descriptor),.t_ext_expr
+spec_call_object_proto_is_prototype_of_2_1,2,spec_call_object_proto_is_prototype_of_2_1_2,.t_value;.t_value,.t_ext_expr
+spec_call_object_proto_is_prototype_of_2_2,2,spec_call_object_proto_is_prototype_of_2_2_2,.t_out;.t_object_loc,.t_ext_expr
+spec_call_object_proto_is_prototype_of_2_3,2,spec_call_object_proto_is_prototype_of_2_3_2,.t_object_loc;.t_object_loc,.t_ext_expr
+spec_call_object_proto_is_prototype_of_2_4,2,spec_call_object_proto_is_prototype_of_2_4_2,.t_object_loc;.t_value,.t_ext_expr
+spec_call_object_proto_prop_is_enumerable_1,2,spec_call_object_proto_prop_is_enumerable_1_2,.t_value;.t_value,.t_ext_expr
+spec_call_object_proto_prop_is_enumerable_2,2,spec_call_object_proto_prop_is_enumerable_2_2,.t_value;.t_out,.t_ext_expr
+spec_call_object_proto_prop_is_enumerable_3,2,spec_call_object_proto_prop_is_enumerable_3_2,.t_out;.t_string,.t_ext_expr
+spec_call_object_proto_prop_is_enumerable_4,1,spec_call_object_proto_prop_is_enumerable_4_1,(.reply .t_full_descriptor),.t_ext_expr
+spec_call_object_proto_to_string_1,1,spec_call_object_proto_to_string_1_1,.t_value,.t_ext_expr
+spec_call_object_proto_to_string_2,1,spec_call_object_proto_to_string_2_1,.t_out,.t_ext_expr
+spec_call_object_seal_1,1,spec_call_object_seal_1_1,.t_value,.t_ext_expr
+spec_call_object_seal_2,2,spec_call_object_seal_2_2,.t_object_loc;(.seq .t_string),.t_ext_expr
+spec_call_object_seal_3,4,spec_call_object_seal_3_4,.t_object_loc;.t_string;(.seq .t_string);(.reply .t_full_descriptor),.t_ext_expr
+spec_call_object_seal_4,3,spec_call_object_seal_4_3,.t_object_loc;(.seq .t_string);.t_out,.t_ext_expr
+spec_call_prealloc,3,spec_call_prealloc_3,.t_prealloc;.t_value;(.seq .t_value),.t_ext_expr
+spec_call_string_non_empty,1,spec_call_string_non_empty_1,.t_out,.t_ext_expr
+spec_check_object_coercible,1,spec_check_object_coercible_1,.t_value,.t_ext_expr
+spec_construct,2,spec_construct_2,.t_object_loc;(.seq .t_value),.t_ext_expr
+spec_construct_1,3,spec_construct_1_3,.t_construct;.t_object_loc;(.seq .t_value),.t_ext_expr
+spec_construct_1_after_bind,3,spec_construct_1_after_bind_3,.t_object_loc;(.seq .t_value);.t_object_loc,.t_ext_expr
+spec_construct_bool_1,1,spec_construct_bool_1_1,.t_out,.t_ext_expr
+spec_construct_default,2,spec_construct_default_2,.t_object_loc;(.seq .t_value),.t_ext_expr
+spec_construct_default_1,3,spec_construct_default_1_3,.t_object_loc;(.seq .t_value);.t_out,.t_ext_expr
+spec_construct_default_2,2,spec_construct_default_2_2,.t_object_loc;.t_out,.t_ext_expr
+spec_construct_number_1,1,spec_construct_number_1_1,.t_out,.t_ext_expr
+spec_construct_prealloc,2,spec_construct_prealloc_2,.t_prealloc;(.seq .t_value),.t_ext_expr
+spec_construct_string_1,1,spec_construct_string_1_1,.t_value,.t_ext_expr
+spec_construct_string_2,1,spec_construct_string_2_1,.t_out,.t_ext_expr
+spec_convert_twice,2,spec_convert_twice_2,.t_ext_expr;.t_ext_expr,(.request (.pair .t_value .t_value))
+spec_convert_twice_1,2,spec_convert_twice_1_2,.t_out;.t_ext_expr,(.request (.pair .t_value .t_value))
+spec_convert_twice_2,2,spec_convert_twice_2_2,.t_value;.t_out,(.request (.pair .t_value .t_value))
+spec_create_arguments_object,5,spec_create_arguments_object_5,.t_object_loc;(.seq .t_string);(.seq .t_value);(.seq .t_env_loc);.t_bool,.t_ext_expr
+spec_create_arguments_object_1,7,spec_create_arguments_object_1_7,.t_object_loc;(.seq .t_string);(.seq .t_value);(.seq .t_env_loc);.t_bool;.t_object_loc;.t_out,.t_ext_expr
+spec_create_arguments_object_2,4,spec_create_arguments_object_2_4,.t_object_loc;.t_bool;.t_object_loc;.t_out,.t_ext_expr
+spec_create_arguments_object_3,4,spec_create_arguments_object_3_4,.t_object_loc;.t_value;.t_attributes;.t_out,.t_ext_expr
+spec_create_arguments_object_4,2,spec_create_arguments_object_4_2,.t_object_loc;.t_out,.t_ext_expr
+spec_create_new_function_in,3,spec_create_new_function_in_3,.t_execution_ctx;(.seq .t_string);.t_funcbody,.t_ext_expr
+spec_creating_function_object,4,spec_creating_function_object_4,(.seq .t_string);.t_funcbody;(.seq .t_env_loc);.t_bool,.t_ext_expr
+spec_creating_function_object_1,3,spec_creating_function_object_1_3,.t_bool;.t_object_loc;.t_out,.t_ext_expr
+spec_creating_function_object_2,3,spec_creating_function_object_2_3,.t_bool;.t_object_loc;.t_out,.t_ext_expr
+spec_creating_function_object_3,2,spec_creating_function_object_3_2,.t_object_loc;.t_out,.t_ext_expr
+spec_creating_function_object_4,2,spec_creating_function_object_4_2,.t_object_loc;.t_out,.t_ext_expr
+spec_creating_function_object_proto,1,spec_creating_function_object_proto_1,.t_object_loc,.t_ext_expr
+spec_creating_function_object_proto_1,2,spec_creating_function_object_proto_1_2,.t_object_loc;.t_out,.t_ext_expr
+spec_creating_function_object_proto_2,3,spec_creating_function_object_proto_2_3,.t_object_loc;.t_object_loc;.t_out,.t_ext_expr
+spec_entering_eval_code,3,spec_entering_eval_code_3,.t_bool;.t_funcbody;.t_ext_expr,.t_ext_expr
+spec_entering_eval_code_1,3,spec_entering_eval_code_1_3,.t_funcbody;.t_ext_expr;.t_bool,.t_ext_expr
+spec_entering_eval_code_2,2,spec_entering_eval_code_2_2,.t_out;.t_ext_expr,.t_ext_expr
+spec_entering_func_code,4,spec_entering_func_code_4,.t_object_loc;.t_value;(.seq .t_value);.t_ext_expr,.t_ext_expr
+spec_entering_func_code_1,6,spec_entering_func_code_1_6,.t_object_loc;(.seq .t_value);.t_funcbody;.t_value;.t_bool;.t_ext_expr,.t_ext_expr
+spec_entering_func_code_2,5,spec_entering_func_code_2_5,.t_object_loc;(.seq .t_value);.t_funcbody;.t_out;.t_ext_expr,.t_ext_expr
+spec_entering_func_code_3,6,spec_entering_func_code_3_6,.t_object_loc;(.seq .t_value);.t_bool;.t_funcbody;.t_value;.t_ext_expr,.t_ext_expr
+spec_entering_func_code_4,2,spec_entering_func_code_4_2,.t_out;.t_ext_expr,.t_ext_expr
+spec_env_record_create_immutable_binding,2,spec_env_record_create_immutable_binding_2,.t_env_loc;.t_string,.t_ext_expr
+spec_env_record_create_mutable_binding,3,spec_env_record_create_mutable_binding_3,.t_env_loc;.t_string;(.opt .t_bool),.t_ext_expr
+spec_env_record_create_mutable_binding_1,4,spec_env_record_create_mutable_binding_1_4,.t_env_loc;.t_string;.t_bool;.t_env_record,.t_ext_expr
+spec_env_record_create_mutable_binding_2,5,spec_env_record_create_mutable_binding_2_5,.t_env_loc;.t_string;.t_bool;.t_object_loc;.t_out,.t_ext_expr
+spec_env_record_create_mutable_binding_3,1,spec_env_record_create_mutable_binding_3_1,.t_out,.t_ext_expr
+spec_env_record_create_set_mutable_binding,5,spec_env_record_create_set_mutable_binding_5,.t_env_loc;.t_string;(.opt .t_bool);.t_value;.t_bool,.t_ext_expr
+spec_env_record_create_set_mutable_binding_1,5,spec_env_record_create_set_mutable_binding_1_5,.t_out;.t_env_loc;.t_string;.t_value;.t_bool,.t_ext_expr
+spec_env_record_delete_binding,2,spec_env_record_delete_binding_2,.t_env_loc;.t_string,.t_ext_expr
+spec_env_record_delete_binding_1,3,spec_env_record_delete_binding_1_3,.t_env_loc;.t_string;.t_env_record,.t_ext_expr
+spec_env_record_get_binding_value,3,spec_env_record_get_binding_value_3,.t_env_loc;.t_string;.t_bool,.t_ext_expr
+spec_env_record_get_binding_value_1,4,spec_env_record_get_binding_value_1_4,.t_env_loc;.t_string;.t_bool;.t_env_record,.t_ext_expr
+spec_env_record_get_binding_value_2,4,spec_env_record_get_binding_value_2_4,.t_string;.t_bool;.t_object_loc;.t_out,.t_ext_expr
+spec_env_record_has_binding,2,spec_env_record_has_binding_2,.t_env_loc;.t_string,.t_ext_expr
+spec_env_record_has_binding_1,3,spec_env_record_has_binding_1_3,.t_env_loc;.t_string;.t_env_record,.t_ext_expr
+spec_env_record_implicit_this_value,1,spec_env_record_implicit_this_value_1,.t_env_loc,.t_ext_expr
+spec_env_record_implicit_this_value_1,2,spec_env_record_implicit_this_value_1_2,.t_env_loc;.t_env_record,.t_ext_expr
+spec_env_record_initialize_immutable_binding,3,spec_env_record_initialize_immutable_binding_3,.t_env_loc;.t_string;.t_value,.t_ext_expr
+spec_env_record_set_mutable_binding,4,spec_env_record_set_mutable_binding_4,.t_env_loc;.t_string;.t_value;.t_bool,.t_ext_expr
+spec_env_record_set_mutable_binding_1,5,spec_env_record_set_mutable_binding_1_5,.t_env_loc;.t_string;.t_value;.t_bool;.t_env_record,.t_ext_expr
+spec_equal,2,spec_equal_2,.t_value;.t_value,.t_ext_expr
+spec_equal_1,4,spec_equal_1_4,.t_type;.t_type;.t_value;.t_value,.t_ext_expr
+spec_equal_2,1,spec_equal_2_1,.t_bool,.t_ext_expr
+spec_equal_3,3,spec_equal_3_3,.t_value;.t_conv;.t_value,.t_ext_expr
+spec_equal_4,2,spec_equal_4_2,.t_value;.t_out,.t_ext_expr
+spec_error,1,spec_error_1,.t_native_error,.t_ext_expr
+spec_error_1,1,spec_error_1_1,.t_out,.t_ext_expr
+spec_error_or_cst,3,spec_error_or_cst_3,.t_bool;.t_native_error;.t_value,.t_ext_expr
+spec_error_or_void,2,spec_error_or_void_2,.t_bool;.t_native_error,.t_ext_expr
+spec_error_spec,1,spec_error_spec_1,.t_native_error,(.request a)
+spec_error_spec_1,1,spec_error_spec_1_1,.t_out,(.request a)
+spec_expr_get_value,1,spec_expr_get_value_1,.t_expr,(.request .t_value)
+spec_expr_get_value_1,1,spec_expr_get_value_1_1,.t_out,(.request .t_value)
+spec_expr_get_value_conv,2,spec_expr_get_value_conv_2,.t_conv;.t_expr,(.request .t_value)
+spec_expr_get_value_conv_1,2,spec_expr_get_value_conv_1_2,.t_conv;(.reply .t_value),(.request .t_value)
+spec_expr_get_value_conv_2,1,spec_expr_get_value_conv_2_1,.t_out,(.request .t_value)
+spec_from_descriptor,1,spec_from_descriptor_1,(.reply .t_full_descriptor),.t_ext_expr
+spec_from_descriptor_1,2,spec_from_descriptor_1_2,.t_attributes;.t_out,.t_ext_expr
+spec_from_descriptor_2,3,spec_from_descriptor_2_3,.t_object_loc;.t_attributes_data;.t_out,.t_ext_expr
+spec_from_descriptor_3,3,spec_from_descriptor_3_3,.t_object_loc;.t_attributes_accessor;.t_out,.t_ext_expr
+spec_from_descriptor_4,3,spec_from_descriptor_4_3,.t_object_loc;.t_attributes;.t_out,.t_ext_expr
+spec_from_descriptor_5,3,spec_from_descriptor_5_3,.t_object_loc;.t_attributes;.t_out,.t_ext_expr
+spec_from_descriptor_6,2,spec_from_descriptor_6_2,.t_object_loc;.t_out,.t_ext_expr
+spec_function_get_1,3,spec_function_get_1_3,.t_object_loc;.t_string;.t_out,.t_ext_expr
+spec_function_has_instance_1,2,spec_function_has_instance_1_2,.t_object_loc;.t_out,.t_ext_expr
+spec_function_has_instance_2,2,spec_function_has_instance_2_2,.t_object_loc;.t_object_loc,.t_ext_expr
+spec_function_has_instance_3,2,spec_function_has_instance_3_2,.t_object_loc;.t_value,.t_ext_expr
+spec_function_has_instance_after_bind_1,2,spec_function_has_instance_after_bind_1_2,.t_object_loc;.t_value,.t_ext_expr
+spec_function_has_instance_after_bind_2,2,spec_function_has_instance_after_bind_2_2,.t_object_loc;.t_value,.t_ext_expr
+spec_function_proto_apply,3,spec_function_proto_apply_3,.t_object_loc;.t_value;.t_value,.t_ext_expr
+spec_function_proto_apply_1,4,spec_function_proto_apply_1_4,.t_object_loc;.t_value;.t_object_loc;.t_out,.t_ext_expr
+spec_function_proto_apply_2,4,spec_function_proto_apply_2_4,.t_object_loc;.t_value;.t_object_loc;(.reply .t_int),.t_ext_expr
+spec_function_proto_apply_3,3,spec_function_proto_apply_3_3,.t_object_loc;.t_value;(.reply (.seq .t_value)),.t_ext_expr
+spec_function_proto_apply_get_args,3,spec_function_proto_apply_get_args_3,.t_object_loc;.t_int;.t_int,(.request (.seq .t_value))
+spec_function_proto_apply_get_args_1,4,spec_function_proto_apply_get_args_1_4,.t_object_loc;.t_int;.t_int;.t_out,(.request (.seq .t_value))
+spec_function_proto_apply_get_args_2,4,spec_function_proto_apply_get_args_2_4,.t_object_loc;.t_int;.t_int;.t_out,(.request (.seq .t_value))
+spec_function_proto_apply_get_args_3,2,spec_function_proto_apply_get_args_3_2,.t_value;(.reply (.seq .t_value)),(.request (.seq .t_value))
+spec_function_proto_bind_1,3,spec_function_proto_bind_1_3,.t_object_loc;.t_value;(.seq .t_value),.t_ext_expr
+spec_function_proto_bind_2,3,spec_function_proto_bind_2_3,.t_object_loc;.t_value;(.seq .t_value),.t_ext_expr
+spec_function_proto_bind_3,2,spec_function_proto_bind_3_2,.t_object_loc;(.reply .t_int),.t_ext_expr
+spec_function_proto_bind_4,2,spec_function_proto_bind_4_2,.t_object_loc;.t_int,.t_ext_expr
+spec_function_proto_bind_5,1,spec_function_proto_bind_5_1,.t_object_loc,.t_ext_expr
+spec_function_proto_bind_6,2,spec_function_proto_bind_6_2,.t_object_loc;.t_out,.t_ext_expr
+spec_function_proto_bind_7,2,spec_function_proto_bind_7_2,.t_object_loc;.t_out,.t_ext_expr
+spec_function_proto_bind_length,2,spec_function_proto_bind_length_2,.t_object_loc;(.seq .t_value),(.request .t_int)
+spec_function_proto_bind_length_1,2,spec_function_proto_bind_length_1_2,.t_object_loc;(.seq .t_value),(.request .t_int)
+spec_function_proto_bind_length_2,2,spec_function_proto_bind_length_2_2,(.seq .t_value);.t_out,(.request .t_int)
+spec_function_proto_bind_length_3,2,spec_function_proto_bind_length_3_2,(.reply .t_int);(.seq .t_value),(.request .t_int)
+spec_get_value,1,spec_get_value_1,.t_resvalue,(.request .t_value)
+spec_get_value_ref_b_1,1,spec_get_value_ref_b_1_1,.t_out,(.request .t_value)
+spec_get_value_ref_c_1,1,spec_get_value_ref_c_1_1,.t_out,(.request .t_value)
+spec_lexical_env_get_identifier_ref,3,spec_lexical_env_get_identifier_ref_3,(.seq .t_env_loc);.t_string;.t_bool,(.request .t_ref)
+spec_lexical_env_get_identifier_ref_1,4,spec_lexical_env_get_identifier_ref_1_4,.t_env_loc;(.seq .t_env_loc);.t_string;.t_bool,(.request .t_ref)
+spec_lexical_env_get_identifier_ref_2,5,spec_lexical_env_get_identifier_ref_2_5,.t_env_loc;(.seq .t_env_loc);.t_string;.t_bool;.t_out,(.request .t_ref)
+spec_list_expr,1,spec_list_expr_1,(.seq .t_expr),(.request (.seq .t_value))
+spec_list_expr_1,2,spec_list_expr_1_2,(.seq .t_value);(.seq .t_expr),(.request (.seq .t_value))
+spec_list_expr_2,3,spec_list_expr_2_3,(.seq .t_value);(.reply .t_value);(.seq .t_expr),(.request (.seq .t_value))
+spec_make_arg_getter,2,spec_make_arg_getter_2,.t_string;(.seq .t_env_loc),.t_ext_expr
+spec_make_arg_setter,2,spec_make_arg_setter_2,.t_string;(.seq .t_env_loc),.t_ext_expr
+spec_object_can_put,2,spec_object_can_put_2,.t_object_loc;.t_string,.t_ext_expr
+spec_object_can_put_1,3,spec_object_can_put_1_3,.t_builtin_can_put;.t_object_loc;.t_string,.t_ext_expr
+spec_object_can_put_2,3,spec_object_can_put_2_3,.t_object_loc;.t_string;(.reply .t_full_descriptor),.t_ext_expr
+spec_object_can_put_4,3,spec_object_can_put_4_3,.t_object_loc;.t_string;.t_value,.t_ext_expr
+spec_object_can_put_5,2,spec_object_can_put_5_2,.t_object_loc;(.reply .t_full_descriptor),.t_ext_expr
+spec_object_can_put_6,2,spec_object_can_put_6_2,.t_attributes_data;.t_bool,.t_ext_expr
+spec_object_default_value,2,spec_object_default_value_2,.t_object_loc;(.opt .t_preftype),.t_ext_expr
+spec_object_default_value_1,3,spec_object_default_value_1_3,.t_builtin_default_value;.t_object_loc;(.opt .t_preftype),.t_ext_expr
+spec_object_default_value_2,3,spec_object_default_value_2_3,.t_object_loc;.t_preftype;.t_preftype,.t_ext_expr
+spec_object_default_value_3,2,spec_object_default_value_3_2,.t_object_loc;.t_preftype,.t_ext_expr
+spec_object_default_value_4,0,spec_object_default_value_4_0,,.t_ext_expr
+spec_object_default_value_sub_1,3,spec_object_default_value_sub_1_3,.t_object_loc;.t_string;.t_ext_expr,.t_ext_expr
+spec_object_default_value_sub_2,3,spec_object_default_value_sub_2_3,.t_object_loc;.t_out;.t_ext_expr,.t_ext_expr
+spec_object_default_value_sub_3,2,spec_object_default_value_sub_3_2,.t_out;.t_ext_expr,.t_ext_expr
+spec_object_define_own_prop,4,spec_object_define_own_prop_4,.t_object_loc;.t_string;.t_descriptor;.t_bool,.t_ext_expr
+spec_object_define_own_prop_1,5,spec_object_define_own_prop_1_5,.t_builtin_define_own_prop;.t_object_loc;.t_string;.t_descriptor;.t_bool,.t_ext_expr
+spec_object_define_own_prop_2,5,spec_object_define_own_prop_2_5,.t_object_loc;.t_string;.t_descriptor;.t_bool;(.reply .t_full_descriptor),.t_ext_expr
+spec_object_define_own_prop_3,6,spec_object_define_own_prop_3_6,.t_object_loc;.t_string;.t_descriptor;.t_bool;.t_full_descriptor;.t_bool,.t_ext_expr
+spec_object_define_own_prop_4,5,spec_object_define_own_prop_4_5,.t_object_loc;.t_string;.t_attributes;.t_descriptor;.t_bool,.t_ext_expr
+spec_object_define_own_prop_5,5,spec_object_define_own_prop_5_5,.t_object_loc;.t_string;.t_attributes;.t_descriptor;.t_bool,.t_ext_expr
+spec_object_define_own_prop_6a,5,spec_object_define_own_prop_6a_5,.t_object_loc;.t_string;.t_attributes;.t_descriptor;.t_bool,.t_ext_expr
+spec_object_define_own_prop_6b,5,spec_object_define_own_prop_6b_5,.t_object_loc;.t_string;.t_attributes;.t_descriptor;.t_bool,.t_ext_expr
+spec_object_define_own_prop_6c,5,spec_object_define_own_prop_6c_5,.t_object_loc;.t_string;.t_attributes;.t_descriptor;.t_bool,.t_ext_expr
+spec_object_define_own_prop_array_2,5,spec_object_define_own_prop_array_2_5,.t_object_loc;.t_string;.t_descriptor;.t_bool;(.reply .t_full_descriptor),.t_ext_expr
+spec_object_define_own_prop_array_2_1,6,spec_object_define_own_prop_array_2_1_6,.t_object_loc;.t_string;.t_descriptor;.t_bool;.t_descriptor;.t_value,.t_ext_expr
+spec_object_define_own_prop_array_3,5,spec_object_define_own_prop_array_3_5,.t_object_loc;.t_descriptor;.t_bool;.t_descriptor;.t_int,.t_ext_expr
+spec_object_define_own_prop_array_3c,7,spec_object_define_own_prop_array_3c_7,.t_object_loc;.t_value;(.reply .t_int);.t_descriptor;.t_bool;.t_descriptor;.t_int,.t_ext_expr
+spec_object_define_own_prop_array_3d_e,7,spec_object_define_own_prop_array_3d_e_7,.t_object_loc;.t_out;.t_int;.t_descriptor;.t_bool;.t_descriptor;.t_int,.t_ext_expr
+spec_object_define_own_prop_array_3f_g,6,spec_object_define_own_prop_array_3f_g_6,.t_object_loc;.t_int;.t_int;.t_descriptor;.t_bool;.t_descriptor,.t_ext_expr
+spec_object_define_own_prop_array_3h_i,6,spec_object_define_own_prop_array_3h_i_6,.t_object_loc;.t_int;.t_int;.t_descriptor;.t_bool;.t_descriptor,.t_ext_expr
+spec_object_define_own_prop_array_3j,7,spec_object_define_own_prop_array_3j_7,.t_object_loc;.t_int;.t_int;.t_descriptor;.t_bool;.t_bool;.t_descriptor,.t_ext_expr
+spec_object_define_own_prop_array_3k_l,8,spec_object_define_own_prop_array_3k_l_8,.t_object_loc;.t_out;.t_int;.t_int;.t_descriptor;.t_bool;.t_bool;.t_descriptor,.t_ext_expr
+spec_object_define_own_prop_array_3l,6,spec_object_define_own_prop_array_3l_6,.t_object_loc;.t_int;.t_int;.t_descriptor;.t_bool;.t_bool,.t_ext_expr
+spec_object_define_own_prop_array_3l_ii,6,spec_object_define_own_prop_array_3l_ii_6,.t_object_loc;.t_int;.t_int;.t_descriptor;.t_bool;.t_bool,.t_ext_expr
+spec_object_define_own_prop_array_3l_ii_1,7,spec_object_define_own_prop_array_3l_ii_1_7,.t_object_loc;.t_int;.t_int;.t_descriptor;.t_bool;.t_bool;.t_out,.t_ext_expr
+spec_object_define_own_prop_array_3l_ii_2,7,spec_object_define_own_prop_array_3l_ii_2_7,.t_object_loc;.t_int;.t_int;.t_descriptor;.t_bool;.t_bool;.t_out,.t_ext_expr
+spec_object_define_own_prop_array_3l_iii_1,5,spec_object_define_own_prop_array_3l_iii_1_5,.t_object_loc;.t_int;.t_descriptor;.t_bool;.t_bool,.t_ext_expr
+spec_object_define_own_prop_array_3l_iii_2,4,spec_object_define_own_prop_array_3l_iii_2_4,.t_object_loc;.t_descriptor;.t_bool;.t_bool,.t_ext_expr
+spec_object_define_own_prop_array_3l_iii_3,3,spec_object_define_own_prop_array_3l_iii_3_3,.t_object_loc;.t_descriptor;.t_bool,.t_ext_expr
+spec_object_define_own_prop_array_3l_iii_4,3,spec_object_define_own_prop_array_3l_iii_4_3,.t_object_loc;.t_bool;.t_out,.t_ext_expr
+spec_object_define_own_prop_array_3m_n,2,spec_object_define_own_prop_array_3m_n_2,.t_object_loc;.t_bool,.t_ext_expr
+spec_object_define_own_prop_array_4a,6,spec_object_define_own_prop_array_4a_6,.t_object_loc;.t_string;.t_descriptor;.t_bool;.t_descriptor;.t_int,.t_ext_expr
+spec_object_define_own_prop_array_4b,7,spec_object_define_own_prop_array_4b_7,.t_object_loc;.t_string;(.reply .t_int);.t_descriptor;.t_bool;.t_descriptor;.t_int,.t_ext_expr
+spec_object_define_own_prop_array_4c,7,spec_object_define_own_prop_array_4c_7,.t_object_loc;.t_int;.t_descriptor;.t_bool;.t_int;.t_descriptor;.t_out,.t_ext_expr
+spec_object_define_own_prop_array_5,4,spec_object_define_own_prop_array_5_4,.t_object_loc;.t_string;.t_descriptor;.t_bool,.t_ext_expr
+spec_object_define_own_prop_array_branch_3_4,6,spec_object_define_own_prop_array_branch_3_4_6,.t_object_loc;.t_string;.t_descriptor;.t_bool;.t_descriptor;(.reply .t_int),.t_ext_expr
+spec_object_define_own_prop_array_branch_4_5,6,spec_object_define_own_prop_array_branch_4_5_6,.t_object_loc;.t_string;.t_descriptor;.t_bool;.t_descriptor;.t_int,.t_ext_expr
+spec_object_define_own_prop_array_branch_4_5_a,7,spec_object_define_own_prop_array_branch_4_5_a_7,.t_object_loc;.t_string;(.reply .t_int);.t_descriptor;.t_bool;.t_descriptor;.t_int,.t_ext_expr
+spec_object_define_own_prop_array_branch_4_5_b,8,spec_object_define_own_prop_array_branch_4_5_b_8,.t_object_loc;.t_string;.t_int;.t_out;.t_descriptor;.t_bool;.t_descriptor;.t_int,.t_ext_expr
+spec_object_define_own_prop_reject,1,spec_object_define_own_prop_reject_1,.t_bool,.t_ext_expr
+spec_object_define_own_prop_write,5,spec_object_define_own_prop_write_5,.t_object_loc;.t_string;.t_attributes;.t_descriptor;.t_bool,.t_ext_expr
+spec_object_delete,3,spec_object_delete_3,.t_object_loc;.t_string;.t_bool,.t_ext_expr
+spec_object_delete_1,4,spec_object_delete_1_4,.t_builtin_delete;.t_object_loc;.t_string;.t_bool,.t_ext_expr
+spec_object_delete_2,4,spec_object_delete_2_4,.t_object_loc;.t_string;.t_bool;(.reply .t_full_descriptor),.t_ext_expr
+spec_object_get,2,spec_object_get_2,.t_object_loc;.t_string,.t_ext_expr
+spec_object_get_1,4,spec_object_get_1_4,.t_builtin_get;.t_value;.t_object_loc;.t_string,.t_ext_expr
+spec_object_get_2,2,spec_object_get_2_2,.t_value;(.reply .t_full_descriptor),.t_ext_expr
+spec_object_get_3,2,spec_object_get_3_2,.t_value;.t_value,.t_ext_expr
+spec_object_get_own_prop,2,spec_object_get_own_prop_2,.t_object_loc;.t_string,(.request .t_full_descriptor)
+spec_object_get_own_prop_1,3,spec_object_get_own_prop_1_3,.t_builtin_get_own_prop;.t_object_loc;.t_string,(.request .t_full_descriptor)
+spec_object_get_own_prop_2,3,spec_object_get_own_prop_2_3,.t_object_loc;.t_string;(.opt .t_attributes),(.request .t_full_descriptor)
+spec_object_get_prop,2,spec_object_get_prop_2,.t_object_loc;.t_string,(.request .t_full_descriptor)
+spec_object_get_prop_1,3,spec_object_get_prop_1_3,.t_builtin_get_prop;.t_object_loc;.t_string,(.request .t_full_descriptor)
+spec_object_get_prop_2,3,spec_object_get_prop_2_3,.t_object_loc;.t_string;(.reply .t_full_descriptor),(.request .t_full_descriptor)
+spec_object_get_prop_3,3,spec_object_get_prop_3_3,.t_object_loc;.t_string;.t_value,(.request .t_full_descriptor)
+spec_object_has_instance,2,spec_object_has_instance_2,.t_object_loc;.t_value,.t_ext_expr
+spec_object_has_instance_1,3,spec_object_has_instance_1_3,.t_builtin_has_instance;.t_object_loc;.t_value,.t_ext_expr
+spec_object_has_prop,2,spec_object_has_prop_2,.t_object_loc;.t_string,.t_ext_expr
+spec_object_has_prop_1,3,spec_object_has_prop_1_3,.t_builtin_has_prop;.t_object_loc;.t_string,.t_ext_expr
+spec_object_has_prop_2,1,spec_object_has_prop_2_1,(.reply .t_full_descriptor),.t_ext_expr
+spec_object_put,4,spec_object_put_4,.t_object_loc;.t_string;.t_value;.t_bool,.t_ext_expr
+spec_object_put_1,6,spec_object_put_1_6,.t_builtin_put;.t_value;.t_object_loc;.t_string;.t_value;.t_bool,.t_ext_expr
+spec_object_put_2,6,spec_object_put_2_6,.t_value;.t_object_loc;.t_string;.t_value;.t_bool;.t_out,.t_ext_expr
+spec_object_put_3,6,spec_object_put_3_6,.t_value;.t_object_loc;.t_string;.t_value;.t_bool;(.reply .t_full_descriptor),.t_ext_expr
+spec_object_put_4,6,spec_object_put_4_6,.t_value;.t_object_loc;.t_string;.t_value;.t_bool;(.reply .t_full_descriptor),.t_ext_expr
+spec_object_put_5,1,spec_object_put_5_1,.t_out,.t_ext_expr
+spec_prim_new_object,1,spec_prim_new_object_1,.t_prim,.t_ext_expr
+spec_prim_value_get,2,spec_prim_value_get_2,.t_value;.t_string,.t_ext_expr
+spec_prim_value_get_1,3,spec_prim_value_get_1_3,.t_value;.t_string;.t_out,.t_ext_expr
+spec_prim_value_put,4,spec_prim_value_put_4,.t_value;.t_string;.t_value;.t_bool,.t_ext_expr
+spec_prim_value_put_1,5,spec_prim_value_put_1_5,.t_prim;.t_string;.t_value;.t_bool;.t_out,.t_ext_expr
+spec_put_value,2,spec_put_value_2,.t_resvalue;.t_value,.t_ext_expr
+spec_returns,1,spec_returns_1,.t_out,.t_ext_expr
+spec_string_get_own_prop_1,3,spec_string_get_own_prop_1_3,.t_object_loc;.t_string;(.reply .t_full_descriptor),(.request .t_full_descriptor)
+spec_string_get_own_prop_2,3,spec_string_get_own_prop_2_3,.t_object_loc;.t_string;(.reply .t_int),(.request .t_full_descriptor)
+spec_string_get_own_prop_3,3,spec_string_get_own_prop_3_3,.t_object_loc;.t_string;.t_out,(.request .t_full_descriptor)
+spec_string_get_own_prop_4,2,spec_string_get_own_prop_4_2,.t_string;.t_string,(.request .t_full_descriptor)
+spec_string_get_own_prop_5,2,spec_string_get_own_prop_5_2,.t_string;(.reply .t_int),(.request .t_full_descriptor)
+spec_string_get_own_prop_6,3,spec_string_get_own_prop_6_3,.t_string;.t_int;.t_int,(.request .t_full_descriptor)
+spec_to_boolean,0,spec_to_boolean_0,,.t_conv
+spec_to_boolean,1,spec_to_boolean_1,.t_value,.t_ext_expr
+spec_to_descriptor,1,spec_to_descriptor_1,.t_value,(.request .t_descriptor)
+spec_to_descriptor_1a,2,spec_to_descriptor_1a_2,.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_1b,3,spec_to_descriptor_1b_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_1c,3,spec_to_descriptor_1c_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_2a,2,spec_to_descriptor_2a_2,.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_2b,3,spec_to_descriptor_2b_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_2c,3,spec_to_descriptor_2c_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_3a,2,spec_to_descriptor_3a_2,.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_3b,3,spec_to_descriptor_3b_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_3c,3,spec_to_descriptor_3c_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_4a,2,spec_to_descriptor_4a_2,.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_4b,3,spec_to_descriptor_4b_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_4c,3,spec_to_descriptor_4c_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_5a,2,spec_to_descriptor_5a_2,.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_5b,3,spec_to_descriptor_5b_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_5c,3,spec_to_descriptor_5c_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_6a,2,spec_to_descriptor_6a_2,.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_6b,3,spec_to_descriptor_6b_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_6c,3,spec_to_descriptor_6c_3,.t_out;.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_descriptor_7,2,spec_to_descriptor_7_2,.t_object_loc;.t_descriptor,(.request .t_descriptor)
+spec_to_int32,0,spec_to_int32_0,,.t_specfn
+spec_to_int32,1,spec_to_int32_1,.t_value,(.request .t_int)
+spec_to_int32_1,1,spec_to_int32_1_1,.t_out,(.request .t_int)
+spec_to_integer,1,spec_to_integer_1,.t_value,.t_ext_expr
+spec_to_integer_1,1,spec_to_integer_1_1,.t_out,.t_ext_expr
+spec_to_number,0,spec_to_number_0,,.t_conv
+spec_to_number,1,spec_to_number_1,.t_value,.t_ext_expr
+spec_to_number_1,1,spec_to_number_1_1,.t_out,.t_ext_expr
+spec_to_object,0,spec_to_object_0,,.t_conv
+spec_to_object,1,spec_to_object_1,.t_value,.t_ext_expr
+spec_to_primitive,2,spec_to_primitive_2,.t_value;(.opt .t_preftype),.t_ext_expr
+spec_to_primitive_auto,0,spec_to_primitive_auto_0,,.t_conv
+spec_to_string,1,spec_to_string_1,.t_value,.t_ext_expr
+spec_to_string_1,1,spec_to_string_1_1,.t_out,.t_ext_expr
+spec_to_uint32,0,spec_to_uint32_0,,.t_specfn
+spec_to_uint32,1,spec_to_uint32_1,.t_value,(.request .t_int)
+spec_to_uint32_1,1,spec_to_uint32_1_1,.t_out,(.request .t_int)
+stat_block,1,stat_block_1,(.seq .t_stat),.t_stat
+stat_block_1,2,stat_block_1_2,.t_out;.t_stat,.t_ext_stat
+stat_block_2,2,stat_block_2_2,.t_resvalue;.t_out,.t_ext_stat
+stat_break,1,stat_break_1,.t_label,.t_stat
+stat_continue,1,stat_continue_1,.t_label,.t_stat
+stat_debugger,0,stat_debugger_0,,.t_stat
+stat_do_while,3,stat_do_while_3,(.seq .t_label);.t_stat;.t_expr,.t_stat
+stat_do_while_1,4,stat_do_while_1_4,(.seq .t_label);.t_stat;.t_expr;.t_resvalue,.t_ext_stat
+stat_do_while_2,5,stat_do_while_2_5,(.seq .t_label);.t_stat;.t_expr;.t_resvalue;.t_out,.t_ext_stat
+stat_do_while_3,5,stat_do_while_3_5,(.seq .t_label);.t_stat;.t_expr;.t_resvalue;.t_res,.t_ext_stat
+stat_do_while_4,5,stat_do_while_4_5,(.seq .t_label);.t_stat;.t_expr;.t_resvalue;.t_res,.t_ext_stat
+stat_do_while_5,5,stat_do_while_5_5,(.seq .t_label);.t_stat;.t_expr;.t_resvalue;.t_res,.t_ext_stat
+stat_do_while_6,4,stat_do_while_6_4,(.seq .t_label);.t_stat;.t_expr;.t_resvalue,.t_ext_stat
+stat_do_while_7,5,stat_do_while_7_5,(.seq .t_label);.t_stat;.t_expr;.t_resvalue;(.reply .t_value),.t_ext_stat
+stat_expr,1,stat_expr_1,.t_expr,.t_stat
+stat_expr_1,1,stat_expr_1_1,(.reply .t_value),.t_ext_stat
+stat_for,5,stat_for_5,(.seq .t_label);(.opt .t_expr);(.opt .t_expr);(.opt .t_expr);.t_stat,.t_stat
+stat_for_1,5,stat_for_1_5,(.seq .t_label);(.reply .t_value);(.opt .t_expr);(.opt .t_expr);.t_stat,.t_ext_stat
+stat_for_2,5,stat_for_2_5,(.seq .t_label);.t_resvalue;(.opt .t_expr);(.opt .t_expr);.t_stat,.t_ext_stat
+stat_for_3,6,stat_for_3_6,(.seq .t_label);.t_resvalue;.t_expr;(.reply .t_value);(.opt .t_expr);.t_stat,.t_ext_stat
+stat_for_4,5,stat_for_4_5,(.seq .t_label);.t_resvalue;(.opt .t_expr);(.opt .t_expr);.t_stat,.t_ext_stat
+stat_for_5,6,stat_for_5_6,(.seq .t_label);.t_resvalue;(.opt .t_expr);.t_out;(.opt .t_expr);.t_stat,.t_ext_stat
+stat_for_6,6,stat_for_6_6,(.seq .t_label);.t_resvalue;(.opt .t_expr);(.opt .t_expr);.t_stat;.t_res,.t_ext_stat
+stat_for_7,6,stat_for_7_6,(.seq .t_label);.t_resvalue;(.opt .t_expr);(.opt .t_expr);.t_stat;.t_res,.t_ext_stat
+stat_for_8,5,stat_for_8_5,(.seq .t_label);.t_resvalue;(.opt .t_expr);(.opt .t_expr);.t_stat,.t_ext_stat
+stat_for_9,6,stat_for_9_6,(.seq .t_label);.t_resvalue;(.opt .t_expr);.t_expr;(.reply .t_value);.t_stat,.t_ext_stat
+stat_for_var,5,stat_for_var_5,(.seq .t_label);(.seq (.pair .t_string (.opt .t_expr)));(.opt .t_expr);(.opt .t_expr);.t_stat,.t_stat
+stat_for_var_1,5,stat_for_var_1_5,.t_out;(.seq .t_label);(.opt .t_expr);(.opt .t_expr);.t_stat,.t_ext_stat
+stat_if,3,stat_if_3,.t_expr;.t_stat;(.opt .t_stat),.t_stat
+stat_if_1,3,stat_if_1_3,(.reply .t_value);.t_stat;(.opt .t_stat),.t_ext_stat
+stat_label,2,stat_label_2,.t_string;.t_stat,.t_stat
+stat_label_1,2,stat_label_1_2,.t_label;.t_out,.t_ext_stat
+stat_return,1,stat_return_1,(.opt .t_expr),.t_stat
+stat_return_1,1,stat_return_1_1,(.reply .t_value),.t_ext_stat
+stat_switch,3,stat_switch_3,(.seq .t_label);.t_expr;.t_switchbody,.t_stat
+stat_switch_1,3,stat_switch_1_3,(.reply .t_value);(.seq .t_label);.t_switchbody,.t_ext_stat
+stat_switch_2,2,stat_switch_2_2,.t_out;(.seq .t_label),.t_ext_stat
+stat_switch_default_5,4,stat_switch_default_5_4,.t_value;.t_resvalue;(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_6,2,stat_switch_default_6_2,.t_out;(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_7,2,stat_switch_default_7_2,.t_resvalue;(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_8,3,stat_switch_default_8_3,.t_resvalue;.t_out;(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_A_1,6,stat_switch_default_A_1_6,.t_bool;.t_value;.t_resvalue;(.seq .t_switchclause);(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_A_2,7,stat_switch_default_A_2_7,(.reply .t_value);.t_value;.t_resvalue;(.seq .t_stat);(.seq .t_switchclause);(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_A_3,7,stat_switch_default_A_3_7,.t_bool;.t_value;.t_resvalue;(.seq .t_stat);(.seq .t_switchclause);(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_A_4,6,stat_switch_default_A_4_6,.t_resvalue;.t_value;(.seq .t_stat);(.seq .t_switchclause);(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_A_5,6,stat_switch_default_A_5_6,.t_resvalue;.t_out;.t_value;(.seq .t_switchclause);(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_B_1,4,stat_switch_default_B_1_4,.t_value;.t_resvalue;(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_B_2,6,stat_switch_default_B_2_6,(.reply .t_value);.t_value;.t_resvalue;(.seq .t_stat);(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_B_3,6,stat_switch_default_B_3_6,.t_bool;.t_value;.t_resvalue;(.seq .t_stat);(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_default_B_4,3,stat_switch_default_B_4_3,.t_out;(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_nodefault_1,3,stat_switch_nodefault_1_3,.t_value;.t_resvalue;(.seq .t_switchclause),.t_ext_stat
+stat_switch_nodefault_2,5,stat_switch_nodefault_2_5,(.reply .t_value);.t_value;.t_resvalue;(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_nodefault_3,5,stat_switch_nodefault_3_5,.t_bool;.t_value;.t_resvalue;(.seq .t_stat);(.seq .t_switchclause),.t_ext_stat
+stat_switch_nodefault_4,2,stat_switch_nodefault_4_2,.t_out;(.seq .t_switchclause),.t_ext_stat
+stat_switch_nodefault_5,2,stat_switch_nodefault_5_2,.t_resvalue;(.seq .t_switchclause),.t_ext_stat
+stat_switch_nodefault_6,3,stat_switch_nodefault_6_3,.t_resvalue;.t_out;(.seq .t_switchclause),.t_ext_stat
+stat_throw,1,stat_throw_1,.t_expr,.t_stat
+stat_throw_1,1,stat_throw_1_1,(.reply .t_value),.t_ext_stat
+stat_try,3,stat_try_3,.t_stat;(.opt (.pair .t_string .t_stat));(.opt .t_stat),.t_stat
+stat_try_1,3,stat_try_1_3,.t_out;(.opt (.pair .t_string .t_stat));(.opt .t_stat),.t_ext_stat
+stat_try_2,4,stat_try_2_4,.t_out;(.seq .t_env_loc);.t_stat;(.opt .t_stat),.t_ext_stat
+stat_try_3,2,stat_try_3_2,.t_out;(.opt .t_stat),.t_ext_stat
+stat_try_4,2,stat_try_4_2,.t_res;(.opt .t_stat),.t_ext_stat
+stat_try_5,2,stat_try_5_2,.t_res;.t_out,.t_ext_stat
+stat_var_decl,1,stat_var_decl_1,(.seq (.pair .t_string (.opt .t_expr))),.t_stat
+stat_var_decl_1,2,stat_var_decl_1_2,.t_out;(.seq (.pair .t_string (.opt .t_expr))),.t_ext_stat
+stat_var_decl_item,1,stat_var_decl_item_1,(.pair .t_string (.opt .t_expr)),.t_ext_stat
+stat_var_decl_item_1,3,stat_var_decl_item_1_3,.t_string;(.reply .t_ref);.t_expr,.t_ext_stat
+stat_var_decl_item_2,3,stat_var_decl_item_2_3,.t_string;.t_ref;(.reply .t_value),.t_ext_stat
+stat_var_decl_item_3,2,stat_var_decl_item_3_2,.t_string;.t_out,.t_ext_stat
+stat_while,3,stat_while_3,(.seq .t_label);.t_expr;.t_stat,.t_stat
+stat_while_1,4,stat_while_1_4,(.seq .t_label);.t_expr;.t_stat;.t_resvalue,.t_ext_stat
+stat_while_2,5,stat_while_2_5,(.seq .t_label);.t_expr;.t_stat;.t_resvalue;(.reply .t_value),.t_ext_stat
+stat_while_3,5,stat_while_3_5,(.seq .t_label);.t_expr;.t_stat;.t_resvalue;.t_out,.t_ext_stat
+stat_while_4,5,stat_while_4_5,(.seq .t_label);.t_expr;.t_stat;.t_resvalue;.t_res,.t_ext_stat
+stat_while_5,5,stat_while_5_5,(.seq .t_label);.t_expr;.t_stat;.t_resvalue;.t_res,.t_ext_stat
+stat_while_6,5,stat_while_6_5,(.seq .t_label);.t_expr;.t_stat;.t_resvalue;.t_res,.t_ext_stat
+stat_with,2,stat_with_2,.t_expr;.t_stat,.t_stat
+stat_with_1,2,stat_with_1_2,.t_stat;(.reply .t_value),.t_ext_stat
+switchbody_nodefault,1,switchbody_nodefault_1,(.seq .t_switchclause),.t_switchbody
+switchbody_withdefault,3,switchbody_withdefault_3,(.seq .t_switchclause);(.seq .t_stat);(.seq .t_switchclause),.t_switchbody
+switchclause_intro,2,switchclause_intro_2,.t_expr;(.seq .t_stat),.t_switchclause
+type_bool,0,type_bool_0,,.t_type
+type_null,0,type_null_0,,.t_type
+type_number,0,type_number_0,,.t_type
+type_object,0,type_object_0,,.t_type
+type_string,0,type_string_0,,.t_type
+type_undef,0,type_undef_0,,.t_type
+unary_op_add,0,unary_op_add_0,,.t_unary_op
+unary_op_bitwise_not,0,unary_op_bitwise_not_0,,.t_unary_op
+unary_op_delete,0,unary_op_delete_0,,.t_unary_op
+unary_op_neg,0,unary_op_neg_0,,.t_unary_op
+unary_op_not,0,unary_op_not_0,,.t_unary_op
+unary_op_typeof,0,unary_op_typeof_0,,.t_unary_op
+unary_op_void,0,unary_op_void_0,,.t_unary_op
+value_object,1,value_object_1,.t_object_loc,.t_value
+value_prim,1,value_prim_1,.t_prim,.t_value
+apply,2,apply_2,.t_unary;.t_number,.t_number
+apply,3,apply_3,.t_math;.t_number;.t_number,.t_number
+apply,2,alt0,.t_conv;.t_value,.t_ext_expr
+apply,2,alt1,.t_specfn;.t_value,(.request .t_int)
+apply,3,alt2,.t_bits;.t_int;.t_int,.t_int
+++,2,alt3,.t_string;.t_string,.t_string
+@nil,1,elaborated,,seq value
+@specret_out,2,elaborated,,reply α
+asType,2,elaborated,,show
+int,0,elaborated,,Ty.t_int
+value,0,elaborated,,Ty.t_value
