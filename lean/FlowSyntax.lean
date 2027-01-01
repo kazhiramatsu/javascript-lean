@@ -54,12 +54,22 @@ def ObjectMethod.parse (k : Key) : Option ObjectMethod :=
     .assign, .create, .isValue, .hasOwn, .getProto, .setProto, .extensible,
     .preventExtensions].find? fun tag => decide (tag.property = k)
 
+inductive MethodKind where
+  | plain | getter | setter
+  deriving Repr, DecidableEq, Lean.ToExpr
+
 mutual
   inductive Expr where
     | lit (v : Val)
     | ident (name : String)
     | self
     | arrow (params : List String) (body : List Stmt) (name : Option Values.Text)
+    /-- The inner binding of a named expression is independent of the
+    inferred display name of an anonymous function. -/
+    | function (binding : Option String) (params : List String) (body : List Stmt)
+        (name : Option Values.Text)
+    /-- A method definition is valid only as a literal field. -/
+    | method (kind : MethodKind) (params : List String) (body : List Stmt)
     /-- A let loop creates its next binding just before evaluating update. -/
     | nextBinding (name : String) (update : Expr)
     | typeOf (arg : Expr)
@@ -106,6 +116,7 @@ end
 expression that happens to produce a function object. -/
 def Expr.named (name : Option Values.Text) : Expr → Expr
   | .arrow params body _ => .arrow params body name
+  | .function none params body _ => .function none params body name
   | other => other
 
 def Expr.namedLocal (name : String) (e : Expr) :=

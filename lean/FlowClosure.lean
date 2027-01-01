@@ -2,7 +2,7 @@ import FlowRules
 
 /-!
 Composition at closure boundaries. A call sees the shared store after
-argument evaluation, the lexical receiver and an independent parameter
+argument evaluation, the effective receiver and an independent parameter
 frame. Its result retains every heap write even when it throws.
 -/
 set_option Elab.async false
@@ -12,8 +12,8 @@ namespace JsProof.Flow
 variable {sys : Machine} {s t : World} {out : Reply} {fn : Closure} {args : List Val}
   {body : Action Val} {m : Module} {id : Nat} {receiver : Val} {allow : Permission}
 
-def Closure.start (fn : Closure) (args : List Val) (h : Heap) : World :=
-  ⟨h,Env.params fn.params args :: fn.frames,fn.receiver⟩
+def Closure.start (fn : Closure) (args : List Val) (h : Heap) (receiver : Val := .undef) : World :=
+  ⟨h,Env.params fn.params args :: fn.frames,fn.effective receiver⟩
 
 theorem Runs.arrow (m : Module) (ps stmts name) :
     Runs sys (eval m (.arrow ps stmts name)) s (.ok (.object s.heap.nodes.length))
@@ -23,9 +23,21 @@ theorem Runs.arrow (m : Module) (ps stmts name) :
   apply Runs.rvalue
   exact .read (.write .done)
 
+theorem Runs.function (m : Module) (binding ps stmts name) :
+    Runs sys (eval m (.function binding ps stmts name)) s (.ok (.object s.heap.nodes.length))
+      (Closure.ordinary s binding ps stmts name) := by
+  apply Runs.value
+  rw [evaluate]
+  apply Runs.rvalue
+  exact .read (.write .done)
+
+theorem Closure.ordinary_fresh (s : World) (binding ps stmts name) :
+    (ordinary s binding ps stmts name).heap.nodes.length = s.heap.nodes.length + 2 := by
+  simp [ordinary,register,Objects.Heap.allocate]
+
 theorem Runs.enterClosure :
-    Runs sys (fn.enter args body) s out t ↔
-      ∃ u, Runs sys body (fn.start args s.heap) out u ∧ t = {s with heap := u.heap} := by
+    Runs sys (fn.enter args body receiver) s out t ↔
+      ∃ u, Runs sys body (fn.start args s.heap receiver) out u ∧ t = {s with heap := u.heap} := by
   rw [Closure.enter, Runs.read_iff, Runs.write_iff, Runs.bind_iff]
   constructor
   · rintro ⟨a,u,ran,rest⟩
@@ -34,14 +46,14 @@ theorem Runs.enterClosure :
   · rintro ⟨u,ran,rfl⟩
     exact ⟨_,_,ran,.read (.write .done)⟩
 
-theorem Runs.closure_restore (ran : Runs sys (fn.enter args body) s out t) :
+theorem Runs.closure_restore (ran : Runs sys (fn.enter args body receiver) s out t) :
     t.frames = s.frames ∧ t.receiver = s.receiver := by
   obtain ⟨_,_,rfl⟩ := Runs.enterClosure.mp ran
   exact ⟨rfl,rfl⟩
 
 theorem wp.enterClosure {post : Post World Reply} :
-    wp sys (fn.enter args body) post s ↔
-      wp sys body (fun r u => post r {s with heap := u.heap}) (fn.start args s.heap) := by
+    wp sys (fn.enter args body receiver) post s ↔
+      wp sys body (fun r u => post r {s with heap := u.heap}) (fn.start args s.heap receiver) := by
   constructor
   · rintro ⟨r,t,ran,ok⟩
     obtain ⟨u,inside,rfl⟩ := Runs.enterClosure.mp ran
@@ -66,7 +78,7 @@ theorem Runs.closure_iff (fresh : Module.callableAt m id = none)
     Runs (system m allow) (.send (.invoke id receiver args)) s out t ↔
       allow (.invoke id receiver args) s ∧
       ∃ u, Runs (system m allow) (Act.finishCall (execList m fn.body))
-        (fn.start args s.heap) out u ∧ t = {s with heap := u.heap} := by
+        (fn.start args s.heap receiver) out u ∧ t = {s with heap := u.heap} := by
   obtain ⟨f,n⟩ := Module.dynamic fresh
   rw [Runs.send_iff]
   apply and_congr_right
@@ -81,7 +93,7 @@ theorem Runs.guarded_closure {cs : Contracts} (fresh : Module.callableAt m id = 
     (found : closureAt s.heap id = some fn) :
     Runs (guarded m cs) (.send (.invoke id receiver args)) s out t ↔
       ∃ u, Runs (guarded m cs) (Act.finishCall (execList m fn.body))
-        (fn.start args s.heap) out u ∧ t = {s with heap := u.heap} := by
+        (fn.start args s.heap receiver) out u ∧ t = {s with heap := u.heap} := by
   rw [guarded,Runs.closure_iff fresh found,permit,(Module.dynamic fresh).1]
   exact and_iff_right trivial
 

@@ -9,7 +9,7 @@ set_option maxHeartbeats 5000000
 abbrev m := FlowInput.program
 def increment : List Stmt := [.ret (.update true false (.ident "n"))]
 def counter (j : Nat) (r : Val) : Closure :=
-  ⟨[],increment,some [],r,[[⟨"n",.shared j,true⟩]]⟩
+  ⟨[],increment,some [],r,[[⟨"n",.shared j,true⟩]],.lexical⟩
 
 /-- The closure owns a fixed location. It can coexist with other counters. -/
 structure Ready (h : Heap) (id j : Nat) (n : Int) : Prop where

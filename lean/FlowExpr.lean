@@ -75,16 +75,86 @@ private def property (ts : Tokens) : Result (Key × Tokens) := do
     | _ => failAt ts "expected an explicit data property name"
   return (k, rest)
 
+def bindingName : Read String
+  | ⟨.word x,_,_⟩ :: ts => .ok (x, ts)
+  | ts => failAt ts "expected a binding identifier"
+
+def parameters : Nat → Read (List String)
+  | 0, ts => failAt ts "parameter list limit"
+  | _+1, ⟨.rp,_,_⟩ :: rest => .ok ([], rest)
+  | n+1, ts => do
+    let (x, rest) ← bindingName ts
+    match rest with
+    | ⟨.comma,_,_⟩ :: tail =>
+      let (xs, more) ← parameters n tail
+      return (x :: xs, more)
+    | ⟨.rp,_,_⟩ :: tail => return ([x], tail)
+    | _ => failAt rest "expected ',' or ')' in parameters"
+
+private def functionExpression (block : Read (List Stmt)) (budget : Nat) : Read Expr := fun ts => do
+  let (inner, rest) := match ts with
+    | ⟨.word x,_,_⟩ :: tail => (some x, tail)
+    | _ => (none, ts)
+  let (params, rest) ← parameters budget (← expect .lp "expected '(' after function" rest)
+  let (body, tail) ← block (← expect .lc "expected a function body" rest)
+  let display := (bytes (inner.getD "")).map Char.toNat
+  return (.function inner params body (some display), tail)
+
+private def methodDefinition (block : Read (List Stmt)) (budget : Nat) (kind : MethodKind)
+    (ts : Tokens) : Result (Expr × Tokens) := do
+  let rest ← expect .lp "expected '(' in method definition" ts
+  let (params, more) ← match kind with
+    | .plain => parameters budget rest
+    | .getter => do
+      let tail ← expect .rp "getter takes no parameters" rest
+      pure ([], tail)
+    | .setter => do
+      let (x, tail) ← bindingName rest
+      let after ← expect .rp "setter requires one parameter" tail
+      pure ([x], after)
+  let (body, tail) ← block (← expect .lc "expected method body" more)
+  return (.method kind params body, tail)
+
+/-- A property literally named get or set can still be a method, a
+data field or shorthand. Look ahead for a separate property name. -/
+private def accessorHead : Tokens → Option (MethodKind × Tokens)
+  | ⟨.word x,_,_⟩ :: t :: tail =>
+    match t.kind with
+    | .word _ | .str _ | .decimal _ | .bigint _ | .lb =>
+      if x = "get" then some (.getter, t :: tail)
+      else if x = "set" then some (.setter, t :: tail) else none
+    | _ => none
+  | _ => none
+
+private def computedName (parse : Parse) (ts : Tokens) : Result (Expr × Tokens) := do
+  let (k, rest) ← parse 1 ts
+  return (k.value, ← expect .rb "expected ']' after computed name" rest)
+
+private def propertyName (parse : Parse) : Read Expr
+  | ⟨.lb,_,_⟩ :: more => computedName parse more
+  | ts => do
+    let (k, rest) ← property ts
+    return (.lit (keyValue k), rest)
+
 -- The grammar distinguishes proto setters from shorthand and computed
 -- data properties even when all three spell the same key at runtime.
-private def field (parse : Parse) (ts : Tokens) :
+private def field (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts : Tokens) :
     Result ((Option Expr × Expr) × Tokens) := do
+  if let some (kind, more) := accessorHead ts then
+    let (k, rest) ← propertyName parse more
+    let (v, tail) ← methodDefinition block budget kind rest
+    return ((some k, v), tail)
   if let ⟨.lb,_,_⟩ :: more := ts then
-    let (k, rest) ← parse 1 more
-    let tail ← expect .rb "expected ']' after computed name" rest
+    let (k, tail) ← computedName parse more
+    if let ⟨.lp,_,_⟩ :: _ := tail then
+      let (v, left) ← methodDefinition block budget .plain tail
+      return ((some k, v), left)
     let (v, left) ← parse 1 (← expect .colon "expected ':' after computed name" tail)
-    return ((some k.value, v.value.named none), left)
+    return ((some k, v.value.named none), left)
   let (k, rest) ← property ts
+  if let ⟨.lp,_,_⟩ :: _ := rest then
+    let (v, left) ← methodDefinition block budget .plain rest
+    return ((some (.lit (keyValue k)), v), left)
   if let ⟨.colon,_,_⟩ :: more := rest then
     let (v, tail) ← parse 1 more
     let name := if k = key "__proto__" then none else some (Expr.lit (keyValue k))
@@ -96,16 +166,16 @@ private def field (parse : Parse) (ts : Tokens) :
   if !identifier x then failAt ts "invalid shorthand identifier"
   return ((some (.lit (keyValue k)), if x = "undefined" then .lit .undef else .ident x), rest)
 
-private def fields (parse : Parse) (hasProto : Bool) :
+private def fields (block : Read (List Stmt)) (parse : Parse) (hasProto : Bool) :
     Nat → Read (List (Option Expr × Expr))
   | 0, ts => failAt ts "property list limit"
   | _+1, ⟨.rc,_,_⟩ :: rest => .ok ([], rest)
   | n+1, ts => do
-    let (entry, tail) ← field parse ts
+    let (entry, tail) ← field block parse (n+1) ts
     if hasProto && entry.1.isNone then failAt ts "duplicate literal prototype setter"
     match tail with
     | ⟨.comma,_,_⟩ :: more =>
-      let (xs, left) ← fields parse (hasProto || entry.1.isNone) n more
+      let (xs, left) ← fields block parse (hasProto || entry.1.isNone) n more
       return (entry :: xs, left)
     | ⟨.rc,_,_⟩ :: more => return ([entry], more)
     | _ => failAt tail "expected ',' or '}' in object literal"
@@ -114,7 +184,7 @@ private def unary (parse : Parse) (op : Unary) (ts : Tokens) : Result (Expr × T
   let (arg, rest) ← parse 9 ts
   return (.unary op arg.value, rest)
 
-private def atom (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × Tokens) := do
+private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × Tokens) := do
   let t :: rest := ts | failAt ts "expected an expression"
   match t.kind with
   | .decimal n => return (.lit (num n), rest)
@@ -125,6 +195,7 @@ private def atom (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × 
   | .word "null" => return (.lit (.primitive .null), rest)
   | .word "undefined" => return (.lit .undef, rest)
   | .word "this" => return (.self, rest)
+  | .word "function" => functionExpression block budget rest
   | .word "void" => unary parse .voidOp rest
   | .word "delete" =>
     let (arg, tail) ← parse 9 rest
@@ -151,7 +222,7 @@ private def atom (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × 
     let (xs, tail) ← elements parse budget rest
     return (.array xs, tail)
   | .lc =>
-    let (xs, tail) ← fields parse false budget rest
+    let (xs, tail) ← fields block parse false budget rest
     return (.record xs, tail)
   | _ => failAt ts "expected an expression"
 
@@ -239,7 +310,7 @@ private def climb (block : Read (List Stmt)) : Nat → Parse
       if let some (params, rest) := arrowHead (n+1) ts then
         let (body, tail) ← concise block (climb block n) rest
         return (⟨.arrow params body (some []), none⟩, tail)
-    let (first, rest) ← atom (climb block n) (n+1) ts
+    let (first, rest) ← atom block (climb block n) (n+1) ts
     let direct := match ts with
       | ⟨.word _,_,_⟩ :: _ => true
       | _ => false

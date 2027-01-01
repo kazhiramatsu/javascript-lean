@@ -42,7 +42,7 @@ namespace Closure
 
 def save (s : World) (params : List String) (body : List Stmt)
     (name : Option Values.Text) : Closure :=
-  ⟨params,body,name,s.receiver,(Env.share s.frames s.heap.extra.cells).1⟩
+  ⟨params,body,name,s.receiver,(Env.share s.frames s.heap.extra.cells).1,.lexical⟩
 
 /-- Define length before name with the flags used by SetFunctionLength
 and SetFunctionName. Function.prototype is opaque, so clients can only
@@ -68,11 +68,19 @@ def create (params : List String) (body : List Stmt) (name : Option Values.Text)
   .read fun s => .write (allocate s params body name)
     (Act.pure (.object s.heap.nodes.length))
 
-/-- The lexical receiver and captured frames replace the caller's frames
+/-- In a strict call there is no boxing of a supplied receiver. Only
+an arrow keeps the receiver of the surrounding execution. -/
+def effective (fn : Closure) (supplied : Val) : Val :=
+  match fn.mode with
+  | .lexical => fn.receiver
+  | .ordinary | .method _ => supplied
+
+/-- The effective receiver and captured frames replace the caller's frames
 for this invocation. Both normal return and throw keep the final store. -/
-def enter (fn : Closure) (args : List Val) (body : Action Val) : Action Val :=
+def enter (fn : Closure) (args : List Val) (body : Action Val) (supplied : Val := .undef) :
+    Action Val :=
   .read fun s =>
-    .write ⟨s.heap,Env.params fn.params args :: fn.frames,fn.receiver⟩ (body.bind fun out =>
+    .write ⟨s.heap,Env.params fn.params args :: fn.frames,fn.effective supplied⟩ (body.bind fun out =>
       .read fun t => .write {s with heap := t.heap} (.done out))
 
 theorem saved (s : World) (params body name) :

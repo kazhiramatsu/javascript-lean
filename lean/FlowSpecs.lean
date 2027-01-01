@@ -6,6 +6,7 @@ import FlowInstall
 import FlowCallable
 import FlowDeletedFunction
 import FlowLexicalFacts
+import FlowMethodFacts
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
 set_option Elab.async false

@@ -26,7 +26,7 @@ def recurse := Expr.call (.ident "sum") [dec]
 def body : List Stmt := [.ret (.choose test (.lit (big 0)) (.binary .add arg recurse))]
 def label := some [115,117,109]
 def captured (j : Nat) (r : Val) : Closure :=
-  ⟨["n"],body,label,r,[[⟨"sum",.shared j,false⟩]]⟩
+  ⟨["n"],body,label,r,[[⟨"sum",.shared j,false⟩]],.lexical⟩
 
 structure Ready (h : Heap) (id j : Nat) (r : Val) : Prop where
   fresh : Module.callableAt m id = none

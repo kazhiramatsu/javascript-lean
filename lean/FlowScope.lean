@@ -42,6 +42,17 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .lit _ | .self => return ()
     | .ident name => reference name false env
     | .arrow params body _ => nested env params body
+    | .function inner params body _ =>
+      if let some x := inner then
+        if !binding x then reject "flow-binding" ("invalid function expression name " ++ x)
+        nested ((x,.localVar) :: env) params body
+      else nested env params body
+    | .method kind params body =>
+      match kind with
+      | .getter => if !params.isEmpty then reject "flow-getter" "getter takes no parameters"
+      | .setter => if params.length != 1 then reject "flow-setter" "setter requires one parameter"
+      | .plain => pure ()
+      nested env params body
     | .nextBinding name update => reference name true env; visit update
     | .delete (.ident _) | .delete (.lit (.primitive .undef)) =>
       reject "flow-delete" "cannot delete an unqualified name in a module"

@@ -110,6 +110,7 @@ const MODEL: &[Module] = embedded!(
     FlowDescriptor,
     FlowObject,
     FlowCapture,
+    FlowOrdinaryFunction,
     ObjectBoxing,
     ObjectBoxingLaws,
     ObjectLineage,
@@ -189,6 +190,8 @@ const MODEL: &[Module] = embedded!(
     FlowDeleteRules,
     FlowDeletedFunction,
     FlowLexicalFacts,
+    FlowOrdinaryFacts,
+    FlowMethodFacts,
     FlowSpecs,
     Test262Reflexivity,
 );

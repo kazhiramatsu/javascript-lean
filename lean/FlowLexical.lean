@@ -14,7 +14,7 @@ mutual
   def mentions (x : String) : Expr → Bool
     | .lit _ | .self => false
     | .ident y => x == y
-    | .arrow _ body _ => inBlock x body
+    | .arrow _ body _ | .function _ _ body _ | .method _ _ body => inBlock x body
     | .nextBinding y e => x == y || mentions x e
     | .delete e | .typeOf e | .unary _ e | .get e _ | .update _ _ e => mentions x e
     | .binary _ a b | .index a b | .assign a b | .modify _ a b =>

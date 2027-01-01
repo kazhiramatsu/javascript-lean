@@ -9,10 +9,6 @@ set_option backward.match.sparseCases false
 namespace JsProof.Flow
 namespace Reader
 
-private def name : Read String
-  | ⟨.word x,_,_⟩ :: ts => .ok (x, ts)
-  | ts => failAt ts "expected a binding identifier"
-
 private def endHere : Tokens → Bool
   | [] | ⟨.semi,_,_⟩ :: _ | ⟨.rc,_,_⟩ :: _ => true
   | t :: _ => t.line
@@ -23,7 +19,7 @@ private def terminate : Tokens → Result Tokens
 
 private def localDecl (expr : Read Expr) (writable : Bool) (ts : Tokens) :
     Result (Stmt × Tokens) := do
-  let (x, rest) ← name ts
+  let (x, rest) ← bindingName ts
   match rest with
   | ⟨.eq,_,_⟩ :: tail =>
     let (value, more) ← expr tail
@@ -87,7 +83,7 @@ private def forStmt (expr : Read Expr) (block : Read Stmt) (ts : Tokens) :
 
 private def catchName : Read (Option String)
   | ⟨.lp,_,_⟩ :: tail => do
-    let (param, rest) ← name tail
+    let (param, rest) ← bindingName tail
     return (some param, ← expect .rp "expected ')' after catch binding" rest)
   | ts => .ok (none, ts)
 
@@ -107,6 +103,7 @@ private def tryStmt (block : Read Stmt) (ts : Tokens) : Result (Stmt × Tokens) 
   | _ => return (inner, tail)
 
 private def statement (expr : Read Expr) (block sub : Read Stmt) : Read Stmt
+  | ⟨.word "function",_,_⟩ :: ts => failAt ts "nested function declaration"
   | ⟨.semi,_,_⟩ :: rest => .ok (.skip, rest)
   | ⟨.word "if",_,_⟩ :: ts => branch expr sub ts
   | ⟨.word "while",_,_⟩ :: ts => do
@@ -149,31 +146,19 @@ private def statements : Nat → Read (List Stmt)
     let block : Read Stmt := fun more => do
       let (body, rest) ← statements n (← expect .lc "expected a braced block" more)
       return (.block (Lexical.prepare body), rest)
-    let arrow : Read (List Stmt) := fun more => do
+    let functionBlock : Read (List Stmt) := fun more => do
       let (body, rest) ← statements n more
       return (Lexical.prepare body,rest)
-    let expr := expression arrow (n+1)
+    let expr := expression functionBlock (n+1)
     let (head, rest) ← statement expr block (nested expr block n) ts
     let (tail, rest) ← statements n rest
     return (head :: tail, rest)
-
-private def parameters : Nat → Read (List String)
-  | 0, ts => failAt ts "parameter list limit"
-  | _+1, ⟨.rp,_,_⟩ :: rest => .ok ([], rest)
-  | n+1, ts => do
-    let (x, rest) ← name ts
-    match rest with
-    | ⟨.comma,_,_⟩ :: tail =>
-      let (xs, more) ← parameters n tail
-      return (x :: xs, more)
-    | ⟨.rp,_,_⟩ :: tail => return ([x], tail)
-    | _ => failAt rest "expected ',' or ')' in parameters"
 
 private def declaration (budget : Nat) (ts : Tokens) : Result (Decl × Tokens) := do
   let (exported, ts) := match ts with
     | ⟨.word "export",_,_⟩ :: more => (true, more)
     | _ => (false, ts)
-  let (fn, ts) ← name (← expect (.word "function") "expected a function declaration" ts)
+  let (fn, ts) ← bindingName (← expect (.word "function") "expected a function declaration" ts)
   let (params, ts) ← parameters budget (← expect .lp "expected '(' after function name" ts)
   let (body, ts) ← statements budget (← expect .lc "expected a function body" ts)
   return (⟨fn, params, exported, Lexical.prepare body⟩, ts)

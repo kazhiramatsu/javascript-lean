@@ -23,13 +23,13 @@ theorem Satisfies.callable {fn : Decl} (sat : Satisfies m cs fn c)
     CallableMeets m cs id c :=
   fun _ _ _ pre => sat.invoke found listed pre
 
-/-- The body sees the lexical receiver. The contract can still mention
-the caller-supplied receiver, e.g. to state that it is ignored. -/
+/-- An arrow retains a lexical receiver. An ordinary function uses the
+caller-supplied receiver. The contract observes the attempted call. -/
 theorem CallableMeets.closure
     (body : ∀ h r args, c.pre h r args →
       Module.callableAt m id = none ∧ ∃ fn, closureAt h id = some fn ∧
         wp (guarded m cs) (Act.finishCall (execList m fn.body))
-          (fun out t => c.post h r args out t.heap) (fn.start args h)) :
+          (fun out t => c.post h r args out t.heap) (fn.start args h r)) :
     CallableMeets m cs id c := by
   intro s r args pre
   obtain ⟨fresh,fn,found,out,u,ran,ok⟩ := body s.heap r args pre

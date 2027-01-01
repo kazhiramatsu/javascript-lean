@@ -1,5 +1,5 @@
 import FlowObject
-import FlowCapture
+import FlowOrdinaryFunction
 import FlowDelete
 
 /-!
@@ -99,18 +99,30 @@ def checkArray (m : Module) (args : Action (List Val)) : Action Val :=
 /-- A computed property key becomes available before evaluating the field.
 Only a syntactically anonymous definition receives the name. Symbol
 descriptions are outside this heap model, so their inferred name stays unknown. -/
-def fieldValue (k : Key) (e : Expr) (ordinary : Action Val) : Action Val :=
+def fieldValue (home : Nat) (k : Key) (e : Expr) (ordinary : Action Val) : Action Val :=
   match e with
   | .arrow params body none =>
     match k with
     | .string name => Closure.create params body (some name)
     | .symbol _ => ordinary
+  | .function none params body none =>
+    match k with
+    | .string name => Closure.function none params body (some name)
+    | .symbol _ => ordinary
+  | .method kind ps body => Closure.createMethod home k kind ps body
   | _ => ordinary
+
+def installField (id : Nat) (k : Key) (e : Expr) (v : Val) : Action Unit :=
+  match e with
+  | .method kind .. => Act.defineMethod id k kind v
+  | _ => Act.defineField id k v
 
 mutual
   def evaluate (m : Module) : Expr → Action Operand
     | .lit v => Act.pure (.value v)
     | .arrow params body name => rvalue (Closure.create params body name)
+    | .function binding ps body name => rvalue (Closure.function binding ps body name)
+    | .method .. => .blocked "method outside object literal"
     | .nextBinding name update => .read fun s =>
       match Env.advance name s with
       | none => .blocked "missing loop binding"
@@ -181,8 +193,8 @@ mutual
     | (some name,e) :: xs =>
       Act.bind (force m (evaluate m name)) fun raw =>
         Act.bind (Act.toKey raw) fun k =>
-          Act.bind (fieldValue k e (force m (evaluate m e))) fun v =>
-            Act.bind (Act.defineField id k v) fun _ => members m id xs
+          Act.bind (fieldValue id k e (force m (evaluate m e))) fun v =>
+            Act.bind (installField id k e v) fun _ => members m id xs
   termination_by structural xs => xs
 end
 

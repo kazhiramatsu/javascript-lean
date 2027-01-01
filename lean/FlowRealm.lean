@@ -31,12 +31,19 @@ structure Cell where
 
 abbrev Frame := List Cell
 
+inductive ClosureMode where
+  | lexical
+  | ordinary
+  | method (home : Nat)
+  deriving Repr, DecidableEq, Lean.ToExpr
+
 structure Closure where
   params : List String
   body : List Stmt
   name : Option Values.Text
   receiver : Val
   frames : List Frame
+  mode : ClosureMode := .lexical
   deriving Repr, Lean.ToExpr
 
 /-- A valid slot can still be uninitialized. This is different from a
