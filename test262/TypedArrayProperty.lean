@@ -29,6 +29,10 @@ theorem evaluated : TypedArrayProperties.check program = true := by kernel_rfl
 theorem proved : ∀ strict, TypedArrayProperties.Pass strict (script strict raw) :=
   TypedArrayProperties.pass_cut bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedArrayPropertyComposition.Pass strict (script strict raw) :=
+  fun mode => TypedArrayPropertyComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

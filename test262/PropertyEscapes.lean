@@ -11,6 +11,10 @@ theorem valid : (Program.mk code included excluded).check = true := by kernel_rf
 theorem proved : ∀ strict, PropertyEscapes.Pass strict (script strict raw) :=
   PropertyEscapes.pass (id := code) (a := included) (b := excluded)
     trivia includedSpelling excludedSpelling valid
+theorem composed : ∀ strict, PropertyEscapes.Composition.Pass strict (script strict raw) :=
+  fun mode => PropertyEscapes.Composition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

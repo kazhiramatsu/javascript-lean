@@ -27,6 +27,7 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "propertyEscapes", "typedArrayProperty", "typedArrayPropertyReverse",
   "arrayEdit", "dataViewShared", "dataViewBrand", "typedArrayBrand", "asyncIteratorTwin",
   "asyncIteratorNames", "asyncIteratorProxy",
   "searchEffects", "dataViewRange", "dataViewDetach", "dataViewBytes", "asyncIteratorThis",

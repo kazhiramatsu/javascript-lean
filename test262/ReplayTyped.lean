@@ -15,6 +15,7 @@ import Test262TypedArrayConstructor
 import Test262TypedArrayProperty
 import Test262TypedArrayBrand
 import FlowTypedArrayBrandFile
+import FlowTypedArrayPropertyFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

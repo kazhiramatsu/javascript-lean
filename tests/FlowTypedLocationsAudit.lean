@@ -1,0 +1,37 @@
+import FlowTypedArrayPropertyFile
+
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.read_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.operand_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.prepare_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.prelude_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.prepared
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.append
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.locate_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.find_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.resolve_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.expected_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.claim_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.verify_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.readProgram_eq
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.checked_iff
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.checks_iff
+#print axioms JsProof.Test262.BuiltinProbeComposition.accessor_iff
+#print axioms JsProof.Test262.BuiltinProbeComposition.removes
+#print axioms JsProof.Test262.BuiltinProbeComposition.helper_iff
+#print axioms JsProof.Test262.BuiltinProbeComposition.effect_iff
+#print axioms JsProof.Test262.BuiltinProbeComposition.trace_iff
+#print axioms JsProof.Test262.BuiltinProbeComposition.trace_effect
+#print axioms JsProof.Test262.BuiltinProbeComposition.append
+#print axioms JsProof.Test262.BuiltinProbeComposition.terminal
+#print axioms JsProof.Test262.BuiltinProbeComposition.unique
+#print axioms JsProof.Test262.BuiltinProbeComposition.ready
+#print axioms JsProof.Test262.BuiltinProbeComposition.present
+#print axioms JsProof.Test262.BuiltinProbeComposition.sample
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.run_iff
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.sample_iff
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.on_heap
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.realize
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.file_iff
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.obtained
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.pass_iff
+#print axioms JsProof.Test262.TypedArrayPropertyComposition.pass_cut

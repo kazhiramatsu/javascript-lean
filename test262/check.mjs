@@ -8969,6 +8969,11 @@ const modules = [
   "FlowAsyncIteratorNamesDrive", "FlowAsyncIteratorNamesJobs", "FlowAsyncIteratorNamesFile",
   "FlowAsyncIteratorProxyLoop", "FlowAsyncIteratorProxyJobs", "FlowAsyncIteratorProxyReset",
   "FlowAsyncIteratorProxyFile",
+  "FlowPropertyStep", "FlowPropertyWalk", "FlowPropertyCalls", "FlowPropertySamples",
+  "FlowPropertyFile", "FlowTypedArrayPropertyOperand", "FlowTypedArrayPropertyPrep",
+  "FlowTypedArrayPropertyLocate", "FlowTypedArrayPropertyClaim", "FlowTypedArrayPropertyRead",
+  "FlowBuiltinProbeAccessor", "FlowBuiltinProbeRun", "FlowBuiltinProbeTerminal",
+  "FlowTypedArrayPropertyScript", "FlowTypedArrayPropertyFile",
   "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
@@ -9037,6 +9042,7 @@ const checks = [
   "FlowOptionalExecutionAudit", "FlowIndexLookupAudit", "FlowAdapterMapAudit",
   "FlowSearchHooksAudit", "FlowViewOperationsAudit", "FlowAdapterThisAudit",
   "FlowIndexMutationAudit", "FlowViewReceiverAudit", "FlowAdapterOrderAudit",
+  "FlowUnicodePropertyAudit", "FlowTypedLocationsAudit",
   "FlowEarlyAudit", "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
