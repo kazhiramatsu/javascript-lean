@@ -3,9 +3,41 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 25904,
-    "variants": 50700,
+    "files": 26142,
+    "variants": 51176,
     "profiles": {
+      "chainFlow": {
+        "files": 5,
+        "variants": 10
+      },
+      "arraySearch": {
+        "files": 212,
+        "variants": 424
+      },
+      "asyncIteratorIsolation": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncIteratorMap": {
+        "files": 6,
+        "variants": 12
+      },
+      "asyncIteratorMapCounter": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncIteratorMapValues": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncIteratorConstruct": {
+        "files": 7,
+        "variants": 14
+      },
+      "asyncIteratorConstructValues": {
+        "files": 2,
+        "variants": 4
+      },
       "symbolMethod": {
         "files": 16,
         "variants": 32

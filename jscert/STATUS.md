@@ -354,6 +354,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Optional chains, array search and asynchronous array construction](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53205411233) | `a011a1a4` | 238 files in 476 modes, including 42 asynchronous observations. No disagreements or kernel-only cases. |
 | [Symbol receivers, async helpers and Temporal error paths](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53204993822) | `5be03b5b` | 89 files in 178 modes with 84 async observations and 62 Temporal observations. No disagreements or kernel-only cases. |
 | [Proxy scopes, Symbol registries, closing async iterators and Temporal comparisons](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53204116218) | `68882cde` | 92 files and 164 modes matched. Seven with/proxy engine differences and a kernel-only iterator rejection remain separate. |
 | [Module and sloppy-only disagreement checks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53203557795) | `a4e6fbfd` | 200 matched files. Preserved 71 differences with paired source and composition proofs. Rejected missing, mismatched and untrusted theorem entries. |
