@@ -13,6 +13,10 @@ theorem evaluated : TemporalDurationString.check true proposal.2 = true := by ke
 theorem proved : ∀ strict, TemporalDurationString.Certified true strict (script strict raw) :=
   fun strict => TemporalDurationString.certify (TemporalDurationString.pass bind comment lex parse evaluated strict)
 
+theorem composed : ∀ strict, TemporalDurationStringComposition.Certified true strict (script strict raw) :=
+  fun mode => TemporalDurationStringComposition.certified_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

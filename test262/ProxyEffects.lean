@@ -15,6 +15,10 @@ theorem evaluated : ProxyEffects.check required proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, required.includes strict = true → ProxyEffects.Pass strict (script strict raw) :=
   ProxyEffects.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, required.includes strict = true → ProxyEffects.EffectsFlow.Pass strict (script strict raw) :=
+  fun mode allowed => ProxyEffects.EffectsFlow.pass_iff.mpr (proved mode allowed)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,0 +1,36 @@
+import FlowAsyncPromisePrototypeFile
+
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.dispatches
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.read_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.write_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.array_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.data_or_setter
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.define_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.protect_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.install_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.erase_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.pick_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.finish_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.inherited_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.indexed_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.create_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.one
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.receive_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.chain_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.subscribe_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.prime_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.launch_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.launch_iff
+#print axioms JsProof.Test262.PromiseNative.tick_iff
+#print axioms JsProof.Test262.PromiseNative.ready
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.advance_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.open_iff
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.arrive
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.after_delete
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.checks_eq
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.trace_iff
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.Trace.history
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.check_iff
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.pass_iff
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.pass
+#print axioms JsProof.Test262.AsyncPromisePrototypeComposition.Pass.completed

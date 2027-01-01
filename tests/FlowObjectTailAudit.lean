@@ -1,0 +1,29 @@
+import FlowClassTailFile
+
+#print axioms JsProof.Flow.Linear.Gate.allow
+#print axioms JsProof.Flow.Linear.Gate.given
+#print axioms JsProof.Flow.Linear.Gate.found
+#print axioms JsProof.Flow.Linear.Gate.after
+#print axioms JsProof.Flow.Linear.Gate.observed
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.found_buffer
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.pushed_nodes
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.save_effect
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.compared
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.check_at
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.check_effect
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.collected
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.visit_effect
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.walk_effect
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.traversed
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.enumerated
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.scan_effect
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.removed
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.verified
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.instruction_effect
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.stepped
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.commands_effect
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.ran
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.append
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.compiled
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.executed_iff
+#print axioms JsProof.Test262.ObjectCreateTail.TailFlow.pass_iff

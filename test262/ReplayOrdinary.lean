@@ -19,6 +19,7 @@ import Test262BigIntConversion
 import Test262BigIntWidth
 import FlowClassCreateFile
 import FlowClassLineageFile
+import FlowClassTailFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -1,0 +1,24 @@
+import FlowAsyncPromiseCapabilityFile
+
+#print axioms JsProof.Flow.Linear.Builder.Fragment.trace
+#print axioms JsProof.Flow.Linear.Builder.split
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.erased
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.retained
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.exposed_iff
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.abrupt
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.end_no_close
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.live_close
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.custom_queue
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.only_source
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.launch_iff
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.start_iff
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.custom_eq
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.dispatch_eq
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.cells_eq
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.checks_eq
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.trace_iff
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.Trace.order
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.check_iff
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.pass_iff
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.pass
+#print axioms JsProof.Test262.AsyncPromiseCapabilityComposition.Pass.completed

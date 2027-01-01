@@ -12,6 +12,9 @@ import Test262AsyncPromiseInputs
 import Test262AsyncPromiseReaction
 import FlowAsyncPromiseInputsFile
 import FlowAsyncPromiseReactionFile
+import FlowAsyncPromiseCapabilityFile
+import FlowAsyncPromiseFinallyFile
+import FlowAsyncPromisePrototypeFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

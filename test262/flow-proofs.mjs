@@ -27,6 +27,9 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "objectCreateTail", "objectCreateHelper", "proxyEffects", "asyncPromiseCapability",
+  "asyncPromiseFinally", "asyncPromiseFinallyConstructor", "asyncPromisePrototype",
+  "temporalDurationString", "temporalDurationStringHelper",
   "temporalDurationOperand", "temporalDurationOperandHelper",
   "objectCreate", "objectLineage", "promiseFlow", "asyncPromiseInvoke", "asyncPromiseResolve",
   "asyncPromiseResolveHelper", "asyncPromiseReaction", "asyncPromiseReactionHelper",
