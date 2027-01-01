@@ -53,7 +53,8 @@ export function sync(write = false) {
     ...["parse", "primitiveBinary", "eval", "exec", "expand", "execute", "run",
       "VM.step", "guarded", "admissible", "Body", "CorrectCall", "ModuleResult",
       "Graph.read", "Graph.link", "Graph.program", "GraphResult", "Act.intrinsicCall",
-      "ObjectMethod.parse", "Transfer.perform", "Transfer.assign"]
+      "ObjectMethod.parse", "Transfer.perform", "Transfer.assign", "Defs.toFields",
+      "Defs.one", "Defs.many", "Defs.descriptor", "Defs.descriptors"]
       .map(n => "JsProof.Flow." + n),
     ...declarations(units),
   ];

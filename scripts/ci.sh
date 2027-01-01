@@ -84,6 +84,7 @@ check_driver() {
     examples/flow/accessors.mjs --trusted-proof examples/flow/Accessors.lean \
     examples/flow/bump.mjs --trusted-proof examples/flow/Bump.lean \
     examples/flow/assign.mjs --trusted-proof examples/flow/Assign.lean \
+    examples/flow/install.mjs --trusted-proof examples/flow/Install.lean \
     examples/flow/parity.mjs --trusted-proof examples/flow/Parity.lean \
     examples/flow/linked.mjs --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
       --trusted-proof examples/flow/Linked.lean \

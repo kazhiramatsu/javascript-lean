@@ -1,6 +1,7 @@
 import FlowRanking
 import FlowGraph
 import FlowCopy
+import FlowInstall
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
 set_option Elab.async false

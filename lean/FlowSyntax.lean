@@ -31,10 +31,15 @@ inductive Binary where
 /-- Candidate direct calls on the standard Object binding. A lexical
 binding with the same spelling takes priority at evaluation time. -/
 inductive ObjectMethod where
+  | define | defineMany | ownDescriptor | ownDescriptors
   | assign | create | isValue | hasOwn | getProto | setProto | extensible | preventExtensions
   deriving Repr, DecidableEq, Lean.ToExpr
 
 def ObjectMethod.property : ObjectMethod → Key
+  | .define => key "defineProperty"
+  | .defineMany => key "defineProperties"
+  | .ownDescriptor => key "getOwnPropertyDescriptor"
+  | .ownDescriptors => key "getOwnPropertyDescriptors"
   | .assign => key "assign"
   | .create => key "create"
   | .isValue => key "is"
@@ -45,7 +50,8 @@ def ObjectMethod.property : ObjectMethod → Key
   | .preventExtensions => key "preventExtensions"
 
 def ObjectMethod.parse (k : Key) : Option ObjectMethod :=
-  [.assign, .create, .isValue, .hasOwn, .getProto, .setProto, .extensible,
+  [.define, .defineMany, .ownDescriptor, .ownDescriptors,
+    .assign, .create, .isValue, .hasOwn, .getProto, .setProto, .extensible,
     .preventExtensions].find? fun tag => decide (tag.property = k)
 
 inductive Expr where

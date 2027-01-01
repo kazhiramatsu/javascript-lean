@@ -80,8 +80,8 @@ theorem blocked :
       .blocked "assignment wrapper" := by kernel_rfl
 
 theorem descriptors :
-    observe "function go(){return Object.create(null,{x:{value:1n}})}" =
-      .blocked "Object.create property descriptors" := by kernel_rfl
+    observe "function go(){let o=Object.create(null,{x:{value:1n}});return o.x===1n && Object.getPrototypeOf(o)===null}" =
+      .done (.ok (flag true)) := by kernel_rfl
 
 end JsProof.Flow.ObjectTests
 

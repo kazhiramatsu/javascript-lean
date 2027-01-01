@@ -1,4 +1,4 @@
-import FlowProperty
+import FlowDescriptor
 import ObjectAssign
 import ObjectKeys
 
@@ -14,23 +14,6 @@ open Objects (Object Descriptor)
 open Objects.Prototypes (encode decode)
 
 namespace Transfer
-
-def inspect (m : Module) (i : Nat) {A : Type} (f : Object → A) : Action A :=
-  .read fun s =>
-    if (Module.functionAt m i).isSome then .blocked "function descriptors"
-    else match s.heap.node i with
-      | some o => Act.pure (f o)
-      | none => .blocked "missing object"
-
-/-- A temporary source wrapper has only its own descriptors observed.
-Its identity never escapes via the result. Target boxing would expose
-the wrapper, so it needs a realm with the actual built-in prototypes. -/
-def sourceBox (v : Val) : Action Nat :=
-  match Objects.Assign.wrapper (fun _ => none) v with
-  | none => .blocked "assignment source wrapper"
-  | some o => .read fun s =>
-    let (id,h) := s.heap.allocate o
-    .write {s with heap := h} (Act.pure id)
 
 def perform (m : Module) {A : Type} : Objects.Assign.Request A → Action A
   | .box v => sourceBox v
@@ -61,10 +44,10 @@ def objectCreate (m : Module) (proto desc : Val) : Action Val :=
   | none => stop .typeError
   | some p =>
     if p.any (fun i => (Module.functionAt m i).isSome) then .blocked "function prototype"
-    else if desc ≠ .undef then .blocked "Object.create property descriptors"
     else .read fun s =>
       let (id,h) := s.heap.allocate {prototype := p}
-      .write {s with heap := h} (pure (.object id))
+      .write {s with heap := h}
+        (if desc = .undef then pure (.object id) else Defs.many m (.object id) desc)
 
 def objectProto (m : Module) : Val → Action Val
   | .primitive .null | .primitive .undef => stop .typeError
@@ -111,6 +94,10 @@ def intrinsicCall (m : Module) (method : ObjectMethod) (args : List Val) : Actio
   let x := args.headD .undef
   let y := args.tail.headD .undef
   match method with
+  | .define => Defs.one m x y (args.tail.tail.headD .undef)
+  | .defineMany => Defs.many m x y
+  | .ownDescriptor => Defs.descriptor m x y
+  | .ownDescriptors => Defs.descriptors m x
   | .assign => Transfer.assign m x args.tail
   | .create => objectCreate m x y
   | .isValue => pure (flag (decide (x = y)))

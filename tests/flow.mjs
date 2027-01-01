@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { sync } from "../scripts/flow-model.mjs";
 import { id } from "../examples/flow/identity.mjs";
+import { install, receiver, reject } from "../examples/flow/install.mjs";
 import { copy } from "../examples/flow/assign.mjs";
 import { replace } from "../examples/flow/replace.mjs";
 import { even, odd } from "../examples/flow/parity.mjs";
@@ -37,7 +38,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Parity", "Linked"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Parity", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -100,6 +101,20 @@ for (const x of arbitrary) {
     assert.equal(target[fixed], 7);
   }
 }
+const installPrototypes = [null, Object.prototype, { x: 42 }, Object.freeze({ x: 93 })];
+for (const proto of installPrototypes) {
+  for (const input of arbitrary) {
+    const box = Object.create(proto);
+    box.saved = input;
+    // Even undefined, NaN and signed zero can be thrown.
+    assert.throws(() => install(box, input), value => Object.is(value, input));
+    assert.equal(box.x, box);
+    assert(Object.is(box.saved, input));
+    assert.equal(Object.getPrototypeOf(box), proto);
+    assert.deepEqual(Object.getOwnPropertyDescriptor(box, "x"),
+      { get: receiver, set: reject, configurable: false, enumerable: false });
+  }
+}
 const parent = Object.defineProperty({}, "x", {
   enumerable: true, configurable: true, get: raise, set: ignore,
 });
@@ -150,6 +165,6 @@ for (const n of depths) {
   assert.equal(even(n), n % 2n === 0n);
   assert.equal(odd(n), n % 2n === 1n);
 }
-const observations = 3 * arbitrary.length * keys.length + 2 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
+const observations = installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 2 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

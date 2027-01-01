@@ -44,6 +44,7 @@ Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 | [accessors](accessors.mjs) | [Accessors](Accessors.lean) | Given a lookup path to the specified getter and setter, the getter throws its receiver and the assignment returns its right-hand side even when the setter returns false. |
 | [bump](bump.mjs) | [Bump](Bump.lean) | In `box.x++` the getter increments `this.n`, then the setter adds its argument to that **updated** value. Starting at any BigInt `n`, the result is `n` and storage becomes `2n * (n + 1n)`. All other keys and identities are preserved. |
 | [assign](assign.mjs) | [Assign](Assign.lean) | A single enumerable data property copies into an own writable slot, preserving the flags and returning the target. If a second enumerable property encounters a read-only slot, the first write survives the TypeError. Both input shapes have witnesses and determine the entire resulting heap. |
+| [install](install.mjs) | [Install](Install.lean) | Given an extensible ordinary object without an own `x`, install a getter and setter from a literal. Reading `box.x` returns the receiver. Assigning `box.x.x = value` then throws the exact argument. The descriptor stays installed and other keys survive. |
 | [parity](parity.mjs) | [Parity](Parity.lean) | `even` and `odd` call one another. Both terminate for every nonnegative BigInt and classify the input by the remainder modulo two. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
@@ -155,7 +156,9 @@ lexical reads. The heap can contain externally supplied ordinary objects
 with data or accessor descriptors. The fresh realm reserves slot zero for
 the ordinary object prototype and subsequent slots for module functions.
 
-Direct calls to `Object.assign`, `Object.create` (without descriptors),
+Direct calls to `Object.assign`, `Object.create`,
+`Object.defineProperty`, `Object.defineProperties`,
+`Object.getOwnPropertyDescriptor`, `Object.getOwnPropertyDescriptors`,
 `Object.is`, `Object.hasOwn`, `Object.getPrototypeOf`, `Object.setPrototypeOf`,
 `Object.preventExtensions` and `Object.isExtensible` model the standard
 methods in a fresh realm. A local binding named `Object` takes precedence.
@@ -164,6 +167,13 @@ methods in a fresh realm. A local binding named `Object` takes precedence.
 then consults each descriptor in the current heap. A temporary source
 wrapper exposes only its own descriptors. Assignment to a primitive
 target needs an observable wrapper and is outside this profile.
+
+[Descriptor conversion](../../lean/FlowDefineRules.lean) reads inherited
+fields and invokes getters in order. Bulk definitions collect all entries
+before applying any of them. A conversion failure preserves effects of
+getters and omits the write pass. A rejection during the write pass keeps
+the earlier writes. Defining built-in descriptors and inspecting every key
+of the realm's prototype are outside this profile.
 
 A missing semantics rule blocks the computation. It cannot count as a JS
 throw or as successful verification. Examples include conversion hooks on
