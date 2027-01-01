@@ -2,6 +2,92 @@
   "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
+  "composition": {
+    "files": 8134,
+    "variants": 16169,
+    "profiles": {
+      "functionMetadata": {
+        "files": 69,
+        "variants": 138
+      },
+      "binding": {
+        "files": 4234,
+        "variants": 8468
+      },
+      "bindingCompare": {
+        "files": 56,
+        "variants": 112
+      },
+      "bindingProperties": {
+        "files": 168,
+        "variants": 336
+      },
+      "write": {
+        "files": 428,
+        "variants": 761
+      },
+      "writeCompare": {
+        "files": 2,
+        "variants": 4
+      },
+      "writeProperties": {
+        "files": 52,
+        "variants": 102
+      },
+      "writeCompareProperties": {
+        "files": 6,
+        "variants": 12
+      },
+      "asyncBinding": {
+        "files": 1368,
+        "variants": 2736
+      },
+      "asyncBindingCompare": {
+        "files": 24,
+        "variants": 48
+      },
+      "asyncBindingProperties": {
+        "files": 72,
+        "variants": 144
+      },
+      "asyncForBinding": {
+        "files": 504,
+        "variants": 1008
+      },
+      "asyncForBindingProperties": {
+        "files": 36,
+        "variants": 72
+      },
+      "arrayCallback": {
+        "files": 664,
+        "variants": 1328
+      },
+      "callbackBranch": {
+        "files": 315,
+        "variants": 630
+      },
+      "arrayAccessor": {
+        "files": 60,
+        "variants": 120
+      },
+      "completionDeclarations": {
+        "files": 8,
+        "variants": 16
+      },
+      "completionUsingDraft": {
+        "files": 1,
+        "variants": 2
+      },
+      "completionFlow": {
+        "files": 65,
+        "variants": 130
+      },
+      "completionFlowSloppy": {
+        "files": 2,
+        "variants": 2
+      }
+    }
+  },
   "queue": {
     "native": {
       "files": 111,

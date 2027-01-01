@@ -261,6 +261,33 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 | Resolution error | 33 | 1 | 34 | 97.0588% | 33 | 34 |
 | Runtime exception | 39 | 1 | 40 | 97.5000% | 65 | 66 |
 
+## Composed executions
+
+For **8,134 files** (16,169 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+
+| Test262 profile | Files | Mode variants |
+| --- | ---: | ---: |
+| `functionMetadata` | 69 | 138 |
+| `binding` | 4,234 | 8,468 |
+| `bindingCompare` | 56 | 112 |
+| `bindingProperties` | 168 | 336 |
+| `write` | 428 | 761 |
+| `writeCompare` | 2 | 4 |
+| `writeProperties` | 52 | 102 |
+| `writeCompareProperties` | 6 | 12 |
+| `asyncBinding` | 1,368 | 2,736 |
+| `asyncBindingCompare` | 24 | 48 |
+| `asyncBindingProperties` | 72 | 144 |
+| `asyncForBinding` | 504 | 1,008 |
+| `asyncForBindingProperties` | 36 | 72 |
+| `arrayCallback` | 664 | 1,328 |
+| `callbackBranch` | 315 | 630 |
+| `arrayAccessor` | 60 | 120 |
+| `completionDeclarations` | 8 | 16 |
+| `completionUsingDraft` | 1 | 2 |
+| `completionFlow` | 65 | 130 |
+| `completionFlowSloppy` | 2 | 2 |
+
 ## Promise queue semantics
 
 These [additional proofs](../../test262/README.md#promise-queue-semantics) share their sources with the conformance totals. The first two obligations apply to the same files. The third checks a throwing getter during generator return.
