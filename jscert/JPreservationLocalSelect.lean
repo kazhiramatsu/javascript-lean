@@ -114,4 +114,39 @@ theorem at_expr_assign_5 {cfg g args} (d : Execution.Derives cfg g)
     (quiet : ¬ Bypass (.node "expr_assign_5" args)) : Step cfg .expr_assign_5 g :=
   select d code (by decide) (by decide +kernel) quiet
 
+theorem at_spec_binding_inst_var_decls_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_var_decls_1" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_var_decls_1" args)) : Step cfg .spec_binding_inst_var_decls_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_binding_inst_var_decls_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_var_decls_2" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_var_decls_2" args)) : Step cfg .spec_binding_inst_var_decls_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_entering_eval_code {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_entering_eval_code" args)
+    (quiet : ¬ Bypass (.node "spec_entering_eval_code" args)) : Step cfg .spec_entering_eval_code g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_entering_eval_code_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_entering_eval_code_1" args)
+    (quiet : ¬ Bypass (.node "spec_entering_eval_code_1" args)) : Step cfg .spec_entering_eval_code_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_entering_eval_code_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_entering_eval_code_2" args)
+    (quiet : ¬ Bypass (.node "spec_entering_eval_code_2" args)) : Step cfg .spec_entering_eval_code_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_call_global_eval_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_call_global_eval_2" args)
+    (quiet : ¬ Bypass (.node "spec_call_global_eval_2" args)) : Step cfg .spec_call_global_eval_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_call_global_eval_3 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_call_global_eval_3" args)
+    (quiet : ¬ Bypass (.node "spec_call_global_eval_3" args)) : Step cfg .spec_call_global_eval_3 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
 end JsProof.JSCert.Typed.Invariant.Local

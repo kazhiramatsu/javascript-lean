@@ -12,6 +12,9 @@ HEADS = (
     "spec_lexical_env_get_identifier_ref_2", "expr_identifier", "expr_identifier_1",
     "spec_get_value", "spec_get_value_ref_c_1", "spec_put_value", "spec_returns",
     "expr_assign", "expr_assign_1", "expr_assign_4", "expr_assign_5",
+    "spec_binding_inst_var_decls_1", "spec_binding_inst_var_decls_2",
+    "spec_entering_eval_code", "spec_entering_eval_code_1", "spec_entering_eval_code_2",
+    "spec_call_global_eval_2", "spec_call_global_eval_3",
 )
 
 

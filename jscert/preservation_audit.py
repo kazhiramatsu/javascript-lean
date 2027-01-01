@@ -121,6 +121,14 @@ MODULES = (
     "JPreservationLocalFetch",
     "JPreservationLocalEvaluate", "JPreservationLocalTest", "JPreservationLocalPutResult",
     "JPreservationLocalAssignment", "JPreservationLocalStatement", "JPreservationLocalNested",
+    "JPreservationLocalDeclItem", "JPreservationLocalDeclInit", "JPreservationLocalDeclList",
+    "JPreservationLocalDeclLaws",
+    "JPreservationLocalInst", "JPreservationLocalInstall", "JPreservationLocalVariables",
+    "JPreservationLocalVarLaws",
+    "JPreservationLocalEvalPlan", "JPreservationLocalEvalProbe", "JPreservationLocalEvalBind",
+    "JPreservationLocalEvalLaunch",
+    "JPreservationLocalEvalLayout", "JPreservationLocalEvalScope", "JPreservationLocalEvalFresh",
+    "JPreservationLocalEvalEntry", "JPreservationLocalEvalRun", "JPreservationLocalEvalForce",
 )
 
 

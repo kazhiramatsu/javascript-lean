@@ -33,6 +33,13 @@ inductive Stage where
   | expr_assign_1
   | expr_assign_4
   | expr_assign_5
+  | spec_binding_inst_var_decls_1
+  | spec_binding_inst_var_decls_2
+  | spec_entering_eval_code
+  | spec_entering_eval_code_1
+  | spec_entering_eval_code_2
+  | spec_call_global_eval_2
+  | spec_call_global_eval_3
 
 def stage : String → Stage
   | "spec_env_record_create_mutable_binding" => .spec_env_record_create_mutable_binding
@@ -56,6 +63,13 @@ def stage : String → Stage
   | "expr_assign_1" => .expr_assign_1
   | "expr_assign_4" => .expr_assign_4
   | "expr_assign_5" => .expr_assign_5
+  | "spec_binding_inst_var_decls_1" => .spec_binding_inst_var_decls_1
+  | "spec_binding_inst_var_decls_2" => .spec_binding_inst_var_decls_2
+  | "spec_entering_eval_code" => .spec_entering_eval_code
+  | "spec_entering_eval_code_1" => .spec_entering_eval_code_1
+  | "spec_entering_eval_code_2" => .spec_entering_eval_code_2
+  | "spec_call_global_eval_2" => .spec_call_global_eval_2
+  | "spec_call_global_eval_3" => .spec_call_global_eval_3
   | _ => .other
 
 inductive Step (cfg : Input) : Stage → Judgment → Prop where
@@ -170,6 +184,43 @@ inductive Step (cfg : Input) : Stage → Judgment → Prop where
   | red_spec_env_record_create_set_mutable_binding_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_env_loc) (v4 : E .t_string) (v5 : E .t_value) (v6 : E .t_bool) (v7 : E .t_out) :
       Execution.Derives cfg (.expr v0 v2 (F.spec_env_record_set_mutable_binding_4 v3 v4 v5 v6) v7) →
       Step cfg .spec_env_record_create_set_mutable_binding_1 (.expr v1 v2 (F.spec_env_record_create_set_mutable_binding_1_5 (F.out_void_1 v0) v3 v4 v5 v6) v7)
+  | red_spec_entering_eval_code (v0 : E .t_bool) (v1 : E .t_execution_ctx) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_bool) (v5 : E .t_funcbody) (v6 : E .t_ext_expr) (v7 : E .t_out) :
+      (v0 = (F.sym1019 (F.funcbody_is_strict_1 v5) (F.sym39 v4 (F.execution_ctx_strict_1 v3)))) →
+      (v1 = (choose (holds v4) v3 (F.execution_ctx_initial_1 v0))) →
+      Execution.Derives cfg (.expr v2 v1 (F.spec_entering_eval_code_1_3 v5 v6 v0) v7) →
+      Step cfg .spec_entering_eval_code (.expr v2 v3 (F.spec_entering_eval_code_3 v4 v5 v6) v7)
+  | red_spec_entering_eval_code_1 (v0 : E .t_bool) (v1 : E (.seq .t_env_loc)) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_out) (v5 : E .t_state) (v6 : E .t_execution_ctx) (v7 : E .t_funcbody) (v8 : E .t_ext_expr) (v9 : E .t_out) :
+      ((F.sym42 v1 v2) = (choose (holds v0) (F.lexical_env_alloc_decl_2 v5 (F.execution_ctx_lexical_env_1 v6)) (F.sym42 (F.execution_ctx_lexical_env_1 v6) v5))) →
+      (v3 = (choose (holds v0) (F.execution_ctx_with_lex_same_2 v6 v1) v6)) →
+      Execution.Derives cfg (.expr v2 v3 (F.spec_binding_inst_4 (F.codetype_eval_0) (F.None_0) (F.funcbody_prog_1 v7) (F.nil_0)) v4) →
+      Execution.Derives cfg (.expr v2 v3 (F.spec_entering_eval_code_2_2 v4 v8) v9) →
+      Step cfg .spec_entering_eval_code_1 (.expr v5 v6 (F.spec_entering_eval_code_1_3 v7 v8 v0) v9)
+  | red_spec_entering_eval_code_2 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_state) (v3 : E .t_ext_expr) (v4 : E .t_out) :
+      Execution.Derives cfg (.expr v2 v1 v3 v4) →
+      Step cfg .spec_entering_eval_code_2 (.expr v0 v1 (F.spec_entering_eval_code_2_2 (F.out_void_1 v2) v3) v4)
+  | red_spec_binding_inst_var_decls_1_true (v0 : E .t_env_loc) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_string) (v5 : E (.seq .t_string)) (v6 : E .t_bool) (v7 : E .t_bool) (v8 : E .t_out) :
+      Execution.Derives cfg (.expr v2 v3 (F.spec_binding_inst_var_decls_4 v0 v5 v6 v7) v8) →
+      Step cfg .spec_binding_inst_var_decls_1 (.expr v1 v3 (F.spec_binding_inst_var_decls_1_6 v0 v4 v5 v6 v7 (F.out_ter_2 v2 (F.true_0))) v8)
+  | red_spec_binding_inst_var_decls_1_false (v0 : E .t_out) (v1 : E .t_env_loc) (v2 : E .t_state) (v3 : E .t_state) (v4 : E .t_execution_ctx) (v5 : E .t_string) (v6 : E (.seq .t_string)) (v7 : E .t_bool) (v8 : E .t_bool) (v9 : E .t_out) :
+      Execution.Derives cfg (.expr v3 v4 (F.spec_env_record_create_set_mutable_binding_5 v1 v5 (F.Some_1 v7) (F.undef_0) v8) v0) →
+      Execution.Derives cfg (.expr v3 v4 (F.spec_binding_inst_var_decls_2_5 v1 v6 v7 v8 v0) v9) →
+      Step cfg .spec_binding_inst_var_decls_1 (.expr v2 v4 (F.spec_binding_inst_var_decls_1_6 v1 v5 v6 v7 v8 (F.out_ter_2 v3 (F.false_0))) v9)
+  | red_spec_binding_inst_var_decls_2 (v0 : E .t_env_loc) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E (.seq .t_string)) (v5 : E .t_bool) (v6 : E .t_bool) (v7 : E .t_out) :
+      Execution.Derives cfg (.expr v2 v3 (F.spec_binding_inst_var_decls_4 v0 v4 v5 v6) v7) →
+      Step cfg .spec_binding_inst_var_decls_2 (.expr v1 v3 (F.spec_binding_inst_var_decls_2_5 v0 v4 v5 v6 (F.out_void_1 v2)) v7)
+  | red_spec_call_global_eval_2 (v0 : E .t_out) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_prog) (v4 : E .t_out) :
+      Execution.Derives cfg (.prog v1 v2 v3 v0) →
+      Execution.Derives cfg (.expr v1 v2 (F.spec_call_global_eval_3_1 v0) v4) →
+      Step cfg .spec_call_global_eval_2 (.expr v1 v2 (F.spec_call_global_eval_2_1 v3) v4)
+  | red_spec_call_global_eval_3_normal_value (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) :
+      Step cfg .spec_call_global_eval_3 (.expr v0 v2 (F.spec_call_global_eval_3_1 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 v3))
+  | red_spec_call_global_eval_3_normal_empty (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) :
+      ((F.res_type_1 v3) = (F.restype_normal_0)) →
+      ((F.res_value_1 v3) = (F.resvalue_empty_0)) →
+      Step cfg .spec_call_global_eval_3 (.expr v0 v2 (F.spec_call_global_eval_3_1 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 (F.undef_0)))
+  | red_spec_call_global_eval_3_throw (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) :
+      ((F.res_type_1 v3) = (F.restype_throw_0)) →
+      Step cfg .spec_call_global_eval_3 (.expr v0 v2 (F.spec_call_global_eval_3_1 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 (F.res_throw_1 (F.res_value_1 v3))))
   | red_spec_ref_get_value_value (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) :
       Step cfg .spec_get_value (.spec v0 v1 (F.spec_get_value_1 v2) (F.ret_2 v0 v2))
   | red_spec_ref_get_value_ref_a (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_ref) (v3 : E (.reply .t_value)) :
@@ -467,12 +518,12 @@ theorem family18 {cfg : Input} {g xs k args} (rule : Execution.Family18 cfg g xs
     exact project (b := "spec_env_record_create_set_mutable_binding") [_, _, _, _, _] r699 rfl code (.red_spec_env_record_create_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 v8 (children _ (.head _)) (children _ (.tail _ (.head _))))
   | red_spec_env_record_create_set_mutable_binding_1 v0 v1 v2 v3 v4 v5 v6 v7 =>
     exact project (b := "spec_env_record_create_set_mutable_binding_1") [_, _, _, _, _] r700 rfl code (.red_spec_env_record_create_set_mutable_binding_1 v0 v1 v2 v3 v4 v5 v6 v7 (children _ (.head _)))
-  | red_spec_entering_eval_code  =>
-    exact project (b := "spec_entering_eval_code") [_, _, _] r686 rfl code .omitted
-  | red_spec_entering_eval_code_1  =>
-    exact project (b := "spec_entering_eval_code_1") [_, _, _] r687 rfl code .omitted
-  | red_spec_entering_eval_code_2  =>
-    exact project (b := "spec_entering_eval_code_2") [_, _] r688 rfl code .omitted
+  | red_spec_entering_eval_code v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 =>
+    exact project (b := "spec_entering_eval_code") [_, _, _] r686 rfl code (.red_spec_entering_eval_code v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 (children _ (.head _)))
+  | red_spec_entering_eval_code_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1 =>
+    exact project (b := "spec_entering_eval_code_1") [_, _, _] r687 rfl code (.red_spec_entering_eval_code_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_entering_eval_code_2 v0 v1 v2 v3 v4 =>
+    exact project (b := "spec_entering_eval_code_2") [_, _] r688 rfl code (.red_spec_entering_eval_code_2 v0 v1 v2 v3 v4 (children _ (.head _)))
   | red_spec_entering_func_code  =>
     exact project (b := "spec_entering_func_code") [_, _, _, _] r689 rfl code .omitted
   | red_spec_entering_func_code_1_strict  =>
@@ -487,6 +538,165 @@ theorem family18 {cfg : Input} {g xs k args} (rule : Execution.Family18 cfg g xs
     exact project (b := "spec_entering_func_code_1") [_, _, _, _, _, _] r690 rfl code .omitted
   | red_spec_entering_func_code_3  =>
     exact project (b := "spec_entering_func_code_3") [_, _, _, _, _, _] r692 rfl code .omitted
+
+theorem family20 {cfg : Input} {g xs k args} (rule : Execution.Family20 cfg g xs)
+    (children : ∀ x ∈ xs, Execution.Derives cfg x) (code : payload g = .node k args) :
+    Step cfg (stage k) g := by
+  cases rule with
+  | red_spec_binding_inst_arg_obj_1_not_strict  =>
+    exact project (b := "spec_binding_inst_arg_obj_1") [_, _, _] r522 rfl code .omitted
+  | red_spec_binding_inst_var_decls_nil  =>
+    exact project (b := "spec_binding_inst_var_decls") [_, _, _, _] r537 rfl code .omitted
+  | red_spec_binding_inst_var_decls_cons  =>
+    exact project (b := "spec_binding_inst_var_decls") [_, _, _, _] r537 rfl code .omitted
+  | red_spec_binding_inst_var_decls_1_true v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact project (b := "spec_binding_inst_var_decls_1") [_, _, _, _, _, _] r538 rfl code (.red_spec_binding_inst_var_decls_1_true v0 v1 v2 v3 v4 v5 v6 v7 v8 (children _ (.head _)))
+  | red_spec_binding_inst_var_decls_1_false v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 =>
+    exact project (b := "spec_binding_inst_var_decls_1") [_, _, _, _, _, _] r538 rfl code (.red_spec_binding_inst_var_decls_1_false v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_binding_inst_var_decls_2 v0 v1 v2 v3 v4 v5 v6 v7 =>
+    exact project (b := "spec_binding_inst_var_decls_2") [_, _, _, _, _] r539 rfl code (.red_spec_binding_inst_var_decls_2 v0 v1 v2 v3 v4 v5 v6 v7 (children _ (.head _)))
+  | red_spec_binding_inst  =>
+    exact project (b := "spec_binding_inst") [_, _, _, _] r512 rfl code .omitted
+  | red_spec_binding_inst_1_function  =>
+    exact project (b := "spec_binding_inst_1") [_, _, _, _, _] r513 rfl code .omitted
+  | red_spec_binding_inst_2  =>
+    exact project (b := "spec_binding_inst_2") [_, _, _, _, _, _, _] r514 rfl code .omitted
+  | red_spec_binding_inst_1_not_function  =>
+    exact project (b := "spec_binding_inst_1") [_, _, _, _, _] r513 rfl code .omitted
+  | red_spec_binding_inst_3  =>
+    exact project (b := "spec_binding_inst_3") [_, _, _, _, _, _] r515 rfl code .omitted
+  | red_spec_binding_inst_4  =>
+    exact project (b := "spec_binding_inst_4") [_, _, _, _, _, _, _, _] r516 rfl code .omitted
+  | red_spec_binding_inst_5  =>
+    exact project (b := "spec_binding_inst_5") [_, _, _, _, _, _, _] r517 rfl code .omitted
+  | red_spec_binding_inst_6_arguments  =>
+    exact project (b := "spec_binding_inst_6") [_, _, _, _, _, _, _, _] r518 rfl code .omitted
+  | red_spec_binding_inst_7  =>
+    exact project (b := "spec_binding_inst_7") [_, _, _, _] r519 rfl code .omitted
+  | red_spec_binding_inst_6_no_arguments  =>
+    exact project (b := "spec_binding_inst_6") [_, _, _, _, _, _, _, _] r518 rfl code .omitted
+  | red_spec_binding_inst_8  =>
+    exact project (b := "spec_binding_inst_8") [_, _, _] r520 rfl code .omitted
+  | red_spec_make_arg_getter  =>
+    exact project (b := "spec_make_arg_getter") [_, _] r772 rfl code .omitted
+  | red_spec_make_arg_setter  =>
+    exact project (b := "spec_make_arg_setter") [_, _] r773 rfl code .omitted
+  | red_spec_object_get_args_obj  =>
+    exact project (b := "spec_object_get_1") [_, _, _, _] r829 rfl code .omitted
+  | red_spec_object_get_args_obj_1_undef  =>
+    exact project (b := "spec_args_obj_get_1") [_, _, _, _, _] r498 rfl code .omitted
+  | red_spec_object_get_args_obj_1_attrs  =>
+    exact project (b := "spec_args_obj_get_1") [_, _, _, _, _] r498 rfl code .omitted
+  | red_spec_object_define_own_prop_args_obj  =>
+    exact project (b := "spec_object_define_own_prop_1") [_, _, _, _, _] r789 rfl code .omitted
+  | red_spec_object_define_own_prop_args_obj_1  =>
+    exact project (b := "spec_args_obj_define_own_prop_1") [_, _, _, _, _, _] r488 rfl code .omitted
+
+theorem family23 {cfg : Input} {g xs k args} (rule : Execution.Family23 cfg g xs)
+    (children : ∀ x ∈ xs, Execution.Derives cfg x) (code : payload g = .node k args) :
+    Step cfg (stage k) g := by
+  cases rule with
+  | red_spec_call_default_2_empty_body  =>
+    exact project (b := "spec_call_default_2") [_] r590 rfl code .omitted
+  | red_spec_call_default_3_return  =>
+    exact project (b := "spec_call_default_3") [_] r591 rfl code .omitted
+  | red_spec_call_default_3_normal  =>
+    exact project (b := "spec_call_default_3") [_] r591 rfl code .omitted
+  | red_spec_construct_1_default  =>
+    exact project (b := "spec_construct_1") [_, _, _] r659 rfl code .omitted
+  | red_spec_construct_default  =>
+    exact project (b := "spec_construct_default") [_, _] r662 rfl code .omitted
+  | red_spec_construct_default_1  =>
+    exact project (b := "spec_construct_default_1") [_, _, _] r663 rfl code .omitted
+  | red_spec_function_construct_2  =>
+    exact project (b := "spec_construct_default_2") [_, _] r664 rfl code .omitted
+  | red_spec_create_new_function_in  =>
+    exact project (b := "spec_create_new_function_in") [_, _, _] r677 rfl code .omitted
+  | red_spec_from_descriptor_undef  =>
+    exact project (b := "spec_from_descriptor") [_] r729 rfl code .omitted
+  | red_spec_from_descriptor_some  =>
+    exact project (b := "spec_from_descriptor") [_] r729 rfl code .omitted
+  | red_spec_from_descriptor_1_data  =>
+    exact project (b := "spec_from_descriptor_1") [_, _] r730 rfl code .omitted
+  | red_spec_from_descriptor_2_data  =>
+    exact project (b := "spec_from_descriptor_2") [_, _, _] r731 rfl code .omitted
+  | red_spec_from_descriptor_1_accessor  =>
+    exact project (b := "spec_from_descriptor_1") [_, _] r730 rfl code .omitted
+  | red_spec_from_descriptor_3_accessor  =>
+    exact project (b := "spec_from_descriptor_3") [_, _, _] r732 rfl code .omitted
+  | red_spec_from_descriptor_4  =>
+    exact project (b := "spec_from_descriptor_4") [_, _, _] r733 rfl code .omitted
+  | red_spec_from_descriptor_5  =>
+    exact project (b := "spec_from_descriptor_5") [_, _, _] r734 rfl code .omitted
+  | red_spec_from_descriptor_6  =>
+    exact project (b := "spec_from_descriptor_6") [_, _] r735 rfl code .omitted
+  | red_spec_call_throw_type_error  =>
+    exact project (b := "spec_call_prealloc") [_, _, _] r655 rfl code .omitted
+  | red_spec_call_global_eval  =>
+    exact project (b := "spec_call_global_eval") [_, _] r598 rfl code .omitted
+  | red_spec_call_global_eval_1_not_string  =>
+    exact project (b := "spec_call_global_eval_1") [_, _] r599 rfl code .omitted
+  | red_spec_call_global_eval_1_string_not_parse  =>
+    exact project (b := "spec_call_global_eval_1") [_, _] r599 rfl code .omitted
+  | red_spec_call_global_eval_1_string_parse  =>
+    exact project (b := "spec_call_global_eval_1") [_, _] r599 rfl code .omitted
+  | red_spec_call_global_eval_2 v0 v1 v2 v3 v4 =>
+    exact project (b := "spec_call_global_eval_2") [_] r600 rfl code (.red_spec_call_global_eval_2 v0 v1 v2 v3 v4 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_call_global_eval_3_normal_value v0 v1 v2 v3 =>
+    exact project (b := "spec_call_global_eval_3") [_] r601 rfl code (.red_spec_call_global_eval_3_normal_value v0 v1 v2 v3)
+
+theorem family24 {cfg : Input} {g xs k args} (rule : Execution.Family24 cfg g xs)
+    (children : ∀ x ∈ xs, Execution.Derives cfg x) (code : payload g = .node k args) :
+    Step cfg (stage k) g := by
+  cases rule with
+  | red_spec_call_global_eval_3_normal_empty v0 v1 v2 v3 h0 h1 =>
+    exact project (b := "spec_call_global_eval_3") [_] r601 rfl code (.red_spec_call_global_eval_3_normal_empty v0 v1 v2 v3 h0 h1)
+  | red_spec_call_global_eval_3_throw v0 v1 v2 v3 h0 =>
+    exact project (b := "spec_call_global_eval_3") [_] r601 rfl code (.red_spec_call_global_eval_3_throw v0 v1 v2 v3 h0)
+  | red_spec_call_global_is_nan  =>
+    exact project (b := "spec_call_prealloc") [_, _, _] r655 rfl code .omitted
+  | red_spec_call_global_is_nan_1  =>
+    exact project (b := "spec_call_global_is_nan_1") [_] r603 rfl code .omitted
+  | red_spec_call_global_is_finite  =>
+    exact project (b := "spec_call_prealloc") [_, _, _] r655 rfl code .omitted
+  | red_spec_call_global_is_finite_1  =>
+    exact project (b := "spec_call_global_is_finite_1") [_] r602 rfl code .omitted
+  | red_spec_call_object_call  =>
+    exact project (b := "spec_call_prealloc") [_, _, _] r655 rfl code .omitted
+  | red_spec_call_object_call_1_null_or_undef  =>
+    exact project (b := "spec_call_object_call_1") [_, _] r604 rfl code .omitted
+  | red_spec_call_object_call_1_other  =>
+    exact project (b := "spec_call_object_call_1") [_, _] r604 rfl code .omitted
+  | red_spec_call_object_new  =>
+    exact project (b := "spec_construct_prealloc") [_, _] r666 rfl code .omitted
+  | red_spec_call_object_new_1_object  =>
+    exact project (b := "spec_call_object_new_1") [_] r636 rfl code .omitted
+  | red_spec_call_object_new_1_prim  =>
+    exact project (b := "spec_call_object_new_1") [_] r636 rfl code .omitted
+  | red_spec_call_object_new_1_null_or_undef  =>
+    exact project (b := "spec_call_object_new_1") [_] r636 rfl code .omitted
+  | red_spec_call_object_get_proto_of  =>
+    exact project (b := "spec_call_prealloc") [_, _, _] r655 rfl code .omitted
+  | red_spec_call_object_get_proto_of_1_not_object  =>
+    exact project (b := "spec_call_object_get_proto_of_1") [_] r626 rfl code .omitted
+  | red_spec_call_object_get_proto_of_1_object  =>
+    exact project (b := "spec_call_object_get_proto_of_1") [_] r626 rfl code .omitted
+  | red_spec_call_object_get_own_prop_descriptor  =>
+    exact project (b := "spec_call_prealloc") [_, _, _] r655 rfl code .omitted
+  | red_spec_call_object_get_own_prop_descriptor_1_not_object  =>
+    exact project (b := "spec_call_object_get_own_prop_descriptor_1") [_, _] r624 rfl code .omitted
+  | red_spec_call_object_get_own_prop_descriptor_1_object  =>
+    exact project (b := "spec_call_object_get_own_prop_descriptor_1") [_, _] r624 rfl code .omitted
+  | red_spec_call_object_get_own_prop_descriptor_2  =>
+    exact project (b := "spec_call_object_get_own_prop_descriptor_2") [_, _] r625 rfl code .omitted
+  | red_spec_call_object_object_create  =>
+    exact project (b := "spec_call_prealloc") [_, _, _] r655 rfl code .omitted
+  | red_spec_call_object_object_create_1_not_object  =>
+    exact project (b := "spec_call_object_create_1") [_, _] r605 rfl code .omitted
+  | red_spec_call_object_object_create_1_object  =>
+    exact project (b := "spec_call_object_create_1") [_, _] r605 rfl code .omitted
+  | red_spec_call_object_object_create_2  =>
+    exact project (b := "spec_call_object_create_2") [_, _, _] r606 rfl code .omitted
 
 theorem family37 {cfg : Input} {g xs k args} (rule : Execution.Family37 cfg g xs)
     (children : ∀ x ∈ xs, Execution.Derives cfg x) (code : payload g = .node k args) :
@@ -594,7 +804,7 @@ theorem family38 {cfg : Input} {g xs k args} (rule : Execution.Family38 cfg g xs
   | red_spec_call_array_proto_join_vtsfj_2_undef_null  =>
     exact project (b := "spec_call_array_proto_join_vtsfj_2") [_, _] r565 rfl code .omitted
 
-def covered := [5, 10, 11, 17, 18, 37, 38]
+def covered := [5, 10, 11, 17, 18, 20, 23, 24, 37, 38]
 
 theorem select {cfg g k args} (d : Execution.Derives cfg g) (code : payload g = .node k args)
     (nonempty : k ≠ "") (ok : (candidates k).all covered.contains = true)
@@ -606,12 +816,15 @@ theorem select {cfg g k args} (d : Execution.Derives cfg g) (code : payload g = 
     rw [code] at mem
     have allowed : i ∈ covered := List.contains_iff_mem.mp (List.all_eq_true.mp ok i mem)
     simp only [covered,List.mem_cons,List.not_mem_nil,or_false] at allowed
-    rcases allowed with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases allowed with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact family05 act children code quiet
     · exact family10 act children code
     · exact family11 act children code
     · exact family17 act children code
     · exact family18 act children code
+    · exact family20 act children code
+    · exact family23 act children code
+    · exact family24 act children code
     · exact family37 act children code
     · exact family38 act children code
 
