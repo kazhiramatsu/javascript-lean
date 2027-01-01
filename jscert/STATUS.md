@@ -372,6 +372,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Range updates, array scripts and typed buffer construction](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53208895155) | `819b0f48` | 225 files in 450 modes with no disagreements or kernel-only cases. |
+| [Fresh JSCert replay with immutable globals](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53201376715) | `f079cf62` | 357 projections. The clean build checked 892 pinned and 4,301 additional dependencies, with 678 shared modules. |
 | [Closure frames, inherited visits and typed prototypes](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53207969525) | `5f8a9a33` | 387 files in 774 modes. No disagreements or kernel-only cases. |
 | [Driver including linked modules and optional chain contracts](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53205860901) | `bb04b996` | All 41 Rust tests passed. The Flow audit checked 1,233 entries and 4,619 Node observations. The driver completed in 736 seconds. |
 | [Unicode property samples and typed locations](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53207413476) | `321aa680` | 484 agreeing files in 968 modes. The 158 observed differences across 79 pinned property escape files stay excluded. No new findings or kernel-only cases. |

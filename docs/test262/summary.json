@@ -3,9 +3,29 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 27796,
-    "variants": 54480,
+    "files": 28021,
+    "variants": 54930,
     "profiles": {
+      "arrayRange": {
+        "files": 37,
+        "variants": 74
+      },
+      "arrayRangeCompare": {
+        "files": 50,
+        "variants": 100
+      },
+      "arrayScript": {
+        "files": 64,
+        "variants": 128
+      },
+      "typedCtorBuffer": {
+        "files": 68,
+        "variants": 136
+      },
+      "typedCtorDetach": {
+        "files": 6,
+        "variants": 12
+      },
       "arrayCallbackFrames": {
         "files": 229,
         "variants": 458

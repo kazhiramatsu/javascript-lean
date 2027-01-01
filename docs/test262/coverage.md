@@ -263,10 +263,15 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **27,796 files** (54,480 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **28,021 files** (54,930 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `arrayRange` | 37 | 74 |
+| `arrayRangeCompare` | 50 | 100 |
+| `arrayScript` | 64 | 128 |
+| `typedCtorBuffer` | 68 | 136 |
+| `typedCtorDetach` | 6 | 12 |
 | `arrayCallbackFrames` | 229 | 458 |
 | `inheritedCallback` | 72 | 144 |
 | `typedArrayInheritance` | 86 | 172 |
