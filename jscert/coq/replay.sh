@@ -72,9 +72,9 @@ if [[ "$version" != "8.4pl4" ]]; then
   # The older intuition tactic also split records. Restore that
   # behavior at the equivalence proofs as TLC did in b34aad7.
   sed -i '492s/intros_all\*/intros_all; dintuition eauto/;501,503s/simple\*/simpl. dintuition eauto/' tlc/LibRelation.v
-  sed -i '98s/destruct\* O/destruct O; constructor; eauto/;152s/destruct\* O/destruct O as [[Re Tr An] To]; constructor; assumption/;190,198s/subst\*\./subst*. dintuition eauto./;258s/antisym_elim/antisym_elim x y/;259s/intros_all\. subst\. applys\* antisym_elim/intros E. subst. applys* antisym_elim y z/' tlc/LibOrder.v
+  sed -i '98s/destruct\* O/destruct O; constructor; eauto/;152s/destruct\* O/destruct O as [[Re Tr An] To]; constructor; assumption/;258s/antisym_elim/antisym_elim x y/;259s/intros_all\. subst\. applys\* antisym_elim/intros E. subst. applys* antisym_elim y z/' tlc/LibOrder.v
   sed -i '630,654s/Proof\. constructor\./Proof. intros [Packed]. constructor./' tlc/LibOrder.v
-  sed -i '3414s/intuition eauto/dintuition eauto | intuition eauto/' tlc/LibTactics.v
+  sed -i '3414s/intuition eauto/intuition eauto | dintuition eauto/' tlc/LibTactics.v
   for file in LibTactics LibRelation LibOrder; do
     diff -u "$tlc/src/$file.v" "tlc/$file.v" >> tlc.diff.txt || test "$?" = 1
   done
