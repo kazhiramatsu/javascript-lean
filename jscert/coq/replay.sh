@@ -88,7 +88,7 @@ language.require(Path("JSourceCheck.v").read_bytes() == expected.encode(), "Coq 
 language.require(expected.count("Print Assumptions ") == 24, "Coq projection inventory")
 PY
 )
-cp "$here"/../JSource{Check,Bits,Fields,Global,Coercion,String,StringLaw}.v coq/
+cp "$here"/../JSource{Check,Bits,Fields,Global,Coercion,String,StringLaw,StringRule}.v coq/
 if [[ "$version" == "8.4pl4" ]]; then
   flags=(-coqlib "$COQLIB" -I coq -I tlc -R flocq/src Flocq)
   compat=()
@@ -128,6 +128,12 @@ else
 fi
 if bash compile.sh coq/JSourceStringLaw.v > string-law.txt 2>&1; then
   check+=(JSourceStringLaw)
+  if bash compile.sh coq/JSourceStringRule.v > string-rule.txt 2>&1; then
+    check+=(JSourceStringRule)
+  else
+    tail -34 string-rule.txt
+    status=1
+  fi
 else
   tail -34 string-law.txt
   status=1
@@ -183,4 +189,5 @@ sha256sum --check --quiet inputs.sha256
 find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
 wc -l compiled.txt inventory.txt explicit.txt projected.txt bits.txt fields.txt global.txt coercion.txt string.txt string-law.txt
 if ((status)); then exit "$status"; fi
-echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies, 10 binary64, 6 descriptor, 7 global, 10 coercion and 24 string and interval checks"
+python3 -B "$here/assumptions.py"
+echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies, 10 binary64, 6 descriptor, 7 global, 10 coercion and 30 string and interval checks"
