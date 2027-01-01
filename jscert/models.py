@@ -64,7 +64,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelArrayBrand",
          "JModelBufferAttempts",
          "JModelBufferWindow",
-         "JModelBufferViews")
+         "JModelBufferViews",
+         "JModelKeyedState")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1470,6 +1471,30 @@ def mapped(r):
         return "typed-view-inputs", NAMESPACE + "Files.reg_exp_invalid", (
             "construction with invalid pattern text"), (
             "the matching exception and no later exec call")
+    if r.judgment == "KeyedBrand.Pass":
+        return "keyed-observations", NAMESPACE + "Files.keyed_brand", (
+            "keyed methods on incompatible receivers"), (
+            "a type error before any table operation")
+    if r.judgment == "KeyedTable.Pass":
+        return "keyed-observations", NAMESPACE + "Files.keyed_table", (
+            "keyed operations and weak key rejection"), (
+            "the resulting trace and actual table")
+    if r.judgment == "RegExpModifier.Pass":
+        return "keyed-observations", NAMESPACE + "Files.reg_exp_modifier", (
+            "regular expressions with scoped flags"), (
+            "every observation in the modified scope")
+    if r.judgment == "RegExpModifierParts.Pass":
+        return "keyed-observations", NAMESPACE + "Files.reg_exp_modifier_parts", (
+            "modifier syntax split across separately scanned parts"), (
+            "reassembly and complete scope observations")
+    if r.judgment == "TypedArrayConversion.Pass":
+        return "keyed-observations", NAMESPACE + "Files.typed_conversion", (
+            "typed array conversion using the byte table"), (
+            "the selected helper and all checked rows")
+    if r.judgment == "TypedArrayBigConversion.Pass":
+        return "keyed-observations", NAMESPACE + "Files.typed_big_conversion", (
+            "typed array conversions with BigInt inputs"), (
+            "all factory observations for both byte orders")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1590,6 +1615,7 @@ def ledgers(rows, definitions):
                        "buffer-attempts": "Buffer reentry and species arguments",
                        "buffer-regions": "Buffer observations and regular expression result comparisons",
                        "typed-view-inputs": "Typed array constructors, buffer views and regular expression errors",
+                       "keyed-observations": "Keyed state, byte conversions and modifier scope",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1699,7 +1725,8 @@ def verify_tables(ledger, judgments, names):
             and counts["buffer-attempts"] == 6
             and counts["buffer-regions"] == 3
             and counts["typed-view-inputs"] == 11
-            and counts[""] == 1731, "program adapters")
+            and counts["keyed-observations"] == 6
+            and counts[""] == 1725, "program adapters")
     return counts
 
 

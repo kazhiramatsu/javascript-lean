@@ -51,6 +51,7 @@ import JModelArrayBrand
 import JModelBufferAttempts
 import JModelBufferWindow
 import JModelBufferViews
+import JModelKeyedState
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -459,3 +460,9 @@ import JModelBufferViews
 #print axioms JsProof.JSCert.Registered.Files.reg_exp_context
 #print axioms JsProof.JSCert.Registered.Files.reg_exp_mode_error
 #print axioms JsProof.JSCert.Registered.Files.reg_exp_invalid
+#print axioms JsProof.JSCert.Registered.Files.typed_conversion
+#print axioms JsProof.JSCert.Registered.Files.typed_big_conversion
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_modifier
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_modifier_parts
+#print axioms JsProof.JSCert.Registered.Files.keyed_brand
+#print axioms JsProof.JSCert.Registered.Files.keyed_table

@@ -159,7 +159,10 @@ TARGETS = ("FlowSpecs", "Test262NumberSurfaceRealm", "Test262SymbolIdentity", "F
            "FlowBufferSliceFile", "FlowBufferMoveFile", "FlowClassRegExpArrayFile",
            "FlowTypedArrayConstructorFile", "FlowTypedArrayConcreteFile", "FlowBufferViewFile",
            "FlowBufferBoundaryFile", "FlowClassRegExpContextFile", "FlowClassRegExpModeErrorFile",
-           "FlowClassRegExpInvalidFile")
+           "FlowClassRegExpInvalidFile",
+           "FlowKeyedBrandFile", "FlowKeyedTableFile", "FlowTypedArrayBigConversionFile",
+           "FlowTypedArrayConversionFile", "FlowClassRegExpModifierFile",
+           "FlowClassRegExpModifierPartsFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.
