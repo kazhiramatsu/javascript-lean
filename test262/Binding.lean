@@ -13,6 +13,10 @@ theorem evaluated : proposal.2.check HELPERS = true := by kernel_rfl
 theorem proved : ∀ strict, Destructuring.Pass HELPERS strict (script strict raw) :=
   Destructuring.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, BindingComposition.Pass HELPERS strict (script strict raw) :=
+  fun mode => BindingComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

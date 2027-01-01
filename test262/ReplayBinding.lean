@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262BindingCorrect
+import FlowBindingFile
 import Test262WriteCorrect
 import Test262YieldCorrect
 import Test262LoopExit

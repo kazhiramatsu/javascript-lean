@@ -23,6 +23,16 @@ test("both kernel judgments refer to the same source in every required mode", ()
   assert.deepEqual(extraTheorems("asyncHead", false), ["queue", "reactions"]);
 });
 
+test("all destructuring helpers require the additional machine proof", () => {
+  const profiles = ["binding", "bindingCompare", "bindingProperties"];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows)
+    assert.deepEqual(theoremNames(row, 31, "proofs", row.profile), Object.keys(row.audit));
+  const result = compositionCoverage(rows, []);
+  assert.equal(result.files, profiles.length);
+  assert.equal(result.variants, 2 * profiles.length);
+});
+
 test("a verdict alone, a different case, and an unapproved axiom are insufficient", () => {
   for (const audit of [
     { "Case31.proved": [] },

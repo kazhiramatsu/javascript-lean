@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { queueTheorems } from "./queue-proofs.mjs";
 
 const composed = new Set([
+  "binding", "bindingCompare", "bindingProperties",
   "arrayCallback", "callbackBranch", "arrayAccessor",
   "completionDeclarations", "completionUsingDraft", "completionFlow", "completionFlowSloppy",
 ]);

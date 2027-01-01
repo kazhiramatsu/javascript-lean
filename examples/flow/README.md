@@ -222,6 +222,16 @@ the calling script. Its split and append laws describe the intermediate
 bindings at any cut between assertions. It covers `completionFlow`,
 `completionFlowSloppy`, `completionDeclarations` and `completionUsingDraft`.
 
+The three synchronous binding profiles, `binding`, `bindingCompare`
+and `bindingProperties`, use a [recursive stack machine](../../lean/FlowBindingMachine.lean).
+The [pattern rules](../../lean/FlowBindingPattern.lean) distinguish a
+failed iterator step from a failed initialization. Only the latter closes
+an open iterator. Cleanup writes survive a second throw and the initial
+error takes precedence. [File equivalence](../../lean/FlowBindingFile.lean)
+preserves the final heap, bindings, assertion count and event order.
+This includes setup, the holder for a method, suspension before the
+generator body, a possible exception assertion and subsequent tests.
+
 The Test262 report counts these files once. Its separate composition
 table requires both theorem names and the same source echo. The file
 proof uses the Test262 grammar and primitive hooks for that profile.
