@@ -99,7 +99,7 @@ def collect (m : Module) (id : Nat) (data : ClassData) (staticSide : Bool)
     let home := if staticSide then id else data.prototype
     Act.bind (method m home k kind ps body) fun _ => Act.pure data
   | init =>
-    let name := match k with | .string units => some units | .symbol _ => none
+    let name := Closure.propertyName k
     Act.pure (field data staticSide (.publicKey k) (init.named name))
 
 def privateMethod (kind : MethodKind) (fn : Nat) : Brand.Slot :=
@@ -142,7 +142,7 @@ def defineMembers (m : Module) (id : Nat) (data : ClassData) : List Member → A
   | [] => Act.pure {data with fields := data.fields.reverse,statics := data.statics.reverse}
   | (side,.computed p,init) :: more =>
     Act.bind p fun raw =>
-    Act.bind (Act.toKey raw) fun k =>
+    Act.bind (Act.toKey m raw) fun k =>
     Act.bind (collect m id data side k init) fun next => defineMembers m id next more
   | (side,.hidden x,init) :: more =>
     Act.bind (collectPrivate id data side x init) fun next => defineMembers m id next more

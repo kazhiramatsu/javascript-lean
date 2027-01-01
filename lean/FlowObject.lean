@@ -74,7 +74,7 @@ def objectSetProto (m : Module) (target proto : Val) : Action Val :=
 def objectHas (m : Module) (base raw : Val) : Action Val :=
   match base with
   | .primitive .null | .primitive .undef => stop .typeError
-  | _ => bind (toKey raw) fun k =>
+  | _ => bind (toKey m raw) fun k =>
     match base with
     | .object i => .read fun s =>
       if Proxy.exotic s.heap i then bind (Proxy.own m i k) fun d => pure (flag d.isSome)

@@ -27,7 +27,7 @@ private def precedence : Binary → Nat
   | .mul | .div | .rem => 8
 
 private def target : Expr → Bool
-  | .ident _ | .get .. | .index .. | .superGet .. | .privateGet .. | .hasInstanceSymbol => true
+  | .ident _ | .get .. | .index .. | .superGet .. | .privateGet .. | .fixed _ => true
   | _ => false
 
 -- The callback consumes one level of expression nesting. Each separate
@@ -348,7 +348,10 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
       match ts with
       | ⟨.word name,_,_⟩ :: rest =>
         let member := match left.value, name with
-          | .ident "Symbol", "hasInstance" => Expr.hasInstanceSymbol
+          | .ident baseName, memberName =>
+            match Fixed.read baseName (key memberName) with
+            | some w => Expr.fixed w
+            | none => .get left.value (key name)
           | _, _ => .get left.value (key name)
         more parse floor false n ⟨member, none⟩ rest
       | ⟨.privateId name,_,_⟩ :: rest =>
@@ -358,9 +361,10 @@ private def more (parse : Parse) (floor : Nat) (direct : Bool) : Nat → Part �
       let (field, tail) ← parse 1 ts
       let rest ← expect .rb "expected ']' after property expression" tail
       let member := match left.value, field.value with
-        | .ident "Symbol", .lit (.primitive (.text s)) =>
-          if Objects.Key.string s = key "hasInstance" then Expr.hasInstanceSymbol
-          else .index left.value field.value
+        | .ident baseName, .lit (.primitive (.text s)) =>
+          match Fixed.read baseName (.string s) with
+          | some w => Expr.fixed w
+          | none => .index left.value field.value
         | _, _ => .index left.value field.value
       more parse floor false n ⟨member, none⟩ rest
     | .lp =>

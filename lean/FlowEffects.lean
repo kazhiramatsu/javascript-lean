@@ -118,7 +118,7 @@ theorem Runs.member {a : Expr} {out : Reply}
     Runs sys (eval m (.get a k)) s out t := by
   unfold eval force
   apply (base.memberRef k).thenDo
-  change Runs sys (Act.member (.object i) (keyValue k) (Act.readAt m)) _ _ _
+  change Runs sys (Act.member m (.object i) (keyValue k) (Act.readAt m)) _ _ _
   rw [Act.member,staticKey]
   exact read
 
@@ -133,7 +133,7 @@ theorem Runs.assignMember {a b : Expr} {y : Val} {z : World}
   apply Runs.rvalue
   rw [assignment]
   apply rhs.thenDo
-  change Runs sys (Act.member (.object i) (keyValue k) (fun i k => Act.writeAt m i k v)) _ _ _
+  change Runs sys (Act.member m (.object i) (keyValue k) (fun i k => Act.writeAt m i k v)) _ _ _
   rw [Act.member,staticKey]
   exact write
 

@@ -87,7 +87,7 @@ theorem read_ok : Satisfies m contracts first getter := by
     have write : Runs (guarded m contracts) (Act.writeAt m i storage (big (n+1))) s (.ok (big (n+1))) t :=
       Own.write (s := s) hit _
     refine ⟨.ok (big n),t,Runs.returned ?_,?_⟩
-    · exact Runs.updateBig (recv.memberRef storage) read.readReference write.writeReference
+    · exact Runs.updateBig (recv.memberRef storage) .done read.readReference write.writeReference
     · intro j a b eq other
       cases eq
       obtain ⟨rfl,rfl⟩ := same hit other
@@ -108,7 +108,7 @@ theorem write_ok : Satisfies m contracts second setter := by
     have write : Runs (guarded m contracts) (Act.writeAt m i storage (big (n+v))) s (.ok (big (n+v))) t :=
       Own.write (s := s) hit _
     refine ⟨.ok (big (n+v)),t,Runs.returned ?_,?_⟩
-    · exact Runs.modify (y := big v) (w := s) (recv.memberRef storage) read.readReference
+    · exact Runs.modify (y := big v) (w := s) (recv.memberRef storage) .done read.readReference
         rfl (.localValue rfl) rfl write.writeReference
     · intro j a b d eq other args
       cases eq
@@ -144,7 +144,7 @@ theorem bump_ok : Satisfies m contracts third bump := by
     have base : Runs (guarded m contracts) (eval m (.ident "box")) s (.ok (.object i)) s :=
       .localValue rfl
     refine ⟨.ok (big n),t,Runs.returned ?_,i,j,o,n,rfl,hit,path,rfl,?_,?_,?_⟩
-    · exact Runs.updateBig (base.memberRef field) read.readReference write.writeReference
+    · exact Runs.updateBig (base.memberRef field) .done read.readReference write.writeReference
     · rw [secondWrite]
       exact ⟨(now.keepBarrier _ ne path'.2).trans path'.1,now.keepPath _ ne path'.2⟩
     · intro p diff

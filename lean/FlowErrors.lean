@@ -27,14 +27,15 @@ def codec : Strings.Codec where
   big := fun n => some (ascii (toString n))
   parse := Test262.NumericText.toNumber
 
-def render (v : Val) : Action Text :=
-  match codec.asText v with
-  | some out => .done (Proxy.lift out)
-  | none => .blocked "error text coercion"
+def render (m : Module) (v : Val) : Action Text :=
+  Act.bind (Coercion.primitive m (some .string) v) fun x =>
+    match codec.asText x with
+    | some out => .done (Proxy.lift out)
+    | none => .blocked "error text coercion"
 
 def field (m : Module) (i : Nat) (k : Key) (fallback : Text) : Action Text :=
   Act.bind (Act.readAt m i k) fun v =>
-    if v = .undef then Act.pure fallback else render v
+    if v = .undef then Act.pure fallback else render m v
 
 def display (m : Module) : Val → Action Val
   | .object i =>
@@ -53,9 +54,9 @@ def define (i : Nat) (k : Key) (v : Val) : Action Unit :=
     | some (.normal (),h) => .write {s with heap := h} (Act.pure ())
     | _ => .blocked "invalid error field"
 
-def message (i : Nat) (v : Val) : Action Unit :=
+def message (m : Module) (i : Nat) (v : Val) : Action Unit :=
   if v = .undef then Act.pure () else
-    Act.bind (render v) fun msg => define i ErrorText.messageKey (text msg)
+    Act.bind (render m v) fun msg => define i ErrorText.messageKey (text msg)
 
 /-- A proxy can replace a getter or throw between HasProperty and Get.
 Both operations are performed on the options object. -/
@@ -68,7 +69,7 @@ def cause (m : Module) (i : Nat) : Val → Action Unit
   | _ => Act.pure ()
 
 def fields (m : Module) (i : Nat) (args : List Val) : Action Val :=
-  Act.bind (message i (args.headD .undef)) fun _ =>
+  Act.bind (message m i (args.headD .undef)) fun _ =>
   Act.bind (cause m i (args.tail.headD .undef)) fun _ => Act.pure (.object i)
 
 def create (m : Module) (proto : Nat) (args : List Val) : Action Val :=

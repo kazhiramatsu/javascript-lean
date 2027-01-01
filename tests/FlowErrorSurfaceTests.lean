@@ -71,8 +71,8 @@ theorem display_host_name :
       .blocked "error diagnostic" := by kernel_rfl
 
 theorem display_object_conversion :
-    observe "function go(){return Error({toString(){return 'bad'}})}" =
-      .blocked "error text coercion" := by kernel_rfl
+    observe "function go(){return Error({toString(){return 'bad'}}).message==='bad'}" =
+      .done (.ok (flag true)) := by kernel_rfl
 
 theorem read_stack :
     observe "function go(){const e=TypeError('x');return e.stack}" =

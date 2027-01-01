@@ -15,6 +15,8 @@ import FlowPrivateCall
 import FlowProxyInheritance
 import FlowInstanceCycle
 import FlowErrorIdentity
+import FlowCoercionReference
+import FlowObjectTagMatch
 import FlowScreen
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/

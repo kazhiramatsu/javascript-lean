@@ -88,10 +88,10 @@ theorem constructor_iff {cs : Contracts} {args : List Val} {result : Reply} :
   exact Runs.native_iff (n := Module.methodTable.length + Module.functionTable.length + kind.offset)
     (name := kind.label) (op := .error kind) (by cases kind <;> rfl)
 
-theorem first_conversion {args : List Val} (bad : Runs sys (message i (args.headD .undef))
+theorem first_conversion {args : List Val} (bad : Runs sys (message m i (args.headD .undef))
     s (.error fault) t) :
     Runs sys (fields m i args) s (.error fault) t ∧
-      ∀ w, ¬Runs sys (message i (args.headD .undef)) s (.ok ()) w := by
+      ∀ w, ¬Runs sys (message m i (args.headD .undef)) s (.ok ()) w := by
   refine ⟨bad.aborted,?_⟩
   intro w ran
   cases (bad.deterministic ran).1

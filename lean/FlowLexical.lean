@@ -14,7 +14,7 @@ mutual
   def mentions (x : String) : Expr → Bool
     | .lit _ | .self | .newTarget | .privateName _ => false
     | .staticBlock body => inBlock x body
-    | .hasInstanceSymbol => x == "Symbol"
+    | .fixed w => x == w.base
     | .privateGet base _ | .privateIn _ base => mentions x base
     | .ident y => x == y
     | .arrow _ body _ | .function _ _ body _ | .method _ _ body => inBlock x body

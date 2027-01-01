@@ -43,7 +43,9 @@ theorem Runs.evalOperand {k : Operand → Action Val}
     apply target.thenDo
     exact step.aborted
 
-theorem Runs.modify (target : Runs sys (evaluate m lhs) s (.ok (.ref ref)) u)
+theorem Runs.modify {raw : Reference} {a : World}
+    (target : Runs sys (evaluate m lhs) s (.ok (.ref raw)) a)
+    (fixed : Runs sys (pin m raw) a (.ok ref) u)
     (read : Runs sys (Act.read m ref) u (.ok x) z)
     (strict : shortCircuit op x = none)
     (right : Runs sys (eval m rhs) z (.ok y) w)
@@ -53,22 +55,30 @@ theorem Runs.modify (target : Runs sys (evaluate m lhs) s (.ok (.ref ref)) u)
   refine Runs.evalOperand (k := fun r => compound m r op (eval m rhs))
     (by rw [evaluate]; rfl) target ?_
   rw [compound]
+  apply fixed.thenDo
   apply read.thenDo
   rw [replaceValue,strict]
-  exact right.thenDo ((Runs.lift result).thenDo write)
+  apply right.thenDo
+  rw [Coercion.binaryOp,result]
+  exact Runs.thenDo Runs.done write
 
-theorem Runs.skipWrite (target : Runs sys (evaluate m lhs) s (.ok (.ref ref)) u)
+theorem Runs.skipWrite {raw : Reference} {a : World}
+    (target : Runs sys (evaluate m lhs) s (.ok (.ref raw)) a)
+    (fixed : Runs sys (pin m raw) a (.ok ref) u)
     (read : Runs sys (Act.read m ref) u (.ok x) t)
     (skip : shortCircuit op x = some false) :
     Runs sys (eval m (.modify op lhs rhs)) s (.ok x) t := by
   refine Runs.evalOperand (k := fun r => compound m r op (eval m rhs))
     (by rw [evaluate]; rfl) target ?_
   rw [compound]
+  apply fixed.thenDo
   apply read.thenDo
   rw [replaceValue,skip]
   exact .done
 
-theorem Runs.logicalWrite (target : Runs sys (evaluate m lhs) s (.ok (.ref ref)) u)
+theorem Runs.logicalWrite {raw : Reference} {a : World}
+    (target : Runs sys (evaluate m lhs) s (.ok (.ref raw)) a)
+    (fixed : Runs sys (pin m raw) a (.ok ref) u)
     (read : Runs sys (Act.read m ref) u (.ok x) z)
     (take : shortCircuit op x = some true)
     (right : Runs sys (eval m rhs) z (.ok v) w)
@@ -77,11 +87,14 @@ theorem Runs.logicalWrite (target : Runs sys (evaluate m lhs) s (.ok (.ref ref))
   refine Runs.evalOperand (k := fun r => compound m r op (eval m rhs))
     (by rw [evaluate]; rfl) target ?_
   rw [compound]
+  apply fixed.thenDo
   apply read.thenDo
   rw [replaceValue,take]
   exact right.thenDo write
 
-theorem Runs.updateStep (target : Runs sys (evaluate m lhs) s (.ok (.ref ref)) u)
+theorem Runs.updateStep {raw : Reference} {a : World}
+    (target : Runs sys (evaluate m lhs) s (.ok (.ref raw)) a)
+    (fixed : Runs sys (pin m raw) a (.ok ref) u)
     (read : Runs sys (Act.read m ref) u (.ok x) z)
     (convert : numericValue x = some (.ok old))
     (computed : incremented b old = some (.ok new))
@@ -91,34 +104,44 @@ theorem Runs.updateStep (target : Runs sys (evaluate m lhs) s (.ok (.ref ref)) u
   refine Runs.evalOperand (k := fun r => update m r b keep)
     (by rw [evaluate]) target ?_
   rw [update]
+  apply fixed.thenDo
   apply read.thenDo
-  apply (Runs.lift convert).thenDo
+  rw [Coercion.numberOf,convert]
+  apply Runs.thenDo Runs.done
   apply (Runs.lift computed).thenDo
   cases out with
   | ok _ => exact write.thenDo .done
   | error _ => exact write.aborted
 
-theorem Runs.updateBig (target : Runs sys (evaluate m lhs) s (.ok (.ref ref)) u)
+theorem Runs.updateBig {raw : Reference} {a : World}
+    (target : Runs sys (evaluate m lhs) s (.ok (.ref raw)) a)
+    (fixed : Runs sys (pin m raw) a (.ok ref) u)
     {n : Int} (read : Runs sys (Act.read m ref) u (.ok (big n)) z)
     (write : Runs sys (Act.write m ref (big (if b then n+1 else n-1))) z (.ok v) t) :
     Runs sys (eval m (.update b keep lhs)) s
       (.ok (if keep then big n else big (if b then n+1 else n-1))) t :=
-  target.updateStep read rfl (incremented_big b n) write
+  target.updateStep fixed read rfl (incremented_big b n) write
 
-theorem Runs.updateGetterError (target : Runs sys (evaluate m lhs) s (.ok (.ref ref)) u)
+theorem Runs.updateGetterError {raw : Reference} {a : World}
+    (target : Runs sys (evaluate m lhs) s (.ok (.ref raw)) a)
+    (fixed : Runs sys (pin m raw) a (.ok ref) u)
     (read : Runs sys (Act.read m ref) u (.error err) t) :
     Runs sys (eval m (.update b keep lhs)) s (.error err) t := by
   refine Runs.evalOperand (k := fun r => update m r b keep)
     (by rw [evaluate]) target ?_
   rw [update]
+  apply fixed.thenDo
   exact read.aborted
 
-theorem Runs.symbolUpdate (target : Runs sys (evaluate m lhs) s (.ok (.ref ref)) u)
+theorem Runs.symbolUpdate {raw : Reference} {a : World}
+    (target : Runs sys (evaluate m lhs) s (.ok (.ref raw)) a)
+    (fixed : Runs sys (pin m raw) a (.ok ref) u)
     {i : Nat} (read : Runs sys (Act.read m ref) u (.ok (.symbol i)) t) :
     Runs sys (eval m (.update b keep lhs)) s (.error .typeError) t := by
   refine Runs.evalOperand (k := fun r => update m r b keep)
     (by rw [evaluate]) target ?_
   rw [update]
+  apply fixed.thenDo
   exact read.thenDo .done
 
 end JsProof.Flow

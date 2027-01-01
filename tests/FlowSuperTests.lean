@@ -266,9 +266,9 @@ theorem early_key :
     observe "function go(){return {[super.x](){}}}" =
       .parsedError := by kernel_rfl
 
-theorem unsupported_key :
-    observe "function go(){const a={f(){return super[{}]}};return a.f()}" =
-      .blocked "property key conversion" := by kernel_rfl
+theorem default_object_key :
+    observe "function go(){const a={f(){return super[{}]}};return a.f()===undefined}" =
+      .done (.ok (flag true)) := by kernel_rfl
 
 end JsProof.Flow.SuperTests
 
@@ -333,4 +333,4 @@ end JsProof.Flow.SuperTests
 #print axioms JsProof.Flow.SuperTests.dot_bad
 #print axioms JsProof.Flow.SuperTests.illegal_call
 #print axioms JsProof.Flow.SuperTests.early_key
-#print axioms JsProof.Flow.SuperTests.unsupported_key
+#print axioms JsProof.Flow.SuperTests.default_object_key

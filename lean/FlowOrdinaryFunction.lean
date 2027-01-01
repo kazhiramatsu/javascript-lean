@@ -47,13 +47,17 @@ def function (binding : Option String) (ps : List String) (body : List Stmt)
     (name : Option Values.Text) : Action Val :=
   .read fun s => .write (ordinary s binding ps body name) (Act.pure (.object s.heap.nodes.length))
 
-def displayName (kind : MethodKind) : Key → Option Values.Text
-  | .symbol _ => none
-  | .string units =>
+def propertyName : Key → Option Values.Text
+  | .symbol i =>
+    (WellKnown.decode i).map fun w => ascii ("[Symbol." ++ w.name ++ "]")
+  | .string units => some units
+
+def displayName (kind : MethodKind) (k : Key) : Option Values.Text :=
+  (propertyName k).map fun units =>
     match kind with
-    | .plain => some units
-    | .getter => some ([103,101,116,32] ++ units)
-    | .setter => some ([115,101,116,32] ++ units)
+    | .plain => units
+    | .getter => [103,101,116,32] ++ units
+    | .setter => [115,101,116,32] ++ units
 
 def method (s : World) (home : Nat) (k : Key) (kind : MethodKind) (ps : List String)
     (body : List Stmt) : World :=

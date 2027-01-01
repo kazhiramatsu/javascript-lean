@@ -1,9 +1,10 @@
 import FlowErrorCause
+import FlowCoercionMatch
 
 /-!
 Error.prototype.toString performs two effectful reads in order.
 No successful message lookup is assumed when the name fails. The
-pure codec covers strings, numbers, BigInts and the other primitives.
+two conversions also perform any user-defined primitive hooks.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -16,36 +17,33 @@ open Proxy (Agrees lift)
 variable {sys : Machine} {m : Module} {s t : World} {x : Val} {i : Nat} {k : Key}
   {op : Objects.Strings.Ops Slots} {call : Objects.Calls Slots} {fallback : Text} {r : Reply}
 
-def Readable (sys : Machine) (m : Module) (call : Objects.Calls Slots) (s : World)
+def Readable (sys : Machine) (m : Module) (op : Objects.Strings.Ops Slots)
+    (call : Objects.Calls Slots) (s : World)
     (i : Nat) (k : Key) : Prop :=
   Agrees sys (Act.readAt m i k) s (Objects.get call s.heap i k (.object i) s.heap.nodes.length) ∧
-  ∀ j h, Objects.get call s.heap i k (.object i) s.heap.nodes.length ≠ some (.normal (.object j),h)
+  ∀ v h, Objects.get call s.heap i k (.object i) s.heap.nodes.length = some (.normal v,h) →
+    Coercion.Ready sys m op.conversion op.toPrimitive {s with heap := h} (some .string) v
 
 def Ready (sys : Machine) (m : Module) (op : Objects.Strings.Ops Slots)
     (call : Objects.Calls Slots) (s : World) : Val → Prop
   | .object i =>
-    op.codec = codec ∧ Readable sys m call s i nameKey ∧
+    op.codec = codec ∧ Readable sys m op call s i nameKey ∧
     ∀ name h, Objects.ErrorText.field op call s.heap i nameKey defaultName = some (.normal name,h) →
-      Readable sys m call {s with heap := h} i messageKey
+      Readable sys m op call {s with heap := h} i messageKey
   | _ => True
 
-theorem render_agrees (same : op.codec = codec) (primitive : ∀ i, x ≠ .object i) :
-    Agrees sys (render x) s (Objects.Strings.toText op s.heap x) := by
+theorem render_agrees (same : op.codec = codec)
+    (ready : Coercion.Ready sys m op.conversion op.toPrimitive s (some .string) x) :
+    Agrees sys (render m x) s (Objects.Strings.toText op s.heap x) := by
   unfold Objects.Strings.toText
-  rw [same]
-  have start : Objects.Conversion.Exotic.run op.conversion op.toPrimitive s.heap
-      (some .string) x = some (.normal x,s.heap) := by
-    cases x with
-    | object i => exact False.elim (primitive i rfl)
-    | _ => rfl
-  unfold Objects.Strings.coerce render
-  rw [start]
-  dsimp only [Option.bind_eq_bind,Option.bind,Outcome.bind]
-  cases codec.asText x with
+  rw [same,render,Objects.Strings.coerce]
+  apply Agrees.chain (Coercion.agrees ready)
+  intro v h _
+  cases codec.asText v with
   | none => exact Agrees.stops _
   | some c => exact Runs.done
 
-theorem field_agrees (same : op.codec = codec) (read : Readable sys m call s i k) :
+theorem field_agrees (same : op.codec = codec) (read : Readable sys m op call s i k) :
     Agrees sys (field m i k fallback) s (Objects.ErrorText.field op call s.heap i k fallback) := by
   unfold field Objects.ErrorText.field
   apply Agrees.chain read.1
@@ -53,11 +51,10 @@ theorem field_agrees (same : op.codec = codec) (read : Readable sys m call s i k
   by_cases absent : v = .undef
   · subst v; exact Runs.done
   · rw [ite_eq_right absent,ite_eq_right absent]
-    apply render_agrees same
-    intro j eq; cases eq; exact read.2 j _ hit
+    exact render_agrees same (read.2 v h hit)
 
 theorem finish_agrees {name : Text} (same : op.codec = codec)
-    (read : Readable sys m call s i messageKey) :
+    (read : Readable sys m op call s i messageKey) :
     Agrees sys (Act.bind (field m i messageKey []) fun msg =>
       let result := Objects.ErrorText.join name msg
       if Objects.Strings.allowed result then Act.pure (text result)

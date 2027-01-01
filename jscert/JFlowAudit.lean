@@ -1,6 +1,7 @@
 import JFlowOrdinary
 import JFlowFinally
 import JFlowSource
+import JFlowSymbols
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -17,3 +18,7 @@ import JFlowSource
 #print axioms JsProof.JSCert.FlowBridge.throw_twice
 #print axioms JsProof.JSCert.FlowBridge.bound_throw
 #print axioms JsProof.JSCert.FlowBridge.three_way
+#print axioms JsProof.JSCert.FlowBridge.symbol_table
+#print axioms JsProof.JSCert.FlowBridge.method_description
+#print axioms JsProof.JSCert.FlowBridge.key_identity
+#print axioms JsProof.JSCert.FlowBridge.fresh_symbol

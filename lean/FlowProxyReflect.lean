@@ -36,14 +36,14 @@ def reflect (m : Module) (method : ReflectMethod) (args : List Val) : Action Val
     let target : Val := .object i
     let extra := args.tail.tail
     match method with
-    | .read => bind (Act.toKey y) fun k => read m i k (extra.headD target)
-    | .write => bind (Act.toKey y) fun k =>
+    | .read => bind (Act.toKey m y) fun k => read m i k (extra.headD target)
+    | .write => bind (Act.toKey m y) fun k =>
       write m i k (extra.headD .undef) (extra.tail.headD target) false
-    | .has => bind (Act.toKey y) (has m i)
-    | .remove => bind (Act.toKey y) fun k => remove m i k false
+    | .has => bind (Act.toKey m y) (has m i)
+    | .remove => bind (Act.toKey m y) fun k => remove m i k false
     | .keys => bind (keys m i) (keyArray m)
-    | .own => bind (Act.toKey y) fun k => bind (own m i k) Defs.reify
-    | .define => bind (Act.toKey y) fun k =>
+    | .own => bind (Act.toKey m y) fun k => bind (own m i k) Defs.reify
+    | .define => bind (Act.toKey m y) fun k =>
       bind (Defs.toFields m (extra.headD .undef)) fun d =>
         bind (define m i k d) fun b => pure (flag b)
     | .getProto => prototype m i

@@ -42,7 +42,7 @@ theorem tick_ok (cs : Contracts) (id j : Nat) : CallableMeets m cs id (tick id j
     (x := "n") (i := j) rfl ok.valid ok.value (big (n+1))
   refine ⟨ok.fresh,_,found,.ok (big (n+1)),_,Runs.returned
     (Runs.updateBig (b := true) (keep := false) (lhs := .ident "n")
-      (ref := .localVar "n") .done (n := n) read write),?_⟩
+      (raw := .localVar "n") .done .done (n := n) read write),?_⟩
   intro k other
   have same := Option.some.inj (ok.value.symm.trans other.value)
   cases same

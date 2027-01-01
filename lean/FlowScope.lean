@@ -80,8 +80,8 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     match e with
     | .lit _ | .self | .newTarget => return ()
     | .ident name => reference name false env
-    | .hasInstanceSymbol =>
-      if env.any (fun p => p.1 == "Symbol") then reference "Symbol" false env
+    | .fixed w =>
+      if env.any (fun p => p.1 == w.base) then reference w.base false env
     | .privateGet base x | .privateIn x base =>
       reference ("#" ++ x) false env
       visit base
@@ -164,12 +164,12 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .update _ _ lhs =>
       match lhs with
       | .ident name => reference name true env
-      | .get .. | .index .. | .superGet .. | .privateGet .. | .hasInstanceSymbol => visit lhs
+      | .get .. | .index .. | .superGet .. | .privateGet .. | .fixed _ => visit lhs
       | _ => reject "flow-write" "invalid update target"
     | .assign lhs rhs | .modify _ lhs rhs =>
       match lhs with
       | .ident name => reference name true env
-      | .get .. | .index .. | .superGet .. | .privateGet .. | .hasInstanceSymbol => visit lhs
+      | .get .. | .index .. | .superGet .. | .privateGet .. | .fixed _ => visit lhs
       | _ => reject "flow-write" "invalid assignment target"
       visit rhs
 

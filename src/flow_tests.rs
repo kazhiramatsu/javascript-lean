@@ -311,6 +311,22 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
             include_str!("../tests/FlowErrorSurfaceTests.lean"),
         ),
         (
+            "FlowCoercionTests",
+            include_str!("../tests/FlowCoercionTests.lean"),
+        ),
+        (
+            "FlowObjectTagTests",
+            include_str!("../tests/FlowObjectTagTests.lean"),
+        ),
+        (
+            "FlowCoercionMathTests",
+            include_str!("../tests/FlowCoercionMathTests.lean"),
+        ),
+        (
+            "FlowCoercionKeyTests",
+            include_str!("../tests/FlowCoercionKeyTests.lean"),
+        ),
+        (
             "FlowDescriptorTests",
             include_str!("../tests/FlowDescriptorTests.lean"),
         ),

@@ -27,7 +27,7 @@ def deleteAt (m : Module) (i : Nat) (k : Key) : Action Val :=
 def deleteMember (m : Module) (base raw : Val) : Action Val :=
   match base with
   | .primitive .null | .primitive .undef => stop .typeError
-  | _ => bind (toKey raw) fun k =>
+  | _ => bind (toKey m raw) fun k =>
     match base with
     | .object i => deleteAt m i k
     | .primitive (.text s) =>

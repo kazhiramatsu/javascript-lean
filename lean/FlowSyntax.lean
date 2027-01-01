@@ -8,14 +8,81 @@ namespace JsProof.Flow
 abbrev Val := Objects.Value
 abbrev Key := Objects.Key
 
-/-- Identity shared with the Test262 well-known symbol table. -/
-def hasInstanceKey : Key := .symbol 2
-
 def big (x : Int) : Val := .primitive (.big x)
 def flag (x : Bool) : Val := .primitive (.flag x)
 def num (x : Nat) : Val := .primitive (.number (.ofNat x))
 def text (xs : Values.Text) : Val := .primitive (.text xs)
 def key (name : String) : Key := .string ((bytes name).map Char.toNat)
+
+/-- Exactly the symbols whose implicit uses are represented in the
+source realm. The JSCert bridge checks their Test262 names and identities. -/
+inductive WellKnown where
+  | hasInstance | toPrimitive | toStringTag
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+def WellKnown.name : WellKnown → String
+  | .hasInstance => "hasInstance"
+  | .toPrimitive => "toPrimitive"
+  | .toStringTag => "toStringTag"
+
+def WellKnown.id : WellKnown → Nat
+  | .hasInstance => 2
+  | .toPrimitive => 11
+  | .toStringTag => 0
+
+def WellKnown.decode : Nat → Option WellKnown
+  | 2 => some .hasInstance
+  | 11 => some .toPrimitive
+  | 0 => some .toStringTag
+  | _ => none
+
+theorem WellKnown.decoded (w : WellKnown) : decode w.id = some w := by
+  cases w <;> rfl
+
+def WellKnown.property (w : WellKnown) := key w.name
+
+def WellKnown.read (k : Key) : Option WellKnown :=
+  if k = property .hasInstance then some .hasInstance
+  else if k = property .toPrimitive then some .toPrimitive
+  else if k = property .toStringTag then some .toStringTag
+  else none
+
+def WellKnown.identity (w : WellKnown) : Key := .symbol w.id
+
+def hasInstanceKey := WellKnown.hasInstance.identity
+def primitiveKey := WellKnown.toPrimitive.identity
+def tagKey := WellKnown.toStringTag.identity
+
+theorem WellKnown.recognized (w : WellKnown) : read w.property = some w := by
+  cases w <;> rfl
+
+/-- The immutable data descriptors exposed by the source reader. -/
+inductive Fixed where
+  | symbol (sym : WellKnown)
+  | objectPrototype
+  | arrayPrototype
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+def Fixed.base : Fixed → String
+  | .symbol _ => "Symbol"
+  | .objectPrototype => "Object"
+  | .arrayPrototype => "Array"
+
+def Fixed.property : Fixed → Key
+  | .symbol w => w.property
+  | .objectPrototype | .arrayPrototype => key "prototype"
+
+def Fixed.read (base : String) (k : Key) : Option Fixed :=
+  match base with
+  | "Symbol" => (WellKnown.read k).map .symbol
+  | "Object" => if k = key "prototype" then some .objectPrototype else none
+  | "Array" => if k = key "prototype" then some .arrayPrototype else none
+  | _ => none
+
+theorem Fixed.recognized (p : Fixed) : read p.base p.property = some p := by
+  cases p with
+  | symbol w => cases w <;> rfl
+  | _ => rfl
 
 def keyValue : Key → Val
   | .string v => text v
@@ -137,7 +204,7 @@ mutual
     | privateIn (name : String) (rhs : Expr)
     | hasKey (lhs rhs : Expr)
     | instanceOf (lhs rhs : Expr)
-    | hasInstanceSymbol
+    | fixed (p : Fixed)
     | staticBlock (body : List Stmt)
     /-- Constructor code is distinct from ordinary methods. The ordered
     elements carry staticness, a key expression and a method or initializer. -/

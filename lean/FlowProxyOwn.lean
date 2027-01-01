@@ -39,6 +39,10 @@ def ownDirect (m : Module) (k : Key) (i : Nat) : Action (Option Descriptor) :=
         if diagnostics s.heap i k then .blocked "error diagnostic"
         else onNode i fun _ o => Act.pure (o.own k)
       | none => Transfer.inspect m i (·.own k)
+  else if i = 0 then
+    match Module.objectMethod m k with
+    | some f => Act.pure (some (.data (.object f) true false true))
+    | none => .blocked "intrinsic property"
   else .blocked "intrinsic property"
 
 def missing (target : Nat) : Option Descriptor → Action (Option Descriptor)

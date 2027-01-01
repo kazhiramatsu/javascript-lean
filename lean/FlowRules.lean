@@ -52,7 +52,9 @@ theorem Runs.binary {op : Binary} {e f : Expr} {x y z : Val}
   apply left.thenDo
   apply Runs.rvalue
   rw [combine,strict]
-  exact right.thenDo (.lift result)
+  apply right.thenDo
+  rw [Coercion.binaryOp,result]
+  exact .done
 
 theorem Runs.returned {e : Expr} {v : Val} {rest : List Stmt}
     (value : Runs sys (eval m e) s (.ok v) t) :

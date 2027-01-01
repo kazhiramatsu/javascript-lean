@@ -86,14 +86,14 @@ theorem Own.keepBarrier (slot : Own m h i o k d) (next : Descriptor)
 theorem Runs.readReference
     (step : Runs sys (Act.readAt m i k) s r t) :
     Runs sys (Act.read m (.member (.object i) (keyValue k))) s r t := by
-  change Runs sys (Act.member (.object i) (keyValue k) (Act.readAt m)) _ _ _
+  change Runs sys (Act.member m (.object i) (keyValue k) (Act.readAt m)) _ _ _
   rw [Act.member,staticKey]
   exact step
 
 theorem Runs.writeReference
     (step : Runs sys (Act.writeAt m i k v) s r t) :
     Runs sys (Act.write m (.member (.object i) (keyValue k)) v) s r t := by
-  change Runs sys (Act.member (.object i) (keyValue k) (fun i k => Act.writeAt m i k v)) _ _ _
+  change Runs sys (Act.member m (.object i) (keyValue k) (fun i k => Act.writeAt m i k v)) _ _ _
   rw [Act.member,staticKey]
   exact step
 
@@ -120,8 +120,9 @@ theorem Runs.fixedString {xs : Values.Text} (result : Act.stringOwn xs k = some 
     (v : Val) :
     Runs sys (Act.read m (.member (text xs) (keyValue k))) s (.ok x) s ∧
     Runs sys (Act.write m (.member (text xs) (keyValue k)) v) s (.error .typeError) s := by
-  rw [text,Act.read,Act.write,Act.stringMember,Act.stringMember,staticKey]
-  simp only [Option.bind,result]
+  rw [text,Act.read,Act.write,Act.stringMember,Act.stringMember,Act.toKey,staticKey]
+  dsimp only [Act.bind,Act.pure,Plan.bind]
+  rw [result]
   exact ⟨.done,.done⟩
 
 end JsProof.Flow

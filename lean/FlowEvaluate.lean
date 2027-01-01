@@ -30,7 +30,7 @@ def Operand.delete (m : Module) : Operand → Action Val
   | .value _ => Act.pure (flag true)
   | .ref (.member base raw) => Act.deleteMember m base raw
   | .ref (.localVar _) => .blocked "unqualified delete"
-  | .ref .hasInstanceSymbol => Act.stop .typeError
+  | .ref (.fixed _) => Act.stop .typeError
   | .ref (.inherited ..) => Act.stop .referenceError
   | .ref (.hidden ..) => .blocked "delete of a private reference"
 
@@ -59,11 +59,11 @@ def force (m : Module) (p : Action Operand) : Action Val :=
 def rvalue (p : Action Val) : Action Operand :=
   Act.bind p fun v => Act.pure (.value v)
 
-def combine (op : Binary) (x : Val) (rhs : Action Val) : Action Val :=
+def combine (m : Module) (op : Binary) (x : Val) (rhs : Action Val) : Action Val :=
   match shortCircuit op x with
   | some false => Act.pure x
   | some true => rhs
-  | none => Act.bind rhs fun y => Act.lift "binary conversion" (primitiveBinary op x y)
+  | none => Act.bind rhs fun y => Coercion.binaryOp m op x y
 
 def assignment (m : Module) (ref : Operand) (rhs : Action Val) : Action Val :=
   match ref with
@@ -79,19 +79,35 @@ def replaceValue (m : Module) (r : Reference) (op : Binary) (x : Val)
   | some true => Act.bind rhs (Act.write m r)
   | none =>
     Act.bind rhs fun y =>
-      Act.bind (Act.lift "binary conversion" (primitiveBinary op x y)) (Act.write m r)
+      Act.bind (Coercion.binaryOp m op x y) (Act.write m r)
+
+/-- GetValue retains the converted [[ReferencedName]] for PutValue.
+Only a read-modify-write operation needs to carry the revised reference.
+The nullish-base test precedes any user conversion. -/
+def pin (m : Module) (ref : Reference) : Action Reference :=
+  match ref with
+  | .member base (.object j) =>
+    if nullish base then Act.stop .typeError
+    else Act.bind (Act.toKey m (.object j)) fun k =>
+      Act.pure (.member base (keyValue k))
+  | .inherited base (.object j) receiver =>
+    if nullish base then Act.stop .typeError
+    else Act.bind (Act.toKey m (.object j)) fun k =>
+      Act.pure (.inherited base (keyValue k) receiver)
+  | _ => Act.pure ref
 
 def compound (m : Module) (ref : Operand) (op : Binary) (rhs : Action Val) : Action Val :=
   match ref with
   | .value _ => .blocked "invalid compound assignment target"
-  | .ref r => Act.bind (Act.read m r) fun x => replaceValue m r op x rhs
+  | .ref raw => Act.bind (pin m raw) fun r =>
+    Act.bind (Act.read m r) fun x => replaceValue m r op x rhs
 
 def update (m : Module) (ref : Operand) (increment returnOld : Bool) : Action Val :=
   match ref with
   | .value _ => .blocked "invalid update target"
-  | .ref r =>
+  | .ref raw => Act.bind (pin m raw) fun r =>
     Act.bind (Act.read m r) fun x =>
-      Act.bind (Act.lift "update conversion" (numericValue x)) fun old =>
+      Act.bind (Coercion.numberOf m x) fun old =>
         Act.bind (Act.lift "update arithmetic" (incremented increment old)) fun new =>
           Act.bind (Act.write m r new) fun _ =>
             Act.pure (if returnOld then old else new)
@@ -155,18 +171,14 @@ def checkArray (m : Module) (args : Action (List Val)) : Action Val :=
     | some (some v) => callTarget m (.ref (.member v (keyValue (key "isArray")))) args
 
 /-- A computed property key becomes available before evaluating the field.
-Only a syntactically anonymous definition receives the name. Symbol
-descriptions are outside this heap model, so their inferred name stays unknown. -/
+Only a syntactically anonymous definition receives the name. Well-known
+symbols use their description surrounded by brackets. -/
 def fieldValue (home : Nat) (k : Key) (e : Expr) (ordinary : Action Val) : Action Val :=
   match e with
   | .arrow params body none =>
-    match k with
-    | .string name => Closure.create params body (some name)
-    | .symbol _ => ordinary
+    Closure.create params body (Closure.propertyName k)
   | .function none params body none =>
-    match k with
-    | .string name => Closure.function none params body (some name)
-    | .symbol _ => ordinary
+    Closure.function none params body (Closure.propertyName k)
   | .method kind ps body => Closure.createMethod home k kind ps body
   | _ => ordinary
 
@@ -188,11 +200,11 @@ mutual
     | .instanceOf lhs rhs =>
       Act.bind (force m (evaluate m lhs)) fun subject =>
       Act.bind (force m (evaluate m rhs)) fun ctor => rvalue (Instance.test subject ctor)
-    | .hasInstanceSymbol => Act.bind (Instance.symbol m) fun ref => Act.pure (.ref ref)
+    | .fixed w => Act.bind (Instance.fixed m w) fun ref => Act.pure (.ref ref)
     | .hasKey lhs rhs =>
       Act.bind (force m (evaluate m lhs)) fun raw =>
       Act.bind (force m (evaluate m rhs)) fun
-        | .object i => rvalue (Act.bind (Act.toKey raw) (Proxy.has m i))
+        | .object i => rvalue (Act.bind (Act.toKey m raw) (Proxy.has m i))
         | _ => Act.stop .typeError
     | .privateIn name rhs =>
       Act.bind (force m (evaluate m rhs)) fun v =>
@@ -215,10 +227,10 @@ mutual
         .read fun t => Act.pure (.value (Module.typeOf m t.heap x))
     | .unary op e =>
       Act.bind (force m (evaluate m e)) fun x =>
-        rvalue (Act.lift "unary conversion" (primitiveUnary op x))
+        rvalue (Coercion.unaryOp m op x)
     | .binary op a b =>
       Act.bind (force m (evaluate m a)) fun x =>
-        rvalue (combine op x (force m (evaluate m b)))
+        rvalue (combine m op x (force m (evaluate m b)))
     | .choose test yes no =>
       Act.bind (force m (evaluate m test)) fun x =>
         rvalue (force m (if truth x then evaluate m yes else evaluate m no))
@@ -295,7 +307,7 @@ mutual
         Act.bind (Act.installProto m id v) fun _ => members m id xs
     | (some name,e) :: xs =>
       Act.bind (force m (evaluate m name)) fun raw =>
-        Act.bind (Act.toKey raw) fun k =>
+        Act.bind (Act.toKey m raw) fun k =>
           Act.bind (fieldExpr m id k (force m (evaluate m e)) e) fun v =>
             Act.bind (installField id k e v) fun _ => members m id xs
   termination_by structural xs => xs

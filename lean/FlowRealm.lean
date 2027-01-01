@@ -219,12 +219,12 @@ def methodTable : List (String × Method) :=
 
 inductive Native where
   | array (method : Method)
-  | call | apply | bind | functionProto | hasInstance | isError | errorString
+  | call | apply | bind | functionProto | hasInstance | isError | errorString | objectString | objectValue
   | error (kind : ErrorKind)
   deriving Repr, DecidableEq
 
 def Native.arity : Native → Nat
-  | .functionProto | .errorString => 0
+  | .functionProto | .errorString | .objectString | .objectValue => 0
   | .apply => 2
   | _ => 1
 
@@ -232,7 +232,8 @@ def asNative (p : String × Method) : String × Native := (p.1,.array p.2)
 
 def functionTable : List (String × Native) := [("call",.call),("apply",.apply),("bind",.bind),
   ("",.functionProto),("[Symbol.hasInstance]",.hasInstance),
-  ("toString",.errorString),("isError",.isError)]
+  ("toString",.errorString),("isError",.isError),
+  ("toString",.objectString),("valueOf",.objectValue)]
 
 def nativeTable := methodTable.map asNative ++ functionTable ++
   ErrorKind.all.map (fun k => (k.label,Native.error k))
@@ -264,6 +265,11 @@ def errorString (m : Module) := builtin m (methodTable.length + 5)
 
 def isErrorMethod (m : Module) := builtin m (methodTable.length + 6)
 
+def objectMethod (m : Module) (k : Key) : Option Nat :=
+  if k = key "toString" then some (builtin m (methodTable.length + 7))
+  else if k = key "valueOf" then some (builtin m (methodTable.length + 8))
+  else none
+
 def errorProto (m : Module) (kind : ErrorKind) :=
   m.length + nativeTable.length + m.length + 1 + kind.offset
 
@@ -281,6 +287,11 @@ def errorPrototype (m : Module) (k : ErrorKind) : Objects.Object :=
 
 def arrayProto (m : Module) :=
   m.length + nativeTable.length + m.length + 1 + ErrorKind.all.length
+
+def fixedValue (m : Module) : Fixed → Val
+  | .symbol w => keyValue w.identity
+  | .objectPrototype => .object 0
+  | .arrayPrototype => .object (arrayProto m)
 
 def functionObject (prototypeId : Nat) : Objects.Object :=
   {prototype := some 0, properties :=

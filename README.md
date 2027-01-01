@@ -108,6 +108,12 @@ catches the wrapper. Its [proof](examples/flow/WrapFailure.lean) checks
 both identities, both error brands, the cause descriptor and the original
 argument. It makes no assumption about an engine's diagnostic text.
 
+In [keyedInput](examples/flow/keyedinput.mjs), a user-defined
+`Symbol.toPrimitive` hook observes a right-hand-side write. The
+[proof](examples/flow/KeyedInput.lean) shows that the conversion runs
+after that write and preserves the symbol it returns as a property key.
+It covers every argument list in the initial realm.
+
 The [counter proof](examples/flow/Counter.lean) follows an escaping
 [arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
 call returns the next value. The result covers any finite sequence of

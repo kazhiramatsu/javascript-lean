@@ -35,7 +35,7 @@ def install (m : Module) (i : Nat) (k : Key) (d : Fields) : Action Val :=
 
 def one (m : Module) (target raw attrs : Val) : Action Val :=
   match target with
-  | .object i => bind (Act.toKey raw) fun k => bind (toFields m attrs) (install m i k)
+  | .object i => bind (Act.toKey m raw) fun k => bind (toFields m attrs) (install m i k)
   | _ => Act.stop .typeError
 
 def collect (m : Module) (src : Nat) : List Key → Action Entries
@@ -57,10 +57,8 @@ def many (m : Module) (target props : Val) : Action Val :=
   | _ => Act.stop .typeError
 
 def descriptor (m : Module) (target raw : Val) : Action Val :=
-  bind (source target) fun i => bind (Act.toKey raw) fun k =>
-    if (i = 0 && Act.intrinsic k) || (i = Module.arrayProto m && Act.arrayIntrinsic k) then
-      .blocked "intrinsic property"
-    else bind (Proxy.own m i k) reify
+  bind (source target) fun i => bind (Act.toKey m raw) fun k =>
+    bind (Proxy.own m i k) reify
 
 def gather (m : Module) (src out : Nat) : List Key → Action Val
   | [] => pure (.object out)

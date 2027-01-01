@@ -2,6 +2,7 @@ import FlowCallback
 import FlowBind
 import FlowInstance
 import FlowErrors
+import FlowObjectMethods
 import FlowForwardProgram
 
 /-! Source programs and the Test262 interpreter share the forwarding
@@ -26,6 +27,8 @@ def Module.Native.execute (m : Module) (op : Native) (receiver : Val) (args : Li
   | .functionProto => Act.pure .undef
   | .isError => .read fun s => Act.pure (flag (Errors.tagged s.heap (args.headD .undef)))
   | .errorString => Errors.display m receiver
+  | .objectString => ObjectMethods.stringify m receiver
+  | .objectValue => ObjectMethods.valueOf receiver
   | .error k => Errors.construct m k (errorId m k) args
   | .hasInstance => Instance.ordinary m receiver (args.headD .undef)
   | .bind => Binding.run m (args.headD .undef) args.tail receiver

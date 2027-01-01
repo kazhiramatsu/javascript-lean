@@ -100,7 +100,7 @@ theorem Stable.own (m : Module) (i : Nat) (d : Objects.Descriptor) :
 
 theorem Stable.miss (m : Module) (s : World) (i : Nat) (key : Key) :
     StableAt m s (Act.readMissing m s i key) := by
-  unfold Act.readMissing
+  unfold Act.readMissing Act.rootMethod
   repeat' first | exact StableAt.done | exact StableAt.blocked | split
 
 theorem Stable.extra (m : Module) (s : World) (i : Nat) (key : Key) :

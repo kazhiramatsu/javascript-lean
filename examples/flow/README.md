@@ -217,7 +217,7 @@ The [agreement proof](../../lean/FlowSuperAgreement.lean) relates these
 references to the Test262 operators for a corresponding key computation
 on the same input heap. It covers deletion before conversion and failure
 of a write through a null base after the right-hand side. Some exotic
-receivers and conversion of object keys remain unsupported.
+receivers remain outside this model.
 
 Two [regressions](../../tests/FlowSuperTests.lean) change the home
 prototype during the right-hand side. In `rhs_base` Flow uses the
@@ -285,8 +285,8 @@ current heap and invoking getters and callbacks are distinct steps.
 [Array updates](../../lean/FlowArrayStore.lean) include partial deletion
 on a failed length reduction. An inherited writable method can be
 shadowed even if the inherited value is opaque. A constructor getter
-runs before the first element is visited. Custom species, unmodeled built-ins and
-implicit calls for object coercion block execution when needed.
+runs before the first element is visited. Custom species, unmodeled built-ins
+and effectful conversion of an array length still block execution.
 
 [`Callback.execute_iff`](../../lean/FlowCallbackAgreement.lean) compares
 finite executions with the Test262 array callback model in both
@@ -758,9 +758,45 @@ nor a proxy wrapper transfer it.
 The [surface controls](../../tests/FlowErrorSurfaceTests.lean) block an
 observation of an implicit diagnostic message, a host stack or the full
 key set of an error. This includes lookup through another object's
-prototype. A programmer-supplied message is observable. Message conversion
-currently supports primitive values. `AggregateError` and `SuppressedError`
+prototype. Message conversion can run a user hook, install a cause or
+throw before the options lookup. `AggregateError` and `SuppressedError`
 need separate constructors.
+
+## User-defined conversion
+
+[KeyedInput](keyedinput.mjs) evaluates a computed assignment whose right
+side updates `record.order`. The [proof](KeyedInput.lean) checks the
+final order string and two distinct property slots for every receiver
+and argument list in the initial realm. The symbol slot contains the
+unchanged input. There is no string slot named `Symbol(Symbol.toStringTag)`.
+
+[ToPrimitive](../../lean/FlowCoercion.lean) obtains the well-known hook
+before it tries the ordinary methods. The hook receives one of
+`"default"`, `"string"` and `"number"`. An object returned by the hook
+raises a TypeError. In the ordinary fallback an object result advances
+to the other method in the heap left by the call. A string hint tries
+`toString` first. The other hints try `valueOf` first.
+
+The [agreement theorem](../../lean/FlowCoercionMatch.lean) connects the
+machine with [the Test262 conversion relation](../../lean/ObjectExoticPrimitive.lean)
+for matching observations of lookup, callability and invocation. A
+separate [invariant](../../lean/FlowCoercionInvariant.lean) excludes
+an object result for every finite normal conversion without assuming
+anything about the return values of user functions.
+
+A [property key](../../lean/FlowCoercionKey.lean) preserves symbol identity.
+A simple assignment delays conversion until after the right side. An update
+or compound assignment keeps the [converted reference](../../lean/FlowCoercionReference.lean)
+for the write. The engine comparison records a second conversion separately
+for three exact programs, including a key that changes on each call.
+
+The source reader resolves `Object.prototype`, `Array.prototype`,
+`Symbol.toPrimitive`, `Symbol.toStringTag` and `Symbol.hasInstance` after
+checking for shadowing and uninitialized local bindings. The
+[object tag](../../lean/FlowObjectTagMatch.lean) checks the array brand
+before the observable tag lookup. A revoked proxy fails at that first step.
+A string-valued getter can override the tag. A different value leaves the
+original tag in place.
 
 ## Scope
 
@@ -769,7 +805,7 @@ parameters, ordinary function expressions, expression and block arrows,
 optional named exports, block-scoped `let` and `const`,
 single-statement and braced control flow, ordinary calls through values, `this`,
 `new`, `new.target`, `Reflect.construct`, local class declarations and expressions,
-`instanceof`, `Symbol.hasInstance`, `key in obj`, `#x in obj`, public and private methods, fields and accessors, static blocks,
+`instanceof`, the three well-known symbols above, `key in obj`, `#x in obj`, public and private methods, fields and accessors, static blocks,
 `super()` in derived constructors, `super.x` and `super[k]` inside methods, data record literals
 (including shorthand, computed keys, concise methods, getters, setters and a prototype setter), property
 reads, `delete`, simple and compound assignments, prefix and postfix updates,
@@ -801,9 +837,9 @@ the earlier writes. Defining built-in descriptors and inspecting every key
 of the realm's prototype are outside this profile.
 
 A missing semantics rule blocks the computation. It cannot count as a JS
-throw or as successful verification. Examples include conversion hooks on
-objects, most intrinsic properties, primitive boxing beyond String
-length and indexed code-unit hits, and implicit error diagnostics. Setting a class constructor's parent directly
+throw or as successful verification. Examples include the inherited array
+string conversion, most intrinsic properties, exposing a primitive wrapper
+as an object, and implicit error diagnostics. Setting a class constructor's parent directly
 to Object.prototype is also outside this model. Nested function declarations,
 mutable exports, re-exports,
 dynamic imports, promises,

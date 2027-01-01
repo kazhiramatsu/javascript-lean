@@ -52,13 +52,13 @@ def test (subject : Val) : Val → Action Val
   | .object ctor => .send (.instanceCheck ctor subject)
   | _ => Act.stop .typeError
 
-/-- Only this immutable well-known property has a source shortcut.
+/-- Only immutable intrinsic properties have source shortcuts.
 A local binding (including an uninitialized one) takes precedence. -/
-def symbol (m : Module) : Action Reference :=
+def fixed (m : Module) (w : Fixed) : Action Reference :=
   .read fun s =>
-    match Module.reference m s "Symbol" with
-    | none => Act.pure .hasInstanceSymbol
+    match Module.reference m s w.base with
+    | none => Act.pure (.fixed w)
     | some none => Act.stop .referenceError
-    | some (some v) => Act.pure (.member v (keyValue (key "hasInstance")))
+    | some (some v) => Act.pure (.member v (keyValue w.property))
 
 end JsProof.Flow.Instance
