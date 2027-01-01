@@ -263,10 +263,45 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **18,115 files** (35,923 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **20,444 files** (40,551 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `classReturn` | 24 | 48 |
+| `classBindings` | 25 | 50 |
+| `classPrivateEval` | 20 | 40 |
+| `argumentCalls` | 110 | 220 |
+| `asyncArgumentCalls` | 60 | 120 |
+| `asyncReturned` | 66 | 132 |
+| `asyncYieldStar` | 72 | 144 |
+| `generatorMethod` | 68 | 127 |
+| `intrinsicVerify` | 130 | 260 |
+| `intrinsicIntegrity` | 74 | 148 |
+| `intrinsicPresence` | 42 | 84 |
+| `ownCheck` | 100 | 200 |
+| `temporalTypes` | 48 | 96 |
+| `classFresh` | 36 | 72 |
+| `classFactory` | 28 | 42 |
+| `classFactoryRealm` | 10 | 13 |
+| `classStampLog` | 3 | 6 |
+| `classStamp` | 33 | 66 |
+| `computedAbrupt` | 29 | 58 |
+| `computedYield` | 9 | 18 |
+| `temporalFrom` | 32 | 64 |
+| `temporalMoveDate` | 108 | 216 |
+| `temporalMoveTime` | 108 | 216 |
+| `temporalMoveZoned` | 108 | 216 |
+| `temporalMoveMonth` | 74 | 148 |
+| `temporalCycle` | 52 | 104 |
+| `temporalYear` | 132 | 264 |
+| `asyncClassAll` | 120 | 240 |
+| `asyncPromiseIter` | 100 | 200 |
+| `asyncReject` | 84 | 168 |
+| `asyncPromiseMethod` | 48 | 96 |
+| `asyncPromiseSequence` | 10 | 20 |
+| `intrinsicOwn` | 203 | 406 |
+| `temporalGetter` | 99 | 198 |
+| `intrinsicType` | 64 | 128 |
 | `classElements` | 64 | 128 |
 | `classForbidden` | 50 | 50 |
 | `classGrammar` | 38 | 76 |

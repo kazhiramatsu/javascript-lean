@@ -3,9 +3,149 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 18115,
-    "variants": 35923,
+    "files": 20444,
+    "variants": 40551,
     "profiles": {
+      "classReturn": {
+        "files": 24,
+        "variants": 48
+      },
+      "classBindings": {
+        "files": 25,
+        "variants": 50
+      },
+      "classPrivateEval": {
+        "files": 20,
+        "variants": 40
+      },
+      "argumentCalls": {
+        "files": 110,
+        "variants": 220
+      },
+      "asyncArgumentCalls": {
+        "files": 60,
+        "variants": 120
+      },
+      "asyncReturned": {
+        "files": 66,
+        "variants": 132
+      },
+      "asyncYieldStar": {
+        "files": 72,
+        "variants": 144
+      },
+      "generatorMethod": {
+        "files": 68,
+        "variants": 127
+      },
+      "intrinsicVerify": {
+        "files": 130,
+        "variants": 260
+      },
+      "intrinsicIntegrity": {
+        "files": 74,
+        "variants": 148
+      },
+      "intrinsicPresence": {
+        "files": 42,
+        "variants": 84
+      },
+      "ownCheck": {
+        "files": 100,
+        "variants": 200
+      },
+      "temporalTypes": {
+        "files": 48,
+        "variants": 96
+      },
+      "classFresh": {
+        "files": 36,
+        "variants": 72
+      },
+      "classFactory": {
+        "files": 28,
+        "variants": 42
+      },
+      "classFactoryRealm": {
+        "files": 10,
+        "variants": 13
+      },
+      "classStampLog": {
+        "files": 3,
+        "variants": 6
+      },
+      "classStamp": {
+        "files": 33,
+        "variants": 66
+      },
+      "computedAbrupt": {
+        "files": 29,
+        "variants": 58
+      },
+      "computedYield": {
+        "files": 9,
+        "variants": 18
+      },
+      "temporalFrom": {
+        "files": 32,
+        "variants": 64
+      },
+      "temporalMoveDate": {
+        "files": 108,
+        "variants": 216
+      },
+      "temporalMoveTime": {
+        "files": 108,
+        "variants": 216
+      },
+      "temporalMoveZoned": {
+        "files": 108,
+        "variants": 216
+      },
+      "temporalMoveMonth": {
+        "files": 74,
+        "variants": 148
+      },
+      "temporalCycle": {
+        "files": 52,
+        "variants": 104
+      },
+      "temporalYear": {
+        "files": 132,
+        "variants": 264
+      },
+      "asyncClassAll": {
+        "files": 120,
+        "variants": 240
+      },
+      "asyncPromiseIter": {
+        "files": 100,
+        "variants": 200
+      },
+      "asyncReject": {
+        "files": 84,
+        "variants": 168
+      },
+      "asyncPromiseMethod": {
+        "files": 48,
+        "variants": 96
+      },
+      "asyncPromiseSequence": {
+        "files": 10,
+        "variants": 20
+      },
+      "intrinsicOwn": {
+        "files": 203,
+        "variants": 406
+      },
+      "temporalGetter": {
+        "files": 99,
+        "variants": 198
+      },
+      "intrinsicType": {
+        "files": 64,
+        "variants": 128
+      },
       "classElements": {
         "files": 64,
         "variants": 128

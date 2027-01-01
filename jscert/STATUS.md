@@ -196,6 +196,8 @@ Flocq or the other four former floating-point operations is assumed.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Invocation and generator completion](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53171720494) | `2431781d` | 839 files, 1,669 modes and 174 batches agreed. Both original and composed judgments used the same source. |
+| [Class contexts, calendar operations and async calls](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53166982617) | `ad4fa175` | 1,490 files in 623 batches and 2,959 modes agreed. The run included 713 Temporal files and 724 asynchronous observations. |
 | [Full Test262 replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53162252477) | `d04ce6da` | All 16 shards passed. 50,750 of 54,112 files and 97,707 of 103,972 modes have matching proofs and observations. |
 | [Private elements and static blocks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53171677146) | `c7149b26` | 40 Rust tests, 913 model audit entries and 19 checked examples. 585 of 589 source controls match Node 25.2.1. The four existing discrepancies remain separate. |
 | [Derived constructors](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53168194504) | `f8cc7179` | 40 Rust tests, 844 model audit entries and 18 checked examples. Of 465 source controls, 461 match Node 25.2.1. One setter syntax case and three changes to a super reference or parent are recorded separately. |
