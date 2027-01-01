@@ -18,6 +18,10 @@ import FlowSpecs
 #print axioms JsProof.Flow.Graph.link
 #print axioms JsProof.Flow.Graph.program
 #print axioms JsProof.Flow.GraphResult
+#print axioms JsProof.Flow.Act.intrinsicCall
+#print axioms JsProof.Flow.ObjectMethod.parse
+#print axioms JsProof.Flow.Transfer.perform
+#print axioms JsProof.Flow.Transfer.assign
 #print axioms JsProof.Flow.Runs.erase
 #print axioms JsProof.Flow.Runs.done_iff
 #print axioms JsProof.Flow.Runs.read_iff
@@ -157,6 +161,7 @@ import FlowSpecs
 #print axioms JsProof.Flow.Runs.abrupt
 #print axioms JsProof.Flow.Runs.earlyReturn
 #print axioms JsProof.Flow.Runs.block
+#print axioms JsProof.Flow.Runs.returnedError
 #print axioms JsProof.Flow.Runs.return_throw
 #print axioms JsProof.Flow.Runs.raise
 #print axioms JsProof.Flow.Runs.iterate
@@ -183,6 +188,7 @@ import FlowSpecs
 #print axioms JsProof.Flow.Runs.updateGetterError
 #print axioms JsProof.Flow.Runs.symbolUpdate
 #print axioms JsProof.Flow.Own.otherNode
+#print axioms JsProof.Flow.Own.keep
 #print axioms JsProof.Flow.Own.otherSearch
 #print axioms JsProof.Flow.Own.keepPath
 #print axioms JsProof.Flow.Runs.readReference
@@ -209,6 +215,17 @@ import FlowSpecs
 #print axioms JsProof.Flow.Graph.compiled_body
 #print axioms JsProof.Flow.Verified.graph
 #print axioms JsProof.Flow.GraphResult.target
+#print axioms JsProof.Flow.Runs.objectMethod
+#print axioms JsProof.Flow.Transfer.execute_iff
+#print axioms JsProof.Flow.Transfer.assign_iff
+#print axioms JsProof.Flow.Transfer.source_box
+#print axioms JsProof.Flow.Transfer.keys
+#print axioms JsProof.Flow.Transfer.own
+#print axioms JsProof.Flow.Transfer.write
+#print axioms JsProof.Flow.Transfer.write_error
+#print axioms JsProof.Flow.Transfer.one_key
+#print axioms JsProof.Flow.Transfer.two_keys
+#print axioms JsProof.Flow.Transfer.readonly_second
 #print axioms JsProof.Flow.single_live
 #print axioms JsProof.Flow.bigint_live
 #print axioms JsProof.Flow.single_body

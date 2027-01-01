@@ -28,6 +28,26 @@ inductive Binary where
   | andOp | orOp | coalesce
   deriving Repr, DecidableEq, Lean.ToExpr
 
+/-- Candidate direct calls on the standard Object binding. A lexical
+binding with the same spelling takes priority at evaluation time. -/
+inductive ObjectMethod where
+  | assign | create | isValue | hasOwn | getProto | setProto | extensible | preventExtensions
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+def ObjectMethod.property : ObjectMethod → Key
+  | .assign => key "assign"
+  | .create => key "create"
+  | .isValue => key "is"
+  | .hasOwn => key "hasOwn"
+  | .getProto => key "getPrototypeOf"
+  | .setProto => key "setPrototypeOf"
+  | .extensible => key "isExtensible"
+  | .preventExtensions => key "preventExtensions"
+
+def ObjectMethod.parse (k : Key) : Option ObjectMethod :=
+  [.assign, .create, .isValue, .hasOwn, .getProto, .setProto, .extensible,
+    .preventExtensions].find? fun tag => decide (tag.property = k)
+
 inductive Expr where
   | lit (v : Val)
   | ident (name : String)
@@ -39,6 +59,7 @@ inductive Expr where
   | get (base : Expr) (field : Key)
   | index (base field : Expr)
   | call (target : Expr) (args : List Expr)
+  | objectCall (method : ObjectMethod) (args : List Expr)
   | assign (target value : Expr)
   | modify (op : Binary) (target value : Expr)
   | update (increment returnOld : Bool) (target : Expr)
@@ -46,6 +67,14 @@ inductive Expr where
   that evaluates to "__proto__" still creates a data property. -/
   | record (fields : List (Option Expr × Expr))
   deriving Repr, Lean.ToExpr, Inhabited
+
+def Expr.application (callee : Expr) (args : List Expr) : Expr :=
+  match callee with
+  | .get (.ident "Object") k =>
+    match ObjectMethod.parse k with
+    | some op => .objectCall op args
+    | none => .call callee args
+  | _ => .call callee args
 
 inductive Stmt where
   | skip

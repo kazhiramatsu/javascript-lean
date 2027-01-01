@@ -25,6 +25,15 @@ def Reference.receiver : Reference → Val
   | .localVar _ => .undef
   | .member base _ => base
 
+/-- An imported function keeps its source name when bound under an alias.
+The linker uses a colon to separate two names whose source grammars both
+exclude that character. It never becomes part of Function.prototype.name. -/
+def Decl.functionName (d : Decl) : Values.Text :=
+  let name := ascii d.name
+  match name.dropWhile (· != 58) with
+  | [] => name
+  | _ :: base => base
+
 namespace Act
 
 def complete (s : World) (r : Objects.Outcome Unit Val) : Action Val :=
@@ -69,7 +78,7 @@ def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
     match Module.functionAt m id with
     | some fn =>
-      if k = key "name" then pure (text (ascii fn.name))
+      if k = key "name" then pure (text fn.functionName)
       else if k = key "length" then pure (num fn.params.length)
       else .blocked "function property"
     | none =>

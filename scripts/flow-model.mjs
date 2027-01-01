@@ -52,7 +52,8 @@ export function sync(write = false) {
   const names = [
     ...["parse", "primitiveBinary", "eval", "exec", "expand", "execute", "run",
       "VM.step", "guarded", "admissible", "Body", "CorrectCall", "ModuleResult",
-      "Graph.read", "Graph.link", "Graph.program", "GraphResult"]
+      "Graph.read", "Graph.link", "Graph.program", "GraphResult", "Act.intrinsicCall",
+      "ObjectMethod.parse", "Transfer.perform", "Transfer.assign"]
       .map(n => "JsProof.Flow." + n),
     ...declarations(units),
   ];

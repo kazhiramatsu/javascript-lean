@@ -140,7 +140,7 @@ private def more (parse : Parse) (floor : Nat) : Nat → Part → Read Part
       more parse floor n ⟨.index left.value field.value, none⟩ rest
     | .lp =>
       let (args, tail) ← arguments parse n ts
-      more parse floor n ⟨.call left.value args, none⟩ tail
+      more parse floor n ⟨Expr.application left.value args, none⟩ tail
     | .op op =>
       let power := precedence op
       if power < floor then return (left, t :: ts)

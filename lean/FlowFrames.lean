@@ -24,6 +24,13 @@ theorem Own.otherNode (slot : Own m h i o k d) (next : Descriptor)
     exact ⟨_,(slot.after next).node,o.own_put_other ne _,rfl⟩
   · exact ⟨_,((slot.frame next).1 j same).trans node,rfl,rfl⟩
 
+theorem Own.keep {a : Object} {next : Descriptor}
+    (slot : Own m h i o k d) (change : Descriptor)
+    (ne : q ≠ k) (other : Own m h j a q next) :
+    ∃ b, Own m (updateOwn h i o k change) j b q next := by
+  obtain ⟨b,node,unchanged,_⟩ := slot.otherNode change ne other.node
+  exact ⟨b,other.ordinary,node,unchanged.trans other.field⟩
+
 theorem Own.otherSearch (slot : Own m h i o k d) (next : Descriptor)
     (ne : q ≠ k) (path : Search h j q fuel hit) :
     Search (updateOwn h i o k next) j q fuel hit := by

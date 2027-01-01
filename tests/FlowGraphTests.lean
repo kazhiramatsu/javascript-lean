@@ -27,6 +27,10 @@ theorem aliasIdentity :
     runEntry [a "import {id as x,id as y,} from './b.js'; export function go(){return x===y;}",target]
       = some (.ok (flag true)) := by kernel_rfl
 
+theorem functionName :
+    runEntry [a "import {id as other} from './b.js'; export function go(){return other.name;}",target]
+      = some (.ok (text (ascii "id"))) := by kernel_rfl
+
 theorem sharedState :
     runEntry [a "import {put} from './b.js'; export function go(){const t={x:false}; put(t); return t.x;}",
       b "export function put(box){box.x=true;}"] = some (.ok (flag true)) := by kernel_rfl
@@ -73,6 +77,7 @@ theorem traversal :
 end JsProof.Flow.GraphTests
 
 #print axioms JsProof.Flow.GraphTests.aliasIdentity
+#print axioms JsProof.Flow.GraphTests.functionName
 #print axioms JsProof.Flow.GraphTests.sharedState
 #print axioms JsProof.Flow.GraphTests.acrossCatch
 #print axioms JsProof.Flow.GraphTests.cyclic

@@ -43,6 +43,9 @@ private def expression (env : Env) : Nat → Expr → Result Unit
     | .binary _ a b | .index a b => visit a; visit b
     | .choose test yes no => visit test; visit yes; visit no
     | .call fn args => visit fn; args.forM visit
+    | .objectCall _ args =>
+      if env.any (fun p => p.1 == "Object") then reference "Object" false env
+      args.forM visit
     | .record fields =>
       for (k, value) in fields do
         if let some name := k then visit name

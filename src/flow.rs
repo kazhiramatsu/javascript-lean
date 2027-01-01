@@ -91,6 +91,7 @@ const MODEL: &[Module] = embedded!(
     ObjectArrayIndex,
     ObjectStringExotic,
     FlowProperty,
+    FlowObject,
     FlowEvaluate,
     FlowLex,
     FlowExpr,
@@ -117,6 +118,8 @@ const MODEL: &[Module] = embedded!(
     FlowFiles,
     FlowLink,
     FlowGraph,
+    FlowTransfer,
+    FlowCopy,
     FlowSpecs,
     Test262Reflexivity,
 );

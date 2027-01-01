@@ -1,4 +1,4 @@
-import FlowProperty
+import FlowObject
 
 /-!
 An expression can yield a reference until its enclosing operation
@@ -70,6 +70,14 @@ def callTarget (m : Module) (target : Operand) (args : Action (List Val)) : Acti
   Act.bind (Operand.get m target) fun fn =>
     Act.bind args fun vs => Act.invoke fn target.receiver vs
 
+/-- A shadowing binding receives an ordinary property lookup with the
+original receiver before the arguments are evaluated. -/
+def objectCall (m : Module) (method : ObjectMethod) (args : Action (List Val)) : Action Val :=
+  .read fun s =>
+    match Module.lookup m s "Object" with
+    | none => Act.bind args (Act.intrinsicCall m method)
+    | some v => callTarget m (.ref (.member v (keyValue method.property))) args
+
 mutual
   def evaluate (m : Module) : Expr → Action Operand
     | .lit v => Act.pure (.value v)
@@ -103,6 +111,7 @@ mutual
       Act.bind (evaluate m lhs) fun ref => rvalue (update m ref increment returnOld)
     | .call fn xs =>
       Act.bind (evaluate m fn) fun target => rvalue (callTarget m target (arguments m xs))
+    | .objectCall method xs => rvalue (objectCall m method (arguments m xs))
     | .record fields =>
       Act.bind Act.allocate fun id =>
         Act.bind (members m id fields) fun _ => Act.pure (.value (.object id))
