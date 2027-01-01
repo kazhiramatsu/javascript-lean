@@ -57,7 +57,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelTypedFrames",
          "JModelTypedMutation",
          "JModelArrayUpdates",
-         "JModelTypedStorage")
+         "JModelTypedStorage",
+         "JModelBufferTrace")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1335,6 +1336,18 @@ def mapped(r):
         return "typed-storage", NAMESPACE + "Files.typed_resize", (
             "typed resize decisions, updates and resulting bytes"), (
             "a file trace for every selected policy and byte order")
+    if r.judgment == "SortScripts.Pass":
+        return "storage-realms", NAMESPACE + "Files.sort_schedule", (
+            "the read phase, selected ordering and write schedule"), (
+            "a non-empty supported sort program and comparison policy")
+    if r.judgment == "TypedArrayIndexRealm.Pass":
+        return "storage-realms", NAMESPACE + "Files.typed_index_realm", (
+            "cross-realm indexed edits, exception origin and final heap"), (
+            "an execution in the selected foreign realm")
+    if r.judgment == "BufferSlots.Verified":
+        return "storage-realms", NAMESPACE + "Files.buffer_slots", (
+            "buffer slots and the number of detach operations"), (
+            "a completed trace with the requested helper policy")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1448,6 +1461,7 @@ def ledgers(rows, definitions):
                        "typed-mutation": "typed array callback and search traces",
                        "array-updates": "array species edit and typed store traces",
                        "typed-storage": "array callbacks, typed deletion, storage and resizing",
+                       "storage-realms": "sorting, cross-realm editing and buffer operation traces",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1550,7 +1564,8 @@ def verify_tables(ledger, judgments, names):
             and counts["typed-mutation"] == 8
             and counts["array-updates"] == 6
             and counts["typed-storage"] == 8
-            and counts[""] == 1773, "program adapters")
+            and counts["storage-realms"] == 5
+            and counts[""] == 1768, "program adapters")
     return counts
 
 

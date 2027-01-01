@@ -44,6 +44,7 @@ import JModelTypedFrames
 import JModelTypedMutation
 import JModelArrayUpdates
 import JModelTypedStorage
+import JModelBufferTrace
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -420,3 +421,6 @@ import JModelTypedStorage
 #print axioms JsProof.JSCert.Registered.Files.typed_detached_store
 #print axioms JsProof.JSCert.Registered.Files.typed_delete
 #print axioms JsProof.JSCert.Registered.Files.typed_resize
+#print axioms JsProof.JSCert.Registered.Files.sort_schedule
+#print axioms JsProof.JSCert.Registered.Files.typed_index_realm
+#print axioms JsProof.JSCert.Registered.Files.buffer_slots
