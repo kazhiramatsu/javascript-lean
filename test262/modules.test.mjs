@@ -376,7 +376,7 @@ test("dependency lists bind names and exact source bytes to the root and to the 
   }
 });
 
-test("a positive graph receipt covers its dependency bytes and uses one proof per entry", () => {
+test("a live graph receipt ties both proofs to one entry and the same dependency bytes", () => {
   const source = 'import {x,update} from "./a.mjs"; update(); if (x !== 4) throw new Error();';
   const c = { ...positive(source), profile: "moduleLive",
     dependencies: [{ specifier: "./a.mjs", path: "test/language/module/a.mjs",
@@ -385,15 +385,18 @@ test("a positive graph receipt covers its dependency bytes and uses one proof pe
   dep.sha256 = sha256(dep.source);
   route(c.row, c.profile);
   assert.equal(observeModules([c], helpers), 1);
-  const lines = files => ["'Case7.proved' depends on axioms: [propext]", "source " + JSON.stringify(files)];
-  const audit = [["Case7.proved"]];
+  const lines = files => ["'Case7.proved' depends on axioms: [propext]",
+    "'Case7.composed' does not depend on any axioms", "source " + JSON.stringify(files)];
+  const audit = [["Case7.proved", "Case7.composed"]];
   const files = graphSources(c);
   const [proof] = receipts([c], audit, lines(files));
   assert.equal(proof.dependencies[0].sha256, dep.sha256);
   assert.deepEqual(Object.keys(proof.audit), audit[0]);
   assert.throws(() => receipts([c], audit, lines([files[0]])));
   assert.throws(() => receipts([c], audit, lines([files[0], ["./a.mjs", dep.source + " "]])));
-  assert.throws(() => receipts([c], [["Case7.module"]], lines(files)));
+  assert.throws(() => receipts([c], [["Case7.proved"]], lines(files)));
+  assert.throws(() => receipts([c], [["Case7.module", "Case7.composed"]], lines(files)));
+  assert.throws(() => receipts([c], [["Case7.proved", "Case8.composed"]], lines(files)));
   assert.throws(() => observeModules([{ ...c, dependencies: [{ ...dep,
     source: dep.source.replace("x=4", "x=3") }] }], helpers));
 });
