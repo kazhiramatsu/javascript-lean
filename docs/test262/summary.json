@@ -3,9 +3,21 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 29204,
-    "variants": 57256,
+    "files": 29399,
+    "variants": 57646,
     "profiles": {
+      "bufferSlice": {
+        "files": 33,
+        "variants": 66
+      },
+      "bufferMove": {
+        "files": 24,
+        "variants": 48
+      },
+      "regExpArray": {
+        "files": 138,
+        "variants": 276
+      },
       "typedSpeciesRegionArgs": {
         "files": 0,
         "variants": 0
