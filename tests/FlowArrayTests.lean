@@ -111,7 +111,7 @@ theorem lock_length :
     observe "function go(){let a=[1n];Object.defineProperty(a,'length',{writable:false});try{a[3]=4n}catch{return a.length===1 && !Object.hasOwn(a,3)}return false}" =
       .done (.ok (flag true)) := by kernel_rfl
 
-theorem partial :
+theorem partial_shrink :
     observe "function go(){let a=[1n,2n,3n];Object.defineProperty(a,1,{configurable:false});try{Object.defineProperty(a,'length',{value:0,writable:false})}catch{return a.length===2 && !Object.hasOwn(a,2) && !Object.getOwnPropertyDescriptor(a,'length').writable}return false}" =
       .done (.ok (flag true)) := by kernel_rfl
 
@@ -155,7 +155,7 @@ end JsProof.Flow.ArrayTests
 #print axioms JsProof.Flow.ArrayTests.shadow
 #print axioms JsProof.Flow.ArrayTests.descriptor
 #print axioms JsProof.Flow.ArrayTests.lock_length
-#print axioms JsProof.Flow.ArrayTests.partial
+#print axioms JsProof.Flow.ArrayTests.partial_shrink
 #print axioms JsProof.Flow.ArrayTests.range
 #print axioms JsProof.Flow.ArrayTests.from_callback
 #print axioms JsProof.Flow.ArrayTests.custom_species
