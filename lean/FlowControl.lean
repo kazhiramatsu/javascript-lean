@@ -52,24 +52,27 @@ theorem wp.cleanup :
 def caughtFrame (name : Option String) (v : Val) : Frame :=
   name.toList.map fun x => ⟨x,v,true⟩
 
+variable {m : Module}
+
 theorem Runs.caught (first : Runs sys body s (.error (.throwValue v)) u)
     (handle : Runs sys (Act.scope (caughtFrame name v) after) u y t) :
-    Runs sys (Act.handler body name after) s y t := by
+    Runs sys (Act.handler m body name after) s y t := by
   unfold Act.handler
   exact first.bind handle
 
-def handlerStep (name : Option String) (after : Action Unit) : Exit Unit → Action Unit
+def handlerStep (m : Module) (name : Option String) (after : Action Unit) : Exit Unit → Action Unit
   | .error (.throwValue v) => Act.scope (caughtFrame name v) after
-  | .error .typeError | .error .rangeError | .error .referenceError =>
-    if name.isSome then .blocked "native error object" else Act.scope [] after
+  | .error .typeError => Errors.handle m .typeError name after
+  | .error .rangeError => Errors.handle m .range name after
+  | .error .referenceError => Errors.handle m .reference name after
   | v => .done v
 
 theorem handler_eq (body : Action Unit) (name : Option String) (after : Action Unit) :
-    Act.handler body name after = body.bind (handlerStep name after) := rfl
+    Act.handler m body name after = body.bind (handlerStep m name after) := rfl
 
 theorem wp.catchStep :
-    wp sys (Act.handler body name after) post s ↔
-      wp sys body (fun x u => wp sys (handlerStep name after x) post u) s := by
+    wp sys (Act.handler m body name after) post s ↔
+      wp sys body (fun x u => wp sys (handlerStep m name after x) post u) s := by
   rw [handler_eq,wp.bind_iff]
 
 end JsProof.Flow

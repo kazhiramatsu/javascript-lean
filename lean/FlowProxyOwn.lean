@@ -33,7 +33,12 @@ def ownDirect (m : Module) (k : Key) (i : Nat) : Action (Option Descriptor) :=
   if visible m i k then
     match Module.callableAt m i with
     | some fn => registeredOwn m k i fn
-    | none => Transfer.inspect m i (·.own k)
+    | none => .read fun s =>
+      match errorAt s.heap i with
+      | some _ =>
+        if diagnostics s.heap i k then .blocked "error diagnostic"
+        else onNode i fun _ o => Act.pure (o.own k)
+      | none => Transfer.inspect m i (·.own k)
   else .blocked "intrinsic property"
 
 def missing (target : Nat) : Option Descriptor → Action (Option Descriptor)

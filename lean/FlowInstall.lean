@@ -76,7 +76,7 @@ theorem convert (ext : Extension m s.heap) (first : Defs.callable m s.heap g = t
   have put : Own m z.heap j a Field.setter.key (.fresh (.object p)) := ⟨ordinary,node,rfl,ext.untagged,regular⟩
   have missing (f : Field) (absent : a.own f.key = none) :
       Runs sys (Defs.fetch m j {} f) z (.ok {}) z :=
-    Defs.skip (Proxy.clear_path (h := z.heap) ext.noProxies _ _) (Extension.field_absent (s := s) ext rfl absent)
+    Defs.skip (Proxy.clear_path (h := z.heap) ext.noProxies ext.noErrors _ _) (Extension.field_absent (s := s) ext rfl absent)
   change Runs sys (Defs.toFields m (.object j)) z _ z
   rw [Defs.toFields,Runs.read_iff,Defs.callable,ordinary]
   apply Defs.convert_iff.mpr

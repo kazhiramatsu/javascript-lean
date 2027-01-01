@@ -147,7 +147,9 @@ def initial (m : Module) : World := { heap := initialHeap m }
 def reference (m : Module) (s : World) (x : String) : Option (Option Val) :=
   match Env.find x s.frames with
   | some c => Env.read s.heap.extra.cells c.place
-  | none => (resolve m x).map (fun i => some (Objects.Value.object i))
+  | none =>
+    let i := (resolve m x).orElse fun _ => (ErrorKind.named x).map (errorId m)
+    i.map (fun id => some (Objects.Value.object id))
 
 def lookup (m : Module) (s : World) (x : String) : Option Val :=
   (reference m s x).join

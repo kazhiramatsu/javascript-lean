@@ -12,16 +12,22 @@ set_option backward.match.sparseCases false
 namespace JsProof.Flow.Proxy
 open Act (bind pure)
 
+/-- Normal dispatch still applies to a real proxy over an error.
+Only a lookup that actually reaches an omitted field is blocked. -/
+def surface (i : Nat) (k : Key) (next : Action Val) : Action Val :=
+  .read fun s =>
+    if diagnostics s.heap i k then .blocked "error diagnostic" else next
+
 def perform (m : Module) (i : Nat) : Intercept → Action Val
-  | .read k recv => read m i k recv
-  | .write k v recv strict => write m i k v recv strict
+  | .read k recv => surface i k (read m i k recv)
+  | .write k v recv strict => surface i k (write m i k v recv strict)
   | .remove k strict => remove m i k strict
   | .receiver k v strict => receiver m i k v strict
   | .prototype => prototype m i
   | .setPrototype p strict => setPrototype m i p strict
   | .extensible => extensible m i
   | .prevent strict => prevent m i strict
-  | .has k => has m i k
+  | .has k => surface i k (has m i k)
 
 def reflect (m : Module) (method : ReflectMethod) (args : List Val) : Action Val :=
   match args.headD .undef with

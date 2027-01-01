@@ -102,6 +102,12 @@ that the class receives the original subject in its custom
 `Symbol.hasInstance` method, even when the subject is a primitive.
 It covers every receiver and argument list in the initial realm.
 
+The [wrapFailure example](examples/flow/wrapfailure.mjs) catches a native
+`TypeError`, wraps it as the cause of a second error, then throws and
+catches the wrapper. Its [proof](examples/flow/WrapFailure.lean) checks
+both identities, both error brands, the cause descriptor and the original
+argument. It makes no assumption about an engine's diagnostic text.
+
 The [counter proof](examples/flow/Counter.lean) follows an escaping
 [arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
 call returns the next value. The result covers any finite sequence of

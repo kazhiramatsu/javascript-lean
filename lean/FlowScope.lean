@@ -22,7 +22,8 @@ private def unique (seen : List String) : List String → Result Unit
     unique (name :: seen) names
 
 private def reference (name : String) (write : Bool) : Env → Result Unit
-  | [] => reject "flow-free" ("unresolved name " ++ name)
+  | [] => if !write && (ErrorKind.named name).isSome then .ok ()
+    else reject "flow-free" ("unresolved name " ++ name)
   | (x, status) :: env =>
     if name ≠ x then reference name write env
     else match status with

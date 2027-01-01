@@ -67,7 +67,8 @@ theorem base_iff (dynamic : Module.callableAt m id = none)
   rw [baseClass]
   exact executeIn_iff
 
-theorem derived_iff (found : closureAt s.heap id = some fn)
+theorem derived_iff (dynamic : Module.nativeAt m id = none)
+    (found : closureAt s.heap id = some fn)
     (cls : fn.classData = some data) (child : data.derived = true)
     (explicit : data.automatic = false) {cs : Contracts} :
     Runs (guarded m cs) (.send (.derived id nt args)) s out t ↔
@@ -75,21 +76,26 @@ theorem derived_iff (found : closureAt s.heap id = some fn)
         (derivedStart fn id data.prototype nt args s) out u ∧ t = {s with heap := u.heap} := by
   rw [Runs.send_iff,and_iff_right (show (guarded m cs).permit (.derived id nt args) s from trivial)]
   change Runs _ (derived m id nt args) _ _ _ ↔ _
-  rw [derived,Runs.read_iff,found]
+  rw [derived,dynamic]
+  change Runs _ (derivedClosure m id nt args) _ _ _ ↔ _
+  rw [derivedClosure,Runs.read_iff,found]
   dsimp only
   rw [cls]
   dsimp only
   rw [child,explicit]
   exact executeIn_iff
 
-theorem automatic_iff (found : closureAt s.heap id = some fn)
+theorem automatic_iff (dynamic : Module.nativeAt m id = none)
+    (found : closureAt s.heap id = some fn)
     (cls : fn.classData = some data) (child : data.derived = true)
     (auto : data.automatic = true) {cs : Contracts} :
     Runs (guarded m cs) (.send (.derived id nt args)) s out t ↔
       Runs (guarded m cs) (forward m id nt args) s out t := by
   rw [Runs.send_iff,and_iff_right (show (guarded m cs).permit (.derived id nt args) s from trivial)]
   change Runs _ (derived m id nt args) _ _ _ ↔ _
-  rw [derived,Runs.read_iff,found]
+  rw [derived,dynamic]
+  change Runs _ (derivedClosure m id nt args) _ _ _ ↔ _
+  rw [derivedClosure,Runs.read_iff,found]
   dsimp only
   rw [cls]
   dsimp only

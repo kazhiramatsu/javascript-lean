@@ -17,6 +17,7 @@ import { captureThis, makeFunction, makeObject } from "../examples/flow/receiver
 import { inherited } from "../examples/flow/inherited.mjs";
 import { privateItem } from "../examples/flow/privateitem.mjs";
 import { relay } from "../examples/flow/relay.mjs";
+import { wrapFailure } from "../examples/flow/wrapfailure.mjs";
 import { throughBound } from "../examples/flow/throughbound.mjs";
 import { inheritedTraps } from "../examples/flow/inheritedtraps.mjs";
 import { dispatch } from "../examples/flow/dispatch.mjs";
@@ -51,7 +52,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "Linked"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -85,6 +86,14 @@ const arbitrary = [undefined, null, true, false, 0, -0, NaN, Infinity, -Infinity
   0n, 10n ** 200n, "", "\ud800", Symbol("x"), {}, id];
 for (const x of arbitrary) {
   assert(Object.is(x, id(x)));
+  const failure = wrapFailure.call(x, x, 0);
+  assert(failure instanceof TypeError);
+  assert(failure.cause instanceof TypeError);
+  assert.notEqual(failure, failure.cause);
+  assert.equal(failure.message, "input");
+  assert(Object.is(failure.input, x));
+  assert.deepEqual(Object.getOwnPropertyDescriptor(failure, "cause"),
+    { value: failure.cause, writable: true, enumerable: false, configurable: true });
   assert.equal(throughBound(x), true);
   assert.equal(throughBound.call(x, x, false), true);
   assert(Object.is(x, inheritedTraps(x)));
@@ -106,6 +115,7 @@ for (const x of arbitrary) {
 assert.equal(inherited(), undefined);
 assert.equal(privateItem(), undefined);
 assert.equal(relay(), undefined);
+assert.equal(wrapFailure().input, undefined);
 assert.equal(throughBound(), true);
 assert.equal(inheritedTraps(), undefined);
 assert.equal(dispatch().item, undefined);
@@ -215,6 +225,7 @@ const controls = [
   "FlowProxyCallTests", "FlowProxyConstructTests", "FlowProxyBindTests",
   "FlowProxyParentTests", "FlowProxyParentWriteTests", "FlowProxyParentClassTests",
   "FlowInstanceTests", "FlowInstanceTrapTests",
+  "FlowNativeErrorTests", "FlowErrorCreationTests", "FlowErrorSurfaceTests",
 ].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
@@ -311,7 +322,7 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared + syntaxDifferences.length + superDifferences.length + descriptorDifferences.length, 1015);
+assert.equal(compared + syntaxDifferences.length + superDifferences.length + descriptorDifferences.length, 1104);
 console.log("Flow super differences", superDifferences);
 console.log("Flow descriptor differences", descriptorDifferences);
 if (process.versions.node === "25.2.1") {
@@ -387,6 +398,7 @@ const argumentCalls = 6 * arbitrary.length + 2;
 // relay and inheritedTraps each run twice, then dispatch and its returned constructor.
 const proxyCalls = 6 * arbitrary.length + 3;
 const membershipCalls = 2 * arbitrary.length + 1;
-const observations = compared + proxyCalls + membershipCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
+const catchCalls = arbitrary.length + 1;
+const observations = compared + proxyCalls + membershipCalls + catchCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

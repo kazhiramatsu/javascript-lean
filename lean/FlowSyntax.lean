@@ -21,6 +21,40 @@ def keyValue : Key → Val
   | .string v => text v
   | .symbol id => .symbol id
 
+/-- Ordinary Error and the six native errors with the same constructor
+algorithm. AggregateError and SuppressedError have distinct signatures. -/
+inductive ErrorKind where
+  | base | eval | range | reference | syntaxError | typeError | uri
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+namespace ErrorKind
+
+def all : List ErrorKind := [.base,.eval,.range,.reference,.syntaxError,.typeError,.uri]
+
+def label : ErrorKind → String
+  | .base => "Error"
+  | .eval => "EvalError"
+  | .range => "RangeError"
+  | .reference => "ReferenceError"
+  | .syntaxError => "SyntaxError"
+  | .typeError => "TypeError"
+  | .uri => "URIError"
+
+def offset : ErrorKind → Nat
+  | .base => 0
+  | .eval => 1
+  | .range => 2
+  | .reference => 3
+  | .syntaxError => 4
+  | .typeError => 5
+  | .uri => 6
+
+def named (name : String) := all.find? fun k => k.label == name
+
+theorem recognized (k : ErrorKind) : named k.label = some k := by cases k <;> rfl
+
+end ErrorKind
+
 inductive Unary where
   | neg | not | voidOp
   deriving Repr, DecidableEq, Lean.ToExpr

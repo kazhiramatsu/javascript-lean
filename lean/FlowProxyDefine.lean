@@ -48,7 +48,8 @@ def arrayDefine (s : World) (i : Nat) (o : Object) (k : Key) (d : Fields) : Acti
 
 def ordinaryDefine (m : Module) (k : Key) (d : Fields) (i : Nat) : Action Bool :=
   onNode i fun s o =>
-    if !visible m i k || Module.opaqueFunction m s.heap i then .blocked "intrinsic descriptor target"
+    if diagnostics s.heap i k then .blocked "error diagnostic"
+    else if !visible m i k || Module.opaqueFunction m s.heap i then .blocked "intrinsic descriptor target"
     else if isArray s.heap i then arrayDefine s i o k d
     else match Objects.Properties.define o k d with
       | none => Act.pure false

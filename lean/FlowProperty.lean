@@ -188,7 +188,7 @@ def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
           | some name => pure (text name)
           | none => .blocked "unknown function name"
         else if k = key "length" then pure (num fn.arity)
-        else if k = key "prototype" then ordinary
+        else if k = key "prototype" || k = key "isError" then ordinary
         else inheritedMethod m k
 
 def changeProto (m : Module) (s : World) (id : Nat) (v : Val) : Action Val :=

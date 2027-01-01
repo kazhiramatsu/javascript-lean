@@ -70,6 +70,7 @@ theorem forward_iff (node : s.heap.node id = some o) :
   exact (implicit_models m id nt o args).iff
 
 theorem automatic_iff {fn : Closure} {data : ClassData}
+    (dynamic : Module.nativeAt m id = none)
     (node : s.heap.node id = some o) (found : closureAt s.heap id = some fn)
     (cls : fn.classData = some data) (child : data.derived = true)
     (auto : data.automatic = true) :
@@ -78,7 +79,9 @@ theorem automatic_iff {fn : Closure} {data : ClassData}
   rw [← forward_iff node,Runs.send_iff,
     and_iff_right (show (system m).permit (.derived id nt args) s from trivial)]
   change Runs _ (derived m id nt args) _ _ _ ↔ _
-  rw [derived,Runs.read_iff,found]
+  rw [derived,dynamic]
+  change Runs _ (derivedClosure m id nt args) _ _ _ ↔ _
+  rw [derivedClosure,Runs.read_iff,found]
   dsimp only
   rw [cls]
   dsimp only

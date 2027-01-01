@@ -57,7 +57,7 @@ theorem Own.otherParent (slot : Own m h i o k d) (next : Descriptor)
     (ne : q ≠ k) (path : Search h j q fuel hit) :
     Proxy.findParent (updateOwn h i o k next) q (fuel+1) (some j) =
       Proxy.findParent h q (fuel+1) (some j) := by
-  have links (j : Nat) : Proxy.exotic (updateOwn h i o k next) j = Proxy.exotic h j := rfl
+  have links (j : Nat) (q : Key) : Proxy.stops (updateOwn h i o k next) j q = Proxy.stops h j q := rfl
   induction path with
   | own node got =>
     obtain ⟨_,n,same,_⟩ := slot.otherNode next ne node

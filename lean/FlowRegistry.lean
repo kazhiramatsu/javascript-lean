@@ -42,7 +42,7 @@ theorem past_functions (large : m.length < i) : functionAt m i = none := by
 theorem native_end (m : Module) :
     m.length + 1 + nativeTable.length ≤ arrayProto m := by
   rw [Nat.add_right_comm]
-  exact Nat.succ_le_succ (Nat.le_add_right _ _)
+  exact Nat.le_trans (Nat.succ_le_succ (Nat.le_add_right _ _)) (Nat.le_add_right _ _)
 
 theorem past_builtins (large : arrayProto m ≤ i) : callableAt m i = none := by
   have endAt := Nat.le_trans (native_end m) large
@@ -74,7 +74,8 @@ theorem native_hit {offset : Nat} {p : String × Native} (m : Module)
 theorem builtin_hit {offset : Nat} {p : String × Objects.ArrayCallback.Method}
     (m : Module) (hit : entryAt methodTable offset = some p) :
     functionAt m (builtin m offset) = none ∧ nativeAt m (builtin m offset) = some (asNative p) :=
-  native_hit m (mapped asNative functionTable hit)
+  native_hit m (mapped asNative (functionTable ++
+    ErrorKind.all.map (fun k => (k.label,Native.error k))) hit)
 
 theorem sequence_length (f : Nat → Object) (i n : Nat) :
     (sequence f i n).length = n := by
@@ -96,8 +97,7 @@ theorem sequence_member {f : Nat → Object} {n : Nat} (mem : o ∈ sequence f i
 
 theorem registry_length (m : Module) :
     (registry m).length + 1 = arrayProto m := by
-  rw [registry,List.length_append,List.length_append,sequence_length,
-    List.length_replicate,sequence_length]
+  simp only [registry,List.length_append,sequence_length,List.length_replicate,List.length_map]
   rfl
 
 theorem initial_length (m : Module) :
@@ -176,44 +176,179 @@ theorem prototype_fields (m : Module) (k : Key) (d : Descriptor)
     exact Nat.lt_of_lt_of_le lt (Nat.le_trans (Nat.add_le_add_left
       (show methodTable.length ≤ nativeTable.length from by decide) _) (native_end m))
 
-/-- The new constructor and prototype nodes have only data properties.
-A constructor points forwards to a prototype and its prototype points
-backwards to the constructor. Neither edge is a prototype-chain edge. -/
+/-- The native constructors and prototypes occupy two distinct contiguous
+ranges. Each range starts with the corresponding Error object. -/
+def beforeErrors (m : Module) : List Object :=
+  {} :: (sequence functionObject (prototypeBase m) m.length ++
+    List.replicate (methodTable.length + functionTable.length) {prototype := some 0})
+
+def beforeErrorProtos (m : Module) : List Object :=
+  beforeErrors m ++ ErrorKind.all.map (errorFunction m) ++ sequence Closure.prototype 1 m.length
+
+theorem before_errors (m : Module) :
+    (beforeErrors m).length = builtin m (methodTable.length + functionTable.length) := by
+  rw [beforeErrors,List.length_cons,List.length_append,sequence_length,List.length_replicate,
+    builtin,Nat.add_right_comm]
+
+theorem before_error_protos (m : Module) :
+    (beforeErrorProtos m).length = m.length + nativeTable.length + m.length + 1 := by
+  rw [beforeErrorProtos,List.length_append,List.length_append,before_errors,
+    List.length_map,sequence_length,builtin,Nat.add_right_comm m.length 1,
+    Nat.add_right_comm _ 1,Nat.add_right_comm _ 1]
+  rfl
+
+private theorem following (xs ys : List Object) (i : Nat) (extra : Slots) :
+    (⟨xs ++ ys,extra⟩ : Heap).node (xs.length + i) = entryAt ys i := by
+  induction xs with
+  | nil =>
+    rw [List.length_nil,Nat.zero_add]
+    induction ys generalizing i with
+    | nil => rfl
+    | cons o ys ih =>
+      cases i with
+      | zero => rfl
+      | succ j => exact ih j
+  | cons _ xs ih =>
+    rw [List.length_cons,Nat.succ_add]
+    exact ih
+
+theorem initial_error_function (m : Module) (kind : ErrorKind) :
+    (initial m).heap.node (errorId m kind) = some (errorFunction m kind) := by
+  let rest := ErrorKind.all.map (errorFunction m) ++
+    (sequence Closure.prototype 1 m.length ++ (ErrorKind.all.map (errorPrototype m) ++ [arrayObject m]))
+  have layout : (initial m).heap.nodes = beforeErrors m ++ rest := by
+    change ({} : Object) :: (registry m ++ [arrayObject m]) = _
+    simp only [beforeErrors,registry,rest,List.cons_append,List.append_assoc]
+  have pos : errorId m kind = (beforeErrors m).length + kind.offset := by
+    rw [before_errors,errorId,builtin,builtin,Nat.add_assoc (m.length + 1)]
+  generalize mem : (initial m).heap = h at layout ⊢
+  cases h with
+  | mk nodes extra =>
+    change nodes = _ at layout
+    rw [layout,pos,following]
+    cases kind <;> rfl
+
+theorem initial_error_prototype (m : Module) (kind : ErrorKind) :
+    (initial m).heap.node (errorProto m kind) = some (errorPrototype m kind) := by
+  let rest := ErrorKind.all.map (errorPrototype m) ++ [arrayObject m]
+  have layout : (initial m).heap.nodes = beforeErrorProtos m ++ rest := by
+    change ({} : Object) :: (registry m ++ [arrayObject m]) = _
+    simp only [beforeErrorProtos,beforeErrors,registry,rest,List.cons_append,List.append_assoc]
+  have pos : errorProto m kind = (beforeErrorProtos m).length + kind.offset := by
+    rw [before_error_protos,errorProto]
+  generalize mem : (initial m).heap = h at layout ⊢
+  cases h with
+  | mk nodes extra =>
+    change nodes = _ at layout
+    rw [layout,pos,following]
+    cases kind <;> rfl
+
+def InitialParent (m : Module) (o : Object) : Prop :=
+  o.prototype = some 0 ∨
+    ∃ i p, o.prototype = some i ∧ (initial m).heap.node i = some p ∧ p.prototype = some 0
+
+theorem error_fields (m : Module) (kind : ErrorKind) :
+    InitialParent m (errorFunction m kind) ∧ (errorFunction m kind).Unique ∧
+      ∀ k d, (k,d) ∈ (errorFunction m kind).properties →
+        k.Valid ∧ validDescriptor m (initial m).heap d := by
+  refine ⟨?_,?_,?_⟩
+  · cases kind <;> first | exact .inl rfl | exact .inr ⟨_,_,rfl,initial_error_function m .base,rfl⟩
+  · cases kind <;> first
+      | change [key "prototype"].Nodup; decide
+      | change [key "prototype",key "isError"].Nodup; decide
+  · intro k d pair
+    cases pair with
+    | head => exact ⟨key_ok (by rfl),_,initial_error_prototype m kind⟩
+    | tail _ mem =>
+      split at mem
+      · cases List.mem_singleton.mp mem
+        refine ⟨key_ok (by rfl),heap_valid_of_lt ?_⟩
+        rw [initial_length]
+        apply Nat.lt_succ_of_le
+        exact Nat.le_trans (Nat.add_le_add_left (show methodTable.length + 6 ≤ nativeTable.length
+          from by decide) _) (native_end m)
+      · cases mem
+
+theorem error_proto_fields (m : Module) (kind : ErrorKind) :
+    InitialParent m (errorPrototype m kind) ∧ (errorPrototype m kind).Unique ∧
+      ∀ k d, (k,d) ∈ (errorPrototype m kind).properties →
+        k.Valid ∧ validDescriptor m (initial m).heap d := by
+  refine ⟨?_,?_,?_⟩
+  · cases kind <;> first | exact .inl rfl | exact .inr ⟨_,_,rfl,initial_error_prototype m .base,rfl⟩
+  · cases kind <;> first
+      | change [key "constructor",key "name",key "message"].Nodup; decide
+      | change [key "constructor",key "name",key "message",key "toString"].Nodup; decide
+  · intro k d pair
+    cases pair with
+    | head => exact ⟨key_ok (by rfl),_,initial_error_function m kind⟩
+    | tail _ mem =>
+      cases mem with
+      | head =>
+        refine ⟨key_ok (by rfl),(Values.Datum.wellFormed_iff (.text _)).mp ?_⟩
+        cases kind <;> rfl
+      | tail _ rest =>
+        cases rest with
+        | head => exact ⟨key_ok (by rfl),(Values.Datum.wellFormed_iff (.text [])).mp rfl⟩
+        | tail _ last =>
+          split at last
+          · cases List.mem_singleton.mp last
+            refine ⟨key_ok (by rfl),heap_valid_of_lt ?_⟩
+            rw [initial_length]
+            apply Nat.lt_succ_of_le
+            exact Nat.le_trans (Nat.add_le_add_left (show methodTable.length + 5 ≤ nativeTable.length
+              from by decide) _) (native_end m)
+          · cases last
+
+private theorem from_map {f : ErrorKind → Object} {xs : List ErrorKind}
+    (mem : o ∈ xs.map f) : ∃ kind, f kind = o := by
+  induction xs with
+  | nil => cases mem
+  | cons k rest ih =>
+    cases mem with
+    | head => exact ⟨k,rfl⟩
+    | tail _ next => exact ih next
+
 theorem initial_member (mem : o ∈ (initial m).heap.nodes) :
-    o = {} ∨ (o.prototype = some 0 ∧ o.Unique ∧
+    o = {} ∨ (InitialParent m o ∧ o.Unique ∧
       ∀ k d, (k,d) ∈ o.properties → k.Valid ∧ validDescriptor m (initial m).heap d) := by
   cases mem with
   | head => exact .inl rfl
   | tail _ tail =>
     right
     rcases List.mem_append.mp tail with hit | hit
-    · rcases List.mem_append.mp hit with first | last
-      · rcases List.mem_append.mp first with fs | native
-        · obtain ⟨j,lt,rfl⟩ := sequence_member fs
-          refine ⟨rfl,?_,?_⟩
-          · change [key "prototype"].Nodup
+    · rcases List.mem_append.mp hit with prior | protos
+      · rcases List.mem_append.mp prior with first | last
+        · rcases List.mem_append.mp first with funcs | error
+          · rcases List.mem_append.mp funcs with fs | native
+            · obtain ⟨j,lt,rfl⟩ := sequence_member fs
+              refine ⟨.inl rfl,?_,?_⟩
+              · change [key "prototype"].Nodup
+                decide
+              · intro k d pair
+                cases List.mem_singleton.mp pair
+                refine ⟨key_ok (by rfl),heap_valid_of_lt ?_⟩
+                rw [initial_length]
+                rw [prototypeBase,Nat.succ_add] at lt
+                exact Nat.lt_succ_of_lt (Nat.lt_of_lt_of_le lt (Nat.le_add_right _ _))
+            · cases (List.mem_replicate.mp native).2
+              exact ⟨.inl rfl,List.nodup_nil,fun _ _ h => by cases h⟩
+          · obtain ⟨kind,rfl⟩ := from_map error
+            exact error_fields m kind
+        · obtain ⟨j,lt,rfl⟩ := sequence_member last
+          refine ⟨.inl rfl,?_,?_⟩
+          · change [key "constructor"].Nodup
             decide
           · intro k d pair
             cases List.mem_singleton.mp pair
             refine ⟨key_ok (by rfl),heap_valid_of_lt ?_⟩
             rw [initial_length]
-            rw [prototypeBase,Nat.succ_add] at lt
-            exact Nat.lt_succ_of_lt lt
-        · cases (List.mem_replicate.mp native).2
-          exact ⟨rfl,List.nodup_nil,fun _ _ h => by cases h⟩
-      · obtain ⟨j,lt,rfl⟩ := sequence_member last
-        refine ⟨rfl,?_,?_⟩
-        · change [key "constructor"].Nodup
-          decide
-        · intro k d pair
-          cases List.mem_singleton.mp pair
-          refine ⟨key_ok (by rfl),heap_valid_of_lt ?_⟩
-          rw [initial_length]
-          rw [Nat.add_comm 1] at lt
-          exact Nat.lt_succ_of_lt (Nat.lt_of_lt_of_le lt
-            (Nat.le_trans (Nat.le_add_right _ nativeTable.length) (native_end m)))
+            rw [Nat.add_comm 1] at lt
+            exact Nat.lt_succ_of_lt (Nat.lt_of_lt_of_le lt
+              (Nat.le_trans (Nat.le_add_right _ nativeTable.length) (native_end m)))
+      · obtain ⟨kind,rfl⟩ := from_map protos
+        exact error_proto_fields m kind
     · cases List.mem_singleton.mp hit
-      exact ⟨rfl,prototype_unique m,prototype_fields m⟩
+      exact ⟨.inl rfl,prototype_unique m,prototype_fields m⟩
 
 end Module
 end JsProof.Flow

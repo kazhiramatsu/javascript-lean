@@ -24,12 +24,14 @@ def validDescriptor (m : Module) (h : Heap) : Objects.Descriptor → Prop
 
 /-- External inputs can extend a fresh realm by an ordinary finite graph.
 Sharing and cycles in property values are allowed. Only prototype chains
-must terminate. Function objects are opaque and cannot be prototypes. -/
+must terminate. External records cannot have opaque function prototypes.
+The registry has its own internal Error constructor hierarchy. -/
 structure Extension (m : Module) (h : Heap) : Prop where
   registry : ∃ extras, h.nodes = (Module.initial m).heap.nodes ++ extras
   linked : h.Linked
   acyclic : h.Acyclic
-  prototypes : ∀ o ∈ h.nodes, ∀ i, o.prototype = some i → Module.callableAt m i = none
+  prototypes : ∀ extras, h.nodes = (Module.initial m).heap.nodes ++ extras →
+    ∀ o ∈ extras, ∀ i, o.prototype = some i → Module.callableAt m i = none
   unique : ∀ o ∈ h.nodes, o.Unique
   properties : ∀ o ∈ h.nodes, ∀ k d, (k,d) ∈ o.properties → k.Valid ∧ validDescriptor m h d
   prototypeArray : Module.arrayProto m ∈ h.extra.arrays
@@ -40,6 +42,7 @@ structure Extension (m : Module) (h : Heap) : Prop where
   lexical : h.extra.closures = [] ∧ h.extra.cells = [] ∧ h.extra.bound = []
   closedPrivate : h.extra.privateSlots = []
   noProxies : h.extra.proxies = []
+  noErrors : h.extra.errors = []
 
 def admissible (m : Module) (h : Heap) (r : Val) (args : List Val) : Prop :=
   (h = (Module.initial m).heap ∨ Extension m h) ∧

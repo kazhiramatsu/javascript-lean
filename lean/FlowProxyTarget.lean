@@ -14,6 +14,7 @@ open Objects.Proxies.Forward (Endpoint)
 structure Target (m : Module) (h : Heap) (i : Nat) (o : Object) : Prop where
   node : h.node i = some o
   plain : link h i = .ordinary
+  known : errorAt h i = none
   complete : Module.opaqueFunction m h i = false
   user : i ≠ 0
   array : i ≠ Module.arrayProto m
@@ -42,7 +43,8 @@ theorem direct_iff {direct : Nat → Action B} {trapped : Nat → Nat → Nat �
   exact after_ok (ordinary_route_run ok i)
 
 theorem Target.regular (base : Target m s.heap i o) : exotic s.heap i = false := by
-  rw [exotic,base.plain]
+  rw [exotic,linked,base.plain,base.known]
+  rfl
 
 theorem Target.visible (base : Target m s.heap i o) (key : Key) :
     Proxy.visible m i key = true := by
@@ -59,7 +61,8 @@ theorem Target.dynamic (base : Target m h i o) : Module.callableAt m i = none :=
 
 theorem Target.own (base : Target m s.heap i o) (key : Key) :
     Runs sys (Proxy.own m i key) s (.ok (o.own key)) s := by
-  rw [Proxy.own,ownFrom,direct_iff base.plain,ownDirect,ite_eq_left (base.visible key),base.dynamic]
+  rw [Proxy.own,ownFrom,direct_iff base.plain,ownDirect,ite_eq_left (base.visible key),base.dynamic,
+    Runs.read_iff,base.known]
   rw [Transfer.inspect,Runs.read_iff,base.regular,base.complete,base.node]
   exact .done
 

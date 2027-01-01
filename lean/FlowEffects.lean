@@ -26,8 +26,8 @@ variable {m : Module} {h : Heap} {i j : Nat} {o : Object} {k q : Key} {d : Descr
   {x v : Val} {w e c : Bool} {sys : Machine} {s t u : World}
 
 theorem Extension.regular (ext : Extension m h) (id : Nat) : Proxy.exotic h id = false := by
-  unfold Proxy.exotic Proxy.link
-  rw [ext.noProxies]
+  unfold Proxy.exotic Proxy.linked Proxy.link errorAt
+  rw [ext.noProxies,ext.noErrors]
   rfl
 
 theorem Own.path (hit : Own m h i o k d) : Proxy.barrier h i k = none :=

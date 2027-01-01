@@ -725,6 +725,43 @@ machine keeps stepping forever. Every finite execution budget runs out.
 The divergence proof uses the [repeated transition](../../lean/FlowInstanceSpin.lean)
 through the trap.
 
+### Native errors and catch bindings
+
+[wrapFailure](wrapfailure.mjs) triggers a `TypeError` by reading a property
+of `null`. It saves the caught exception as the cause of a new error, adds
+the input as a public property and throws the wrapper. The next catch
+returns that same wrapper. [WrapFailure.lean](WrapFailure.lean) proves
+this for every receiver and argument list in the initial realm, checking
+both prototype links, both internal brands and all three descriptors on
+the returned object.
+
+The [handler rules](../../lean/FlowErrorRules.lean) distinguish an explicit
+throw from an implicit `TypeError`, `ReferenceError` or `RangeError`. The latter
+stays a tagged completion until a catch binds it. That binding materializes
+a fresh object in the heap left by the protected statement. A parameterless
+catch needs no observable object. An explicit throw carries its value through
+the next catch without allocation. The [constructor lookup](../../lean/FlowErrorIdentity.lean)
+relates the caller's TypeError and ReferenceError identities to the
+[Test262 realm distinction](../../lean/ObjectErrorRealm.lean). Flow has a single
+realm and does not execute code in the other realm.
+
+The six native [error constructors](https://tc39.es/ecma262/multipage/fundamental-objects.html#sec-nativeerror-constructors)
+and `Error` support function calls, construction, subclassing and explicit
+`new.target`. The [cause proof](../../lean/FlowErrorCause.lean) preserves the
+separate presence test and property read in the current heap, including
+abrupt exits. The [toString proof](../../lean/FlowErrorString.lean) reads and
+converts `name` before touching `message`. These correspondences require
+agreement with the relevant Test262 operations at the states actually
+reached. `Error.isError` reads the internal brand. Neither prototype changes
+nor a proxy wrapper transfer it.
+
+The [surface controls](../../tests/FlowErrorSurfaceTests.lean) block an
+observation of an implicit diagnostic message, a host stack or the full
+key set of an error. This includes lookup through another object's
+prototype. A programmer-supplied message is observable. Message conversion
+currently supports primitive values. `AggregateError` and `SuppressedError`
+need separate constructors.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
@@ -741,7 +778,7 @@ uses a restricted lexical grammar and rejects unresolved names.
 Accessing a lexical binding before initialization throws at run time. The heap can contain externally supplied ordinary objects
 with data or accessor descriptors. The fresh realm reserves slot zero for
 the ordinary object prototype and subsequent slots for module functions,
-array methods, function methods, declaration prototypes and Array.prototype. Array literals support holes.
+array methods, function methods, error intrinsics, declaration prototypes and Array.prototype. Array literals support holes.
 The internal array tag used by `Array.isArray` survives prototype changes.
 
 Direct calls to `Object.assign`, `Object.create`,
@@ -766,8 +803,7 @@ of the realm's prototype are outside this profile.
 A missing semantics rule blocks the computation. It cannot count as a JS
 throw or as successful verification. Examples include conversion hooks on
 objects, most intrinsic properties, primitive boxing beyond String
-length and indexed code-unit hits, and materialization of
-a caught native error object. Setting a class constructor's parent directly
+length and indexed code-unit hits, and implicit error diagnostics. Setting a class constructor's parent directly
 to Object.prototype is also outside this model. Nested function declarations,
 mutable exports, re-exports,
 dynamic imports, promises,

@@ -138,16 +138,31 @@ structure Slots where
   bound : List (Nat × BoundFunction) := []
   privateSlots : List (Brand.Address × Brand.Slot) := []
   proxies : List (Nat × Option Proxy.Pair) := []
+  -- The flag distinguishes engine-created exceptions with opaque messages.
+  errors : List (Nat × Bool) := []
   deriving Repr, Lean.ToExpr
 
 abbrev Heap := Objects.Heap Slots
 
 def Proxy.link (h : Heap) (i : Nat) := lookup i h.extra.proxies
 
-def Proxy.exotic (h : Heap) (i : Nat) : Bool :=
+def errorAt (h : Heap) (i : Nat) : Option Bool :=
+  h.extra.errors.lookup i
+
+def Proxy.linked (h : Heap) (i : Nat) : Bool :=
   match link h i with
   | .ordinary => false
   | _ => true
+
+/-- These objects need internal methods before observing their surface.
+Only a genuine proxy has a handler. Error brands never install a trap. -/
+def Proxy.exotic (h : Heap) (i : Nat) : Bool :=
+  linked h i || (errorAt h i).isSome
+
+def diagnostics (h : Heap) (i : Nat) (k : Key) : Bool :=
+  match errorAt h i with
+  | none => false
+  | some implicitMessage => k == key "stack" || (implicitMessage && k == key "message")
 
 def Slots.findClosure (i : Nat) : List (Nat × Closure) → Option Closure
   | [] => none
@@ -204,20 +219,23 @@ def methodTable : List (String × Method) :=
 
 inductive Native where
   | array (method : Method)
-  | call | apply | bind | functionProto | hasInstance
+  | call | apply | bind | functionProto | hasInstance | isError | errorString
+  | error (kind : ErrorKind)
   deriving Repr, DecidableEq
 
 def Native.arity : Native → Nat
-  | .functionProto => 0
+  | .functionProto | .errorString => 0
   | .apply => 2
   | _ => 1
 
 def asNative (p : String × Method) : String × Native := (p.1,.array p.2)
 
 def functionTable : List (String × Native) := [("call",.call),("apply",.apply),("bind",.bind),
-  ("",.functionProto),("[Symbol.hasInstance]",.hasInstance)]
+  ("",.functionProto),("[Symbol.hasInstance]",.hasInstance),
+  ("toString",.errorString),("isError",.isError)]
 
-def nativeTable := methodTable.map asNative ++ functionTable
+def nativeTable := methodTable.map asNative ++ functionTable ++
+  ErrorKind.all.map (fun k => (k.label,Native.error k))
 
 def builtin (m : Module) (offset : Nat) := m.length + 1 + offset
 
@@ -239,7 +257,30 @@ These objects follow native methods. Their own constructor property
 points back to the stable module address. -/
 def prototypeBase (m : Module) := m.length + nativeTable.length + 1
 
-def arrayProto (m : Module) := m.length + nativeTable.length + m.length + 1
+def errorId (m : Module) (kind : ErrorKind) :=
+  builtin m (methodTable.length + functionTable.length + kind.offset)
+
+def errorString (m : Module) := builtin m (methodTable.length + 5)
+
+def isErrorMethod (m : Module) := builtin m (methodTable.length + 6)
+
+def errorProto (m : Module) (kind : ErrorKind) :=
+  m.length + nativeTable.length + m.length + 1 + kind.offset
+
+def errorFunction (m : Module) (k : ErrorKind) : Objects.Object :=
+  {prototype := some (if k = .base then 0 else errorId m .base)
+   properties := [(key "prototype",.data (.object (errorProto m k)) false false false)] ++
+     if k = .base then [(key "isError",.data (.object (isErrorMethod m)) true false true)] else []}
+
+def errorPrototype (m : Module) (k : ErrorKind) : Objects.Object :=
+  {prototype := some (if k = .base then 0 else errorProto m .base)
+   properties := [(key "constructor",.data (.object (errorId m k)) true false true),
+                  (key "name",.data (text ((bytes k.label).map Char.toNat)) true false true),
+                  (key "message",.data (text []) true false true)] ++
+     if k = .base then [(key "toString",.data (.object (errorString m)) true false true)] else []}
+
+def arrayProto (m : Module) :=
+  m.length + nativeTable.length + m.length + 1 + ErrorKind.all.length
 
 def functionObject (prototypeId : Nat) : Objects.Object :=
   {prototype := some 0, properties :=
@@ -251,8 +292,9 @@ def sequence (make : Nat → Objects.Object) : Nat → Nat → List Objects.Obje
 
 def registry (m : Module) : List Objects.Object :=
   sequence functionObject (prototypeBase m) m.length ++
-  List.replicate nativeTable.length {prototype := some 0} ++
-  sequence Closure.prototype 1 m.length
+  List.replicate (methodTable.length + functionTable.length) {prototype := some 0} ++
+  ErrorKind.all.map (errorFunction m) ++
+  sequence Closure.prototype 1 m.length ++ ErrorKind.all.map (errorPrototype m)
 
 def nativeAt (m : Module) (id : Nat) : Option (String × Native) :=
   if id ≤ m.length then none else entryAt nativeTable (id - (m.length + 1))

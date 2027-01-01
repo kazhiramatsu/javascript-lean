@@ -13,7 +13,7 @@ open Objects.BoundForward (redirected baseResult)
 
 inductive Kind where
   | base
-  -- No upfront allocation. A derived body or proxy dispatch decides the result.
+  -- No upfront allocation. A derived body, proxy or Error constructor allocates its own result.
   | derived
   | wrapper (slots : BoundFunction)
   | other
@@ -24,7 +24,10 @@ def classify (m : Module) (h : Heap) (i : Nat) : Kind :=
   | some _ => .base
   | none =>
     match Module.nativeAt m i with
-    | some _ => .other
+    | some (_,method) =>
+      match method with
+      | .error _ => .derived
+      | _ => .other
     | none =>
       match closureAt h i with
       | some f => match f.mode with

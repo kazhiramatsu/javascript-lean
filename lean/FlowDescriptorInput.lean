@@ -19,7 +19,9 @@ namespace Transfer
 
 def inspect (m : Module) (i : Nat) {A : Type} (f : Object → A) : Action A :=
   .read fun s =>
-    if Proxy.exotic s.heap i then .blocked "proxy requires internal method"
+    if Proxy.exotic s.heap i then
+      if (errorAt s.heap i).isSome then .blocked "error diagnostic keys"
+      else .blocked "proxy requires internal method"
     else if Module.opaqueFunction m s.heap i then .blocked "function descriptors"
     else match s.heap.node i with
       | some o => Act.pure (f o)

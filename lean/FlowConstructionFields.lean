@@ -72,7 +72,7 @@ theorem initialize_field (before : Extension m h) (parent : h.node p = some o)
     Runs sys (Act.writeAt m h.nodes.length k v) ⟨instanceHeap h p,frames,r⟩
       (.ok v) ⟨installed h p k v,frames,r⟩ := by
   have step := Vacant.write (sys := sys) (s := ⟨instanceHeap h p,frames,r⟩)
-    (vacancy before p k) (Proxy.clear_path (h := instanceHeap h p) before.noProxies _ _) (miss before parent positive next absent)
+    (vacancy before p k) (Proxy.clear_path (h := instanceHeap h p) before.noProxies before.noErrors _ _) (miss before parent positive next absent)
     (Nat.ne_of_gt before.after_intrinsics) normal v
   change Runs sys _ _ _ ⟨(h.allocate (shell p)).2.setNode h.nodes.length
       ((shell p).put k (.fresh v)),frames,r⟩ at step

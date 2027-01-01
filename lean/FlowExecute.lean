@@ -22,11 +22,12 @@ def cleanup (body after : Action Unit) : Action Unit :=
       | .ok _ => .done before
       | .error e => stop e
 
-def handler (body : Action Unit) (name : Option String) (handle : Action Unit) : Action Unit :=
+def handler (m : Module) (body : Action Unit) (name : Option String) (handle : Action Unit) : Action Unit :=
   body.bind fun
   | .error (.throwValue v) => scope (name.toList.map fun x => ⟨x,v,true⟩) handle
-  | .error .typeError | .error .rangeError | .error .referenceError =>
-    if name.isSome then .blocked "native error object" else scope [] handle
+  | .error .typeError => Errors.handle m .typeError name handle
+  | .error .rangeError => Errors.handle m .range name handle
+  | .error .referenceError => Errors.handle m .reference name handle
   | other => .done other
 
 def finishCall (p : Action Unit) : Action Val :=
@@ -52,7 +53,7 @@ mutual
     | .forLoop test update body => Act.discard (.send (.iterate test body (some update)))
     | .ret e => Act.bind (eval m e) fun v => Act.stop (.ret v)
     | .raise e => Act.bind (eval m e) fun v => Act.stop (.throwValue v)
-    | .handle body name handler => Act.handler (exec m body) name (exec m handler)
+    | .handle body name handler => Act.handler m (exec m body) name (exec m handler)
     | .cleanup body after => Act.cleanup (exec m body) (exec m after)
     | .breakLoop => Act.stop .breakLoop
     | .nextLoop => Act.stop .nextLoop
@@ -153,7 +154,7 @@ def derivedStart (fn : Closure) (id home nt : Nat) (args : List Val) (s : World)
   let h := {s.heap with extra := {s.heap.extra with cells := cells ++ [none]}}
   ⟨h,Env.params fn.params args :: Env.derivedFrame id home nt cells.length :: fn.frames,.undef⟩
 
-def derived (m : Module) (id nt : Nat) (args : List Val) : Action Val :=
+def derivedClosure (m : Module) (id nt : Nat) (args : List Val) : Action Val :=
   .read fun s =>
     match closureAt s.heap id with
     | none => .blocked "missing derived constructor"
@@ -168,6 +169,11 @@ def derived (m : Module) (id nt : Nat) (args : List Val) : Action Val :=
         else if data.automatic then forward m id nt args
         else executeIn (derivedStart fn id data.prototype nt args)
           (Act.bind (Act.finishCall (execList m fn.body)) finishDerived)
+
+def derived (m : Module) (id nt : Nat) (args : List Val) : Action Val :=
+  match Module.nativeAt m id with
+  | some (_,.error kind) => Act.enter [] .undef (Errors.construct m kind nt args)
+  | _ => derivedClosure m id nt args
 
 end Heritage
 

@@ -11,10 +11,33 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.Proxy
 
+/-- Observing an implementation-specific field stops ordinary search
+at the error object. A real proxy interposes for every key. -/
+def stops (h : Heap) (i : Nat) (k : Key) := linked h i || diagnostics h i k
+
+theorem regular_lookup {h i} (reg : exotic h i = false) (k : Key) :
+    stops h i k = false := by
+  unfold exotic at reg
+  unfold stops diagnostics
+  cases tag : linked h i with
+  | true => rw [tag] at reg; cases reg
+  | false =>
+    cases err : errorAt h i with
+    | some => rw [tag,err] at reg; cases reg
+    | none => rfl
+
+theorem no_intercept {h : Heap} {i : Nat}
+    (empty : (h.extra.proxies.isEmpty && h.extra.errors.isEmpty) = true) :
+    exotic h i = false := by
+  obtain ⟨p,e⟩ := Bool.and_eq_true _ _ |>.mp empty
+  unfold exotic linked link errorAt
+  rw [List.isEmpty_iff.mp p,List.isEmpty_iff.mp e]
+  rfl
+
 def findParent (h : Heap) (k : Key) : Nat → Option Nat → Option Nat
   | 0,_ | _,none => none
   | n+1,some i =>
-    if exotic h i then some i
+    if stops h i k then some i
     else match h.node i with
     | none => none
     | some o =>
@@ -25,7 +48,7 @@ def findParent (h : Heap) (k : Key) : Nat → Option Nat → Option Nat
 A miss falls through to ordinary lookup, which blocks on an invalid path.
 Only a proxy dispatch can restart a search, via a machine request. -/
 def barrier (h : Heap) (i : Nat) (k : Key) : Option Nat :=
-  if h.extra.proxies.isEmpty then none else findParent h k (h.nodes.length+1) (some i)
+  if h.extra.proxies.isEmpty && h.extra.errors.isEmpty then none else findParent h k (h.nodes.length+1) (some i)
 
 def readBarrier (m : Module) (h : Heap) (i : Nat) (k : Key) :=
   if (Module.callableAt m i).isSome then none else barrier h i k
@@ -37,21 +60,22 @@ def compactFunction (m : Module) (h : Heap) (i : Nat) : Bool :=
 
 variable {h : Heap} {i : Nat} {k : Key} {o : Objects.Object} {d : Objects.Descriptor}
 
-theorem clear_path (empty : h.extra.proxies = []) (i : Nat) (k : Key) :
+theorem clear_path (empty : h.extra.proxies = []) (known : h.extra.errors = [])
+    (i : Nat) (k : Key) :
     barrier h i k = none := by
-  rw [barrier,empty]
+  rw [barrier,empty,known]
   rfl
 
 theorem own_path (regular : exotic h i = false) (node : h.node i = some o)
     (field : o.own k = some d) : barrier h i k = none := by
-  rw [barrier,findParent,regular,node]
+  rw [barrier,findParent,regular_lookup regular,node]
   dsimp only
   rw [field]
   split <;> rfl
 
 theorem root_path (regular : exotic h i = false) (node : h.node i = some o)
     (root : (o.prototype == some 0) = true) (k : Key) : barrier h i k = none := by
-  rw [barrier,findParent,regular,node]
+  rw [barrier,findParent,regular_lookup regular,node]
   dsimp only
   rw [root,Bool.or_true]
   split <;> rfl
@@ -61,13 +85,12 @@ theorem simple_read (plain : barrier h i k = none) (m : Module) :
   rw [readBarrier,plain]
   split <;> rfl
 
-theorem intercepts (active : exotic h i = true) (k : Key) :
+theorem intercepts (active : stops h i k = true) :
     barrier h i k = some i := by
   rw [barrier,findParent,ite_eq_left active]
   split
   · next empty =>
-      unfold exotic link at active
-      rw [List.isEmpty_iff.mp empty] at active
+      rw [regular_lookup (no_intercept empty)] at active
       cases active
   · rfl
 

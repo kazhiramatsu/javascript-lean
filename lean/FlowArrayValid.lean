@@ -64,7 +64,8 @@ theorem Extension.tag (ext : Extension m h) (ok : RecordOK m h o)
     | edge node parent => exact .edge node parent
     | step node parent _ ih => exact .step node parent ih
   refine ⟨before.registry,?_,fun j reach => before.acyclic j (project reach),
-    before.prototypes,before.unique,?_,.tail _ ext.prototypeArray,?_,ext.lexical,ext.closedPrivate,ext.noProxies⟩
+    before.prototypes,before.unique,?_,.tail _ ext.prototypeArray,?_,ext.lexical,ext.closedPrivate,ext.noProxies,
+    ext.noErrors⟩
   · intro j obj hit
     have valid := before.linked j obj hit
     cases hp : obj.prototype <;> rw [hp] at valid <;> exact valid

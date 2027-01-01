@@ -14,7 +14,8 @@ open Act (bind pure)
 
 def remove (m : Module) (i : Nat) (k : Key) (strict : Bool) : Action Val :=
   through m i (key "deleteProperty") (fun base => .read fun s =>
-    if Act.canDelete m s.heap base k then
+    if diagnostics s.heap base k then .blocked "error diagnostic"
+    else if Act.canDelete m s.heap base k then
       result strict (flag true) s (Objects.Deletion.remove s.heap base k)
     else .blocked "omitted own descriptor") fun f handler target =>
     bind (trap f handler target [keyValue k]) fun v =>

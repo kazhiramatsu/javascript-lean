@@ -32,29 +32,50 @@ theorem heap_member (node : h.node id = some o) : o ∈ h.nodes := by
 theorem Module.root_valid (m : Module) : (Module.initial m).heap.Valid (some 0) :=
   ⟨_,rfl⟩
 
+def Module.initialRank (m : Module) (i : Nat) : Nat :=
+  if i = 0 then 0 else
+    match (Module.initial m).heap.node i with
+    | some o => if o.prototype = some 0 then 1 else 2
+    | none => 2
+
 theorem Extension.initial (m : Module) : Extension m (Module.initial m).heap := by
-  refine ⟨⟨[],(List.append_nil _).symm⟩,?_,?_,?_,?_,?_,.head _,?_,⟨rfl,rfl,rfl⟩,rfl,rfl⟩
+  refine ⟨⟨[],(List.append_nil _).symm⟩,?_,?_,?_,?_,?_,.head _,?_,⟨rfl,rfl,rfl⟩,rfl,rfl,rfl⟩
   · intro i a node
     rcases Module.initial_member (m := m) (heap_member node) with rfl | ⟨parent,_⟩
     · trivial
-    · rw [parent]
-      exact Module.root_valid m
-  · apply Objects.Heap.acyclic_of_rank (fun i => i)
+    · rcases parent with root | ⟨_,_,edge,found,_⟩
+      · rw [root]
+        exact Module.root_valid m
+      · rw [edge]
+        exact ⟨_,found⟩
+  · apply Objects.Heap.acyclic_of_rank (Module.initialRank m)
     intro i j a node edge
-    cases i with
-    | zero => cases Option.some.inj node; cases edge
-    | succ i =>
+    have pos : i ≠ 0 := by
+      intro eq; cases eq
+      cases Option.some.inj node
+      cases edge
+    rw [Module.initialRank,Module.initialRank,ite_eq_right pos,node]
+    dsimp only
+    rw [edge]
+    by_cases zero : j = 0
+    · subst j
+      exact Nat.zero_lt_succ _
+    · rw [ite_eq_right zero,ite_eq_right (show some j ≠ some 0 from fun h => zero (Option.some.inj h))]
       rcases Module.initial_member (m := m) (heap_member node) with rfl | ⟨parent,_⟩
       · cases edge
-      · rw [parent] at edge
-        cases edge
-        exact Nat.succ_pos _
-  · intro a mem i eq
-    rcases Module.initial_member (m := m) mem with rfl | ⟨parent,_⟩
-    · cases eq
-    · rw [parent] at eq
-      cases eq
-      rfl
+      · rcases parent with root | ⟨p,_,eq,found,base⟩
+        · rw [root] at edge; cases edge; exact False.elim (zero rfl)
+        · rw [edge] at eq
+          cases eq
+          rw [found]
+          dsimp only
+          rw [base]
+          exact Nat.lt_succ_self _
+  · intro extras eq a mem
+    have empty : [] = extras :=
+      List.append_cancel_left ((List.append_nil _).trans eq)
+    rw [← empty] at mem
+    cases mem
   · intro a mem
     rcases Module.initial_member (m := m) mem with rfl | ⟨_,unique,_⟩
     · exact List.nodup_nil
@@ -84,14 +105,18 @@ theorem Extension.allocate (before : Extension m h) (ok : RecordOK m h o) :
     Extension m (h.allocate o).2 := by
   obtain ⟨parent,proto,unique,fields⟩ := ok
   refine ⟨?_,before.linked.allocate parent,before.acyclic.allocate before.linked parent,?_,?_,?_,
-    before.prototypeArray,?_,before.lexical,before.closedPrivate,before.noProxies⟩
+    before.prototypeArray,?_,before.lexical,before.closedPrivate,before.noProxies,before.noErrors⟩
   · obtain ⟨extra,eq⟩ := before.registry
     refine ⟨extra ++ [o],?_⟩
     change h.nodes ++ [o] = _
     rw [eq,List.append_assoc]
-  · intro a mem
+  · intro extras eq a mem
+    obtain ⟨rest,layout⟩ := before.registry
+    change h.nodes ++ [o] = _ at eq
+    rw [layout,List.append_assoc] at eq
+    rw [← List.append_cancel_left eq] at mem
     rcases List.mem_append.mp mem with old | new
-    · exact before.prototypes a old
+    · exact before.prototypes rest layout a old
     · cases List.mem_singleton.mp new; exact proto
   · intro a mem
     rcases List.mem_append.mp mem with old | new

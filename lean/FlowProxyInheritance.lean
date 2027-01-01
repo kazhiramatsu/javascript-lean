@@ -1,10 +1,10 @@
 import FlowProxyInvokeMatch
 
 /-!
-The first proxy on an ordinary property search. A derivation records
+The first internal method boundary on an ordinary property search. A derivation records
 every skipped node, its missing own key and the next prototype. The
-last link may be live or revoked. In both cases lookup must dispatch
-to its internal method, without an ordinary search of its target.
+last link may be live or revoked, or mark an opaque diagnostic. Lookup
+must dispatch to its internal method before any search of its target.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -12,8 +12,8 @@ namespace JsProof.Flow.Proxy
 open Objects (Object)
 
 inductive First (h : Heap) (k : Key) : Nat → Nat → Nat → Prop where
-  | hit {p} (stop : exotic h p = true) : First h k p p 0
-  | step {i j p n} {o : Object} (ordinary : exotic h i = false)
+  | hit {p} (stop : stops h p k = true) : First h k p p 0
+  | step {i j p n} {o : Object} (ordinary : stops h i k = false)
       (node : h.node i = some o) (missing : o.own k = none)
       (parent : o.prototype = some j) (away : j ≠ 0) (rest : First h k j p n) :
       First h k i p (n+1)
@@ -23,7 +23,10 @@ variable {h : Heap} {i j p n fuel : Nat} {k : Key} {o : Object} {m : Module}
 
 theorem First.exotic_target (path : First h k i p n) : exotic h p = true := by
   induction path with
-  | hit stop => exact stop
+  | @hit addr stop =>
+    cases t : exotic h addr with
+    | true => rfl
+    | false => rw [regular_lookup t] at stop; cases stop
   | step _ _ _ _ _ _ ih => exact ih
 
 theorem First.run (path : First h k i p n) (enough : n < fuel) :
@@ -53,7 +56,7 @@ theorem findParent_iff :
   | zero => intro bad; cases bad
   | succ fuel ih =>
     rw [findParent]
-    cases tag : exotic h i with
+    cases tag : stops h i k with
     | true =>
       intro eq
       cases eq
@@ -93,8 +96,7 @@ theorem barrier_iff :
       · intro bad; cases bad
       · rintro ⟨n,_,path⟩
         have tag := path.exotic_target
-        unfold exotic link at tag
-        rw [List.isEmpty_iff.mp empty] at tag
+        rw [no_intercept empty] at tag
         cases tag
   · rw [findParent_iff]
     exact exists_congr fun _ => and_congr Nat.lt_succ_iff Iff.rfl

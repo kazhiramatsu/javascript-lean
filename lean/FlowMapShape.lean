@@ -50,6 +50,7 @@ structure Extends (h t : Heap) : Prop where
   bounds : t.extra.bound = h.extra.bound
   privateSlots : t.extra.privateSlots = h.extra.privateSlots
   proxies : t.extra.proxies = h.extra.proxies
+  errors : t.extra.errors = h.extra.errors
   keeps : ∀ j o, h.node j = some o → t.node j = some o
 
 structure Output (m : Module) (h t : Heap) (n : Nat) (ys : Items) : Prop where
@@ -68,27 +69,33 @@ theorem Data.read (data : Data s.heap i key' x) (plain : Module.callableIn m s.h
 
 theorem Extends.fresh (h : Heap) (n : Nat) (m : Module) :
     Extends h (ArrayStore.fresh m h n) := by
-  refine ⟨?_,rfl,rfl,rfl,rfl,rfl,rfl,fun _ _ node => Objects.Heap.allocate_preserves node _⟩
+  refine ⟨?_,rfl,rfl,rfl,rfl,rfl,rfl,rfl,fun _ _ node => Objects.Heap.allocate_preserves node _⟩
   exact List.length_append (as := h.nodes)
     (bs := [Objects.Arrays.build (proto m) n []])
 
 theorem Extends.after (base : Extends h t) (same : u.nodes.length = t.nodes.length)
     (frame : Objects.ArrayCallback.DenseMap.Frame t u h.nodes.length) : Extends h u := by
-  refine ⟨same.trans base.nodes,?_,?_,?_,?_,?_,?_,?_⟩
+  refine ⟨same.trans base.nodes,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · rw [frame.1,base.tags]
   · rw [frame.1,base.bindings]
   · rw [frame.1,base.functions]
   · rw [frame.1,base.bounds]
   · rw [frame.1,base.privateSlots]
   · rw [frame.1,base.proxies]
+  · rw [frame.1,base.errors]
   · intro j o node
     rw [frame.2 j (Nat.ne_of_lt (Objects.Heap.node_lt node))]
     exact base.keeps _ _ node
 
 theorem Extends.exotic (ext : Extends h t) (i : Nat) :
     Proxy.exotic t i = Proxy.exotic h i := by
-  unfold Proxy.exotic Proxy.link
-  rw [ext.proxies]
+  unfold Proxy.exotic Proxy.linked Proxy.link errorAt
+  rw [ext.proxies,ext.errors]
+
+theorem Extends.stops (ext : Extends h t) (i : Nat) (k : Key) :
+    Proxy.stops t i k = Proxy.stops h i k := by
+  unfold Proxy.stops Proxy.linked Proxy.link diagnostics errorAt
+  rw [ext.proxies,ext.errors]
 
 theorem Extends.callable (ext : Extends h t) (m : Module) (i : Nat) :
     Module.callableIn m t i = Module.callableIn m h i := by
@@ -103,24 +110,24 @@ theorem Extends.parents {key : Key} {budget : Nat} {hit : Option Found}
       Proxy.findParent h key (budget+1) (some i) := by
   induction path with
   | own node f =>
-    rw [Proxy.findParent.eq_3 t,Proxy.findParent.eq_3 h,ext.exotic,ext.keeps _ _ node,node]
+    rw [Proxy.findParent.eq_3 t,Proxy.findParent.eq_3 h,ext.stops,ext.keeps _ _ node,node]
     dsimp only
     rw [f]
     rfl
   | missing node f p =>
-    rw [Proxy.findParent.eq_3 t,Proxy.findParent.eq_3 h,ext.exotic,ext.keeps _ _ node,node]
+    rw [Proxy.findParent.eq_3 t,Proxy.findParent.eq_3 h,ext.stops,ext.keeps _ _ node,node]
     dsimp only
     rw [p]
     rfl
   | parent node f p _ ih =>
-    rw [Proxy.findParent.eq_3 t,Proxy.findParent.eq_3 h,ext.exotic,ext.keeps _ _ node,node]
+    rw [Proxy.findParent.eq_3 t,Proxy.findParent.eq_3 h,ext.stops,ext.keeps _ _ node,node]
     dsimp only
     rw [p,ih]
 
 theorem Extends.barrier {key : Key} {hit : Option Found}
     (ext : Extends h t) (path : Search h i key h.nodes.length hit) :
     Proxy.barrier t i key = Proxy.barrier h i key := by
-  rw [Proxy.barrier,Proxy.barrier,ext.proxies,ext.nodes,ext.parents path]
+  rw [Proxy.barrier,Proxy.barrier,ext.proxies,ext.errors,ext.nodes,ext.parents path]
 
 theorem Extends.slot_path {v : Option Val} (ext : Extends h t) (slot : Slot h i k v) :
     Proxy.barrier t i (indexKey k) = Proxy.barrier h i (indexKey k) := by

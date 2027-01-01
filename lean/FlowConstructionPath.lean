@@ -20,7 +20,10 @@ theorem wrapper_iff : classify m h i = .wrapper b ↔ Binding.Present m h i b :=
     | none =>
       rw [f] at tag
       cases k : Module.nativeAt m i with
-      | some => rw [k] at tag; cases tag
+      | some pair =>
+        obtain ⟨name,method⟩ := pair
+        rw [k] at tag
+        cases method <;> cases tag
       | none =>
         rw [k] at tag
         cases c : closureAt h i with
