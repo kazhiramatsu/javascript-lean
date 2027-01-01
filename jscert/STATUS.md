@@ -360,6 +360,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Mutations, shared bytes, typed receiver checks and asynchronous order](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53206741072) | `36e01636` | 325 files in 650 modes. Six asynchronous observations and no disagreements or kernel-only cases. |
 | [Effectful array searches, byte operations and async receivers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53206443936) | `b6fed3ab` | 458 files in 912 modes. Six asynchronous observations and no disagreements or kernel-only cases. |
 | [Optional chains, array search and asynchronous array construction](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53205411233) | `a011a1a4` | 238 files in 476 modes, including 42 asynchronous observations. No disagreements or kernel-only cases. |
 | [Symbol receivers, async helpers and Temporal error paths](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53204993822) | `5be03b5b` | 89 files in 178 modes with 84 async observations and 62 Temporal observations. No disagreements or kernel-only cases. |
