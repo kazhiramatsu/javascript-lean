@@ -148,8 +148,18 @@ make -k -j2 -f deps.mk coq/JsPrettyRules.vo
 bash compile.sh coq/JExplicit.v > explicit.txt
 bash compile.sh coq/JInventory.v > inventory.txt
 check=(JsPrettyRules JInventory JExplicit)
+if [[ "$version" == "8.4pl4" ]]; then
+  python3 -B "$here/explicit.py" explicit.txt
+fi
+cp "$here/JHistorical.v" coq/
 status=0
 python3 -B "$here/signatures.py" inventory.txt
+if bash compile.sh coq/JHistorical.v > historical.txt 2>&1; then
+  check+=(JHistorical)
+else
+  tail -38 historical.txt
+  status=1
+fi
 if bash compile.sh coq/JSourceCoercion.v > coercion.txt 2>&1; then
   check+=(JSourceCoercion)
 else
