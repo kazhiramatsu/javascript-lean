@@ -214,7 +214,7 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared + syntaxDifferences.length, 198);
+assert.equal(compared + syntaxDifferences.length, 200);
 if (process.versions.node === "25.2.1") {
   assert.deepEqual(syntaxDifferences, ["setter_trailing"]);
 }

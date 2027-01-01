@@ -14,6 +14,7 @@ import preservation_global as startup
 import preservation_with as with_statement
 import preservation_local as local
 import preservation_write as writing
+import preservation_numeric as numeric
 
 AUDIT = "JPreservationAudit"
 CASES = tuple(f"JPreservationCases{i:02}" for i in range(0, 40, 4))
@@ -161,6 +162,9 @@ MODULES = (
     "JPreservationBridgePersistentPair", "JPreservationBridgePersistentHistory", "JPreservationBridgePersistentEach",
     "JPreservationBridgePersistentEvidence", "JPreservationBridgePersistentExamples", "JPreservationBridgePersistentUse",
     "JPreservationArithmetic", "JPreservationRemainder", "JPreservationArithmeticExamples",
+    "JPreservationNumericView", "JPreservationNumericSelect", "JPreservationNumericCast",
+    "JPreservationNumericTwice", "JPreservationNumericOpcode", "JPreservationNumericDispatch",
+    "JPreservationNumericPairs", "JPreservationNumericApply", "JPreservationNumericResult",
 )
 
 
@@ -186,6 +190,9 @@ def inventory():
     for unit, source in writing.artifacts().items():
         if window.read(unit) != source:
             raise ValueError(f"stale {unit}.lean, run preservation_write.py")
+    for unit, source in numeric.artifacts().items():
+        if window.read(unit) != source:
+            raise ValueError(f"stale {unit}.lean, run preservation_numeric.py")
     # replay.sh builds JArithmetic before JNumbers and hence before the typed rules.
     names = [name for unit in ("JArithmetic", *MODULES) if unit != "JPreservationAction"
              for name in audit_decls.public(unit)]

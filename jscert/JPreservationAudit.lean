@@ -385,6 +385,15 @@ import JPreservationBridgePersistentUse
 import JPreservationArithmetic
 import JPreservationRemainder
 import JPreservationArithmeticExamples
+import JPreservationNumericView
+import JPreservationNumericSelect
+import JPreservationNumericCast
+import JPreservationNumericTwice
+import JPreservationNumericOpcode
+import JPreservationNumericDispatch
+import JPreservationNumericPairs
+import JPreservationNumericApply
+import JPreservationNumericResult
 #print axioms JsProof.JSCert.ExactArithmetic.fraction
 #print axioms JsProof.JSCert.ExactArithmetic.positive
 #print axioms JsProof.JSCert.ExactArithmetic.finite_numeric
@@ -2680,3 +2689,68 @@ import JPreservationArithmeticExamples
 #print axioms JsProof.JSCert.ExactArithmetic.invalid_product
 #print axioms JsProof.JSCert.ExactArithmetic.signed_quotient
 #print axioms JsProof.JSCert.ExactArithmetic.signed_remainder
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.project
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.family07
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.family08
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.family09
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.family10
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.family11
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.family35
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.select
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_spec_convert_twice
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_spec_convert_twice_1
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_spec_convert_twice_2
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_spec_to_number
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_spec_to_primitive
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_binary_op
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_binary_op_1
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_binary_op_2
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_binary_op_3
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_puremath_op_1
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_inequality_op_1
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_inequality_op_2
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_unary_op
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_prepost_1
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_prepost_2
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_prepost_3
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_prepost_4
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_assign_2
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_assign_3
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.at_expr_assign_3'
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.value_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.primitive_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.cast
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.to_number
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.to_primitive
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.emit_slot
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.emit_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.paired
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.second
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.convert
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Opcode.member
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Opcode.source
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Opcode.distinct
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.guard_bits
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.matched
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.arithmetic
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.not_shift
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.not_bitwise
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.comparison
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.dispatch
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.returned
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.receipt_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.numbers_exact
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.primitives_exact
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.pack_number
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.unpack_number
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.calculated
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.applied_out
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.applyShape
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.arithmetic_force
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.arithmetic_run
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.binary_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.pure_result
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.MathCode.enabled
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.MathCode.evaluate
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.MathCode.total

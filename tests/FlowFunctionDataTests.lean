@@ -78,17 +78,17 @@ theorem closed_function :
     observe "function go(){const f=()=>3n;Object.preventExtensions(f);try{f.x=5n}catch{}return !Object.isExtensible(f)&&!Object.hasOwn(f,'x')&&f()===3n}" =
       .done (.ok (flag true)) := by kernel_rfl
 
-theorem inherited_obscured :
-    observe "function go(){const f=()=>0;return f.call}" =
-      .blocked "function property" := by kernel_rfl
+theorem inherited_call :
+    observe "function go(){const f=()=>0;return typeof f.call==='function'&&!Object.hasOwn(f,'call')&&f.call(null)===0}" =
+      .done (.ok (flag true)) := by kernel_rfl
 
 theorem opaque_prototype :
     observe "function go(){const f=()=>0;return Object.getPrototypeOf(f)}" =
       .blocked "function prototype" := by kernel_rfl
 
 theorem slot_assignment :
-    observe "function go(){const f=()=>1;const g=()=>2;Object.assign(f,{call:g});return f.call()===2}" =
-      .blocked "function property" := by kernel_rfl
+    observe "function go(){const f=()=>1;const g=()=>2;Object.assign(f,{call:g});return f.call()===2&&Object.hasOwn(f,'call')}" =
+      .done (.ok (flag true)) := by kernel_rfl
 
 end JsProof.Flow.FunctionDataTests
 
@@ -106,6 +106,6 @@ end JsProof.Flow.FunctionDataTests
 #print axioms JsProof.Flow.FunctionDataTests.enumeration
 #print axioms JsProof.Flow.FunctionDataTests.bulk
 #print axioms JsProof.Flow.FunctionDataTests.closed_function
-#print axioms JsProof.Flow.FunctionDataTests.inherited_obscured
+#print axioms JsProof.Flow.FunctionDataTests.inherited_call
 #print axioms JsProof.Flow.FunctionDataTests.opaque_prototype
 #print axioms JsProof.Flow.FunctionDataTests.slot_assignment

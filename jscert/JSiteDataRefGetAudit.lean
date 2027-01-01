@@ -1,0 +1,19 @@
+import JSiteDataRefStmt
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.quiet_result
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.normal_clean
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.return_eq
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.out_eq
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.out_received
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.resume
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.request
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.unrequest
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.no_value
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.get
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.force
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.get_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.unref
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.middle
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.expression
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.returned
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.complete
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyRef.statement

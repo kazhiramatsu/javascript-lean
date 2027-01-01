@@ -31,6 +31,7 @@ import sites_visible
 import sites_plain
 import sites_reach
 import sites_edits
+import sites_projection
 import sites_arguments
 
 
@@ -636,6 +637,8 @@ DATA_UNITS = {
     "JSiteDataAllAudit": ("Invariant.PropertyRead", (
         "JSiteDataExactRead", "JSiteDataAll", "JSiteDataKeys")),
     "JSiteDataRefAudit": ("Invariant.PropertyRef", ("JSiteDataRef",)),
+    "JSiteDataRefGetAudit": ("Invariant.PropertyRef", (
+        "JSiteDataRefResult", "JSiteDataRefGet", "JSiteDataRefExpr", "JSiteDataRefStmt")),
 }
 
 
@@ -948,6 +951,9 @@ def artifacts():
     sources.update(stores)
     indexes[sites_reach.TABLE] = reached
     audits[sites_reach.AUDIT] = names
+    views, select_audit, names = sites_projection.references()
+    sources.update(views)
+    audits[select_audit] = names
     append_audits(DATA_UNITS, sources, audits)
     edits, conditional, names = sites_edits.build(sys.modules[__name__], ledger)
     sources.update(edits)
