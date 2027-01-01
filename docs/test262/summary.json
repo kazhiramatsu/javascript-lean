@@ -3,9 +3,53 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 24074,
-    "variants": 47406,
+    "files": 24342,
+    "variants": 47938,
     "profiles": {
+      "temporalDurationOperand": {
+        "files": 4,
+        "variants": 8
+      },
+      "temporalDurationOperandHelper": {
+        "files": 12,
+        "variants": 24
+      },
+      "objectCreate": {
+        "files": 66,
+        "variants": 132
+      },
+      "objectLineage": {
+        "files": 57,
+        "variants": 114
+      },
+      "promiseFlow": {
+        "files": 27,
+        "variants": 54
+      },
+      "asyncPromiseInvoke": {
+        "files": 30,
+        "variants": 60
+      },
+      "asyncPromiseResolve": {
+        "files": 19,
+        "variants": 38
+      },
+      "asyncPromiseResolveHelper": {
+        "files": 4,
+        "variants": 8
+      },
+      "asyncPromiseReaction": {
+        "files": 9,
+        "variants": 14
+      },
+      "asyncPromiseReactionHelper": {
+        "files": 4,
+        "variants": 8
+      },
+      "temporalShiftSeries": {
+        "files": 36,
+        "variants": 72
+      },
       "classAccessorKeys": {
         "files": 10,
         "variants": 20

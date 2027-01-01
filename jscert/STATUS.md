@@ -270,6 +270,9 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Creation, prototype chains, promise jobs and signed shifts](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53192645641) | `09f2467a` | 268 files in 87 batches, 532 observations including 128 async and 104 Temporal. No discrepancies. 36 diagnostic modes excluded. |
+| [Object creation and prototype lookup](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53193040299) | `a4c55566` | After disambiguating the prototype graph helper, all 123 files and 246 modes agreed across 17 batches. |
+| [User-defined primitive conversion](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53192192505) | `0a46a59f` | 25 source-bound contracts, 1,121 kernel audit entries, 40 Rust tests and 3,178 Node observations. Node 25.2.1 repeated three key conversions in addition to the five previously recorded differences. |
 | [Boxing, proxy realms, promise inputs and calendar spans](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53190636802) | `6b885bd7` | 277 files and 554 modes across 84 batches. No observed differences or diagnostic findings. |
 | [Promise settlement, calendar records and computed fields](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53188995878) | `b71b8599` | 440 files, 880 modes and 120 batches. Six diagnostic findings are separate. No observed mode differences. |
 | [Native errors and catch bindings](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53188818058) | `f7c93d24` | 24 source-bound clients, 1,082 Flow audit entries, 3,024 Node observations and 40 Rust tests. |
