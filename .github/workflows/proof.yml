@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-24.04
     # A multi-profile replay can include hundreds of proof batches after
     # its import closure has compiled. Keep discovery jobs on the shorter limit.
-    timeout-minutes: ${{ startsWith(inputs.preview, 'probe/') && contains(inputs.preview, ',') && 55 || 25 }}
+    timeout-minutes: ${{ startsWith(inputs.preview, 'probe/') && contains(inputs.preview, ',') && 80 || 25 }}
     env:
       TZ: UTC
       TEST262_JOBS: "4"
@@ -117,7 +117,9 @@ jobs:
       matrix:
         worker: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    # A full shard has taken over 74 minutes on a slower hosted runner.
+    # Leave room for runner variance without changing parallelism or proof limits.
+    timeout-minutes: 95
     env:
       # Each hosted public runner has four cores. Lean itself stays at -j1.
       TEST262_JOBS: "4"
