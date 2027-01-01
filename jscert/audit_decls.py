@@ -12,7 +12,8 @@ import repair
 MODULES = (
     "JGuardFacts", "JRouting", "JExecution", "JExecutionIntro", "JExecutionAudit",
     "JComposition", "JOpenIntro", "JOpenAudit",
-    "JHeapKeys", "JHeapThrower", "JAccessorSite", "JGuardTests",
+    "JHeapKeys", "JHeapThrower", "JHeapObject", "JHeapInventory", "JHeapDomain",
+    "JHeapReferences", "JHeapAllocation", "JHeapInvariant", "JAccessorSite", "JGuardTests",
     "JTryReview", "JTryExecution", "JCounterExamples", "JSequence", "JComposeChecks",
 )
 GENERATED = {"JExecution", "JExecutionIntro", "JExecutionAudit", "JOpenIntro", "JOpenAudit"}

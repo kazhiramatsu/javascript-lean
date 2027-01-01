@@ -4,6 +4,12 @@ import JRouting
 import JComposition
 import JHeapKeys
 import JHeapThrower
+import JHeapObject
+import JHeapInventory
+import JHeapDomain
+import JHeapReferences
+import JHeapAllocation
+import JHeapInvariant
 import JAccessorSite
 import JGuardTests
 import JTryReview
@@ -53,6 +59,83 @@ import JComposeChecks
 #print axioms JsProof.JSCert.Typed.Total.Heap.Keyed.keep_call
 #print axioms JsProof.JSCert.Typed.Total.Heap.keyed_builtin
 #print axioms JsProof.JSCert.Typed.Total.Heap.initial_thrower_call
+#print axioms JsProof.JSCert.Typed.Total.Heap.Data.put
+#print axioms JsProof.JSCert.Typed.Total.Heap.Slots.mapped
+#print axioms JsProof.JSCert.Typed.Total.Heap.Slots.lookup
+#print axioms JsProof.JSCert.Typed.Total.Heap.Shape.keyed
+#print axioms JsProof.JSCert.Typed.Total.Heap.Shape.extensible
+#print axioms JsProof.JSCert.Typed.Total.Heap.Shape.set
+#print axioms JsProof.JSCert.Typed.Total.Heap.Shape.native
+#print axioms JsProof.JSCert.Typed.Total.Heap.Shape.strict
+#print axioms JsProof.JSCert.Typed.Total.Heap.Shape.data
+#print axioms JsProof.JSCert.Typed.Total.Heap.fresh
+#print axioms JsProof.JSCert.Typed.Total.Heap.builtin_shape
+#print axioms JsProof.JSCert.Typed.Total.Heap.Contents.all
+#print axioms JsProof.JSCert.Typed.Total.Heap.initial_contents
+#print axioms JsProof.JSCert.Typed.Total.Heap.loc_inj
+#print axioms JsProof.JSCert.Typed.Total.Heap.names_count
+#print axioms JsProof.JSCert.Typed.Total.Heap.names_distinct
+#print axioms JsProof.JSCert.Typed.Total.Heap.entries_count
+#print axioms JsProof.JSCert.Typed.Total.Heap.pre_lookup
+#print axioms JsProof.JSCert.Typed.Total.Heap.pre_distinct
+#print axioms JsProof.JSCert.Typed.Total.Heap.keys_distinct
+#print axioms JsProof.JSCert.Typed.Total.Heap.key_domain
+#print axioms JsProof.JSCert.Typed.Total.Heap.missing_key
+#print axioms JsProof.JSCert.Typed.Total.Heap.lookup
+#print axioms JsProof.JSCert.Typed.Total.Heap.cell_clean
+#print axioms JsProof.JSCert.Typed.Total.Heap.Shape.allocated
+#print axioms JsProof.JSCert.Typed.Total.Heap.allocated_iff
+#print axioms JsProof.JSCert.Typed.Total.Heap.pre_allocated
+#print axioms JsProof.JSCert.Typed.Total.Heap.heap_mapped
+#print axioms JsProof.JSCert.Typed.Total.Heap.LinkedAll.of_mem
+#print axioms JsProof.JSCert.Typed.Total.Heap.value_closed
+#print axioms JsProof.JSCert.Typed.Total.Heap.Data.live
+#print axioms JsProof.JSCert.Typed.Total.Heap.own_of_member
+#print axioms JsProof.JSCert.Typed.Total.Heap.LiveObject.member
+#print axioms JsProof.JSCert.Typed.Total.Heap.Cell.linked
+#print axioms JsProof.JSCert.Typed.Total.Heap.Slots.linked
+#print axioms JsProof.JSCert.Typed.Total.Heap.Shape.linked
+#print axioms JsProof.JSCert.Typed.Total.Heap.initial_linked
+#print axioms JsProof.JSCert.Typed.Total.Heap.data_at
+#print axioms JsProof.JSCert.Typed.Total.Heap.no_accessor
+#print axioms JsProof.JSCert.Typed.Total.Heap.data_target
+#print axioms JsProof.JSCert.Typed.Total.Heap.prototype_edge
+#print axioms JsProof.JSCert.Typed.Total.Heap.prototype_null
+#print axioms JsProof.JSCert.Typed.Total.Heap.rank_bound
+#print axioms JsProof.JSCert.Typed.Total.Heap.prototype_depth
+#print axioms JsProof.JSCert.Typed.Total.Heap.call_self
+#print axioms JsProof.JSCert.Typed.Total.Heap.address_inj
+#print axioms JsProof.JSCert.Typed.Total.Heap.index_inj
+#print axioms JsProof.JSCert.Typed.Total.Heap.address_disjoint
+#print axioms JsProof.JSCert.Typed.Total.Heap.address_not_initial
+#print axioms JsProof.JSCert.Typed.Total.Heap.bound_put
+#print axioms JsProof.JSCert.Typed.Total.Heap.mapped_put
+#print axioms JsProof.JSCert.Typed.Total.Heap.Allocation.future_object
+#print axioms JsProof.JSCert.Typed.Total.Heap.Allocation.future_env
+#print axioms JsProof.JSCert.Typed.Total.Heap.Allocation.fresh
+#print axioms JsProof.JSCert.Typed.Total.Heap.Allocation.separate
+#print axioms JsProof.JSCert.Typed.Total.Heap.env_domain
+#print axioms JsProof.JSCert.Typed.Total.Heap.env_unique
+#print axioms JsProof.JSCert.Typed.Total.Heap.env_mapped
+#print axioms JsProof.JSCert.Typed.Total.Heap.allocation_start
+#print axioms JsProof.JSCert.Typed.Total.Heap.Allocation.object_step
+#print axioms JsProof.JSCert.Typed.Total.Heap.Allocation.env_step
+#print axioms JsProof.JSCert.Typed.Total.Heap.Allocation.counter
+#print axioms JsProof.JSCert.Typed.Total.Heap.Allocation.object_alloc
+#print axioms JsProof.JSCert.Typed.Total.Heap.Allocation.env_alloc
+#print axioms JsProof.JSCert.Typed.Total.Heap.initial_fresh
+#print axioms JsProof.JSCert.Typed.Total.Heap.global_location
+#print axioms JsProof.JSCert.Typed.Total.Heap.root_location
+#print axioms JsProof.JSCert.Typed.Total.Heap.thrower_location
+#print axioms JsProof.JSCert.Typed.Total.Heap.global_record
+#print axioms JsProof.JSCert.Typed.Total.Heap.env_lookup
+#print axioms JsProof.JSCert.Typed.Total.Heap.env_missing
+#print axioms JsProof.JSCert.Typed.Total.Heap.global_scope
+#print axioms JsProof.JSCert.Typed.Total.Heap.scope_slot
+#print axioms JsProof.JSCert.Typed.Total.Heap.scope_closed
+#print axioms JsProof.JSCert.Typed.Total.Heap.thrower_live
+#print axioms JsProof.JSCert.Typed.Total.Heap.strict_accessor_live
+#print axioms JsProof.JSCert.Typed.Total.Heap.initial_invariant
 #print axioms JsProof.JSCert.Typed.Total.object_accessor_arg
 #print axioms JsProof.JSCert.Typed.Total.thrower_identity
 #print axioms JsProof.JSCert.Typed.Total.strict_accessor_arg

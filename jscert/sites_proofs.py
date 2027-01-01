@@ -1,0 +1,533 @@
+"""Generate replayable local safety proofs from the checked helper ledger.
+
+The solver is untrusted. Each entry emits a theorem with its exact call as
+the goal, and a list of the source premises it uses. Closed terms and guard-
+only terms have their own table. Input cleanliness or an induction hypothesis
+about a previous child is a separate conditional result, never a closed proof.
+"""
+import argparse
+import json
+import re
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+import calls
+
+
+@dataclass(frozen=True)
+class Fact:
+    proof: str
+    dependencies: frozenset = frozenset()
+
+    @property
+    def priority(self):
+        tier = max(({"g": 1, "i": 2, "d": 3}[dep[0]] for dep in self.dependencies), default=0)
+        return tier, len(self.dependencies), len(self.proof)
+
+
+def derived(proof, *inputs):
+    return Fact(proof, frozenset().union(*(item.dependencies for item in inputs)))
+
+
+@dataclass
+class Expr:
+    text: str
+    children: list
+    fn: str = ""
+    types: tuple = ()
+    kind: str = ""
+
+
+def apply(fn, args=()):
+    return "(" + " ".join([fn, *args]) + ")"
+
+
+def key(site):
+    return tuple(site[col] for col in calls.KEY)
+
+
+def variable_names(src):
+    return set(re.findall(r"\b(?:v\d+|local\d+|α|cfg)\b(?!\s*:=)", src))
+
+
+class TermMap:
+    """Keep the occurrence positions and fully typed parenthesization."""
+    def __init__(self, ops, edges, env):
+        self.ops, self.edges, self.env = ops, edges, env
+        self.nodes = {}
+        self.terms = {}
+
+    def start(self, i, role, x):
+        self.resolver = calls.Resolve(self.ops, self.edges, ())
+        tree = self.resolver.tree(x, self.env, "Prop" if role == "guard" else "Judgment")
+        self.location = str(i), role
+        return self.visit(tree, ())
+
+    def visit(self, node, path):
+        syntax = node.syntax
+        children = [self.visit(c, path + (i,)) for i, c in enumerate(node.children, 1)]
+        position = ".".join(map(str, path))
+
+        def op(fn, types, args, step):
+            name = apply("@F." + fn, [*types, *(x.text for x in args)])
+            expr = Expr(name, args, fn, tuple(types))
+            origin = "explicit" if not step else "implicit"
+            self.terms[(*self.location, position, origin, str(step))] = expr
+            return expr
+
+        head = syntax[0] if isinstance(syntax, list) else None
+        if isinstance(head, str) and head.startswith("F."):
+            types = [self.resolver.resolve(v) for v in node.params.values()]
+            value = op(head[2:], types, children, 0)
+        else:
+            tag = syntax[1] if isinstance(head, list) or (children and len(syntax) == 3) else head
+            value = Expr(calls.show(syntax), children, kind=tag)
+        for step, (target, fn) in enumerate(node.casts, 1):
+            if fn:
+                value = op(fn, [], [value], step)
+            else:
+                value = Expr(f"(show E {target} from {value.text})", [value], kind="show")
+        self.nodes[(*self.location, path)] = value
+        return value
+
+
+def shape(expr, known):
+    """Witnesses for genuine shape obligations, independent of Safe goals."""
+    first, *rest = expr.children
+    if expr.fn == "JsNumber_of_int_1" and first.fn == "sym45":
+        return Fact("1 unitInt")
+    if expr.fn == "attributes_data_intro_4" and first.text == (
+        "(@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.sym45))))"
+    ):
+        return Fact("(.primitive (.number (.ofInt 1))) unitValue")
+    if expr.fn == "descriptor_intro_6":
+        if first.fn == "None_0" and rest[0].text == "(@F.Some_1 .t_bool (@F.false_0))" and all(
+                e.fn == "None_0" for e in rest[1:]):
+            absent = "none (by rw [noneVal]; rfl)"
+            return Fact(" ".join([absent, "(some false) (by rw [someFalse]; rfl)", *([absent] * 4)]))
+    if expr.fn in ("object_with_get_own_property_2", "object_with_get_2",
+                   "object_for_array_2", "object_set_extensible_2") and first.fn == "object_new_2":
+        proofs = [known.get(arg.text) for arg in first.children]
+        if all(proofs):
+            args = [c.text for c in first.children] + [ev.proof for ev in proofs]
+            return derived(apply("freshObject", args), *proofs)
+    return None
+
+
+class Solver:
+    """Finite closure of guard facts and vetted, directional rule instances.
+
+    A fact always proves term.val.ok = true. Costs prefer fewer assumptions
+    over shorter proof terms. No guard/child is available before its premise.
+    """
+    def __init__(self, totals):
+        self.totals = totals
+        self.known, self.conditions, self.inputs = {}, {}, {}
+        self.active, self.equalities, self.children = {}, [], []
+
+    def offer(self, expr, proof):
+        old = self.known.get(expr.text)
+        if old is None or proof.priority < old.priority:
+            self.known[expr.text] = proof
+            self.changed = True
+
+    def add(self, expr):
+        for child in expr.children:
+            self.add(child)
+        if "local" not in expr.text and (expr.fn or expr.kind in ("show", "choose")):
+            self.active[expr.text] = expr
+
+    def descend(self, expr, evidence):
+        if expr.kind == "show":
+            self.offer(expr.children[0], evidence)
+        elif expr.fn and expr.children:
+            symbol = json.dumps(self.totals[expr.fn]["symbol"], ensure_ascii=False)
+            xs = "[" + ",".join(x.text + ".val" for x in expr.children) + "]"
+            parent = apply("inputs", [symbol, xs, evidence.proof])
+            for child in expr.children:
+                self.offer(child, derived(apply("first", [parent]), evidence))
+                parent = apply("rest", [parent])
+
+    def forward(self, expr):
+        if expr.kind == "choose":
+            p, left, right = expr.children
+            a, b = self.known.get(left.text), self.known.get(right.text)
+            if not (a and b):
+                return
+            self.offer(expr, derived(apply("alternatives",
+                [p.text, left.text, right.text, a.proof, b.proof]), a, b))
+            return
+        evidence = [self.known.get(child.text) for child in expr.children]
+        if not all(evidence):
+            return
+        if expr.kind == "show":
+            self.offer(expr, evidence[0])
+            return
+        entry = self.totals[expr.fn]
+        args = list(expr.types) + [c.text for c in expr.children]
+        if entry["domain"] == "shape":
+            extra = shape(expr, self.known)
+            if not extra:
+                return
+            evidence.append(extra)
+        args.extend(f.proof for f in evidence)
+        self.offer(expr, derived(apply("@" + entry["theorem"], args) + ".2", *evidence))
+
+    def close(self):
+        self.changed = True
+        while self.changed:
+            self.changed = False
+            for expr in self.active.values():
+                self.forward(expr)
+                if expr.text in self.known:
+                    self.descend(expr, self.known[expr.text])
+            for a, b, eq in self.equalities:
+                proof = self.known.get(b.text)
+                if proof:
+                    self.offer(a, derived(apply("transfer", [eq.proof, proof.proof]), eq, proof))
+            for child, hyp in self.children:
+                args = [self.known.get(x.text) for x in child.children[:-1]]
+                if all(args):
+                    term = "(" + hyp.proof + ".answer ⟨" + ", ".join(p.proof for p in args) + "⟩)"
+                    self.offer(child.children[-1], derived(term, hyp, *args))
+
+    def hypothesis(self, label, condition):
+        self.conditions[label] = condition
+        return Fact(label, frozenset([label]))
+
+    def start(self, goal):
+        for j, expr in enumerate(goal.children[:-1], 1):
+            self.add(expr)
+            label = f"i{j}"
+            self.offer(expr, self.hypothesis(label, expr.text + ".val.ok = true"))
+            # The structural conversions expr -> ext_expr, etc. leave the
+            # representation intact. Treat the source and target as the same
+            # input, so no call can be justified by assuming its own safety.
+            aliases = self.inputs[label] = {expr.text}
+            while expr.kind == "show":
+                expr = expr.children[0]
+                aliases.add(expr.text)
+        self.close()
+
+    def accept_guard(self, guard, evidence):
+        if guard.kind == "∧":
+            for index, child in enumerate(guard.children, 1):
+                self.accept_guard(child, derived(evidence.proof + f".{index}", evidence))
+        elif guard.kind == "=":
+            a, b = guard.children
+            self.equalities.append((a, b, evidence))
+            self.equalities.append((b, a, derived(evidence.proof + ".symm", evidence)))
+        elif guard.kind == "holds":
+            self.offer(guard.children[0], derived(apply("positive", [evidence.proof]), evidence))
+
+    def accept(self, i, role, expr):
+        if role == "guard":
+            self.accept_guard(expr, self.hypothesis(f"g{i}", expr.text))
+        else:
+            self.children.append((expr, self.hypothesis(f"d{i}", "Earlier cfg " + expr.text)))
+
+    def evidence(self, expr):
+        fact = self.known.get(expr.text)
+        if fact and all(expr.text not in self.inputs.get(k, ()) for k in fact.dependencies):
+            calls.require(not re.fullmatch(r"i[123]", fact.proof), "direct input safety")
+            return fact
+        return None
+
+
+LEVELS = ["Closed", "Guard", "Input", "Child"]
+
+
+def raw_proof(site, solver):
+    """Ground instances of the boundary theorems on the erased type tokens."""
+    k = site["symbol"]
+    if k in ("int", "value"):
+        return Fact(site["totality"])
+    if k == "@nil":
+        return Fact('by apply total_nil_explicit; rw [total_value]; exact goodAtom "value"')
+    if k == "asType" and site["type_args"] == ".t_int":
+        return Fact('by apply total_asType; exact total_sym44.2; rw [total_int]; exact goodAtom "int"')
+    if k == "asType" and site["type_args"] == ".t_value":
+        value = solver.known.get("v6")
+        if value:
+            return derived(f'by apply total_asType; exact {value.proof}; rw [total_value]; exact goodAtom "value"', value)
+    return None
+
+
+def obligation(site, terms, solver, binders):
+    if site["proof"]:
+        return None
+    if site["origin"] == "elaboration":
+        evidence = raw_proof(site, solver)
+    else:
+        expr = terms.terms[key(site)[1:]]
+        calls.require("Safe " + expr.text == site["goal"], f"mismatched site: {key(site)}")
+        known = solver.evidence(expr)
+        evidence = derived(apply("safe", [expr.text, known.proof]), known) if known else None
+    if evidence is None:
+        return None
+    goal = site["goal"]
+    deps = sorted(evidence.dependencies)
+    if site["role"] == "conclusion":
+        if site["slot"] == "input":
+            calls.require(all(k[0] == "i" for k in deps), f"late input: {key(site)}")
+            if deps:
+                calls.require("." in site["path"], f"self-dependent input: {key(site)}")
+    else:
+        calls.require(all(k[0] == "i" or int(k[1:]) < int(site["premise"]) for k in deps),
+                      f"future premise: {key(site)}")
+    conditions = "".join(f" ({label} : {solver.conditions[label]})" for label in deps)
+    needed = variable_names(goal + " " + conditions + " " + evidence.proof)
+    if any(name.startswith("local") for name in needed):
+        return None
+    variables = "".join(" " + calls.show(b) for b in binders if b[0] in needed and b[0] != "α")
+    if "α" in needed or "α" in variables:
+        variables = " (α : Ty)" + variables
+    if "cfg" in needed:
+        variables = " (cfg : Input)" + variables
+    return LEVELS[evidence.priority[0]], variables + conditions + " : " + goal, evidence.proof, deps
+
+
+def candidates(rows):
+    entries = calls.table("totality.csv")
+    ops = calls.signatures(entries)
+    edges = calls.coercions(ops)
+    totals = {r["function"]: r for r in entries}
+    by_key = defaultdict(list)
+    for site in rows:
+        by_key[site["constructor"], site["premise"], site["slot"] if site["role"] == "conclusion" else ""].append(site)
+    source = calls.constructors(Path("JTyped.lean"))
+    for rule, (_, expressions, _) in zip(calls.table("rules.csv"), source, strict=True):
+        name, binders, _, _, _ = expressions
+        terms = TermMap(ops, edges, calls.bind({}, binders))
+        solver = Solver(totals)
+        schedule = list(calls.schedule(rule, expressions))
+        goal = terms.start(*schedule[-1])
+        solver.start(goal)
+        for site in by_key[name, "0", "input"]:
+            yield site, obligation(site, terms, solver, binders)
+        for i, role, x in schedule[:-1]:
+            expr = terms.start(i, role, x)
+            solver.add(expr)
+            solver.close()
+            for site in by_key[name, str(i), ""]:
+                yield site, obligation(site, terms, solver, binders)
+            solver.accept(i, role, expr)
+        solver.add(goal.children[-1])
+        solver.close()
+        for site in by_key[name, "0", "result"]:
+            yield site, obligation(site, terms, solver, binders)
+
+
+NS = "JsProof.JSCert.Typed.Total.Site"
+BASE = "JSiteBase"
+CSV_FILES = ("sites-local.csv", "sites-conditional.csv", "sites-open.csv", "sites-summary.csv")
+HEADER = [f"namespace {NS}", "open Concrete Objects Values",
+          "set_option maxRecDepth 16000", "set_option maxHeartbeats 4000000"]
+CHUNK = 360
+
+
+def compile_sites():
+    """A shared lemma can cover several identical calls, never a stronger goal."""
+    rows = calls.check()
+    uniques = {level: {} for level in LEVELS}
+    selected = {}
+    seen = set()
+    for site, result in candidates(rows):
+        k = key(site)
+        calls.require(k not in seen, f"duplicate proof candidate {k}")
+        seen.add(k)
+        if not result:
+            continue
+        level, header, proof, deps = result
+        calls.require(header.endswith(" : " + site["goal"]), k)
+        candidates_for_level = uniques[level]
+        if header not in candidates_for_level:
+            name = level.lower() + f"_{len(candidates_for_level) + 1:04d}"
+            candidates_for_level[header] = name, proof
+        name, _ = candidates_for_level[header]
+        selected[k] = level, name, deps
+    calls.require(seen == {key(row) for row in rows}, "incomplete site partition")
+    return rows, selected, uniques
+
+
+def patterns(rows):
+    """Invert each input pattern at a tagged node, without claiming a Safe proof.
+
+    In particular a failed helper and a fault-shaped input can have equal
+    representations, so clean arguments do not follow from bare equality.
+    """
+    routes = {(op["symbol"], op["arity"]): i
+              for i, op in enumerate(calls.table("operations.csv")) if op["route"] == "node"}
+    binders = {rule[0]: rule[1] for _, rule, _ in calls.constructors(Path("JTyped.lean"))}
+    selected, declarations = [], {}
+    for site in rows:
+        if site["role"] != "conclusion" or site["slot"] != "input" or "." in site["path"]:
+            continue
+        calls.require(site["origin"] == "explicit" and site["goal"].startswith("Safe "), key(site))
+        expr = site["goal"].removeprefix("Safe ")
+        symbol = json.dumps(site["symbol"], ensure_ascii=False)
+        arity = int(site["arity"])
+        head, *args = calls.term(expr)
+        calls.require(head == "@F." + site["function"] and len(args) >= arity, key(site))
+        terms = [calls.show(t) + ".val" for t in args[-arity:]] if arity else []
+        xs = "[" + ", ".join(terms) + "]" if terms else "([] : List T)"
+        route = routes[site["symbol"], site["arity"]]
+        needed = variable_names(expr)
+        variables = "".join(" " + calls.show(b) for b in binders[site["constructor"]]
+                            if b[0] in needed and b[0] != "α")
+        if "α" in needed or "α" in variables:
+            variables = " (α : Ty)" + variables
+        claim = (f"{expr}.val = .node tag ys ↔ {symbol} = tag ∧ "
+                 f"{xs} = ys ∧ {xs}.all T.ok = true")
+        statement = variables + " (tag : String) (ys : List T) : " + claim
+        if statement not in declarations:
+            proof = f"node_iff (k := {symbol}) (xs := {xs}) r{route} tag ys"
+            declarations[statement] = f"pattern_{len(declarations) + 1:04d}", proof
+        selected.append((site, declarations[statement][0], claim))
+    return selected, declarations
+
+
+def pattern_table(selected, positions):
+    result = []
+    for site, name, claim in selected:
+        module, line = positions[name]
+        row = {k: site[k] for k in (*calls.KEY, "slot", "function", "symbol")}
+        row.update(goal=claim, module=module, lean_line=str(line),
+                   proof=NS + "." + name, status="inversion")
+        result.append(row)
+    return result
+
+
+def modules(uniques):
+    """Emit ordinary Lean declarations with kernel-checkable proof terms."""
+    sources, names, positions = {}, {}, {}
+    base = Path(BASE + ".lean").read_text()
+    support = re.findall(r"^theorem ([\w.]+)\b", base, re.M)
+    names[BASE + "Audit"] = [NS + "." + n for n in support]
+    sources[BASE + "Audit"] = ["import " + BASE]
+    store = {r["theorem"] for r in calls.table("totality.csv") if r["module"] == "JProofStore"}
+    delayed = []
+    for level in (*LEVELS, "Pattern"):
+        base_name = "JSite" + level
+        audit = base_name + "Audit"
+        names[audit] = []
+        ordinary = []
+        for statement, (name, proof) in uniques[level].items():
+            names[audit].append(NS + "." + name)
+            entry = name, statement, proof
+            used = set(re.findall(r"@(total_[\w']+)", proof))
+            if not used.isdisjoint(store):
+                delayed.append(entry)
+            else:
+                ordinary.append(entry)
+        for offset in range(0, len(ordinary), CHUNK):
+            title = base_name
+            if len(ordinary) > CHUNK or level == "Pattern":
+                title += f"{offset // CHUNK:02d}"
+            imports = ["import JSitePattern"] if level == "Pattern" else [
+                "import " + BASE, "import JProofSyntaxOps"]
+            sources[title] = [*imports, "", *HEADER]
+            for name, statement, proof in ordinary[offset:offset + CHUNK]:
+                positions[name] = title, len(sources[title]) + 1
+                sources[title] += ["theorem " + name + statement + " :=", "  " + proof]
+            sources[title].append("end " + NS)
+    if delayed:
+        title = "JSiteStore"
+        sources[title] = ["import " + BASE, "import JProofSyntaxOps", "import JProofStore", "", *HEADER]
+        for name, statement, proof in delayed:
+            positions[name] = title, len(sources[title]) + 1
+            sources[title] += ["theorem " + name + statement + " :=", "  " + proof]
+        sources[title].append("end " + NS)
+    for audit, qualified in names.items():
+        if audit not in sources:
+            sources[audit] = ["import " + title for title in sorted({
+                positions[n.removeprefix(NS + ".")][0] for n in qualified
+            })]
+        if audit == "JSitePatternAudit":
+            source = Path("JSitePattern.lean").read_text()
+            qualified.extend(NS + "." + n for n in re.findall(r"^theorem ([\w.]+)\b", source, re.M))
+        sources[audit] += ["#print axioms " + n for n in qualified]
+    files = {name + ".lean": "\n".join(lines) + "\n" for name, lines in sources.items()}
+    return files, positions, names
+
+
+def tables(rows, selected, positions):
+    local, conditional, remaining = [], [], []
+    per_rule = defaultdict(Counter)
+    for site in rows:
+        tally = per_rule[site["constructor"]]
+        tally["count"] += 1
+        if site["proof"]:
+            tally["Original"] += 1
+            continue
+        k = key(site)
+        row = {item: site[item] for item in (*calls.KEY, "slot", "function", "symbol", "domain", "goal")}
+        if k not in selected:
+            tally["Open"] += 1
+            remaining.append({**row, "status": "open"})
+            continue
+        level, name, deps = selected[k]
+        tally[level] += 1
+        module, line = positions[name]
+        extra = level in ("Input", "Child")
+        row.update(basis=level, assumptions=";".join(deps), module=module, lean_line=str(line),
+                   proof=NS + "." + name, status="conditional" if extra else "proved")
+        (conditional if extra else local).append(row)
+    breakdown = []
+    for name, counts in per_rule.items():
+        cols = {t.lower(): str(counts[t]) for t in ("count", "Original", *LEVELS, "Open")}
+        calls.require(sum(counts[t] for t in ("Original", *LEVELS, "Open")) == counts["count"], name)
+        breakdown.append(dict(constructor=name, **cols))
+    calls.require(len(breakdown) == 938, "incomplete rule summary")
+    return dict(zip(CSV_FILES, (local, conditional, remaining, breakdown), strict=True))
+
+
+def artifacts():
+    rows, selected, uniques = compile_sites()
+    matches, uniques["Pattern"] = patterns(rows)
+    sources, positions, audits = modules(uniques)
+    indexes = tables(rows, selected, positions)
+    indexes["sites-patterns.csv"] = pattern_table(matches, positions)
+    return sources, indexes, audits
+
+
+def check(audit=None):
+    """Reconstruct every proof and its assumptions, then check per-tier audit logs."""
+    sources, indexes, audits = artifacts()
+    for name, source in sources.items():
+        calls.require(Path(name).read_text() == source, f"stale proof source {name}")
+    for name, rows in indexes.items():
+        calls.compare(name, rows)
+    if audit is not None:
+        for module, names in audits.items():
+            actual = audit(module + ".log")
+            calls.require(Counter(actual) == Counter(names), f"{module}: nonmatching theorem names")
+    return indexes
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("generate", "modules"), nargs="?", default="generate")
+    parser.add_argument("--check", action="store_true")
+    opts = parser.parse_args()
+    if opts.check:
+        indexes = check()
+    else:
+        sources, indexes, _ = artifacts()
+        if opts.command == "modules":
+            print(BASE)
+            print("JSitePattern")
+            for name in sources:
+                print(name.removesuffix(".lean"))
+            return
+        for name, source in sources.items():
+            Path(name).write_text(source)
+        for name, rows in indexes.items():
+            calls.save(name, rows)
+    for name, rows in indexes.items():
+        print(name, len(rows), Counter(r.get("basis") for r in rows if "basis" in r))
+
+
+if __name__ == "__main__":
+    main()

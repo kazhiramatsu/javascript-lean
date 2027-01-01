@@ -86,3 +86,7 @@ print('checked audits',len(ac),'negative type checks 2')
 # Additional proof obligations have their own exact inventories.
 import audit_decls
 audit_decls.check(audit)
+import sites_proofs
+groups=sites_proofs.check(audit)
+for name,group in groups.items():print(name,len(group))
+assert len(groups['sites-summary.csv']) == len(names)

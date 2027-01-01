@@ -22,6 +22,9 @@ build_proof JCheckedAudit
 cp JCheckedAudit.log checked.audit
 python3 audit_decls.py modules > modules.list
 while IFS= read -r m; do
-  echo "$m"
   build_proof "$m"
 done < modules.list
+python3 sites_proofs.py modules > sites.list
+while IFS= read -r m; do
+  build_proof "$m"
+done < sites.list

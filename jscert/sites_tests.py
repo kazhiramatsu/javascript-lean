@@ -1,0 +1,106 @@
+"""Controls independent of the Lean term generator's proof selection."""
+import re
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+
+import calls
+import sites_proofs as sites
+
+
+class Safety(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = calls.table("calls.csv")
+        cls.indexes = sites.check()
+
+    def test_partition(self):
+        local = self.indexes["sites-local.csv"]
+        conditional = self.indexes["sites-conditional.csv"]
+        remaining = self.indexes["sites-open.csv"]
+        inherited = [r for r in self.rows if r["proof"]]
+        all_rows = local + conditional + remaining + inherited
+        self.assertEqual(Counter(map(sites.key, all_rows)), Counter(map(sites.key, self.rows)))
+        original = {sites.key(r): r for r in self.rows}
+        for r in all_rows:
+            self.assertEqual(r["goal"], original[sites.key(r)]["goal"])
+        self.assertTrue(all(r["status"] == "proved" for r in local))
+        self.assertTrue(all(r["status"] == "conditional" for r in conditional))
+        self.assertTrue(all(r["status"] == "open" for r in remaining))
+        summary = self.indexes["sites-summary.csv"]
+        tally = Counter(r["constructor"] for r in self.rows)
+        self.assertEqual(tally, {r["constructor"]: int(r["count"]) for r in summary})
+
+    def test_hypotheses(self):
+        order = {r["constructor"]: r["premise_order"].split(";") for r in calls.table("rules.csv")}
+        lines = {}
+        for r in self.indexes["sites-local.csv"] + self.indexes["sites-conditional.csv"]:
+            path = Path(r["module"] + ".lean")
+            if path not in lines:
+                lines[path] = path.read_text().splitlines()
+            header = lines[path][int(r["lean_line"]) - 1]
+            self.assertTrue(header.startswith("theorem " + r["proof"].split(".")[-1] + " "))
+            self.assertTrue(header.endswith(" : " + r["goal"] + " :="))
+            dependencies = re.findall(r"\(([gid]\d+) : ", header)
+            self.assertEqual(";".join(dependencies), r["assumptions"])
+            kinds = set(dep[0] for dep in dependencies)
+            expected = "Child" if "d" in kinds else "Input" if "i" in kinds else "Guard" if kinds else "Closed"
+            self.assertEqual(expected, r["basis"])
+            for dep in dependencies:
+                idx = int(dep[1:])
+                if dep[0] == "i":
+                    self.assertIn(idx, [1, 2, 3])
+                else:
+                    self.assertEqual(dep[0] == "g", order[r["constructor"]][idx-1] == "guard")
+                    if r["role"] == "conclusion":
+                        self.assertEqual("result", r["slot"])
+                    else:
+                        self.assertLess(idx, int(r["premise"]))
+
+    def test_patterns_are_not_safety_evidence(self):
+        patterns = self.indexes["sites-patterns.csv"]
+        roots = [r for r in self.rows if r["slot"] == "input" and r["role"] == "conclusion"
+                 and "." not in r["path"]]
+        self.assertEqual(Counter(map(sites.key, roots)), Counter(map(sites.key, patterns)))
+        for r in patterns:
+            self.assertEqual("inversion", r["status"])
+            self.assertIn("= .node tag ys ↔ ", r["goal"])
+            self.assertTrue(r["goal"].endswith(".all T.ok = true"))
+        for r in self.indexes["sites-conditional.csv"]:
+            if r["role"] == "conclusion" and r["slot"] == "input":
+                self.assertIn(".", r["path"])
+
+    def test_self_and_implicit_identity(self):
+        # An erased coercion must not turn an assumption into a new theorem.
+        t = sites.Expr("v2", [])
+        u = sites.Expr("(show E .t_ext_expr from v2)", [t], kind="show")
+        s = sites.Solver({})
+        s.start(sites.Expr("judgment", [u, sites.Expr("v3", [])]))
+        self.assertIsNone(s.evidence(t))
+        self.assertIsNone(s.evidence(u))
+
+    def test_future_child_and_guards(self):
+        s = sites.Solver({})
+        expr = sites.Expr("v1", [])
+        site = dict.fromkeys(calls.KEY, "")
+        site.update(premise="2", role="guard", slot="condition", proof="", goal="Safe v1")
+        terms = sites.TermMap({}, {}, {})
+        terms.terms[sites.key(site)[1:]] = expr
+        for dep in ("d2", "d3", "g2", "g3"):
+            s.known.clear()
+            s.offer(expr, s.hypothesis(dep, "True"))
+            with self.assertRaisesRegex(ValueError, "future premise"):
+                sites.obligation(site, terms, s, [])
+
+    def test_tampered_assumption(self):
+        rows = self.indexes["sites-conditional.csv"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "sites-conditional.csv")
+            calls.save(path, [{**rows[0], "assumptions": ""}, *rows[1:]])
+            with self.assertRaises(ValueError):
+                calls.compare(path, rows)
+
+
+if __name__ == "__main__":
+    unittest.main()

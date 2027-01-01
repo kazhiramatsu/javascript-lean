@@ -32,11 +32,14 @@ python3 initialproof.py
 python3 computations.py
 for f in JRoute{0..5}.lean JStatic.lean JInitialProof.lean JProof*.lean JTotalAudit.lean JChecked.lean JCheckedAudit.lean totality.csv; do cmp "$f" "../$f"; done
 python3 calls.py
+python3 sites_proofs.py
+for f in JSite*.lean sites-*.csv; do cmp "$f" "../$f"; done
 python3 audit_rules.py "$js"
 for f in audit-rules.csv calls.csv unused-calls.csv execution-calls.csv; do cmp "$f" "../$f"; done
 python3 test_coq.py "$js"
 python3 test_typed.py
 python3 test_calls.py
+python3 sites_tests.py
 python3 test_repair.py
 bash ../proofs.sh
 python3 verify.py

@@ -28,8 +28,13 @@ CSV outputs. The original distribution's logs are excluded.
 
 ## Source review and execution changes
 
-The runtime repairs and additional proofs below have their own replay. The
-baseline above is evidence only for its specific commit.
+[Run 53097311846](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53097311846)
+replayed `13b0ad4afffcc83c73e7c82ab13d88a9ccdd1f58` against the same
+inputs with the command above. Exit code 0 in `jscert/run.le82u8`. The
+workflow artifact includes `JExecutionAudit.log`, `JOpenAudit.log` and
+`JRepairAudit.log`, with 941, 941 and 121 checked declarations. All five
+negative composition checks passed. This also rechecked the earlier cases
+`invalidAccessor` and `unrestricted_false`.
 
 * `audit-rules.csv` joins all 938 source declarations to raw and typed Lean
   constructors and the corresponding introductions. Three raw discrepancies
@@ -49,8 +54,28 @@ baseline above is evidence only for its specific commit.
   finite sequence of proof obligations to an execution derivation.
   `JSequence.lean` composes blocks, program statements and finalizers.
 
-The next obligations are call-site safety beyond the strict thrower,
-initial heap consistency, preservation, the runtime transition system,
-semantic correspondence and profile coverage. For current open IDs, filter
-the call ledgers by status and the rule review by assessment. A green build
-records the specific statements checked by Lean.
+## Call-site proofs and initial heap
+
+These obligations extend the previous replay. The source ledgers count
+occurrences. Identical proof statements can serve more than one occurrence.
+
+| Original relation | Occurrences | Evidence |
+|---|---:|---|
+| Strict accessor, using the preceding binding | 5 | `calls.csv` |
+| No hypotheses | 1,733 | `sites-local.csv` |
+| Previous guards | 174 | `sites-local.csv` |
+| Conditional on clean inputs | 2,279 | `sites-conditional.csv` |
+| Conditional on earlier child judgments | 238 | `sites-conditional.csv` |
+| Open | 2,096 | `sites-open.csv` |
+
+The 933 constructor patterns in `sites-patterns.csv` are an independent
+inversion view of the same sites. They are not additive. The local proof
+counts concern `JTyped`. Changed sites in `JExecution` have their own
+inventory. The initial heap proofs check all 74 identities, data property
+references, internal slots, prototype paths, the global environment and
+fresh allocation. See `Heap.initial_invariant` and
+`Heap.strict_accessor_live`.
+
+The next obligations are remaining call-site domains, preservation,
+runtime progress, semantic correspondence and profile coverage. The
+`sites-open.csv` rows and the rule review contain identifiers for follow-up.
