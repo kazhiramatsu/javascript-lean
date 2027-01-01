@@ -9,6 +9,7 @@ import Test262ClassProperties
 import Test262Constructors
 import Test262DirectConstructors
 import Test262Runtime
+import FlowPropertiesFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

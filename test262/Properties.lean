@@ -13,6 +13,10 @@ theorem evaluated : Properties.check (Properties.familyWithGlobals proposal.2) p
 theorem proved : ∀ strict, Properties.Pass (Properties.familyWithGlobals proposal.2) strict (script strict raw) :=
   Properties.pass (Properties.familyWithGlobals proposal.2) bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, PropertyComposition.Pass (Properties.familyWithGlobals proposal.2) strict (script strict raw) :=
+  fun mode => PropertyComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
