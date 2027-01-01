@@ -69,7 +69,11 @@ if [[ "$version" != "8.4pl4" ]]; then
   grep -F 'arguments at next level' tlc/LibTactics.v
   sed -i '565s/arguments at next level/y at next level/' tlc/LibTactics.v
   sed -i -E 's/reference\((F[1-8])\)/constr(\1)/g;s/constr:\(K,N\)/constr:((K,N))/' tlc/LibTactics.v
-  diff -u "$tlc/src/LibTactics.v" tlc/LibTactics.v > tlc.diff.txt || test "$?" = 1
+  # Make the three fields explicit for the newer intuition tactic.
+  sed -i '492c\  intros A E [HR HS HT]. constructor; unfold refl, sym, trans, flip in *; intros; eauto.' tlc/LibRelation.v
+  for file in LibTactics LibRelation; do
+    diff -u "$tlc/src/$file.v" "tlc/$file.v" >> tlc.diff.txt || test "$?" = 1
+  done
 fi
 sha256sum coq/*.v tlc/*.v flocq/src/**/*.v flocq/src/*.v > inputs.sha256
 python3 -B "$here/inventory.py" coq/JInventory.v
@@ -96,7 +100,7 @@ cat >> deps.mk <<'RULES'
 RULES
 # Use the dependency graph, bypassing the upstream fast target which
 # strips proofs. The input hash check also covers all compiled .v files.
-make -j2 -f deps.mk coq/JsPrettyRules.vo
+make -k -j2 -f deps.mk coq/JsPrettyRules.vo
 coqc -q -compat 8.4 "${flags[@]}" coq/JInventory.v > inventory.txt
 check=(JsPrettyRules JInventory)
 status=0
