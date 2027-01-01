@@ -53,7 +53,7 @@ def main():
         for module, name, expected in PROBES:
             closed = 0
             for query, deps in reports(module, name, expected):
-                writer.writerow(["JSource" + module, query, len(deps), " ".join(deps)])
+                writer.writerow(["JSource" + module, query, len(deps), " ".join(deps) or "-"])
                 closed += not deps
             print("JSource" + module, closed, "closed of", expected)
 

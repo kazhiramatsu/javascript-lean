@@ -190,4 +190,5 @@ find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
 wc -l compiled.txt inventory.txt explicit.txt projected.txt bits.txt fields.txt global.txt coercion.txt string.txt string-law.txt
 if ((status)); then exit "$status"; fi
 python3 -B "$here/assumptions.py"
+cmp "$here/probe-dependencies.tsv" probe-dependencies.txt
 echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies, 10 binary64, 6 descriptor, 7 global, 10 coercion and 30 string and interval checks"
