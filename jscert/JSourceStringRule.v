@@ -111,9 +111,9 @@ Theorem observed : forall S C (l : object_loc) (key s : string) (idx : int),
   object_prim_value S l s ->
   JsNumber.to_int32 (JsNumber.from_string key) = idx ->
   JsNumber.to_string (JsNumber.of_int (abs idx)) = key ->
-  exists d : full_descriptor,
+  @ex full_descriptor (fun d =>
     red_spec S C (spec_object_get_own_prop l key) (ret S d) /\
-    project d = projected (octets s) idx.
+    project d = projected (octets s) idx).
 Proof.
   intros S C l key s idx method plain boxed parsed printed.
   exists (answer s idx). split.
