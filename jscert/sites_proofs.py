@@ -14,6 +14,8 @@ from pathlib import Path
 
 import calls
 import sites_rep
+import sites_forward
+import sites_domains
 
 
 @dataclass(frozen=True)
@@ -308,6 +310,20 @@ class Solver:
         return None
 
 
+class Composition(Solver):
+    """Only enrich unsolved calls, keeping the earlier theorem names stable."""
+    def __init__(self, totals, projection, closure):
+        super().__init__(totals, projection)
+        self.closure = closure
+
+    def forward(self, expr):
+        super().forward(expr)
+        for term, evidence in self.closure.prove(expr, self):
+            rep = derived(term, *evidence)
+            self.represent(expr, rep)
+            self.offer(expr, derived(f"(SiteModel.Rep.clean {term})", rep))
+
+
 LEVELS = ["Closed", "Guard", "Input", "Child", "Representation"]
 
 
@@ -361,7 +377,7 @@ def obligation(site, terms, solver, binders):
     return LEVELS[evidence.priority[0]], variables + conditions + " : " + goal, evidence.proof, deps
 
 
-def candidates(rows):
+def candidates(rows, closure=None):
     entries = calls.table("totality.csv")
     ops = calls.signatures(entries)
     edges = calls.coercions(ops)
@@ -374,7 +390,7 @@ def candidates(rows):
     for rule, (_, expressions, _) in zip(calls.table("rules.csv"), source, strict=True):
         name, binders, _, _, _ = expressions
         terms = TermMap(ops, edges, calls.bind({}, binders))
-        solver = Solver(totals, projection)
+        solver = Solver(totals, projection) if closure is None else Composition(totals, projection, closure)
         schedule = list(calls.schedule(rule, expressions))
         goal = terms.start(*schedule[-1])
         solver.start(goal)
@@ -422,6 +438,17 @@ def compile_sites():
         name, _ = candidates_for_level[header]
         selected[k] = level, name, deps
     calls.require(seen == {key(row) for row in rows}, "incomplete site partition")
+    derived_sites = uniques["Derived"] = {}
+    for site, result in candidates(rows, sites_forward.Closure()):
+        k = key(site)
+        if k in selected or not result:
+            continue
+        level, header, proof, deps = result
+        calls.require(header.endswith(" : " + site["goal"]), k)
+        if header not in derived_sites:
+            name = f"derived_{len(derived_sites) + 1:04d}"
+            derived_sites[header] = name, proof
+        selected[k] = level, derived_sites[header][0], deps
     return rows, selected, uniques
 
 
@@ -491,7 +518,7 @@ def modules(uniques):
         r"^theorem ([\w.]+)\b", Path("JSiteLink.lean").read_text(), re.M)]
     store = {r["theorem"] for r in calls.table("totality.csv") if r["module"] == "JProofStore"}
     delayed = []
-    for level in (*LEVELS, "Pattern"):
+    for level in (*LEVELS, "Derived", "Pattern"):
         base_name = "JSite" + level
         audit = base_name + "Audit"
         names[audit] = []
@@ -500,7 +527,7 @@ def modules(uniques):
             names[audit].append(NS + "." + name)
             entry = name, statement, proof
             used = set(re.findall(r"@(total_[\w']+)", proof))
-            if level != "Representation" and not used.isdisjoint(store):
+            if level not in ("Representation", "Derived") and not used.isdisjoint(store):
                 delayed.append(entry)
             else:
                 ordinary.append(entry)
@@ -512,6 +539,8 @@ def modules(uniques):
                 "import " + BASE, "import JProofSyntaxOps"]
             if level == "Representation":
                 imports = ["import JSiteForms", "import JProofSyntaxOps", "import JProofStore"]
+            if level == "Derived":
+                imports = ["import JSiteClosure", "import JProofSyntaxOps", "import JProofStore"]
             sources[title] = [*imports, "", *HEADER]
             for name, statement, proof in ordinary[offset:offset + CHUNK]:
                 positions[name] = title, len(sources[title]) + 1
@@ -529,6 +558,9 @@ def modules(uniques):
             sources[audit] = ["import " + title for title in sorted({
                 positions[n.removeprefix(NS + ".")][0] for n in qualified
             })]
+        if audit == "JSiteDerivedAudit":
+            source = Path("JSiteClosure.lean").read_text()
+            qualified.extend(NS + "." + n for n in re.findall(r"^theorem ([\w.]+)\b", source, re.M))
         if audit == "JSitePatternAudit":
             source = Path("JSitePattern.lean").read_text()
             qualified.extend(NS + "." + n for n in re.findall(r"^theorem ([\w.]+)\b", source, re.M))
@@ -574,6 +606,14 @@ def artifacts():
     rows, selected, uniques = compile_sites()
     matches, uniques["Pattern"] = patterns(rows)
     sources, positions, audits = modules(uniques)
+    domain_sources = sites_domains.build()
+    sources.update(domain_sources)
+    kernel = [*domain_sources.values(), Path("JSiteNode.lean").read_text(), Path("JSiteEntry.lean").read_text()]
+    extra = [sites_domains.NS + "." + n for module in kernel
+             for n in re.findall(r"^theorem ([\w.]+)\b", module, re.M)]
+    calls.require(len(extra) == len(set(extra)), "duplicate input theorem")
+    audits["JSiteEntryAudit"] = extra
+    sources["JSiteEntryAudit.lean"] = "import JSiteEntry\n" + "".join("#print axioms " + n + "\n" for n in extra)
     indexes = tables(rows, selected, positions)
     indexes["sites-patterns.csv"] = pattern_table(matches, positions)
     return sources, indexes, audits
@@ -609,7 +649,11 @@ def main():
             print("JSiteProject")
             print("JSiteForms")
             print("JSiteLink")
+            print("JSiteClosure")
             for name in sources:
+                if name == "JSiteEntryAudit.lean":
+                    print("JSiteNode")
+                    print("JSiteEntry")
                 print(name.removesuffix(".lean"))
             return
         for name, source in sources.items():

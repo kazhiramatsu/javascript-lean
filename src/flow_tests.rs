@@ -172,6 +172,12 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
     let good = setup(identity)?;
     let audit = check(&build, good.path(), id)?;
     assert_eq!(audit.len(), GOALS.len());
+    let replace = setup(include_str!("../examples/flow/replace.mjs"))?;
+    check(
+        &build,
+        replace.path(),
+        include_str!("../examples/flow/Replace.lean"),
+    )?;
     let draft = setup(quotient)?;
     fs::write(draft.path().join("FlowInit.lean"), INIT)?;
     let init = build.lean(draft.path(), "FlowInit", &["--run", "./FlowInit.lean"])?;

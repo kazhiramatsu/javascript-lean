@@ -1,0 +1,86 @@
+"""Rules that preserve a representation across an actual computation.
+
+The rule name determines the declaration in JSiteClosure. "r" requests the
+representation of an argument and "c" asks only for its cleanliness. There
+is no converse rule: neither equality of normalized outputs nor a clean
+result alone establishes the representations of the inputs.
+"""
+
+import calls
+
+
+RULES = {
+    "sym44": ("zeroRep", ""),
+    "sym45": ("oneRep", ""),
+    "sym46": ("maxWordRep", ""),
+    "true_0": ("yesRep", ""),
+    "false_0": ("noRep", ""),
+    "undef_0": ("undefRep", ""),
+    "prim_undef_0": ("emptyPrim", ""),
+    "prim_null_0": ("nullPrim", ""),
+    "sym36": ("keepInt", "r"),
+    "sym37": ("keepText", "r"),
+    "sym40": ("plusRep", "rr"),
+    "sym43": ("minusRep", "rr"),
+    "JsNumber_of_int_1": ("numberOfInt", "r"),
+    "JsNumber_int32_bitwise_not_1": ("complement", "r"),
+    "length_1": ("widthRep", "c"),
+    "String_length_1": ("sizeRep", "r"),
+    "alt3": ("joinRep", "rr"),
+    "prim_bool_1": ("primBool", "r"),
+    "prim_number_1": ("primNumber", "r"),
+    "prim_string_1": ("primText", "r"),
+    "value_prim_1": ("primValue", "r"),
+    "value_object_1": ("locValue", "r"),
+    "attributes_data_intro_4": ("dataIntro", "rccc"),
+    "attributes_data_intro_all_true_1": ("dataFresh", "r"),
+    "attributes_data_intro_constant_1": ("dataConstant", "r"),
+    "attributes_data_of_1": ("dataField", "r"),
+    "attributes_accessor_of_1": ("accessorField", "r"),
+    "descriptor_of_attributes_1": ("description", "r"),
+    "object_new_2": ("newRep", "cc"),
+    "object_with_get_own_property_2": ("ownGetterRep", "rc"),
+    "object_with_get_2": ("getRep", "rc"),
+    "object_set_proto_2": ("prototypeRep", "rc"),
+    "object_set_extensible_2": ("extensibleRep", "rc"),
+    "object_set_class_2": ("classRep", "rc"),
+    "object_with_invokation_4": ("invokableRep", "rccc"),
+    "object_with_details_8": ("detailsRep", "rccccccc"),
+}
+
+
+class Closure:
+    def __init__(self):
+        self.literals = {
+            row["symbol"]: f"r{i}" for i, row in enumerate(calls.table("operations.csv"))
+            if row["arity"] == "0" and row["route"] == "text"
+        }
+
+    def prove(self, expr, solver):
+        fn = expr.fn
+        if not fn:
+            return
+        entry = solver.totals[fn]
+        if entry["route"] == "text":
+            if clean := solver.known.get(expr.text):
+                route = self.literals[entry["symbol"]]
+                yield f"(literalRep {route} {clean.proof})", [clean]
+            return
+        if fn == "attributes_accessor_of_1" and expr.children[0].fn == "attributes_accessor_intro_4":
+            x, y, e, c = expr.children[0].children
+            if x.text == y.text and e.fn == c.fn == "false_0":
+                for a, b, eq in solver.equalities:
+                    if a.text == x.text and b.text == (
+                            "(@F.value_object_1 (show E .t_object_loc from (@F.prealloc_throw_type_error_0)))"):
+                        yield f"(strictField {x.text} {eq.proof})", [eq]
+        if fn not in RULES:
+            return
+        name, selectors = RULES[fn]
+        witnesses = []
+        for arg, evidence in zip(expr.children, selectors, strict=True):
+            table = solver.representations if evidence == "r" else solver.known
+            if arg.text not in table:
+                return
+            witnesses.append(table[arg.text])
+        terms = [name, *(arg.text for arg in expr.children), *(w.proof for w in witnesses)]
+        yield "(" + " ".join(terms) + ")", witnesses

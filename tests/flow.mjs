@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { sync } from "../scripts/flow-model.mjs";
 import { id } from "../examples/flow/identity.mjs";
+import { replace } from "../examples/flow/replace.mjs";
 import { safe } from "../examples/flow/quotient.mjs";
 
 const { declarations } = sync();
@@ -32,7 +33,17 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 const arbitrary = [undefined, null, true, false, 0, -0, NaN, Infinity, -Infinity,
   0n, 10n ** 200n, "", "\ud800", Symbol("x"), {}, id];
 for (const x of arbitrary) assert(Object.is(x, id(x)));
+for (const x of arbitrary) {
+  const box = Object.defineProperty({ other: 17 }, "x", { writable: true, value: null });
+  Object.preventExtensions(box);
+  assert(Object.is(x, replace(box, x)));
+  assert(Object.is(box.x, x));
+  assert.equal(box.other, 17);
+  assert.equal(Object.getPrototypeOf(box), Object.prototype);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(box, "x"),
+    { value: x, writable: true, enumerable: false, configurable: false });
+}
 const inputs = [0n, -1n, 1n, -5n, 7n, 121n, 10n ** 200n, -(10n ** 200n)];
 for (const x of inputs) assert.equal(safe(x), x === 0n ? 0n : 120n / x);
-console.log("Flow", declarations.length, "kernel audit entries,", arbitrary.length + inputs.length,
+console.log("Flow", declarations.length, "kernel audit entries,", 2 * arbitrary.length + inputs.length,
   "Node observations,", report.run);

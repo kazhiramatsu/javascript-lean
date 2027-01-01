@@ -929,6 +929,7 @@ red_spec_create_arguments_object_2_strict,2,guard,2,implicit,1,condition,attribu
 red_spec_create_arguments_object_2_strict,2,guard,2.3,explicit,0,condition,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_create_arguments_object_2_strict,2,guard,2.4,explicit,0,condition,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_create_arguments_object_2_strict,3,child,3.2,explicit,0,input,lit21,"""caller""",clean,Safe (@F.lit21),Closed,,JSiteClosed,370,JsProof.JSCert.Typed.Total.Site.closed_0188,proved
+red_spec_create_arguments_object_2_strict,3,child,3.3,implicit,1,input,descriptor_of_attributes_1,descriptor_of_attributes,shape,Safe (@F.descriptor_of_attributes_1 v1),Guard,g1;g2,JSiteDerived,157,JsProof.JSCert.Typed.Total.Site.derived_0075,proved
 red_spec_create_arguments_object_2_strict,3,child,3.4,explicit,0,input,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_create_arguments_object_2_strict,0,conclusion,3.2,explicit,0,input,true_0,true,clean,Safe (@F.true_0),Closed,,JSiteClosed,40,JsProof.JSCert.Typed.Total.Site.closed_0017,proved
 red_spec_create_arguments_object_3,1,child,3.2,explicit,0,input,lit20,"""callee""",clean,Safe (@F.lit20),Closed,,JSiteClosed,364,JsProof.JSCert.Typed.Total.Site.closed_0185,proved
@@ -950,7 +951,9 @@ red_spec_creating_function_object,1,guard,2,explicit,0,condition,object_new_2,ob
 red_spec_creating_function_object,1,guard,2.1,explicit,0,condition,prealloc_function_proto_0,prealloc_function_proto,clean,Safe (@F.prealloc_function_proto_0),Closed,,JSiteClosed,376,JsProof.JSCert.Typed.Total.Site.closed_0192,proved
 red_spec_creating_function_object,1,guard,2.1,implicit,2,condition,value_object_1,value_object,clean,Safe (@F.value_object_1 (show E .t_object_loc from (@F.prealloc_function_proto_0))),Closed,,JSiteClosed,378,JsProof.JSCert.Typed.Total.Site.closed_0193,proved
 red_spec_creating_function_object,1,guard,2.2,explicit,0,condition,lit10,"""Function""",clean,Safe (@F.lit10),Closed,,JSiteClosed,380,JsProof.JSCert.Typed.Total.Site.closed_0194,proved
+red_spec_creating_function_object,2,guard,2,explicit,0,condition,object_with_get_2,object_with_get,shape,Safe (@F.object_with_get_2 v3 (@F.builtin_get_function_0)),Guard,g1,JSiteDerived,179,JsProof.JSCert.Typed.Total.Site.derived_0086,proved
 red_spec_creating_function_object,2,guard,2.2,explicit,0,condition,builtin_get_function_0,builtin_get_function,clean,Safe (@F.builtin_get_function_0),Closed,,JSiteClosed,346,JsProof.JSCert.Typed.Total.Site.closed_0175,proved
+red_spec_creating_function_object,3,guard,2,explicit,0,condition,object_with_invokation_4,object_with_invokation,shape,Safe (@F.object_with_invokation_4 v4 (@F.Some_1 .t_construct (@F.construct_default_0)) (@F.Some_1 .t_call (@F.call_default_0)) (@F.Some_1 .t_builtin_has_instance (@F.builtin_has_instance_function_0))),Guard,g1;g2,JSiteDerived,181,JsProof.JSCert.Typed.Total.Site.derived_0087,proved
 red_spec_creating_function_object,3,guard,2.2,explicit,0,condition,Some_1,Some,clean,Safe (@F.Some_1 .t_construct (@F.construct_default_0)),Closed,,JSiteClosed,382,JsProof.JSCert.Typed.Total.Site.closed_0195,proved
 red_spec_creating_function_object,3,guard,2.2.1,explicit,0,condition,construct_default_0,construct_default,clean,Safe (@F.construct_default_0),Closed,,JSiteClosed,384,JsProof.JSCert.Typed.Total.Site.closed_0196,proved
 red_spec_creating_function_object,3,guard,2.3,explicit,0,condition,Some_1,Some,clean,Safe (@F.Some_1 .t_call (@F.call_default_0)),Closed,,JSiteClosed,386,JsProof.JSCert.Typed.Total.Site.closed_0197,proved
@@ -973,6 +976,7 @@ red_spec_creating_function_object_2_strict,2,guard,2,implicit,1,condition,attrib
 red_spec_creating_function_object_2_strict,2,guard,2.3,explicit,0,condition,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_creating_function_object_2_strict,2,guard,2.4,explicit,0,condition,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_creating_function_object_2_strict,3,child,3.2,explicit,0,input,lit21,"""caller""",clean,Safe (@F.lit21),Closed,,JSiteClosed,370,JsProof.JSCert.Typed.Total.Site.closed_0188,proved
+red_spec_creating_function_object_2_strict,3,child,3.3,implicit,1,input,descriptor_of_attributes_1,descriptor_of_attributes,shape,Safe (@F.descriptor_of_attributes_1 v4),Guard,g1;g2,JSiteDerived,195,JsProof.JSCert.Typed.Total.Site.derived_0094,proved
 red_spec_creating_function_object_2_strict,3,child,3.4,explicit,0,input,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_creating_function_object_2_strict,0,conclusion,3.1,explicit,0,input,true_0,true,clean,Safe (@F.true_0),Closed,,JSiteClosed,40,JsProof.JSCert.Typed.Total.Site.closed_0017,proved
 red_spec_creating_function_object_3,1,guard,2,explicit,0,condition,value_object_1,value_object,clean,Safe (@F.value_object_1 (show E .t_object_loc from (@F.prealloc_throw_type_error_0))),Closed,,JSiteClosed,366,JsProof.JSCert.Typed.Total.Site.closed_0186,proved
@@ -981,6 +985,7 @@ red_spec_creating_function_object_3,2,guard,2,implicit,1,condition,attributes_ac
 red_spec_creating_function_object_3,2,guard,2.3,explicit,0,condition,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_creating_function_object_3,2,guard,2.4,explicit,0,condition,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_creating_function_object_3,3,child,3.2,explicit,0,input,lit19,"""arguments""",clean,Safe (@F.lit19),Closed,,JSiteClosed,330,JsProof.JSCert.Typed.Total.Site.closed_0167,proved
+red_spec_creating_function_object_3,3,child,3.3,implicit,1,input,descriptor_of_attributes_1,descriptor_of_attributes,shape,Safe (@F.descriptor_of_attributes_1 v4),Guard,g1;g2,JSiteDerived,195,JsProof.JSCert.Typed.Total.Site.derived_0094,proved
 red_spec_creating_function_object_3,3,child,3.4,explicit,0,input,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_call_1_default,0,conclusion,3.1,explicit,0,input,call_default_0,call_default,clean,Safe (@F.call_default_0),Closed,,JSiteClosed,388,JsProof.JSCert.Typed.Total.Site.closed_0198,proved
 red_spec_call_default_1,1,guard,1.1,explicit,0,condition,object_code__0,object_code_,clean,Safe (@F.object_code__0),Closed,,JSiteClosed,318,JsProof.JSCert.Typed.Total.Site.closed_0160,proved
@@ -1370,6 +1375,7 @@ red_spec_function_bind_3,1,guard,2,explicit,0,condition,object_new_2,object_new,
 red_spec_function_bind_3,1,guard,2.1,explicit,0,condition,prealloc_object_proto_0,prealloc_object_proto,clean,Safe (@F.prealloc_object_proto_0),Closed,,JSiteClosed,358,JsProof.JSCert.Typed.Total.Site.closed_0182,proved
 red_spec_function_bind_3,1,guard,2.1,implicit,2,condition,value_object_1,value_object,clean,Safe (@F.value_object_1 (show E .t_object_loc from (@F.prealloc_object_proto_0))),Closed,,JSiteClosed,360,JsProof.JSCert.Typed.Total.Site.closed_0183,proved
 red_spec_function_bind_3,1,guard,2.2,explicit,0,condition,lit12,"""Object""",clean,Safe (@F.lit12),Closed,,JSiteClosed,398,JsProof.JSCert.Typed.Total.Site.closed_0203,proved
+red_spec_function_bind_3,2,guard,2,explicit,0,condition,object_with_get_2,object_with_get,shape,Safe (@F.object_with_get_2 v7 (@F.builtin_get_function_0)),Guard,g1,JSiteDerived,203,JsProof.JSCert.Typed.Total.Site.derived_0098,proved
 red_spec_function_bind_3,2,guard,2.2,explicit,0,condition,builtin_get_function_0,builtin_get_function,clean,Safe (@F.builtin_get_function_0),Closed,,JSiteClosed,346,JsProof.JSCert.Typed.Total.Site.closed_0175,proved
 red_spec_function_bind_3,3,guard,2.2,explicit,0,condition,None_0,None,clean,Safe (@F.None_0 (.seq .t_env_loc)),Closed,,JSiteClosed,496,JsProof.JSCert.Typed.Total.Site.closed_0253,proved
 red_spec_function_bind_3,3,guard,2.3,explicit,0,condition,None_0,None,clean,Safe (@F.None_0 (.seq .t_string)),Closed,,JSiteClosed,498,JsProof.JSCert.Typed.Total.Site.closed_0254,proved
@@ -1396,6 +1402,7 @@ red_spec_function_bind_7,2,guard,2,implicit,1,condition,attributes_accessor_of_1
 red_spec_function_bind_7,2,guard,2.3,explicit,0,condition,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_function_bind_7,2,guard,2.4,explicit,0,condition,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_function_bind_7,3,child,3.2,explicit,0,input,lit21,"""caller""",clean,Safe (@F.lit21),Closed,,JSiteClosed,370,JsProof.JSCert.Typed.Total.Site.closed_0188,proved
+red_spec_function_bind_7,3,child,3.3,implicit,1,input,descriptor_of_attributes_1,descriptor_of_attributes,shape,Safe (@F.descriptor_of_attributes_1 v6),Guard,g1;g2,JSiteDerived,225,JsProof.JSCert.Typed.Total.Site.derived_0109,proved
 red_spec_function_bind_7,3,child,3.4,explicit,0,input,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_function_bind_8,1,guard,2,explicit,0,condition,value_object_1,value_object,clean,Safe (@F.value_object_1 (show E .t_object_loc from (@F.prealloc_throw_type_error_0))),Closed,,JSiteClosed,366,JsProof.JSCert.Typed.Total.Site.closed_0186,proved
 red_spec_function_bind_8,1,guard,2.1,explicit,0,condition,prealloc_throw_type_error_0,prealloc_throw_type_error,clean,Safe (@F.prealloc_throw_type_error_0),Closed,,JSiteClosed,368,JsProof.JSCert.Typed.Total.Site.closed_0187,proved
@@ -1403,6 +1410,7 @@ red_spec_function_bind_8,2,guard,2,implicit,1,condition,attributes_accessor_of_1
 red_spec_function_bind_8,2,guard,2.3,explicit,0,condition,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_function_bind_8,2,guard,2.4,explicit,0,condition,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_function_bind_8,3,child,3.2,explicit,0,input,lit19,"""arguments""",clean,Safe (@F.lit19),Closed,,JSiteClosed,330,JsProof.JSCert.Typed.Total.Site.closed_0167,proved
+red_spec_function_bind_8,3,child,3.3,implicit,1,input,descriptor_of_attributes_1,descriptor_of_attributes,shape,Safe (@F.descriptor_of_attributes_1 v7),Guard,g1;g2,JSiteDerived,231,JsProof.JSCert.Typed.Total.Site.derived_0112,proved
 red_spec_function_bind_8,3,child,3.4,explicit,0,input,false_0,false,clean,Safe (@F.false_0),Closed,,JSiteClosed,46,JsProof.JSCert.Typed.Total.Site.closed_0020,proved
 red_spec_call_1_after_bind_full,1,guard,1.1,explicit,0,condition,object_bound_args__0,object_bound_args_,clean,Safe (@F.object_bound_args__0),Closed,,JSiteClosed,512,JsProof.JSCert.Typed.Total.Site.closed_0261,proved
 red_spec_call_1_after_bind_full,2,guard,1.1,explicit,0,condition,object_bound_this__0,object_bound_this_,clean,Safe (@F.object_bound_this__0),Closed,,JSiteClosed,514,JsProof.JSCert.Typed.Total.Site.closed_0262,proved
@@ -1433,6 +1441,7 @@ red_spec_call_array_new_1,1,guard,2,explicit,0,condition,object_new_2,object_new
 red_spec_call_array_new_1,1,guard,2.1,explicit,0,condition,prealloc_array_proto_0,prealloc_array_proto,clean,Safe (@F.prealloc_array_proto_0),Closed,,JSiteClosed,518,JsProof.JSCert.Typed.Total.Site.closed_0265,proved
 red_spec_call_array_new_1,1,guard,2.1,implicit,2,condition,value_object_1,value_object,clean,Safe (@F.value_object_1 (show E .t_object_loc from (@F.prealloc_array_proto_0))),Closed,,JSiteClosed,520,JsProof.JSCert.Typed.Total.Site.closed_0266,proved
 red_spec_call_array_new_1,1,guard,2.2,explicit,0,condition,lit7,"""Array""",clean,Safe (@F.lit7),Closed,,JSiteClosed,522,JsProof.JSCert.Typed.Total.Site.closed_0267,proved
+red_spec_call_array_new_1,2,guard,2,explicit,0,condition,object_for_array_2,object_for_array,shape,Safe (@F.object_for_array_2 v5 (@F.builtin_define_own_prop_array_0)),Guard,g1,JSiteDerived,235,JsProof.JSCert.Typed.Total.Site.derived_0114,proved
 red_spec_call_array_new_1,2,guard,2.2,explicit,0,condition,builtin_define_own_prop_array_0,builtin_define_own_prop_array,clean,Safe (@F.builtin_define_own_prop_array_0),Closed,,JSiteClosed,286,JsProof.JSCert.Typed.Total.Site.closed_0144,proved
 red_spec_call_array_new_2,1,guard,1.3,explicit,0,condition,lit27,"""length""",clean,Safe (@F.lit27),Closed,,JSiteClosed,96,JsProof.JSCert.Typed.Total.Site.closed_0045,proved
 red_spec_call_array_new_2,1,guard,1.4.2,explicit,0,condition,true_0,true,clean,Safe (@F.true_0),Closed,,JSiteClosed,40,JsProof.JSCert.Typed.Total.Site.closed_0017,proved
@@ -1451,6 +1460,7 @@ red_spec_call_array_new_single_allocate,1,guard,2,explicit,0,condition,object_ne
 red_spec_call_array_new_single_allocate,1,guard,2.1,explicit,0,condition,prealloc_array_proto_0,prealloc_array_proto,clean,Safe (@F.prealloc_array_proto_0),Closed,,JSiteClosed,518,JsProof.JSCert.Typed.Total.Site.closed_0265,proved
 red_spec_call_array_new_single_allocate,1,guard,2.1,implicit,2,condition,value_object_1,value_object,clean,Safe (@F.value_object_1 (show E .t_object_loc from (@F.prealloc_array_proto_0))),Closed,,JSiteClosed,520,JsProof.JSCert.Typed.Total.Site.closed_0266,proved
 red_spec_call_array_new_single_allocate,1,guard,2.2,explicit,0,condition,lit7,"""Array""",clean,Safe (@F.lit7),Closed,,JSiteClosed,522,JsProof.JSCert.Typed.Total.Site.closed_0267,proved
+red_spec_call_array_new_single_allocate,2,guard,2,explicit,0,condition,object_for_array_2,object_for_array,shape,Safe (@F.object_for_array_2 v5 (@F.builtin_define_own_prop_array_0)),Guard,g1,JSiteDerived,235,JsProof.JSCert.Typed.Total.Site.derived_0114,proved
 red_spec_call_array_new_single_allocate,2,guard,2.2,explicit,0,condition,builtin_define_own_prop_array_0,builtin_define_own_prop_array,clean,Safe (@F.builtin_define_own_prop_array_0),Closed,,JSiteClosed,286,JsProof.JSCert.Typed.Total.Site.closed_0144,proved
 red_spec_call_array_new_single_not_prim_number,2,guard,1.3,explicit,0,condition,lit3,"""0""",clean,Safe (@F.lit3),Closed,,JSiteClosed,524,JsProof.JSCert.Typed.Total.Site.closed_0268,proved
 red_spec_call_array_new_single_not_prim_number,2,guard,1.4.2,explicit,0,condition,true_0,true,clean,Safe (@F.true_0),Closed,,JSiteClosed,40,JsProof.JSCert.Typed.Total.Site.closed_0017,proved

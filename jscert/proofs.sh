@@ -32,7 +32,7 @@ build_family() {
   python3 "$family.py" modules > "$family.list"
   while IFS= read -r unit; do
     case "$unit" in
-      JErase[0-9][0-9]|JPreservationCases[0-9][0-9]|JSiteInput[0-9][0-9]|JSitePattern[0-9][0-9])
+      JExecutionErase[A-H]|JErase[0-9][0-9]|JPreservationCases[0-9][0-9]|JSiteInput[0-9][0-9]|JSitePattern[0-9][0-9])
         pages+=("$unit")
         if (( ${#pages[@]} == 3 )); then batch "${pages[@]}"; pages=(); fi
         ;;
@@ -47,3 +47,5 @@ build_family() {
 build_family sites_proofs
 build_family preservation_audit
 build_family erase_audit
+build_family erase_execution
+build_family flow_audit

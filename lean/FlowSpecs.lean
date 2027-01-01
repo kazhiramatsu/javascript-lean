@@ -1,4 +1,5 @@
-import FlowRules
+import FlowEffects
+import FlowControl
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
 set_option Elab.async false

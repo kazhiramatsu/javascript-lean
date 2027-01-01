@@ -38,11 +38,17 @@ python3 audit_rules.py "$js"
 for f in audit-rules.csv calls.csv unused-calls.csv execution-calls.csv; do cmp "$f" "../$f"; done
 python3 preservation_audit.py
 python3 erase_audit.py
-for f in JPreservationAudit.lean JEraseAudit.lean erase-rules.csv; do cmp "$f" "../$f"; done
+python3 erase_execution.py
+python3 flow_audit.py
+for f in JPreservationAudit.lean JEraseAudit.lean erase-rules.csv \
+    JExecutionEraseAudit.lean erase-execution.csv JFlowAudit.lean; do
+  cmp "$f" "../$f"
+done
 python3 test_coq.py "$js"
 python3 test_typed.py
 python3 test_calls.py
 python3 sites_tests.py
 python3 test_repair.py
+python3 flow_audit.py build ../.. >flow-dependencies.log
 bash ../proofs.sh
 python3 verify.py

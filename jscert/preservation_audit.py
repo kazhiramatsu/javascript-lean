@@ -16,6 +16,11 @@ MODULES = (
     "JPreservationCounter", "JPreservationTransfer", "JPreservationAllocation",
     "JPreservationWindow", "JPreservationAction", *CASES, "JPreservationDispatch",
     "JPreservationPredict", "JPreservationAbort", "JPreservationResult",
+    "JPreservationAtoms", "JPreservationGet", "JPreservationStatements",
+    "JPreservationTrace", "JPreservationSegment", "JPreservationCertified",
+    "JPreservationAgreement", "JPreservationWitness", "JPreservationPaired",
+    "JPreservationExistence", "JPreservationExt", "JPreservationComplete",
+    "JPreservationEquivalence",
 )
 
 

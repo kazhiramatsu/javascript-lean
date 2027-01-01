@@ -69,11 +69,11 @@ occurrences. Identical proof statements can serve more than one occurrence.
 |---|---:|---|
 | Strict accessor, using the preceding binding | 5 | `calls.csv` |
 | No hypotheses | 1,733 | `sites-local.csv` |
-| Previous guards | 179 | `sites-local.csv` |
-| Conditional on clean inputs | 2,305 | `sites-conditional.csv` |
-| Conditional on earlier child judgments | 238 | `sites-conditional.csv` |
-| Conditional on representation invariants | 282 | `sites-representation.csv` |
-| Open | 1,783 | `sites-open.csv` |
+| Previous guards | 189 | `sites-local.csv` |
+| Conditional on clean inputs | 2,323 | `sites-conditional.csv` |
+| Conditional on earlier child judgments | 244 | `sites-conditional.csv` |
+| Conditional on representation invariants | 396 | `sites-representation.csv` |
+| Open | 1,635 | `sites-open.csv` |
 
 The 933 constructor patterns in `sites-patterns.csv` are an independent
 inversion view of the same sites. They are not additive. The local proof
@@ -92,6 +92,31 @@ They are about Lean judgments. Equivalence with the Coq development and
 the reverse direction are open. The heap-aware preservation proofs use a
 projection of the judgments onto selected command tags. Each projected
 case has a proof for the original and the repaired execution relation.
+
+The projection in `erase-execution.csv` handles all 938 rows. Two numeric
+branches can reach an actual negative-zero discrepancy. The theorem
+`Erasure.Repaired.referenceOrZero` retains that alternative. The
+preservation theorems in `Invariant.Window.Segment` concern the explicit
+command subset in `JPreservationSegment.lean`.
+
+## Composing programs
+
+[Run 53100249924](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53100249924)
+checked `eb29277204446b50bad4e01b3d7fa05d369d77da` with the driver
+workflow. It passed 38 Rust tests including the three Lean regression
+modules, 116 Flow model audit entries and 24 Node observations. A fresh
+`flow check` of `examples/flow/quotient.mjs` spent 31,592 ms building the
+model, 487 ms checking the input and 970 ms checking its proof in that run.
+
+The JSCert replay now reuses frozen dependencies only when their source
+hashes match the current Flow imports. `flow-dependencies.log` records
+every reused and additional module. `JFlowOrdinary.lean` connects data
+reads (including inherited reads) to JSCert's ordinary fragment and the
+Test262 object rules. A write followed by a read preserves the other
+locations and keys. For a getter the JSCert call derivation is a separate
+premise. `JFlowFinally.lean` proves both directions for completed cleanup
+runs and Test262 control flow. `JFlowSource.lean` compares a source-bound
+throwing finalizer with the corrected typed rules.
 
 The next obligations are remaining call-site domains, preservation,
 runtime progress, semantic correspondence and profile coverage. The

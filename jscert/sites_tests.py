@@ -95,6 +95,25 @@ class Safety(unittest.TestCase):
         self.assertEqual({r["constructor"] for r in coercions}, set(calls.STRICT))
         self.assertTrue(all(r["assumptions"] == "g1" for r in coercions))
 
+    def test_computed_shapes(self):
+        # Getter and setter are both extracted from the same thrower.
+        # The descriptor conversion uses the immediately preceding binding.
+        local = self.indexes["sites-local.csv"]
+        attrs = [r for r in local if r["constructor"] in calls.STRICT
+                 and r["function"] == "descriptor_of_attributes_1"]
+        self.assertEqual({r["constructor"] for r in attrs}, set(calls.STRICT))
+        self.assertTrue(all(r["assumptions"] == "g1;g2" for r in attrs))
+
+        # Concatenation uses a string shape from the input function's name.
+        # Later use of a computed string must show where it came from.
+        names = [r for r in self.indexes["sites-representation.csv"]
+                 if r["constructor"] == "red_spec_make_arg_setter" and r["function"] == "alt3"]
+        self.assertEqual(Counter(r["assumptions"] for r in names), {"r3": 1, "g1;r3": 3})
+        with self.assertRaises(ValueError):
+            malformed = sites.Expr("bad", [], "sym40")
+            solver = sites.Solver({"sym40": {"route": "compute"}})
+            list(sites.sites_forward.Closure().prove(malformed, solver))
+
     def test_self_and_implicit_identity(self):
         # An erased coercion must not turn an assumption into a new theorem.
         t = sites.Expr("v2", [])

@@ -17,6 +17,19 @@ import JPreservationDispatch
 import JPreservationPredict
 import JPreservationAbort
 import JPreservationResult
+import JPreservationAtoms
+import JPreservationGet
+import JPreservationStatements
+import JPreservationTrace
+import JPreservationSegment
+import JPreservationCertified
+import JPreservationAgreement
+import JPreservationWitness
+import JPreservationPaired
+import JPreservationExistence
+import JPreservationExt
+import JPreservationComplete
+import JPreservationEquivalence
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -191,3 +204,79 @@ import JPreservationResult
 #print axioms JsProof.JSCert.Typed.Invariant.Window.read_answer
 #print axioms JsProof.JSCert.Typed.Invariant.Window.answer_ok
 #print axioms JsProof.JSCert.Typed.Invariant.Window.normal_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Literal.convert
+#print axioms JsProof.JSCert.Typed.Invariant.Window.literal_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.receiver_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.debugger_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.break_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.continue_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.no_return_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.resume_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.cleanup_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.nil_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.cons_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.get_value_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.no_unresolvable_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.no_property_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.no_environment_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.read_result_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.read_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Atom.read
+#print axioms JsProof.JSCert.Typed.Invariant.Window.return_expr_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.throw_expr_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.eval_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.return_value_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.throw_value_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.evaluated_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Action.agrees
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Trace.agrees
+#print axioms JsProof.JSCert.Typed.Invariant.Window.label_source
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reply_code
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out_code
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.code
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.post
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.exact
+#print axioms JsProof.JSCert.Typed.Invariant.Window.prediction
+#print axioms JsProof.JSCert.Typed.Invariant.Window.valid_entry
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.certify
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.unique
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.value
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.code
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.normalized
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Gives.exact
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.exact
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.reference
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.execution
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.coincide
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.deterministic
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.coincide
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.execution
+#print axioms JsProof.JSCert.Typed.Invariant.has_op
+#print axioms JsProof.JSCert.Typed.Invariant.flag_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Name.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Label.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Literal.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Primitive.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Value.typed
+#print axioms JsProof.JSCert.Typed.Invariant.three_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Reference.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Normal.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Result.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Atom.run
+#print axioms JsProof.JSCert.Typed.Invariant.Window.read_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Atom.fetch
+#print axioms JsProof.JSCert.Typed.Invariant.Window.ret_value
+#print axioms JsProof.JSCert.Typed.Invariant.Window.value_out
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.exists_exact
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.admits
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.source_witness
+#print axioms JsProof.JSCert.Typed.Invariant.Window.judgment_ext
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.characterize
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.total
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.characterize
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference_projects
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution_projects
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.execution_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.equivalent
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Segment.exists_unique
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Fetch.equivalent

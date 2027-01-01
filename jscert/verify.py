@@ -96,3 +96,9 @@ import erase_audit
 erased = erase_audit.check(audit)
 assert len(erased['erase-rules.csv']) == len(names)
 print("erasure rows", len(erased['erase-rules.csv']))
+import erase_execution
+projection = erase_execution.check(audit)
+assert len(projection['erase-execution.csv']) == len(names)
+print("execution erasure rows", len(projection['erase-execution.csv']))
+import flow_audit
+flow_audit.check(audit)

@@ -5,11 +5,15 @@ on:
     branches: [main, proof-jscert]
     paths:
       - 'jscert/**'
+      - 'lean/Flow*.lean'
+      - 'lean/NumberArithmetic.lean'
       - '.github/workflows/jscert.yml'
       - '.github/actions/lean/**'
   pull_request:
     paths:
       - 'jscert/**'
+      - 'lean/Flow*.lean'
+      - 'lean/NumberArithmetic.lean'
       - '.github/workflows/jscert.yml'
       - '.github/actions/lean/**'
 
@@ -32,6 +36,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             jscert
+            lean
             .github/actions/lean
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
