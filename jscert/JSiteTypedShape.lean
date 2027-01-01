@@ -20,7 +20,8 @@ def valueList : Ty → Bool
   | _ => false
 
 def tracked : Ty → Bool
-  | .t_ref | .t_res | .t_attributes | .t_attributes_data | .t_attributes_accessor => true
+  | .t_int | .t_number | .t_unary | .t_math | .t_bits | .t_specfn | .t_conv => true
+  | .t_ref | .t_res | .t_descriptor | .t_attributes | .t_attributes_data | .t_attributes_accessor => true
   | .opt a => tracked a
   | .seq a => tracked a || valueList a
   | .pair a b => tracked a || tracked b
@@ -32,8 +33,15 @@ def Stable : Ty → T → Prop
       ∀ y ∈ x.args, Stable a y
   | .opt a, x => ∀ y ∈ x.args, Stable a y
   | .pair a b, x => ∀ y z, x = pair y z → Stable a y ∧ Stable b z
+  | .t_int, x => x.ok = true → ∃ i, x = .z i
+  | .t_number, x => x.ok = true → ∃ n, x = num n
+  | .t_unary, x => x.ok = true → ∃ k, x = atom k ∧ k ∈ ["add_one","sub_one"]
+  | .t_math, x => x.ok = true → x.tag ∈ "JsNumber.add" :: maths
+  | .t_bits, x => x.ok = true → x.tag ∈ bitFns ++ shifts
+  | .t_conv, x | .t_specfn, x => x.ok = true → ∃ k, x = atom k ∧ k ∈ unaryFns
   | .t_ref, x => x.ok = true → ∃ a b c, x = .node "ref" [a,b,c]
   | .t_res, x => x.ok = true → ∃ a b c, x = .node "res" [a,b,c]
+  | .t_descriptor, x => x.ok = true → ∃ f, x = .fields f
   | .t_attributes, x => x.ok = true → ∃ d, x = .attr d
   | .t_attributes_data, x => x.ok = true → ∃ v w e c, x = .attr (.data v w e c)
   | .t_attributes_accessor, x => x.ok = true → ∃ g s e c, x = .attr (.accessor g s e c)

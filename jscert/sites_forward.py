@@ -86,9 +86,22 @@ class Closure:
         yield "(" + " ".join(terms) + ")", witnesses
 
 
+# The apply overloads have different proof obligations despite sharing a
+# helper name. Each witness below requires all arguments to be clean.
+APPLICATIONS = {
+    "apply_2": "numericUnary",
+    "apply_3": "numericBinary",
+    "alt2": "integerBinary",
+    "alt0": "convertRequest",
+    "alt1": "intRequest",
+}
+
 # Each listed theorem takes a typed term and *independent* evidence that
 # it is clean. No representation can be manufactured from typing alone.
 TYPED = {
+    ".t_int": "integerFits",
+    ".t_number": "numberFits",
+    ".t_descriptor": "fieldsFits",
     ".t_ref": "refFits",
     ".t_res": "resFits",
     ".t_attributes": "attrFits",

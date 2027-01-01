@@ -31,7 +31,7 @@ class Fact:
 
     @property
     def priority(self):
-        tier = max(({"g": 1, "i": 2, "d": 3, "r": 4}[dep[0]] for dep in self.dependencies), default=0)
+        tier = max(({"g": 1, "i": 2, "d": 3, "r": 4, "e": 5}[dep[0]] for dep in self.dependencies), default=0)
         return tier, len(self.dependencies), len(self.proof)
 
 
@@ -331,8 +331,63 @@ class Composition(Solver):
         if intro := sites_forward.TYPED.get(ty):
             self.represent(expr, derived(f"(Stored.{intro} {expr.text} {proof.proof})", proof))
 
+    def start(self, goal):
+        self.conversion = None
+        if len(goal.children) == 4 and goal.children[2].fn == "spec_to_boolean_1":
+            s, c, code, _ = goal.children
+            x, = code.children
+            condition = f"Invariant.At {s.text}.val {c.text}.val .t_ext_expr {code.text}.val"
+            fact = self.hypothesis("e3", condition)
+            term = apply("entryBool", [s.text, c.text, x.text, fact.proof])
+            self.conversion = x.text, derived(term, fact)
+        super().start(goal)
+        if self.conversion:
+            self.inputs["e3"] = self.inputs["i3"]
+
+    def accessor(self, x):
+        # Only the exact disjunction-excluding test on this value, with the
+        # same state as is_callable, is enough for the accessor decoder.
+        for name, condition in self.conditions.items():
+            if name.startswith("g") and "is_callable_2" in condition:
+                for state in self.leaves:
+                    if condition == (f"(¬ (((F.is_callable_2 {state} {x.text}) = (F.false_0)) ∧ "
+                                     f"({x.text} ≠ (F.undef_0))))"):
+                        yield state, Fact(name, frozenset([name]))
+
+    def descriptor(self, expr):
+        kind = expr.fn.removeprefix("descriptor_with_").removesuffix("_2")
+        if kind not in {"get", "set", "configurable", "enumerable", "writable", "value"}:
+            return
+        d, some = expr.children
+        hd = self.known.get(d.text)
+        if some.fn != "Some_1" or not hd:
+            return
+        x, = some.children
+        fn = "update" + kind.title()
+        if kind in {"get", "set"}:
+            for state, guard in self.accessor(x):
+                hs, hx = self.known.get(state), self.known.get(x.text)
+                if hs and hx:
+                    term = apply(fn, [state, x.text, d.text, hs.proof, hx.proof, hd.proof, guard.proof])
+                    self.offer(expr, derived(term + ".2", hs, hx, hd, guard))
+        elif hx := self.representations.get(x.text):
+            term = apply(fn, [d.text, x.text, hd.proof, hx.proof])
+            self.offer(expr, derived(term + ".2", hd, hx))
+
     def forward(self, expr):
         super().forward(expr)
+        if name := sites_forward.APPLICATIONS.get(expr.fn):
+            proofs = [self.known.get(x.text) for x in expr.children]
+            if all(proofs):
+                term = apply(name, [*(x.text for x in expr.children), *(p.proof for p in proofs)])
+                self.offer(expr, derived(term + ".2", *proofs))
+        if expr.fn.startswith("descriptor_with_"):
+            self.descriptor(expr)
+        if self.conversion and expr.fn == "convert_value_to_boolean_1":
+            x, rep = self.conversion
+            if expr.children[0].text == x:
+                self.represent(expr, rep)
+                self.offer(expr, derived(f"(SiteModel.Rep.clean {rep.proof})", rep))
         for term, evidence in self.closure.prove(expr, self):
             rep = derived(term, *evidence)
             self.represent(expr, rep)
@@ -340,6 +395,7 @@ class Composition(Solver):
 
 
 LEVELS = ["Closed", "Guard", "Input", "Child", "Representation"]
+RANKS = [*LEVELS, "Entry"]
 
 
 def raw_proof(site, solver):
@@ -378,7 +434,7 @@ def obligation(site, terms, solver, binders):
             if deps:
                 calls.require("." in site["path"], f"self-dependent input: {key(site)}")
     else:
-        calls.require(all(k[0] in ("i", "r") or int(k[1:]) < int(site["premise"]) for k in deps),
+        calls.require(all(k[0] in ("i", "r", "e") or int(k[1:]) < int(site["premise"]) for k in deps),
                       f"future premise: {key(site)}")
     conditions = "".join(f" ({label} : {solver.conditions[label]})" for label in deps)
     needed = variable_names(goal + " " + conditions + " " + evidence.proof)
@@ -389,7 +445,7 @@ def obligation(site, terms, solver, binders):
         variables = " (α : Ty)" + variables
     if "cfg" in needed:
         variables = " (cfg : Input)" + variables
-    return LEVELS[evidence.priority[0]], variables + conditions + " : " + goal, evidence.proof, deps
+    return RANKS[evidence.priority[0]], variables + conditions + " : " + goal, evidence.proof, deps
 
 
 def candidates(rows, closure=None):
@@ -430,7 +486,7 @@ CSV_FILES = ("sites-local.csv", "sites-conditional.csv", "sites-open.csv", "site
 HEADER = [f"namespace {NS}", "open Concrete Objects Values",
           "set_option maxRecDepth 16000", "set_option maxHeartbeats 4000000"]
 CHUNK = 360
-TYPED_UNITS = ("JSiteTypedShape", "JSiteTypedSteps", "JSiteTyped")
+TYPED_UNITS = ("JSiteTypedShape", "JSiteTypedSteps", "JSiteTypedFields", "JSiteTypedNumbers", "JSiteTyped")
 SIDE_UNITS = {
     "JSiteCallerAudit": ("CallerSite", ("JSiteCaller", "JSiteCallerExamples")),
     "JSiteFaultAudit": ("FaultCollision", (
@@ -466,7 +522,7 @@ def compile_sites():
         if not result:
             continue
         level, header, proof, deps = result
-        if k in selected and LEVELS.index(selected[k][0]) <= LEVELS.index(level):
+        if k in selected and RANKS.index(selected[k][0]) <= RANKS.index(level):
             continue
         calls.require(header.endswith(" : " + site["goal"]), k)
         if header not in derived_sites:
@@ -561,14 +617,15 @@ def modules(uniques):
                 ordinary.append(entry)
         for offset in range(0, len(ordinary), CHUNK):
             title = base_name
-            if len(ordinary) > CHUNK or level == "Pattern":
+            # Retain the original first module as the derived family grows.
+            if (len(ordinary) > CHUNK and (offset or level != "Derived")) or level == "Pattern":
                 title += f"{offset // CHUNK:02d}"
             imports = ["import JSitePattern"] if level == "Pattern" else [
                 "import " + BASE, "import JProofSyntaxOps"]
             if level == "Representation":
                 imports = ["import JSiteForms", "import JProofSyntaxOps", "import JProofStore"]
             if level == "Derived":
-                imports = ["import JSiteTyped", "import JProofSyntaxOps", "import JProofStore"]
+                imports = ["import JSiteConvert", "import JProofSyntaxOps", "import JProofStore"]
             sources[title] = [*imports, "", *HEADER]
             for name, statement, proof in ordinary[offset:offset + CHUNK]:
                 positions[name] = title, len(sources[title]) + 1
@@ -587,8 +644,9 @@ def modules(uniques):
                 positions[n.removeprefix(NS + ".")][0] for n in qualified
             })]
         if audit == "JSiteDerivedAudit":
-            source = Path("JSiteClosure.lean").read_text()
-            qualified.extend(NS + "." + n for n in re.findall(r"^theorem ([\w.]+)\b", source, re.M))
+            for unit in ("JSiteClosure", "JSiteTypedApply", "JSiteConvert"):
+                source = Path(unit + ".lean").read_text()
+                qualified.extend(NS + "." + n for n in re.findall(r"^theorem ([\w.]+)\b", source, re.M))
             for unit in TYPED_UNITS:
                 source = Path(unit + ".lean").read_text()
                 qualified.extend("JsProof.JSCert.Typed.Stored." + n
@@ -721,6 +779,8 @@ def main():
             print("JSiteClosure")
             for unit in TYPED_UNITS:
                 print(unit)
+            print("JSiteTypedApply")
+            print("JSiteConvert")
             for name in sources:
                 if name == sites_abort.MODULE + ".lean":
                     for unit in sites_abort.UNITS:

@@ -211,6 +211,43 @@ class Safety(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "positive guard"):
             sites.sites_guards.accepted(sites.Solver({}), negated, {"z"})
 
+    def test_apply_overloads(self):
+        rows = [r for r in self.indexes["sites-conditional.csv"] if r["symbol"] == "apply"]
+        self.assertEqual(Counter(r["function"] for r in rows),
+                         {"apply_2": 1, "apply_3": 1, "alt0": 2, "alt1": 1, "alt2": 2})
+        self.assertTrue(all(r["basis"] == "Input" and
+                            r["assumptions"] in {"g1;i3", "g2;i3", "i3"} for r in rows))
+        for row in rows:
+            body = Path(row["module"] + ".lean").read_text().splitlines()[int(row["lean_line"])]
+            self.assertIn("(" + sites.sites_forward.APPLICATIONS[row["function"]] + " ", body)
+        for file in ("sites-open.csv", "sites-representation.csv"):
+            self.assertFalse(any(r["function"] in {"apply_2", "apply_3", "alt0", "alt1", "alt2"}
+                                 for r in self.indexes[file]))
+
+    def test_conversion_at_entry(self):
+        calls = [r for r in self.indexes["sites-entry.csv"] if r["constructor"] == "red_spec_to_boolean"]
+        conversion, = [r for r in calls if r["role"] == "guard"]
+        self.assertEqual((conversion["symbol"], conversion["assumptions"]), ("convert_value_to_boolean", "e3"))
+        results = [r for r in calls if r["slot"] == "result"]
+        self.assertEqual(len(results), 5)
+        self.assertTrue(all(r["assumptions"].startswith("e3;g1") for r in results))
+        self.assertFalse(any(r["slot"] == "input" for r in calls))
+
+    def test_descriptor_accessors(self):
+        for step, field in (("5c", "get"), ("6c", "set")):
+            name = f"red_spec_to_descriptor_{step}_ok"
+            rows = [r for r in self.indexes["sites-conditional.csv"] if r["constructor"] == name]
+            update, = [r for r in rows if r["function"] == f"descriptor_with_{field}_2"]
+            self.assertEqual((update["premise"], update["assumptions"]), ("2", "g1;i3"))
+            child, = [r for r in rows if r["role"] == "child" and r["path"] == "3"]
+            self.assertEqual((child["premise"], child["assumptions"]), ("3", "g1;g2;i3"))
+        # Neither the opposite error branch nor a check on a distinct value
+        # allows this accessor to be decoded.
+        c = sites.Composition({}, None, None, {"v1": "t_state", "v4": "t_value"})
+        c.hypothesis("g1", "(((F.is_callable_2 v1 v4) = (F.false_0)) ∧ (v4 ≠ (F.undef_0)))")
+        c.hypothesis("g2", "(¬ (((F.is_callable_2 v1 v4) = (F.false_0)) ∧ (v5 ≠ (F.undef_0))))")
+        self.assertEqual(list(c.accessor(sites.Expr("v4", []))), [])
+
     def test_abort_guards(self):
         rules = {f"red_{k}_abort" for k in ("spec", "prog", "expr", "stat")}
         local = [r for r in self.indexes["sites-local.csv"] if r["constructor"] in rules]

@@ -13,7 +13,7 @@ def visit(name):
  print(name,hashlib.sha256(p.read_bytes()).hexdigest(),flush=True)
  subprocess.run(['lean','-j1','-o',out/(name+'.olean'),p.name],cwd=src,check=True)
 visit('ObjectRules')
-for extra in ['ObjectDescriptor','NumberOrder','Test262Decimal','ObjectArrayLength',
+for extra in ['ObjectDescriptor','ObjectDefineOwn','NumberOrder','Test262Decimal','ObjectArrayLength',
               'ObjectArrayCreate','ObjectStringExotic','ObjectApplyArguments','Test262ThrowValueLaws']:
  assert (src/(extra+'.lean')).is_file(),extra
  visit(extra)
