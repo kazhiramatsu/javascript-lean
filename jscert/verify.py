@@ -90,3 +90,9 @@ import sites_proofs
 groups=sites_proofs.check(audit)
 for name,group in groups.items():print(name,len(group))
 assert len(groups['sites-summary.csv']) == len(names)
+import preservation_audit
+print("preservation audits", len(preservation_audit.check(audit)))
+import erase_audit
+erased = erase_audit.check(audit)
+assert len(erased['erase-rules.csv']) == len(names)
+print("erasure rows", len(erased['erase-rules.csv']))

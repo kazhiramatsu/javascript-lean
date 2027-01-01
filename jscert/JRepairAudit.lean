@@ -10,6 +10,8 @@ import JHeapDomain
 import JHeapReferences
 import JHeapAllocation
 import JHeapInvariant
+import JInvariant
+import JPreservation
 import JAccessorSite
 import JGuardTests
 import JTryReview
@@ -136,6 +138,39 @@ import JComposeChecks
 #print axioms JsProof.JSCert.Typed.Total.Heap.thrower_live
 #print axioms JsProof.JSCert.Typed.Total.Heap.strict_accessor_live
 #print axioms JsProof.JSCert.Typed.Total.Heap.initial_invariant
+#print axioms JsProof.JSCert.Typed.Invariant.Name.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Primitive.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Value.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Value.raw
+#print axioms JsProof.JSCert.Typed.Invariant.Value.location
+#print axioms JsProof.JSCert.Typed.Invariant.StateOK.domain
+#print axioms JsProof.JSCert.Typed.Invariant.StateOK.builtin
+#print axioms JsProof.JSCert.Typed.Invariant.StateOK.env_index
+#print axioms JsProof.JSCert.Typed.Invariant.StateOK.env_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Chain.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Context.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Context.receiver
+#print axioms JsProof.JSCert.Typed.Invariant.Reference.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Normal.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Label.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Result.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Outcome.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Answer.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Reply.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Source.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Code.clean
+#print axioms JsProof.JSCert.Typed.Invariant.entered
+#print axioms JsProof.JSCert.Typed.Invariant.initial_chain
+#print axioms JsProof.JSCert.Typed.Invariant.prototype_cases
+#print axioms JsProof.JSCert.Typed.Invariant.initial_ends
+#print axioms JsProof.JSCert.Typed.Invariant.initial_state
+#print axioms JsProof.JSCert.Typed.Invariant.initial_context
+#print axioms JsProof.JSCert.Typed.Invariant.state_projection
+#print axioms JsProof.JSCert.Typed.Invariant.initial_typed_state
+#print axioms JsProof.JSCert.Typed.Invariant.node_eq
+#print axioms JsProof.JSCert.Typed.Invariant.compute_eq
+#print axioms JsProof.JSCert.Typed.Invariant.projection
+#print axioms JsProof.JSCert.Typed.Invariant.initial_typed_context
 #print axioms JsProof.JSCert.Typed.Total.object_accessor_arg
 #print axioms JsProof.JSCert.Typed.Total.thrower_identity
 #print axioms JsProof.JSCert.Typed.Total.strict_accessor_arg

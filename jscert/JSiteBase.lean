@@ -55,20 +55,45 @@ theorem freshObject (p : E .t_value) (c : E .t_string)
 theorem unitInt : F.sym45.val = .z 1 :=
   calcEq (k:="1") (xs:=[]) r45 rfl rfl
 
-theorem unitValue :
-    (F.value_prim_1 (F.prim_number_1 (F.JsNumber_of_int_1 F.sym45))).val =
-    num (.ofInt 1) := by
-  have n : (F.JsNumber_of_int_1 F.sym45).val = num (.ofInt 1) := by
-    change op {} "JsNumber.of_int" [F.sym45.val] = _
-    rw [unitInt]
+theorem undefValue : (F.value_prim_1 F.undef_0).val = .val .undef := by
+  have e : F.undef_0.val = undef := calcEq (k:="undef") (xs:=[]) r1012 rfl rfl
+  change op {} "value_prim" [F.undef_0.val] = _
+  rw [e]
+  exact calcEq r1016 (by simp [undef, T.ok]) rfl
+
+theorem lengthInt {a : Ty} (xs : E (.seq a)) (ok : xs.val.ok = true) :
+    (F.length_1 xs).val = .z xs.val.args.length :=
+  calcEq (k:="length") (xs:=[xs.val]) r305 (by simp [ok]) rfl
+
+theorem numberValue (z : E .t_int) (i : Int) (e : z.val = .z i) :
+    (F.value_prim_1 (F.prim_number_1 (F.JsNumber_of_int_1 z))).val =
+      .val (.primitive (.number (.ofInt i))) := by
+  have n : (F.JsNumber_of_int_1 z).val = num (.ofInt i) := by
+    change op {} "JsNumber.of_int" [z.val] = _
+    rw [e]
     exact calcEq r62 (by simp [T.ok]) rfl
-  have p : (F.prim_number_1 (F.JsNumber_of_int_1 F.sym45)).val = num (.ofInt 1) := by
-    change op {} "prim_number" [(F.JsNumber_of_int_1 F.sym45).val] = _
+  have p : (F.prim_number_1 (F.JsNumber_of_int_1 z)).val = num (.ofInt i) := by
+    change op {} "prim_number" [(F.JsNumber_of_int_1 z).val] = _
     rw [n]
     exact calcEq r439 (by simp [num, T.ok]) rfl
-  change op {} "value_prim" [(F.prim_number_1 (F.JsNumber_of_int_1 F.sym45)).val] = _
+  change op {} "value_prim" [(F.prim_number_1 (F.JsNumber_of_int_1 z)).val] = _
   rw [p]
   exact calcEq r1016 (by simp [num, T.ok]) rfl
+
+theorem equalTo {a : Ty} (x : E a) (ok : x.val.ok = true) :
+    (F.eqSection_1 x).val = .node "eqSection" [x.val] := by
+  have r := r184
+  unfold route at r
+  change op {} "eqSection" [x.val] = _
+  simp [op, r, ok]
+
+theorem getterObject (x : E .t_object) (v : E .t_builtin_get_own_prop)
+    (obj : IsObj x.val) (ok : v.val.ok = true) :
+    IsObj (F.object_with_get_own_property_2 x v).val := by
+  have e : (F.object_with_get_own_property_2 x v).val = setSlot x.val "object_get_own_prop_" v.val :=
+    calcEq (k:="object_with_get_own_property") (xs:=[x.val, v.val]) r370 (by simp [obj.clean, ok]) rfl
+  rw [e]
+  exact obj.slotSet _ ok
 
 theorem noneVal (s : Ty) : (@F.None_0 s).val = absent := by
   change op {} "None" [] = _

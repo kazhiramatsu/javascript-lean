@@ -1,0 +1,67 @@
+"""Replay order and public theorem inventory for the preservation proofs.
+
+JInvariant and JPreservation are built in the prerequisite declaration
+audit. Case modules depend only on JPreservationAction and can be batched.
+"""
+from collections import Counter
+from pathlib import Path
+import argparse
+
+import audit_decls
+import preservation_window as window
+
+AUDIT = "JPreservationAudit"
+CASES = tuple(f"JPreservationCases{i:02}" for i in range(0, 40, 4))
+MODULES = (
+    "JPreservationCounter", "JPreservationTransfer", "JPreservationAllocation",
+    "JPreservationWindow", "JPreservationAction", *CASES, "JPreservationDispatch",
+    "JPreservationPredict", "JPreservationAbort", "JPreservationResult",
+)
+
+
+def inventory():
+    generated = window.artifacts()
+    if tuple(generated) != ("JPreservationAction", *CASES, "JPreservationDispatch"):
+        raise ValueError("incomplete constructor coverage modules")
+    for unit, source in generated.items():
+        if window.read(unit) != source:
+            raise ValueError(f"stale {unit}.lean, run preservation_window.py")
+    names = [name for unit in MODULES if unit != "JPreservationAction"
+             for name in audit_decls.public(unit)]
+    if len(names) != len(set(names)):
+        raise ValueError("duplicate preservation theorem")
+    return names
+
+
+def render(names):
+    return ("".join(f"import {unit}\n" for unit in MODULES)
+            + "".join(f"#print axioms {name}\n" for name in names))
+
+
+def check(audit=None):
+    names = inventory()
+    if window.read(AUDIT) != render(names):
+        raise ValueError(f"stale {AUDIT}.lean")
+    if audit is not None and Counter(audit(AUDIT + ".log")) != Counter(names):
+        raise ValueError(f"{AUDIT}: nonmatching theorem names")
+    return names
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("generate", "modules"), nargs="?", default="generate")
+    parser.add_argument("--check", action="store_true")
+    opts = parser.parse_args()
+    if opts.check:
+        names = check()
+    elif opts.command == "modules":
+        print(*MODULES, AUDIT, sep="\n")
+        return
+    else:
+        names = inventory()
+        Path(AUDIT + ".lean").write_text(render(names), encoding="utf-8")
+    print(AUDIT, len(names))
+
+
+if __name__ == "__main__":
+    main()

@@ -24,7 +24,26 @@ python3 audit_decls.py modules > modules.list
 while IFS= read -r m; do
   build_proof "$m"
 done < modules.list
-python3 sites_proofs.py modules > sites.list
-while IFS= read -r m; do
-  build_proof "$m"
-done < sites.list
+# Keep a single thread per Lean process. Only independent proof pages
+# sharing the same prerequisite are eligible to run side by side.
+build_family() {
+  local family="$1" unit
+  local -a pages=()
+  python3 "$family.py" modules > "$family.list"
+  while IFS= read -r unit; do
+    case "$unit" in
+      JErase[0-9][0-9]|JPreservationCases[0-9][0-9]|JSiteInput[0-9][0-9]|JSitePattern[0-9][0-9])
+        pages+=("$unit")
+        if (( ${#pages[@]} == 3 )); then batch "${pages[@]}"; pages=(); fi
+        ;;
+      *)
+        if (( ${#pages[@]} )); then batch "${pages[@]}"; pages=(); fi
+        build_proof "$unit"
+        ;;
+    esac
+  done < "$family.list"
+  if (( ${#pages[@]} )); then batch "${pages[@]}"; fi
+}
+build_family sites_proofs
+build_family preservation_audit
+build_family erase_audit

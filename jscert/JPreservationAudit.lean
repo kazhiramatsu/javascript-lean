@@ -1,0 +1,193 @@
+import JPreservationCounter
+import JPreservationTransfer
+import JPreservationAllocation
+import JPreservationWindow
+import JPreservationAction
+import JPreservationCases00
+import JPreservationCases04
+import JPreservationCases08
+import JPreservationCases12
+import JPreservationCases16
+import JPreservationCases20
+import JPreservationCases24
+import JPreservationCases28
+import JPreservationCases32
+import JPreservationCases36
+import JPreservationDispatch
+import JPreservationPredict
+import JPreservationAbort
+import JPreservationResult
+#print axioms JsProof.JSCert.Typed.Invariant.Result.target
+#print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
+#print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
+#print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.valid_input
+#print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.reference_failure
+#print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.no_general_preservation
+#print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.execution_result
+#print axioms JsProof.JSCert.Typed.Invariant.Later.refl
+#print axioms JsProof.JSCert.Typed.Invariant.Later.trans
+#print axioms JsProof.JSCert.Typed.Invariant.Value.later
+#print axioms JsProof.JSCert.Typed.Invariant.Reference.later
+#print axioms JsProof.JSCert.Typed.Invariant.Normal.later
+#print axioms JsProof.JSCert.Typed.Invariant.Result.later
+#print axioms JsProof.JSCert.Typed.Invariant.Chain.later
+#print axioms JsProof.JSCert.Typed.Invariant.Context.later
+#print axioms JsProof.JSCert.Typed.Invariant.Bindings.later
+#print axioms JsProof.JSCert.Typed.Invariant.Environment.later
+#print axioms JsProof.JSCert.Typed.Invariant.Later.value
+#print axioms JsProof.JSCert.Typed.Invariant.Later.call
+#print axioms JsProof.JSCert.Typed.Invariant.Later.descriptor
+#print axioms JsProof.JSCert.Typed.Invariant.FieldsOK.later
+#print axioms JsProof.JSCert.Typed.Invariant.Answer.later
+#print axioms JsProof.JSCert.Typed.Invariant.Later.body
+#print axioms JsProof.JSCert.Typed.Invariant.Later.linked
+#print axioms JsProof.JSCert.Typed.Invariant.Later.many
+#print axioms JsProof.JSCert.Typed.Invariant.Extends.refl
+#print axioms JsProof.JSCert.Typed.Invariant.Extends.trans
+#print axioms JsProof.JSCert.Typed.Invariant.Extends.later
+#print axioms JsProof.JSCert.Typed.Invariant.Extends.ends
+#print axioms JsProof.JSCert.Typed.Invariant.Extends.objectAt
+#print axioms JsProof.JSCert.Typed.Invariant.object_frame
+#print axioms JsProof.JSCert.Typed.Invariant.env_frame
+#print axioms JsProof.JSCert.Typed.Invariant.linked_put
+#print axioms JsProof.JSCert.Typed.Invariant.Value.linked
+#print axioms JsProof.JSCert.Typed.Invariant.Mutable.valid
+#print axioms JsProof.JSCert.Typed.Invariant.Bindings.valid
+#print axioms JsProof.JSCert.Typed.Invariant.Environment.valid
+#print axioms JsProof.JSCert.Typed.Invariant.empty_record
+#print axioms JsProof.JSCert.Typed.Invariant.StateOK.insert_environment
+#print axioms JsProof.JSCert.Typed.Invariant.Chain.push
+#print axioms JsProof.JSCert.Typed.Invariant.StateOK.alloc_environment
+#print axioms JsProof.JSCert.Typed.Invariant.Fresh.ordinary
+#print axioms JsProof.JSCert.Typed.Invariant.StateOK.insert_object
+#print axioms JsProof.JSCert.Typed.Invariant.StateOK.alloc_object
+#print axioms JsProof.JSCert.Typed.Invariant.Window.outside
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out0
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out1
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out2
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out3
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out4
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out5
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out6
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out7
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out8
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out9
+#print axioms JsProof.JSCert.Typed.Invariant.Window.out10
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference00
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution00
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference01
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution01
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference02
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution02
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference03
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution03
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference04
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution04
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference05
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution05
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference06
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution06
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference07
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution07
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference08
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution08
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference09
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution09
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference10
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution10
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference11
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution11
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference12
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution12
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference13
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution13
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference14
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution14
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference15
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution15
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference16
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution16
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference17
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution17
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference18
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution18
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference19
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution19
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference20
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution20
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference21
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution21
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference22
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution22
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference23
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution23
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference24
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution24
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference25
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution25
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference26
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution26
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference27
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution27
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference28
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution28
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference29
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution29
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference30
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution30
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference31
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution31
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference32
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution32
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference33
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution33
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference34
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution34
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference35
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution35
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference36
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution36
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference37
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution37
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference38
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution38
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference39
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution39
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.reference_trace
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution_action
+#print axioms JsProof.JSCert.Typed.Invariant.Window.execution_trace
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Key.tracked
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Key.inj
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Literal.value
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Literal.source
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Atom.value
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Atom.source
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Atom.predict
+#print axioms JsProof.JSCert.Typed.Invariant.Window.not_watched
+#print axioms JsProof.JSCert.Typed.Invariant.Window.other
+#print axioms JsProof.JSCert.Typed.Invariant.Window.inputs
+#print axioms JsProof.JSCert.Typed.Invariant.Window.unwrap
+#print axioms JsProof.JSCert.Typed.Invariant.Window.onNode
+#print axioms JsProof.JSCert.Typed.Invariant.Window.idempotent
+#print axioms JsProof.JSCert.Typed.Invariant.Window.Value_asVal
+#print axioms JsProof.JSCert.Typed.Invariant.Window.asVal_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Window.singleton
+#print axioms JsProof.JSCert.Typed.Invariant.Window.pair_args
+#print axioms JsProof.JSCert.Typed.Invariant.Window.single_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Window.both_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Window.single_arg
+#print axioms JsProof.JSCert.Typed.Invariant.Window.node_inputs
+#print axioms JsProof.JSCert.Typed.Invariant.Window.quiet
+#print axioms JsProof.JSCert.Typed.Invariant.Window.aborted
+#print axioms JsProof.JSCert.Typed.Invariant.Window.normalize_result
+#print axioms JsProof.JSCert.Typed.Invariant.Window.emit
+#print axioms JsProof.JSCert.Typed.Invariant.Window.value_slot
+#print axioms JsProof.JSCert.Typed.Invariant.Window.emit_normal
+#print axioms JsProof.JSCert.Typed.Invariant.Window.emit_value
+#print axioms JsProof.JSCert.Typed.Invariant.Window.emit_return
+#print axioms JsProof.JSCert.Typed.Invariant.Window.emit_throw
+#print axioms JsProof.JSCert.Typed.Invariant.Window.read_normal
+#print axioms JsProof.JSCert.Typed.Invariant.Window.read_answer
+#print axioms JsProof.JSCert.Typed.Invariant.Window.answer_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Window.normal_ok

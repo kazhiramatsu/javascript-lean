@@ -36,6 +36,9 @@ python3 sites_proofs.py
 for f in JSite*.lean sites-*.csv; do cmp "$f" "../$f"; done
 python3 audit_rules.py "$js"
 for f in audit-rules.csv calls.csv unused-calls.csv execution-calls.csv; do cmp "$f" "../$f"; done
+python3 preservation_audit.py
+python3 erase_audit.py
+for f in JPreservationAudit.lean JEraseAudit.lean erase-rules.csv; do cmp "$f" "../$f"; done
 python3 test_coq.py "$js"
 python3 test_typed.py
 python3 test_calls.py

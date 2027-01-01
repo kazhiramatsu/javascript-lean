@@ -56,17 +56,24 @@ negative composition checks passed. This also rechecked the earlier cases
 
 ## Call-site proofs and initial heap
 
-These obligations extend the previous replay. The source ledgers count
+[Run 53098476080](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53098476080)
+checked `404712b3c800cc766ce8278dffacc2e691673212` in `jscert/run.eSl8wP`
+with the pinned trees and toolchain above. It exited with code 0, including
+198 additional public theorems, 1,907 local, 2,517 conditional and 2,096
+open call sites alongside the five strict-accessor sites. The extended
+inventory below adds representation and preservation obligations.
+The source ledgers count
 occurrences. Identical proof statements can serve more than one occurrence.
 
 | Original relation | Occurrences | Evidence |
 |---|---:|---|
 | Strict accessor, using the preceding binding | 5 | `calls.csv` |
 | No hypotheses | 1,733 | `sites-local.csv` |
-| Previous guards | 174 | `sites-local.csv` |
-| Conditional on clean inputs | 2,279 | `sites-conditional.csv` |
+| Previous guards | 179 | `sites-local.csv` |
+| Conditional on clean inputs | 2,305 | `sites-conditional.csv` |
 | Conditional on earlier child judgments | 238 | `sites-conditional.csv` |
-| Open | 2,096 | `sites-open.csv` |
+| Conditional on representation invariants | 282 | `sites-representation.csv` |
+| Open | 1,783 | `sites-open.csv` |
 
 The 933 constructor patterns in `sites-patterns.csv` are an independent
 inversion view of the same sites. They are not additive. The local proof
@@ -75,6 +82,16 @@ inventory. The initial heap proofs check all 74 identities, data property
 references, internal slots, prototype paths, the global environment and
 fresh allocation. See `Heap.initial_invariant` and
 `Heap.strict_accessor_live`.
+
+## Erasure and preservation
+
+`erase-rules.csv` records the typed-to-raw obligations for all constructors.
+866 reuse the literal raw rule and 72 require a supplement. The forward
+proofs record binder constraints, coercions and child evidence explicitly.
+They are about Lean judgments. Equivalence with the Coq development and
+the reverse direction are open. The heap-aware preservation proofs use a
+projection of the judgments onto selected command tags. Each projected
+case has a proof for the original and the repaired execution relation.
 
 The next obligations are remaining call-site domains, preservation,
 runtime progress, semantic correspondence and profile coverage. The

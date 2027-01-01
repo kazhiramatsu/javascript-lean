@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import calls
+import sites_rep
 
 
 @dataclass(frozen=True)
@@ -22,7 +23,7 @@ class Fact:
 
     @property
     def priority(self):
-        tier = max(({"g": 1, "i": 2, "d": 3}[dep[0]] for dep in self.dependencies), default=0)
+        tier = max(({"g": 1, "i": 2, "d": 3, "r": 4}[dep[0]] for dep in self.dependencies), default=0)
         return tier, len(self.dependencies), len(self.proof)
 
 
@@ -92,26 +93,69 @@ class TermMap:
         return value
 
 
+def integer_witness(expr, known):
+    if expr.fn == "sym45":
+        return "1", Fact("unitInt")
+    if expr.fn == "length_1":
+        xs, = expr.children
+        evidence = known.get(xs.text)
+        if evidence:
+            n = f"(Int.ofNat {xs.text}.val.args.length)"
+            return n, derived(apply("lengthInt", [xs.text, evidence.proof]), evidence)
+    return None
+
+
+def concrete_witness(expr, known):
+    if expr.text == "(@F.value_prim_1 (@F.undef_0))":
+        return Fact(".undef undefValue")
+    if expr.fn == "value_prim_1" and expr.children[0].fn == "prim_number_1":
+        number = expr.children[0].children[0]
+        if number.fn == "JsNumber_of_int_1":
+            x, = number.children
+            if witness := integer_witness(x, known):
+                n, proof = witness
+                value = f"(.primitive (.number (.ofInt {n})))"
+                return derived(value + " " + apply("numberValue", [x.text, n, proof.proof]), proof)
+    return None
+
+
+def object_witness(expr, known):
+    if expr.fn == "object_new_2":
+        proofs = [known.get(arg.text) for arg in expr.children]
+        if all(proofs):
+            args = [c.text for c in expr.children] + [ev.proof for ev in proofs]
+            return derived(apply("freshObject", args), *proofs)
+    if expr.fn == "object_with_get_own_property_2":
+        obj, key = expr.children
+        prev, evidence = object_witness(obj, known), known.get(key.text)
+        if prev and evidence:
+            args = [obj.text, key.text, prev.proof, evidence.proof]
+            return derived(apply("getterObject", args), prev, evidence)
+    return None
+
+
 def shape(expr, known):
-    """Witnesses for genuine shape obligations, independent of Safe goals."""
+    """Witnesses for concrete shape obligations, independent of Safe goals."""
     first, *rest = expr.children
-    if expr.fn == "JsNumber_of_int_1" and first.fn == "sym45":
-        return Fact("1 unitInt")
-    if expr.fn == "attributes_data_intro_4" and first.text == (
-        "(@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.sym45))))"
-    ):
-        return Fact("(.primitive (.number (.ofInt 1))) unitValue")
+    if expr.fn == "JsNumber_of_int_1":
+        if witness := integer_witness(first, known):
+            n, proof = witness
+            return derived(n + " " + proof.proof, proof)
+    if expr.fn in ("attributes_data_intro_4", "attributes_data_intro_all_true_1",
+                   "descriptor_intro_data_4"):
+        return concrete_witness(first, known)
+    if expr.fn == "Forall_2" and first.fn == "eqSection_1":
+        arg, = first.children
+        if ev := known.get(arg.text):
+            return derived(arg.text + ".val " + apply("equalTo", [arg.text, ev.proof]), ev)
     if expr.fn == "descriptor_intro_6":
         if first.fn == "None_0" and rest[0].text == "(@F.Some_1 .t_bool (@F.false_0))" and all(
                 e.fn == "None_0" for e in rest[1:]):
             absent = "none (by rw [noneVal]; rfl)"
             return Fact(" ".join([absent, "(some false) (by rw [someFalse]; rfl)", *([absent] * 4)]))
-    if expr.fn in ("object_with_get_own_property_2", "object_with_get_2",
-                   "object_for_array_2", "object_set_extensible_2") and first.fn == "object_new_2":
-        proofs = [known.get(arg.text) for arg in first.children]
-        if all(proofs):
-            args = [c.text for c in first.children] + [ev.proof for ev in proofs]
-            return derived(apply("freshObject", args), *proofs)
+    if expr.fn in ("object_with_get_own_property_2", "object_with_get_2", "object_for_array_2",
+                   "object_set_extensible_2", "object_with_primitive_value_2"):
+        return object_witness(first, known)
     return None
 
 
@@ -121,10 +165,21 @@ class Solver:
     A fact always proves term.val.ok = true. Costs prefer fewer assumptions
     over shorter proof terms. No guard/child is available before its premise.
     """
-    def __init__(self, totals):
+    def __init__(self, totals, projection=None):
+        self.projection = projection
+        self.representations = {}
         self.totals = totals
         self.known, self.conditions, self.inputs = {}, {}, {}
         self.active, self.equalities, self.children = {}, [], []
+
+    def represent(self, expr, proof):
+        old = self.representations.get(expr.text)
+        if old and old.priority <= proof.priority:
+            return
+        self.representations[expr.text] = proof
+        self.changed = True
+        for child, term in self.projection.children(expr, self.totals, proof.proof):
+            self.represent(child, derived(term, proof))
 
     def offer(self, expr, proof):
         old = self.known.get(expr.text)
@@ -158,6 +213,14 @@ class Solver:
             self.offer(expr, derived(apply("alternatives",
                 [p.text, left.text, right.text, a.proof, b.proof]), a, b))
             return
+        if expr.fn == "attributes_accessor_intro_4":
+            x, y, e, c = expr.children
+            if x.text == y.text and e.fn == c.fn == "false_0":
+                for a, b, eq in self.equalities:
+                    if a.text == x.text and b.text == (
+                            "(@F.value_object_1 (show E .t_object_loc from (@F.prealloc_throw_type_error_0)))"):
+                        proof = apply("strict_accessor_site", [x.text, eq.proof]) + ".2"
+                        self.offer(expr, derived(proof, eq))
         evidence = [self.known.get(child.text) for child in expr.children]
         if not all(evidence):
             return
@@ -169,6 +232,10 @@ class Solver:
         if entry["domain"] == "shape":
             extra = shape(expr, self.known)
             if not extra:
+                if self.projection and (found := sites_rep.proof(
+                        entry, expr, args, evidence, self.representations)):
+                    term, used = found
+                    self.offer(expr, derived(term, *used))
                 return
             evidence.append(extra)
         args.extend(f.proof for f in evidence)
@@ -183,6 +250,8 @@ class Solver:
                 if expr.text in self.known:
                     self.descend(expr, self.known[expr.text])
             for a, b, eq in self.equalities:
+                if rep := self.representations.get(b.text):
+                    self.represent(a, derived(apply("transferRep", [eq.proof, rep.proof]), eq, rep))
                 proof = self.known.get(b.text)
                 if proof:
                     self.offer(a, derived(apply("transfer", [eq.proof, proof.proof]), eq, proof))
@@ -205,6 +274,10 @@ class Solver:
             # representation intact. Treat the source and target as the same
             # input, so no call can be justified by assuming its own safety.
             aliases = self.inputs[label] = {expr.text}
+            if self.projection:
+                rid = f"r{j}"
+                self.inputs[rid] = aliases
+                self.represent(expr, self.hypothesis(rid, "Fits " + expr.text))
             while expr.kind == "show":
                 expr = expr.children[0]
                 aliases.add(expr.text)
@@ -235,7 +308,7 @@ class Solver:
         return None
 
 
-LEVELS = ["Closed", "Guard", "Input", "Child"]
+LEVELS = ["Closed", "Guard", "Input", "Child", "Representation"]
 
 
 def raw_proof(site, solver):
@@ -270,11 +343,11 @@ def obligation(site, terms, solver, binders):
     deps = sorted(evidence.dependencies)
     if site["role"] == "conclusion":
         if site["slot"] == "input":
-            calls.require(all(k[0] == "i" for k in deps), f"late input: {key(site)}")
+            calls.require(all(k[0] in ("i", "r") for k in deps), f"late input: {key(site)}")
             if deps:
                 calls.require("." in site["path"], f"self-dependent input: {key(site)}")
     else:
-        calls.require(all(k[0] == "i" or int(k[1:]) < int(site["premise"]) for k in deps),
+        calls.require(all(k[0] in ("i", "r") or int(k[1:]) < int(site["premise"]) for k in deps),
                       f"future premise: {key(site)}")
     conditions = "".join(f" ({label} : {solver.conditions[label]})" for label in deps)
     needed = variable_names(goal + " " + conditions + " " + evidence.proof)
@@ -293,6 +366,7 @@ def candidates(rows):
     ops = calls.signatures(entries)
     edges = calls.coercions(ops)
     totals = {r["function"]: r for r in entries}
+    projection = sites_rep.Projection(ops)
     by_key = defaultdict(list)
     for site in rows:
         by_key[site["constructor"], site["premise"], site["slot"] if site["role"] == "conclusion" else ""].append(site)
@@ -300,7 +374,7 @@ def candidates(rows):
     for rule, (_, expressions, _) in zip(calls.table("rules.csv"), source, strict=True):
         name, binders, _, _, _ = expressions
         terms = TermMap(ops, edges, calls.bind({}, binders))
-        solver = Solver(totals)
+        solver = Solver(totals, projection)
         schedule = list(calls.schedule(rule, expressions))
         goal = terms.start(*schedule[-1])
         solver.start(goal)
@@ -406,6 +480,15 @@ def modules(uniques):
     support = re.findall(r"^theorem ([\w.]+)\b", base, re.M)
     names[BASE + "Audit"] = [NS + "." + n for n in support]
     sources[BASE + "Audit"] = ["import " + BASE]
+    invariant = "JsProof.JSCert.Typed.SiteModel"
+    sources["JSiteRepAudit"] = ["import JSiteForms"]
+    names["JSiteRepAudit"] = []
+    for name, ns in (("JSiteRep", invariant), ("JSiteProject", NS), ("JSiteForms", NS)):
+        src = Path(name + ".lean").read_text()
+        names["JSiteRepAudit"].extend(ns + "." + n for n in re.findall(r"^theorem ([\w.]+)\b", src, re.M))
+    sources["JSiteLinkAudit"] = ["import JSiteLink"]
+    names["JSiteLinkAudit"] = [invariant + "." + n for n in re.findall(
+        r"^theorem ([\w.]+)\b", Path("JSiteLink.lean").read_text(), re.M)]
     store = {r["theorem"] for r in calls.table("totality.csv") if r["module"] == "JProofStore"}
     delayed = []
     for level in (*LEVELS, "Pattern"):
@@ -417,7 +500,7 @@ def modules(uniques):
             names[audit].append(NS + "." + name)
             entry = name, statement, proof
             used = set(re.findall(r"@(total_[\w']+)", proof))
-            if not used.isdisjoint(store):
+            if level != "Representation" and not used.isdisjoint(store):
                 delayed.append(entry)
             else:
                 ordinary.append(entry)
@@ -427,6 +510,8 @@ def modules(uniques):
                 title += f"{offset // CHUNK:02d}"
             imports = ["import JSitePattern"] if level == "Pattern" else [
                 "import " + BASE, "import JProofSyntaxOps"]
+            if level == "Representation":
+                imports = ["import JSiteForms", "import JProofSyntaxOps", "import JProofStore"]
             sources[title] = [*imports, "", *HEADER]
             for name, statement, proof in ordinary[offset:offset + CHUNK]:
                 positions[name] = title, len(sources[title]) + 1
@@ -453,7 +538,7 @@ def modules(uniques):
 
 
 def tables(rows, selected, positions):
-    local, conditional, remaining = [], [], []
+    local, conditional, remaining, represented = [], [], [], []
     per_rule = defaultdict(Counter)
     for site in rows:
         tally = per_rule[site["constructor"]]
@@ -470,17 +555,19 @@ def tables(rows, selected, positions):
         level, name, deps = selected[k]
         tally[level] += 1
         module, line = positions[name]
-        extra = level in ("Input", "Child")
+        extra = level in ("Input", "Child", "Representation")
         row.update(basis=level, assumptions=";".join(deps), module=module, lean_line=str(line),
                    proof=NS + "." + name, status="conditional" if extra else "proved")
-        (conditional if extra else local).append(row)
+        (represented if level == "Representation" else conditional if extra else local).append(row)
     breakdown = []
     for name, counts in per_rule.items():
         cols = {t.lower(): str(counts[t]) for t in ("count", "Original", *LEVELS, "Open")}
         calls.require(sum(counts[t] for t in ("Original", *LEVELS, "Open")) == counts["count"], name)
         breakdown.append(dict(constructor=name, **cols))
     calls.require(len(breakdown) == 938, "incomplete rule summary")
-    return dict(zip(CSV_FILES, (local, conditional, remaining, breakdown), strict=True))
+    indexes = dict(zip(CSV_FILES, (local, conditional, remaining, breakdown), strict=True))
+    indexes["sites-representation.csv"] = represented
+    return indexes
 
 
 def artifacts():
@@ -518,6 +605,10 @@ def main():
         if opts.command == "modules":
             print(BASE)
             print("JSitePattern")
+            print("JSiteRep")
+            print("JSiteProject")
+            print("JSiteForms")
+            print("JSiteLink")
             for name in sources:
                 print(name.removesuffix(".lean"))
             return

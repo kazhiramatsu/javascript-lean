@@ -18,15 +18,16 @@ class Safety(unittest.TestCase):
     def test_partition(self):
         local = self.indexes["sites-local.csv"]
         conditional = self.indexes["sites-conditional.csv"]
+        represented = self.indexes["sites-representation.csv"]
         remaining = self.indexes["sites-open.csv"]
         inherited = [r for r in self.rows if r["proof"]]
-        all_rows = local + conditional + remaining + inherited
+        all_rows = local + conditional + represented + remaining + inherited
         self.assertEqual(Counter(map(sites.key, all_rows)), Counter(map(sites.key, self.rows)))
         original = {sites.key(r): r for r in self.rows}
         for r in all_rows:
             self.assertEqual(r["goal"], original[sites.key(r)]["goal"])
         self.assertTrue(all(r["status"] == "proved" for r in local))
-        self.assertTrue(all(r["status"] == "conditional" for r in conditional))
+        self.assertTrue(all(r["status"] == "conditional" for r in conditional + represented))
         self.assertTrue(all(r["status"] == "open" for r in remaining))
         summary = self.indexes["sites-summary.csv"]
         tally = Counter(r["constructor"] for r in self.rows)
@@ -35,21 +36,23 @@ class Safety(unittest.TestCase):
     def test_hypotheses(self):
         order = {r["constructor"]: r["premise_order"].split(";") for r in calls.table("rules.csv")}
         lines = {}
-        for r in self.indexes["sites-local.csv"] + self.indexes["sites-conditional.csv"]:
+        for r in (self.indexes["sites-local.csv"] + self.indexes["sites-conditional.csv"]
+                  + self.indexes["sites-representation.csv"]):
             path = Path(r["module"] + ".lean")
             if path not in lines:
                 lines[path] = path.read_text().splitlines()
             header = lines[path][int(r["lean_line"]) - 1]
             self.assertTrue(header.startswith("theorem " + r["proof"].split(".")[-1] + " "))
             self.assertTrue(header.endswith(" : " + r["goal"] + " :="))
-            dependencies = re.findall(r"\(([gid]\d+) : ", header)
+            dependencies = re.findall(r"\(([gidr]\d+) : ", header)
             self.assertEqual(";".join(dependencies), r["assumptions"])
             kinds = set(dep[0] for dep in dependencies)
-            expected = "Child" if "d" in kinds else "Input" if "i" in kinds else "Guard" if kinds else "Closed"
+            expected = next((tier for t, tier in (("r", "Representation"), ("d", "Child"),
+                             ("i", "Input"), ("g", "Guard")) if t in kinds), "Closed")
             self.assertEqual(expected, r["basis"])
             for dep in dependencies:
                 idx = int(dep[1:])
-                if dep[0] == "i":
+                if dep[0] in ("i", "r"):
                     self.assertIn(idx, [1, 2, 3])
                 else:
                     self.assertEqual(dep[0] == "g", order[r["constructor"]][idx-1] == "guard")
@@ -67,9 +70,30 @@ class Safety(unittest.TestCase):
             self.assertEqual("inversion", r["status"])
             self.assertIn("= .node tag ys ↔ ", r["goal"])
             self.assertTrue(r["goal"].endswith(".all T.ok = true"))
-        for r in self.indexes["sites-conditional.csv"]:
+        for r in self.indexes["sites-conditional.csv"] + self.indexes["sites-representation.csv"]:
             if r["role"] == "conclusion" and r["slot"] == "input":
                 self.assertIn(".", r["path"])
+
+    def test_lossy_operations_and_registers(self):
+        entries = calls.table("totality.csv")
+        totals = {r["function"]: r for r in entries}
+        index = sites.sites_rep.Projection(calls.signatures(entries))
+        state = sites.Expr("s", [])
+        arg = sites.Expr("r", [])
+        # out_ter stores normal r, so the raw r must not get a projection.
+        terminal = sites.Expr("out", [state, arg], "out_ter_2")
+        self.assertEqual([x for x, _ in index.children(terminal, totals, "e")], [state])
+        # Symmetric examples for the front/back list constructors. The
+        # elements are stored but the list argument loses its original tag.
+        front = sites.Expr("cons", [arg, state], "sym47")
+        back = sites.Expr("snoc", [state, arg], "sym38")
+        for expr in (front, back):
+            self.assertEqual([x for x, _ in index.children(expr, totals, "e")], [arg])
+        # A prior guard for each strict accessor also certifies the Coe.
+        coercions = [r for r in self.indexes["sites-local.csv"] if r["constructor"] in calls.STRICT
+                     and r["origin"] == "implicit" and r["function"] == "attributes_accessor_of_1"]
+        self.assertEqual({r["constructor"] for r in coercions}, set(calls.STRICT))
+        self.assertTrue(all(r["assumptions"] == "g1" for r in coercions))
 
     def test_self_and_implicit_identity(self):
         # An erased coercion must not turn an assumption into a new theorem.

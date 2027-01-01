@@ -13,7 +13,8 @@ MODULES = (
     "JGuardFacts", "JRouting", "JExecution", "JExecutionIntro", "JExecutionAudit",
     "JComposition", "JOpenIntro", "JOpenAudit",
     "JHeapKeys", "JHeapThrower", "JHeapObject", "JHeapInventory", "JHeapDomain",
-    "JHeapReferences", "JHeapAllocation", "JHeapInvariant", "JAccessorSite", "JGuardTests",
+    "JHeapReferences", "JHeapAllocation", "JHeapInvariant", "JInvariant", "JPreservation",
+    "JAccessorSite", "JGuardTests",
     "JTryReview", "JTryExecution", "JCounterExamples", "JSequence", "JComposeChecks",
 )
 GENERATED = {"JExecution", "JExecutionIntro", "JExecutionAudit", "JOpenIntro", "JOpenAudit"}
@@ -32,7 +33,7 @@ def public(unit):
                 raise ValueError(f"{unit}: namespace mismatch {line}")
         elif m := re.match(r"^\s*(?:@\[[^]]*\]\s+)?(?:protected\s+)?(?:theorem|lemma)\s+(\S+)", line):
             found.append(".".join([*ns, m[1]]))
-    if ns or (not found and unit != "JComposeChecks"):
+    if ns or (not found and unit not in {"JComposeChecks", "JInvariant"}):
         raise ValueError(f"{unit}: missing or incomplete theorem inventory")
     return found
 

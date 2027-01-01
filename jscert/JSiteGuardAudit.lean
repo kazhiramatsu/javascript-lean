@@ -157,3 +157,7 @@ import JSiteStore
 #print axioms JsProof.JSCert.Typed.Total.Site.guard_0155
 #print axioms JsProof.JSCert.Typed.Total.Site.guard_0156
 #print axioms JsProof.JSCert.Typed.Total.Site.guard_0157
+#print axioms JsProof.JSCert.Typed.Total.Site.guard_0158
+#print axioms JsProof.JSCert.Typed.Total.Site.guard_0159
+#print axioms JsProof.JSCert.Typed.Total.Site.guard_0160
+#print axioms JsProof.JSCert.Typed.Total.Site.guard_0161
