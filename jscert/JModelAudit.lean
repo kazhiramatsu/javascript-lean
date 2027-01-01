@@ -58,6 +58,7 @@ import JModelFunctions
 #print axioms JsProof.JSCert.Registered.Files.arguments_deletion
 #print axioms JsProof.JSCert.Registered.Files.delete_final
 #print axioms JsProof.JSCert.Registered.Files.variables
+#print axioms JsProof.JSCert.Registered.Files.apply_effects
 #print axioms JsProof.JSCert.Registered.Files.metadata
 #print axioms JsProof.JSCert.Registered.Files.bindings
 #print axioms JsProof.JSCert.Registered.Files.async_parameters

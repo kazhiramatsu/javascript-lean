@@ -32,7 +32,7 @@ def check(audit):
 TARGETS = ("FlowSpecs", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile",
            "FlowBindingFile", "FlowBindingAsyncFile", "FlowIterationFile", "FlowWriteFile",
            "FlowMetadataFile", "FlowDeleteReference", "FlowDeleteScriptFile",
-           "FlowDeleteArguments", "FlowDeleteFinalFile", "FlowVariableFile")
+           "FlowDeleteArguments", "FlowDeleteFinalFile", "FlowVariableFile", "FlowApplyFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.

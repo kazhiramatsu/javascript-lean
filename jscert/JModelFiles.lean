@@ -10,10 +10,11 @@ import FlowDeleteScriptFile
 import FlowDeleteArguments
 import FlowDeleteFinalFile
 import FlowVariableFile
+import FlowApplyFile
 
 /-!
 A source-bound continuation can use every final heap and trace result
-of the assignment, deletion, binding, callback and direct-eval profiles.
+of the forwarding, assignment, deletion, binding, callback and direct-eval profiles.
 Here the parsing machine is
 arbitrary. The execution witness uses the profile's own input realm.
 -/
@@ -75,6 +76,14 @@ theorem variables :
       Accepted sys s AssignmentVariable.lexAll AssignmentVariable.parse mode src
         (fun p => ∃ t, VariableComposition.Accepted mode p t) := by
   rw [← VariableComposition.pass_iff]
+  exact execution
+
+theorem apply_effects {dynamic : Bool} :
+    ApplyEffects.Pass dynamic mode src ↔
+      Accepted sys s ApplyEffects.lexAll ApplyEffects.parse mode src
+        (fun p => ∃ t, p.restMode = dynamic ∧ p.requiresCompile = dynamic ∧
+          ApplyComposition.Accepted mode p t) := by
+  rw [← ApplyComposition.pass_iff]
   exact execution
 
 theorem metadata :

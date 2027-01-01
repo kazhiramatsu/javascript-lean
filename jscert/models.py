@@ -220,6 +220,10 @@ def mapped(r):
         entry, observation = deletes[r.judgment]
         return "delete-file", NAMESPACE + "Files." + entry, observation, (
             "registered operands, setup and property hooks for the selected script mode")
+    if r.judgment == "ApplyEffects.Pass":
+        return "apply-file", NAMESPACE + "Files.apply_effects", (
+            "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
+            "the supplied script realm and operations, including the exact dynamic-function flag")
     if r.judgment == "AssignmentVariable.Pass":
         return "variable-file", NAMESPACE + "Files.variables", (
             "hoisting, assignment chains, comparisons or the exact observed exception and final heap"), (
@@ -291,6 +295,7 @@ def ledgers(rows, definitions):
                        "binding-file": "full destructuring grammar and external iterator implementations",
                        "async-parameters": "general yield and external thenable resolution",
                        "delete-file": "arbitrary exotic objects and unrestricted reference expressions",
+                       "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
                        "assignment-file": "external properties and general expression evaluation",
@@ -355,7 +360,8 @@ def verify_tables(ledger, judgments, names):
             and counts["binding-file"] == 3 and counts["async-parameters"] == 3
             and counts["assignment-file"] == 4 and counts["async-iterations"] == 2
             and counts["function-metadata"] == 1 and counts["delete-file"] == 10
-            and counts["variable-file"] == 1 and counts[""] == 2171, "program adapters")
+            and counts["variable-file"] == 1 and counts["apply-file"] == 2
+            and counts[""] == 2169, "program adapters")
     return counts
 
 
