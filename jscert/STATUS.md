@@ -295,6 +295,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Literal property guard, proxy creation, promise identity and month loops](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53196236356) | `40adadd7` | 133 files in 264 modes, 264 observations with no disagreement. Two diagnostic findings remain excluded. |
+| [Numeric literal rounding and unary plus](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53194928634) | `e91f1fe9` | 26 source-bound clients, 1,154 kernel audit entries, 40 Rust tests and 3,280 Node observations. The eight engine differences are pinned for Node 25.2.1. |
 | [Object tags, promise methods, species and Temporal subclasses](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53195171513) | `15275220` | 128 files, 19 batches and 256 observations including 90 Temporal modes. No disagreements or diagnostics. |
 | [Proxy effects, promise capabilities, finally and duration strings](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53194148133) | `e304c181` | 107 files in 40 batches, 212 mode observations including 48 async and 52 Temporal. No discrepancies or diagnostics. |
 | [Creation, prototype chains, promise jobs and signed shifts](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53192645641) | `09f2467a` | 268 files in 87 batches, 532 observations including 128 async and 104 Temporal. No discrepancies. 36 diagnostic modes excluded. |
