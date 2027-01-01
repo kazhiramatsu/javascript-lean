@@ -1,0 +1,26 @@
+import JSitePreallocUse
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.cons_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.one_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.two_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.arguments
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.bind
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.code_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.create_ptr
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.create_unfold
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.create_call_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.call_input
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.actual_code
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.first_value
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.Ready.live
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.Ready.actual
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.Ready.input
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.Ready.iff
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.Ready.produces
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.Ready.checked
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.Ready.machine
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.omitted
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.explicit_undefined
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.same_call
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.same_omission
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.global_entry
+#print axioms JsProof.JSCert.Typed.Invariant.Preallocated.global_call

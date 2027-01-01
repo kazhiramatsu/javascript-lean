@@ -175,6 +175,12 @@ MODULES = (
     "JPreservationBridgeCountdownMirror", "JPreservationBridgeCountdownPair", "JPreservationBridgeCountdownHistory",
     "JPreservationBridgeCountdownEach", "JPreservationBridgeCountdownEvidence", "JPreservationBridgeCountdownExamples",
     "JPreservationBridgeCountdownUse",
+    "JPreservationNumericOrder", "JPreservationNumericOrderPair", "JPreservationNumericOrderResult",
+    "JPreservationNumericEager", "JPreservationNumericCombine", "JPreservationNumericGuard",
+    "JPreservationNumericUpdate", "JPreservationNumericStep", "JPreservationNumericUpdateTail",
+    "JPreservationNumericUpdateRun", "JPreservationNumericUpdateExpr", "JPreservationNumericIncrement",
+    "JPreservationNumericForStart", "JPreservationNumericForStep", "JPreservationNumericForLast",
+    "JPreservationNumericForRounds", "JPreservationNumericForFinish",
 )
 
 

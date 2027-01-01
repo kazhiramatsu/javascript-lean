@@ -420,6 +420,23 @@ import JPreservationBridgeCountdownEach
 import JPreservationBridgeCountdownEvidence
 import JPreservationBridgeCountdownExamples
 import JPreservationBridgeCountdownUse
+import JPreservationNumericOrder
+import JPreservationNumericOrderPair
+import JPreservationNumericOrderResult
+import JPreservationNumericEager
+import JPreservationNumericCombine
+import JPreservationNumericGuard
+import JPreservationNumericUpdate
+import JPreservationNumericStep
+import JPreservationNumericUpdateTail
+import JPreservationNumericUpdateRun
+import JPreservationNumericUpdateExpr
+import JPreservationNumericIncrement
+import JPreservationNumericForStart
+import JPreservationNumericForStep
+import JPreservationNumericForLast
+import JPreservationNumericForRounds
+import JPreservationNumericForFinish
 #print axioms JsProof.JSCert.ExactArithmetic.fraction
 #print axioms JsProof.JSCert.ExactArithmetic.positive
 #print axioms JsProof.JSCert.ExactArithmetic.finite_numeric
@@ -2866,3 +2883,74 @@ import JPreservationBridgeCountdownUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.checked_history
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.replay_all
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Countdown.repeated
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.false_primitive
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.undefined_primitive
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.disabled
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.positive_bit
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.choose_lt
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.comparison_raw
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.comparison_value
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.no_swap
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.ordered
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.as_primitive
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.order_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.converted_order
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.order_inputs
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.order_code
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.order_flag
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.order_run
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.less
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.regular
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.no_lazy
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.operation_response
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.operation_right
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.operation_force
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.combine_source
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.combine_code
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.combine_response
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.operation
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.comparison_expr
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.arithmetic_expr
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.guard_syntax
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.guard_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.guard
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.rounded_guard
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.update_member
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.update_syntax
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.valid_update
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.not_regular
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.step_suffix
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.step_prefix
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.enabled_update
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.update_parameters
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.update_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Update.apply
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.chosen
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.update_number
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Update.installed
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.updated
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Update.write_result
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Update.convert
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Loaded.read_step
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.unary_source
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.unary_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Loaded.update_run
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.no_special
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Loaded.update_response
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Loaded.update
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.prepost
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.increment_source
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.increment_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.next
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.initialItems_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.install
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.initial_head
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.body_step
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.take_break
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.take_step
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.report_done
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.saved_first
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.last_round
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.loopCode_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.rounds_source
+#print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.rounds

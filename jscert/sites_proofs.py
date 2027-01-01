@@ -32,6 +32,7 @@ import sites_plain
 import sites_reach
 import sites_edits
 import sites_projection
+import sites_prealloc
 import sites_arguments
 
 
@@ -648,6 +649,8 @@ DATA_UNITS = {
     "JSiteProtoAudit": ("Invariant.Prototype", (
         "JSiteProtoWrite", "JSiteProtoEntry", "JSiteProtoCycle", "JSiteProtoCounter", "JSiteProtoInsert",
         "JSiteProtoFresh", "JSiteProtoSelectOnly", "JSiteProtoCreate", "JSiteProtoSafe", "JSiteProtoContrast")),
+    "JSitePreallocUseAudit": ("Invariant.Preallocated", (
+        "JSitePreallocArgs", "JSitePreallocCreate", "JSitePreallocChecked", "JSitePreallocUse")),
 }
 
 
@@ -964,6 +967,9 @@ def artifacts():
         views, select_audit, names = selection()
         sources.update(views)
         audits[select_audit] = names
+    dispatch, _, names = sites_prealloc.build()
+    sources.update(dispatch)
+    audits[sites_prealloc.AUDIT] = names
     append_audits(DATA_UNITS, sources, audits)
     edits, conditional, names = sites_edits.build(sys.modules[__name__], ledger)
     sources.update(edits)
@@ -1011,6 +1017,10 @@ def main():
             print("JSiteBranch")
             print("JSiteFollow")
             for name in sources:
+                if name == "JSitePreallocSlots.lean":
+                    print("JSitePreallocSlots")
+                    print("JSitePreallocFacts")
+                    continue
                 if name == sites_arguments.BASE + "00.lean":
                     print(sites_arguments.BASE)
                 if name == sites_plain.BASE + "Ops.lean":
