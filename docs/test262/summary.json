@@ -3,9 +3,45 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 24342,
-    "variants": 47938,
+    "files": 24449,
+    "variants": 48150,
     "profiles": {
+      "objectCreateTail": {
+        "files": 1,
+        "variants": 2
+      },
+      "objectCreateHelper": {
+        "files": 1,
+        "variants": 2
+      },
+      "proxyEffects": {
+        "files": 55,
+        "variants": 108
+      },
+      "asyncPromiseCapability": {
+        "files": 9,
+        "variants": 18
+      },
+      "asyncPromiseFinally": {
+        "files": 5,
+        "variants": 10
+      },
+      "asyncPromiseFinallyConstructor": {
+        "files": 4,
+        "variants": 8
+      },
+      "asyncPromisePrototype": {
+        "files": 6,
+        "variants": 12
+      },
+      "temporalDurationString": {
+        "files": 10,
+        "variants": 20
+      },
+      "temporalDurationStringHelper": {
+        "files": 16,
+        "variants": 32
+      },
       "temporalDurationOperand": {
         "files": 4,
         "variants": 8

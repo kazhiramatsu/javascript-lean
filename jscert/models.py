@@ -35,7 +35,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelDeclarations",
          "JModelPromises",
          "JModelPromiseInputs",
-         "JModelObjectCreation")
+         "JModelObjectCreation",
+         "JModelTrapEffects")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -909,6 +910,30 @@ def mapped(r):
         return "object-creation-files", NAMESPACE + "Files.duration_operand", (
             "duration object coercion, receiver brands and the computed result heap"), (
             "recognized duration sites with the selected helper and an admissible ambient realm")
+    if r.judgment == "ObjectCreateTail.Pass":
+        return "trap-program", NAMESPACE + "Files.object_tail", (
+            "creation, enumeration order, descriptor flags and the final heap"), (
+            "programs with the selected helper and a relevant creation step")
+    if r.judgment == "ProxyEffects.Pass":
+        return "trap-program", NAMESPACE + "Files.proxy_effects", (
+            "trap receivers, observable effects and their order across the command sequence"), (
+            "an observing script and its required execution mode")
+    if r.judgment == "AsyncPromiseCapability.Pass":
+        return "trap-program", NAMESPACE + "Files.promise_capability", (
+            "constructor and iterator effects and bounded native settlement"), (
+            "the admitted constructor and combinator grammar")
+    if r.judgment == "AsyncPromiseFinally.Pass":
+        return "trap-program", NAMESPACE + "Files.promise_finally", (
+            "brand checks, queued finally reactions, constructor counts and rejection identity"), (
+            "a checked launch with the selected helper and bounded queue")
+    if r.judgment == "AsyncPromisePrototype.Pass":
+        return "trap-program", NAMESPACE + "Files.promise_parent", (
+            "then lookup, inherited accessors and notification after prototype changes"), (
+            "the supported finite array and promise protocol")
+    if r.judgment == "TemporalDurationString.Certified":
+        return "trap-program", NAMESPACE + "Files.duration_string", (
+            "constructed strings, ordered conversion and a coherent ambient result heap"), (
+            "recognized duration calls with the selected helper and ambient state")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1000,6 +1025,7 @@ def ledgers(rows, definitions):
                        "promise-programs": "compose property callbacks and jobs with an external calling context",
                        "promise-input-files": "other operand, wrapper, queue, realm and proxy programs",
                        "object-creation-files": "other construction, promise observer and duration programs",
+                       "trap-program": "The source program remains limited to the recognized grammar and replay realm.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1080,7 +1106,8 @@ def verify_tables(ledger, judgments, names):
             and counts["promise-programs"] == 24
             and counts["promise-input-files"] == 10
             and counts["object-creation-files"] == 10
-            and counts[""] == 1912, "program adapters")
+            and counts["trap-program"] == 9
+            and counts[""] == 1903, "program adapters")
     return counts
 
 

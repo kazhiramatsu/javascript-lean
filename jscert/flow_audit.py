@@ -98,7 +98,10 @@ TARGETS = ("FlowSpecs", "Test262SymbolIdentity", "FlowClassToPrimitiveExotic",
            "FlowAsyncPromiseDispatchFile",
            "FlowClassCreateFile", "FlowClassLineageFile", "FlowPromiseFlowFile",
            "FlowAsyncPromiseInvokeFile", "FlowAsyncPromiseResolveFile",
-           "FlowAsyncPromiseReactionFile", "FlowTemporalDurationOperandFile")
+           "FlowAsyncPromiseReactionFile", "FlowTemporalDurationOperandFile",
+           "FlowClassTailFile", "FlowClassTrapFile", "FlowAsyncPromiseCapabilityFile",
+           "FlowAsyncPromiseFinallyFile", "FlowAsyncPromisePrototypeFile",
+           "FlowTemporalDurationStringFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.
