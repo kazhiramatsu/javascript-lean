@@ -27,6 +27,7 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "argumentMap", "argumentMapProperties", "argumentDefaults", "moduleAsync", "temporalTransfer",
   "defaults", "objectDefaults", "asyncThenable", "asyncThenableHelper", "temporalZone",
   "boxedMethod", "generatorControl", "asyncEvalParams", "generatorEvalParams", "temporalFuture",
   "proxyPrototype", "reflectAbrupt", "promiseTail", "temporalCalendarInput",

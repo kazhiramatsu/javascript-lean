@@ -13,6 +13,10 @@ theorem evaluated : TemporalTransfer.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TemporalTransfer.Certified strict (script strict raw) :=
   TemporalTransfer.prove bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TemporalTransferComposition.Certified strict (script strict raw) :=
+  fun mode => TemporalTransferComposition.certified_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

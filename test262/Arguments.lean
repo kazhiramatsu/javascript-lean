@@ -29,6 +29,11 @@ theorem proved : ∀ strict, required.includes strict = true →
   have checked := ArgumentScripts.pass bind comment lex parse evaluated strict included
   exact ⟨checked,checked.segmented⟩
 
+theorem composed : ∀ strict, required.includes strict = true →
+    ArgumentScripts.MapFlow.Pass HELPERS strict (script strict raw) :=
+  fun mode included => ArgumentScripts.MapFlow.paired_iff.mpr (proved mode included)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
