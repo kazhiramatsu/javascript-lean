@@ -3,9 +3,17 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 8213,
-    "variants": 16298,
+    "files": 8215,
+    "variants": 16300,
     "profiles": {
+      "functionCallVectors": {
+        "files": 1,
+        "variants": 1
+      },
+      "functionApplyVectors": {
+        "files": 1,
+        "variants": 1
+      },
       "functionMetadata": {
         "files": 69,
         "variants": 138

@@ -28,3 +28,9 @@ def selectors(module, suffix, labels):
 def references():
     return selectors("JSiteDataRef", "PropertyRef.Steps", (
         "spec_get_value", "spec_get_value_ref_b_1", "spec_expr_get_value", "spec_expr_get_value_1"))
+
+
+def members():
+    return selectors("JSiteDataAccess", "PropertyRef.Access", (
+        "expr_member", "expr_access", "expr_access_1", "expr_access_2", "expr_access_3",
+        "expr_access_4", "spec_check_object_coercible", "spec_to_string"))

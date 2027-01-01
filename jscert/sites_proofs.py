@@ -639,6 +639,12 @@ DATA_UNITS = {
     "JSiteDataRefAudit": ("Invariant.PropertyRef", ("JSiteDataRef",)),
     "JSiteDataRefGetAudit": ("Invariant.PropertyRef", (
         "JSiteDataRefResult", "JSiteDataRefGet", "JSiteDataRefExpr", "JSiteDataRefStmt")),
+    "JSiteDataAccessAudit": ("Invariant.PropertyRef", (
+        "JSiteDataAccessText", "JSiteDataAccessCheck", "JSiteDataAccessFinish", "JSiteDataAccessOrder",
+        "JSiteDataAccessTarget", "JSiteDataAccessThis", "JSiteDataAccessMember", "JSiteDataAccessQuery")),
+    "JSiteDataAccessAllAudit": ("Invariant.PropertyRead", (
+        "JSiteDataAccessHosted", "JSiteDataAccessAll", "JSiteDataAccessMachine")),
+    "JSiteDataAccessUseAudit": ("Invariant.PropertyRead", ("JSiteDataAccessUse",)),
 }
 
 
@@ -951,9 +957,10 @@ def artifacts():
     sources.update(stores)
     indexes[sites_reach.TABLE] = reached
     audits[sites_reach.AUDIT] = names
-    views, select_audit, names = sites_projection.references()
-    sources.update(views)
-    audits[select_audit] = names
+    for selection in (sites_projection.references, sites_projection.members):
+        views, select_audit, names = selection()
+        sources.update(views)
+        audits[select_audit] = names
     append_audits(DATA_UNITS, sources, audits)
     edits, conditional, names = sites_edits.build(sys.modules[__name__], ledger)
     sources.update(edits)
