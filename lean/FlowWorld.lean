@@ -149,7 +149,9 @@ def reference (m : Module) (s : World) (x : String) : Option (Option Val) :=
   | some c => Env.read s.heap.extra.cells c.place
   | none =>
     let i := (resolve m x).orElse fun _ => (ErrorKind.named x).map (errorId m)
-    i.map (fun id => some (Objects.Value.object id))
+    match i with
+    | some id => some (some (.object id))
+    | none => (immutableGlobal x).map some
 
 def lookup (m : Module) (s : World) (x : String) : Option Val :=
   (reference m s x).join
@@ -245,7 +247,9 @@ def declare (mutable : Bool) (name : String) (v : Val) : Action Unit :=
 def assignLocal (name : String) (v : Val) : Action Val :=
   .read fun s =>
     match Env.assignment s name v with
-    | none => .blocked "invalid assignment reference"
+    | none =>
+      if (Env.find name s.frames).isNone && (immutableGlobal name).isSome then stop .typeError
+      else .blocked "invalid assignment reference"
     | some (.error e) => stop e
     | some (.ok (frames,none)) => .write {s with frames} (pure v)
     | some (.ok (frames,some i)) =>

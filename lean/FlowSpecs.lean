@@ -1,3 +1,5 @@
+import FlowShortRules
+import FlowGlobalRules
 import FlowCommaRules
 import FlowConversionRules
 import FlowLooseMatch

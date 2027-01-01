@@ -808,6 +808,29 @@ before the observable tag lookup. A revoked proxy fails at that first step.
 A string-valued getter can override the tag. A different value leaves the
 original tag in place.
 
+## Global values and local names
+
+[Fallback](fallback.mjs) checks three ways of choosing a fallback for
+`null` or `undefined`. The [contracts](Fallback.lean) preserve every other
+value, including `false`, negative zero and NaN. The alternatives are
+`Number.MAX_SAFE_INTEGER`, the global `Infinity` and the second argument,
+a parameter named `undefined`. All three functions leave the heap intact.
+[Short-circuit rules](../../lean/FlowShortRules.lean) require a proof of
+the right operand only on the path that evaluates it.
+
+The [global rules](../../lean/FlowGlobalRules.lean) cover `undefined`,
+`Infinity` and `NaN` as immutable global values. Local, captured and
+module bindings take precedence. A lexical binding hides the global even
+before initialization. Attempting to assign to an immutable global in a
+strict module throws after evaluating the right side. Reading a property
+of an uninitialized base throws before the right side runs.
+
+The [numeric bridge](../../jscert/JFlowNumeric.lean) compares eight
+Number constants and eight Math constants with their Test262 models.
+For Math, rounding is proved for the decimal approximations used in the
+reference profile. The proof makes no claim about the error between
+those decimal inputs and transcendental real numbers.
+
 ## Preserving or dropping a method receiver
 
 [Detached](detached.mjs) calls the same strict function in two ways.

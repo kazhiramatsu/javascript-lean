@@ -130,10 +130,15 @@ theorem update_line :
 theorem shadow :
     accepted "function f(x){{let x=1; const c=x; c=2;}return x}" = true := by kernel_rfl
 
+theorem global_shadow :
+    body "let undefined; return undefined" =
+      some [.declare true "undefined" (.lit .undef),
+        .ret (.ident "undefined")] := by kernel_rfl
+
 theorem grouping :
     returned "(x ?? y) && (z || undefined)" =
       some (.binary .andOp (.binary .coalesce x y)
-        (.binary .orOp z (.lit .undef))) := by kernel_rfl
+        (.binary .orOp z (.ident "undefined"))) := by kernel_rfl
 
 private def bad (s : String) : Bool :=
   !accepted ("function f(x){" ++ s ++ "}")
@@ -161,7 +166,7 @@ theorem scope_rejections :
       "for(let i=1;;){break}return i", "try{}catch(e){let e;}",
       "return (a,a)=>a", "return eval=>eval", "return (x)=>{let x}",
       "return x=>missing", "for(;;){let f=()=>{break}}", "while(x){let f=()=>{continue}}",
-      "try{}catch(e){}return e", "let eval;", "let arguments;", "let undefined;" ].all bad = true := by
+      "try{}catch(e){}return e", "let eval;", "let arguments;", "let undefined;let undefined;" ].all bad = true := by
   kernel_rfl
 
 theorem file_rejections :
@@ -190,6 +195,7 @@ end JsProof.Flow.SourceTests
 #print axioms JsProof.Flow.SourceTests.update_precedence
 #print axioms JsProof.Flow.SourceTests.update_line
 #print axioms JsProof.Flow.SourceTests.shadow
+#print axioms JsProof.Flow.SourceTests.global_shadow
 #print axioms JsProof.Flow.SourceTests.grouping
 #print axioms JsProof.Flow.SourceTests.lexical_rejections
 #print axioms JsProof.Flow.SourceTests.grammar_rejections

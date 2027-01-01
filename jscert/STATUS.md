@@ -253,6 +253,11 @@ source projections. A required execution mode remains part of the selected input
 against each other for matching primitive observations. A successful conversion or a thrown
 value must agree on the post-heap and preserve the caller's frames and receiver.
 
+[JFlowNumeric](JFlowNumeric.lean) ties immutable data reads to the
+Test262 Number realm and the Math constants to checked decimal rounding.
+Source reads first resolve any lexical binding, including an uninitialized
+one. The realm comparison explicitly requires an unshadowed name.
+
 [JFlowComma](JFlowComma.lean) projects both the return or error and the
 final world of each finite run to the Test262 binary-expression VM.
 The composition lemmas propagate this agreement across sequencing,

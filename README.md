@@ -114,6 +114,10 @@ In [keyedInput](examples/flow/keyedinput.mjs), a user-defined
 after that write and preserves the symbol it returns as a property key.
 It covers every argument list in the initial realm.
 
+[Fallback](examples/flow/fallback.mjs) combines `??` with a Number property,
+a global name and a parameter called `undefined`. [The proof](examples/flow/Fallback.lean)
+covers all three functions for arbitrary arguments, including omitted values.
+
 [Detached](examples/flow/detached.mjs) shows why a compiler emits
 `(0, obj.f)()` for an unbound call. [The proof](examples/flow/Detached.lean)
 compares it with `(obj.f)()` and checks the receiver and final heap.

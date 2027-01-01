@@ -290,6 +290,7 @@ def arrayProto (m : Module) :=
 
 def fixedValue (m : Module) : Fixed → Val
   | .symbol w => keyValue w.identity
+  | .numeric p => .primitive (.number p.value)
   | .objectPrototype => .object 0
   | .arrayPrototype => .object (arrayProto m)
 

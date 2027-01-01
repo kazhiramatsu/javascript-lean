@@ -1,4 +1,5 @@
 import ObjectModel
+import Test262NumberSurfaceConstants
 
 /- The source vocabulary for a closed strict ES module. Names are resolved in
    lexical frames. There is no fallback from an unknown name to a host action. -/
@@ -56,25 +57,83 @@ def tagKey := WellKnown.toStringTag.identity
 theorem WellKnown.recognized (w : WellKnown) : read w.property = some w := by
   cases w <;> rfl
 
+/-- Intrinsic numeric data properties. The Number surface also
+checks the published SQRT1_2 property in the Math realm. -/
+inductive NumericProperty where
+  | checked (name : Test262.NumberSurface.Constant)
+  | e | ln10 | ln2 | log10e | log2e | pi | sqrt2
+  deriving Repr, Lean.ToExpr, DecidableEq
+
+namespace NumericProperty
+
+def base : NumericProperty → String
+  | .checked .sqrtHalf => "Math"
+  | .checked _ => "Number"
+  | _ => "Math"
+
+def label : NumericProperty → String
+  | .checked c => c.name
+  | .e => "E"
+  | .ln10 => "LN10"
+  | .ln2 => "LN2"
+  | .log10e => "LOG10E"
+  | .log2e => "LOG2E"
+  | .pi => "PI"
+  | .sqrt2 => "SQRT2"
+
+def value : NumericProperty → Values.Number
+  | .checked c => c.value
+  | .e => Test262.Constants.Positive.e.value
+  | .ln10 => Test262.Constants.Positive.ln10.value
+  | .ln2 => Test262.Constants.Positive.ln2.value
+  | .log10e => Test262.Constants.Positive.log10e.value
+  | .log2e => Test262.Constants.Positive.log2e.value
+  | .pi => Test262.Constants.Positive.pi.value
+  | .sqrt2 => Test262.Constants.Positive.sqrt2.value
+
+def numbers : List NumericProperty :=
+  [.checked .maximum,.checked .minimum,.checked .nan,.checked .positive,.checked .negative,
+    .checked .maxSafe,.checked .minSafe,.checked .epsilon]
+
+def math : List NumericProperty := [.e,.ln10,.ln2,.log10e,.log2e,.pi,.checked .sqrtHalf,.sqrt2]
+
+def select (props : List NumericProperty) (k : Key) : Option NumericProperty :=
+  props.find? fun p => decide (key p.label = k)
+
+end NumericProperty
+
+/-- Non-writable global value properties. Local, captured and module
+bindings take precedence. -/
+def immutableGlobal : String → Option Val
+  | "undefined" => some .undef
+  | "NaN" => some (.primitive (.number .nan))
+  | "Infinity" => some (.primitive (.number .posInfinity))
+  | _ => none
+
 /-- The immutable data descriptors exposed by the source reader. -/
 inductive Fixed where
   | symbol (sym : WellKnown)
+  | numeric (tag : NumericProperty)
   | objectPrototype
   | arrayPrototype
   deriving Repr, DecidableEq, Lean.ToExpr
 
 def Fixed.base : Fixed → String
   | .symbol _ => "Symbol"
+  | .numeric p => p.base
   | .objectPrototype => "Object"
   | .arrayPrototype => "Array"
 
 def Fixed.property : Fixed → Key
   | .symbol w => w.property
+  | .numeric p => key p.label
   | .objectPrototype | .arrayPrototype => key "prototype"
 
 def Fixed.read (base : String) (k : Key) : Option Fixed :=
   match base with
   | "Symbol" => (WellKnown.read k).map .symbol
+  | "Number" => (NumericProperty.select NumericProperty.numbers k).map .numeric
+  | "Math" => (NumericProperty.select NumericProperty.math k).map .numeric
   | "Object" => if k = key "prototype" then some .objectPrototype else none
   | "Array" => if k = key "prototype" then some .arrayPrototype else none
   | _ => none
@@ -82,6 +141,9 @@ def Fixed.read (base : String) (k : Key) : Option Fixed :=
 theorem Fixed.recognized (p : Fixed) : read p.base p.property = some p := by
   cases p with
   | symbol w => cases w <;> rfl
+  | numeric p => cases p with
+    | checked c => cases c <;> rfl
+    | _ => rfl
   | _ => rfl
 
 def keyValue : Key → Val

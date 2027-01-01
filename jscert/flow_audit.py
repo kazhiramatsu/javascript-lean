@@ -11,7 +11,7 @@ import audit_decls
 import build as modules
 
 UNITS = ("JFlowOrdinary", "JFlowFinally", "JFlowSource", "JFlowSymbols",
-         "JFlowConversion", "JFlowEquality", "JFlowComma")
+         "JFlowConversion", "JFlowEquality", "JFlowComma", "JFlowNumeric")
 AUDIT = "JFlowAudit"
 
 
@@ -30,7 +30,7 @@ def check(audit):
     audit_decls.exact(audit, AUDIT + ".log", names())
 
 
-TARGETS = ("FlowSpecs", "Test262SymbolIdentity", "FlowClassToPrimitiveExotic",
+TARGETS = ("FlowSpecs", "Test262NumberSurfaceRealm", "Test262SymbolIdentity", "FlowClassToPrimitiveExotic",
            "FlowEarly", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile",
            "FlowBindingFile", "FlowBindingAsyncFile", "FlowIterationFile", "FlowWriteFile",
            "FlowMetadataFile", "FlowDeleteReference", "FlowDeleteScriptFile",

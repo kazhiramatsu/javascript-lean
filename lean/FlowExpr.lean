@@ -262,7 +262,7 @@ private def field (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts 
     return ((name, v.value.named hint), tail)
   let ⟨.word x,_,_⟩ :: _ := ts | failAt rest "missing property value"
   if !identifier x then failAt ts "invalid shorthand identifier"
-  return ((some (.lit (keyValue k)), if x = "undefined" then .lit .undef else .ident x), rest)
+  return ((some (.lit (keyValue k)), .ident x), rest)
 
 private def fields (block : Read (List Stmt)) (parse : Parse) (hasProto : Bool) :
     Nat → Read (List (Option Expr × Expr))
@@ -290,7 +290,6 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
   | .word "true" => return (.lit (flag true), rest)
   | .word "false" => return (.lit (flag false), rest)
   | .word "null" => return (.lit (.primitive .null), rest)
-  | .word "undefined" => return (.lit .undef, rest)
   | .word "this" => return (.self, rest)
   | .word "function" => functionExpression block budget rest
   | .word "class" => classExpression block parse budget rest
@@ -326,7 +325,7 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
     let (arg, tail) ← parse 9 rest
     match arg.value with
     | .privateGet .. => failAt ts "private references cannot be deleted"
-    | .ident _ | .lit (.primitive .undef) =>
+    | .ident _ =>
       failAt ts "cannot delete an unqualified name in a module"
     | _ => return (.delete arg.value, tail)
   | .word "typeof" =>

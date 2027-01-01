@@ -6,8 +6,7 @@ access checks initialization instead of falling through to an outer name. -/
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.Scope
 
--- Reserve undefined so the reader can lower it directly to the literal.
-def binding (name : String) := identifier name && name != "undefined"
+def binding (name : String) := identifier name
 
 private inductive Status where
   | function | pending | localVar
@@ -22,7 +21,7 @@ private def unique (seen : List String) : List String → Result Unit
     unique (name :: seen) names
 
 private def reference (name : String) (write : Bool) : Env → Result Unit
-  | [] => if !write && (ErrorKind.named name).isSome then .ok ()
+  | [] => if (immutableGlobal name).isSome || (!write && (ErrorKind.named name).isSome) then .ok ()
     else reject "flow-free" ("unresolved name " ++ name)
   | (x, status) :: env =>
     if name ≠ x then reference name write env
