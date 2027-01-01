@@ -58,7 +58,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelTypedMutation",
          "JModelArrayUpdates",
          "JModelTypedStorage",
-         "JModelBufferTrace")
+         "JModelBufferTrace",
+         "JModelViewCreation")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1348,6 +1349,18 @@ def mapped(r):
         return "storage-realms", NAMESPACE + "Files.buffer_slots", (
             "buffer slots and the number of detach operations"), (
             "a completed trace with the requested helper policy")
+    if r.judgment == "ConcatScripts.Pass":
+        return "view-creation", NAMESPACE + "Files.concat_schedule", (
+            "species creation, copied elements and final length"), (
+            "a non-empty checked concatenation schedule")
+    if r.judgment == "DataViewDirect.Pass":
+        return "view-creation", NAMESPACE + "Files.view_direct", (
+            "initial capacity, conversion hooks and resulting slots"), (
+            "a checked DataView installation or its expected failure")
+    if r.judgment == "TypedSpeciesGate.Pass":
+        return "view-creation", NAMESPACE + "Files.typed_species_gate", (
+            "constructor selection after the callback trace"), (
+            "the expected builder result and validation order")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1462,6 +1475,7 @@ def ledgers(rows, definitions):
                        "array-updates": "array species edit and typed store traces",
                        "typed-storage": "array callbacks, typed deletion, storage and resizing",
                        "storage-realms": "sorting, cross-realm editing and buffer operation traces",
+                       "view-creation": "concat and view constructor traces",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1565,7 +1579,8 @@ def verify_tables(ledger, judgments, names):
             and counts["array-updates"] == 6
             and counts["typed-storage"] == 8
             and counts["storage-realms"] == 5
-            and counts[""] == 1768, "program adapters")
+            and counts["view-creation"] == 4
+            and counts[""] == 1764, "program adapters")
     return counts
 
 
