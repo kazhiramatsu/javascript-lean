@@ -27,22 +27,6 @@ theorem simple (r : route k 0 = some (k,0,"node"))
   cases args
   exact stored (xs:=[]) r h
 
-theorem typedTriple (r : route k 3 = some (k,3,"compute"))
-    (f : ∀ x y z, Stable a x → Stable b y → Stable c z →
-       x.ok = true → y.ok = true → z.ok = true →
-       Stable s ((compute {} k [x,y,z]).getD (.fault k))) :
-    Produces k [a,b,c] s := by
-  intro _ args
-  cases args with
-  | @cons _ x _ _ hx tail =>
-    cases tail with
-    | @cons _ y _ _ hy tail =>
-      cases tail with
-      | @cons _ z _ _ hz tail =>
-        cases tail
-        exact computed (xs:=[x,y,z]) r (fun ok => f x y z hx hy hz
-          (Site.first ok) (Site.first (Site.rest ok)) (Site.first (Site.rest (Site.rest ok))))
-
 theorem integer (i : Int) : Stable .t_int (.z i) := fun _ => ⟨i,rfl⟩
 theorem number (n : Number) : Stable .t_number (num n) := fun _ => ⟨n,rfl⟩
 

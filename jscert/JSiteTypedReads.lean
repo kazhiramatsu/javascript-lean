@@ -66,6 +66,21 @@ theorem readLiteral (x : E .t_literal) (ok : x.val.ok = true) :
   · rw [width]
     decide
 
+theorem someDefault {a : Ty} (trackedArg : tracked a = true) (d : E a) (x : E (.opt a))
+    (hd : d.val.ok = true) (hx : x.val.ok = true) :
+    Safe (F.unsome_default_2 d x) := by
+  apply total_unsome_default_2 d x hd hx
+  intro someArg
+  rcases (typed x.property).1 trackedArg hx with none|⟨v,eq⟩
+  · exact False.elim (someArg (by rw [none]; rfl))
+  · rw [eq]
+    exact Nat.zero_lt_succ 0
+
+theorem checkAll {a : Ty} (p : E (.predicate a)) (xs : E (.seq a)) (hp : p.val.ok = true)
+    (hx : xs.val.ok = true) : Safe (F.Forall_2 p xs) := by
+  obtain ⟨v,eq⟩ := typed p.property hp
+  exact total_Forall_2 p xs hp hx v eq
+
 theorem appendValues (x y : E (.seq .t_value)) (hx : x.val.ok = true) (hy : y.val.ok = true) :
     Safe (F.LibList_append_2 x y) := by
   obtain ⟨xs,ex⟩ := (typed x.property).1 rfl hx

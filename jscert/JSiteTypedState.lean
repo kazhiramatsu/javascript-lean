@@ -90,13 +90,15 @@ theorem allocObject : Produces "object_alloc" [.t_state,.t_object] (.pair .t_obj
 
 theorem initialContext : Produces "execution_ctx_initial" [.t_bool] .t_execution_ctx := by
   apply unary r186
-  intro b _ _ _
+  intro x h ok _
+  obtain ⟨b,rfl⟩ := h ok
   exact ⟨rootLex,rootLex,pre "prealloc_global",b,rfl⟩
 
 theorem sameContext : Produces "execution_ctx_intro_same"
     [.seq .t_env_loc,.t_value,.t_bool] .t_execution_ctx := by
-  apply triple r187
-  intro l v b _
+  apply typedTriple r187
+  intro l v x _ _ h _ _ ok _
+  obtain ⟨b,rfl⟩ := h ok
   exact ⟨l,l,v,b,rfl⟩
 
 theorem lexical : Produces "execution_ctx_with_lex" [.t_execution_ctx,.seq .t_env_loc]

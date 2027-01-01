@@ -490,7 +490,7 @@ CHUNK = 360
 TYPED_UNITS = (
     "JSiteTypedLayout", "JSiteTypedProgram", "JSiteTypedShape", "JSiteTypedSteps", "JSiteTypedFields",
     "JSiteTypedNumbers", "JSiteTypedObjects", "JSiteTypedState", "JSiteTypedAddress",
-    "JSiteTypedDeclarations", "JSiteTyped", "JSiteTypedRecord", "JSiteTypedReads",
+    "JSiteTypedDeclarations", "JSiteTypedFlags", "JSiteTyped", "JSiteTypedRecord", "JSiteTypedReads",
 )
 SIDE_UNITS = {
     "JSiteCallerAudit": ("CallerSite", ("JSiteCaller", "JSiteCallerExamples")),

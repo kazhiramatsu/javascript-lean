@@ -7,11 +7,6 @@ import JSiteRepresentation
 #print axioms JsProof.JSCert.Typed.Total.Site.representation_0072
 #print axioms JsProof.JSCert.Typed.Total.Site.representation_0073
 #print axioms JsProof.JSCert.Typed.Total.Site.representation_0074
-#print axioms JsProof.JSCert.Typed.Total.Site.representation_0075
-#print axioms JsProof.JSCert.Typed.Total.Site.representation_0076
-#print axioms JsProof.JSCert.Typed.Total.Site.representation_0077
-#print axioms JsProof.JSCert.Typed.Total.Site.representation_0115
-#print axioms JsProof.JSCert.Typed.Total.Site.representation_0116
 #print axioms JsProof.JSCert.Typed.Total.Site.representation_0208
 #print axioms JsProof.JSCert.Typed.Total.Site.representation_0209
 #print axioms JsProof.JSCert.Typed.Total.Site.representation_0210

@@ -59,6 +59,8 @@ MODULES = (
     "JPreservationGlobalEnv", "JPreservationGlobalWitness", "JPreservationGlobalInitial",
     "JPreservationGlobalSetup", "JPreservationGlobalDecl", "JPreservationGlobalProbe",
     "JPreservationGlobalBinding",
+    "JPreservationGlobalLaunch", "JPreservationGlobalSingle", "JPreservationGlobalResult",
+    "JPreservationGlobalLoop", "JPreservationGlobalUse",
 )
 
 

@@ -118,3 +118,5 @@ import source_fields
 source_fields.check(audit)
 import source_global
 source_global.check(audit)
+import source_coercion
+source_coercion.check(audit)

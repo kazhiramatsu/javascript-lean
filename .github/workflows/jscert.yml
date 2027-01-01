@@ -23,6 +23,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: jscert-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   replay:
     name: Regenerate and check JSCert

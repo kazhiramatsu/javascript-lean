@@ -23,7 +23,8 @@ theorem formed {k t ts} (r : route k (List.length ts) = some (k,List.length ts,"
 
 theorem programRule : Produces "prog_intro" [.t_bool,.seq .t_element] .t_prog := by
   apply formed r445
-  intro b _ _ entries members ok _
+  intro x h good entries members ok _
+  obtain ⟨b,rfl⟩ := h good
   obtain ⟨xs,rfl⟩ := members.1 rfl ok
   apply Program.intro
   intro e seen
@@ -31,7 +32,8 @@ theorem programRule : Produces "prog_intro" [.t_bool,.seq .t_element] .t_prog :=
 
 theorem markProgram : Produces "add_infos_prog" [.t_bool,.t_prog] .t_prog := by
   apply binary r81
-  intro b p _ layout _ hp _
+  intro x p h layout ok hp _
+  obtain ⟨b,rfl⟩ := h ok
   exact Program.mark (layout hp) b []
 
 theorem buildBody : Produces "funcbody_intro" [.t_prog,.t_string] .t_funcbody := by

@@ -1,0 +1,37 @@
+import JSourceCoercionSupplement
+
+#print axioms JsProof.JSCert.Source.Binder.data_path
+#print axioms JsProof.JSCert.Source.Binder.location_path
+#print axioms JsProof.JSCert.Source.Binder.move_Anew
+#print axioms JsProof.JSCert.Source.Binder.move_lv
+#print axioms JsProof.JSCert.Source.Binder.recover_Anew
+#print axioms JsProof.JSCert.Source.Binder.recover_lv
+#print axioms JsProof.JSCert.Source.Binder.raw_fields
+#print axioms JsProof.JSCert.Source.Binder.full_fields
+#print axioms JsProof.JSCert.Source.Binder.data_image
+#print axioms JsProof.JSCert.Source.Binder.location_image
+#print axioms JsProof.JSCert.Source.Binder.data_injective
+#print axioms JsProof.JSCert.Source.Binder.location_injective
+#print axioms JsProof.JSCert.Source.Binder.Anew_iff
+#print axioms JsProof.JSCert.Source.Binder.original_Anew
+#print axioms JsProof.JSCert.Source.Binder.packed_Anew
+#print axioms JsProof.JSCert.Source.Binder.declares
+#print axioms JsProof.JSCert.Source.Binder.lv_iff
+#print axioms JsProof.JSCert.Source.Binder.original_lv
+#print axioms JsProof.JSCert.Source.Binder.packed_lv
+#print axioms JsProof.JSCert.Source.Binder.instance_true
+#print axioms JsProof.JSCert.Source.Binder.old_data_value
+#print axioms JsProof.JSCert.Source.Binder.legacy_gap
+#print axioms JsProof.JSCert.Source.Binder.corrected_sort
+#print axioms JsProof.JSCert.Source.Binder.legacy_lv
+#print axioms JsProof.JSCert.Source.Binder.enabled
+#print axioms JsProof.JSCert.Source.Binder.orders
+#print axioms JsProof.JSCert.Source.Binder.active
+#print axioms JsProof.JSCert.Source.Binder.execute
+#print axioms JsProof.JSCert.Source.Binder.missing_field
+#print axioms JsProof.JSCert.Source.Binder.address_guard
+#print axioms JsProof.JSCert.Source.Binder.self
+#print axioms JsProof.JSCert.Source.Binder.image_def
+#print axioms JsProof.JSCert.Source.Binder.image_value
+#print axioms JsProof.JSCert.Source.Binder.admissible
+#print axioms JsProof.JSCert.Source.Binder.supplement

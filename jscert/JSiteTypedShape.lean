@@ -20,6 +20,7 @@ def valueList : Ty → Bool
   | _ => false
 
 def tracked : Ty → Bool
+  | .t_bool | .t_preftype | .predicate _ => true
   | .t_prog | .t_element | .t_funcbody | .t_funcdecl | .t_literal => true
   | .t_state | .t_object | .t_execution_ctx | .t_env_record => true
   | .t_object_loc | .t_prealloc | .t_native_error => true
@@ -34,8 +35,13 @@ def Stable : Ty → T → Prop
   | .seq a, x =>
       ((tracked a || valueList a) = true → x.ok = true → ∃ ys, x = ls ys) ∧
       ∀ y ∈ x.args, Stable a y
-  | .opt a, x => ∀ y ∈ x.args, Stable a y
+  | .opt a, x =>
+      (tracked a = true → x.ok = true → x = absent ∨ ∃ y, x = present y) ∧
+      ∀ y ∈ x.args, Stable a y
   | .pair a b, x => ∀ y z, x = pair y z → Stable a y ∧ Stable b z
+  | .t_bool, x => x.ok = true → ∃ b, x = flag b
+  | .t_preftype, x => x.ok = true → x = atom "preftype_string" ∨ x = atom "preftype_number"
+  | .predicate _, x => x.ok = true → ∃ v, x = .node "eqSection" [v]
   | .t_prog, x => x.ok = true → Program x
   | .t_element, x => x.ok = true → Item x
   | .t_funcbody, x => x.ok = true → Body x
@@ -43,7 +49,7 @@ def Stable : Ty → T → Prop
   | .t_literal, x => x.ok = true → x = atom "literal_null" ∨ x.args.length = 1
   | .t_state, x => Frame x
   | .t_object, x => x.ok = true → Record x
-  | .t_execution_ctx, x => x.ok = true → ∃ l v t b, x = ctx l v t b
+  | .t_execution_ctx, x => x.ok = true → ∃ l v t b, x = ctx l v t (flag b)
   | .t_env_record, x => EnvEntry x
   | .t_object_loc, x | .t_prealloc, x => x.ok = true → Address x
   | .t_native_error, x => x.ok = true → ∃ k, x = atom k ∧
@@ -55,7 +61,7 @@ def Stable : Ty → T → Prop
   | .t_math, x => x.ok = true → x.tag ∈ "JsNumber.add" :: maths
   | .t_bits, x => x.ok = true → x.tag ∈ bitFns ++ shifts
   | .t_conv, x | .t_specfn, x => x.ok = true → ∃ k, x = atom k ∧ k ∈ unaryFns
-  | .t_ref, x => x.ok = true → ∃ a b c, x = .node "ref" [a,b,c]
+  | .t_ref, x => x.ok = true → ∃ a b c, x = .node "ref" [a,b,flag c]
   | .t_res, x => x.ok = true → ∃ a b c, x = .node "res" [a,b,c]
   | .t_descriptor, x => x.ok = true → ∃ f, x = .fields f
   | .t_attributes, x => x.ok = true → ∃ d, x = .attr d
@@ -74,7 +80,9 @@ variable {a b : Ty} {k : String} {ts : List Ty} {xs : List T} {x y : T}
 
 theorem irrelevant (h : tracked a = false) : Stable a x := by
   induction a generalizing x <;> first | exact True.intro | contradiction | skip
-  case opt _ ih => exact fun _ _ => ih h
+  case opt t ih =>
+    have off : tracked t = false := h
+    exact ⟨fun no => False.elim (Bool.false_ne_true (off.symm.trans no)), fun _ _ => ih off⟩
   case seq t ih =>
     have bad : (tracked t || valueList t) = false := h
     have off : tracked t = false ∧ valueList t = false := by simpa using bad
@@ -111,7 +119,7 @@ theorem noneRule : Produces "None" [] (.opt a) := by
   intro _ h
   cases h
   apply stored (xs:=[]) r69
-  exact fun _ el => nomatch el
+  exact ⟨fun _ _ => .inl rfl, fun _ el => nomatch el⟩
 
 theorem someRule : Produces "Some" [a] (.opt a) := by
   intro _ h
@@ -119,6 +127,7 @@ theorem someRule : Produces "Some" [a] (.opt a) := by
   | cons hx rest =>
     cases rest
     apply stored (xs:=[_]) r70
+    refine ⟨fun _ _ => .inr ⟨_,rfl⟩,?_⟩
     intro v el
     cases List.mem_singleton.mp el
     exact hx
@@ -151,7 +160,7 @@ theorem unboxRule : Produces "unsome_default" [a,.opt a] a := by
       · unfold T.atN
         cases val : o.args[0]? with
         | none => exact fault _ _
-        | some v => exact ho v (List.mem_of_getElem? val)
+        | some v => exact ho.2 v (List.mem_of_getElem? val)
 
 theorem listRule (h : ∀ y ∈ xs, Stable a y) : Stable (.seq a) (ls xs) :=
   ⟨fun _ _ => ⟨xs,rfl⟩,h⟩

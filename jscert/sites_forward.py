@@ -97,6 +97,7 @@ APPLICATIONS = {
 }
 
 CLEAN_ARGS = {
+    "Forall_2": "Stored.checkAll",
     **APPLICATIONS,
     "prealloc_native_error_1": "Stored.safeError",
     "prealloc_native_error_proto_1": "Stored.safeErrorProto",
@@ -112,6 +113,8 @@ CLEAN_ARGS = {
 }
 
 def typed_rule(expr):
+    if expr.fn == "unsome_default_2" and tuple(expr.types) in {(".t_bool",), (".t_preftype",)}:
+        return "Stored.someDefault rfl", expr.children
     if expr.fn == "LibList_append_2" and tuple(expr.types) == (".t_value",):
         return "Stored.appendValues", expr.children
     if expr.fn == "attributes_accessor_intro_4":
@@ -126,6 +129,7 @@ def typed_rule(expr):
 # Each listed theorem takes a typed term and *independent* evidence that
 # it is clean. No representation can be manufactured from typing alone.
 TYPED = {
+    ".t_bool": "boolFits",
     ".t_state": "stateFits",
     ".t_object": "objectFits",
     ".t_execution_ctx": "contextFits",

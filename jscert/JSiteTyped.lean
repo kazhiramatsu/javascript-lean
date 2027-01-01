@@ -1,4 +1,4 @@
-import JSiteTypedDeclarations
+import JSiteTypedFlags
 
 /-!
 Only typed operations producing a tracked type require a transfer rule.
@@ -16,6 +16,13 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
   cases sig with
   | group0 h =>
     cases h with
+    | sym39 => exact binary r39 fun _ _ _ _ _ _ => boolean _
+    | sym1019 => exact binary r1019 fun _ _ _ _ _ _ => boolean _
+    | sym48 => exact flagLt
+    | sym49 => exact flagLe
+    | sym50 => exact flagGt
+    | sym51 => exact flagGe
+    | Forall_2 => exact flagForall
     | sym36 => exact unary r36 fun _ h _ => h
     | abs_1 => exact absolute
     | JsNumber_modulo_32_1 => exact modulo
@@ -42,6 +49,19 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group1 h =>
     cases h with
+    | Mem_2 => exact binary r68 fun _ _ _ _ _ _ => boolean _
+    | ZNth_3 => exact flagZnth
+    | abort_1 => exact unary r74 fun _ _ _ => boolean _
+    | abrupt_res_1 => exact unary r79 fun _ _ _ => boolean _
+    | arguments_first_and_rest_2 => exact binary r84 fun _ _ _ _ _ _ => boolean _
+    | arguments_from_2 => exact binary r85 fun _ _ _ _ _ _ => boolean _
+    | attributes_change_accessor_on_non_configurable_2 => exact flagAttributesChangeAccessorOnNonConfigurable
+    | attributes_change_data_on_non_configurable_2 => exact flagAttributesChangeDataOnNonConfigurable
+    | attributes_change_enumerable_on_non_configurable_2 => exact flagAttributesChangeEnumerableOnNonConfigurable
+    | attributes_configurable_1 => exact flagAttributesConfigurable
+    | attributes_enumerable_1 => exact flagAttributesEnumerable
+    | attributes_is_data_1 => exact flagAttributesIsData
+    | attributes_writable_1 => exact flagAttributesWritable
     | add_infos_prog_2 => exact markProgram
     | String_length_1 => exact textLength
     | None_0 => exact noneRule
@@ -59,6 +79,18 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group2 h =>
     cases h with
+    | attributes_data_writable_1 => exact flagAttributesDataWritable
+    | bitwise_op_2 => exact binary r120 fun _ _ _ _ _ _ => boolean _
+    | callable_3 => exact triple r142 fun _ _ _ => boolean _
+    | convert_value_to_boolean_1 => exact unary r154 fun x _ _ => partialBoolean x
+    | decl_env_record_binds_4 => exact four r155 fun _ _ _ _ => boolean _
+    | decl_env_record_indom_2 => exact binary r156 fun _ _ _ _ _ _ => boolean _
+    | descriptor_contains_2 => exact flagDescriptorContains
+    | descriptor_inconsistent_1 => exact flagDescriptorInconsistent
+    | descriptor_is_accessor_1 => exact flagDescriptorIsAccessor
+    | descriptor_is_data_1 => exact flagDescriptorIsData
+    | descriptor_is_generic_1 => exact flagDescriptorIsGeneric
+    | descriptor_writable_1 => exact flagDescriptorWritable
     | convert_prim_to_number_1 => exact primNumber
     | descriptor_intro_6 => exact beginFields
     | descriptor_intro_empty_0 => exact blankFields
@@ -75,6 +107,22 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group4 h =>
     cases h with
+    | lazy_op_2 => exact binary r304 fun _ _ _ _ _ _ => boolean _
+    | mutability_is_mutable_1 => exact unary r312 fun _ _ _ => boolean _
+    | neg_1 => exact unary r319 fun _ _ _ => boolean _
+    | negb_1 => exact unary r320 fun _ _ _ => boolean _
+    | object_binds_3 => exact triple r324 fun _ _ _ => boolean _
+    | object_class_3 => exact triple r329 fun _ _ _ => boolean _
+    | object_extensible_3 => exact triple r337 fun _ _ _ => boolean _
+    | object_heap_set_extensible_4 => exact four r348 fun _ _ _ _ => boolean _
+    | object_method_4 => exact four r349 fun _ _ _ _ => boolean _
+    | object_prim_value_3 => exact triple r352 fun _ _ _ => boolean _
+    | object_proto_3 => exact triple r357 fun _ _ _ => boolean _
+    | object_properties_enumerable_keys_as_list_3 => exact triple r354 fun s l x => ownKeysFlag s l x true
+    | object_properties_keys_as_list_3 => exact triple r355 fun s l x => ownKeysFlag s l x false
+    | object_property_4 => exact flagObjectProperty
+    | object_rem_property_4 => exact flagObjectRemProperty
+    | object_set_property_5 => exact flagObjectSetProperty
     | lexical_env_alloc_decl_2 => exact allocDecl
     | lexical_env_alloc_object_4 => exact allocEnvObject
     | object_alloc_2 => exact allocObject
@@ -90,6 +138,21 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group5 h =>
     cases h with
+    | other_preftypes_1 => exact preferred
+    | parse_3 => exact triple r381 fun _ _ _ => boolean _
+    | prepost_op_3 => exact triple r435 fun _ _ _ => boolean _
+    | prepost_unary_op_1 => exact unary r436 fun _ _ _ => boolean _
+    | regular_unary_op_1 => exact unary r466 fun _ _ _ => boolean _
+    | prog_intro_strictness_1 => exact flagProgIntroStrictness
+    | puremath_op_2 => exact binary r452 fun _ _ _ _ _ _ => boolean _
+    | ref_has_primitive_base_1 => exact unary r458 fun _ _ _ => boolean _
+    | ref_is_property_1 => exact unary r460 fun _ _ _ => boolean _
+    | ref_is_unresolvable_1 => exact unary r461 fun _ _ _ => boolean _
+    | ref_strict_1 => exact flagRefStrict
+    | ref_is_env_record_2 => exact binary r459 fun _ _ _ _ _ _ => boolean _
+    | ref_is_value_2 => exact binary r462 fun _ _ _ _ _ _ => boolean _
+    | regular_binary_op_1 => exact unary r465 fun _ _ _ => boolean _
+    | res_label_in_2 => exact binary r471 fun _ _ _ _ _ _ => boolean _
     | prog_funcdecl_1 => exact programFunctions
     | object_with_primitive_value_2 => exact objectPrimitive
     | object_with_details_8 => exact objectDetails
@@ -106,6 +169,15 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group6 h =>
     cases h with
+    | resvalue_is_ref_1 => exact unary r483 fun _ _ _ => boolean _
+    | shift_op_3 => exact triple r487 fun _ _ _ => boolean _
+    | spec_function_get_error_case_3 => exact triple r737 fun _ _ _ => boolean _
+    | strict_equality_test_2 => exact binary r984 fun _ _ _ _ _ _ => boolean _
+    | value_viewable_as_4 => exact four r1017 fun _ _ _ _ => boolean _
+    | abort_intercepted_expr_1 => exact unary r75 fun _ _ _ => boolean _
+    | abort_intercepted_stat_1 => exact unary r78 fun _ _ _ => boolean _
+    | abort_intercepted_prog_1 => exact unary r76 fun _ _ _ => boolean _
+    | abort_intercepted_spec_1 => exact unary r77 fun _ _ _ => boolean false
     | state_initial_0 => exact nullary (s:=.t_state) r983 bootFrame
     | res_normal_1 => exact normalRes
     | res_overwrite_value_if_empty_2 => exact overwriteRes
@@ -121,6 +193,24 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group3 h =>
     cases h with
+    | env_record_binds_3 => exact triple r179 fun _ _ _ => boolean _
+    | eqSection_1 => exact flagEqsection
+    | equality_test_for_same_type_3 => exact triple r185 fun _ _ _ => boolean _
+    | execution_ctx_strict_1 => exact flagExecutionCtxStrict
+    | false_0 => exact nullary r286 (boolean false)
+    | true_0 => exact nullary r996 (boolean true)
+    | strictness_false_0 => exact nullary r985 (boolean false)
+    | strictness_true_0 => exact nullary r986 (boolean true)
+    | throw_true_0 => exact nullary r995 (boolean true)
+    | throw_false_0 => exact nullary r993 (boolean false)
+    | throw_irrelevant_0 => exact nullary r994 (boolean false)
+    | provide_this_true_0 => exact nullary r451 (boolean true)
+    | funcbody_empty_1 => exact unary r289 fun _ _ _ => boolean _
+    | funcbody_is_strict_1 => exact flagFuncbodyIsStrict
+    | implementation_prealloc_1 => exact unary r296 fun _ _ _ => boolean false
+    | inequality_op_3 => exact triple r297 fun _ _ _ => boolean _
+    | is_callable_2 => exact binary r300 fun _ _ _ _ _ _ => boolean _
+    | is_syntactic_eval_1 => exact unary r301 fun _ _ _ => boolean _
     | funcbody_prog_1 => exact bodyProgram
     | funcdecl_body_1 => exact declarationBody
     | env_record_write_3 => exact writeEnv
@@ -130,7 +220,10 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | execution_ctx_with_lex_2 => exact lexical
     | execution_ctx_with_lex_same_2 => exact lexicalBoth
     | _ => exact unrelated rfl
-  | group7 h => cases h <;> exact unrelated rfl
+  | group7 h =>
+    cases h with
+    | object_extensible__1 => exact flagObjectExtensible
+    | _ => exact unrelated rfl
   | group9 h => cases h <;> exact unrelated rfl
   | group10 h =>
     cases h with
@@ -203,6 +296,8 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | prealloc_string_proto_to_string_0 => exact preset r430
   | group15 h =>
     cases h with
+    | preftype_number_0 => exact simple (s:=.t_preftype) r433 fun _ => .inr rfl
+    | preftype_string_0 => exact simple (s:=.t_preftype) r434 fun _ => .inl rfl
     | prog_intro_2 => exact programRule
     | prealloc_string_proto_value_of_0 => exact preset r431
     | prealloc_throw_type_error_0 => exact preset r432
@@ -244,7 +339,7 @@ theorem typed {a x} (h : Has a x) : Stable a x := by
   | apply sig _ h => exact signatures sig h
   | first _ h => exact (h _ _ rfl).1
   | second _ h => exact (h _ _ rfl).2
-  | unbox _ h => exact h _ (List.mem_singleton_self _)
+  | unbox _ h => exact h.2 _ (List.mem_singleton_self _)
   | member _ pos h => exact h.2 _ pos
     -- The sequence stores its elements even if the full list isn't clean.
   | astBool _ => exact fun _ => .inr rfl
@@ -278,6 +373,12 @@ theorem integerFits (x : E .t_int) (ok : x.val.ok = true) : Site.Fits x := by
   unfold Site.Fits
   rw [eq]
   exact .int i
+
+theorem boolFits (x : E .t_bool) (ok : x.val.ok = true) : Site.Fits x := by
+  obtain ⟨b,eq⟩ := typed x.property ok
+  unfold Site.Fits
+  rw [eq]
+  exact Site.flagRep b
 
 theorem numberFits (x : E .t_number) (ok : x.val.ok = true) : Site.Fits x := by
   obtain ⟨n,eq⟩ := typed x.property ok

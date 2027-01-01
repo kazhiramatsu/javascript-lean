@@ -15,7 +15,7 @@ set_option backward.match.sparseCases false
 
 mutual
   inductive Program : T → Prop where
-    | intro (b : T) (xs : List T) : (∀ e ∈ xs, Item e) → Program (program b xs)
+    | intro (b : Bool) (xs : List T) : (∀ e ∈ xs, Item e) → Program (program (flag b) xs)
   inductive Item : T → Prop where
     | statement (s : T) : Item (.node "element_stat" [s])
     | function (name args : T) {body : T} : Body body → Item (.node "element_func_decl" [name,args,body])
@@ -26,22 +26,21 @@ end
 inductive Declaration : T → Prop where
   | intro (name args : T) {body : T} : Body body → Declaration (.node "funcdecl_intro" [name,args,body])
 
-theorem Program.mark {x} (tree : Program x) (strict : T) (labels : List T) :
-    Program (annotate strict labels x) := by
+theorem Program.mark {x} (tree : Program x) (strict : Bool) (labels : List T) :
+    Program (annotate (flag strict) labels x) := by
   induction tree using Program.rec
-    (motive_2 := fun x _ => ∀ s l, Item (annotate s l x))
-    (motive_3 := fun x _ => ∀ s l, Body (annotate s l x)) generalizing strict labels with
+    (motive_2 := fun x _ => ∀ s l, Item (annotate (flag s) l x))
+    (motive_3 := fun x _ => ∀ s l, Body (annotate (flag s) l x)) generalizing strict labels with
   | intro b xs _ ih =>
-    let f := if (b == yes) then yes else strict
-    have shape : annotate strict labels (program b xs) =
-        program f (xs.map (annotate f [])) := by
+    let f := b || strict
+    have shape : annotate (flag strict) labels (program (flag b) xs) =
+        program (flag f) (xs.map (annotate (flag f) [])) := by
       unfold program
       rw [annotate]
-      have choose : (if [b,ls xs].head? == some yes then yes else strict) = f := by
-        change (if some b == some yes then yes else strict) = _
-        rfl
+      have choose : (if [flag b,ls xs].head? == some yes then yes else flag strict) = flag f := by
+        cases b <;> rfl
       simp only [beq_self_eq_true,Bool.true_and,choose]
-      change T.node "prog_intro" [f,annotate f [] (ls xs)] = _
+      change T.node "prog_intro" [flag f,annotate (flag f) [] (ls xs)] = _
       unfold ls
       rw [annotate]
       rfl
@@ -53,14 +52,14 @@ theorem Program.mark {x} (tree : Program x) (strict : T) (labels : List T) :
   | statement s =>
     rename_i b l
     rw [annotate]
-    exact Item.statement (annotate b [] s)
+    exact Item.statement (annotate (flag b) [] s)
   | function n args _ ih =>
     rename_i b l
     rw [annotate]
-    exact Item.function (annotate b [] n) (annotate b [] args) (ih b [])
+    exact Item.function (annotate (flag b) [] n) (annotate (flag b) [] args) (ih b [])
   | body p src _ ih =>
     rename_i b l
     rw [annotate]
-    exact Body.body _ (annotate b [] src) (ih b [])
+    exact Body.body _ (annotate (flag b) [] src) (ih b [])
 
 end JsProof.JSCert.Typed.Stored

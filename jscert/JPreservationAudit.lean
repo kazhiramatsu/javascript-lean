@@ -122,6 +122,11 @@ import JPreservationGlobalSetup
 import JPreservationGlobalDecl
 import JPreservationGlobalProbe
 import JPreservationGlobalBinding
+import JPreservationGlobalLaunch
+import JPreservationGlobalSingle
+import JPreservationGlobalResult
+import JPreservationGlobalLoop
+import JPreservationGlobalUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -980,3 +985,47 @@ import JPreservationGlobalBinding
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Global.invocation
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Global.binding_exists
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Global.binding_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.launch_phases
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.resumed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.launch_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.entry_context
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.entry_root
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.annotation
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.names
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.one_prepare
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.mode
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.one_plain
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.of_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.mode
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.start
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.plain
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.bindings
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.begin_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.input
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.visits
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.no_answer
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.result_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.certified
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.executed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.Single.unique
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.again_code
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.again_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.block_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.block_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.body_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.before
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.after
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.while_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.literal_shape
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.loop_annotation
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.no_variables
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.raw_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.loop_code
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.loop_entry
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.script_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.script_exists_unique
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.script_excludes
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.repeating_script
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.idle_script
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.finite_loop_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Global.loop_analysis

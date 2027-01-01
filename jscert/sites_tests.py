@@ -227,6 +227,25 @@ class Safety(unittest.TestCase):
         pending = [r for r in self.indexes["sites-open.csv"] if r["function"] == "LibList_append_2"]
         self.assertEqual({r["constructor"] for r in pending}, {"red_expr_array_1", "red_expr_array_3_none"})
 
+    def test_successful_boolean_and_option_payloads(self):
+        # Interpreting a Boolean must not assume that the call testing it
+        # will eventually succeed. Only the preceding equality is needed.
+        string, = [r for r in self.indexes["sites-local.csv"]
+                   if r["constructor"] == "red_spec_call_bool_proto_to_string_bool"
+                   and r["function"] == "convert_bool_to_string_1"]
+        self.assertEqual((string["premise"], string["assumptions"]), ("2", "g1"))
+        conditional = self.indexes["sites-conditional.csv"]
+        reads = [r for r in conditional if r["function"] == "attributes_data_intro_all_true_1"
+                 and r["constructor"].startswith("red_spec_from_descriptor")]
+        self.assertEqual({r["constructor"] for r in reads},
+                         {"red_spec_from_descriptor_2_data", "red_spec_from_descriptor_4",
+                          "red_spec_from_descriptor_5"})
+        self.assertTrue(all(r["assumptions"] == "i3" for r in reads))
+        defaults = [r for r in conditional if r["function"] == "unsome_default_2"]
+        self.assertEqual(Counter(r["assumptions"] for r in defaults), {"i3": 2})
+        self.assertEqual(Counter(sites.key(r) for r in defaults),
+                         Counter(sites.key(r) for r in self.rows if r["function"] == "unsome_default_2"))
+
     def test_heap_operands(self):
         tracked = {"object_alloc_2", "object_write_3", "env_record_write_decl_env_5",
                    "prealloc_native_error_proto_1"}

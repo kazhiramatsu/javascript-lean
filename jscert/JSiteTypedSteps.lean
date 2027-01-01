@@ -57,14 +57,34 @@ theorem four (r : route k 4 = some (k,4,"compute"))
           cases rest
           exact computed (xs:=[w,x,y,z]) r (fun _ => f w x y z)
 
-theorem makeRef (x y z : T) : Stable .t_ref (.node "ref" [x,y,z]) := fun _ => ⟨x,y,z,rfl⟩
+theorem typedTriple (r : route k 3 = some (k,3,"compute"))
+    (f : ∀ x y z, Stable a x → Stable b y → Stable c z →
+       x.ok = true → y.ok = true → z.ok = true →
+       Stable s ((compute {} k [x,y,z]).getD (.fault k))) :
+    Produces k [a,b,c] s := by
+  intro _ args
+  cases args with
+  | @cons _ x _ _ hx tail =>
+    cases tail with
+    | @cons _ y _ _ hy tail =>
+      cases tail with
+      | @cons _ z _ _ hz tail =>
+        cases tail
+        exact computed (xs:=[x,y,z]) r (fun ok => f x y z hx hy hz
+          (Site.first ok) (Site.first (Site.rest ok)) (Site.first (Site.rest (Site.rest ok))))
+
+theorem makeRef (x y : T) (z : Bool) : Stable .t_ref (.node "ref" [x,y,flag z]) := fun _ => ⟨x,y,z,rfl⟩
 theorem makeRes (x y z : T) : Stable .t_res (.node "res" [x,y,z]) := fun _ => ⟨x,y,z,rfl⟩
 
 theorem envRef : Produces "ref_create_env_loc" [.t_env_loc,.t_string,.t_bool] .t_ref :=
-  triple r456 fun x y z => makeRef (.node "ref_base_type_env_loc" [x]) y z
+  typedTriple r456 fun x y z _ _ hz _ _ good => by
+    obtain ⟨b,rfl⟩ := hz good
+    exact makeRef (.node "ref_base_type_env_loc" [x]) y b
 
 theorem valueRef : Produces "ref_create_value" [.t_value,.t_string,.t_bool] .t_ref :=
-  triple r457 fun x y z => makeRef (.node "ref_base_type_value" [x]) y z
+  typedTriple r457 fun x y z _ _ hz _ _ good => by
+    obtain ⟨b,rfl⟩ := hz good
+    exact makeRef (.node "ref_base_type_value" [x]) y b
 
 theorem fullRes : Produces "res_intro" [.t_restype,.t_resvalue,.t_label] .t_res :=
   triple r470 fun x y z => makeRes x (asVal y) z
