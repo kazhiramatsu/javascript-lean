@@ -36,7 +36,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelPromises",
          "JModelPromiseInputs",
          "JModelObjectCreation",
-         "JModelTrapEffects")
+         "JModelTrapEffects",
+         "JModelObservedTags")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -934,6 +935,22 @@ def mapped(r):
         return "trap-program", NAMESPACE + "Files.duration_string", (
             "constructed strings, ordered conversion and a coherent ambient result heap"), (
             "recognized duration calls with the selected helper and ambient state")
+    if r.judgment == "ObjectTag.Pass":
+        return "observed-tags", NAMESPACE + "Files.object_display_tag", (
+            "observable property reads, proxy layers and the final object tag"), (
+            "programs with at least one display observation")
+    if r.judgment == "PromiseLift.Pass":
+        return "observed-tags", NAMESPACE + "Files.promise_lift", (
+            "then registration, executor actions, captured handlers and restoration"), (
+            "admitted promise lift trials with the selected constructor helper")
+    if r.judgment == "PromiseSurface.Pass":
+        return "observed-tags", NAMESPACE + "Files.promise_surface", (
+            "constructor lookup, species, promise inspection and descriptor restoration"), (
+            "the selected property or constructor helpers and reachable setup")
+    if r.judgment == "TemporalSubclass.Pass":
+        return "observed-tags", NAMESPACE + "Files.temporal_subclass", (
+            "subclass, constructor and species observations with counted attempts and result identities"), (
+            "the required trial shape and live Temporal realms")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1026,6 +1043,7 @@ def ledgers(rows, definitions):
                        "promise-input-files": "other operand, wrapper, queue, realm and proxy programs",
                        "object-creation-files": "other construction, promise observer and duration programs",
                        "trap-program": "The source program remains limited to the recognized grammar and replay realm.",
+                       "observed-tags": "The observed calls start in the grammar and worlds supplied by each file.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1107,7 +1125,8 @@ def verify_tables(ledger, judgments, names):
             and counts["promise-input-files"] == 10
             and counts["object-creation-files"] == 10
             and counts["trap-program"] == 9
-            and counts[""] == 1903, "program adapters")
+            and counts["observed-tags"] == 7
+            and counts[""] == 1896, "program adapters")
     return counts
 
 
