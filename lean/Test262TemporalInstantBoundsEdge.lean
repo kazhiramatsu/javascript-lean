@@ -1,5 +1,6 @@
 import Test262TemporalInstantInput
 import ObjectGlobalBindingRules
+import NumberArithmetic
 
 /-!
 A bound is read from the source. The neighboring value comes from BigInt addition or rounded binary64 addition with the appropriate sign. Check that it is exactly one input unit farther out. The string operand takes a separate ISO conversion path.
@@ -45,7 +46,7 @@ def endpoint (e : Entry) (s : Side) (n : Nat) : V :=
 def adjacent (e : Entry) (s : Side) (n : Nat) : Option V := do
   match e with
   | .millis =>
-    let x ← Compound.ArithmeticNumber.sum (clock s n) (clock s 1)
+    let x ← Compound.BinaryArithmetic.sum (clock s n) (clock s 1)
     return .primitive (.number x)
   | _ => return .primitive (.big (signed s n + signed s 1))
 
