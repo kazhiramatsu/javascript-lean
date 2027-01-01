@@ -440,6 +440,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Brand checks and buffer allocation](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53214082948) | `cc2cacda` | 80 files and 160 matched observations. Covers the requested species length after resizing, proxy brand lookup and constructor argument lists. |
 | [Parallel JSCert replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53210266103) | `43a4cac1` | Rules took 32 min 10 s, programs 21 min 9 s. The joint source comparison and audit passed in 21 s. The run took 32 min 36 s including scheduling. |
 | [View construction, resizing and inherited species](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53213372721) | `a58700f0` | 91 files and 182 matched observations. Includes reflective creation, resizing, typed species and shadowed array operations. |
 | [Driver with powers, bitwise operators and staged controls](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53211849552) | `aa3589e8` | All 41 Rust tests passed with 1,260 Flow audit entries and 4,748 Node observations. The 59 Lean fixture files took 398 seconds. The driver took 845 seconds. |
