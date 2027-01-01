@@ -1,0 +1,40 @@
+import FlowDynamicLeafFile
+import FlowDynamicSourceObjectFile
+
+#print axioms JsProof.Test262.DynamicActiveComposition.response_eq
+#print axioms JsProof.Test262.DynamicActiveComposition.prepare_eq
+#print axioms JsProof.Test262.DynamicActiveComposition.prepared_iff
+#print axioms JsProof.Test262.DynamicActiveComposition.Prepared.length
+#print axioms JsProof.Test262.DynamicActiveComposition.prepare_append
+#print axioms JsProof.Test262.DynamicActiveComposition.deliver_eq
+#print axioms JsProof.Test262.DynamicActiveComposition.delivered_iff
+#print axioms JsProof.Test262.DynamicActiveComposition.deliver_append
+#print axioms JsProof.Test262.DynamicActiveComposition.Delivered.unique
+#print axioms JsProof.Test262.DynamicActiveComposition.finishes_iff
+#print axioms JsProof.Test262.DynamicActiveComposition.capability_eq
+#print axioms JsProof.Test262.DynamicActiveComposition.issue_eq
+#print axioms JsProof.Test262.DynamicActiveComposition.issue_iff
+#print axioms JsProof.Test262.DynamicActiveComposition.issued
+#print axioms JsProof.Test262.DynamicActiveComposition.entered
+#print axioms JsProof.Test262.DynamicActiveComposition.assertions_eq
+#print axioms JsProof.Test262.DynamicActiveComposition.start_eq
+#print axioms JsProof.Test262.DynamicActiveComposition.script_eq
+#print axioms JsProof.Test262.DynamicActiveComposition.trace_iff
+#print axioms JsProof.Test262.DynamicActiveComposition.ordinary_iff
+#print axioms JsProof.Test262.DynamicActiveComposition.literal_iff
+#print axioms JsProof.Test262.DynamicActiveComposition.entered_iff
+#print axioms JsProof.Test262.DynamicActiveComposition.Entered.requested
+#print axioms JsProof.Test262.DynamicActiveComposition.available_iff
+#print axioms JsProof.Test262.DynamicLeafComposition.success_iff
+#print axioms JsProof.Test262.DynamicLeafComposition.pass_iff
+#print axioms JsProof.Test262.DynamicLeafComposition.sound
+#print axioms JsProof.Test262.DynamicLeafComposition.both
+#print axioms JsProof.Test262.DynamicLeafComposition.Pass.effects
+#print axioms JsProof.Test262.DynamicSourceObjectComposition.deliver_eq
+#print axioms JsProof.Test262.DynamicSourceObjectComposition.delivered_iff
+#print axioms JsProof.Test262.DynamicSourceObjectComposition.Delivered.frame
+#print axioms JsProof.Test262.DynamicSourceObjectComposition.Delivered.independent
+#print axioms JsProof.Test262.DynamicSourceObjectComposition.obtained_iff
+#print axioms JsProof.Test262.DynamicSourceObjectComposition.pass_iff
+#print axioms JsProof.Test262.DynamicSourceObjectComposition.sound
+#print axioms JsProof.Test262.DynamicSourceObjectComposition.both

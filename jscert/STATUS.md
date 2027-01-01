@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 196 local projections, 2,033 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 224 local projections, 2,005 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -108,7 +108,7 @@ pinned tree. A new direct dependency on the old module fails this check.
 None of these transfers
 arbitrary property hooks to every profile.
 
-The 196 registry projections include 19 isolated parse violations and 177
+The 224 registry projections include 19 isolated parse violations and 205
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -194,6 +194,26 @@ the final state existentially. [A counterexample](../lean/FlowTemporalInfinityLe
 shows that the old observer admits a different symbol supply on the
 same checked program. The [new machine](../lean/FlowTemporalInfinityRun.lean)
 selects one execution and proves that the old relation admits it.
+
+[Graph programs](JModelGraphs.lean) connect 28 registrations. Module
+declarations precede evaluation across the graph. A copied value can
+differ from a later namespace read of the same binding. The [live
+binding proof](../lean/FlowModuleNamesFile.lean) exhibits both in one
+trace. An import of a missing binding and a read before initialization
+have different outcomes. Dynamic requests preserve the order of root
+arguments and dependencies. The [property transfer witness](../lean/FlowClassCopyWitness.lean)
+separates assignment through a throwing setter from creation of an
+own data property by spread. The matrix and boundary adapters retain
+the source checks and distinguish an executable calendar trace from
+weaker observations of the symbol supply. Diagnostic-only import
+failures are audited separately and receive no positive credit.
+
+The dependency reader now reads Lean header tokens outside nested
+comments. The old line matcher treated the prose in
+[Test262ModuleBindingsNames](../lean/Test262ModuleBindingsNames.lean)
+as a dependency on a module named `that`. Source digests still cover
+all bytes. The [controls](test_models.py) include a real import on
+each side of a comment and a malformed header.
 
 [JArithmetic](JArithmetic.lean) selects total instances of the five
 numeric operations from the pinned Test262 model. The arithmetic

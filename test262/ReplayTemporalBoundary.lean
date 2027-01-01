@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262TemporalBoundaryFragments
 import Test262ReplayFragments
+import FlowTemporalBoundaryFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

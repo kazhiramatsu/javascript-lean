@@ -4,8 +4,32 @@ from io import StringIO
 from pathlib import Path
 import unittest
 
+import build
 import models
 import flow_audit
+
+
+class Dependencies(unittest.TestCase):
+    def test_imports(self):
+        text = """module
+/- prelude comment
+import Phantom
+/- nested -/
+-/
+public import First -- import Comment
+import /- space -/ Second
+/-!
+import that points to an uninitialized lexical binding still throws.
+-/
+import Third
+def message := "import body"
+"""
+        self.assertEqual(list(build.imports(text)), ["First", "Second", "Third"])
+
+    def test_unrecognized_header(self):
+        for text in ["import A trailing", "import", "import A\n/- open"]:
+            with self.assertRaises(ValueError):
+                list(build.imports(text))
 
 
 class ProfileBoundary(unittest.TestCase):

@@ -2,6 +2,9 @@ import ReplayBasis
 import Test262ModuleNamesPass
 import Test262ModuleNamespacePass
 import Test262ModuleMetaPass
+import FlowModuleNamespaceFile
+import FlowModuleNamesFile
+import FlowModuleMetaFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

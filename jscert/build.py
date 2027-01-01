@@ -24,11 +24,53 @@ ROOTS = (
 )
 
 
+def imports(source):
+    """Read this repository's Lean headers, stopping before declarations.
+
+    A module doc comment may have a line such as 'import that points to
+    an uninitialized binding'. Its words are never module dependencies.
+    Keep comments out of the header tokens only. graph hashes every byte.
+    """
+    depth = 0
+    for raw in source.splitlines():
+        line = []
+        pos = 0
+        while pos < len(raw):
+            if raw.startswith("/-", pos):
+                depth += 1
+                line.append(" ")
+                pos += 2
+            elif depth and raw.startswith("-/", pos):
+                depth -= 1
+                pos += 2
+            elif depth:
+                pos += 1
+            elif raw.startswith("--", pos):
+                break
+            else:
+                line.append(raw[pos])
+                pos += 1
+        code = "".join(line).strip()
+        if not code or code in {"prelude", "module"}:
+            continue
+        if not re.match(r"(?:(?:public|meta)\s+)*import\b", code):
+            break
+        name = re.fullmatch(r"(?:(?:public|meta)\s+)*import\s+([\w.]+)", code)
+        if not name:
+            raise ValueError(f"unsupported import header: {code}")
+        yield name.group(1)
+    else:
+        if depth:
+            raise ValueError("unclosed header comment")
+
+
 def pinned_targets():
     yield from ROOTS
     for file in ("JModelRejects", "JModelAssertions", "JModelClass",
                  "JModelRuntime", "JModelModule"):
-        yield from re.findall(r"^import (Test\w+)", Path(file + ".lean").read_text(), re.M)
+        for module in imports(Path(file + ".lean").read_text()):
+            if module.startswith("Test"):
+                yield module
 
 
 def graph(src, targets, interfaces=()):
@@ -46,7 +88,7 @@ def graph(src, targets, interfaces=()):
             raise ValueError(f"unsupported import or cycle at {name}")
         pending.add(name)
         data = (src / (name + ".lean")).read_bytes()
-        inputs = re.findall(r"^(?:public )?import ([\w.]+)", data.decode(), re.M)
+        inputs = list(imports(data.decode()))
         direct = [] if name in interfaces else [
             d for d in inputs if d.split(".")[0] not in ("Init", "Lean", "Std")]
         for dep in direct:

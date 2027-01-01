@@ -10,6 +10,10 @@ import FlowClassComputedFile
 import FlowClassDecimalFile
 import FlowClassElementsFile
 import FlowClassYieldFile
+import FlowClassSpreadFile
+import FlowClassSuperItemsFile
+import FlowClassCopyFile
+import FlowClassSuperFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

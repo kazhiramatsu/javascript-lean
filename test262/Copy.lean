@@ -13,6 +13,10 @@ theorem evaluated : CopyScripts.check .plain proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, CopyScripts.Pass .plain strict (script strict raw) :=
   CopyScripts.pass bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, CopyScripts.CopyFlow.Pass .plain strict (script strict raw) :=
+  fun mode => CopyScripts.CopyFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

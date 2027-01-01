@@ -308,6 +308,100 @@ test("Temporal numeric conversion preserves the allocator at the observed bounda
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("Computed keys, spread, property copying and live module graphs share their executions", () => {
+  const profiles = [
+    "computedHome", "spread", "superItems", "copy", "copyProperty", "copyCompare", "dynamicLeaf",
+    "dynamicLeafSloppy", "dynamicSourceObject", "dynamicSourceObjectSloppy", "moduleLive",
+    "moduleNamespace", "moduleGlobal", "moduleNames", "moduleBindings", "moduleHashbang",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("Computed super properties, module metadata and calendar tables follow the original program", () => {
+  const profiles = [
+    "superCopy", "superProperty", "superCompare", "moduleMeta", "temporalMatrixDate",
+    "temporalMatrixTime", "temporalMatrixZoned", "temporalMatrixMonth",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("abrupt dynamic imports keep both diagnostic gates and earn no positive credit", () => {
+  for (const profile of ["dynamicDiagnostic", "dynamicDiagnosticSloppy"]) {
+    const row = { ...source, profile, audit: { "Case31.diagnostic": [], "Case31.composed": ["propext"] } };
+    assert.deepEqual(theoremNames(row, 31, "diagnostics", profile), Object.keys(row.audit));
+    assert.throws(() => theoremNames(row, 31, "proofs", profile));
+    assert.deepEqual(compositionCoverage([], [row]), compositionCoverage([], []));
+    assert.throws(() => compositionCoverage([row], []));
+    assert.throws(() => compositionCoverage([], [row,row]));
+    assert.throws(() => compositionCoverage([], [{ ...row, audit: source.audit }]));
+    assert.throws(() => compositionCoverage([], [{ ...row, audit: { "Case31.diagnostic": [] } }]));
+    assert.throws(() => compositionCoverage([], [{ ...row, audit: {
+      "Case31.diagnostic": [], "Case31.composed": ["Quot.sound"],
+    } }]));
+  }
+});
+
+test("Dynamic import operands share the same dependency graph and resumes", () => {
+  const profiles = [
+    "asyncDynamicArgument", "asyncDynamicArgumentSloppy",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("Calendar boundaries retain both loop directions and the final state", () => {
+  const profiles = [
+    "temporalBoundary",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("A super method invocation preserves the computed base and receiver", () => {
+  const profiles = [
+    "superMethod",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

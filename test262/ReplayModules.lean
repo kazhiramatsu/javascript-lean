@@ -44,6 +44,8 @@ import Test262ModuleJSON
 import FlowModuleDynamicFile
 import FlowDynamicSourceFile
 import FlowModuleThenFile
+import FlowModuleGlobalFile
+import FlowModuleBindingsFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -12,6 +12,10 @@ theorem execution : (ModuleLive.complete units input0.name).isSome = true := by 
 theorem proved : ModuleLive.Pass graph :=
   ModuleLive.staged (entry := input0) (rest := [REST]) (by kernel_rfl) parsed execution
 
+theorem composed : ModuleLiveComposition.Pass graph :=
+  ModuleLiveComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echoGraph Case0.graph

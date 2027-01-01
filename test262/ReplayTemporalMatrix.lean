@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262TemporalMatrix
 import Test262ReplayFragments
+import FlowTemporalMatrixFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -1,0 +1,36 @@
+import FlowClassMethodFile
+
+#print axioms JsProof.Flow.OrdinaryReference.evaluate_iff
+#print axioms JsProof.Flow.OrdinaryReference.assign_iff
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.install_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.entry_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.lexical_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.no_calls
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.read_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.assign_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.connect_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.class_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.object_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.data_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.prepare_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.receive_effect
+#print axioms JsProof.Flow.Constructor.direct_effect
+#print axioms JsProof.Flow.Constructor.direct_iff
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.instance_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.method_pair
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.instance_receiver
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.getter_iff
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.dispatch_iff
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.call_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.accessor_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.site_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.enter_chain
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.query_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.query_frame
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.probe_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.lookup_effect
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.compiled
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.execution_iff
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.unique
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.checked_iff
+#print axioms JsProof.Test262.SuperMethod.MethodFlow.pass_iff

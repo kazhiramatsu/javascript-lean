@@ -13,6 +13,10 @@ theorem evaluated : SuperScripts.check (.record .properties) proposal.2 = true :
 theorem proved : ∀ strict, SuperScripts.Pass (.record .properties) strict (script strict raw) :=
   SuperScripts.pass bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, SuperScripts.SuperFlow.Pass (.record .properties) strict (script strict raw) :=
+  fun mode => SuperScripts.SuperFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

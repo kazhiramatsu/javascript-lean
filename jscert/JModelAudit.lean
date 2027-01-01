@@ -16,6 +16,7 @@ import JModelContexts
 import JModelInvocations
 import JModelElementFiles
 import JModelRequests
+import JModelGraphs
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -203,3 +204,21 @@ import JModelRequests
 #print axioms JsProof.JSCert.Registered.Files.dynamic_source
 #print axioms JsProof.JSCert.Registered.Files.dormant
 #print axioms JsProof.JSCert.Registered.Files.dormant_phase
+#print axioms JsProof.JSCert.Registered.Files.computed_home
+#print axioms JsProof.JSCert.Registered.Files.spread_arguments
+#print axioms JsProof.JSCert.Registered.Files.object_copy
+#print axioms JsProof.JSCert.Registered.Files.super_program
+#print axioms JsProof.JSCert.Registered.Files.super_method
+#print axioms JsProof.JSCert.Registered.Files.dynamic_leaf
+#print axioms JsProof.JSCert.Registered.Files.dynamic_source_object
+#print axioms JsProof.JSCert.Registered.Files.read_graph
+#print axioms JsProof.JSCert.Registered.Files.live_module
+#print axioms JsProof.JSCert.Registered.Files.namespace_module
+#print axioms JsProof.JSCert.Registered.Files.names_module
+#print axioms JsProof.JSCert.Registered.Files.meta_module
+#print axioms JsProof.JSCert.Registered.Files.global_module
+#print axioms JsProof.JSCert.Registered.Files.bindings_module
+#print axioms JsProof.JSCert.Registered.Files.hashbang_module
+#print axioms JsProof.JSCert.Registered.Files.temporal_matrix
+#print axioms JsProof.JSCert.Registered.Files.dynamic_argument
+#print axioms JsProof.JSCert.Registered.Files.temporal_boundary

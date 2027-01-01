@@ -13,6 +13,10 @@ theorem evaluated : SuperScripts.check .items proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, SuperScripts.Pass .items strict (script strict raw) :=
   SuperScripts.pass bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, SuperScripts.ItemsFlow.Pass strict (script strict raw) :=
+  fun mode => SuperScripts.ItemsFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

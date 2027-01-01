@@ -29,7 +29,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelContexts",
          "JModelInvocations",
          "JModelElementFiles",
-         "JModelRequests")
+         "JModelRequests",
+         "JModelGraphs")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -595,6 +596,74 @@ def mapped(r):
         return "graph-request", NAMESPACE + "Files.dormant_phase", (
             "phase-sensitive dormant reference and completion"), (
             "selected import phase and source tokens, excluding mismatched engine results")
+    if r.judgment == "ComputedHome.Pass":
+        return "graph-program", NAMESPACE + "Files.computed_home", (
+            "home object, super references and captured receiver in the computed-key program"), (
+            "selected class declarations with concrete inherited access")
+    if r.judgment == "SpreadScripts.Pass":
+        return "graph-program", NAMESPACE + "Files.spread_arguments", (
+            "iterator steps, ordered argument delivery, inherited calls and final state"), (
+            "recognized spread argument programs and supported iterators")
+    if r.judgment == "CopyScripts.Pass":
+        return "graph-program", NAMESPACE + "Files.object_copy", (
+            "getter effects during copying, observed descriptors and helper writes"), (
+            "requested descriptor helper and covered literal syntax")
+    if r.judgment == "SuperScripts.Pass":
+        return "graph-program", NAMESPACE + "Files.super_program", (
+            "super argument effects, parent construction, newTarget and recorded assertions"), (
+            "items and record profiles with a nonempty statement sequence")
+    if r.judgment == "DynamicLeaf.Pass":
+        return "graph-program", NAMESPACE + "Files.dynamic_leaf", (
+            "root and dependency, active request, delivery trace and final tasks"), (
+            "supported two-file import graphs and script modes")
+    if r.judgment == "DynamicSourceObject.Pass":
+        return "graph-program", NAMESPACE + "Files.dynamic_source_object", (
+            "source operand evaluation, dynamic request and response trace"), (
+            "single source entry and supported phase expression")
+    if r.judgment == "ModuleLive.Pass":
+        return "graph-program", NAMESPACE + "Files.live_module", (
+            "dependency order, graph-wide declaration setup and live cell reads"), (
+            "parsed graph for the supported binding and cycle forms")
+    if r.judgment == "ModuleNamespace.Pass":
+        return "graph-program", NAMESPACE + "Files.namespace_module", (
+            "namespace reads and writes, binding identity and ordered observations"), (
+            "recognized graph with at least one assertion")
+    if r.judgment == "ModuleGlobal.Pass":
+        return "graph-program", NAMESPACE + "Files.global_module", (
+            "initial host, global property accesses, helper observations and final heap"), (
+            "selected host installation with a helper call")
+    if r.judgment == "ModuleNames.Pass":
+        return "graph-program", NAMESPACE + "Files.names_module", (
+            "captured value and live namespace observations under the same root"), (
+            "recognized graph with at least one checked name")
+    if r.judgment == "ModuleBindings.Pass":
+        return "graph-program", NAMESPACE + "Files.bindings_module", (
+            "binding initialization, writes, abrupt reads and evaluation order"), (
+            "recognized root graph and supported bindings")
+    if r.judgment == "ModuleBindings.RawPass":
+        return "graph-program", NAMESPACE + "Files.hashbang_module", (
+            "hashbang source bytes and execution of the single root"), (
+            "raw module with no nontrivial tokens after the hashbang")
+    if r.judgment == "ModuleMeta.Pass":
+        return "graph-program", NAMESPACE + "Files.meta_module", (
+            "module-scoped import.meta object identity, evaluation order and retained effects"), (
+            "graph containing a relevant metadata instruction")
+    if r.judgment == "TemporalMatrix.Staged.Pass":
+        return "graph-program", NAMESPACE + "Files.temporal_matrix", (
+            "calendar tables, duration arithmetic, host calls and projected final observations"), (
+            "supported staged declarations with a canonical VM run for each witness")
+    if r.judgment == "SuperMethod.Pass":
+        return "graph-program", NAMESPACE + "Files.super_method", (
+            "method creation, computed super base and calls with the original receiver"), (
+            "accepted class and method syntax for the selected argument sequence")
+    if r.judgment == "DynamicArgument.Pass":
+        return "graph-program", NAMESPACE + "Files.dynamic_argument", (
+            "argument conversion, ordered dependency loading, job queue and final live reads"), (
+            "supplied graph and supported root script with explicit dependency order")
+    if r.judgment == "TemporalBoundary.Fragments.Pass":
+        return "graph-program", NAMESPACE + "Files.temporal_boundary", (
+            "argument effects, both calendar traversals and observed end state"), (
+            "calendar domain and ordered source fragments with the original input checks")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -680,6 +749,7 @@ def ledgers(rows, definitions):
                        "invocation-file": "Supply the caller state, actual invocation behavior and continuation outside this closed script.",
                        "element-file": "preserve receiver identity and connect the profile heap to the caller on every exit",
                        "graph-request": "connect host goals, cross-module bindings and the consumer state after each actual operation",
+                       "graph-program": "Verify a caller in a shared realm and compose its live store, heap and pending requests with the next program",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -754,7 +824,8 @@ def verify_tables(ledger, judgments, names):
             and counts["invocation-file"] == 13
             and counts["element-file"] == 18
             and counts["graph-request"] == 25
-            and counts[""] == 2033, "program adapters")
+            and counts["graph-program"] == 28
+            and counts[""] == 2005, "program adapters")
     return counts
 
 

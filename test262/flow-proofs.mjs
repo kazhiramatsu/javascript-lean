@@ -4,6 +4,14 @@ import assert from "node:assert/strict";
 import { queueTheorems } from "./queue-proofs.mjs";
 
 const composed = new Set([
+  "superMethod",
+  "temporalBoundary",
+  "asyncDynamicArgument", "asyncDynamicArgumentSloppy",
+  "superCopy", "superProperty", "superCompare", "moduleMeta", "temporalMatrixDate",
+  "temporalMatrixTime", "temporalMatrixZoned", "temporalMatrixMonth",
+  "computedHome", "spread", "superItems", "copy", "copyProperty", "copyCompare", "dynamicLeaf",
+  "dynamicLeafSloppy", "dynamicSourceObject", "dynamicSourceObjectSloppy", "moduleLive",
+  "moduleNamespace", "moduleGlobal", "moduleNames", "moduleBindings", "moduleHashbang",
   "temporalInfinity",
   "classPrivateOrder", "computedOrder", "computedReserved", "computedPower", "computedAccess",
   "asyncDynamic", "asyncMissing", "moduleAsyncDynamic", "asyncSourceReject", "asyncThen",
@@ -54,7 +62,15 @@ const composed = new Set([
   "completionDeclarations", "completionUsingDraft", "completionFlow", "completionFlowSloppy",
 ]);
 
+// Refusals describe execution only in the diagnostic lane. Counting one
+// as a verified Test262 program would turn an error into a pass.
+const refusals = new Set(["dynamicDiagnostic", "dynamicDiagnosticSloppy"]);
+
 export function extraTheorems(profile, diagnostic) {
+  if (refusals.has(profile)) {
+    assert.equal(diagnostic, true, profile);
+    return ["composed"];
+  }
   if (!composed.has(profile)) return queueTheorems(profile, diagnostic);
   assert.equal(diagnostic, false, profile);
   return ["composed"];
@@ -65,17 +81,24 @@ export function compositionCoverage(proofs, diagnostics) {
   const profiles = Object.fromEntries([...composed].map(name => [name, count()]));
   const result = { ...count(), profiles };
   const paths = new Set();
-  for (const row of diagnostics) assert.ok(!composed.has(row.profile), row.path);
-  for (const { path, modes, profile, audit } of proofs) {
-    if (!composed.has(profile)) continue;
+  function check(path, audit, primary) {
     assert(!paths.has(path), "duplicate composed source " + path);
     paths.add(path);
     const keys = Object.keys(audit);
     const id = keys[0]?.split(".")[0];
     assert.match(id, /^Case[0-9]+$/, path);
-    assert.deepEqual(keys, [id + ".proved", id + ".composed"], path);
+    assert.deepEqual(keys, [id + "." + primary, id + ".composed"], path);
     for (const key of keys)
       assert.deepEqual(audit[key], audit[key].length ? ["propext"] : [], key);
+  }
+  for (const { path, profile, audit } of diagnostics) {
+    assert.ok(!composed.has(profile), path);
+    if (refusals.has(profile)) check(path, audit, "diagnostic");
+  }
+  for (const { path, modes, profile, audit } of proofs) {
+    assert.ok(!refusals.has(profile), path);
+    if (!composed.has(profile)) continue;
+    check(path, audit, "proved");
     for (const total of [result, profiles[profile]]) {
       ++total.files;
       total.variants += modes.length;

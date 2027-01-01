@@ -822,7 +822,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   }));
   const inventory = { ...corpus, files };
   const reports = findings.map((f,i) => ({ ...f, modes: files.get(f.path).modes,
-    ...(f.profile === "asyncChainRejected" ? {audit:{["Case"+i+".diagnostic"]:[],["Case"+i+".reactions"]:[]}} : {}) }));
+    audit: Object.fromEntries(theoremNames(files.get(f.path), i, "diagnostics", f.profile).map(k => [k, []])) }));
   checkDiagnosticModes(reports);
   const { summary, rows } = coverage(inventory, [], [], [], reports);
   assert.equal(summary.totals.proved, 0);
