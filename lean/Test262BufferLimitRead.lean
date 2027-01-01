@@ -1,4 +1,5 @@
 import Test262BufferLimitEffects
+import Test262GeneratorMetaSyntax
 
 /-!
 Recognize the two computations in order. An unexpected error class or a changed receiver family is rejected.
