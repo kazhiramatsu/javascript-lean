@@ -53,6 +53,11 @@ def arrayIntrinsic (k : Key) : Bool :=
    "shift", "slice", "sort", "splice", "toLocaleString", "toReversed", "toSorted",
    "toSpliced", "toString", "unshift", "values", "with"].any fun name => decide (key name = k)
 
+/-- An omitted Array.prototype property takes priority over Object.prototype.
+Keep it opaque even if code tries to install a property further up the
+chain. On other receivers inherited writable methods can be shadowed. -/
+def hiddenRootKey (k : Key) := intrinsic k || arrayIntrinsic k
+
 def fromRoot (m : Module) (h : Heap) (id : Nat) (k : Key) : Option Bool := do
   if arrayIntrinsic k then
     if ← walk h (Module.arrayProto m) (some id) h.nodes.length then return true
@@ -107,12 +112,15 @@ def writeAt (m : Module) (id : Nat) (k : Key) (v : Val) : Action Val :=
       match Objects.search s.heap id k s.heap.nodes.length with
       | none => .blocked "invalid prototype path"
       | some none =>
-        match fromRoot m s.heap id k with
-        | none => .blocked "invalid prototype path"
-        | some true =>
-          if k = legacyKey then changeProto m s id v
-          else .blocked "intrinsic property"
-        | some false => data
+        if k = legacyKey then
+          match fromRoot m s.heap id k with
+          | none => .blocked "invalid prototype path"
+          | some true => changeProto m s id v
+          | some false => data
+        else if (id = 0 && hiddenRootKey k) ||
+            (id = Module.arrayProto m && arrayIntrinsic k) then
+          .blocked "intrinsic property"
+        else data
       | some (some ⟨_,.data _ true ..⟩) => data
       | some (some ⟨_,.data _ false ..⟩)
       | some (some ⟨_,.accessor _ none ..⟩) => stop .typeError

@@ -182,7 +182,7 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared, 25);
+assert.equal(compared, 30);
 const cases = [[], Array(4), [, 2n, , -3n], inputs.slice(1), [1n, , , ], [3n, -2n]];
 for (const xs of cases) {
   const before = xs.slice();

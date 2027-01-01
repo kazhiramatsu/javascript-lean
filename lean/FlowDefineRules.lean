@@ -39,7 +39,7 @@ theorem runHeap_iff :
       cases eq
       cases r <;> exact .write .done
 
-theorem install_iff (supported : (decide (i = 0) && Act.intrinsic k || callable m i) = false)
+theorem install_iff (supported : (decide (i = 0) && Act.hiddenRootKey k || callable m i) = false)
     (plain : isArray s.heap i = false) :
     Runs sys (install m i k d) s out t ↔
       ∃ r h, Objects.Properties.Applies .object s.heap i k d (r,h) ∧

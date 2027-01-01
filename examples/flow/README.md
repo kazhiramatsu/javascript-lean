@@ -169,7 +169,9 @@ The [callback implementation](../../lean/FlowCallback.lean) covers
 values on the modeled Array.prototype. Reading the length, probing the
 current heap and invoking getters and callbacks are distinct steps.
 [Array updates](../../lean/FlowArrayStore.lean) include partial deletion
-on a failed length reduction. Custom species, unmodeled built-ins and
+on a failed length reduction. An inherited writable method can be
+shadowed even if the inherited value is opaque. A constructor getter
+runs before the first element is visited. Custom species, unmodeled built-ins and
 implicit calls for object coercion block execution when needed.
 
 [`Callback.execute_iff`](../../lean/FlowCallbackAgreement.lean) compares

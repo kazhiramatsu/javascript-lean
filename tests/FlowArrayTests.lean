@@ -131,6 +131,30 @@ theorem unknown_member :
     observe "function go(){return [].push}" =
       .blocked "intrinsic property" := by kernel_rfl
 
+theorem constructor_absent :
+    observe "function f(x){return x} function go(){let a=[1];a.constructor=undefined;return Object.hasOwn(a,\"constructor\") && a.map(f)[0]===1}" =
+      .done (.ok (flag true)) := by kernel_rfl
+
+theorem constructor_null :
+    observe "function f(x){return x} function go(){let a=[1];a.constructor=null;return a.map(f)}" =
+      .done (.error .typeError) := by kernel_rfl
+
+theorem method_shadow :
+    observe "function go(){let a=[];a.push=3;let o={};o.valueOf=4;return Object.hasOwn(a,\"push\") && a.push===3 && o.valueOf===4}" =
+      .done (.ok (flag true)) := by kernel_rfl
+
+theorem method_closed :
+    observe "function go(){let a=[];Object.preventExtensions(a);a.push=3}" =
+      .done (.error .typeError) := by kernel_rfl
+
+theorem method_root :
+    observe "function go(){let r=Object.getPrototypeOf({});r.push=3;return [].push}" =
+      .blocked "intrinsic property" := by kernel_rfl
+
+theorem constructor_accessor :
+    observe "function g(){throw 3n} function f(){throw 7n} function go(){let a=[1];Object.defineProperty(a,'constructor',{get:g});try{a.map(f)}catch(e){return e===3n}return false}" =
+      .done (.ok (flag true)) := by kernel_rfl
+
 end JsProof.Flow.ArrayTests
 
 #print axioms JsProof.Flow.ArrayTests.sparse
@@ -160,3 +184,9 @@ end JsProof.Flow.ArrayTests
 #print axioms JsProof.Flow.ArrayTests.from_callback
 #print axioms JsProof.Flow.ArrayTests.custom_species
 #print axioms JsProof.Flow.ArrayTests.unknown_member
+#print axioms JsProof.Flow.ArrayTests.constructor_absent
+#print axioms JsProof.Flow.ArrayTests.constructor_null
+#print axioms JsProof.Flow.ArrayTests.method_shadow
+#print axioms JsProof.Flow.ArrayTests.method_closed
+#print axioms JsProof.Flow.ArrayTests.method_root
+#print axioms JsProof.Flow.ArrayTests.constructor_accessor

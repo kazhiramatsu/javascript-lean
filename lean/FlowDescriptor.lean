@@ -84,7 +84,7 @@ def commit (m : Module) (i : Nat) (ds : Entries) : Action Val :=
     else runHeap fun h => Objects.Properties.commit h i ds
 
 def install (m : Module) (i : Nat) (k : Key) (d : Fields) : Action Val :=
-  if i = 0 && Act.intrinsic k || callable m i then .blocked "intrinsic descriptor target"
+  if i = 0 && Act.hiddenRootKey k || callable m i then .blocked "intrinsic descriptor target"
   else .read fun s =>
     if isArray s.heap i then
       if i = Module.arrayProto m && Act.arrayIntrinsic k then .blocked "intrinsic descriptor target"
