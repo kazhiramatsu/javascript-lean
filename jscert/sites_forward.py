@@ -97,6 +97,8 @@ APPLICATIONS = {
 }
 
 CLEAN_ARGS = {
+    "prog_vardecl_1": "Stored.readVariables",
+    "string_of_propname_1": "Stored.readProperty",
     "Forall_2": "Stored.checkAll",
     **APPLICATIONS,
     "prealloc_native_error_1": "Stored.safeError",
@@ -129,6 +131,9 @@ def typed_rule(expr):
 # Each listed theorem takes a typed term and *independent* evidence that
 # it is clean. No representation can be manufactured from typing alone.
 TYPED = {
+    ".t_string": "stringFits",
+    ".t_prim": "primitiveFits",
+    ".t_value": "valueFits",
     ".t_bool": "boolFits",
     ".t_state": "stateFits",
     ".t_object": "objectFits",

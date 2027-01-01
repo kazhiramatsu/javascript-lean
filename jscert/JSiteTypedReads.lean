@@ -3,7 +3,8 @@ import JSiteTypedRecord
 /-!
 Safe reads from successful program and function constructors. These are
 width facts about stored fields. A nested function body is a program, so
-its strictness field is present. Statement payloads are not traversed.
+its strictness field is present. The variable collector can reach only
+textual names, even after repeated strictness annotation.
 -/
 namespace JsProof.JSCert.Typed.Stored
 open Concrete Total
@@ -61,10 +62,26 @@ theorem readLiteral (x : E .t_literal) (ok : x.val.ok = true) :
     Safe (F.convert_literal_to_prim_1 x) := by
   apply total_convert_literal_to_prim_1 x ok
   intro nonNull
-  rcases typed x.property ok with empty | width
+  rcases typed x.property ok with empty | ⟨k,d,eq,_⟩
   · exact False.elim (nonNull (by rw [empty]; rfl))
-  · rw [width]
-    decide
+  · rw [eq]
+    exact Nat.zero_lt_succ 0
+
+theorem readVariables (x : E .t_prog) (ok : x.val.ok = true) :
+    Safe (F.prog_vardecl_1 x) := by
+  apply safe
+  apply calcOp (k:="prog_vardecl") (xs:=[x.val]) r447 (by simp [ok])
+  change (ls (collectVars x.val)).ok = true
+  rw [show ls (collectVars x.val) = T.node "list" (collectVars x.val) from rfl, T.ok]
+  apply List.all_eq_true.mpr
+  intro v mem
+  obtain ⟨u,rfl⟩ := (typed x.property ok).collect v mem
+  simp [units,T.ok]
+
+theorem readProperty (x : E .t_propname) (ok : x.val.ok = true) :
+    Safe (F.string_of_propname_1 x) := by
+  obtain ⟨d,eq⟩ := (typed x.property ok).2
+  exact total_string_of_propname_1 x ok d eq
 
 theorem someDefault {a : Ty} (trackedArg : tracked a = true) (d : E a) (x : E (.opt a))
     (hd : d.val.ok = true) (hx : x.val.ok = true) :

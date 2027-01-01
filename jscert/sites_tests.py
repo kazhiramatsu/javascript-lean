@@ -108,15 +108,44 @@ class Safety(unittest.TestCase):
         self.assertEqual({r["constructor"] for r in attrs}, set(calls.STRICT))
         self.assertTrue(all(r["assumptions"] == "g1;g2" for r in attrs))
 
-        # Concatenation uses a string shape from the input function's name.
-        # Later use of a computed string must show where it came from.
-        names = [r for r in self.indexes["sites-representation.csv"]
+        # A clean input supplies a typed name. Later use of a computed
+        # string still needs the equality for that specific value.
+        names = [r for r in self.indexes["sites-conditional.csv"]
                  if r["constructor"] == "red_spec_make_arg_setter" and r["function"] == "alt3"]
-        self.assertEqual(Counter(r["assumptions"] for r in names), {"r3": 1, "g1;r3": 3})
+        self.assertEqual(Counter(r["assumptions"] for r in names), {"i3": 1, "g1;i3": 3})
         with self.assertRaises(ValueError):
             malformed = sites.Expr("bad", [], "sym40")
             solver = sites.Solver({"sym40": {"route": "compute"}})
             list(sites.sites_forward.Closure().prove(malformed, solver))
+
+    def test_representation_remainder(self):
+        # Zero residual shape assumptions must not weaken the table check.
+        self.assertEqual(self.indexes["sites-representation.csv"], [])
+        for index in ("local", "conditional", "entry"):
+            for row in self.indexes[f"sites-{index}.csv"]:
+                self.assertNotRegex(row["assumptions"], r"(?:^|;)r[0-9]+(?:;|$)")
+        with tempfile.TemporaryDirectory() as temp:
+            ledger = Path(temp, "sites-representation.csv")
+            header = Path("sites-local.csv").read_bytes().splitlines()[0] + b"\n"
+            ledger.write_bytes(header)
+            sites.compare_index(ledger, [])
+            for malformed in (b"", header.replace(b"proof", b"claim"), header + b"bogus\n"):
+                ledger.write_bytes(malformed)
+                with self.assertRaisesRegex(ValueError, "expected header only"):
+                    sites.compare_index(ledger, [])
+            with self.assertRaisesRegex(ValueError, "unexpected empty"):
+                sites.compare_index(Path(temp, "sites-entry.csv"), [])
+
+    def test_variable_collection(self):
+        rows = self.indexes["sites-conditional.csv"]
+        checks = [r for r in rows if r["function"] in {"prog_vardecl_1", "string_of_propname_1"}]
+        self.assertEqual({(r["constructor"], r["premise"], r["assumptions"]) for r in checks},
+                         {("red_spec_binding_inst_8", "1", "i3"), ("red_expr_object_1_cons", "1", "i3")})
+        # A bare value type still permits a symbol in a raw descriptor.
+        x = sites.Expr("v1", [])
+        solver = sites.Composition({}, None, sites.sites_forward.Closure(), {x.text: ".t_value"})
+        self.assertIsNone(solver.evidence(x))
+        self.assertNotIn(x.text, solver.representations)
 
     def test_typed_inversion(self):
         conditional = self.indexes["sites-conditional.csv"]
@@ -176,7 +205,7 @@ class Safety(unittest.TestCase):
         self.assertEqual(len(negative), 14)
         self.assertEqual(len(set(r["proof"] for r in negative)), 4)
         pending = {sites.key(r) for r in self.indexes["sites-open.csv"]}
-        self.assertEqual(sum(sites.key(r) in pending for r in accepted), 214)
+        self.assertEqual(sum(sites.key(r) in pending for r in accepted), 200)
         self.assertEqual(sum(sites.key(r) in pending for r in negative), 9)
         src = {module: Path(module + ".lean").read_text().splitlines()
                for module in ("JSiteAccepted", "JSiteNegativeCases")}
@@ -238,7 +267,9 @@ class Safety(unittest.TestCase):
         reads = [r for r in conditional if r["function"] == "attributes_data_intro_all_true_1"
                  and r["constructor"].startswith("red_spec_from_descriptor")]
         self.assertEqual({r["constructor"] for r in reads},
-                         {"red_spec_from_descriptor_2_data", "red_spec_from_descriptor_4",
+                         {"red_spec_from_descriptor_1_data", "red_spec_from_descriptor_2_data",
+                          "red_spec_from_descriptor_1_accessor", "red_spec_from_descriptor_3_accessor",
+                          "red_spec_from_descriptor_4",
                           "red_spec_from_descriptor_5"})
         self.assertTrue(all(r["assumptions"] == "i3" for r in reads))
         defaults = [r for r in conditional if r["function"] == "unsome_default_2"]

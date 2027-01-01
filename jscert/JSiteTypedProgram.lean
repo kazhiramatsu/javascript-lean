@@ -1,10 +1,10 @@
-import JSiteTypedLayout
+import JSiteTypedAnnotate
 
 /-!
 A declaration may contain a program with further declarations. Closing
 the three cases together ensures that extracting a body, collecting the
 next layer of declarations and applying add_infos_prog any number of
-times still permits a strictness read. Statements are opaque here.
+times still permits a strictness read. Statement bindings remain textual.
 -/
 namespace JsProof.JSCert.Typed.Stored
 open Concrete Total
@@ -17,14 +17,16 @@ mutual
   inductive Program : T → Prop where
     | intro (b : Bool) (xs : List T) : (∀ e ∈ xs, Item e) → Program (program (flag b) xs)
   inductive Item : T → Prop where
-    | statement (s : T) : Item (.node "element_stat" [s])
-    | function (name args : T) {body : T} : Body body → Item (.node "element_func_decl" [name,args,body])
+    | statement (s : T) : Scanned s → Item (.node "element_stat" [s])
+    | function (name args : T) {body : T} : Textual name → Params args → Body body →
+        Item (.node "element_func_decl" [name,args,body])
   inductive Body : T → Prop where
     | body (p src : T) : Program p → Body (.node "funcbody_intro" [p,src])
 end
 
 inductive Declaration : T → Prop where
-  | intro (name args : T) {body : T} : Body body → Declaration (.node "funcdecl_intro" [name,args,body])
+  | intro (name args : T) {body : T} : Textual name → Params args → Body body →
+      Declaration (.node "funcdecl_intro" [name,args,body])
 
 theorem Program.mark {x} (tree : Program x) (strict : Bool) (labels : List T) :
     Program (annotate (flag strict) labels x) := by
@@ -49,17 +51,35 @@ theorem Program.mark {x} (tree : Program x) (strict : Bool) (labels : List T) :
     intro e mem
     obtain ⟨v,h,rfl⟩ := List.mem_map.mp mem
     exact ih v h f []
-  | statement s =>
+  | statement s valid =>
     rename_i b l
     rw [annotate]
-    exact Item.statement (annotate (flag b) [] s)
-  | function n args _ ih =>
+    exact Item.statement _ (valid.mark (flag b) (.value _) Labels.empty)
+  | function n args name params _ ih =>
     rename_i b l
     rw [annotate]
-    exact Item.function (annotate (flag b) [] n) (annotate (flag b) [] args) (ih b [])
+    apply Item.function
+    · rwa [name.mark]
+    · rwa [params.mark]
+    · exact ih b []
   | body p src _ ih =>
     rename_i b l
     rw [annotate]
     exact Body.body _ (annotate (flag b) [] src) (ih b [])
+
+theorem Program.collect {x} (tree : Program x) : Names (collectVars x) := by
+  apply Scanned.collect
+  cases tree with
+  | intro b es all =>
+    apply Scanned.plain rfl
+    intro v seen
+    rcases List.mem_cons.mp seen with rfl|seen
+    · exact .value _
+    cases List.mem_singleton.mp seen
+    apply Scanned.list
+    intro e mem
+    cases all e mem with
+    | statement _ valid => exact Scanned.single rfl valid
+    | function _ _ _ _ _ => exact .function _ _ _
 
 end JsProof.JSCert.Typed.Stored

@@ -3,7 +3,7 @@ import JSiteTypedObjects
 /-!
 All constructors yielding a state, environment record, or context. The
 fresh allocation lemmas cover both components of the returned pair.
-The context theorem fixes the four payload positions only.
+The context theorem also identifies the receiver and Boolean flag.
 -/
 namespace JsProof.JSCert.Typed.Stored
 open Concrete Total
@@ -53,6 +53,7 @@ theorem envObject : Produces "env_record_object" [.t_object_loc,.t_bool] .t_env_
 
 theorem bothStable {a b : Ty} {x y : T} (left : Stable a x) (right : Stable b y) :
     Stable (.pair a b) (pair x y) := by
+  refine ⟨fun _ _ => ⟨x,y,rfl⟩,?_⟩
   intro u v eq
   cases eq
   exact ⟨left,right⟩
@@ -92,14 +93,15 @@ theorem initialContext : Produces "execution_ctx_initial" [.t_bool] .t_execution
   apply unary r186
   intro x h ok _
   obtain ⟨b,rfl⟩ := h ok
-  exact ⟨rootLex,rootLex,pre "prealloc_global",b,rfl⟩
+  exact ⟨rootLex,rootLex,Objects.Value.object 21,b,rfl⟩
 
 theorem sameContext : Produces "execution_ctx_intro_same"
     [.seq .t_env_loc,.t_value,.t_bool] .t_execution_ctx := by
   apply typedTriple r187
-  intro l v x _ _ h _ _ ok _
+  intro l v x _ val h _ good ok _
+  obtain ⟨raw,rfl⟩ := val good
   obtain ⟨b,rfl⟩ := h ok
-  exact ⟨l,l,v,b,rfl⟩
+  exact ⟨l,l,raw,b,rfl⟩
 
 theorem lexical : Produces "execution_ctx_with_lex" [.t_execution_ctx,.seq .t_env_loc]
     .t_execution_ctx := by

@@ -43,15 +43,14 @@ theorem propertyFlag (s l a : T) (u : List Nat) :
   rw [h]
   exact boolean b
 
-theorem partialBoolean (x : T) :
-    Stable .t_bool ((compute {} "convert_value_to_boolean" [x]).getD (.fault "convert_value_to_boolean")) := by
-  cases x with
-  | val v =>
-    cases v with
-    | primitive d => exact boolean d.truth
-    | object i => exact boolean true
-    | symbol i => exact fault _ _
-  | _ => exact fault _ _
+theorem partialBoolean : Produces "convert_value_to_boolean" [.t_value] .t_bool := by
+  apply unary r154
+  intro x layout ok
+  obtain ⟨v,rfl⟩ := layout ok
+  cases v with
+  | primitive d => exact boolean d.truth
+  | object i => exact boolean true
+  | symbol i => exact fault _ _
 
 theorem writableOption (f : Properties.Fields) : Stable (.opt .t_bool) (opt flag f.writable) := by
   cases read : f.writable with
@@ -216,45 +215,24 @@ theorem flagFuncbodyIsStrict : Produces "funcbody_is_strict" [.t_funcbody] .t_bo
 theorem flagObjectProperty : Produces "object_property"
     [.t_state, .t_object_loc, .t_string, (.opt .t_attributes)] .t_bool := by
   apply assembled r356
-  intro x0 _ _ x1 _ _ x2 _ _ x3 _ _
-  cases x2 with
-  | val v =>
-    cases v with
-    | primitive d =>
-      cases d with
-      | text u => exact propertyFlag x0 x1 x3 u
-      | _ => exact fault _ _
-    | _ => exact fault _ _
-  | _ => exact fault _ _
+  intro s _ _ l _ _ t name ok x _ _
+  obtain ⟨u,rfl⟩ := name ok
+  exact propertyFlag s l x u
 
 theorem flagObjectRemProperty : Produces "object_rem_property"
     [.t_state, .t_object_loc, .t_string, .t_state] .t_bool := by
   apply assembled r360
-  intro x0 _ _ x1 _ _ x2 _ _ x3 _ _
-  cases x2 with
-  | val v =>
-    cases v with
-    | primitive d =>
-      cases d with
-      | text u => exact boolean _
-      | _ => exact fault _ _
-    | _ => exact fault _ _
-  | _ => exact fault _ _
+  intro s _ _ l _ _ t name ok x _ _
+  obtain ⟨u,rfl⟩ := name ok
+  exact boolean _
 
 theorem flagObjectSetProperty : Produces "object_set_property"
     [.t_state, .t_object_loc, .t_string, .t_attributes, .t_state] .t_bool := by
   apply assembled r364
-  intro x0 _ _ x1 _ _ x2 _ _ x3 h3 ok3 x4 _ _
-  obtain ⟨a,rfl⟩ := h3 ok3
-  cases x2 with
-  | val v =>
-    cases v with
-    | primitive d =>
-      cases d with
-      | text u => exact boolean _
-      | _ => exact fault _ _
-    | _ => exact fault _ _
-  | _ => exact fault _ _
+  intro s _ _ l _ _ t name ok a attr ha x _ _
+  obtain ⟨v,rfl⟩ := attr ha
+  obtain ⟨u,rfl⟩ := name ok
+  exact boolean _
 
 theorem flagProgIntroStrictness : Produces "prog_intro_strictness" [.t_prog] .t_bool := by
   apply assembled r446
@@ -271,7 +249,7 @@ theorem flagRefStrict : Produces "ref_strict" [.t_ref] .t_bool := by
 theorem flagObjectExtensible : Produces "object_extensible_" [.t_object] .t_bool := by
   apply assembled r338
   intro x0 h0 ok0
-  obtain ⟨a,c,m,rfl⟩ := h0 ok0
+  obtain ⟨a,c,m,rfl,_⟩ := h0 ok0
   exact boolean _
 
 end JsProof.JSCert.Typed.Stored

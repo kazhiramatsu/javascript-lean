@@ -488,9 +488,11 @@ HEADER = [f"namespace {NS}", "open Concrete Objects Values",
           "set_option maxRecDepth 16000", "set_option maxHeartbeats 4000000"]
 CHUNK = 360
 TYPED_UNITS = (
-    "JSiteTypedLayout", "JSiteTypedProgram", "JSiteTypedShape", "JSiteTypedSteps", "JSiteTypedFields",
+    "JSiteTypedLayout", "JSiteTypedScan", "JSiteTypedAnnotate",
+    "JSiteTypedProgram", "JSiteTypedShape", "JSiteTypedSteps", "JSiteTypedFields",
     "JSiteTypedNumbers", "JSiteTypedObjects", "JSiteTypedState", "JSiteTypedAddress",
-    "JSiteTypedDeclarations", "JSiteTypedFlags", "JSiteTyped", "JSiteTypedRecord", "JSiteTypedReads",
+    "JSiteTypedDeclarations", "JSiteTypedFlags", "JSiteTypedTree", "JSiteTypedStatements",
+    "JSiteTypedStrings", "JSiteTypedValues", "JSiteTyped", "JSiteTypedRecord", "JSiteTypedReads",
 )
 SIDE_UNITS = {
     "JSiteCallerAudit": ("CallerSite", ("JSiteCaller", "JSiteCallerExamples")),
@@ -643,6 +645,11 @@ def modules(uniques):
             positions[name] = title, len(sources[title]) + 1
             sources[title] += ["theorem " + name + statement + " :=", "  " + proof]
         sources[title].append("end " + NS)
+    # Do not send an empty audit to the axiom checker. When the
+    # representation cases are all subsumed by stronger certificates
+    # the CSV below still records their (empty) remainder.
+    if not names["JSiteRepresentationAudit"]:
+        del names["JSiteRepresentationAudit"]
     for audit, qualified in names.items():
         if audit not in sources:
             sources[audit] = ["import " + title for title in sorted({
@@ -664,6 +671,23 @@ def modules(uniques):
     return files, positions, names
 
 
+CALL_COLUMNS = (*calls.KEY, "slot", "function", "symbol", "domain", "goal")
+PROVED_COLUMNS = (*CALL_COLUMNS, "basis", "assumptions", "module", "lean_line", "proof", "status")
+
+
+def empty_index(name):
+    """An empty tier has a stable schema and cannot hide surplus rows."""
+    calls.require(Path(name).name == "sites-representation.csv", f"unexpected empty ledger: {name}")
+    return (",".join(PROVED_COLUMNS) + "\n").encode("ascii")
+
+
+def compare_index(name, rows):
+    if rows:
+        calls.compare(name, rows)
+    else:
+        calls.require(empty_index(name) == Path(name).read_bytes(), f"{name}: expected header only")
+
+
 def tables(rows, selected, positions):
     local, conditional, remaining, represented = [], [], [], []
     entry = []
@@ -675,7 +699,7 @@ def tables(rows, selected, positions):
             tally["Original"] += 1
             continue
         k = key(site)
-        row = {item: site[item] for item in (*calls.KEY, "slot", "function", "symbol", "domain", "goal")}
+        row = {item: site[item] for item in CALL_COLUMNS}
         if k not in selected:
             tally["Open"] += 1
             remaining.append({**row, "status": "open"})
@@ -757,7 +781,7 @@ def check(audit=None):
     for name, source in sources.items():
         calls.require(Path(name).read_text() == source, f"stale proof source {name}")
     for name, rows in indexes.items():
-        calls.compare(name, rows)
+        compare_index(name, rows)
     if audit is not None:
         for module, names in audits.items():
             actual = audit(module + ".log")
@@ -816,7 +840,10 @@ def main():
         for name, source in sources.items():
             Path(name).write_text(source)
         for name, rows in indexes.items():
-            calls.save(name, rows)
+            if rows:
+                calls.save(name, rows)
+            else:
+                Path(name).write_bytes(empty_index(name))
     for name, rows in indexes.items():
         print(name, len(rows), Counter(r.get("basis") for r in rows if "basis" in r))
 

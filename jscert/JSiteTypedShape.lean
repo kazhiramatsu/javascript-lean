@@ -13,13 +13,21 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 5000000
 set_option backward.match.sparseCases false
 
-/-- Lists of values have their own layout theorem. No assumption on
-the representations of arbitrary value-typed terms is needed. -/
-def valueList : Ty → Bool
-  | .t_value => true
+def branchSort : Ty → Bool
+  | .t_expr | .t_stat | .t_switchbody | .t_switchclause | .t_propbody
+  | .t_label | .t_unary_op | .t_binary_op => true
   | _ => false
 
+def treeSort : Ty → Bool
+  | .opt a | .seq a => treeSort a
+  | .pair a b => treeSort a && treeSort b
+  | .t_string | .t_number | .t_literal | .t_propname | .t_funcbody => true
+  | t => branchSort t
+
 def tracked : Ty → Bool
+  | .t_string | .t_prim | .t_value | .t_propname => true
+  | .t_expr | .t_stat | .t_switchbody | .t_switchclause | .t_propbody
+  | .t_label | .t_unary_op | .t_binary_op => true
   | .t_bool | .t_preftype | .predicate _ => true
   | .t_prog | .t_element | .t_funcbody | .t_funcdecl | .t_literal => true
   | .t_state | .t_object | .t_execution_ctx | .t_env_record => true
@@ -27,18 +35,26 @@ def tracked : Ty → Bool
   | .t_int | .t_number | .t_unary | .t_math | .t_bits | .t_specfn | .t_conv => true
   | .t_ref | .t_res | .t_descriptor | .t_attributes | .t_attributes_data | .t_attributes_accessor => true
   | .opt a => tracked a
-  | .seq a => tracked a || valueList a
+  | .seq a => tracked a
   | .pair a b => tracked a || tracked b
   | _ => false
 
 def Stable : Ty → T → Prop
   | .seq a, x =>
-      ((tracked a || valueList a) = true → x.ok = true → ∃ ys, x = ls ys) ∧
+      (tracked a = true → x.ok = true → ∃ ys, x = ls ys) ∧
       ∀ y ∈ x.args, Stable a y
   | .opt a, x =>
       (tracked a = true → x.ok = true → x = absent ∨ ∃ y, x = present y) ∧
       ∀ y ∈ x.args, Stable a y
-  | .pair a b, x => ∀ y z, x = pair y z → Stable a y ∧ Stable b z
+  | .pair a b, x =>
+      ((tracked a || tracked b) = true → x.ok = true → ∃ y z, x = pair y z) ∧
+      ∀ y z, x = pair y z → Stable a y ∧ Stable b z
+  | .t_value, x => x.ok = true → ∃ v, x = .val v
+  | .t_prim, x => x.ok = true → ∃ d, x = .val (.primitive d)
+  | .t_string, x => x.ok = true → Textual x
+  | .t_propname, x => x.ok = true → Scanned x ∧ ∃ d, x.atN 0 = .val (.primitive d)
+  | .t_expr, x | .t_stat, x | .t_switchbody, x | .t_switchclause, x | .t_propbody, x
+  | .t_label, x | .t_unary_op, x | .t_binary_op, x => x.ok = true → Scanned x
   | .t_bool, x => x.ok = true → ∃ b, x = flag b
   | .t_preftype, x => x.ok = true → x = atom "preftype_string" ∨ x = atom "preftype_number"
   | .predicate _, x => x.ok = true → ∃ v, x = .node "eqSection" [v]
@@ -46,10 +62,11 @@ def Stable : Ty → T → Prop
   | .t_element, x => x.ok = true → Item x
   | .t_funcbody, x => x.ok = true → Body x
   | .t_funcdecl, x => x.ok = true → Declaration x
-  | .t_literal, x => x.ok = true → x = atom "literal_null" ∨ x.args.length = 1
+  | .t_literal, x => x.ok = true → x = atom "literal_null" ∨
+      ∃ k d, x = .node k [.val (.primitive d)] ∧ Plain k = true
   | .t_state, x => Frame x
   | .t_object, x => x.ok = true → Record x
-  | .t_execution_ctx, x => x.ok = true → ∃ l v t b, x = ctx l v t (flag b)
+  | .t_execution_ctx, x => x.ok = true → ∃ l v t b, x = ctx l v (.val t) (flag b)
   | .t_env_record, x => EnvEntry x
   | .t_object_loc, x | .t_prealloc, x => x.ok = true → Address x
   | .t_native_error, x => x.ok = true → ∃ k, x = atom k ∧
@@ -61,7 +78,7 @@ def Stable : Ty → T → Prop
   | .t_math, x => x.ok = true → x.tag ∈ "JsNumber.add" :: maths
   | .t_bits, x => x.ok = true → x.tag ∈ bitFns ++ shifts
   | .t_conv, x | .t_specfn, x => x.ok = true → ∃ k, x = atom k ∧ k ∈ unaryFns
-  | .t_ref, x => x.ok = true → ∃ a b c, x = .node "ref" [a,b,flag c]
+  | .t_ref, x => x.ok = true → ∃ a b c, x = .node "ref" [a,units b,flag c]
   | .t_res, x => x.ok = true → ∃ a b c, x = .node "res" [a,b,c]
   | .t_descriptor, x => x.ok = true → ∃ f, x = .fields f
   | .t_attributes, x => x.ok = true → ∃ d, x = .attr d
@@ -84,12 +101,13 @@ theorem irrelevant (h : tracked a = false) : Stable a x := by
     have off : tracked t = false := h
     exact ⟨fun no => False.elim (Bool.false_ne_true (off.symm.trans no)), fun _ _ => ih off⟩
   case seq t ih =>
-    have bad : (tracked t || valueList t) = false := h
-    have off : tracked t = false ∧ valueList t = false := by simpa using bad
-    exact ⟨fun no => False.elim (Bool.false_ne_true (bad.symm.trans no)), fun _ _ => ih off.1⟩
+    have bad : tracked t = false := h
+    exact ⟨fun no => False.elim (Bool.false_ne_true (bad.symm.trans no)), fun _ _ => ih bad⟩
   case pair u v left right =>
     have e : tracked u = false ∧ tracked v = false := by simpa [tracked] using h
-    exact fun _ _ _ => ⟨left e.1, right e.2⟩
+    have off : (tracked u || tracked v) = false := h
+    exact ⟨fun no => False.elim (Bool.false_ne_true (off.symm.trans no)),
+      fun _ _ _ => ⟨left e.1, right e.2⟩⟩
 
 theorem unrelated (h : tracked a = false) : Produces k ts a :=
   fun _ => irrelevant h
@@ -140,6 +158,7 @@ theorem pairRule : Produces "," [a,b] (.pair a b) := by
     | cons hy rest =>
       cases rest
       apply stored (xs:=[_,_]) r42
+      refine ⟨fun _ _ => ⟨_,_,rfl⟩,?_⟩
       intro u v eq
       cases eq
       exact ⟨hx,hy⟩
@@ -205,7 +224,7 @@ theorem snocRule : Produces "&" [.seq a,a] (.seq a) := by
 theorem appendRule (r : route k 2 = some (k,2,"compute"))
     (eval : ∀ u v, compute {} k [ls u, ls v] = some (ls (u ++ v))) :
     Produces k [.seq a,.seq a] (.seq a) := by
-  cases tr : tracked a || valueList a with
+  cases tr : tracked a with
   | false => exact unrelated (by simpa [tracked] using tr)
   | true =>
     intro _ h

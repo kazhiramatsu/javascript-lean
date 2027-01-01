@@ -159,8 +159,6 @@ red_expr_array_add_length_4,0,conclusion,3,explicit,0,input,expr_array_add_lengt
 red_expr_object,0,conclusion,3,explicit,0,input,expr_object_1,expr_object,clean,Safe (@F.expr_object_1 v2),open
 red_expr_object_0,0,conclusion,3,explicit,0,input,expr_object_0_2,expr_object_0,clean,Safe (@F.expr_object_0_2 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v3)))) v4),open
 red_expr_object_1_nil,0,conclusion,3,explicit,0,input,expr_object_1_2,expr_object_1,clean,Safe (@F.expr_object_1_2 v2 (@F.nil_0 (.pair .t_propname .t_propbody))),open
-red_expr_object_1_cons,1,guard,2,explicit,0,condition,string_of_propname_1,string_of_propname,shape,Safe (@F.string_of_propname_1 v4),open
-red_expr_object_1_cons,2,child,3,explicit,0,input,expr_object_2_4,expr_object_2,clean,Safe (@F.expr_object_2_4 v3 v2 v5 v6),open
 red_expr_object_1_cons,0,conclusion,3,explicit,0,input,expr_object_1_2,expr_object_1,clean,Safe (@F.expr_object_1_2 v3 (@F.sym47 (.pair .t_propname .t_propbody) (@F.sym42 .t_propname .t_propbody v4 v5) v6)),open
 red_expr_object_2_val,0,conclusion,3,explicit,0,input,expr_object_2_4,expr_object_2,clean,Safe (@F.expr_object_2_4 v3 v4 (@F.propbody_val_1 v2) v5),open
 red_expr_object_3_val,0,conclusion,3,explicit,0,input,expr_object_3_val_4,expr_object_3_val,clean,Safe (@F.expr_object_3_val_4 v3 v4 (@F.ret_2 .t_value v0 v6) v8),open
@@ -246,13 +244,7 @@ red_expr_binary_op_1,0,conclusion,3,explicit,0,input,expr_binary_op_1_3,expr_bin
 red_expr_binary_op_2,0,conclusion,3,explicit,0,input,expr_binary_op_2_3,expr_binary_op_2,clean,Safe (@F.expr_binary_op_2_3 v3 v4 (@F.ret_2 .t_value v1 v5)),open
 red_expr_binary_op_add,0,conclusion,3,explicit,0,input,expr_binary_op_3_3,expr_binary_op_3,clean,Safe (@F.expr_binary_op_3_3 (@F.binary_op_add_0) v2 v3),open
 red_expr_binary_op_add_1_string,0,conclusion,3,explicit,0,input,expr_binary_op_add_1_1,expr_binary_op_add_1,clean,Safe (@F.expr_binary_op_add_1_1 (@F.ret_2 (.pair .t_value .t_value) v1 (@F.sym42 .t_value .t_value v3 v4))),open
-red_expr_binary_op_add_string_1,1,guard,2,explicit,0,condition,String_append_2,String.append,shape,Safe (@F.String_append_2 v3 v4),open
 red_expr_binary_op_add_string_1,0,conclusion,3,explicit,0,input,expr_binary_op_add_string_1_1,expr_binary_op_add_string_1,clean,Safe (@F.expr_binary_op_add_string_1_1 (@F.ret_2 (.pair .t_value .t_value) v1 (@F.sym42 .t_value .t_value (@F.value_prim_1 (@F.prim_string_1 v3)) (@F.value_prim_1 (@F.prim_string_1 v4))))),open
-red_expr_binary_op_add_string_1,0,conclusion,4,explicit,0,result,out_ter_2,out_ter,clean,Safe (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v5))))),open
-red_expr_binary_op_add_string_1,0,conclusion,4.2,implicit,1,result,prim_string_1,prim_string,clean,Safe (@F.prim_string_1 v5),open
-red_expr_binary_op_add_string_1,0,conclusion,4.2,implicit,2,result,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_string_1 v5)),open
-red_expr_binary_op_add_string_1,0,conclusion,4.2,implicit,3,result,resvalue_value_1,resvalue_value,clean,Safe (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v5))),open
-red_expr_binary_op_add_string_1,0,conclusion,4.2,implicit,4,result,res_normal_1,res_normal,clean,Safe (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v5)))),open
 red_expr_binary_op_add_1_number,0,conclusion,3,explicit,0,input,expr_binary_op_add_1_1,expr_binary_op_add_1,clean,Safe (@F.expr_binary_op_add_1_1 (@F.ret_2 (.pair .t_value .t_value) v1 (@F.sym42 .t_value .t_value v3 v4))),open
 red_expr_puremath_op,1,guard,1,explicit,0,condition,puremath_op_2,puremath_op,clean,Safe (@F.puremath_op_2 v2 v3),open
 red_expr_puremath_op,0,conclusion,3,explicit,0,input,expr_binary_op_3_3,expr_binary_op_3,clean,Safe (@F.expr_binary_op_3_3 v2 v4 v5),open
@@ -265,12 +257,7 @@ red_expr_inequality_op,1,guard,1,explicit,0,condition,inequality_op_3,inequality
 red_expr_inequality_op,0,conclusion,3,explicit,0,input,expr_binary_op_3_3,expr_binary_op_3,clean,Safe (@F.expr_binary_op_3_3 v4 v2 v3),open
 red_expr_inequality_op_1,0,conclusion,3,explicit,0,input,expr_inequality_op_1_4,expr_inequality_op_1,clean,Safe (@F.expr_inequality_op_1_4 v4 v5 v2 v3),open
 red_expr_inequality_op_2,1,guard,1,explicit,0,condition,sym42,",",clean,Safe (@F.sym42 .t_prim .t_prim v5 v6),open
-red_expr_inequality_op_2,2,guard,2,explicit,0,condition,inequality_test_primitive_2,inequality_test_primitive,shape,Safe (@F.inequality_test_primitive_2 v5 v6),open
 red_expr_inequality_op_2,0,conclusion,3,explicit,0,input,expr_inequality_op_2_3,expr_inequality_op_2,clean,Safe (@F.expr_inequality_op_2_3 v9 v10 (@F.ret_2 (.pair .t_value .t_value) v1 (@F.sym42 .t_value .t_value (@F.value_prim_1 v3) (@F.value_prim_1 v4)))),open
-red_expr_inequality_op_2,0,conclusion,4,explicit,0,result,out_ter_2,out_ter,clean,Safe (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 v8)))),open
-red_expr_inequality_op_2,0,conclusion,4.2,implicit,1,result,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 v8),open
-red_expr_inequality_op_2,0,conclusion,4.2,implicit,2,result,resvalue_value_1,resvalue_value,clean,Safe (@F.resvalue_value_1 (@F.value_prim_1 v8)),open
-red_expr_inequality_op_2,0,conclusion,4.2,implicit,3,result,res_normal_1,res_normal,clean,Safe (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 v8))),open
 red_expr_binary_op_instanceof_non_object,0,conclusion,3,explicit,0,input,expr_binary_op_3_3,expr_binary_op_3,clean,Safe (@F.expr_binary_op_3_3 (@F.binary_op_instanceof_0) v2 v3),open
 red_expr_binary_op_instanceof_non_instance,0,conclusion,3,explicit,0,input,expr_binary_op_3_3,expr_binary_op_3,clean,Safe (@F.expr_binary_op_3_3 (@F.binary_op_instanceof_0) v2 (@F.value_object_1 v3)),open
 red_expr_binary_op_instanceof_normal,0,conclusion,3,explicit,0,input,expr_binary_op_3_3,expr_binary_op_3,clean,Safe (@F.expr_binary_op_3_3 (@F.binary_op_instanceof_0) v2 (@F.value_object_1 v3)),open
@@ -317,48 +304,18 @@ red_spec_prim_new_object_number,1,guard,1,explicit,0,condition,sym42,",",clean,S
 red_spec_prim_new_object_number,0,conclusion,3,explicit,0,input,spec_prim_new_object_1,spec_prim_new_object,clean,Safe (@F.spec_prim_new_object_1 (@F.prim_number_1 v2)),open
 red_spec_prim_new_object_string,1,guard,1,explicit,0,condition,sym42,",",clean,Safe (@F.sym42 .t_object_loc .t_state v5 v3),open
 red_spec_prim_new_object_string,2,guard,1,explicit,0,condition,object_set_property_5,object_set_property,shape,Safe (@F.object_set_property_5 v3 v5 (@F.lit27) (@F.attributes_data_of_1 (@F.attributes_data_intro_constant_1 (@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v2)))))) v4),open
-red_spec_prim_new_object_string,2,guard,1.4,explicit,0,condition,attributes_data_intro_constant_1,attributes_data_intro_constant,shape,Safe (@F.attributes_data_intro_constant_1 (@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v2))))),open
-red_spec_prim_new_object_string,2,guard,1.4,implicit,1,condition,attributes_data_of_1,attributes_data_of,clean,Safe (@F.attributes_data_of_1 (@F.attributes_data_intro_constant_1 (@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v2)))))),open
-red_spec_prim_new_object_string,2,guard,1.4.1,explicit,0,condition,JsNumber_of_int_1,JsNumber.of_int,shape,Safe (@F.JsNumber_of_int_1 (@F.String_length_1 v2)),open
-red_spec_prim_new_object_string,2,guard,1.4.1,implicit,1,condition,prim_number_1,prim_number,clean,Safe (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v2))),open
-red_spec_prim_new_object_string,2,guard,1.4.1,implicit,2,condition,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v2)))),open
-red_spec_prim_new_object_string,2,guard,1.4.1.1,explicit,0,condition,String_length_1,String.length,shape,Safe (@F.String_length_1 v2),open
 red_spec_prim_new_object_string,0,conclusion,3,explicit,0,input,spec_prim_new_object_1,spec_prim_new_object,clean,Safe (@F.spec_prim_new_object_1 (@F.prim_string_1 v2)),open
 red_spec_to_primitive_pref_prim,0,conclusion,3,explicit,0,input,spec_to_primitive_2,spec_to_primitive,clean,Safe (@F.spec_to_primitive_2 (@F.value_prim_1 v2) v3),open
 red_spec_to_primitive_pref_object,0,conclusion,3,explicit,0,input,spec_to_primitive_2,spec_to_primitive,clean,Safe (@F.spec_to_primitive_2 (@F.value_object_1 v2) v3),open
 red_spec_to_boolean,0,conclusion,3,explicit,0,input,spec_to_boolean_1,spec_to_boolean,clean,Safe (@F.spec_to_boolean_1 v2),open
-red_spec_to_number_prim,1,guard,2,explicit,0,condition,convert_prim_to_number_1,convert_prim_to_number,shape,Safe (@F.convert_prim_to_number_1 v2),open
 red_spec_to_number_prim,0,conclusion,3,explicit,0,input,spec_to_number_1,spec_to_number,clean,Safe (@F.spec_to_number_1 (@F.value_prim_1 v2)),open
-red_spec_to_number_prim,0,conclusion,4,explicit,0,result,out_ter_2,out_ter,clean,Safe (@F.out_ter_2 v0 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_number_1 v3))))),open
-red_spec_to_number_prim,0,conclusion,4.2,implicit,1,result,prim_number_1,prim_number,clean,Safe (@F.prim_number_1 v3),open
-red_spec_to_number_prim,0,conclusion,4.2,implicit,2,result,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_number_1 v3)),open
-red_spec_to_number_prim,0,conclusion,4.2,implicit,3,result,resvalue_value_1,resvalue_value,clean,Safe (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_number_1 v3))),open
-red_spec_to_number_prim,0,conclusion,4.2,implicit,4,result,res_normal_1,res_normal,clean,Safe (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_number_1 v3)))),open
 red_spec_to_number_object,0,conclusion,3,explicit,0,input,spec_to_number_1,spec_to_number,clean,Safe (@F.spec_to_number_1 (@F.value_object_1 v2)),open
-red_spec_to_number_1,1,guard,2,explicit,0,condition,convert_prim_to_number_1,convert_prim_to_number,shape,Safe (@F.convert_prim_to_number_1 v3),open
 red_spec_to_number_1,0,conclusion,3,explicit,0,input,spec_to_number_1_1,spec_to_number_1,clean,Safe (@F.spec_to_number_1_1 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 v3))))),open
-red_spec_to_number_1,0,conclusion,4,explicit,0,result,out_ter_2,out_ter,clean,Safe (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_number_1 v4))))),open
-red_spec_to_number_1,0,conclusion,4.2,implicit,1,result,prim_number_1,prim_number,clean,Safe (@F.prim_number_1 v4),open
-red_spec_to_number_1,0,conclusion,4.2,implicit,2,result,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_number_1 v4)),open
-red_spec_to_number_1,0,conclusion,4.2,implicit,3,result,resvalue_value_1,resvalue_value,clean,Safe (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_number_1 v4))),open
-red_spec_to_number_1,0,conclusion,4.2,implicit,4,result,res_normal_1,res_normal,clean,Safe (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_number_1 v4)))),open
 red_spec_to_integer,0,conclusion,3,explicit,0,input,spec_to_integer_1,spec_to_integer,clean,Safe (@F.spec_to_integer_1 v2),open
 red_spec_to_integer_1,0,conclusion,3,explicit,0,input,spec_to_integer_1_1,spec_to_integer_1,clean,Safe (@F.spec_to_integer_1_1 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_number_1 v3)))))),open
-red_spec_to_string_prim,1,guard,2,explicit,0,condition,convert_prim_to_string_1,convert_prim_to_string,shape,Safe (@F.convert_prim_to_string_1 v2),open
 red_spec_to_string_prim,0,conclusion,3,explicit,0,input,spec_to_string_1,spec_to_string,clean,Safe (@F.spec_to_string_1 (@F.value_prim_1 v2)),open
-red_spec_to_string_prim,0,conclusion,4,explicit,0,result,out_ter_2,out_ter,clean,Safe (@F.out_ter_2 v0 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v3))))),open
-red_spec_to_string_prim,0,conclusion,4.2,implicit,1,result,prim_string_1,prim_string,clean,Safe (@F.prim_string_1 v3),open
-red_spec_to_string_prim,0,conclusion,4.2,implicit,2,result,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_string_1 v3)),open
-red_spec_to_string_prim,0,conclusion,4.2,implicit,3,result,resvalue_value_1,resvalue_value,clean,Safe (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v3))),open
-red_spec_to_string_prim,0,conclusion,4.2,implicit,4,result,res_normal_1,res_normal,clean,Safe (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v3)))),open
 red_spec_to_string_object,0,conclusion,3,explicit,0,input,spec_to_string_1,spec_to_string,clean,Safe (@F.spec_to_string_1 (@F.value_object_1 v2)),open
-red_spec_to_string_1,1,guard,2,explicit,0,condition,convert_prim_to_string_1,convert_prim_to_string,shape,Safe (@F.convert_prim_to_string_1 v3),open
 red_spec_to_string_1,0,conclusion,3,explicit,0,input,spec_to_string_1_1,spec_to_string_1,clean,Safe (@F.spec_to_string_1_1 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 v3))))),open
-red_spec_to_string_1,0,conclusion,4,explicit,0,result,out_ter_2,out_ter,clean,Safe (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4))))),open
-red_spec_to_string_1,0,conclusion,4.2,implicit,1,result,prim_string_1,prim_string,clean,Safe (@F.prim_string_1 v4),open
-red_spec_to_string_1,0,conclusion,4.2,implicit,2,result,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_string_1 v4)),open
-red_spec_to_string_1,0,conclusion,4.2,implicit,3,result,resvalue_value_1,resvalue_value,clean,Safe (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4))),open
-red_spec_to_string_1,0,conclusion,4.2,implicit,4,result,res_normal_1,res_normal,clean,Safe (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4)))),open
 red_spec_to_object_undef_or_null,0,conclusion,3,explicit,0,input,spec_to_object_1,spec_to_object,clean,Safe (@F.spec_to_object_1 v2),open
 red_spec_to_object_prim,0,conclusion,3,explicit,0,input,spec_to_object_1,spec_to_object,clean,Safe (@F.spec_to_object_1 (@F.value_prim_1 v2)),open
 red_spec_to_object_object,0,conclusion,3,explicit,0,input,spec_to_object_1,spec_to_object,clean,Safe (@F.spec_to_object_1 (@F.value_object_1 v2)),open
@@ -647,8 +604,6 @@ red_spec_binding_inst_5,0,conclusion,3,explicit,0,input,spec_binding_inst_5_7,sp
 red_spec_binding_inst_6_arguments,0,conclusion,3,explicit,0,input,spec_binding_inst_6_8,spec_binding_inst_6,clean,Safe (@F.spec_binding_inst_6_8 (@F.codetype_func_0) (@F.Some_1 .t_object_loc v5) v6 v7 v8 v9 v1 (@F.out_ter_2 v3 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.false_0))))))),open
 red_spec_binding_inst_7,0,conclusion,3,explicit,0,input,spec_binding_inst_7_4,spec_binding_inst_7,clean,Safe (@F.spec_binding_inst_7_4 v3 v4 v5 (@F.out_void_1 v1)),open
 red_spec_binding_inst_6_no_arguments,0,conclusion,3,explicit,0,input,spec_binding_inst_6_8,spec_binding_inst_6,clean,Safe (@F.spec_binding_inst_6_8 v4 v5 v6 v7 v8 v9 v0 (@F.out_ter_2 v2 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 v10)))))),open
-red_spec_binding_inst_8,1,child,3,explicit,0,input,spec_binding_inst_var_decls_4,spec_binding_inst_var_decls,clean,Safe (@F.spec_binding_inst_var_decls_4 v1 (@F.prog_vardecl_1 v4) v5 (@F.prog_intro_strictness_1 v4)),open
-red_spec_binding_inst_8,1,child,3.2,explicit,0,input,prog_vardecl_1,prog_vardecl,shape,Safe (@F.prog_vardecl_1 v4),open
 red_spec_binding_inst_8,0,conclusion,3,explicit,0,input,spec_binding_inst_8_3,spec_binding_inst_8,clean,Safe (@F.spec_binding_inst_8_3 v4 v5 v1),open
 red_spec_make_arg_getter,0,conclusion,3,explicit,0,input,spec_make_arg_getter_2,spec_make_arg_getter,clean,Safe (@F.spec_make_arg_getter_2 v4 v5),open
 red_spec_make_arg_setter,0,conclusion,3,explicit,0,input,spec_make_arg_setter_2,spec_make_arg_setter,clean,Safe (@F.spec_make_arg_setter_2 v5 v6),open
@@ -683,11 +638,6 @@ red_spec_arguments_object_map,0,conclusion,3,explicit,0,input,spec_arguments_obj
 red_spec_arguments_object_map_1,0,conclusion,3,explicit,0,input,spec_arguments_object_map_1_6,spec_arguments_object_map_1,clean,Safe (@F.spec_arguments_object_map_1_6 v3 v4 v5 v6 v7 (@F.out_ter_2 v0 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v8))))),open
 red_spec_arguments_object_map_2_negative,0,conclusion,3,explicit,0,input,spec_arguments_object_map_2_8,spec_arguments_object_map_2,clean,Safe (@F.spec_arguments_object_map_2_8 v2 v3 v4 v5 v6 v7 v8 v9),open
 red_spec_arguments_object_map_2_positive,1,guard,1,explicit,0,condition,ZNth_3,ZNth,shape,Safe (@F.ZNth_3 .t_value v11 v6 v12),open
-red_spec_arguments_object_map_2_positive,2,guard,2,explicit,0,condition,attributes_data_intro_all_true_1,attributes_data_intro_all_true,shape,Safe (@F.attributes_data_intro_all_true_1 v12),open
-red_spec_arguments_object_map_2_positive,2,guard,2,implicit,1,condition,attributes_data_of_1,attributes_data_of,clean,Safe (@F.attributes_data_of_1 (@F.attributes_data_intro_all_true_1 v12)),open
-red_spec_arguments_object_map_2_positive,3,child,3,explicit,0,input,spec_object_define_own_prop_4,spec_object_define_own_prop,clean,Safe (@F.spec_object_define_own_prop_4 v4 (@F.convert_prim_to_string_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 v11))) (@F.descriptor_of_attributes_1 v0) (@F.false_0)),open
-red_spec_arguments_object_map_2_positive,3,child,3.3,implicit,1,input,descriptor_of_attributes_1,descriptor_of_attributes,shape,Safe (@F.descriptor_of_attributes_1 v0),open
-red_spec_arguments_object_map_2_positive,4,child,3,explicit,0,input,spec_arguments_object_map_3_9,spec_arguments_object_map_3,clean,Safe (@F.spec_arguments_object_map_3_9 v4 v5 v6 v7 v8 v9 v10 v11 v1),open
 red_spec_arguments_object_map_2_positive,0,conclusion,3,explicit,0,input,spec_arguments_object_map_2_8,spec_arguments_object_map_2,clean,Safe (@F.spec_arguments_object_map_2_8 v4 v5 v6 v7 v8 v9 v10 v11),open
 red_spec_arguments_object_map_3_next,0,conclusion,3,explicit,0,input,spec_arguments_object_map_3_9,spec_arguments_object_map_3,clean,Safe (@F.spec_arguments_object_map_3_9 v2 v3 v4 v5 v6 v7 v8 v9 (@F.out_ter_2 v10 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 v11)))))),open
 red_spec_arguments_object_map_3_cont_next,1,guard,1,explicit,0,condition,ZNth_3,ZNth,shape,Safe (@F.ZNth_3 .t_string v10 v4 v0),open
@@ -736,24 +686,9 @@ red_spec_function_construct_2,0,conclusion,3,explicit,0,input,spec_construct_def
 red_spec_create_new_function_in,0,conclusion,3,explicit,0,input,spec_create_new_function_in_3,spec_create_new_function_in,clean,Safe (@F.spec_create_new_function_in_3 v1 v2 v3),open
 red_spec_from_descriptor_undef,0,conclusion,3,explicit,0,input,spec_from_descriptor_1,spec_from_descriptor,clean,Safe (@F.spec_from_descriptor_1 (@F.ret_2 .t_full_descriptor v1 (@F.full_descriptor_undef_0))),open
 red_spec_from_descriptor_some,0,conclusion,3,explicit,0,input,spec_from_descriptor_1,spec_from_descriptor,clean,Safe (@F.spec_from_descriptor_1 (@F.ret_2 .t_full_descriptor v1 (@F.full_descriptor_some_1 v3))),open
-red_spec_from_descriptor_1_data,1,guard,2,explicit,0,condition,attributes_data_intro_all_true_1,attributes_data_intro_all_true,shape,Safe (@F.attributes_data_intro_all_true_1 (@F.attributes_data_value_1 v3)),open
-red_spec_from_descriptor_1_data,1,guard,2,implicit,1,condition,attributes_data_of_1,attributes_data_of,clean,Safe (@F.attributes_data_of_1 (@F.attributes_data_intro_all_true_1 (@F.attributes_data_value_1 v3))),open
-red_spec_from_descriptor_1_data,2,child,3,explicit,0,input,spec_object_define_own_prop_4,spec_object_define_own_prop,clean,Safe (@F.spec_object_define_own_prop_4 v5 (@F.lit34) (@F.descriptor_of_attributes_1 v4) (@F.throw_false_0)),open
-red_spec_from_descriptor_1_data,2,child,3.3,explicit,0,input,descriptor_of_attributes_1,descriptor_of_attributes,shape,Safe (@F.descriptor_of_attributes_1 v4),open
-red_spec_from_descriptor_1_data,3,child,3,explicit,0,input,spec_from_descriptor_2_3,spec_from_descriptor_2,clean,Safe (@F.spec_from_descriptor_2_3 v5 v3 v7),open
 red_spec_from_descriptor_1_data,0,conclusion,3,explicit,0,input,spec_from_descriptor_1_2,spec_from_descriptor_1,clean,Safe (@F.spec_from_descriptor_1_2 (@F.attributes_data_of_1 v3) (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v5))))),open
 red_spec_from_descriptor_2_data,0,conclusion,3,explicit,0,input,spec_from_descriptor_2_3,spec_from_descriptor_2,clean,Safe (@F.spec_from_descriptor_2_3 v5 v3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 v6)))))),open
-red_spec_from_descriptor_1_accessor,1,guard,2,explicit,0,condition,attributes_data_intro_all_true_1,attributes_data_intro_all_true,shape,Safe (@F.attributes_data_intro_all_true_1 (@F.attributes_accessor_get_1 v3)),open
-red_spec_from_descriptor_1_accessor,1,guard,2,implicit,1,condition,attributes_data_of_1,attributes_data_of,clean,Safe (@F.attributes_data_of_1 (@F.attributes_data_intro_all_true_1 (@F.attributes_accessor_get_1 v3))),open
-red_spec_from_descriptor_1_accessor,2,child,3,explicit,0,input,spec_object_define_own_prop_4,spec_object_define_own_prop,clean,Safe (@F.spec_object_define_own_prop_4 v5 (@F.lit25) (@F.descriptor_of_attributes_1 v4) (@F.throw_false_0)),open
-red_spec_from_descriptor_1_accessor,2,child,3.3,explicit,0,input,descriptor_of_attributes_1,descriptor_of_attributes,shape,Safe (@F.descriptor_of_attributes_1 v4),open
-red_spec_from_descriptor_1_accessor,3,child,3,explicit,0,input,spec_from_descriptor_3_3,spec_from_descriptor_3,clean,Safe (@F.spec_from_descriptor_3_3 v5 v3 v7),open
 red_spec_from_descriptor_1_accessor,0,conclusion,3,explicit,0,input,spec_from_descriptor_1_2,spec_from_descriptor_1,clean,Safe (@F.spec_from_descriptor_1_2 (@F.attributes_accessor_of_1 v3) (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v5))))),open
-red_spec_from_descriptor_3_accessor,1,guard,2,explicit,0,condition,attributes_data_intro_all_true_1,attributes_data_intro_all_true,shape,Safe (@F.attributes_data_intro_all_true_1 (@F.attributes_accessor_set_1 v3)),open
-red_spec_from_descriptor_3_accessor,1,guard,2,implicit,1,condition,attributes_data_of_1,attributes_data_of,clean,Safe (@F.attributes_data_of_1 (@F.attributes_data_intro_all_true_1 (@F.attributes_accessor_set_1 v3))),open
-red_spec_from_descriptor_3_accessor,2,child,3,explicit,0,input,spec_object_define_own_prop_4,spec_object_define_own_prop,clean,Safe (@F.spec_object_define_own_prop_4 v5 (@F.lit32) (@F.descriptor_of_attributes_1 v4) (@F.throw_false_0)),open
-red_spec_from_descriptor_3_accessor,2,child,3.3,explicit,0,input,descriptor_of_attributes_1,descriptor_of_attributes,shape,Safe (@F.descriptor_of_attributes_1 v4),open
-red_spec_from_descriptor_3_accessor,3,child,3,explicit,0,input,spec_from_descriptor_4_3,spec_from_descriptor_4,clean,Safe (@F.spec_from_descriptor_4_3 v5 (@F.attributes_accessor_of_1 v3) v8),open
 red_spec_from_descriptor_3_accessor,0,conclusion,3,explicit,0,input,spec_from_descriptor_3_3,spec_from_descriptor_3,clean,Safe (@F.spec_from_descriptor_3_3 v5 v3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 v6)))))),open
 red_spec_from_descriptor_4,0,conclusion,3,explicit,0,input,spec_from_descriptor_4_3,spec_from_descriptor_4,clean,Safe (@F.spec_from_descriptor_4_3 v5 v3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 v6)))))),open
 red_spec_from_descriptor_5,0,conclusion,3,explicit,0,input,spec_from_descriptor_5_3,spec_from_descriptor_5,clean,Safe (@F.spec_from_descriptor_5_3 v5 v3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 v6)))))),open
@@ -912,14 +847,7 @@ red_spec_call_object_is_extensible_1_object,0,conclusion,3,explicit,0,input,spec
 red_spec_call_object_proto_to_string,0,conclusion,3,explicit,0,input,spec_call_prealloc_3,spec_call_prealloc,clean,Safe (@F.spec_call_prealloc_3 (@F.prealloc_object_proto_to_string_0) v2 v3),open
 red_spec_call_object_proto_to_string_1_other,0,conclusion,3,explicit,0,input,spec_call_object_proto_to_string_1_1,spec_call_object_proto_to_string_1,clean,Safe (@F.spec_call_object_proto_to_string_1_1 v2),open
 red_spec_call_object_proto_to_string_2,1,guard,1,explicit,0,condition,object_class_3,object_class,clean,Safe (@F.object_class_3 v1 v3 v5),open
-red_spec_call_object_proto_to_string_2,2,guard,2,explicit,0,condition,alt3,++,shape,Safe (@F.alt3 (@F.lit14) (@F.alt3 v5 (@F.lit17))),open
-red_spec_call_object_proto_to_string_2,2,guard,2.2,explicit,0,condition,alt3,++,shape,Safe (@F.alt3 v5 (@F.lit17)),open
 red_spec_call_object_proto_to_string_2,0,conclusion,3,explicit,0,input,spec_call_object_proto_to_string_2_1,spec_call_object_proto_to_string_2,clean,Safe (@F.spec_call_object_proto_to_string_2_1 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v3))))),open
-red_spec_call_object_proto_to_string_2,0,conclusion,4,explicit,0,result,out_ter_2,out_ter,clean,Safe (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4))))),open
-red_spec_call_object_proto_to_string_2,0,conclusion,4.2,implicit,1,result,prim_string_1,prim_string,clean,Safe (@F.prim_string_1 v4),open
-red_spec_call_object_proto_to_string_2,0,conclusion,4.2,implicit,2,result,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_string_1 v4)),open
-red_spec_call_object_proto_to_string_2,0,conclusion,4.2,implicit,3,result,resvalue_value_1,resvalue_value,clean,Safe (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4))),open
-red_spec_call_object_proto_to_string_2,0,conclusion,4.2,implicit,4,result,res_normal_1,res_normal,clean,Safe (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4)))),open
 red_spec_call_object_proto_value_of,0,conclusion,3,explicit,0,input,spec_call_prealloc_3,spec_call_prealloc,clean,Safe (@F.spec_call_prealloc_3 (@F.prealloc_object_proto_value_of_0) v2 v3),open
 red_spec_call_object_proto_has_own_prop,1,guard,1,explicit,0,condition,arguments_from_2,arguments_from,clean,Safe (@F.arguments_from_2 v4 (@F.sym47 .t_value v2 (@F.nil_0 .t_value))),open
 red_spec_call_object_proto_has_own_prop,1,guard,1.2,explicit,0,condition,sym47,::,clean,Safe (@F.sym47 .t_value v2 (@F.nil_0 .t_value)),open
@@ -1116,12 +1044,6 @@ red_spec_construct_string_2,4,guard,1,explicit,0,condition,object_prim_value__1,
 red_spec_construct_string_2,5,guard,1,explicit,0,condition,object_get_own_prop__1,object_get_own_prop_,shape,Safe (@F.object_get_own_prop__1 v7),open
 red_spec_construct_string_2,6,guard,1,explicit,0,condition,sym42,",",clean,Safe (@F.sym42 .t_object_loc .t_state v5 v2),open
 red_spec_construct_string_2,7,guard,1,explicit,0,condition,object_set_property_5,object_set_property,shape,Safe (@F.object_set_property_5 v2 v5 (@F.lit27) (@F.attributes_data_of_1 (@F.attributes_data_intro_constant_1 (@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v6)))))) v3),open
-red_spec_construct_string_2,7,guard,1.4,explicit,0,condition,attributes_data_intro_constant_1,attributes_data_intro_constant,shape,Safe (@F.attributes_data_intro_constant_1 (@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v6))))),open
-red_spec_construct_string_2,7,guard,1.4,implicit,1,condition,attributes_data_of_1,attributes_data_of,clean,Safe (@F.attributes_data_of_1 (@F.attributes_data_intro_constant_1 (@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v6)))))),open
-red_spec_construct_string_2,7,guard,1.4.1,explicit,0,condition,JsNumber_of_int_1,JsNumber.of_int,shape,Safe (@F.JsNumber_of_int_1 (@F.String_length_1 v6)),open
-red_spec_construct_string_2,7,guard,1.4.1,implicit,1,condition,prim_number_1,prim_number,clean,Safe (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v6))),open
-red_spec_construct_string_2,7,guard,1.4.1,implicit,2,condition,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_number_1 (@F.JsNumber_of_int_1 (@F.String_length_1 v6)))),open
-red_spec_construct_string_2,7,guard,1.4.1.1,explicit,0,condition,String_length_1,String.length,shape,Safe (@F.String_length_1 v6),open
 red_spec_construct_string_2,0,conclusion,3,explicit,0,input,spec_construct_string_2_1,spec_construct_string_2,clean,Safe (@F.spec_construct_string_2_1 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v6)))))),open
 red_spec_call_string_proto_to_string,0,conclusion,3,explicit,0,input,spec_call_prealloc_3,spec_call_prealloc,clean,Safe (@F.spec_call_prealloc_3 (@F.prealloc_string_proto_to_string_0) v2 v3),open
 red_spec_call_string_proto_value_of_prim_string,0,conclusion,3,explicit,0,input,spec_call_prealloc_3,spec_call_prealloc,clean,Safe (@F.spec_call_prealloc_3 (@F.prealloc_string_proto_value_of_0) v2 v3),open
@@ -1175,8 +1097,6 @@ red_spec_build_error,0,conclusion,3,explicit,0,input,spec_build_error_2,spec_bui
 red_spec_build_error_1_no_msg,0,conclusion,3,explicit,0,input,spec_build_error_1_2,spec_build_error_1,clean,Safe (@F.spec_build_error_1_2 v2 v3),open
 red_spec_build_error_1_msg,0,conclusion,3,explicit,0,input,spec_build_error_1_2,spec_build_error_1,clean,Safe (@F.spec_build_error_1_2 v2 v3),open
 red_spec_build_error_2,1,guard,1,explicit,0,condition,object_set_property_5,object_set_property,shape,Safe (@F.object_set_property_5 v1 v4 (@F.lit28) (@F.attributes_data_of_1 (@F.attributes_data_intro_4 (@F.value_prim_1 (@F.prim_string_1 v5)) (@F.true_0) (@F.false_0) (@F.true_0))) v2),open
-red_spec_build_error_2,1,guard,1.4,explicit,0,condition,attributes_data_intro_4,attributes_data_intro,shape,Safe (@F.attributes_data_intro_4 (@F.value_prim_1 (@F.prim_string_1 v5)) (@F.true_0) (@F.false_0) (@F.true_0)),open
-red_spec_build_error_2,1,guard,1.4,implicit,1,condition,attributes_data_of_1,attributes_data_of,clean,Safe (@F.attributes_data_of_1 (@F.attributes_data_intro_4 (@F.value_prim_1 (@F.prim_string_1 v5)) (@F.true_0) (@F.false_0) (@F.true_0))),open
 red_spec_build_error_2,0,conclusion,3,explicit,0,input,spec_build_error_2_2,spec_build_error_2,clean,Safe (@F.spec_build_error_2_2 v4 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v5)))))),open
 red_spec_call_error,1,guard,1,explicit,0,condition,arguments_from_2,arguments_from,clean,Safe (@F.arguments_from_2 v5 (@F.sym47 .t_value v2 (@F.nil_0 .t_value))),open
 red_spec_call_error,1,guard,1.2,explicit,0,condition,sym47,::,clean,Safe (@F.sym47 .t_value v2 (@F.nil_0 .t_value)),open
@@ -1194,13 +1114,7 @@ red_spec_call_error_proto_to_string_4_undef,0,conclusion,3,explicit,0,input,spec
 red_spec_call_error_proto_to_string_4_not_undef,0,conclusion,3,explicit,0,input,spec_call_error_proto_to_string_4_3,spec_call_error_proto_to_string_4,clean,Safe (@F.spec_call_error_proto_to_string_4_3 v3 v4 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v5)))),open
 red_spec_call_error_proto_to_string_5_undef,0,conclusion,3,explicit,0,input,spec_call_error_proto_to_string_5_3,spec_call_error_proto_to_string_5,clean,Safe (@F.spec_call_error_proto_to_string_5_3 v3 v4 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.undef_0)))))),open
 red_spec_call_error_proto_to_string_5_not_undef,0,conclusion,3,explicit,0,input,spec_call_error_proto_to_string_5_3,spec_call_error_proto_to_string_5,clean,Safe (@F.spec_call_error_proto_to_string_5_3 v3 v4 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v5)))),open
-red_spec_call_error_proto_to_string_6,1,guard,2.3.3,explicit,0,condition,string_concat_2,string_concat,shape,Safe (@F.string_concat_2 (@F.string_concat_2 v4 (@F.lit4)) v5),open
 red_spec_call_error_proto_to_string_6,0,conclusion,3,explicit,0,input,spec_call_error_proto_to_string_6_3,spec_call_error_proto_to_string_6,clean,Safe (@F.spec_call_error_proto_to_string_6_3 v3 v4 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v5)))))),open
-red_spec_call_error_proto_to_string_6,0,conclusion,4,explicit,0,result,out_ter_2,out_ter,clean,Safe (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v6))))),open
-red_spec_call_error_proto_to_string_6,0,conclusion,4.2,implicit,1,result,prim_string_1,prim_string,clean,Safe (@F.prim_string_1 v6),open
-red_spec_call_error_proto_to_string_6,0,conclusion,4.2,implicit,2,result,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_string_1 v6)),open
-red_spec_call_error_proto_to_string_6,0,conclusion,4.2,implicit,3,result,resvalue_value_1,resvalue_value,clean,Safe (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v6))),open
-red_spec_call_error_proto_to_string_6,0,conclusion,4.2,implicit,4,result,res_normal_1,res_normal,clean,Safe (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v6)))),open
 red_spec_call_native_error,1,guard,1,explicit,0,condition,arguments_from_2,arguments_from,clean,Safe (@F.arguments_from_2 v6 (@F.sym47 .t_value v2 (@F.nil_0 .t_value))),open
 red_spec_call_native_error,1,guard,1.2,explicit,0,condition,sym47,::,clean,Safe (@F.sym47 .t_value v2 (@F.nil_0 .t_value)),open
 red_spec_call_native_error,0,conclusion,3,explicit,0,input,spec_call_prealloc_3,spec_call_prealloc,clean,Safe (@F.spec_call_prealloc_3 (@F.prealloc_native_error_1 v4) v5 v6),open
@@ -1245,8 +1159,6 @@ red_spec_to_descriptor_2c,0,conclusion,3,explicit,0,input,spec_to_descriptor_2c_
 red_spec_to_descriptor_3a,0,conclusion,3,explicit,0,input,spec_to_descriptor_3a_2,spec_to_descriptor_3a,clean,Safe (@F.spec_to_descriptor_3a_2 v3 v4),open
 red_spec_to_descriptor_3b_false,0,conclusion,3,explicit,0,input,spec_to_descriptor_3b_3,spec_to_descriptor_3b,clean,Safe (@F.spec_to_descriptor_3b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.false_0)))))) v3 v4),open
 red_spec_to_descriptor_3b_true,0,conclusion,3,explicit,0,input,spec_to_descriptor_3b_3,spec_to_descriptor_3b,clean,Safe (@F.spec_to_descriptor_3b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.true_0)))))) v4 v5),open
-red_spec_to_descriptor_3c,1,guard,2,explicit,0,condition,descriptor_with_value_2,descriptor_with_value,shape,Safe (@F.descriptor_with_value_2 v5 (@F.Some_1 .t_value v4)),open
-red_spec_to_descriptor_3c,2,child,3,explicit,0,input,spec_to_descriptor_4a_2,spec_to_descriptor_4a,clean,Safe (@F.spec_to_descriptor_4a_2 v3 v6),open
 red_spec_to_descriptor_3c,0,conclusion,3,explicit,0,input,spec_to_descriptor_3c_3,spec_to_descriptor_3c,clean,Safe (@F.spec_to_descriptor_3c_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v4))) v3 v5),open
 red_spec_to_descriptor_4a,0,conclusion,3,explicit,0,input,spec_to_descriptor_4a_2,spec_to_descriptor_4a,clean,Safe (@F.spec_to_descriptor_4a_2 v3 v4),open
 red_spec_to_descriptor_4b_false,0,conclusion,3,explicit,0,input,spec_to_descriptor_4b_3,spec_to_descriptor_4b,clean,Safe (@F.spec_to_descriptor_4b_3 (@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_bool_1 (@F.false_0)))))) v3 v4),open
@@ -1280,10 +1192,6 @@ red_spec_object_get_own_prop_args_obj_1_attrs,1,guard,1,explicit,0,condition,obj
 red_spec_object_get_own_prop_args_obj_1_attrs,1,guard,1.4,explicit,0,condition,Some_1,Some,clean,Safe (@F.Some_1 .t_object_loc v0),open
 red_spec_object_get_own_prop_args_obj_1_attrs,0,conclusion,3,explicit,0,input,spec_args_obj_get_own_prop_1_3,spec_args_obj_get_own_prop_1,clean,Safe (@F.spec_args_obj_get_own_prop_1_3 v4 v5 (@F.ret_2 .t_full_descriptor v2 (@F.full_descriptor_some_1 v6))),open
 red_spec_object_get_own_prop_args_obj_2_attrs,0,conclusion,3,explicit,0,input,spec_args_obj_get_own_prop_2_5,spec_args_obj_get_own_prop_2,clean,Safe (@F.spec_args_obj_get_own_prop_2_5 v4 v5 v6 (@F.full_descriptor_some_1 v7) (@F.ret_2 .t_full_descriptor v1 (@F.full_descriptor_some_1 v8))),open
-red_spec_object_get_own_prop_args_obj_3,1,child,3,explicit,0,input,spec_args_obj_get_own_prop_4_1,spec_args_obj_get_own_prop_4,clean,Safe (@F.spec_args_obj_get_own_prop_4_1 (@F.full_descriptor_some_1 (@F.attributes_data_of_1 (@F.attributes_data_with_value_2 v2 v4)))),open
-red_spec_object_get_own_prop_args_obj_3,1,child,3.1,explicit,0,input,attributes_data_with_value_2,attributes_data_with_value,shape,Safe (@F.attributes_data_with_value_2 v2 v4),open
-red_spec_object_get_own_prop_args_obj_3,1,child,3.1,implicit,1,input,attributes_data_of_1,attributes_data_of,clean,Safe (@F.attributes_data_of_1 (@F.attributes_data_with_value_2 v2 v4)),open
-red_spec_object_get_own_prop_args_obj_3,1,child,3.1,implicit,2,input,full_descriptor_some_1,full_descriptor_some,clean,Safe (@F.full_descriptor_some_1 (@F.attributes_data_of_1 (@F.attributes_data_with_value_2 v2 v4))),open
 red_spec_object_get_own_prop_args_obj_3,0,conclusion,3,explicit,0,input,spec_args_obj_get_own_prop_3_2,spec_args_obj_get_own_prop_3,clean,Safe (@F.spec_args_obj_get_own_prop_3_2 (@F.full_descriptor_some_1 (@F.attributes_data_of_1 v2)) (@F.out_ter_2 v3 (@F.res_normal_1 (@F.resvalue_value_1 v4)))),open
 red_spec_object_get_own_prop_args_obj_2_undef,0,conclusion,3,explicit,0,input,spec_args_obj_get_own_prop_2_5,spec_args_obj_get_own_prop_2,clean,Safe (@F.spec_args_obj_get_own_prop_2_5 v3 v4 v5 (@F.full_descriptor_some_1 v6) (@F.ret_2 .t_full_descriptor v0 (@F.full_descriptor_undef_0))),open
 red_spec_object_get_own_prop_args_obj_4,0,conclusion,3,explicit,0,input,spec_args_obj_get_own_prop_4_1,spec_args_obj_get_own_prop_4,clean,Safe (@F.spec_args_obj_get_own_prop_4_1 (@F.full_descriptor_some_1 v2)),open
@@ -1300,10 +1208,6 @@ red_spec_object_get_own_prop_string_4,0,conclusion,3,explicit,0,input,spec_strin
 red_spec_object_get_own_prop_string_5,0,conclusion,3,explicit,0,input,spec_string_get_own_prop_5_2,spec_string_get_own_prop_5,clean,Safe (@F.spec_string_get_own_prop_5_2 v3 (@F.ret_2 .t_int v1 v4)),open
 red_spec_object_get_own_prop_string_6_outofbounds,0,conclusion,3,explicit,0,input,spec_string_get_own_prop_6_3,spec_string_get_own_prop_6,clean,Safe (@F.spec_string_get_own_prop_6_3 v2 v3 v4),open
 red_spec_object_get_own_prop_string_6_inbounds,0,conclusion,3,explicit,0,input,spec_string_get_own_prop_6_3,spec_string_get_own_prop_6,clean,Safe (@F.spec_string_get_own_prop_6_3 v2 v3 v4),open
-red_spec_object_get_own_prop_string_6_inbounds,0,conclusion,4,explicit,0,result,ret_2,ret,clean,Safe (@F.ret_2 .t_full_descriptor v0 (@F.full_descriptor_some_1 (@F.attributes_data_of_1 (@F.attributes_data_intro_4 (@F.value_prim_1 (@F.prim_string_1 (@F.string_sub_3 v2 v3 (@F.sym45)))) (@F.false_0) (@F.true_0) (@F.false_0))))),open
-red_spec_object_get_own_prop_string_6_inbounds,0,conclusion,4.2,explicit,0,result,full_descriptor_some_1,full_descriptor_some,clean,Safe (@F.full_descriptor_some_1 (@F.attributes_data_of_1 (@F.attributes_data_intro_4 (@F.value_prim_1 (@F.prim_string_1 (@F.string_sub_3 v2 v3 (@F.sym45)))) (@F.false_0) (@F.true_0) (@F.false_0)))),open
-red_spec_object_get_own_prop_string_6_inbounds,0,conclusion,4.2.1,explicit,0,result,attributes_data_intro_4,attributes_data_intro,shape,Safe (@F.attributes_data_intro_4 (@F.value_prim_1 (@F.prim_string_1 (@F.string_sub_3 v2 v3 (@F.sym45)))) (@F.false_0) (@F.true_0) (@F.false_0)),open
-red_spec_object_get_own_prop_string_6_inbounds,0,conclusion,4.2.1,implicit,1,result,attributes_data_of_1,attributes_data_of,clean,Safe (@F.attributes_data_of_1 (@F.attributes_data_intro_4 (@F.value_prim_1 (@F.prim_string_1 (@F.string_sub_3 v2 v3 (@F.sym45)))) (@F.false_0) (@F.true_0) (@F.false_0))),open
 red_spec_ref_get_value_value,0,conclusion,3,explicit,0,input,spec_get_value_1,spec_get_value,clean,Safe (@F.spec_get_value_1 (@F.resvalue_value_1 v2)),open
 red_spec_ref_get_value_ref_a,0,conclusion,3,explicit,0,input,spec_get_value_1,spec_get_value,clean,Safe (@F.spec_get_value_1 (@F.resvalue_ref_1 v2)),open
 red_spec_ref_get_value_ref_b_has_primitive_base,2,guard,2,explicit,0,condition,ref_base_type_value_1,ref_base_type_value,clean,Safe (@F.ref_base_type_value_1 v0),open
