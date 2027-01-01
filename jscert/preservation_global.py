@@ -39,7 +39,7 @@ attribute [local irreducible] JsProof.JSCert.Concrete.op
 END = f"\nend {NS}\n"
 
 
-def artifacts():
+def artifacts(heads=HEADS):
     ops, routes = window.operations()
     selected, rows = [], []
     active = set()
@@ -56,7 +56,7 @@ def artifacts():
         guards = [f"h{i}" for i in range(binders.count("\n") - 1)]
         params = " ".join(variables + guards)
         proof = ".omitted"
-        if head in HEADS:
+        if head in heads:
             active.add(idx)
             children = calls.operands(calls.groups(rest[:-1]))
             premises = "".join("      Execution.Derives cfg " + calls.show(c)
@@ -68,16 +68,16 @@ def artifacts():
                 member = "(.tail _ " * j + "(.head _)" + ")" * j
                 subproofs += f" (children _ {member})"
             proof = f"(.{name} {params}{subproofs})"
-        if head not in HEADS:
+        if head not in heads:
             params = ""
         raw_args = ", ".join("_" for _ in args)
         rows.append((idx, f"  | {name} {params} =>\n"
                      f'    exact project (b := "{head}") [{raw_args}] {route} rfl code {proof}\n'))
 
     view = HEADER + "\ninductive Stage where\n  | other\n"
-    view += "".join(f"  | {head}\n" for head in HEADS)
+    view += "".join(f"  | {head}\n" for head in heads)
     view += "\ndef stage : String → Stage\n"
-    view += "".join(f'  | "{head}" => .{head}\n' for head in HEADS)
+    view += "".join(f'  | "{head}" => .{head}\n' for head in heads)
     view += """  | _ => .other
 
 inductive Step (cfg : Input) : Stage → Judgment → Prop where
@@ -119,7 +119,7 @@ theorem select {{cfg g k args}} (d : Execution.Derives cfg g) (code : payload g 
     view += "".join(f"    · exact family{i} act children code\n" for i in families)
     select = HEADER.replace("import JSiteDispatch\nimport JPreservationPredict",
                             "import JPreservationGlobalView")
-    for head in HEADS:
+    for head in heads:
         select += f"""
 theorem at_{head} {{cfg g args}} (d : Execution.Derives cfg g)
     (code : payload g = .node "{head}" args)

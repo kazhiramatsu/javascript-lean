@@ -92,6 +92,12 @@ MODULES = (
     "JPreservationBridgeTable", "JPreservationBridgeSearch", "JPreservationBridgeSwitch",
     "JPreservationBridgeSwitchShell", "JPreservationBridgeSwitchModern", "JPreservationBridgeSwitchRead",
     "JPreservationBridgeSwitchExamples", "JPreservationBridgeSwitchUse",
+    "JPreservationSwitchDefaultFields", "JPreservationSwitchDefaultFall", "JPreservationSwitchDefaultMerge",
+    "JPreservationSwitchDefaultB", "JPreservationSwitchDefaultMatch", "JPreservationSwitchDefaultA",
+    "JPreservationSwitchDefaultSelect", "JPreservationSwitchDefaultContinue",
+    "JPreservationBridgeDefaultFall", "JPreservationBridgeDefaultAfter", "JPreservationBridgeDefaultWalk",
+    "JPreservationBridgeDefaultSearch", "JPreservationBridgeDefaultChoice", "JPreservationBridgeDefaultLayout",
+    "JPreservationBridgeDefaultRead", "JPreservationBridgeDefaultExamples", "JPreservationBridgeDefaultUse",
 )
 
 

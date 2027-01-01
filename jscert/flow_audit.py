@@ -3,14 +3,12 @@
 The reference replay still compiles its own dependencies from the frozen
 tree. Require byte identity before sharing any of the resulting modules.
 """
-from hashlib import sha256
-import os
 from pathlib import Path
 import re
-import subprocess
 import sys
 
 import audit_decls
+import build as modules
 
 UNITS = ("JFlowOrdinary", "JFlowFinally", "JFlowSource")
 AUDIT = "JFlowAudit"
@@ -31,25 +29,12 @@ def check(audit):
     audit_decls.exact(audit, AUDIT + ".log", names())
 
 
+TARGETS = ("FlowSpecs", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile",
+           "FlowBindingFile")
+
+
 def dependencies(src):
-    pending = set()
-    ordered = {}
-
-    def visit(module):
-        if module in ordered or module.split(".")[0] in ("Init", "Lean", "Std"):
-            return
-        if module in pending or not re.fullmatch(r"[a-zA-Z]\w*", module):
-            raise ValueError(f"bad import or cycle at {module}")
-        pending.add(module)
-        data = (src / (module + ".lean")).read_bytes()
-        for dep in re.findall(r"^(?:public )?import ([\w.]+)", data.decode(), re.M):
-            visit(dep)
-        ordered[module] = sha256(data).hexdigest()
-        pending.remove(module)
-
-    for name in ("FlowSpecs", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile"):
-        visit(name)
-    return ordered
+    return modules.graph(src, TARGETS)[0]
 
 
 def build(current):
@@ -58,21 +43,7 @@ def build(current):
                   if re.fullmatch(r"\w+ [a-f0-9]{64}", line))
     if not {"ObjectRules", "ObjectModel"} <= pinned.keys():
         raise ValueError("missing pinned model dependencies")
-    out = Path("out").resolve()
-    if os.environ.get("LEAN_PATH") != str(out):
-        raise ValueError("replay imports must be confined to this fresh directory")
-    for name, digest in dependencies(src).items():
-        target = out / (name + ".olean")
-        if name in pinned:
-            if pinned[name] != digest or not target.is_file():
-                raise ValueError(f"pinned and current module differ: {name}")
-            print("shared", name, digest, flush=True)
-        else:
-            if target.exists():
-                raise ValueError(f"untracked compiled dependency: {name}")
-            print("current", name, digest, flush=True)
-            subprocess.run(["lean", "-j1", "-s", "65536", "-DwarningAsError=true",
-                            "-o", target, name + ".lean"], cwd=src, check=True)
+    modules.compile_all(src, TARGETS, Path("out").resolve(), pinned)
 
 
 if __name__ == "__main__":

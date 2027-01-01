@@ -8,6 +8,7 @@ about a previous child is a separate conditional result, never a closed proof.
 import argparse
 import json
 import re
+import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,6 +27,8 @@ import sites_witness
 import sites_rejected
 import sites_matching
 import sites_execution
+import sites_visible
+import sites_arguments
 
 
 @dataclass(frozen=True)
@@ -898,6 +901,14 @@ def artifacts():
     sources.update(live)
     indexes[sites_execution.TABLE] = ledger
     audits[sites_execution.AUDIT] = names
+    transfers, index, names = sites_visible.build(sys.modules[__name__])
+    sources.update(transfers)
+    indexes[sites_visible.TABLE] = index
+    audits[sites_visible.AUDIT] = names
+    arguments, domains, names = sites_arguments.build(sys.modules[__name__], ledger, rejected)
+    sources.update(arguments)
+    indexes[sites_arguments.TABLE] = domains
+    audits[sites_arguments.AUDIT] = names
     return sources, indexes, audits
 
 
@@ -940,6 +951,12 @@ def main():
             print("JSiteBranch")
             print("JSiteFollow")
             for name in sources:
+                if name == sites_arguments.BASE + "00.lean":
+                    print(sites_arguments.BASE)
+                if name == sites_visible.BASE + "00.lean":
+                    print(sites_visible.BASE)
+                if name == sites_visible.AUDIT + ".lean":
+                    print(sites_visible.TREE)
                 if name == sites_witness.MODULE + ".lean":
                     for unit in sites_witness.UNITS:
                         print(unit)

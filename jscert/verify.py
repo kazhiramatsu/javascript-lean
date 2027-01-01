@@ -130,3 +130,5 @@ import source_numeric
 source_numeric.check(audit)
 import source_index
 source_index.check(audit)
+import source_blocked
+source_blocked.check(audit)

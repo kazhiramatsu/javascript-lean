@@ -68,15 +68,15 @@ def completions(case):
     # A missing comparison cannot be counted as either true or false.
     lines = [f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) (mode : Bool) :
     ∃ events target, {CMP}.FileEvidence cfg mode (script mode raw) proposal.2 events target ∧
-      {CMP}.Cases.complete.Each cfg mode proposal.2 events :=
-  {CMP}.Cases.replay_all cfg bind comment lex parse evaluated mode
+      {CMP}.DefaultCases.complete.Each cfg mode proposal.2 events :=
+  {CMP}.DefaultCases.replay_all cfg bind comment lex parse evaluated mode
 """]
     for label, strict in MODES:
         values = ", ".join("some true" if b == "T" else "some false" for b in case[label])
         lines.append(f"""theorem {label}_scope :
-    {CMP}.Cases.complete.covered {strict} proposal.2 = true := by kernel_rfl
+    {CMP}.DefaultCases.complete.covered {strict} proposal.2 = true := by kernel_rfl
 theorem {label}_verdicts :
-    proposal.2.map ({CMP}.Cases.allAgreement {strict}) = [{values}] := by kernel_rfl
+    proposal.2.map ({CMP}.DefaultCases.allAgreement {strict}) = [{values}] := by kernel_rfl
 """)
     return "".join(lines)
 
@@ -94,8 +94,8 @@ ADAPTERS = {
     name: Adapter("JSourceReplay", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
-ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeSwitchUse", "ReplayInvocation",
-                                     "completionComparisons", completions, 25)
+ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeDefaultUse", "ReplayInvocation",
+                                     "completionComparisons", completions, 40)
 
 
 def manifest(path):
@@ -172,7 +172,7 @@ def failure_vectors(work, cmd, source):
         return ""
     output = [prefix]
     for label, strict in MODES:
-        expr = f"proposal.2.map ({CMP}.Cases.allAgreement {strict})"
+        expr = f"proposal.2.map ({CMP}.DefaultCases.allAgreement {strict})"
         _, found, suffix = source.partition(f"theorem {label}_verdicts :\n    {expr} = ")
         if not found:
             return ""

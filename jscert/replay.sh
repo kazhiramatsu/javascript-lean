@@ -55,6 +55,7 @@ python3 source_string.py --write
 python3 source_replay.py --write
 python3 source_numeric.py --write
 python3 source_index.py --write
+python3 source_blocked.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"
 python3 flow_audit.py

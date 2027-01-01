@@ -1,10 +1,11 @@
 import JModelPipeline
 import FlowCallbackVariants
 import FlowCompletionFile
+import FlowBindingFile
 
 /-!
 A source-bound continuation can use every final heap and trace result
-of the callback and direct-eval profiles. Here the parsing machine is
+of the binding, callback and direct-eval profiles. Here the parsing machine is
 arbitrary. The execution witness uses the profile's own input realm.
 -/
 set_option backward.match.sparseCases false
@@ -13,6 +14,18 @@ namespace JsProof.JSCert.Registered.Files
 open Test262
 variable {W Q R : Type} {sys : Flow.System W Q R} {s : W}
   {mode : Bool} {src : String}
+
+theorem bindings {helpers} :
+    Destructuring.Pass helpers mode src ↔
+      Accepted sys s Destructuring.lexAll Destructuring.parse mode src
+        (fun p => ∃ t, BindingComposition.Evaluates (BindingComposition.program helpers p)
+          (Destructuring.entryState p) (.ok ()) t) := by
+  rw [accepted_iff,← BindingComposition.pass_iff]
+  constructor
+  · rintro ⟨ts,p,t,lex,parsed,ran⟩
+    exact ⟨ts,p,lex,parsed,t,ran⟩
+  · rintro ⟨ts,p,lex,parsed,t,ran⟩
+    exact ⟨ts,p,t,lex,parsed,ran⟩
 
 theorem callbacks :
     CallbackScripts.Pass mode src ↔

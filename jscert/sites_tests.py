@@ -8,6 +8,8 @@ from pathlib import Path
 import calls
 import sites_proofs as sites
 import sites_repair
+import sites_visible
+import sites_arguments
 import sites_dispatch
 import sites_composition
 
@@ -104,6 +106,120 @@ class Safety(unittest.TestCase):
         self.assertEqual(Counter(r["boundary"] for r in executions if r["status"] == "open"),
                          {"inversion": 878, "after_true": 162, "matched_iff": 69, "clean_domain_iff": 6})
         self.assertFalse(any(r["boundary"] == "accepted_failure" for r in executions))
+
+    def test_visible_transfer(self):
+        rows = self.indexes[sites_visible.TABLE]
+        rules = calls.table("rules.csv")
+        self.assertEqual(len(rows), 938)
+        self.assertEqual(Counter(r["result"] for r in rows),
+                         dict(return_child=712, construct=223, abort=1, disabled=2))
+        self.assertEqual({r["constructor"] for r in rows if r["result"] == "disabled"},
+                         {"red_spec_construct_implementation", "red_spec_call_implementation"})
+        self.assertEqual(len(set(r["proof"] for r in rows)), 40)
+        count = 0
+        for r, original in zip(rows, rules, strict=True):
+            self.assertEqual(r["constructor"], original["constructor"])
+            self.assertEqual(r["source_order"], original["premise_order"])
+            self.assertEqual(r["proof"], sites_visible.NS + ".transfer" + r["family"])
+            allowed = {"i1", "i2", "i3"}
+            if r["restriction"] == "ordinary":
+                allowed.add("e3")
+            if r["restriction"] == "parser":
+                allowed.add("table")
+            facts = iter(filter(None, r["ordered_inputs"].split(";")))
+            children = 0
+            for label in filter(None, r["revised_order"].split(";")):
+                if label.startswith("d"):
+                    children += 1
+                    for slot in ("1", "2", "3"):
+                        position, evidence = next(facts).split("=")
+                        self.assertEqual(position, label[1:] + "." + slot)
+                        self.assertLessEqual(set(filter(None, evidence.split("+"))), allowed)
+                        count += 1
+                allowed.add(label)
+            self.assertEqual(str(children), r["children"])
+            self.assertIsNone(next(facts, None))
+            self.assertLessEqual(set(filter(None, r["result_uses"].split(";"))), allowed)
+        self.assertEqual(count, 3060)
+
+    def test_visible_conditions(self):
+        rows = {r["constructor"]: r for r in self.indexes[sites_visible.TABLE]}
+        self.assertEqual({n for n, r in rows.items() if r["restriction"] == "ordinary"},
+                         {"red_spec_to_boolean", "red_spec_to_descriptor_1c",
+                          "red_spec_to_descriptor_2c", "red_spec_to_descriptor_4c"})
+        self.assertEqual({n for n, r in rows.items() if r["restriction"] == "parser"},
+                         {"red_spec_call_global_eval_1_string_parse"})
+        for side in ("get", "set"):
+            r = rows["red_expr_object_3_" + side]
+            self.assertEqual(r["revised_order"], "gextra1;g1;d2")
+            self.assertIn("2.3=g1+gextra1+i3", r["ordered_inputs"])
+        self.assertIn("5.3=d4+g2+i1", rows["red_javascript_intro"]["ordered_inputs"])
+
+    def test_visible_does_not_assume_future_evidence(self):
+        prior = {"i1", "g1", "d2"}
+        sites_visible.supported(sites.Fact("(f d2 i1)", frozenset({"i1", "d2"})), prior, "ok")
+        for future in ("d3", "gextra1", "e3", "scope", "table"):
+            with self.assertRaises(ValueError):
+                sites_visible.supported(sites.Fact(f"(f {future})"), prior, "hidden")
+        for wrong in ("r3", "d4", "result"):
+            with self.assertRaises(ValueError):
+                sites_visible.supported(sites.Fact("x", frozenset({wrong})), prior, "listed")
+
+    def test_actual_argument_domains(self):
+        rows = self.indexes[sites_arguments.TABLE]
+        actual = {sites.key(r): r for r in self.indexes["sites-execution.csv"] if r["status"] == "open"}
+        self.assertEqual(Counter(map(sites.key, rows)), Counter(actual.keys()))
+        self.assertEqual(len({r["proof"] for r in rows}), 988)
+        self.assertEqual(Counter(r["binding"] for r in rows), {"": 878, "fresh": 213, "quantified": 24})
+        self.assertEqual(sum(not r["earlier"] for r in rows), 1006)
+        files = {}
+        for r in rows:
+            item = actual[sites.key(r)]
+            self.assertEqual(item["goal"], r["goal"])
+            self.assertEqual(r["status"], "argument_iff")
+            if r["module"] not in files:
+                files[r["module"]] = Path(r["module"] + ".lean").read_text().splitlines()
+            header = files[r["module"]][int(r["lean_line"])-1]
+            self.assertTrue(header.startswith("theorem " + r["proof"].split(".")[-1] + " "))
+            self.assertTrue(header.endswith(r["goal"] + " ↔ " + " ∧ ".join(
+                v + ".val.ok = true" for v in r["variables"].split(";")) + " := by"))
+            self.assertEqual(item["failure"], r["failure"])
+
+    def test_actual_argument_order(self):
+        rejected = {sites.key(r): r for r in self.indexes["sites-rejected.csv"]}
+        context = sites.sites_execution.contexts(Path("JExecution.lean"))
+        for r in self.indexes[sites_arguments.TABLE]:
+            targets = set(r["variables"].split(";"))
+            self.assertTrue(targets <= sites.variable_names(r["goal"]))
+            if r["role"] == "conclusion":
+                self.assertEqual((r["slot"], r["earlier"], r["failure"]), ("input", "", ""))
+                continue
+            _, clause = context[r["constructor"]]
+            prior = set(filter(None, r["earlier"].split(";")))
+            self.assertLessEqual(prior, {"i1", "i2", "i3"} | clause.before[r["premise"]])
+            seen = sites.sites_execution.vars_of(clause.inputs)
+            for label in clause.before[r["premise"]]:
+                seen |= sites.sites_execution.vars_of(clause.conditions[label])
+            self.assertTrue(targets.isdisjoint(seen))
+            witness = rejected[sites.key(r)]
+            self.assertIn(witness["candidate"], targets)
+            self.assertEqual(r["binding"], witness["binding"])
+
+    def test_no_assumption_for_old_attribute(self):
+        item, = [r for r in self.indexes[sites_arguments.TABLE]
+                 if r["constructor"] == "red_spec_object_define_own_prop_6a_accept" and r["premise"] == "3"]
+        self.assertEqual(item["variables"], "v1")
+        self.assertEqual(item["earlier"], "g1;g2;i1;i3")
+        self.assertIn("(replaced v5 v6 g1 g2)", Path(item["module"] + ".lean").read_text())
+
+    def test_choice_projection(self):
+        left, right = sites.Expr("v0", []), sites.Expr("v1", [])
+        test = sites.Expr("false", [])
+        select = sites.Expr("branch", [test, left, right], kind="choose")
+        same = sites.Expr("both", [test, left, left], kind="choose")
+        self.assertIsNone(sites_arguments.project(select, "v0", "h", {}))
+        self.assertIsNone(sites_arguments.project(select, "v1", "h", {}))
+        self.assertIn("chosen", sites_arguments.project(same, "v0", "h", {}))
 
     def test_execution_rejects_stale_guards(self):
         check = sites.sites_execution

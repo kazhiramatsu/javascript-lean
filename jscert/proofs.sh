@@ -24,4 +24,4 @@ cp JTotalAudit.log totality.audit
 build_proof JCheckedAudit
 cp JCheckedAudit.log checked.audit
 python3 build_extensions.py audit_decls erase_audit erase_execution restore_rules restore_strings \
-  flow_audit preservation_audit sites_proofs models source_projection source_bits source_fields source_global source_coercion source_string source_replay source_numeric source_index
+  flow_audit preservation_audit sites_proofs models source_projection source_bits source_fields source_global source_coercion source_string source_replay source_numeric source_index source_blocked

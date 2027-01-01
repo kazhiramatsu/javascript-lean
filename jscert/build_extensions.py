@@ -50,7 +50,10 @@ def build(unit):
     return ok
 
 
-def schedule(deps, jobs):
+def schedule(deps, jobs, compile_unit=build):
+    """Compile exactly the declared nodes, including independent branches after a failure."""
+    if not 1 <= jobs <= 4:
+        raise ValueError("expected 1–4 independent Lean processes")
     pending = dict(deps)
     active = {}
     built = set()
@@ -60,7 +63,7 @@ def schedule(deps, jobs):
             ready = [unit for unit, inputs in pending.items() if inputs <= built]
             for unit in ready[:jobs-len(active)]:
                 del pending[unit]
-                active[workers.submit(build, unit)] = unit
+                active[workers.submit(compile_unit, unit)] = unit
             if not active:
                 break
             done, _ = wait(active, return_when=FIRST_COMPLETED)
@@ -70,19 +73,20 @@ def schedule(deps, jobs):
                     built.add(unit)
                 else:
                     failed.append(unit)
-    for unit in sorted(failed):
-        print("failed", unit)
-        for line in Path(unit + ".log").read_text().splitlines()[:25]:
-            print(line[:220])
-    if pending:
-        print("unbuilt modules", *pending)
     if failed or pending or len(built) != len(deps):
+        for unit in sorted(failed):
+            print("failed", unit, file=sys.stderr)
+            log = Path(unit + ".log")
+            if log.exists():
+                for line in log.read_text().splitlines()[:25]:
+                    print(line[:220], file=sys.stderr)
+        if pending:
+            print("unbuilt modules", *pending, file=sys.stderr)
         raise SystemExit(1)
-    print("extension modules", len(built), "workers", jobs)
+    return len(built)
 
 
 if __name__ == "__main__":
     jobs = int(os.getenv("JSCERT_JOBS", "1"))
-    if not 1 <= jobs <= 4:
-        raise ValueError("expected 1–4 independent Lean processes")
-    schedule(graph(inventory(sys.argv[1:])), jobs)
+    count = schedule(graph(inventory(sys.argv[1:])), jobs)
+    print("extension modules", count, "workers", jobs)
