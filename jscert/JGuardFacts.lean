@@ -40,6 +40,14 @@ def lengthMatch : T → T → Option Bool
       if 0 ≤ n ∧ n ≤ 4294967295 then some ((Number.ofInt n).strictEqual x) else none
   | _, _ => none
 
+/-- The source uses ToInt32 in place of ToInteger. Limit both leaf
+rules to nonnegative, unwrapped indices and the actual UTF-16 length.
+A negative intermediate index must never select the first code unit. -/
+def stringWindow : T → T → T → Bool
+  | .val (.primitive (.text s)), .z i, .z len =>
+      decide (0 ≤ i ∧ i < 2147483648 ∧ len = Int.ofNat s.length)
+  | _, _, _ => false
+
 /-- §8.12.9 steps 8–9. A generic update cannot change property kind. -/
 def changesKind : T → T → Bool
   | .attr (.data ..), .fields d => d.valid && d.accessor

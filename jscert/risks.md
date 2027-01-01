@@ -44,8 +44,8 @@ columns of the original-rule audit.
 | `risk_status` | `defect` identifies a rule implicated in a demonstrated guard or result defect. `empty` denotes an intentionally empty predicate. `review` records a manual check with conditions. `screened` means that the syntactic pass has no further case note. |
 | `risk_evidence` | Declaration lines in JIntro and JTIntro, implicated variables or guard numbers and a case link. |
 
-The 938 rows comprise 899 screened rows, 21 defect cases, 16 reviewed
-cases and two intentionally empty predicates. The 21 cases correspond
+The 938 rows comprise 897 screened rows, 23 defect cases, 16 reviewed
+cases and two intentionally empty predicates. The 23 cases correspond
 to changed execution clauses. R695 is a correct competing rule under
 review. The 938 conclusions are conditional introductions. The scan sees **no**
 literal child equal to its parent judgment, directly opposed guards, or
@@ -272,13 +272,25 @@ only two-child clause with syntactically different outer child states.
 Conflating this case with the three unbound child states would incorrectly
 discard the post-conversion heap.
 
+### string-index
+
+**R5104, R5108.** The rules use a signed 32-bit intermediate at
+R5076–5110. The old in-bounds guard accepts a negative index when the
+string length is positive. The Lean helper converts a negative argument
+to zero before dropping code units. The Coq helper takes its absolute
+value. Even a nonnegative property name can wrap during the preceding
+conversion. Both execution leaves now check the supplied length and
+the range 0 through 2,147,483,647 before comparing the index to the
+length. This rejects unsupported cases and leaves full canonical index
+recognition as a separate obligation.
+
 ### caller
 
 **R3881–3893.** The first child performs a default get. Both guarded
 continuations inspect the state in its result, including any getter
 effects. [JsCommon.v:681–685](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCommon.v#L681-L685)
 tests key `"caller"`, an object result, its code slot and the strict bit
-of that code. Compare I193 with `JStore.lean:116–118`. On a well-formed
+of that code. Compare I193 with `callerCode` and `callerStrict` in `JStore.lean`. On a well-formed
 strict function result these guards are complementary. The strictness check inspects the returned function. The receiver
 may have a different strictness.
 
@@ -290,7 +302,9 @@ negated normal guard can pass. This is a failure of an unrestricted
 claim that clean terms guarantee all intermediate lookups. It requires a
 heap-domain invariant or a checked lookup where a reference is required.
 It does not demonstrate a source expression producing a dangling object.
-For a primitive result the lack of a code slot is expected.
+The updated helper checks the object tag before looking up a code slot.
+`JSiteCallerExamples.lean` covers a primitive in the initial heap and
+`JSiteCaller.lean` records the old helper separately.
 
 ### accessor
 

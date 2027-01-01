@@ -245,6 +245,7 @@ RAW_GUARDS = {
     "Guard.badArgArray": (1, False),
     "Guard.singleItem": (1, False),
     "Guard.lengthMatch": (2, True),
+    "Guard.stringWindow": (3, False),
     "Guard.changesKind": (2, False),
 }
 

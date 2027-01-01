@@ -138,9 +138,9 @@ theorem family37 {cfg : Input} {g xs}
     exact .inl (.useFamily37 (Typed.Family37.red_spec_object_get_own_prop_string_4 v0 v1 v2 v3 v4 v5))
   | red_spec_object_get_own_prop_string_5 v0 v1 v2 v3 v4 v5 v6 h0 =>
     exact .inl (.useFamily37 (Typed.Family37.red_spec_object_get_own_prop_string_5 v0 v1 v2 v3 v4 v5 v6 h0))
-  | red_spec_object_get_own_prop_string_6_outofbounds v0 v1 v2 v3 v4 h0 =>
+  | red_spec_object_get_own_prop_string_6_outofbounds v0 v1 v2 v3 v4 h0 _ =>
     exact .inl (.useFamily37 (Typed.Family37.red_spec_object_get_own_prop_string_6_outofbounds v0 v1 v2 v3 v4 h0))
-  | red_spec_object_get_own_prop_string_6_inbounds v0 v1 v2 v3 v4 h0 =>
+  | red_spec_object_get_own_prop_string_6_inbounds v0 v1 v2 v3 v4 h0 _ =>
     exact .inl (.useFamily37 (Typed.Family37.red_spec_object_get_own_prop_string_6_inbounds v0 v1 v2 v3 v4 h0))
   | red_spec_ref_get_value_value v0 v1 v2 =>
     exact .inl (.useFamily37 (Typed.Family37.red_spec_ref_get_value_value v0 v1 v2))

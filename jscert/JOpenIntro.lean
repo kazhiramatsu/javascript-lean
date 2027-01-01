@@ -3609,13 +3609,13 @@ theorem red_spec_object_get_own_prop_string_5 (v0 : E .t_state) (v1 : E .t_state
     Open cfg need (.spec v0 v2 (F.spec_string_get_own_prop_5_2 v3 (F.ret_2 v1 v4)) v6) :=
   one (Applies.useFamily37 (Family37.red_spec_object_get_own_prop_string_5 v0 v1 v2 v3 v4 v5 v6 h0)) d0
 theorem red_spec_object_get_own_prop_string_6_outofbounds (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_string) (v3 : E .t_int) (v4 : E .t_int)
-    (h0 : (holds (F.sym49 v4 v3))) :
+    (h0 : (holds (F.sym49 v4 v3))) (h1 : (Guard.stringWindow v2.val v3.val v4.val = true)) :
     Open cfg need (.spec v0 v1 (F.spec_string_get_own_prop_6_3 v2 v3 v4) (F.ret_2 v0 (F.full_descriptor_undef_0))) :=
-  leaf (Applies.useFamily37 (Family37.red_spec_object_get_own_prop_string_6_outofbounds v0 v1 v2 v3 v4 h0))
+  leaf (Applies.useFamily37 (Family37.red_spec_object_get_own_prop_string_6_outofbounds v0 v1 v2 v3 v4 h0 h1))
 theorem red_spec_object_get_own_prop_string_6_inbounds (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_string) (v3 : E .t_int) (v4 : E .t_int)
-    (h0 : (holds (F.sym50 v4 v3))) :
+    (h0 : (holds (F.sym50 v4 v3))) (h1 : (Guard.stringWindow v2.val v3.val v4.val = true)) :
     Open cfg need (.spec v0 v1 (F.spec_string_get_own_prop_6_3 v2 v3 v4) (F.ret_2 v0 (F.full_descriptor_some_1 (F.attributes_data_intro_4 (F.string_sub_3 v2 v3 (F.sym45)) (F.false_0) (F.true_0) (F.false_0))))) :=
-  leaf (Applies.useFamily37 (Family37.red_spec_object_get_own_prop_string_6_inbounds v0 v1 v2 v3 v4 h0))
+  leaf (Applies.useFamily37 (Family37.red_spec_object_get_own_prop_string_6_inbounds v0 v1 v2 v3 v4 h0 h1))
 theorem red_spec_ref_get_value_value (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value)
      :
     Open cfg need (.spec v0 v1 (F.spec_get_value_1 v2) (F.ret_2 v0 v2)) :=

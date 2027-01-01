@@ -41,7 +41,7 @@ negative composition checks passed. This also rechecked the earlier cases
   occur at JsPrettyRules.v lines 2170, 3525 and 5250. See the source notes
   in those rows. Lines 2751, 3520 and 4664 need additional binder or
   answer-type review. No cross-prover equivalence is claimed.
-* `risks.md` and `repairs.csv` identify 21 execution repairs. The pinned
+* `risks.md` and `repairs.csv` identify 23 execution repairs. The pinned
   relation remains accessible. The structural review does not certify that
   every remaining rule is reachable, deterministic or correct.
 * `calls.csv` has 6,525 original occurrences, including 501 involving an
@@ -139,6 +139,20 @@ locations and keys. For a getter the JSCert call derivation is a separate
 premise. `JFlowFinally.lean` proves both directions for completed cleanup
 runs and Test262 control flow. `JFlowSource.lean` compares a source-bound
 throwing finalizer with the corrected typed rules.
+
+[Run 53102470646](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53102470646)
+checked `4497bc07a5157aa45d5ecd66044d4c92faf7758f`. All 39 Rust tests
+passed. The driver checked 155 model declarations, five source-bound
+proofs and 95 Node observations. The five modules shared one model build
+of 40,683 ms. Total batch time was 46,927 ms. The independent quotient
+check took 41,884 ms including 40,084 ms building the model.
+
+[Run 53103719195](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53103719195)
+caught a stale `operations.csv` at line 144 for
+`516ee9a9c45aebe78480a8e0eec360e8ab769f74` in `jscert/run.VuUkKR`.
+The caller guard had moved the source locations. The table was regenerated
+with `tables.py`. The updated execution relation restricts two additional
+string-index rules to represented, nonnegative indices and exact lengths.
 
 ## Model registry
 

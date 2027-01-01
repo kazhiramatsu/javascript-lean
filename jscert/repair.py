@@ -11,7 +11,10 @@ from pathlib import Path
 import guard_repairs
 
 NAMESPACE = "JsProof.JSCert.Typed.Execution"
+STRING_BOUNDS = {"red_spec_object_get_own_prop_string_6_" + direction
+                 for direction in ("inbounds", "outofbounds")}
 NOTES = {
+    **{name: "reject wrapped negative indices and false string lengths" for name in STRING_BOUNDS},
     "red_spec_call_bool_proto_to_string_bool": "return the computed text",
     "red_spec_call_object_define_props_4": "return the continuation outcome",
     "red_stat_abort": "dispatch terminating try results to their continuation",
@@ -20,6 +23,7 @@ NOTES = {
     "red_spec_call_array_is_array_3": "exclude the Array class",
 }
 GATES = {
+    **{name: "(Guard.stringWindow v2.val v3.val v4.val = true)" for name in STRING_BOUNDS},
     "red_stat_abort": "(canPropagate v2)",
     "red_spec_call_global_eval_1_string_parse": "(validEvalFlag v5 v4 v1)",
     "red_spec_call_global_eval_1_string_not_parse": "(validEvalFlag v4 v3 v1)",
