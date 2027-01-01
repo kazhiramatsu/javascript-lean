@@ -27,6 +27,10 @@ import FlowTemporalNew
 import FlowIntrinsicTemporalGetter
 import FlowTemporalTypesFile
 import FlowTemporalDeltaFile
+import FlowTemporalTextFile
+import FlowTemporalOptionsFile
+import FlowTemporalCalendarFile
+import FlowTemporalInfinityFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

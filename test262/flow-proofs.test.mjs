@@ -273,6 +273,41 @@ test("private elements generators and Temporal checks retain their source-bound 
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("computed methods dynamic module requests and time arguments retain their primary proof", () => {
+  const profiles = [
+    "classPrivateOrder", "computedOrder", "computedReserved", "computedPower", "computedAccess",
+    "asyncDynamic", "asyncMissing", "moduleAsyncDynamic", "asyncSourceReject", "asyncThen",
+    "asyncThenGlobal", "moduleAsyncThen", "dynamicDormant", "dynamicClosure",
+    "dynamicSourceDormant", "dynamicSourceClosure", "dynamicDeferredDormant",
+    "dynamicDeferredClosure", "asyncSourceText", "asyncSourceDynamic", "temporalText",
+    "temporalTextHelper", "temporalOptions", "temporalCalendar",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("Temporal numeric conversion preserves the allocator at the observed boundary", () => {
+  const profiles = [
+    "temporalInfinity",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

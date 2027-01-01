@@ -28,7 +28,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelReactions",
          "JModelContexts",
          "JModelInvocations",
-         "JModelElementFiles")
+         "JModelElementFiles",
+         "JModelRequests")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -534,6 +535,66 @@ def mapped(r):
         return "element-file", NAMESPACE + "Files.temporal_precision", (
             "precision and compare calls, allocation order and realized postconditions"), (
             "selected helpers, options and precision script")
+    if r.judgment == "ClassPrivateOrder.Pass":
+        return "graph-request", NAMESPACE + "Files.private_install", (
+            "private installation order, stamps, receiver identity and post-access state"), (
+            "covered declarations with class and parent allocation facts")
+    if r.judgment == "ComputedOrder.Pass":
+        return "graph-request", NAMESPACE + "Files.computed_order", (
+            "computed key evaluation log, collisions, enumeration and final heap"), (
+            "selected ordered key grammar")
+    if r.judgment == "ComputedReserved.Pass":
+        return "graph-request", NAMESPACE + "Files.computed_reserved", (
+            "reserved key definition failures, allocated methods and secondary calls"), (
+            "selected syntax and Script mode")
+    if r.judgment == "ComputedPower.Pass":
+        return "graph-request", NAMESPACE + "Files.computed_power", (
+            "expression order, calls and exponentiation observations"), (
+            "accepted computed expressions and profile allocation policy")
+    if r.judgment == "ComputedAccess.Pass":
+        return "graph-request", NAMESPACE + "Files.computed_access", (
+            "computed methods, receiver identity, calls and access counts"), (
+            "selected receiver and initial accessor environment")
+    if r.judgment == "AsyncSourceText.Pass":
+        return "graph-request", NAMESPACE + "Files.async_text", (
+            "source text, parameter grammar, dynamic creation and retained addresses"), (
+            "template construction policy without invoking the created body")
+    if r.judgment == "TemporalText.Pass":
+        return "graph-request", NAMESPACE + "Files.temporal_text", (
+            "Temporal text, helper observations, copies and constructor order"), (
+            "registered time forms with the requested helper availability")
+    if r.judgment == "TemporalOptions.Pass":
+        return "graph-request", NAMESPACE + "Files.temporal_options", (
+            "option lookup order, failure and the number of wrapper allocations"), (
+            "recognized options with a checked, clean initial realm")
+    if r.judgment == "TemporalCalendar.Pass":
+        return "graph-request", NAMESPACE + "Files.temporal_calendar", (
+            "calendar host lookup, argument order and table iterations"), (
+            "selected host, valid initial realm and accepted calendar syntax")
+    if r.judgment == "TemporalInfinity.Pass":
+        return "graph-request", NAMESPACE + "Files.temporal_infinity", (
+            "numeric conversion, getter order and existentially projected final result"), (
+            "the old observer permits multiple symbol supplies and only the VM selects a canonical one")
+    if r.judgment == "ModuleDynamic.Pass":
+        return "graph-request", NAMESPACE + "Files.dynamic_failure", (
+            "root graph, parse, failed request and both job timings"), (
+            "caller-selected goal and explicit missing specifier when required")
+    if r.judgment == "ModuleThen.Pass":
+        return "graph-request", NAMESPACE + "Files.module_then", (
+            "root dependencies, thenable namespace and reaction delivery"), (
+            "registered helper policy and initial scheduler")
+    if r.judgment == "DynamicSource.Pass":
+        return "graph-request", NAMESPACE + "Files.dynamic_source", (
+            "root phase request, conversion failures and source rejection"), (
+            "permitted source import site and observed missing source")
+    if r.judgment == "DynamicDormant.Observes":
+        return "graph-request", NAMESPACE + "Files.dormant", (
+            "uninvoked import, grammar and returned closure identity"), (
+            "dormant script without a host request")
+    if r.judgment == "DynamicDormant.Phased.Observes":
+        return "graph-request", NAMESPACE + "Files.dormant_phase", (
+            "phase-sensitive dormant reference and completion"), (
+            "selected import phase and source tokens, excluding mismatched engine results")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -618,6 +679,7 @@ def ledgers(rows, definitions):
                        "script-context": "Validate host choices and connect the selected final store to further code.",
                        "invocation-file": "Supply the caller state, actual invocation behavior and continuation outside this closed script.",
                        "element-file": "preserve receiver identity and connect the profile heap to the caller on every exit",
+                       "graph-request": "connect host goals, cross-module bindings and the consumer state after each actual operation",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -691,7 +753,8 @@ def verify_tables(ledger, judgments, names):
             and counts["script-context"] == 22
             and counts["invocation-file"] == 13
             and counts["element-file"] == 18
-            and counts[""] == 2058, "program adapters")
+            and counts["graph-request"] == 25
+            and counts[""] == 2033, "program adapters")
     return counts
 
 

@@ -15,6 +15,7 @@ import JModelReactions
 import JModelContexts
 import JModelInvocations
 import JModelElementFiles
+import JModelRequests
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -185,3 +186,20 @@ import JModelElementFiles
 #print axioms JsProof.JSCert.Registered.Files.temporal_delta
 #print axioms JsProof.JSCert.Registered.Files.precision_amount
 #print axioms JsProof.JSCert.Registered.Files.temporal_precision
+#print axioms JsProof.JSCert.Registered.Files.private_install
+#print axioms JsProof.JSCert.Registered.Files.computed_order
+#print axioms JsProof.JSCert.Registered.Files.computed_reserved
+#print axioms JsProof.JSCert.Registered.Files.computed_power
+#print axioms JsProof.JSCert.Registered.Files.computed_access
+#print axioms JsProof.JSCert.Registered.Files.async_text
+#print axioms JsProof.JSCert.Registered.Files.temporal_text
+#print axioms JsProof.JSCert.Registered.Files.temporal_options
+#print axioms JsProof.JSCert.Registered.Files.temporal_calendar
+#print axioms JsProof.JSCert.Registered.Files.temporal_infinity
+#print axioms JsProof.JSCert.Registered.Files.resolve_iff
+#print axioms JsProof.JSCert.Registered.Files.entry_iff
+#print axioms JsProof.JSCert.Registered.Files.dynamic_failure
+#print axioms JsProof.JSCert.Registered.Files.module_then
+#print axioms JsProof.JSCert.Registered.Files.dynamic_source
+#print axioms JsProof.JSCert.Registered.Files.dormant
+#print axioms JsProof.JSCert.Registered.Files.dormant_phase

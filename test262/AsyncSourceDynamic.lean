@@ -14,6 +14,10 @@ theorem evaluated : AsyncSourceText.checkFor .dynamic proposal.2 = true := by ke
 theorem proved : ∀ strict, AsyncSourceText.Pass .dynamic strict (script strict raw) :=
   AsyncSourceText.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AsyncSourceTextComposition.Pass .dynamic strict (script strict raw) :=
+  fun mode => AsyncSourceTextComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
