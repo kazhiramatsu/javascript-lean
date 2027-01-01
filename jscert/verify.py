@@ -120,3 +120,5 @@ import source_global
 source_global.check(audit)
 import source_coercion
 source_coercion.check(audit)
+import source_string
+source_string.check(audit)

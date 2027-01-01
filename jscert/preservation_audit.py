@@ -61,6 +61,12 @@ MODULES = (
     "JPreservationGlobalBinding",
     "JPreservationGlobalLaunch", "JPreservationGlobalSingle", "JPreservationGlobalResult",
     "JPreservationGlobalLoop", "JPreservationGlobalUse",
+    "JPreservationSeries", "JPreservationSeriesSplit", "JPreservationSeriesMerge",
+    "JPreservationSeriesBuild", "JPreservationSeriesPlan", "JPreservationSeriesTail",
+    "JPreservationSeriesReady", "JPreservationSeriesExecution",
+    "JPreservationSeriesLiteral", "JPreservationSeriesExamples", "JPreservationSeriesUse",
+    "JPreservationSeriesAppend", "JPreservationSeriesHandler", "JPreservationSeriesRecords",
+    "JPreservationSeriesHandled", "JPreservationSeriesCaught", "JPreservationSeriesHandlerUse",
 )
 
 

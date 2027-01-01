@@ -1,0 +1,31 @@
+import JSourceStringBoundary
+
+#print axioms JsProof.JSCert.Source.ByteIndex.absolute_minus_one
+#print axioms JsProof.JSCert.Source.ByteIndex.no_abs_le
+#print axioms JsProof.JSCert.Source.ByteIndex.no_nat_int_eq
+#print axioms JsProof.JSCert.Source.ByteIndex.absolute_iff
+#print axioms JsProof.JSCert.Source.ByteIndex.same_sign_iff
+#print axioms JsProof.JSCert.Source.ByteIndex.magnitude
+#print axioms JsProof.JSCert.Source.ByteIndex.slice
+#print axioms JsProof.JSCert.Source.ByteIndex.nonnegative
+#print axioms JsProof.JSCert.Source.ByteIndex.standard
+#print axioms JsProof.JSCert.Source.ByteIndex.agrees
+#print axioms JsProof.JSCert.Source.ByteIndex.source_outside
+#print axioms JsProof.JSCert.Source.ByteIndex.first
+#print axioms JsProof.JSCert.Source.ByteIndex.triple
+#print axioms JsProof.JSCert.Source.ByteIndex.foreign
+#print axioms JsProof.JSCert.Source.ByteIndex.candidates
+#print axioms JsProof.JSCert.Source.ByteIndex.invert
+#print axioms JsProof.JSCert.Source.ByteIndex.character
+#print axioms JsProof.JSCert.Source.ByteIndex.present_reply
+#print axioms JsProof.JSCert.Source.ByteIndex.absent_reply
+#print axioms JsProof.JSCert.Source.ByteIndex.historical
+#print axioms JsProof.JSCert.Source.ByteIndex.necessary
+#print axioms JsProof.JSCert.Source.ByteIndex.execution_iff
+#print axioms JsProof.JSCert.Source.ByteIndex.valid
+#print axioms JsProof.JSCert.Source.ByteIndex.blocked
+#print axioms JsProof.JSCert.Source.ByteIndex.parse_signed
+#print axioms JsProof.JSCert.Source.ByteIndex.format_magnitude
+#print axioms JsProof.JSCert.Source.ByteIndex.conversion
+#print axioms JsProof.JSCert.Source.ByteIndex.sample
+#print axioms JsProof.JSCert.Source.ByteIndex.counterexample

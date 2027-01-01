@@ -127,6 +127,23 @@ import JPreservationGlobalSingle
 import JPreservationGlobalResult
 import JPreservationGlobalLoop
 import JPreservationGlobalUse
+import JPreservationSeries
+import JPreservationSeriesSplit
+import JPreservationSeriesMerge
+import JPreservationSeriesBuild
+import JPreservationSeriesPlan
+import JPreservationSeriesTail
+import JPreservationSeriesReady
+import JPreservationSeriesExecution
+import JPreservationSeriesLiteral
+import JPreservationSeriesExamples
+import JPreservationSeriesUse
+import JPreservationSeriesAppend
+import JPreservationSeriesHandler
+import JPreservationSeriesRecords
+import JPreservationSeriesHandled
+import JPreservationSeriesCaught
+import JPreservationSeriesHandlerUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1029,3 +1046,111 @@ import JPreservationGlobalUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Global.idle_script
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Global.finite_loop_iff
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Global.loop_analysis
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.snoc_items
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Entries.nil
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Entries.spelling
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Entries.syntax
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.append_item
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.singleton_item
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.append_code
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Entries.push
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.read_snoc
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.decompose
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.zero
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.decl_ne
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.across
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.captured
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.merged
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.skipped
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.last_result
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.bypass
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.enables
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.combine
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.entries
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.asBlock
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.force
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.admits
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.execution_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.block_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.certified
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.first
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.next
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.keeps
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.throwing
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.skip
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.stalls
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Stalled.push
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Stalled.append
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.annotate_items
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.annotation
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.vars_empty
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.functions_empty
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.mode_raw
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Ready.of_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Ready.plain
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Ready.start
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Ready.begin_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Ready.input
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Ready.binding_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.script_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.script_block_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.preserved
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.script_unique
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Stalled.excludes_script
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Alignment.nil
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Alignment.push
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Alignment.ready
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.expr_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.expr_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.eval_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.eval_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.raise_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.raise_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.literal_normal
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.literal_throw
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.literal_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Alignment.eval
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Alignment.raise
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Alignment.loop
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.start_value
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.start_throw
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.keep_plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.stalled_plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.throw_plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.value_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.early_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.late_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.carry
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.raise_first
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.raise_last
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.moved_throw
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.full_after
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.abrupt_after
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.remember
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.append
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Entries.extend
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Alignment.append
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Handler.source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Handler.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Handler.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Alignment.handle
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Handler.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Recorded.read
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Recorded.changed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.install_exact
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.group
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.bodies_valid
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Alignment.sequence
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.handlers_plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.handled
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.Plan.skip_handlers
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.at_start
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.handler_plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.handler_exit_plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.handler_exit
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.handler_stores
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.catches
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.catches_certified
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.catches_exit
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Series.catches_order

@@ -14,7 +14,8 @@ def visit(name):
  subprocess.run(['lean','-j1','-o',out/(name+'.olean'),p.name],cwd=src,check=True)
 visit('ObjectRules')
 for extra in ['ObjectDescriptor','ObjectDefineOwn','NumberOrder','Test262Decimal','ObjectArrayLength',
-              'ObjectArrayCreate','ObjectStringExotic','ObjectApplyArguments','Test262ThrowValueLaws']:
+              'ObjectArrayCreate','ObjectStringExotic','Test262StringExotic','ObjectApplyArguments',
+              'Test262ThrowValueLaws','Test262CompletionFlow']:
  assert (src/(extra+'.lean')).is_file(),extra
  visit(extra)
 # Only the actual profile adapters extend the reference dependency graph.
