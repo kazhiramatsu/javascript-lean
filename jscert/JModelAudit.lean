@@ -46,6 +46,7 @@ import JModelArrayUpdates
 import JModelTypedStorage
 import JModelBufferTrace
 import JModelViewCreation
+import JModelViewUpdates
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -428,3 +429,8 @@ import JModelViewCreation
 #print axioms JsProof.JSCert.Registered.Files.concat_schedule
 #print axioms JsProof.JSCert.Registered.Files.view_direct
 #print axioms JsProof.JSCert.Registered.Files.typed_species_gate
+#print axioms JsProof.JSCert.Registered.Files.view_reflect
+#print axioms JsProof.JSCert.Registered.Files.view_resize
+#print axioms JsProof.JSCert.Registered.Files.species_default
+#print axioms JsProof.JSCert.Registered.Files.species_inherited
+#print axioms JsProof.JSCert.Registered.Files.array_shadow

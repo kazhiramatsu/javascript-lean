@@ -59,7 +59,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelArrayUpdates",
          "JModelTypedStorage",
          "JModelBufferTrace",
-         "JModelViewCreation")
+         "JModelViewCreation",
+         "JModelViewUpdates")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1361,6 +1362,26 @@ def mapped(r):
         return "view-creation", NAMESPACE + "Files.typed_species_gate", (
             "constructor selection after the callback trace"), (
             "the expected builder result and validation order")
+    if r.judgment == "DataViewConstruct.Pass":
+        return "view-access", NAMESPACE + "Files.view_reflect", (
+            "DataView allocation with and without the detach host"), (
+            "matching host selection and final installation")
+    if r.judgment == "DataViewResize.Pass":
+        return "view-access", NAMESPACE + "Files.view_resize", (
+            "repeated resize attempts and retained memory"), (
+            "a valid read and write trace after each resource decision")
+    if r.judgment == "TypedSpeciesDefault.Pass":
+        return "view-access", NAMESPACE + "Files.species_default", (
+            "default construction after typed species lookup"), (
+            "matching method results for all selected factories")
+    if r.judgment == "TypedSpeciesInherited.Pass":
+        return "view-access", NAMESPACE + "Files.species_inherited", (
+            "inherited typed species selection"), (
+            "the inherited constructor and its typed output")
+    if r.judgment == "ArrayShadow.Pass":
+        return "view-access", NAMESPACE + "Files.array_shadow", (
+            "shadowed array operations in the selected mode"), (
+            "a matching sequence with lexical scope restoration")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1476,6 +1497,7 @@ def ledgers(rows, definitions):
                        "typed-storage": "array callbacks, typed deletion, storage and resizing",
                        "storage-realms": "sorting, cross-realm editing and buffer operation traces",
                        "view-creation": "concat and view constructor traces",
+                       "view-access": "typed species lookup, view changes and array shadowing",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1580,7 +1602,8 @@ def verify_tables(ledger, judgments, names):
             and counts["typed-storage"] == 8
             and counts["storage-realms"] == 5
             and counts["view-creation"] == 4
-            and counts[""] == 1764, "program adapters")
+            and counts["view-access"] == 6
+            and counts[""] == 1758, "program adapters")
     return counts
 
 
