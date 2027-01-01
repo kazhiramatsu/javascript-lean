@@ -8,6 +8,7 @@ import JModelFiles
 import JModelStrings
 import JModelNumbers
 import JModelFunctions
+import JModelProperties
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -89,3 +90,11 @@ import JModelFunctions
 #print axioms JsProof.JSCert.Registered.Functions.matching
 #print axioms JsProof.JSCert.Registered.Functions.checked
 #print axioms JsProof.JSCert.Registered.Functions.deleted
+#print axioms JsProof.JSCert.Registered.Files.properties
+#print axioms JsProof.JSCert.Registered.Files.descriptors
+#print axioms JsProof.JSCert.Registered.Files.bound_calls
+#print axioms JsProof.JSCert.Registered.Files.bound_surface
+#print axioms JsProof.JSCert.Registered.Files.bound_dispatch
+#print axioms JsProof.JSCert.Registered.Files.bound_metadata
+#print axioms JsProof.JSCert.Registered.Files.bound_intrinsic
+#print axioms JsProof.JSCert.Registered.Files.bound_new_target

@@ -181,6 +181,14 @@ MODULES = (
     "JPreservationNumericUpdateRun", "JPreservationNumericUpdateExpr", "JPreservationNumericIncrement",
     "JPreservationNumericForStart", "JPreservationNumericForStep", "JPreservationNumericForLast",
     "JPreservationNumericForRounds", "JPreservationNumericForFinish",
+    "JPreservationBridgeTriedSyntax", "JPreservationBridgeTriedExtend", "JPreservationBridgeTriedHandler",
+    "JPreservationBridgeTriedBody", "JPreservationBridgeTriedRun", "JPreservationBridgeTriedAnnotation",
+    "JPreservationBridgeTriedFile", "JPreservationBridgeTriedWorld", "JPreservationBridgeTriedBranch",
+    "JPreservationBridgeTriedModern", "JPreservationBridgeTriedRead", "JPreservationBridgeTriedInput",
+    "JPreservationBridgeTriedCall", "JPreservationBridgeTriedStrict", "JPreservationBridgeTriedGlobal",
+    "JPreservationBridgeTriedObserve", "JPreservationBridgeTriedMirror", "JPreservationBridgeTriedPair",
+    "JPreservationBridgeTriedHistory", "JPreservationBridgeTriedEach", "JPreservationBridgeTriedEvidence",
+    "JPreservationBridgeTriedExamples", "JPreservationBridgeTriedUse",
 )
 
 

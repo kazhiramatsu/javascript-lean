@@ -77,8 +77,8 @@ build directory with its absolute `LEAN_PATH`. The reviewed inputs are
 the JS model checkout at `b6190ca89fc64a0b6438decc74430b5400bb9298` and
 Test262 at `3bdf15a6e251c469fea90cc613486b84272785a7`.
 
-The mutable `for` and countdown `while` proofs use one Lean process
-per mode. The previous combined `for` replay exceeded 1,300 MiB in the
+The mutable `for`, countdown `while` and `try` loop proofs use one
+Lean process per mode. The previous combined `for` replay exceeded 1,300 MiB in the
 kernel when checking the second mode. Each process now checks the full
 original theorem and its own mode's ordered history. It derives coverage
 from the checked verdict vector with `List.all_map`, so decoding is
@@ -142,17 +142,25 @@ preserves the preceding completion in the historical model. The
 modern assertion expects `undefined`. The second body produces 3
 in both models.
 
+The `Tried` bridge compares six loops that use `break` or `continue`
+in a `try` with a catch, a finally, or both. In each mode it tracks the
+loop counter through the direct eval and the allocations for local
+declarations and catch parameters. The historical evaluation returns
+the preceding non-undefined value. The modern assertion gets `undefined`.
+The modern driver handles assignment of the outer result separately
+from the counter used by the inner eval.
+
 A legacy `F` requires `some false` on a covered comparison and the
 corresponding indexed semantics. The modern assertion must still pass.
-The manifest requests 15 StringExotic and 45 CompletionFlow files in
+The manifest requests 15 StringExotic and 51 CompletionFlow files in
 two modes, plus two `completionFlowSloppy` files with the `noStrict`
 flag. Those two rows must have empty strict fields. The three
 formerly strict-only comparisons now require both modes in
 `source-cases-results.csv`. The previous
 `source-cases-partial-results.csv` remains as a header-only output.
 
-The expected totals for 62 files and 122 modes are 388 modern successes,
-199 historical agreements and 189 historical differences. Only a
+The expected totals for 68 files and 134 modes are 400 modern successes,
+199 historical agreements and 201 historical differences. Only a
 successful Actions replay of the pinned sources confirms these totals.
 This job uses no native JS engine and adds no new JS conformance count.
 

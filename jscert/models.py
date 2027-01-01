@@ -22,7 +22,7 @@ PIN = {
 }
 UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelModule", "JModelRejects", "JModelFiles", "JModelStrings", "JModelNumbers",
-         "JModelFunctions")
+         "JModelFunctions", "JModelProperties")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -220,6 +220,26 @@ def mapped(r):
         entry, observation = deletes[r.judgment]
         return "delete-file", NAMESPACE + "Files." + entry, observation, (
             "registered operands, setup and property hooks for the selected script mode")
+    bound = {
+        "BoundInvocation.Pass": ("bound_calls", "receiver selection, argument order and construction"),
+        "BoundSurface.Pass": ("bound_surface", "metadata reads, command effects and final heap"),
+        "BoundDispatch.Pass": ("bound_dispatch", "relay targets, restricted access and receivers"),
+        "BoundMetadata.Pass": ("bound_metadata", "bind links, lengths, names and metadata effects"),
+        "BoundIntrinsic.Pass": ("bound_intrinsic", "intrinsic operations and their final observations"),
+        "BoundNewTarget.Pass": ("bound_new_target", "redirected new target, argument list and prototype"),
+    }
+    if r.judgment in bound:
+        entry, observation = bound[r.judgment]
+        return "bound-file", NAMESPACE + "Files." + entry, observation, (
+            "registered realm, call and construct operations, helper flag and parsed program shape")
+    if r.judgment == "Properties.Pass":
+        return "property-file", NAMESPACE + "Files.properties", (
+            "universal descriptor probes, writes, restoration and exact deletion result"), (
+            "builtin table, callable identity and conforming heap of the registered site")
+    if r.judgment == "DescriptorScripts.Pass":
+        return "descriptor-file", NAMESPACE + "Files.descriptors", (
+            "declarations, ordered descriptor actions, checks and cumulative heap"), (
+            "registered helper, supplied initial bindings and callback semantics")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -295,6 +315,9 @@ def ledgers(rows, definitions):
                        "binding-file": "full destructuring grammar and external iterator implementations",
                        "async-parameters": "general yield and external thenable resolution",
                        "delete-file": "arbitrary exotic objects and unrestricted reference expressions",
+                       "bound-file": "general function bodies, external receivers and proxy traps",
+                       "property-file": "external tables and unrelated descriptor shapes",
+                       "descriptor-file": "arbitrary expressions and pre-existing user realms",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -361,7 +384,8 @@ def verify_tables(ledger, judgments, names):
             and counts["assignment-file"] == 4 and counts["async-iterations"] == 2
             and counts["function-metadata"] == 1 and counts["delete-file"] == 10
             and counts["variable-file"] == 1 and counts["apply-file"] == 2
-            and counts[""] == 2169, "program adapters")
+            and counts["bound-file"] == 7 and counts["property-file"] == 3
+            and counts["descriptor-file"] == 2 and counts[""] == 2157, "program adapters")
     return counts
 
 

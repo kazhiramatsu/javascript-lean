@@ -437,6 +437,29 @@ import JPreservationNumericForStep
 import JPreservationNumericForLast
 import JPreservationNumericForRounds
 import JPreservationNumericForFinish
+import JPreservationBridgeTriedSyntax
+import JPreservationBridgeTriedExtend
+import JPreservationBridgeTriedHandler
+import JPreservationBridgeTriedBody
+import JPreservationBridgeTriedRun
+import JPreservationBridgeTriedAnnotation
+import JPreservationBridgeTriedFile
+import JPreservationBridgeTriedWorld
+import JPreservationBridgeTriedBranch
+import JPreservationBridgeTriedModern
+import JPreservationBridgeTriedRead
+import JPreservationBridgeTriedInput
+import JPreservationBridgeTriedCall
+import JPreservationBridgeTriedStrict
+import JPreservationBridgeTriedGlobal
+import JPreservationBridgeTriedObserve
+import JPreservationBridgeTriedMirror
+import JPreservationBridgeTriedPair
+import JPreservationBridgeTriedHistory
+import JPreservationBridgeTriedEach
+import JPreservationBridgeTriedEvidence
+import JPreservationBridgeTriedExamples
+import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.ExactArithmetic.fraction
 #print axioms JsProof.JSCert.ExactArithmetic.positive
 #print axioms JsProof.JSCert.ExactArithmetic.finite_numeric
@@ -2954,3 +2977,86 @@ import JPreservationNumericForFinish
 #print axioms JsProof.JSCert.Typed.Invariant.Numeric.loopCode_eq
 #print axioms JsProof.JSCert.Typed.Invariant.Numeric.rounds_source
 #print axioms JsProof.JSCert.Typed.Invariant.Numeric.Access.rounds
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.named
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Extension.empty
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Extension.fresh
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Extension.binding
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Extension.object
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Extension.same
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Extension.table
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Extension.global
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.jump_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.overrides
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Route.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.first
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.second
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.shape
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.entries
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.object_alloc
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Route.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.body_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.term_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.original
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.annotated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.declared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Route.same
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.reserve
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.setup
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.one_live
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.final_counter
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.other
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.condition_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.old_body
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.route_runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.new_body
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.tested
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.advance
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.looped
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.modern
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.decoded
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Shared.names
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.selected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.agreement
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.configured
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Work.call
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.remains
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Program.isolated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Available.bind
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Available.shared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.modern_step
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.counter_differs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.input_globals
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Modern.shared_globals
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Modern.reserved
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Matches.presence
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Mirror.initialGlobal
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Mirror.available
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Mirror.next
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Ready.initial
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Ready.step
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.step_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Pairing.later
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.history
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.History.last_state
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.History.keeps_caller
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.History.strict_frame
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.History.shared_frame
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.History.allocated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.History.retains
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.History.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Pairing.classifies
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Pairing.disagrees
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.Evidence.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.checked
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.replay
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.expected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.compared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.selected_all
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.different_binder
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.wrong_target
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.wrong_answer
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.checked_history
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.replay_all
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Tried.repeated

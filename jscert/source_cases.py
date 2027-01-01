@@ -199,10 +199,14 @@ COUNTERS = frozenset({
     "test/language/statements/for/cptn-expr-expr-iter.js",
 })
 COUNTDOWN = frozenset({"test/language/statements/while/cptn-iter.js"})
+TRIED = frozenset(
+    f"test/language/statements/try/cptn-{source}-empty-{jump}.js"
+    for source in ("catch", "catch-finally", "finally")
+    for jump in ("break", "continue")
+)
 
 
-def countdown(case, modes=MODES):
-    bridge = f"{CMP}.Countdown"
+def counted_history(case, bridge, modes=MODES):
     lines = [f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) (mode : Bool) :
     ∃ events target, {bridge}.Evidence cfg mode (script mode raw) proposal.2 events target :=
   {bridge}.replay_all cfg bind comment lex parse evaluated mode
@@ -336,7 +340,7 @@ ADAPTERS = {
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
 ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
-                                     "completionComparisons", completions, 41 + len(COUNTERS) + len(COUNTDOWN))
+                                     "completionComparisons", completions, 41 + len(COUNTERS) + len(COUNTDOWN) + len(TRIED))
 ADAPTERS["completionFlowSloppy"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
                                            "completionComparisons", completions, 2, MODES[:1])
 
@@ -349,12 +353,22 @@ MUTABLE = (
     Adapter("JPreservationBridgeMutableUse", "ReplayInvocation", "completionComparisons",
             mutable_strict, len(COUNTERS), MODES[1:]),
 )
-COUNTING = tuple(Adapter("JPreservationBridgeCountdownUse", "ReplayInvocation", "completionComparisons",
-                         lambda case, m=mode: countdown(case, (m,)), len(COUNTDOWN), (mode,))
-                 for mode in MODES)
+
+
+def counted_modes(group, paths):
+    return tuple(Adapter(f"JPreservationBridge{group}Use", "ReplayInvocation", "completionComparisons",
+                         lambda case, m=mode: counted_history(case, f"{CMP}.{group}", (m,)),
+                         len(paths), (mode,)) for mode in MODES)
+
+
+COUNTING = counted_modes("Countdown", COUNTDOWN)
+TRANSFERS = counted_modes("Tried", TRIED)
 
 
 def comparisons(case):
+    if case["path"] in TRIED:
+        require(case["profile"] == "completionFlow", "unexpected profile for try in counted loop")
+        return TRANSFERS
     if case["path"] in COUNTERS or case["path"] in COUNTDOWN:
         require(case["profile"] == "completionFlow", "unexpected profile for mutable comparison")
         return COUNTING if case["path"] in COUNTDOWN else MUTABLE
@@ -367,7 +381,7 @@ def manifest(path):
     require(Counter(c["profile"] for c in rows) == {k: v.count for k, v in ADAPTERS.items()},
             "wrong profile totals")
     require(len(set(c["path"] for c in rows)) == len(rows), "repeated Test262 input")
-    require((COUNTERS | COUNTDOWN).issubset(c["path"] for c in rows), "missing mutable counter comparison")
+    require((COUNTERS | COUNTDOWN | TRIED).issubset(c["path"] for c in rows), "missing mutable counter comparison")
     for c in rows:
         selected = tuple(mode for adapter in comparisons(c) for mode in adapter.modes)
         require(selected == ADAPTERS[c["profile"]].modes, f"repeated or missing pinned mode: {c}")
@@ -439,8 +453,10 @@ def failure_vectors(work, cmd, source):
     if not sep:
         return ""
     output = [prefix]
-    if f"{CMP}.Countdown.Evidence" in source:
-        probes = [(f"{CMP}.Countdown", *mode) for mode in MODES
+    history = next((f"{CMP}.{group}" for group in ("Countdown", "Tried")
+                    if f"{CMP}.{group}.Evidence" in source), None)
+    if history:
+        probes = [(history, *mode) for mode in MODES
                   if f"theorem {mode[0]}_verdicts" in source]
     elif f"{CMP}.Persistent.Evidence" in source:
         probes = [(f"{CMP}.Persistent", *MODES[0])]
