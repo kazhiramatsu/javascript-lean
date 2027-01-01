@@ -52,7 +52,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelViewAccess",
          "JModelIteratorOrder",
          "JModelPropertySamples",
-         "JModelCallbackSites")
+         "JModelCallbackSites",
+         "JModelArrayRange")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1226,6 +1227,22 @@ def mapped(r):
         return "callback-sites", NAMESPACE + "Files.typed_inheritance", (
             "typed prototype access, receiver order and observations"), (
             "a source-selected accessor and typed constructor list")
+    if r.judgment == "RangeScripts.Pass":
+        return "range-order", NAMESPACE + "Files.range_edit", (
+            "range traversal and comparison in the stored heap"), (
+            "the compare flag and observed array effects")
+    if r.judgment == "ArrayScripts.Pass":
+        return "range-order", NAMESPACE + "Files.array_attempt", (
+            "construction, updates, exceptions and resets"), (
+            "a recorded script with completed assertions")
+    if r.judgment == "TypedCtorBuffer.Pass":
+        return "range-order", NAMESPACE + "Files.typed_buffer", (
+            "buffer setup and typed array allocation"), (
+            "an observed constructor with no host detachments")
+    if r.judgment == "TypedCtorDetach.Pass":
+        return "range-order", NAMESPACE + "Files.typed_detachment", (
+            "argument order, buffer access and detachment"), (
+            "a trace allowing the explicit host detach operation")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1334,6 +1351,7 @@ def ledgers(rows, definitions):
                        "array-order": "the order of mutation, receiver checks, reads and iterator effects",
                        "property-samples": "source equality, observed membership and typed property selection",
                        "callback-sites": "the dispatched closure, frame and heap at each indexed access",
+                       "range-order": "the retained range actions and the constructor buffer state",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1431,7 +1449,8 @@ def verify_tables(ledger, judgments, names):
             and counts["array-order"] == 7
             and counts["property-samples"] == 3
             and counts["callback-sites"] == 3
-            and counts[""] == 1808, "program adapters")
+            and counts["range-order"] == 5
+            and counts[""] == 1803, "program adapters")
     return counts
 
 

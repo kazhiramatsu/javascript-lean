@@ -39,6 +39,7 @@ import JModelViewAccess
 import JModelIteratorOrder
 import JModelPropertySamples
 import JModelCallbackSites
+import JModelArrayRange
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -389,3 +390,7 @@ import JModelCallbackSites
 #print axioms JsProof.JSCert.Registered.Files.frame_calls
 #print axioms JsProof.JSCert.Registered.Files.typed_inheritance
 #print axioms JsProof.JSCert.Registered.Files.inherited_visit
+#print axioms JsProof.JSCert.Registered.Files.range_edit
+#print axioms JsProof.JSCert.Registered.Files.typed_detachment
+#print axioms JsProof.JSCert.Registered.Files.array_attempt
+#print axioms JsProof.JSCert.Registered.Files.typed_buffer
