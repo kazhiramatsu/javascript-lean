@@ -15,6 +15,10 @@ theorem evaluated : TypedCallbackChange.verify proposal.2 = true := by kernel_rf
 theorem proved : ∀ strict, TypedCallbackChange.Pass strict (script strict raw) :=
   TypedCallbackChange.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedCallbackChangeComposition.Pass strict (script strict raw) :=
+  fun mode => TypedCallbackChangeComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

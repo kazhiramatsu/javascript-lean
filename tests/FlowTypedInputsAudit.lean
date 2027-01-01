@@ -1,0 +1,45 @@
+import FlowTypedCallbackGateRun
+import FlowTypedCallbackCountFile
+
+#print axioms JsProof.Test262.TypedCallbackGateComposition.program_eq
+#print axioms JsProof.Test262.TypedCallbackGateComposition.trace_iff
+#print axioms JsProof.Test262.TypedCallbackGateComposition.detached
+#print axioms JsProof.Test262.TypedCallbackGateComposition.rejects_iff
+#print axioms JsProof.Test262.TypedFill.identical
+#print axioms JsProof.Test262.TypedFill.same_write
+#print axioms JsProof.Test262.TypedFill.same_read
+#print axioms JsProof.Test262.TypedFill.same_value
+#print axioms JsProof.Test262.TypedFill.same_descriptor
+#print axioms JsProof.Test262.TypedFill.cell_iff
+#print axioms JsProof.Test262.TypedFill.cons
+#print axioms JsProof.Test262.TypedFill.filled
+#print axioms JsProof.Test262.TypedFill.transport
+#print axioms JsProof.Test262.TypedFill.canonical
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.execute_eq
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.execute_iff
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.append
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.setup_iff
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.prototype_iff
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.validate_iff
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.followed
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.required
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.build_iff
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.built
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.release
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.no_repeat
+#print axioms JsProof.Test262.TypedArrayFactoryComposition.ifRequested_iff
+#print axioms JsProof.Test262.TypedFill.prepare_iff
+#print axioms JsProof.Test262.TypedFill.prepared
+#print axioms JsProof.Test262.TypedFill.realize
+#print axioms JsProof.Test262.TypedFill.stored_image
+#print axioms JsProof.Test262.TypedFill.filled_image
+#print axioms JsProof.Test262.TypedFill.initialized_iff
+#print axioms JsProof.Test262.TypedCallbackGateComposition.verified_iff
+#print axioms JsProof.Test262.TypedCallbackGateComposition.passed_iff
+#print axioms JsProof.Test262.TypedCallbackGateComposition.pass_iff
+#print axioms JsProof.Test262.TypedCallbackGateComposition.passBoth
+#print axioms JsProof.Test262.TypedCallbackCountComposition.supported
+#print axioms JsProof.Test262.TypedCallbackCountComposition.done_iff
+#print axioms JsProof.Test262.TypedCallbackCountComposition.passed_iff
+#print axioms JsProof.Test262.TypedCallbackCountComposition.pass_iff
+#print axioms JsProof.Test262.TypedCallbackCountComposition.passBoth

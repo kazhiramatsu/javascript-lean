@@ -1,5 +1,6 @@
 import FlowTypedOrdinarySteps
 import FlowIndependent
+import FlowTypedCallbackInit
 import Test262TypedArrayOrdinaryRun
 
 /-! A key-list callback always starts from the post-setup heap. Check
@@ -49,21 +50,34 @@ theorem execution_iff :
     obtain ⟨t,trace,post⟩ := callback_iff.mpr (all.2 arg seen)
     exact ⟨(),t,trace,post⟩
 
-def Verified (p : TypedArrayOrdinary.Program) :=
-  p.sample.check = true ∧ ∃ h, Trace [] start p.setup h ∧ Execution h p.actions p.detach p.keys
+def Visit (p : TypedArrayOrdinary.Program) (h : Store) (le : Bool)
+    (f : TypedArrayFamily.Factory) (k : Objects.TypedArrays.Element) :=
+  ∃ mem, TypedFill.Initialized p.sample k (p.effective f) le mem ∧ Execution h p.actions p.detach p.keys
+
+structure Verified (p : TypedArrayOrdinary.Program) : Prop where
+  contents : p.sample.check = true
+  invokes : ∃ h, Trace [] start p.setup h ∧ Execution h p.actions p.detach p.keys ∧
+    ∀ flags half little, ∀ f ∈ p.options flags,
+      TypedArrayFamily.Visits (Visit p h little f) (p.sample.family.elements half)
 
 theorem verified_iff : Verified p ↔ TypedArrayOrdinary.Verified p := by
   constructor
-  · rintro ⟨valid,h,init,run⟩
+  · rintro ⟨valid,h,init,run,all⟩
     obtain ⟨legal,setup⟩ := trace_iff.mp init
-    have executed := execution_iff.mp run
-    refine ⟨valid,legal,h,setup,executed,?_⟩
+    refine ⟨valid,legal,h,setup,execution_iff.mp run,?_⟩
     intro flags half little factory chosen
     apply TypedArrayFamily.visits_iff.mpr
     intro k hit
-    obtain ⟨mem,ready⟩ := TypedArrayIndex.prepared valid hit (selected chosen) little
-    exact ⟨mem,ready,executed⟩
+    obtain ⟨mem,ready,visits⟩ :=
+      TypedArrayFamily.visits_iff.mp (all flags half little factory chosen) k hit
+    exact ⟨mem,TypedFill.initialized_iff.mp ready,execution_iff.mp visits⟩
   · rintro ⟨valid,legal,h,setup,calls⟩
-    exact ⟨valid,h,trace_iff.mpr ⟨legal,setup⟩,execution_iff.mpr calls.executed⟩
+    refine ⟨valid,h,trace_iff.mpr ⟨legal,setup⟩,execution_iff.mpr calls.executed,?_⟩
+    intro flags half little factory chosen
+    apply TypedArrayFamily.visits_iff.mpr
+    intro k hit
+    obtain ⟨mem,ready,visits⟩ :=
+      TypedArrayFamily.visits_iff.mp (calls.runs flags half little factory chosen) k hit
+    exact ⟨mem,TypedFill.initialized_iff.mpr ready,execution_iff.mpr visits⟩
 
 end JsProof.Test262.TypedArrayOrdinaryComposition

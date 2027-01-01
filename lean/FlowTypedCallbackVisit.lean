@@ -1,5 +1,6 @@
 import FlowTypedCallbackRun
 import FlowIndependent
+import FlowTypedCallbackInit
 import Test262TypedCallback
 
 /-! A fresh frame log and output column for each syntactic call.
@@ -43,15 +44,16 @@ theorem calls_iff :
     exact ⟨(out.result,dest),_,checked,found,real⟩
 
 def Visit (p : TypedCallback.Program) (mode little : Bool) (f : Factory) (k : Element) :=
-  ∃ bytes, Prepared p.sample k f little bytes ∧
+  ∃ bytes, TypedFill.Initialized p.sample k f little bytes ∧
     Species (p.sample.request.layout k f) (.live (p.sample.request.capacity k)) ∧
     Calls p mode k f little bytes
 
 theorem visit_iff : Visit p mode little f k ↔ TypedCallback.Visit p mode little f k := by
   constructor
   · rintro ⟨bytes,ready,ctor,all⟩
-    exact ⟨bytes,ready,ctor,fun c seen => (run_iff ready).mp (calls_iff.mp all c seen)⟩
+    have source := TypedFill.initialized_iff.mp ready
+    exact ⟨bytes,source,ctor,fun c seen => (run_iff source).mp (calls_iff.mp all c seen)⟩
   · rintro ⟨bytes,ready,ctor,all⟩
-    exact ⟨bytes,ready,ctor,calls_iff.mpr fun c seen => (run_iff ready).mpr (all c seen)⟩
+    exact ⟨bytes,TypedFill.initialized_iff.mpr ready,ctor,calls_iff.mpr fun c seen => (run_iff ready).mpr (all c seen)⟩
 
 end JsProof.Test262.TypedCallbackComposition

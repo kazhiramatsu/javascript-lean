@@ -27,7 +27,8 @@ theorem untouched (visit : Visit p.task mode le .passthrough k)
     (c : TypedCallback.Call) (hit : c ∈ p.task.calls) :
     ∃ out, TypedCallback.execute p.task mode c = some out ∧
       ∀ n, getterCount out.events n = n := by
-  obtain ⟨mem,ready,_,batch⟩ := visit
+  obtain ⟨mem,init,_,batch⟩ := visit
+  have ready := TypedFill.initialized_iff.mp init
   obtain ⟨_,out,dest,checked,_⟩ := calls_iff.mp batch c hit
   have run := (checked_iff.mp checked).1
   have ok := supported ready mode c
