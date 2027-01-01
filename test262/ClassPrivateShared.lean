@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.both = true := by kernel_rfl
 theorem proved : ∀ strict, ClassPrivateShared.Pass strict (script strict raw) :=
   ClassPrivateShared.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ClassPrivateShared.SharedFlow.Pass strict (script strict raw) :=
+  fun mode => ClassPrivateShared.SharedFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

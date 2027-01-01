@@ -38,6 +38,10 @@ import FlowDeleteReference
 import FlowDeleteScriptFile
 import FlowDeleteArguments
 import FlowDeleteFinalFile
+import FlowClassPrivateMembersFile
+import FlowClassPrivateSharedFile
+import FlowClassPrivateFieldsFile
+import FlowClassPrivateBaseFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -27,7 +27,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelClassFiles",
          "JModelReactions",
          "JModelContexts",
-         "JModelInvocations")
+         "JModelInvocations",
+         "JModelElementFiles")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -489,6 +490,50 @@ def mapped(r):
         return "invocation-file", NAMESPACE + "Files.temporal_types", (
             "sample creation, arguments, option validation, error selection and final heap"), (
             "checked receiver and initial Temporal realm")
+    if r.judgment == "ClassPrivateMembers.Pass":
+        return "element-file", NAMESPACE + "Files.class_private_members", (
+            "private reads, calls, accessors, brand and receiver checks"), (
+            "members and receiver identities admitted by the script")
+    if r.judgment == "ClassPrivateShared.Pass":
+        return "element-file", NAMESPACE + "Files.class_private_shared", (
+            "shared private names, reads and final instance state"), (
+            "closed class and shared private environment")
+    if r.judgment == "ClassPrivateFields.Pass":
+        return "element-file", NAMESPACE + "Files.class_private_fields", (
+            "private fields, initializer effects and mode-sensitive updates"), (
+            "field declarations in the selected grammar")
+    if r.judgment == "ClassPrivateBase.Pass":
+        return "element-file", NAMESPACE + "Files.class_private_base", (
+            "private access on base values, receiver updates and throws"), (
+            "recognized base values and initial private state")
+    if r.judgment == "AsyncForbidden.Pass":
+        return "element-file", NAMESPACE + "Files.async_forbidden", (
+            "async restricted property checks, jobs and error states"), (
+            "selected async functions and initial observations")
+    if r.judgment == "FunctionRestricted.Pass":
+        return "element-file", NAMESPACE + "Files.function_restricted", (
+            "restricted function properties, descriptors and mutations"), (
+            "accepted function form and matched execution mode")
+    if r.judgment == "GeneratorMeta.Pass":
+        return "element-file", NAMESPACE + "Files.generator_meta", (
+            "generator metadata, property updates and method invocation order"), (
+            "matching generator helpers and starting realm")
+    if r.judgment == "AsyncMeta.Pass":
+        return "element-file", NAMESPACE + "Files.async_meta", (
+            "async generator metadata, dynamic construction and calls"), (
+            "host policy captured by the selected template")
+    if r.judgment == "TemporalAccessor.Pass":
+        return "element-file", NAMESPACE + "Files.temporal_accessor", (
+            "Temporal getter calls, receiver checks and observed result"), (
+            "Temporal values and access sites from the given script")
+    if r.judgment == "TemporalDelta.Pass":
+        return "element-file", NAMESPACE + "Files.temporal_delta", (
+            "Temporal differences, argument effects and resulting heap"), (
+            "recognized difference expressions and input options")
+    if r.judgment == "TemporalPrecision.Certified":
+        return "element-file", NAMESPACE + "Files.temporal_precision", (
+            "precision and compare calls, allocation order and realized postconditions"), (
+            "selected helpers, options and precision script")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -572,6 +617,7 @@ def ledgers(rows, definitions):
                        "construction-jobs": "connect the profile-specific parser, library and scheduler to the enclosing machine",
                        "script-context": "Validate host choices and connect the selected final store to further code.",
                        "invocation-file": "Supply the caller state, actual invocation behavior and continuation outside this closed script.",
+                       "element-file": "preserve receiver identity and connect the profile heap to the caller on every exit",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -644,7 +690,8 @@ def verify_tables(ledger, judgments, names):
             and counts["construction-jobs"] == 16
             and counts["script-context"] == 22
             and counts["invocation-file"] == 13
-            and counts[""] == 2076, "program adapters")
+            and counts["element-file"] == 18
+            and counts[""] == 2058, "program adapters")
     return counts
 
 

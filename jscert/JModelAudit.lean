@@ -14,6 +14,7 @@ import JModelClassFiles
 import JModelReactions
 import JModelContexts
 import JModelInvocations
+import JModelElementFiles
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -172,3 +173,15 @@ import JModelInvocations
 #print axioms JsProof.JSCert.Registered.Files.temporal_types
 #print axioms JsProof.JSCert.Registered.Files.private_eval
 #print axioms JsProof.JSCert.Registered.Files.binding_checked
+#print axioms JsProof.JSCert.Registered.Files.class_private_members
+#print axioms JsProof.JSCert.Registered.Files.class_private_shared
+#print axioms JsProof.JSCert.Registered.Files.class_private_fields
+#print axioms JsProof.JSCert.Registered.Files.class_private_base
+#print axioms JsProof.JSCert.Registered.Files.async_forbidden
+#print axioms JsProof.JSCert.Registered.Files.function_restricted
+#print axioms JsProof.JSCert.Registered.Files.generator_meta
+#print axioms JsProof.JSCert.Registered.Files.async_meta
+#print axioms JsProof.JSCert.Registered.Files.temporal_accessor
+#print axioms JsProof.JSCert.Registered.Files.temporal_delta
+#print axioms JsProof.JSCert.Registered.Files.precision_amount
+#print axioms JsProof.JSCert.Registered.Files.temporal_precision

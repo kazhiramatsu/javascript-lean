@@ -1,5 +1,5 @@
 import Test262TemporalPrecisionProgram
-import Test262CompoundNumbers
+import NumberArithmetic
 
 /-!
 Read constructor arguments and the four precision fields from source.
@@ -61,7 +61,7 @@ def amount : Reader Number := fun ts => do
   let (n,t) ← number ts
   if let some u := take [.plus] t then
     let (m,t) ← number u
-    return (← Compound.ArithmeticNumber.sum n m,t)
+    return (← Compound.BinaryArithmetic.sum n m,t)
   return (n,t)
 
 def value : Reader V

@@ -58,7 +58,11 @@ TARGETS = ("FlowSpecs", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompl
            "FlowClassReturnFile", "FlowClassBindingsFile", "FlowClassPrivateEvalFile",
            "FlowArgumentCallsFile", "FlowAsyncReturnedFile", "FlowAsyncYieldStarFile",
            "FlowGeneratorMethodFile", "FlowIntrinsicVerifyFile", "FlowIntrinsicIntegrityFile",
-           "FlowIntrinsicPresenceFile", "FlowOwnCheckFile", "FlowTemporalTypesFile")
+           "FlowIntrinsicPresenceFile", "FlowOwnCheckFile", "FlowTemporalTypesFile",
+           "FlowClassPrivateMembersFile", "FlowClassPrivateSharedFile",
+           "FlowClassPrivateFieldsFile", "FlowClassPrivateBaseFile", "FlowAsyncForbiddenFile",
+           "FlowFunctionForbiddenFile", "FlowGeneratorMetaFile", "FlowAsyncMetaFile",
+           "FlowTemporalAccessorFile", "FlowTemporalDeltaFile", "FlowTemporalPrecisionFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.

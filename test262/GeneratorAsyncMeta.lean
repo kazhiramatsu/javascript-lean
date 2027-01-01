@@ -14,6 +14,10 @@ theorem evaluated : AsyncMeta.check proposal.2 ⟨false,false⟩ = true := by ke
 theorem proved : ∀ strict, AsyncMeta.Pass ⟨false,false⟩ strict (script strict raw) :=
   AsyncMeta.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AsyncMetaComposition.Pass ⟨false,false⟩ strict (script strict raw) :=
+  fun mode => AsyncMetaComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

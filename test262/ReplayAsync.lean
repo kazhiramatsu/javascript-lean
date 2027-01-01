@@ -20,6 +20,7 @@ import Test262PromiseMethod
 import FlowAsyncGenFile
 import FlowAsyncPromiseMethodFile
 import FlowAsyncYieldStarFile
+import FlowAsyncForbiddenFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

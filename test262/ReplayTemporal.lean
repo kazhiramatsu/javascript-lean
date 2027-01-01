@@ -26,6 +26,7 @@ import FlowTemporalBuiltinFile
 import FlowTemporalNew
 import FlowIntrinsicTemporalGetter
 import FlowTemporalTypesFile
+import FlowTemporalDeltaFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

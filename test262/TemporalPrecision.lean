@@ -13,6 +13,10 @@ theorem evaluated : TemporalPrecision.check false proposal.2 = true := by kernel
 theorem proved : ∀ strict, TemporalPrecision.Certified false strict (script strict raw) :=
   fun strict => TemporalPrecision.certify (TemporalPrecision.pass bind comment lex parse evaluated strict)
 
+theorem composed : ∀ strict, TemporalPrecisionComposition.Certified false strict (script strict raw) :=
+  fun mode => TemporalPrecisionComposition.certified_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
