@@ -34,6 +34,10 @@ import Test262DeleteArgs
 import Test262DeleteOrdinary
 import Test262Delete
 import Test262DeleteRedirect
+import FlowDeleteReference
+import FlowDeleteScriptFile
+import FlowDeleteArguments
+import FlowDeleteFinalFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

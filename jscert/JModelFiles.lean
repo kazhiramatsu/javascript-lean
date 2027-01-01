@@ -5,10 +5,16 @@ import FlowBindingAsyncFile
 import FlowIterationFile
 import FlowWriteFile
 import FlowMetadataFile
+import FlowDeleteReference
+import FlowDeleteScriptFile
+import FlowDeleteArguments
+import FlowDeleteFinalFile
+import FlowVariableFile
 
 /-!
 A source-bound continuation can use every final heap and trace result
-of the binding, callback and direct-eval profiles. Here the parsing machine is
+of the assignment, deletion, binding, callback and direct-eval profiles.
+Here the parsing machine is
 arbitrary. The execution witness uses the profile's own input realm.
 -/
 set_option backward.match.sparseCases false
@@ -17,6 +23,59 @@ namespace JsProof.JSCert.Registered.Files
 open Test262
 variable {W Q R : Type} {sys : Flow.System W Q R} {s : W}
   {mode : Bool} {src : String}
+
+theorem execution {T P H : Type} {lexer : String → JsProof.Result T} {parser : T → Option P}
+    {fact : P → H → Prop} :
+    (∃ ts p h, LexedWith lexer mode src ts ∧ parser ts = some p ∧ fact p h) ↔
+      Accepted sys s lexer parser mode src (fun p => ∃ h, fact p h) := by
+  rw [accepted_iff]
+  constructor
+  · rintro ⟨ts,p,h,lex,parsed,ran⟩
+    exact ⟨ts,p,lex,parsed,h,ran⟩
+  · rintro ⟨ts,p,lex,parsed,h,ran⟩
+    exact ⟨ts,p,h,lex,parsed,ran⟩
+
+theorem deletion :
+    Delete.Pass mode src ↔
+      Accepted sys s Delete.lexAll Delete.parse mode src
+        (fun p => ∃ t, DeleteComposition.Reference.Accepted mode p t) := by
+  rw [← DeleteComposition.Reference.pass_iff]
+  exact execution
+
+theorem ordinary_deletion :
+    DeleteOrdinary.Pass mode src ↔
+      Accepted sys s DeleteOrdinary.lexAll DeleteOrdinary.parse mode src
+        (fun p => ∃ t, DeleteComposition.Ordinary.Accepted mode p t) := by
+  rw [← DeleteComposition.Ordinary.pass_iff]
+  exact execution
+
+theorem delete_script :
+    DeleteScript.Pass mode src ↔
+      Accepted sys s DeleteScript.lexAll DeleteScript.parse mode src
+        (fun p => ∃ t, DeleteComposition.Script.Accepted mode p t) := by
+  rw [← DeleteComposition.Script.pass_iff]
+  exact execution
+
+theorem arguments_deletion :
+    DeleteArgs.Pass mode src ↔
+      Accepted sys s DeleteArgs.lexAll DeleteArgs.parse mode src
+        (fun p => ∃ t, DeleteComposition.Arguments.Accepted mode p t) := by
+  rw [← DeleteComposition.Arguments.pass_iff]
+  exact execution
+
+theorem delete_final :
+    DeleteFinal.Pass mode src ↔
+      Accepted sys s DeleteFinal.lexAll DeleteFinal.parse mode src
+        (DeleteComposition.Final.Accepted mode) := by
+  rw [← DeleteComposition.Final.pass_iff]
+  exact accepted_iff.symm
+
+theorem variables :
+    AssignmentVariable.Pass mode src ↔
+      Accepted sys s AssignmentVariable.lexAll AssignmentVariable.parse mode src
+        (fun p => ∃ t, VariableComposition.Accepted mode p t) := by
+  rw [← VariableComposition.pass_iff]
+  exact execution
 
 theorem metadata :
     FunctionMetadata.Pass mode src ↔

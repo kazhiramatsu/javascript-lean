@@ -209,6 +209,21 @@ def mapped(r):
         return "async-parameters", NAMESPACE + "Files.async_parameters", (
             "binding state, first request, ordered reactions, final capabilities and host verdict"), (
             "profile generator, observer and source grammar with the exact helper flag")
+    deletes = {
+        "Delete.Pass": ("deletion", "operand, deletion result or abrupt completion and resulting heap"),
+        "DeleteOrdinary.Pass": ("ordinary_deletion", "reference, store placement, final heap and queries"),
+        "DeleteArgs.Pass": ("arguments_deletion", "arguments object, parameter map and two observations"),
+        "DeleteScript.Pass": ("delete_script", "environment, statements and heap after each expression"),
+        "DeleteFinal.Pass": ("delete_final", "nonextensible write, constructor length or all name visits"),
+    }
+    if r.judgment in deletes:
+        entry, observation = deletes[r.judgment]
+        return "delete-file", NAMESPACE + "Files." + entry, observation, (
+            "registered operands, setup and property hooks for the selected script mode")
+    if r.judgment == "AssignmentVariable.Pass":
+        return "variable-file", NAMESPACE + "Files.variables", (
+            "hoisting, assignment chains, comparisons or the exact observed exception and final heap"), (
+            "the variable grammar and initial script realm")
     if r.judgment == "FunctionMetadata.Pass":
         return "function-metadata", NAMESPACE + "Files.metadata", (
             "own data descriptors, strict comparisons, assignment probes and surviving deletions"), (
@@ -275,6 +290,8 @@ def ledgers(rows, definitions):
                        "callback-file": "independent proof of every supplied callback and property primitive",
                        "binding-file": "full destructuring grammar and external iterator implementations",
                        "async-parameters": "general yield and external thenable resolution",
+                       "delete-file": "arbitrary exotic objects and unrestricted reference expressions",
+                       "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
                        "assignment-file": "external properties and general expression evaluation",
                        "async-iterations": "arbitrary asynchronous iterables and external hosts",
@@ -337,7 +354,8 @@ def verify_tables(ledger, judgments, names):
             and counts["direct-eval"] == 4 and counts["string-index"] == 3
             and counts["binding-file"] == 3 and counts["async-parameters"] == 3
             and counts["assignment-file"] == 4 and counts["async-iterations"] == 2
-            and counts["function-metadata"] == 1 and counts[""] == 2182, "program adapters")
+            and counts["function-metadata"] == 1 and counts["delete-file"] == 10
+            and counts["variable-file"] == 1 and counts[""] == 2171, "program adapters")
     return counts
 
 

@@ -5,6 +5,9 @@ import { queueTheorems } from "./queue-proofs.mjs";
 
 const composed = new Set([
   "functionMetadata",
+  "deleteReference", "deleteOrdinary", "deleteOrdinarySloppy", "deleteOrdinaryStrict",
+  "deleteArgs", "deleteArgsSloppy", "deleteScript", "deleteScriptSloppy",
+  "deleteFinal", "deleteFinalStrict", "assignmentVariable",
   "binding", "bindingCompare", "bindingProperties",
   "write", "writeCompare", "writeProperties", "writeCompareProperties",
   "asyncBinding", "asyncBindingCompare", "asyncBindingProperties",

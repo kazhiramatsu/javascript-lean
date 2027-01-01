@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.sloppy = true := by kernel_rfl
 theorem proved : DeleteArgs.Pass false (script false raw) :=
   DeleteArgs.passSloppy bind comment lex parse evaluated
 
+theorem composed : DeleteComposition.Arguments.Pass false (script false raw) :=
+  DeleteComposition.Arguments.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

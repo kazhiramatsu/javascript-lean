@@ -31,11 +31,31 @@ def check(audit):
 
 TARGETS = ("FlowSpecs", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile",
            "FlowBindingFile", "FlowBindingAsyncFile", "FlowIterationFile", "FlowWriteFile",
-           "FlowMetadataFile")
+           "FlowMetadataFile", "FlowDeleteReference", "FlowDeleteScriptFile",
+           "FlowDeleteArguments", "FlowDeleteFinalFile", "FlowVariableFile")
+
+
+# The pinned profile owns its internal ArithmeticNumber implementation.
+# The current module verifier imports BinaryArithmetic, compared in
+# JModelNumbers. Never pass the old implementation off as the new wrapper.
+INTERFACES = ("Test262CompoundArithmetic",)
+OLD = "545398d05b5b2b7d24865cd9e5f4882333fddfd5bda66a941726e19e91e92754"
+WRAPPER = "23043beebbf849dd12b3ab8b5b37c69cd7967aed70c19be289333a044ee8c13b"
 
 
 def dependencies(src):
-    return modules.graph(src, TARGETS)[0]
+    return modules.graph(src, TARGETS, INTERFACES)[0]
+
+
+def check_profile(current, active, pinned):
+    # Inspect even private imports to reject any unreviewed drift.
+    name = "Test262CompoundNumbers"
+    if (name in active or pinned.get(name) != OLD or current.get(name) != WRAPPER or
+            "NumberArithmetic" not in active):
+        raise ValueError("unexpected profile arithmetic boundary")
+    for unit in current.keys() - active.keys() - {name}:
+        if current[unit] != pinned.get(unit):
+            raise ValueError(f"private dependency differs: {unit}")
 
 
 def build(current):
@@ -44,7 +64,11 @@ def build(current):
                   if re.fullmatch(r"\w+ [a-f0-9]{64}", line))
     if not {"ObjectRules", "ObjectModel"} <= pinned.keys():
         raise ValueError("missing pinned model dependencies")
-    modules.compile_all(src, TARGETS, Path("out").resolve(), pinned)
+    current_graph, _ = modules.graph(src, TARGETS)
+    check_profile(current_graph, dependencies(src), pinned)
+    print("pinned-only Test262CompoundNumbers", OLD)
+    print("excluded-current-wrapper Test262CompoundNumbers", WRAPPER)
+    modules.compile_all(src, TARGETS, Path("out").resolve(), pinned, INTERFACES)
 
 
 if __name__ == "__main__":

@@ -24,6 +24,21 @@ test("both kernel judgments refer to the same source in every required mode", ()
   assert.deepEqual(extraTheorems("asyncHead", false), ["queue", "reactions"]);
 });
 
+test("deletion and variable assignment keep both proofs in every replay lane", () => {
+  const profiles = [
+    "deleteReference", "deleteOrdinary", "deleteOrdinarySloppy", "deleteOrdinaryStrict",
+    "deleteArgs", "deleteArgsSloppy", "deleteScript", "deleteScriptSloppy",
+    "deleteFinal", "deleteFinalStrict", "assignmentVariable",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+  }
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

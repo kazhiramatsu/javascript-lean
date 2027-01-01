@@ -31,7 +31,12 @@ def pinned_targets():
         yield from re.findall(r"^import (Test\w+)", Path(file + ".lean").read_text(), re.M)
 
 
-def graph(src, targets):
+def graph(src, targets, interfaces=()):
+    """Stop at named pinned interfaces after hashing their actual source.
+
+    The pinned stage builds their whole import closure. Its private modules
+    do not become dependencies of the current stage by name alone.
+    """
     digests, edges, pending = {}, {}, set()
 
     def visit(name):
@@ -42,7 +47,8 @@ def graph(src, targets):
         pending.add(name)
         data = (src / (name + ".lean")).read_bytes()
         inputs = re.findall(r"^(?:public )?import ([\w.]+)", data.decode(), re.M)
-        direct = [d for d in inputs if d.split(".")[0] not in ("Init", "Lean", "Std")]
+        direct = [] if name in interfaces else [
+            d for d in inputs if d.split(".")[0] not in ("Init", "Lean", "Std")]
         for dep in direct:
             visit(dep)
         edges[name] = set(direct)
@@ -54,10 +60,12 @@ def graph(src, targets):
     return digests, edges
 
 
-def compile_all(src, targets, out, pinned=None):
+def compile_all(src, targets, out, pinned=None, interfaces=()):
     if os.environ.get("LEAN_PATH") != str(out):
         raise ValueError("replay imports must be confined to this fresh directory")
-    digests, edges = graph(src, targets)
+    digests, edges = graph(src, targets, interfaces)
+    if not set(interfaces) <= (digests.keys() & (pinned or {}).keys()):
+        raise ValueError("interface absent from pinned or current graph")
     shared = set()
     for name, digest in digests.items():
         obj = out / (name + ".olean")

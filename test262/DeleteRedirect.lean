@@ -21,6 +21,10 @@ theorem proved : ∀ strict, Delete.Pass strict (script strict raw) ∧
   ⟨Delete.passBoth bind comment lex parse evaluated strict,
     DeleteRedirect.alternative bind comment lex parse evaluated diagnostic strict⟩
 
+theorem composed : ∀ strict, DeleteComposition.Reference.Pass strict (script strict raw) :=
+  fun mode => DeleteComposition.Reference.pass_iff.mpr (proved mode).1
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

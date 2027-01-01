@@ -8276,12 +8276,17 @@ const modules = [
   "FlowBindingDispatch", "FlowBindingFile",
   "FlowWriteReference", "FlowWritePattern", "FlowWriteBody", "FlowWriteFile",
   "FlowComponent", "FlowQueue", "FlowAsyncBinding", "FlowBindingLifecycle", "FlowBindingAsyncFile",
+  "FlowObjectEffect", "FlowObjectAccept", "FlowDeleteOperator", "FlowDeleteReference",
+  "FlowDeleteOrdinary", "FlowDeleteOrdinaryFile", "FlowDeleteExpression", "FlowDeleteWrites",
+  "FlowDeleteScriptFile", "FlowDeleteAliases", "FlowDeleteArguments", "FlowSeries",
+  "FlowObjectAssignment", "FlowVariableTarget", "FlowVariableSteps", "FlowVariableFile",
+  "FlowDeleteLoop", "FlowDeleteFinalSteps", "FlowDeleteFinalFile",
   "FlowMetadataInspect", "FlowMetadataProbe", "FlowMetadataCheck", "FlowMetadataSteps", "FlowMetadataFile",
   "FlowJobQueue", "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
   "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
-  "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit",
+  "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
   "Test262IntlLunarCompareTests",
   "Test262SmTypedSpeciesTests",

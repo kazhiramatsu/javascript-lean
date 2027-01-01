@@ -7,6 +7,7 @@ import Test262AssignmentDeleted
 import Test262AssignmentReadonly
 import Test262AssignmentGlobal
 import Test262AssignmentVariable
+import FlowVariableFile
 import Test262AssignmentEnv
 import Test262AssignmentEnvCounter
 import Test262CompoundEnvCounter

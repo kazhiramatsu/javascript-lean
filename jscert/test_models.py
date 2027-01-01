@@ -5,6 +5,26 @@ from pathlib import Path
 import unittest
 
 import models
+import flow_audit
+
+
+class ProfileBoundary(unittest.TestCase):
+    def test_reviewed_arithmetic_is_private(self):
+        old = {"Test262CompoundNumbers": flow_audit.OLD, "Private": "v1"}
+        now = {"Test262CompoundNumbers": flow_audit.WRAPPER, "Private": "v1",
+               "NumberArithmetic": "current"}
+        active = {"NumberArithmetic": "current"}
+        flow_audit.check_profile(now, active, old)
+        with self.assertRaisesRegex(ValueError, "private dependency"):
+            flow_audit.check_profile({**now, "Private": "changed"}, active, old)
+        for full, deps, pinned in [
+            (now, now, old),
+            (now, {}, old),
+            (now, active, {**old, "Test262CompoundNumbers": "changed"}),
+            ({**now, "Test262CompoundNumbers": "changed"}, active, old),
+        ]:
+            with self.assertRaisesRegex(ValueError, "arithmetic boundary"):
+                flow_audit.check_profile(full, deps, pinned)
 
 
 class Controls(unittest.TestCase):

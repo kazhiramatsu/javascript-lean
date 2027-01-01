@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.strictOnly = true := by kernel_rfl
 theorem proved : DeleteOrdinary.Pass true (script true raw) :=
   DeleteOrdinary.passStrict bind comment lex parse evaluated
 
+theorem composed : DeleteComposition.Ordinary.Pass true (script true raw) :=
+  DeleteComposition.Ordinary.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
