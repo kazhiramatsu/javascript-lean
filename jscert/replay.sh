@@ -45,9 +45,11 @@ python3 preservation_audit.py
 python3 erase_audit.py
 python3 erase_execution.py
 python3 restore_rules.py --write
+python3 restore_strings.py --write
 python3 flow_audit.py
 for f in JPreservationAudit.lean JEraseAudit.lean erase-rules.csv \
-    JExecutionEraseAudit.lean erase-execution.csv JRestoreAudit.lean restore-rules.csv JFlowAudit.lean; do
+    JExecutionEraseAudit.lean erase-execution.csv JRestoreAudit.lean restore-rules.csv \
+    JRestoreStringAudit.lean JFlowAudit.lean; do
   cmp "$f" "../$f"
 done
 python3 test_coq.py "$js"

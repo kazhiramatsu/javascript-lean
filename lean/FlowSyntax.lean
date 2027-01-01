@@ -14,6 +14,10 @@ def num (x : Nat) : Val := .primitive (.number (.ofNat x))
 def text (xs : Values.Text) : Val := .primitive (.text xs)
 def key (name : String) : Key := .string ((bytes name).map Char.toNat)
 
+def keyValue : Key → Val
+  | .string v => text v
+  | .symbol id => .symbol id
+
 inductive Unary where
   | neg | not | voidOp
   deriving Repr, DecidableEq, Lean.ToExpr
@@ -36,7 +40,11 @@ inductive Expr where
   | index (base field : Expr)
   | call (target : Expr) (args : List Expr)
   | assign (target value : Expr)
-  | record (fields : List (Key × Expr))
+  | modify (op : Binary) (target value : Expr)
+  | update (increment returnOld : Bool) (target : Expr)
+  /-- None denotes the literal prototype setter. Even a computed key
+  that evaluates to "__proto__" still creates a data property. -/
+  | record (fields : List (Option Expr × Expr))
   deriving Repr, Lean.ToExpr, Inhabited
 
 inductive Stmt where

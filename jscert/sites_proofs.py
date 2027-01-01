@@ -16,6 +16,7 @@ import calls
 import sites_rep
 import sites_forward
 import sites_bindings
+import sites_guards
 import sites_domains
 
 
@@ -657,6 +658,12 @@ def artifacts():
         audits[audit] = names
         sources[audit + ".lean"] = f"import {units[-1]}\n" + "".join(
             "#print axioms " + n + "\n" for n in names)
+    checks, ledgers, tests = sites_guards.build(
+        rows, ops, calls.coercions(ops), {r["function"]: r for r in entries},
+        TermMap, Solver, variable_names, indexes["sites-open.csv"])
+    sources.update(checks)
+    indexes.update(ledgers)
+    audits.update(tests)
     return sources, indexes, audits
 
 
@@ -696,6 +703,9 @@ def main():
             for name in sources:
                 if name == sites_bindings.MODULE + ".lean":
                     for unit in sites_bindings.UNITS:
+                        print(unit)
+                if name == sites_guards.NEGATIVE + ".lean":
+                    for unit in sites_guards.UNITS:
                         print(unit)
                 if extra := SIDE_UNITS.get(name.removesuffix(".lean")):
                     for unit in extra[1]:

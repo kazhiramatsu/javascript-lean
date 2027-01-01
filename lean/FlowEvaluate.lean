@@ -40,6 +40,32 @@ def assignment (m : Module) (ref : Operand) (rhs : Action Val) : Action Val :=
   | .value _ => .blocked "invalid left-hand side"
   | .ref target => Act.bind rhs (Act.write m target)
 
+/-- A logical assignment can skip both the right operand and PutValue.
+An arithmetic assignment obtains the left value before starting the RHS. -/
+def replaceValue (m : Module) (r : Reference) (op : Binary) (x : Val)
+    (rhs : Action Val) : Action Val :=
+  match shortCircuit op x with
+  | some false => Act.pure x
+  | some true => Act.bind rhs (Act.write m r)
+  | none =>
+    Act.bind rhs fun y =>
+      Act.bind (Act.lift "binary conversion" (primitiveBinary op x y)) (Act.write m r)
+
+def compound (m : Module) (ref : Operand) (op : Binary) (rhs : Action Val) : Action Val :=
+  match ref with
+  | .value _ => .blocked "invalid compound assignment target"
+  | .ref r => Act.bind (Act.read m r) fun x => replaceValue m r op x rhs
+
+def update (m : Module) (ref : Operand) (increment returnOld : Bool) : Action Val :=
+  match ref with
+  | .value _ => .blocked "invalid update target"
+  | .ref r =>
+    Act.bind (Act.read m r) fun x =>
+      Act.bind (Act.lift "update conversion" (numericValue x)) fun old =>
+        Act.bind (Act.lift "update arithmetic" (incremented increment old)) fun new =>
+          Act.bind (Act.write m r new) fun _ =>
+            Act.pure (if returnOld then old else new)
+
 def callTarget (m : Module) (target : Operand) (args : Action (List Val)) : Action Val :=
   Act.bind (Operand.get m target) fun fn =>
     Act.bind args fun vs => Act.invoke fn target.receiver vs
@@ -53,7 +79,7 @@ mutual
       Act.bind (force m (evaluate m e)) fun x => Act.pure (.value (Module.typeOf m x))
     | .unary op e =>
       Act.bind (force m (evaluate m e)) fun x =>
-        rvalue (Act.lift "unary conversion" (unary op x))
+        rvalue (Act.lift "unary conversion" (primitiveUnary op x))
     | .binary op a b =>
       Act.bind (force m (evaluate m a)) fun x =>
         rvalue (combine op x (force m (evaluate m b)))
@@ -70,6 +96,11 @@ mutual
     | .assign lhs rhs =>
       Act.bind (evaluate m lhs) fun ref =>
         rvalue (assignment m ref (force m (evaluate m rhs)))
+    | .modify op lhs rhs =>
+      Act.bind (evaluate m lhs) fun ref =>
+        rvalue (compound m ref op (force m (evaluate m rhs)))
+    | .update increment returnOld lhs =>
+      Act.bind (evaluate m lhs) fun ref => rvalue (update m ref increment returnOld)
     | .call fn xs =>
       Act.bind (evaluate m fn) fun target => rvalue (callTarget m target (arguments m xs))
     | .record fields =>
@@ -84,11 +115,16 @@ mutual
         Act.bind (arguments m xs) fun vs => Act.pure (v :: vs)
   termination_by structural xs => xs
 
-  def members (m : Module) (id : Nat) : List (Key × Expr) → Action Unit
+  def members (m : Module) (id : Nat) : List (Option Expr × Expr) → Action Unit
     | [] => Act.pure ()
-    | (k,e) :: xs =>
+    | (none,e) :: xs =>
       Act.bind (force m (evaluate m e)) fun v =>
-        Act.bind (Act.defineField id k v) fun _ => members m id xs
+        Act.bind (Act.installProto m id v) fun _ => members m id xs
+    | (some name,e) :: xs =>
+      Act.bind (force m (evaluate m name)) fun raw =>
+        Act.bind (Act.toKey raw) fun k =>
+          Act.bind (force m (evaluate m e)) fun v =>
+            Act.bind (Act.defineField id k v) fun _ => members m id xs
   termination_by structural xs => xs
 end
 

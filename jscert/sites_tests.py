@@ -164,6 +164,49 @@ class Safety(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "repeated binding"):
             sites.sites_bindings.bindings(sites.Expr("f", [x, pair], "arguments_first_and_rest_2"))
 
+    def test_postconditions_are_not_forward_proofs(self):
+        accepted = self.indexes["sites-accepted.csv"]
+        negative = self.indexes["sites-negative.csv"]
+        self.assertEqual(len(accepted), 418)
+        self.assertEqual(len(set(r["proof"] for r in accepted)), 197)
+        self.assertEqual(len(negative), 14)
+        self.assertEqual(len(set(r["proof"] for r in negative)), 4)
+        pending = {sites.key(r) for r in self.indexes["sites-open.csv"]}
+        self.assertEqual(sum(sites.key(r) in pending for r in accepted), 218)
+        self.assertEqual(sum(sites.key(r) in pending for r in negative), 9)
+        src = {module: Path(module + ".lean").read_text().splitlines()
+               for module in ("JSiteAccepted", "JSiteNegativeCases")}
+        originals = {sites.key(row): row for row in self.rows}
+        seen = set()
+        for row in accepted + negative:
+            key = sites.key(row)
+            self.assertNotIn(key, seen)
+            seen.add(key)
+            self.assertEqual(row["goal"], originals[key]["goal"])
+            self.assertEqual(row["role"], "guard")
+            self.assertEqual(row["slot"], "condition")
+            line = int(row["lean_line"])
+            header, goal = src[row["module"]][line - 1:line + 1]
+            self.assertTrue(header.startswith("theorem " + row["proof"].split(".")[-1] + " "))
+            self.assertIn(row["condition"], header)
+            if row["status"] == "after_true":
+                self.assertIn(row["goal"], goal)
+                self.assertTrue(row["condition"].startswith("holds (@F."))
+                self.assertIn("(g : holds ", header)
+            else:
+                self.assertEqual(row["status"], "clean_domain_iff")
+                self.assertIn("(entry : Invariant.At ", header)
+                self.assertIn(" ↔ ", goal)
+                self.assertIn(" = no", goal)
+                self.assertNotIn(row["constructor"], sites.sites_guards.REPLACED)
+
+    def test_negative_is_not_accepted(self):
+        x = sites.Expr("z", [])
+        test = sites.Expr("t", [x], "is_callable_2")
+        negated = sites.Expr("not t", [test], kind="¬")
+        with self.assertRaisesRegex(ValueError, "positive guard"):
+            sites.sites_guards.accepted(sites.Solver({}), negated, {"z"})
+
     def test_self_and_implicit_identity(self):
         # An erased coercion must not turn an assumption into a new theorem.
         t = sites.Expr("v2", [])

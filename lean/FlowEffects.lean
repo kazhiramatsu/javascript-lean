@@ -123,7 +123,8 @@ theorem Runs.assignMember {a b : Expr} {y : Val} {z : World}
   apply Runs.rvalue
   rw [assignment]
   apply rhs.thenDo
-  rw [Act.write,Act.member,staticKey]
+  change Runs sys (Act.member (.object i) (keyValue k) (fun i k => Act.writeAt m i k v)) _ _ _
+  rw [Act.member,staticKey]
   exact write
 
 theorem Runs.discard {a : Expr}

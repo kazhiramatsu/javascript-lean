@@ -82,6 +82,7 @@ check_driver() {
     examples/flow/replace.mjs --trusted-proof examples/flow/Replace.lean \
     examples/flow/count.mjs --trusted-proof examples/flow/Count.lean \
     examples/flow/accessors.mjs --trusted-proof examples/flow/Accessors.lean \
+    examples/flow/bump.mjs --trusted-proof examples/flow/Bump.lean \
     --json > "$artifacts/flow-batch.json" \
     || { cat "$artifacts/flow-batch.json"; return 1; }
   node tests/flow.mjs "$artifacts/flow.json" "$artifacts/flow-batch.json"
@@ -232,7 +233,7 @@ groups_to_run=(check_driver check_bindings check_metadata_and_json check_values_
 check_hosted_group() {
   local group=$1 name
   local -a tests=()
-  local SECONDS=0
+  local start=$SECONDS
   while IFS= read -r name; do
     tests+=("$name")
   done < "$artifacts/$group.tests"
@@ -241,7 +242,7 @@ check_hosted_group() {
       | tee "$artifacts/$group.log"
   fi
   "$group"
-  echo "$group completed in ${SECONDS}s"
+  echo "$group completed in $((SECONDS - start))s"
 }
 
 if [[ ${JS_PROOF_PARALLEL:-0} == 1 ]]; then
@@ -255,7 +256,7 @@ if [[ ${JS_PROOF_PARALLEL:-0} == 1 ]]; then
   while IFS= read -r name; do
     case "$name" in
       flow::tests::*) group=check_bindings ;;
-      modules::tests::*|linked::tests::*) group=check_metadata_and_json ;;
+      modules::tests::*) group=check_metadata_and_json ;;
       value_tests::*|descent_tests::*) group=check_values_and_descent ;;
       *) group=check_driver ;;
     esac

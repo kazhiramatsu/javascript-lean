@@ -95,6 +95,66 @@ theorem no_wrapper :
     observe "function go(){return (true).x}" =
       .blocked "primitive wrapper" := by kernel_rfl
 
+theorem proto_literal :
+    observe "function go(){let p={n:1n};let o={__proto__:p,['__proto__']:5n};return o.n+o.__proto__}" =
+      .done (.ok (big 6)) := by kernel_rfl
+
+theorem proto_ignored :
+    observe "function go(){let n=2n;let o={n,__proto__:1n};return o.n===2n && o.__proto__!==1n}" =
+      .done (.ok (flag true)) := by kernel_rfl
+
+theorem proto_null :
+    observe "function go(){let o={__proto__:null};o.__proto__=5n;return o.__proto__}" =
+      .done (.ok (big 5)) := by kernel_rfl
+
+theorem key_once :
+    observe "function key(o){o.calls++;return 'x'}function go(){let o={calls:0n,x:3n};let old=o[key(o)]++;return o.calls*100n+old*10n+o.x}" =
+      .done (.ok (big 134)) := by kernel_rfl
+
+theorem computed_order :
+    observe "function go(){let i=0n;let o={[i++]:i++,[i++]:i++};return o[0]*10n+o[2]}" =
+      .done (.ok (big 13)) := by kernel_rfl
+
+theorem compound_order :
+    observe "function go(){let i=1n;i+=(i=4n);return i}" =
+      .done (.ok (big 5)) := by kernel_rfl
+
+theorem throwing_lhs :
+    observe "function go(){let i=0n;try{null[i++] += i++}catch{}return i}" =
+      .done (.ok (big 1)) := by kernel_rfl
+
+theorem logical_skip :
+    observe "function go(){const x=42n;const y=null;let n=0n;x||=n++;x??=n++;y&&=n++;return n}" =
+      .done (.ok (big 0)) := by kernel_rfl
+
+theorem logical_take :
+    observe "function go(){let x=null;x??=5n;x&&=x*2n;return x}" =
+      .done (.ok (big 10)) := by kernel_rfl
+
+theorem converted_old :
+    observe "function go(){let x='12';let y=x++;return y===12 && x===13}" =
+      .done (.ok (flag true)) := by kernel_rfl
+
+theorem string_index :
+    observe "function go(){return '😀'.length===2 && '😀'[0]==='\\uD83D' && '😀'[1]==='\\uDE00'}" =
+      .done (.ok (flag true)) := by kernel_rfl
+
+theorem string_readonly :
+    observe "function go(){'abc'[0]='z'}" =
+      .done (.error .typeError) := by kernel_rfl
+
+theorem comparison :
+    observe "function go(){return 6n<'0x10' && '0.5'<=1 && !(2n>'1.5') && !('1.5'>=2n)}" =
+      .done (.ok (flag true)) := by kernel_rfl
+
+theorem for_update :
+    observe "function go(){let k=0n;for(let i=0n;i<4n;i++){if(i===2n){continue}k+=i}return k}" =
+      .done (.ok (big 4)) := by kernel_rfl
+
+theorem const_update :
+    observe "function go(){const k=0n;return k++}" =
+      .done (.error .typeError) := by kernel_rfl
+
 end JsProof.Flow.ExecutionTests
 
 #print axioms JsProof.Flow.ExecutionTests.higher_test
@@ -115,3 +175,18 @@ end JsProof.Flow.ExecutionTests
 #print axioms JsProof.Flow.ExecutionTests.arguments_before_throw
 #print axioms JsProof.Flow.ExecutionTests.record_order
 #print axioms JsProof.Flow.ExecutionTests.no_wrapper
+#print axioms JsProof.Flow.ExecutionTests.proto_literal
+#print axioms JsProof.Flow.ExecutionTests.proto_ignored
+#print axioms JsProof.Flow.ExecutionTests.proto_null
+#print axioms JsProof.Flow.ExecutionTests.key_once
+#print axioms JsProof.Flow.ExecutionTests.computed_order
+#print axioms JsProof.Flow.ExecutionTests.compound_order
+#print axioms JsProof.Flow.ExecutionTests.throwing_lhs
+#print axioms JsProof.Flow.ExecutionTests.logical_skip
+#print axioms JsProof.Flow.ExecutionTests.logical_take
+#print axioms JsProof.Flow.ExecutionTests.converted_old
+#print axioms JsProof.Flow.ExecutionTests.string_index
+#print axioms JsProof.Flow.ExecutionTests.string_readonly
+#print axioms JsProof.Flow.ExecutionTests.comparison
+#print axioms JsProof.Flow.ExecutionTests.for_update
+#print axioms JsProof.Flow.ExecutionTests.const_update

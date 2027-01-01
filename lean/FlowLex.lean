@@ -13,6 +13,8 @@ inductive Kind where
   | bigint (n : Nat)
   | str (units : Values.Text)
   | op (b : Binary)
+  | modify (b : Binary)
+  | update (increment : Bool)
   | eq | bang | dot | question | colon | comma | semi
   | lp | rp | lb | rb | lc | rc
   deriving Repr, DecidableEq, Lean.ToExpr
@@ -80,10 +82,20 @@ private def token (p : Nat) (c : Char) (cs : List Char) :
   | '!', '=' :: '=' :: xs => return (.op .ne, p+3, xs)
   | '<', '=' :: xs => return (.op .le, p+2, xs)
   | '>', '=' :: xs => return (.op .ge, p+2, xs)
+  | '&', '&' :: '=' :: xs => return (.modify .andOp, p+3, xs)
+  | '|', '|' :: '=' :: xs => return (.modify .orOp, p+3, xs)
+  | '?', '?' :: '=' :: xs => return (.modify .coalesce, p+3, xs)
+  | '+', '=' :: xs => return (.modify .add, p+2, xs)
+  | '-', '=' :: xs => return (.modify .sub, p+2, xs)
+  | '*', '=' :: xs => return (.modify .mul, p+2, xs)
+  | '/', '=' :: xs => return (.modify .div, p+2, xs)
+  | '%', '=' :: xs => return (.modify .rem, p+2, xs)
+  | '+', '+' :: xs => return (.update true, p+2, xs)
+  | '-', '-' :: xs => return (.update false, p+2, xs)
   | '&', '&' :: xs => return (.op .andOp, p+2, xs)
   | '|', '|' :: xs => return (.op .orOp, p+2, xs)
   | '?', '?' :: xs => return (.op .coalesce, p+2, xs)
-  | '+', '+' :: _ | '-', '-' :: _ | '*', '*' :: _
+  | '*', '*' :: _
   | '=', '=' :: _ | '!', '=' :: _ | '=', '>' :: _ =>
     reject "flow-token" "unsupported operator" p
   | _, _ =>

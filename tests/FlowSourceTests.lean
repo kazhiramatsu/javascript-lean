@@ -74,8 +74,22 @@ theorem asi :
 
 theorem record :
     returned "{default:null, 'a': '😀', a: '\\uD800',}" =
-      some (.record [(key "default", .lit (.primitive .null)), (key "a", .lit (text [55357,56832])),
-        (key "a", .lit (text [55296]))]) := by kernel_rfl
+      some (.record [(some (.lit (keyValue (key "default"))), .lit (.primitive .null)),
+        (some (.lit (keyValue (key "a"))), .lit (text [55357,56832])),
+        (some (.lit (keyValue (key "a"))), .lit (text [55296]))]) := by kernel_rfl
+
+theorem mixed_fields :
+    returned "{__proto__: x, ['__proto__']: y, z}" =
+      some (.record [(none,x), (some (.lit (keyValue (key "__proto__"))), y),
+        (some (.lit (keyValue (key "z"))), z)]) := by kernel_rfl
+
+theorem update_precedence :
+    returned "x.y += z ??= ++x[y] + y--" =
+      some (.modify .add (.get x (key "y")) (.modify .coalesce z
+        (.binary .add (.update true false (.index x y)) (.update false true y)))) := by kernel_rfl
+
+theorem update_line :
+    body "x/*\n*/++y;" = some [.expr x, .expr (.update true false y)] := by kernel_rfl
 
 theorem shadow :
     accepted "function f(x){{let x=1; const c=x; c=2;}return x}" = true := by kernel_rfl
@@ -95,8 +109,10 @@ theorem lexical_rejections :
 
 theorem grammar_rejections :
     [ "if(x)return x", "return x ?? x || x", "return x && x ?? x", "return x ?? x && x",
-      "return {__proto__:x}", "return {'__pro\\u0074o__':x}", "return {x}",
-      "return x()=x", "return x==x", "try{}", "const c;", "for(;;x++){}" ].all bad = true := by
+      "return {__proto__:x, __proto__:null}", "return {'__pro\\u0074o__':x,__proto__:x}",
+      "return {[x]}", "return {missing}", "return {default}", "return {[missing]:x}",
+      "return x()=x", "return x==x", "try{}", "const c;", "for(;;++1){}",
+      "x++=1", "x++.a", "(x+x)++", "return ++x++", "f++", "x ??= missing" ].all bad = true := by
   kernel_rfl
 
 theorem scope_rejections :
@@ -123,6 +139,9 @@ end JsProof.Flow.SourceTests
 #print axioms JsProof.Flow.SourceTests.control
 #print axioms JsProof.Flow.SourceTests.asi
 #print axioms JsProof.Flow.SourceTests.record
+#print axioms JsProof.Flow.SourceTests.mixed_fields
+#print axioms JsProof.Flow.SourceTests.update_precedence
+#print axioms JsProof.Flow.SourceTests.update_line
 #print axioms JsProof.Flow.SourceTests.shadow
 #print axioms JsProof.Flow.SourceTests.grouping
 #print axioms JsProof.Flow.SourceTests.lexical_rejections

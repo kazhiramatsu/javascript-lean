@@ -1,6 +1,6 @@
-import FlowWorld
+import FlowConversions
 import ObjectPrototypeChange
-import Test262NumberText
+import ObjectStringExotic
 
 /-!
 Strict ordinary property references, ECMA-262 §§6.2.5 and 13.3.3.
@@ -14,37 +14,6 @@ set_option backward.match.sparseCases false
 namespace JsProof.Flow
 open Objects (Descriptor Found Object)
 open Objects.Prototypes (walk encode decode legacyKey)
-
-def ascii (s : String) : Values.Text := (bytes s).map Char.toNat
-
-def primitiveText : Values.Datum → Option Values.Text
-  | .undef => some (ascii "undefined")
-  | .null => some (ascii "null")
-  | .flag b => some (ascii (if b then "true" else "false"))
-  | .text v => some v
-  | .big n => some (ascii (toString n))
-  | .number n => Test262.NumberText.render n
-
-def propertyKey : Val → Option Key
-  | .primitive v => (primitiveText v).map .string
-  | .symbol id => some (.symbol id)
-  | .object _ => none
-
-def keyValue : Key → Val
-  | .string v => text v
-  | .symbol id => .symbol id
-
-theorem staticKey (k : Key) : propertyKey (keyValue k) = some k := by
-  cases k <;> rfl
-
-/-- Operations with a possible user conversion are explicitly unavailable
-until the corresponding call is modelled. Primitive concatenation converts
-the non-string operand once. -/
-def primitiveBinary (op : Binary) (x y : Val) : Option Reply :=
-  match op,x,y with
-  | .add,.primitive (.text a),.primitive b => do binary .add (text a) (text (← primitiveText b))
-  | .add,.primitive a,.primitive (.text b) => do binary .add (text (← primitiveText a)) (text b)
-  | _,_,_ => binary op x y
 
 /-- A lexical reference or a computed property reference. -/
 inductive Reference where
@@ -146,13 +115,31 @@ def member (base raw : Val) (next : Nat → Key → Action Val) : Action Val :=
     | some k => next id k
   | _ => .blocked "primitive wrapper"
 
+/-- The represented String wrapper exposes its fixed length and indexed
+code units. A missing property on the wrapper needs a prototype lookup.
+The String prototype is opaque, so a miss is outside this rule. -/
+def stringOwn (s : Values.Text) (k : Key) : Option Val :=
+  if k = Objects.Assign.lengthKey then
+    if s.length ≤ 9007199254740991 then some (num s.length) else none
+  else
+    match Objects.StringIndex.property s k with
+    | some (.data v ..) => some v
+    | _ => none
+
+def stringMember (s : Values.Text) (raw : Val) (next : Val → Action Val) : Action Val :=
+  match (propertyKey raw).bind (stringOwn s) with
+  | some v => next v
+  | none => .blocked "string wrapper lookup"
+
 def read (m : Module) : Reference → Action Val
   | .localVar x => localValue m x
+  | .member (.primitive (.text s)) raw => stringMember s raw pure
   | .member base raw => member base raw (readAt m)
 
 def write (m : Module) (ref : Reference) (v : Val) : Action Val :=
   match ref with
   | .localVar x => assignLocal x v
+  | .member (.primitive (.text s)) raw => stringMember s raw (fun _ => stop .typeError)
   | .member base raw => member base raw (fun i k => writeAt m i k v)
 
 /-- Object literals allocate before their fields, then create own data
@@ -169,6 +156,14 @@ def defineField (id : Nat) (k : Key) (v : Val) : Action Unit :=
     | some o =>
       let heap := s.heap.setNode id (o.put k (.fresh v))
       .write {s with heap} (pure ())
+
+def installProto (m : Module) (id : Nat) (v : Val) : Action Unit :=
+  .read fun s => bind (changeProto m s id v) fun _ => pure ()
+
+def toKey (value : Val) : Action Key :=
+  match propertyKey value with
+  | some k => pure k
+  | none => .blocked "computed field conversion"
 
 end Act
 end JsProof.Flow

@@ -43,8 +43,16 @@ private def expression (env : Env) : Nat → Expr → Result Unit
     | .binary _ a b | .index a b => visit a; visit b
     | .choose test yes no => visit test; visit yes; visit no
     | .call fn args => visit fn; args.forM visit
-    | .record fields => fields.forM (fun field => visit field.2)
-    | .assign lhs rhs =>
+    | .record fields =>
+      for (k, value) in fields do
+        if let some name := k then visit name
+        visit value
+    | .update _ _ lhs =>
+      match lhs with
+      | .ident name => reference name true env
+      | .get .. | .index .. => visit lhs
+      | _ => reject "flow-write" "invalid update target"
+    | .assign lhs rhs | .modify _ lhs rhs =>
       match lhs with
       | .ident name => reference name true env
       | .get .. | .index .. => visit lhs

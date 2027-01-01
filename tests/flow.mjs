@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { sync } from "../scripts/flow-model.mjs";
 import { id } from "../examples/flow/identity.mjs";
 import { replace } from "../examples/flow/replace.mjs";
+import { bump, read, write } from "../examples/flow/bump.mjs";
 import { count } from "../examples/flow/count.mjs";
 import { get, set, raise, ignore } from "../examples/flow/accessors.mjs";
 import { safe, fromUnknown } from "../examples/flow/quotient.mjs";
@@ -33,7 +34,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -89,6 +90,25 @@ for (const args of unknownCases) {
   const expected = typeof x !== "bigint" ? null : x === 0n ? 0n : 120n / x;
   assert.equal(fromUnknown.call(parent, ...args), expected);
 }
-const observations = unknownCases.length + 2 * arbitrary.length + inputs.length + totals.length + children.length * (1 + arbitrary.length);
+const prototypes = [null, {}, Object.create(null)];
+for (const proto of prototypes) {
+  for (const n of inputs) {
+    const owner = Object.defineProperty(Object.create(proto), "x",
+      { get: read, set: write, enumerable: true, configurable: true });
+    for (const box of [owner, Object.create(owner), Object.create(Object.create(owner))]) {
+      const initialProto = Object.getPrototypeOf(box);
+      box.n = n;
+      box.saved = box;
+      Object.preventExtensions(box);
+      assert.equal(bump(box), n);
+      assert.equal(box.n, (n + 1n) * 2n);
+      assert.equal(box.saved, box);
+      assert.equal(Object.getPrototypeOf(box), initialProto);
+      assert.equal(Object.hasOwn(box, "x"), box === owner);
+      assert.equal(Object.isExtensible(box), false);
+    }
+  }
+}
+const observations = 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

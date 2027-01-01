@@ -56,20 +56,38 @@ private def property (ts : Tokens) : Result (Key × Tokens) := do
       else failAt ts "numeric property key outside the safe integer range"
     | .bigint n => pure (key (toString n))
     | _ => failAt ts "expected an explicit data property name"
-  if k = key "__proto__" then failAt ts "prototype setters are unsupported"
   return (k, rest)
 
-private def fields (parse : Parse) : Nat → Read (List (Key × Expr))
+-- The grammar distinguishes proto setters from shorthand and computed
+-- data properties even when all three spell the same key at runtime.
+private def field (parse : Parse) (ts : Tokens) :
+    Result ((Option Expr × Expr) × Tokens) := do
+  if let ⟨.lb,_,_⟩ :: more := ts then
+    let (k, rest) ← parse 1 more
+    let tail ← expect .rb "expected ']' after computed name" rest
+    let (v, left) ← parse 1 (← expect .colon "expected ':' after computed name" tail)
+    return ((some k.value, v.value), left)
+  let (k, rest) ← property ts
+  if let ⟨.colon,_,_⟩ :: more := rest then
+    let (v, tail) ← parse 1 more
+    let name := if k = key "__proto__" then none else some (Expr.lit (keyValue k))
+    return ((name, v.value), tail)
+  let ⟨.word x,_,_⟩ :: _ := ts | failAt rest "missing property value"
+  if !identifier x then failAt ts "invalid shorthand identifier"
+  return ((some (.lit (keyValue k)), if x = "undefined" then .lit .undef else .ident x), rest)
+
+private def fields (parse : Parse) (hasProto : Bool) :
+    Nat → Read (List (Option Expr × Expr))
   | 0, ts => failAt ts "property list limit"
   | _+1, ⟨.rc,_,_⟩ :: rest => .ok ([], rest)
   | n+1, ts => do
-    let (k, rest) ← property ts
-    let (v, tail) ← parse 1 (← expect .colon "expected ':' after property name" rest)
+    let (entry, tail) ← field parse ts
+    if hasProto && entry.1.isNone then failAt ts "duplicate literal prototype setter"
     match tail with
     | ⟨.comma,_,_⟩ :: more =>
-      let (xs, left) ← fields parse n more
-      return ((k, v.value) :: xs, left)
-    | ⟨.rc,_,_⟩ :: more => return ([(k, v.value)], more)
+      let (xs, left) ← fields parse (hasProto || entry.1.isNone) n more
+      return (entry :: xs, left)
+    | ⟨.rc,_,_⟩ :: more => return ([entry], more)
     | _ => failAt tail "expected ',' or '}' in object literal"
 
 private def unary (parse : Parse) (op : Unary) (ts : Tokens) : Result (Expr × Tokens) := do
@@ -91,6 +109,10 @@ private def atom (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × 
   | .word "typeof" =>
     let (arg, tail) ← parse 9 rest
     return (.typeOf arg.value, tail)
+  | .update increment =>
+    let (operand, tail) ← parse 9 rest
+    if !target operand.value then failAt ts "invalid update target"
+    return (.update increment false operand.value, tail)
   | .op .sub => unary parse .neg rest
   | .bang => unary parse .not rest
   | .word name =>
@@ -100,7 +122,7 @@ private def atom (parse : Parse) (budget : Nat) (ts : Tokens) : Result (Expr × 
     let (inner, tail) ← parse 1 rest
     return (inner.value, ← expect .rp "expected ')' after expression" tail)
   | .lc =>
-    let (xs, tail) ← fields parse budget rest
+    let (xs, tail) ← fields parse false budget rest
     return (.record xs, tail)
   | _ => failAt ts "expected an expression"
 
@@ -132,6 +154,18 @@ private def more (parse : Parse) (floor : Nat) : Nat → Part → Read Part
       let (yes, tail) ← parse 1 ts
       let (no, rest) ← parse 1 (← expect .colon "expected ':' in conditional" tail)
       return (⟨.choose left.value yes.value no.value, none⟩, rest)
+    | .update increment =>
+      if t.line then return (left, t :: ts)
+      if !target left.value then failAt (t :: ts) "invalid update target"
+      let out := Part.mk (.update increment true left.value) none
+      match ts with
+      | ⟨.dot,_,_⟩ :: _ | ⟨.lp,_,_⟩ :: _ | ⟨.lb,_,_⟩ :: _ => return (out, ts)
+      | _ => more parse floor n out ts
+    | .modify op =>
+      if 1 < floor then return (left, t :: ts)
+      if !target left.value then failAt (t :: ts) "invalid assignment target"
+      let (right, rest) ← parse 1 ts
+      return (⟨.modify op left.value right.value, none⟩, rest)
     | .eq =>
       if 1 < floor then return (left, t :: ts)
       if !target left.value then failAt (t :: ts) "invalid assignment target"

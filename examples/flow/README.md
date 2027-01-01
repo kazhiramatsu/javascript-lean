@@ -42,6 +42,7 @@ Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 | [replace](replace.mjs) | [Replace](Replace.lean) | An own writable data property receives the argument. Its flags, the other keys, other objects, prototype and extensibility are preserved. |
 | [count](count.mjs) | [Count](Count.lean) | Starting at a nonnegative BigInt, the loop terminates and returns the original input. The proof decreases a natural number while preserving the sum. |
 | [accessors](accessors.mjs) | [Accessors](Accessors.lean) | Given a lookup path to the specified getter and setter, the getter throws its receiver and the assignment returns its right-hand side even when the setter returns false. |
+| [bump](bump.mjs) | [Bump](Bump.lean) | In `box.x++` the getter increments `this.n`, then the setter adds its argument to that **updated** value. Starting at any BigInt `n`, the result is `n` and storage becomes `2n * (n + 1n)`. All other keys and identities are preserved. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
 declaration, `quotient`. It deliberately requires a nonzero argument.
@@ -102,9 +103,10 @@ proves neither divergence nor a failed postcondition.
 
 The current parser accepts named function declarations with simple
 parameters, optional named exports, block-scoped `let` and `const`, braced
-control flow, ordinary calls through values, `this`, data record literals,
-property reads, assignments, arithmetic, strict comparisons, short-circuit
-operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
+control flow, ordinary calls through values, `this`, data record literals
+(including shorthand, computed keys and a prototype setter), property
+reads, simple and compound assignments, prefix and postfix updates,
+arithmetic, strict comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
 uses a restricted lexical grammar and rejects unresolved names and early
 lexical reads. The heap can contain externally supplied ordinary objects
 with data or accessor descriptors. The fresh realm reserves slot zero for
@@ -112,7 +114,8 @@ the ordinary object prototype and subsequent slots for module functions.
 
 A missing semantics rule blocks the computation. It cannot count as a JS
 throw or as successful verification. Examples include conversion hooks on
-objects, most intrinsic properties, primitive boxing, and materialization of
+objects, most intrinsic properties, primitive boxing beyond String
+length and indexed code-unit hits, and materialization of
 a caught native error object. Imports, closures, classes, Proxy, promises,
 generators and the full ECMAScript grammar require additional semantics.
 The [Test262 profiles](../../test262/README.md) and the

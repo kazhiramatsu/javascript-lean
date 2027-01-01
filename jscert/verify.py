@@ -104,6 +104,8 @@ import restore_rules
 restored = restore_rules.check(audit)
 assert len(restored['restore-rules.csv']) == len(names)
 print("restoration rows", len(restored['restore-rules.csv']))
+import restore_strings
+restore_strings.check(audit)
 import flow_audit
 flow_audit.check(audit)
 import models

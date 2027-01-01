@@ -154,6 +154,22 @@ The caller guard had moved the source locations. The table was regenerated
 with `tables.py`. The updated execution relation restricts two additional
 string-index rules to represented, nonnegative indices and exact lengths.
 
+[Run 53104473212](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53104473212)
+checked `78938d63baa2bb47d5ca10b39e86854662ef0985` in 433 seconds.
+The previous driver run took 764 seconds. Both timings include setup.
+The four parallel groups scheduled all 39 Rust tests exactly once, with
+one thread per test process and per Lean invocation. The group timings
+printed zero in this run due to a Bash variable shadowing `SECONDS`.
+The independent workflow times and the driver's own batch timings were
+unaffected. There were 169 audited Flow declarations, 146 Node observations
+and five complete module proofs. The `fromUnknown` contract covers every
+argument list and receiver, including calls without an argument.
+
+The next execution tests include the signed-index counterexample in
+`JRestoreStringTests.lean` and an accessor update in
+`examples/flow/Bump.lean`. `Own.keepPath` proves stability of an arbitrary
+lookup path across a data write to a different key.
+
 ## Model registry
 
 The replay checks the pinned Test262 harness and Rust profile list. The
