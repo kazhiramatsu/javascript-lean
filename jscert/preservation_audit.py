@@ -101,6 +101,8 @@ MODULES = (
     "JPreservationForInBoundary", "JPreservationForStart", "JPreservationForGuard",
     "JPreservationForReview", "JPreservationForBody", "JPreservationForCorrection",
     "JPreservationForUse",
+    "JPreservationBridgeForFrame", "JPreservationBridgeForRun", "JPreservationBridgeForRead",
+    "JPreservationBridgeForExamples", "JPreservationBridgeForUse",
 )
 
 

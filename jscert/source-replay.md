@@ -98,13 +98,13 @@ in each mode. They do not count files.
 
 For StringExotic the arity, domain and universal line proof certify all
 `T` entries. For CompletionFlow the parser and evaluator provide a single
-assertion list. The `DefaultCases` bridge's `complete.covered` and complete
+assertion list. The `Counted` bridge's `complete.covered` and complete
 `List (Option Bool)` are checked by kernel reduction for each mode.
 Every `F` therefore requires an actual `some false` on a covered comparison
 and the accompanying indexed semantics. An original Test262 assertion
-must still pass. The manifest requests 15 StringExotic and 40 CompletionFlow
-files in two modes. Its expected totals are 362 modern successes, 190 ES5
-agreements and 172 ES5 differences. Only a successful Actions replay of
+must still pass. The manifest requests 15 StringExotic and 41 CompletionFlow
+files in two modes. Its expected totals are 366 modern successes, 190 ES5
+agreements and 176 ES5 differences. Only a successful Actions replay of
 the pinned sources confirms these totals. This replay uses no native JS
 engine and adds no new JS conformance count.
 

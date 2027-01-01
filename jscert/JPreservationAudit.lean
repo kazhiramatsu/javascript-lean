@@ -237,6 +237,11 @@ import JPreservationForReview
 import JPreservationForBody
 import JPreservationForCorrection
 import JPreservationForUse
+import JPreservationBridgeForFrame
+import JPreservationBridgeForRun
+import JPreservationBridgeForRead
+import JPreservationBridgeForExamples
+import JPreservationBridgeForUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1745,3 +1750,26 @@ import JPreservationForUse
 #print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.repaired
 #print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.fixed_and_preserved
 #print axioms JsProof.JSCert.Typed.Invariant.ForLoop.Reference.initial_repair
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.test_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.checked
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.statement
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.raw
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.normal
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.body_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.step
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.exact
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.legacy
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.PlanFor.law
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.complete_sound
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.prior_unchanged
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.expected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.compared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.tested_once
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.no_test
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.no_finish
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.no_update
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.no_unreachable
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.all_agreement
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.replay_all

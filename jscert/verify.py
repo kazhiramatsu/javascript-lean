@@ -132,3 +132,5 @@ import source_index
 source_index.check(audit)
 import source_blocked
 source_blocked.check(audit)
+import source_own
+source_own.check(audit)

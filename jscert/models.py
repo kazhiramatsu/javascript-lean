@@ -21,7 +21,7 @@ PIN = {
     "test262/check.mjs": "2829dffd921b2eac93c4ae7c50e97aec6c089cc5ff49d2a9506fd54352526087",
 }
 UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
-         "JModelModule", "JModelRejects", "JModelFiles", "JModelStrings")
+         "JModelModule", "JModelRejects", "JModelFiles", "JModelStrings", "JModelNumbers")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}

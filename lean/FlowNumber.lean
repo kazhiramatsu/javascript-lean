@@ -19,11 +19,11 @@ open Test262 Test262.Compound
 
 def arithmetic (op : Binary) (x y : Number) : Option Number :=
   match op with
-  | .add => ArithmeticNumber.sum x y
-  | .sub => ArithmeticNumber.sum x y.negate
-  | .mul => ArithmeticNumber.product x y
-  | .div => ArithmeticNumber.quotient x y
-  | .rem => ArithmeticNumber.remainder x y
+  | .add => BinaryArithmetic.sum x y
+  | .sub => BinaryArithmetic.sum x y.negate
+  | .mul => BinaryArithmetic.product x y
+  | .div => BinaryArithmetic.quotient x y
+  | .rem => BinaryArithmetic.remainder x y
   | _ => none
 
 def binary (op : Binary) (x y : Number) : Option (Exit Val) :=
@@ -75,13 +75,13 @@ theorem division_rounded (a : NumberOps.numerator (.number x) = some n)
     (b : NumberOps.numerator (.number y) = some d) (nz : y.isZero = false)
     (ok : arithmetic .div x y = some out) :
     Decimal.Rounded (ObjectBox.sign x != ObjectBox.sign y) n.natAbs d.natAbs out :=
-  ArithmeticNumber.division_rounded a b nz ok
+  BinaryArithmetic.division_rounded a b nz ok
 
 theorem remainder_rounded (a : NumberOps.numerator (.number x) = some n)
     (b : NumberOps.numerator (.number y) = some d) (nx : x.isZero = false)
     (ny : y.isZero = false) (ok : arithmetic .rem x y = some out) :
     Decimal.Rounded (ObjectBox.sign x) (n.natAbs % d.natAbs) NumberOps.scale out :=
-  ArithmeticNumber.remainder_rounded a b nx ny ok
+  BinaryArithmetic.remainder_rounded a b nx ny ok
 
 end Numeric
 end JsProof.Flow

@@ -16,7 +16,7 @@ open Values Objects
 open Objects.Compound (Binary)
 set_option exponentiation.threshold 4096
 
-namespace ArithmeticNumber
+namespace BinaryArithmetic
 open ObjectBox (sign)
 open NumberOps (numerator scale)
 
@@ -139,5 +139,5 @@ theorem no_approximation (base exponent : Number) :
     run base exponent .exp = none ↔ NumberExponent.Approximation base exponent :=
   NumberExponent.unsupported base exponent
 
-end ArithmeticNumber
+end BinaryArithmetic
 end JsProof.Test262.Compound

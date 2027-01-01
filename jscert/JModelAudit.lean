@@ -6,6 +6,7 @@ import JModelModule
 import JModelRejects
 import JModelFiles
 import JModelStrings
+import JModelNumbers
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -57,3 +58,10 @@ import JModelStrings
 #print axioms JsProof.JSCert.Registered.Files.completions
 #print axioms JsProof.JSCert.Registered.Strings.file
 #print axioms JsProof.JSCert.Registered.Strings.paired
+#print axioms JsProof.JSCert.Registered.Numbers.bitwise
+#print axioms JsProof.JSCert.Registered.Numbers.binary
+#print axioms JsProof.JSCert.Registered.Numbers.add
+#print axioms JsProof.JSCert.Registered.Numbers.subtract
+#print axioms JsProof.JSCert.Registered.Numbers.multiply
+#print axioms JsProof.JSCert.Registered.Numbers.divide
+#print axioms JsProof.JSCert.Registered.Numbers.remainder
