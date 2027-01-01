@@ -83,7 +83,9 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || !(startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Proof and differential
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The four single-threaded groups include all source-bound clients
+    # and all negative controls. Individual Lean calls keep their own limits.
+    timeout-minutes: 22
     env:
       LEAN_NUM_THREADS: "1"
       RUST_TEST_THREADS: "1"

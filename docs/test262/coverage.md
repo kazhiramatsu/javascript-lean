@@ -263,10 +263,28 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **20,444 files** (40,551 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **21,004 files** (41,561 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `classPrivateMembers` | 9 | 18 |
+| `classPrivateShared` | 18 | 36 |
+| `classPrivateFields` | 9 | 18 |
+| `classPrivateBase` | 2 | 4 |
+| `asyncForbidden` | 85 | 85 |
+| `functionForbidden` | 25 | 25 |
+| `generatorMetaProperty` | 23 | 46 |
+| `generatorMetaConstructor` | 3 | 6 |
+| `generatorMeta` | 42 | 84 |
+| `generatorAsyncMeta` | 4 | 8 |
+| `generatorAsyncMetaDynamic` | 2 | 4 |
+| `generatorAsyncMetaProperty` | 20 | 40 |
+| `generatorAsyncMetaDynamicProperty` | 3 | 6 |
+| `temporalAccessor` | 87 | 174 |
+| `temporalDelta` | 108 | 216 |
+| `temporalPrecision` | 8 | 16 |
+| `temporalPrecisionCompare` | 1 | 2 |
+| `temporalPrecisionHelper` | 111 | 222 |
 | `classReturn` | 24 | 48 |
 | `classBindings` | 25 | 50 |
 | `classPrivateEval` | 20 | 40 |

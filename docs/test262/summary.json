@@ -3,9 +3,81 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 20444,
-    "variants": 40551,
+    "files": 21004,
+    "variants": 41561,
     "profiles": {
+      "classPrivateMembers": {
+        "files": 9,
+        "variants": 18
+      },
+      "classPrivateShared": {
+        "files": 18,
+        "variants": 36
+      },
+      "classPrivateFields": {
+        "files": 9,
+        "variants": 18
+      },
+      "classPrivateBase": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncForbidden": {
+        "files": 85,
+        "variants": 85
+      },
+      "functionForbidden": {
+        "files": 25,
+        "variants": 25
+      },
+      "generatorMetaProperty": {
+        "files": 23,
+        "variants": 46
+      },
+      "generatorMetaConstructor": {
+        "files": 3,
+        "variants": 6
+      },
+      "generatorMeta": {
+        "files": 42,
+        "variants": 84
+      },
+      "generatorAsyncMeta": {
+        "files": 4,
+        "variants": 8
+      },
+      "generatorAsyncMetaDynamic": {
+        "files": 2,
+        "variants": 4
+      },
+      "generatorAsyncMetaProperty": {
+        "files": 20,
+        "variants": 40
+      },
+      "generatorAsyncMetaDynamicProperty": {
+        "files": 3,
+        "variants": 6
+      },
+      "temporalAccessor": {
+        "files": 87,
+        "variants": 174
+      },
+      "temporalDelta": {
+        "files": 108,
+        "variants": 216
+      },
+      "temporalPrecision": {
+        "files": 8,
+        "variants": 16
+      },
+      "temporalPrecisionCompare": {
+        "files": 1,
+        "variants": 2
+      },
+      "temporalPrecisionHelper": {
+        "files": 111,
+        "variants": 222
+      },
       "classReturn": {
         "files": 24,
         "variants": 48
