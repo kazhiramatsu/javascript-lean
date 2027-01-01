@@ -25,7 +25,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelFunctions", "JModelProperties",
          "JModelExpressions",
          "JModelClassFiles",
-         "JModelReactions")
+         "JModelReactions",
+         "JModelContexts")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -383,6 +384,62 @@ def mapped(r):
         return "construction-jobs", NAMESPACE + "Files.param_throw", (
             "parameter initializer failing before generator entry"), (
             "the thrown value and preceding initialization effects")
+    if r.judgment == "Classes.Fresh.Pass":
+        return "script-context", NAMESPACE + "Files.fresh_identities", (
+            "private name creation, separate owners, assertions and final store"), (
+            "initial realm and accepted class command grammar")
+    if r.judgment == "Classes.Factory.Pass":
+        return "script-context", NAMESPACE + "Files.factory_calls", (
+            "factory results, owner identities, method calls and error realm"), (
+            "declared realm flag and valid factory program")
+    if r.judgment == "Classes.Stamp.Pass":
+        return "script-context", NAMESPACE + "Files.stamp_proxy", (
+            "parent construction, private initialization and proxy trap events"), (
+            "specified proxy hooks, valid program and log flag")
+    if r.judgment == "Classes.KeyAbrupt.Pass":
+        return "script-context", NAMESPACE + "Files.abrupt_key", (
+            "key conversion precedence, early failure and preserved heap effects"), (
+            "assertion-bearing conversion program with the supplied method table")
+    if r.judgment == "Classes.YieldKeys.Pass":
+        return "script-context", NAMESPACE + "Files.yield_keys", (
+            "lowered keys, yields, resumes with undefined and complete driver trace"), (
+            "generator wrapper, exact lowering and driver grammar")
+    if r.judgment == "TemporalMove.Staged.Pass":
+        return "script-context", NAMESPACE + "Files.calendar_move", (
+            "source fragments, ordered calendar transitions and final test"), (
+            "context reader and exact separators in every allowed live host")
+    if r.judgment == "TemporalYear.Pass":
+        return "script-context", NAMESPACE + "Files.annual_cycle", (
+            "getter effects, iteration interval and final world"), (
+            "listed API, nonempty interval and live realm with a fresh result slot")
+    if r.judgment == "AsyncClassAll.Pass":
+        return "script-context", NAMESPACE + "Files.async_class_all", (
+            "class calls, enqueued reactions and terminal state"), (
+            "selected class setup, requests and host observations")
+    if r.judgment == "AsyncPromiseIter.Pass":
+        return "script-context", NAMESPACE + "Files.promise_iterate", (
+            "iterator reads, reactions, completion and rejection handling"), (
+            "selected iterable, combinator and observer rules")
+    if r.judgment == "AsyncReject.Pass":
+        return "script-context", NAMESPACE + "Files.async_rejection", (
+            "rejection propagation, cleanup and observer history"), (
+            "parsed observer and queue rules for every framed heap")
+    if r.judgment == "PromiseMethod.Pass":
+        return "script-context", NAMESPACE + "Files.promise_chain", (
+            "resolution, callbacks, job order and final state"), (
+            "selected method grammar and helper flag")
+    if r.judgment == "IntrinsicOwn.Pass":
+        return "script-context", NAMESPACE + "Files.intrinsic_own", (
+            "descriptor publication, declaration writes and source assertions"), (
+            "approved intrinsic path and writable alias binding in the initial realm")
+    if r.judgment == "TemporalGetter.Pass":
+        return "script-context", NAMESPACE + "Files.temporal_getter", (
+            "descriptor acquisition, lexical initialization and assertions"), (
+            "approved getter descriptor and fresh lexical binding")
+    if r.judgment == "IntrinsicType.Pass":
+        return "script-context", NAMESPACE + "Files.intrinsic_type", (
+            "property reads, typeof, length and repeated observations"), (
+            "live object path and writable global when declaring an alias")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -464,6 +521,7 @@ def ledgers(rows, definitions):
                        "script-machine": "general syntax, heap relations and host behavior outside each selected profile",
                        "class-traits": "supply the corresponding class environment or built-in heap",
                        "construction-jobs": "connect the profile-specific parser, library and scheduler to the enclosing machine",
+                       "script-context": "Validate host choices and connect the selected final store to further code.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -534,7 +592,8 @@ def verify_tables(ledger, judgments, names):
             and counts["descriptor-file"] == 2 and counts["script-machine"] == 18
             and counts["class-traits"] == 12
             and counts["construction-jobs"] == 16
-            and counts[""] == 2111, "program adapters")
+            and counts["script-context"] == 22
+            and counts[""] == 2089, "program adapters")
     return counts
 
 

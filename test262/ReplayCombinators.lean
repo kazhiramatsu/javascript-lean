@@ -2,6 +2,7 @@ import ReplayBasis
 import Test262AsyncPromiseIter
 import Test262AsyncPromiseInvoke
 import Test262AsyncPromiseDispatch
+import FlowAsyncPromiseIterFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

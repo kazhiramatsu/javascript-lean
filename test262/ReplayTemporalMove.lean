@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262TemporalMoveStaged
 import Test262ReplayFragments
+import FlowTemporalMoveFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

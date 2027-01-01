@@ -18,6 +18,7 @@ import Test262AsyncTicks
 import Test262AsyncForYield
 import Test262PromiseMethod
 import FlowAsyncGenFile
+import FlowAsyncPromiseMethodFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -12,6 +12,7 @@ import JModelProperties
 import JModelExpressions
 import JModelClassFiles
 import JModelReactions
+import JModelContexts
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -138,3 +139,22 @@ import JModelReactions
 #print axioms JsProof.JSCert.Registered.Files.async_for_write
 #print axioms JsProof.JSCert.Registered.Files.async_params
 #print axioms JsProof.JSCert.Registered.Files.param_throw
+#print axioms JsProof.JSCert.Registered.Files.fresh_identities
+#print axioms JsProof.JSCert.Registered.Files.factory_calls
+#print axioms JsProof.JSCert.Registered.Files.stamp_proxy
+#print axioms JsProof.JSCert.Registered.Files.abrupt_key
+#print axioms JsProof.JSCert.Registered.Files.annual_cycle
+#print axioms JsProof.JSCert.Registered.Files.async_class_all
+#print axioms JsProof.JSCert.Registered.Files.promise_iterate
+#print axioms JsProof.JSCert.Registered.Files.async_rejection
+#print axioms JsProof.JSCert.Registered.Files.promise_chain
+#print axioms JsProof.JSCert.Registered.Files.intrinsic_own
+#print axioms JsProof.JSCert.Registered.Files.temporal_getter
+#print axioms JsProof.JSCert.Registered.Files.intrinsic_type
+#print axioms JsProof.JSCert.Registered.Files.one_piece
+#print axioms JsProof.JSCert.Registered.Files.lower_complete
+#print axioms JsProof.JSCert.Registered.Files.generator_read
+#print axioms JsProof.JSCert.Registered.Files.yield_keys
+#print axioms JsProof.JSCert.Registered.Files.decoded
+#print axioms JsProof.JSCert.Registered.Files.decoder_complete
+#print axioms JsProof.JSCert.Registered.Files.calendar_move

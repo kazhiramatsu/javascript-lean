@@ -13,6 +13,10 @@ theorem evaluated : TemporalYear.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TemporalYear.Pass strict (script strict raw) :=
   TemporalYear.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TemporalYearComposition.Pass strict (script strict raw) :=
+  fun mode => TemporalYearComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

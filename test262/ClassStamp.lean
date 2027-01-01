@@ -14,6 +14,10 @@ theorem evaluated : proposal.2.check COMPARE_HELPER = true := by kernel_rfl
 theorem proved : ∀ strict, Classes.Stamp.Pass COMPARE_HELPER strict (script strict raw) :=
   Classes.Stamp.pass COMPARE_HELPER bind comment lex parse evaluated
 
+theorem composed : ∀ strict, Classes.StampFlow.Pass COMPARE_HELPER strict (script strict raw) :=
+  fun mode => Classes.StampFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -14,6 +14,9 @@ import Test262Defaults
 import FlowClassEvalFile
 import FlowAsyncElementsPrivateFile
 import FlowClassScopeFile
+import FlowClassFreshFile
+import FlowClassFactoryFile
+import FlowClassStampFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
