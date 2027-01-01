@@ -15,6 +15,10 @@ theorem evaluated : AsyncIteratorConstruct.verify true proposal.2 = true := by k
 theorem proved : ∀ strict, AsyncIteratorConstruct.Pass true strict (script strict raw) :=
   AsyncIteratorConstruct.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AsyncIteratorConstructComposition.Pass true strict (script strict raw) :=
+  fun mode => AsyncIteratorConstructComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

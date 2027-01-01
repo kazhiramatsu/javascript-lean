@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.both = true := by kernel_rfl
 theorem proved : ∀ strict, AsyncIteratorIsolation.Pass strict (script strict raw) :=
   AsyncIteratorIsolation.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AsyncIteratorIsolationComposition.Pass strict (script strict raw) :=
+  fun mode => AsyncIteratorIsolationComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

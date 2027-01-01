@@ -14,6 +14,9 @@ import FlowAsyncIteratorCloseFile
 import FlowAsyncIteratorWaitFile
 import FlowAsyncIteratorThenableFile
 import FlowAsyncIteratorCopyFile
+import FlowAsyncIteratorIsolationFile
+import FlowAsyncIteratorMapFile
+import FlowAsyncIteratorConstructFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

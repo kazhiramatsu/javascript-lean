@@ -15,6 +15,10 @@ theorem evaluated : AsyncIteratorMap.verify .values proposal.2 = true := by kern
 theorem proved : ∀ strict, AsyncIteratorMap.Pass .values strict (script strict raw) :=
   AsyncIteratorMap.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AsyncIteratorMapComposition.Pass .values strict (script strict raw) :=
+  fun mode => AsyncIteratorMapComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

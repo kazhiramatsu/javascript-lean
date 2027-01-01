@@ -28,6 +28,10 @@ theorem evaluated : SearchScripts.check proposal.statements = true := by kernel_
 theorem proved : ∀ strict, SearchScripts.Power.Pass EXPECT_SEARCH_POWERS strict (script strict raw) :=
   SearchScripts.Power.pass bind comment lex original requests parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, SearchScripts.SearchFlow.Pass EXPECT_SEARCH_POWERS strict (script strict raw) :=
+  fun mode => SearchScripts.SearchFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

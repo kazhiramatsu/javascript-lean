@@ -27,6 +27,9 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "chainFlow", "arraySearch", "asyncIteratorIsolation", "asyncIteratorMap",
+  "asyncIteratorMapCounter", "asyncIteratorMapValues", "asyncIteratorConstruct",
+  "asyncIteratorConstructValues",
   "symbolMethod", "asyncIteratorThenable", "asyncIteratorThenableValues", "asyncIteratorFinally",
   "asyncIteratorCopy", "asyncIteratorCopyValues", "asyncIteratorObserve", "temporalWrong",
   "proxyWith", "proxyWithLog", "proxyWithProperty", "symbolRealm", "symbolRegistry",
