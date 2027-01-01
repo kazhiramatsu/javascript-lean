@@ -62,8 +62,8 @@ theorem live : ∃ h i o, Extension m h ∧ validValue h (.object i) ∧ Slot h 
   let ext := Extension.initial m
   have node := JsProof.Objects.Heap.node_allocate (Module.initial m).heap o
   have ord := ext.fresh o
-  refine ⟨_,_,o,ext.allocate ok,⟨o,node⟩,⟨ord,node,rfl⟩,?_⟩
-  exact Own.lookup (m := m) (o := o) ⟨ord,node,rfl⟩
+  refine ⟨_,_,o,ext.allocate ok,⟨o,node⟩,⟨ord,node,rfl,rfl⟩,?_⟩
+  exact Own.lookup (m := m) (o := o) ⟨ord,node,rfl,rfl⟩
 
 theorem same {h i o o' a b} (slot : Slot h i o a) (other : Slot h i o' b) :
     o = o' ∧ a = b := by

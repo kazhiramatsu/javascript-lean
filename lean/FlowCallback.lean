@@ -62,6 +62,7 @@ def active (m : Module) : Effects World Request where
   invoke := fun f => Act.invoke f.callback f.thisArg f.args
   allocate := Callback.allocate m
   create := ArrayStore.create
+  observe := fun _ _ _ _ => .done ()
 
 def Loop.store (q : Loop) (k : Nat) (v : Val) (next : Progress) : Action Control :=
   Algorithm.store ArrayStore.create q k v next
@@ -78,6 +79,11 @@ def Loop.probe (q : Loop) (m : Module) (k : Nat) : Action (Option Val) := Algori
 
 def Loop.tick (q : Loop) (m : Module) (p : Progress) (k : Nat) : Action Control :=
   Algorithm.tick (active m) q p k
+
+theorem Loop.tick_eq (q : Loop) (m : Module) (p : Progress) (k : Nat) :
+    q.tick m p k = Act.bind (q.probe m k) fun
+      | none => Act.pure (.more p)
+      | some x => q.present p k x := rfl
 
 def complete (c : Objects.Completion Val) : Action Val := Algorithm.complete c
 

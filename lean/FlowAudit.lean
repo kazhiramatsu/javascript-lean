@@ -79,6 +79,7 @@ import FlowSpecs
 #print axioms JsProof.Flow.numeric_string
 #print axioms JsProof.Flow.incremented_big
 #print axioms JsProof.Flow.numeric_symbol
+#print axioms JsProof.Flow.Callback.Loop.tick_eq
 #print axioms JsProof.Flow.Callback.Loop.scan_zero
 #print axioms JsProof.Flow.Callback.Loop.scan_succ
 #print axioms JsProof.Flow.Callback.prepare_eq

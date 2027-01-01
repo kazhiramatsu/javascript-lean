@@ -55,6 +55,7 @@ structure Effects (W Q : Type) where
   invoke : Objects.ArrayCallback.Invocation → Job W Q Val
   allocate : Nat → Nat → Job W Q Nat
   create : Nat → Nat → Val → Job W Q Unit
+  observe : Loop → Progress → Nat → Exit (Option Val) → Plan W Q Reply Unit
 
 namespace Algorithm
 variable {W Q A B : Type}
@@ -69,9 +70,9 @@ def bind (p : Job W Q A) (k : A → Job W Q B) : Job W Q B :=
 def select (allocate : Nat → Nat → Job W Q Nat) (ok : Bool) (r : Objects.ArrayCallback.Request) (i n : Nat) :
     Job W Q Loop :=
   if ok then
-      match r.method.allocation n with
-      | none => pure ⟨r,i,n,none⟩
-      | some len => bind (allocate i len) fun a => pure ⟨r,i,n,some a⟩
+    match r.method.allocation n with
+    | none => pure ⟨r,i,n,none⟩
+    | some len => bind (allocate i len) fun a => pure ⟨r,i,n,some a⟩
   else stop .typeError
 
 def ready (ops : Effects W Q) (r : Objects.ArrayCallback.Request) (i n : Nat) : Job W Q Loop :=
@@ -119,10 +120,19 @@ def present (create : Create W Q) (invoke : Invoke W Q) (q : Loop) (p : Progress
   | none => pure (.more {p with accumulator := some x})
   | some call => bind (invoke call) (result create q p k x)
 
-def tick (ops : Effects W Q) (q : Loop) (p : Progress) (k : Nat) : Job W Q Control :=
-  bind (probe ops q k) fun
+def next (k : A → Job W Q B) : Exit A → Job W Q B := fun
+  | .ok x => k x
+  | .error e => stop e
+
+def consume (ops : Effects W Q) (q : Loop) (p : Progress) (k : Nat)
+    (slot : Exit (Option Val)) : Job W Q Control :=
+  next (fun
     | none => pure (.more p)
-    | some x => present ops.create ops.invoke q p k x
+    | some x => present ops.create ops.invoke q p k x) slot
+
+def tick (ops : Effects W Q) (q : Loop) (p : Progress) (k : Nat) : Job W Q Control :=
+  (probe ops q k).bind fun slot =>
+    (ops.observe q p k slot).bind fun _ => consume ops q p k slot
 
 def complete : Objects.Completion Val → Job W Q Val
   | .normal v => pure v

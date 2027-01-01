@@ -96,7 +96,7 @@ structure Position (sys : Machine) (m : Module) (l : Loop) (p : Progress) (pos :
 theorem Position.runs {l : Loop} {p : Progress} {pos : Nat} {ev : Event}
     {out : Exit Control} {t : World} (step : Position sys m l p pos s ev out t) :
     Runs sys (l.tick m p (l.index pos)) s out t := by
-  rw [← step.index,Loop.tick,Algorithm.tick,Algorithm.bind]
+  rw [← step.index,Loop.tick_eq,Act.bind]
   obtain ⟨u,read,res⟩ := step.steps
   apply read.bind
   cases h : ev.slot with
