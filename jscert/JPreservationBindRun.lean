@@ -33,6 +33,8 @@ private theorem action {s c e o xs} (step : Action (.expr s c e o) xs)
     exact outside (tag := "expr_this") (xs := []) r277 rfl
   | red_expr_literal _ _ l _ _ =>
     exact outside (tag := "expr_literal") (xs := [l.val]) r256 rfl
+  | red_spec_to_boolean _ _ x _ _ =>
+    exact outside (tag := "spec_to_boolean") (xs := [x.val]) r864 rfl
   | red_spec_returns _ _ out =>
     exact outside (tag := "spec_returns") (xs := [o.val]) r856 rfl
   | red_spec_env_record_create_mutable_binding _ _ _ _ _ _ _ _ eq reads =>

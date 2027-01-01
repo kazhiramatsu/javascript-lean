@@ -71,6 +71,17 @@ import JPreservationLabelForce
 import JPreservationLabelCompose
 import JPreservationLabelExample
 import JPreservationLabelUse
+import JPreservationBoolean
+import JPreservationBranchPlan
+import JPreservationBranchAction
+import JPreservationBranchTrace
+import JPreservationBranchPair
+import JPreservationBranchTest
+import JPreservationBranchArms
+import JPreservationBranchSelected
+import JPreservationBranchCompose
+import JPreservationBranchExample
+import JPreservationBranchUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -596,3 +607,61 @@ import JPreservationLabelUse
 #print axioms JsProof.JSCert.Typed.Invariant.Labeled.skip_suffix
 #print axioms JsProof.JSCert.Typed.Invariant.Labeled.skipped_effect
 #print axioms JsProof.JSCert.Typed.Invariant.Labeled.not_allocated
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.callable
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.conversion_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.boolean_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.flag_unique
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.convert
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.invoke
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.to_value
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.return_flag
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.answer_flag
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.read_vret
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.read_bool
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.read_bool_exact
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Stage.inj
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Stage.watched
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.onStage
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.outside
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.quiet
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.aborted
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.base_action
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.query_action
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.convert_action
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.finish_action
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.verified
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.forced
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.receipt_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.convert_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.continue_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.evaluate_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.request_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.request_code
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.atom_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.atomic
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Test.invoke
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Test.preserved
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.optional
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.absent_stat
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Arms.source
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Arms.typed
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Arms.closed
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.branch_source
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.branch_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.read_receipt
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.observed
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Test.selected
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Selected.otherwise
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Selected.missing
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Arms.force
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.branch_forced
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.Arms.witness
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.branch_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.compose
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.boolean_atom
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.literal_test
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.gate_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.choose_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.condition
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.guarded_shadow
+#print axioms JsProof.JSCert.Typed.Invariant.Branch.two_exits

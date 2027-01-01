@@ -44,7 +44,7 @@ columns of the original-rule audit.
 | `risk_status` | `defect` identifies a rule implicated in a demonstrated guard or result defect. `empty` denotes an intentionally empty predicate. `review` records a manual check with conditions. `screened` means that the syntactic pass has no further case note. |
 | `risk_evidence` | Declaration lines in JIntro and JTIntro, implicated variables or guard numbers and a case link. |
 
-The 938 rows comprise 897 screened rows, 23 defect cases, 16 reviewed
+The 938 rows comprise 894 screened rows, 26 defect cases, 16 reviewed
 cases and two intentionally empty predicates. The 23 cases correspond
 to changed execution clauses. R695 is a correct competing rule under
 review. The 938 conclusions are conditional introductions. The scan sees **no**
@@ -81,6 +81,20 @@ intentional distinctions from the extract. The checks refer to the
 particular input stage, so an old local derivation does not imply a path
 from a complete source program. The symbols S and T denote heaps with
 their environments and allocation counters. We hold the context fixed.
+
+## Accessor and equality premises
+
+* **accessor-result (923, 936)**. An internal continuation accepts a
+  primitive in place of the created function. The resulting invalid
+  descriptor can collapse the next command into the same fault marker
+  for unrelated locations. `FaultCollision.observed` reaches an unallocated
+  pointer from a clean intermediate input. The execution rule now requires
+  an object identity before constructing the descriptor. Allocation,
+  callability and reachability from source are separate obligations.
+* **equality-type (1400)**. The different-type branch also accepts
+  identical types. In particular, the original relation permits both
+  Boolean answers for abstract equality of null with itself. Require
+  different types before taking this branch, as in the interpreter.
 
 ## Outcome and control defects
 

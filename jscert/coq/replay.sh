@@ -63,6 +63,13 @@ sed 's/@PACKAGE_VERSION@/2.5.2/g' flocq/src/Flocq_version.v.in > flocq/src/Flocq
 mkdir coq tlc
 cp "$js"/coq/*.v coq/
 cp "$tlc"/src/*.v tlc/
+if [[ "$version" == "8.6" ]]; then
+  # Coq 8.5 removed the collective argument-level notation.
+  # Spell out the two levels on this auxiliary TLC notation.
+  grep -F 'arguments at next level' tlc/LibTactics.v
+  sed -i '565s/arguments at next level/x at next level, y at next level/' tlc/LibTactics.v
+  diff -u "$tlc/src/LibTactics.v" tlc/LibTactics.v > tlc.diff.txt || test "$?" = 1
+fi
 sha256sum coq/*.v tlc/*.v flocq/src/**/*.v flocq/src/*.v > inputs.sha256
 python3 -B "$here/inventory.py" coq/JInventory.v
 (
@@ -84,15 +91,15 @@ flags=(-coqlib "$COQLIB" -R coq "" -R tlc "" -R flocq/src Flocq)
 coqdep "${flags[@]}" tlc/*.v flocq/src/*.v flocq/src/*/*.v coq/*.v > deps.mk
 cat >> deps.mk <<'RULES'
 %.vo: %.v
-	coqc -q -coqlib "$(COQLIB)" -R coq "" -R tlc "" -R flocq/src Flocq "$<"
+	coqc -q -compat 8.4 -coqlib "$(COQLIB)" -R coq "" -R tlc "" -R flocq/src Flocq "$<"
 RULES
 # Use the dependency graph, bypassing the upstream fast target which
 # strips proofs. The input hash check also covers all compiled .v files.
 make -j2 -f deps.mk coq/JsPrettyRules.vo
-coqc -q "${flags[@]}" coq/JInventory.v > inventory.txt
+coqc -q -compat 8.4 "${flags[@]}" coq/JInventory.v > inventory.txt
 check=(JsPrettyRules JInventory)
 status=0
-if coqc -q "${flags[@]}" coq/JSourceCheck.v > projected.txt 2>&1; then
+if coqc -q -compat 8.4 "${flags[@]}" coq/JSourceCheck.v > projected.txt 2>&1; then
   check+=(JSourceCheck)
 else
   tail -60 projected.txt

@@ -17,6 +17,8 @@ def watch : String → Bool
   | "stat_return" | "stat_return_1" | "stat_throw" | "stat_throw_1" | "stat_expr"
   | "stat_expr_1" | "spec_get_value" | "spec_expr_get_value" | "spec_expr_get_value_1"
   | "prog_intro" | "spec_returns" | "stat_try_5"
+  | "spec_to_boolean" | "spec_expr_get_value_conv"
+  | "spec_expr_get_value_conv_1" | "spec_expr_get_value_conv_2"
   | "spec_env_record_create_mutable_binding"
   | "spec_env_record_create_mutable_binding_1"
   | "spec_env_record_create_set_mutable_binding"

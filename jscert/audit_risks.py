@@ -156,6 +156,8 @@ _CASES = {
     "array-class": ("defect", [4220]),
     "finally": ("defect", [124]),
     "string-index": ("defect", [5104, 5108]),
+    "accessor-result": ("defect", [923, 936]),
+    "equality-type": ("defect", [1400]),
     "switch": ("defect", [534]),
     "generic": ("defect", [2015]),
     "shrink": ("defect", [2208, 2214]),

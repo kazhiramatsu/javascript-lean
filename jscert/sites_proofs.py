@@ -19,6 +19,7 @@ import sites_bindings
 import sites_guards
 import sites_domains
 import sites_abort
+import sites_repair
 
 
 @dataclass(frozen=True)
@@ -671,6 +672,10 @@ def artifacts():
     sources.update(checks)
     indexes.update(ledgers)
     audits.update(tests)
+    repaired, guarded, names = sites_repair.build(indexes["sites-open.csv"], NS)
+    sources.update(repaired)
+    indexes["sites-repairs.csv"] = guarded
+    audits[sites_repair.AUDIT] = names
     sources.update(additions)
     return sources, indexes, audits
 

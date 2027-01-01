@@ -58,6 +58,9 @@ inductive Action : Judgment → List Judgment → Prop where
       Action (.expr v0 v1 (F.expr_literal_1 v2) (F.out_ter_2 v0 v3)) []
   | red_spec_returns (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_out) :
       Action (.expr v0 v1 (F.spec_returns_1 v2) v2) []
+  | red_spec_to_boolean (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_bool) :
+      (v3 = (F.convert_value_to_boolean_1 v2)) →
+      Action (.expr v0 v1 (F.spec_to_boolean_1 v2) (F.out_ter_2 v0 v3)) []
   | red_spec_env_record_create_mutable_binding (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_env_loc) (v3 : E .t_string) (v4 : E (.opt .t_bool)) (v5 : E .t_bool) (v6 : E .t_out) (v7 : E .t_env_record) :
       (v5 = (F.unsome_default_2 (F.false_0) v4)) →
       (holds (F.env_record_binds_3 v0 v2 v7)) →
@@ -90,6 +93,12 @@ inductive Action : Judgment → List Judgment → Prop where
       (holds (F.abort_1 v4)) →
       (¬ (holds (F.abort_intercepted_spec_1 v2))) →
       Action (.spec v0 v1 v2 (abnormal α v4)) []
+  | red_spec_expr_get_value_conv (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_conv) (v4 : E (.reply .t_value)) (v5 : E (.reply .t_value)) :
+      Action (.spec v0 v1 (F.spec_expr_get_value_conv_2 v3 v2) v4) [(.spec v0 v1 (F.spec_expr_get_value_1 v2) v5), (.spec v0 v1 (F.spec_expr_get_value_conv_1_2 v3 v5) v4)]
+  | red_spec_expr_get_value_conv_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_conv) (v4 : E .t_value) (v5 : E .t_out) (v6 : E (.reply .t_value)) :
+      Action (.spec v0 v2 (F.spec_expr_get_value_conv_1_2 v3 (F.ret_2 v1 v4)) v6) [(.expr v1 v2 (F.alt0 v3 v4) v5), (.spec v0 v2 (F.spec_expr_get_value_conv_2_1 v5) v6)]
+  | red_spec_expr_get_value_conv_2 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) :
+      Action (.spec v0 v2 (F.spec_expr_get_value_conv_2_1 (F.out_ter_2 v1 v3)) (F.vret_2 v1 v3)) []
   | red_spec_ref_get_value_value (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) :
       Action (.spec v0 v1 (F.spec_get_value_1 v2) (F.ret_2 v0 v2)) []
   | red_spec_ref_get_value_ref_a (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_ref) (v3 : E (.reply .t_value)) :

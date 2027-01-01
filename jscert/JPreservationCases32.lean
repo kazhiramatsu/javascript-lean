@@ -183,9 +183,12 @@ theorem reference35 {cfg : Input} {g xs} (h : Family35 cfg g xs) :
   | red_spec_convert_twice => exact .other (out2 (k := "spec_convert_twice") r669 rfl _ _)
   | red_spec_convert_twice_1 => exact .other (out2 (k := "spec_convert_twice_1") r670 rfl _ _)
   | red_spec_convert_twice_2 => exact .other (out2 (k := "spec_convert_twice_2") r671 rfl _ _)
-  | red_spec_expr_get_value_conv => exact .other (out2 (k := "spec_expr_get_value_conv") r726 rfl _ _)
-  | red_spec_expr_get_value_conv_1 => exact .other (out2 (k := "spec_expr_get_value_conv_1") r727 rfl _ _)
-  | red_spec_expr_get_value_conv_2 => exact .other (out1 (k := "spec_expr_get_value_conv_2") r728 rfl _)
+  | red_spec_expr_get_value_conv v0 v1 v2 v3 v4 v5 =>
+    exact .red_spec_expr_get_value_conv v0 v1 v2 v3 v4 v5
+  | red_spec_expr_get_value_conv_1 v0 v1 v2 v3 v4 v5 v6 =>
+    exact .red_spec_expr_get_value_conv_1 v0 v1 v2 v3 v4 v5 v6
+  | red_spec_expr_get_value_conv_2 v0 v1 v2 v3 =>
+    exact .red_spec_expr_get_value_conv_2 v0 v1 v2 v3
   | red_spec_list_expr => exact .other (out1 (k := "spec_list_expr") r769 rfl _)
   | red_spec_list_expr_1_nil => exact .other (out2 (k := "spec_list_expr_1") r770 rfl _ _)
   | red_spec_list_expr_1_cons => exact .other (out2 (k := "spec_list_expr_1") r770 rfl _ _)
@@ -211,9 +214,12 @@ theorem execution35 {cfg : Input} {g xs} (h : Execution.Family35 cfg g xs) :
   | red_spec_convert_twice => exact .other (out2 (k := "spec_convert_twice") r669 rfl _ _)
   | red_spec_convert_twice_1 => exact .other (out2 (k := "spec_convert_twice_1") r670 rfl _ _)
   | red_spec_convert_twice_2 => exact .other (out2 (k := "spec_convert_twice_2") r671 rfl _ _)
-  | red_spec_expr_get_value_conv => exact .other (out2 (k := "spec_expr_get_value_conv") r726 rfl _ _)
-  | red_spec_expr_get_value_conv_1 => exact .other (out2 (k := "spec_expr_get_value_conv_1") r727 rfl _ _)
-  | red_spec_expr_get_value_conv_2 => exact .other (out1 (k := "spec_expr_get_value_conv_2") r728 rfl _)
+  | red_spec_expr_get_value_conv v0 v1 v2 v3 v4 v5 =>
+    exact .red_spec_expr_get_value_conv v0 v1 v2 v3 v4 v5
+  | red_spec_expr_get_value_conv_1 v0 v1 v2 v3 v4 v5 v6 =>
+    exact .red_spec_expr_get_value_conv_1 v0 v1 v2 v3 v4 v5 v6
+  | red_spec_expr_get_value_conv_2 v0 v1 v2 v3 =>
+    exact .red_spec_expr_get_value_conv_2 v0 v1 v2 v3
   | red_spec_list_expr => exact .other (out1 (k := "spec_list_expr") r769 rfl _)
   | red_spec_list_expr_1_nil => exact .other (out2 (k := "spec_list_expr_1") r770 rfl _ _)
   | red_spec_list_expr_1_cons => exact .other (out2 (k := "spec_list_expr_1") r770 rfl _ _)

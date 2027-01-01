@@ -192,7 +192,8 @@ theorem reference11 {cfg : Input} {g xs} (h : Family11 cfg g xs) :
   | red_spec_prim_new_object_string => exact .other (out1 (k := "spec_prim_new_object") r850 rfl _)
   | red_spec_to_primitive_pref_prim => exact .other (out2 (k := "spec_to_primitive") r895 rfl _ _)
   | red_spec_to_primitive_pref_object => exact .other (out2 (k := "spec_to_primitive") r895 rfl _ _)
-  | red_spec_to_boolean => exact .other (out1 (k := "spec_to_boolean") r864 rfl _)
+  | red_spec_to_boolean v0 v1 v2 v3 h0 =>
+    exact .red_spec_to_boolean v0 v1 v2 v3 h0
   | red_spec_to_number_prim => exact .other (out1 (k := "spec_to_number") r891 rfl _)
   | red_spec_to_number_object => exact .other (out1 (k := "spec_to_number") r891 rfl _)
   | red_spec_to_number_1 => exact .other (out1 (k := "spec_to_number_1") r892 rfl _)
@@ -221,7 +222,8 @@ theorem execution11 {cfg : Input} {g xs} (h : Execution.Family11 cfg g xs) :
   | red_spec_prim_new_object_string => exact .other (out1 (k := "spec_prim_new_object") r850 rfl _)
   | red_spec_to_primitive_pref_prim => exact .other (out2 (k := "spec_to_primitive") r895 rfl _ _)
   | red_spec_to_primitive_pref_object => exact .other (out2 (k := "spec_to_primitive") r895 rfl _ _)
-  | red_spec_to_boolean => exact .other (out1 (k := "spec_to_boolean") r864 rfl _)
+  | red_spec_to_boolean v0 v1 v2 v3 h0 =>
+    exact .red_spec_to_boolean v0 v1 v2 v3 h0
   | red_spec_to_number_prim => exact .other (out1 (k := "spec_to_number") r891 rfl _)
   | red_spec_to_number_object => exact .other (out1 (k := "spec_to_number") r891 rfl _)
   | red_spec_to_number_1 => exact .other (out1 (k := "spec_to_number_1") r892 rfl _)

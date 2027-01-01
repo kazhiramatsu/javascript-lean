@@ -7,6 +7,7 @@ from pathlib import Path
 
 import calls
 import sites_proofs as sites
+import sites_repair
 
 
 class Safety(unittest.TestCase):
@@ -236,6 +237,19 @@ class Safety(unittest.TestCase):
                         if r["constructor"] == ctor}
             self.assertIn(("1", "descriptor_intro_6"), critical)
             self.assertIn(("2", "expr_object_4_4"), critical)
+
+    def test_guarded_scope_and_order(self):
+        source = Path("JExecution.lean").read_text()
+        items = self.indexes["sites-repairs.csv"]
+        self.assertTrue(all(r["scope"] == "JExecution" for r in items))
+        self.assertEqual(Counter((r["status"], r["assumptions"]) for r in items),
+                         {("proved", "extra1"): 2, ("conditional", "i3;extra1;g1"): 2})
+        marker = "      (∃ i, v6.val = Concrete.loc i) →"
+        lines = source.splitlines()
+        slot = lines.index(marker)
+        lines[slot], lines[slot + 1] = lines[slot + 1], lines[slot]
+        with self.assertRaisesRegex(ValueError, "location check must precede"):
+            sites_repair.build(self.indexes["sites-open.csv"], sites.NS, "\n".join(lines))
 
     def test_self_and_implicit_identity(self):
         # An erased coercion must not turn an assumption into a new theorem.

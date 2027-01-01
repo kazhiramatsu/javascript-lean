@@ -37,6 +37,10 @@ MODULES = (
     "JPreservationSequenceForce", "JPreservationSequenceCompose",
     "JPreservationLabel", "JPreservationLabelForce", "JPreservationLabelCompose",
     "JPreservationLabelExample", "JPreservationLabelUse",
+    "JPreservationBoolean", "JPreservationBranchPlan", "JPreservationBranchAction",
+    "JPreservationBranchTrace", "JPreservationBranchPair", "JPreservationBranchTest",
+    "JPreservationBranchArms", "JPreservationBranchSelected", "JPreservationBranchCompose",
+    "JPreservationBranchExample", "JPreservationBranchUse",
 )
 
 

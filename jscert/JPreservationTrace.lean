@@ -11,7 +11,9 @@ set_option maxHeartbeats 2600000
 set_option maxRecDepth 18000
 set_option backward.match.sparseCases false
 
-private def bindingHead : String → Bool
+private def specialHead : String → Bool
+  | "spec_to_boolean" | "spec_expr_get_value_conv"
+  | "spec_expr_get_value_conv_1" | "spec_expr_get_value_conv_2"
   | "spec_env_record_create_mutable_binding"
   | "spec_env_record_create_mutable_binding_1"
   | "spec_env_record_create_set_mutable_binding"
@@ -20,12 +22,12 @@ private def bindingHead : String → Bool
   | "spec_env_record_set_mutable_binding_1" => true
   | _ => false
 
-/-- The retained binding transitions have their own specification. -/
+/-- The retained binding and conversion transitions have their own specification. -/
 private theorem separate {s c o : T} {k : String} {xs : List T}
-    (r : route k xs.length = some (k,xs.length,"node")) (bind : bindingHead k = true) :
+    (r : route k xs.length = some (k,xs.length,"node")) (bind : specialHead k = true) :
     Agrees s c (op {} k xs) o := by
   intro key args post _ _ _ code
-  have old : bindingHead key.spelling = false := by cases key <;> rfl
+  have old : specialHead key.spelling = false := by cases key <;> rfl
   rw [(unwrap r code).1,old] at bind
   contradiction
 
@@ -99,6 +101,14 @@ theorem Action.agrees {j xs} (h : Action j xs) (ih : ∀ a ∈ xs, Claim a) : Cl
   | red_spec_env_record_create_set_mutable_binding_1 v0 v1 v2 v3 v4 v5 v6 v7 =>
     exact separate (k := "spec_env_record_create_set_mutable_binding_1")
       (xs := [(F.out_void_1 v0).val, v3.val, v4.val, v5.val, v6.val]) r700 rfl
+  | red_spec_to_boolean _ _ x _ _ =>
+    exact separate (k := "spec_to_boolean") (xs := [x.val]) r864 rfl
+  | red_spec_expr_get_value_conv _ _ e f _ _ =>
+    exact separate (k := "spec_expr_get_value_conv") (xs := [f.val,e.val]) r726 rfl
+  | red_spec_expr_get_value_conv_1 _ t _ f x _ _ =>
+    exact separate (k := "spec_expr_get_value_conv_1") (xs := [f.val,(F.ret_2 t x).val]) r727 rfl
+  | red_spec_expr_get_value_conv_2 _ t _ x =>
+    exact separate (k := "spec_expr_get_value_conv_2") (xs := [(F.out_ter_2 t x).val]) r728 rfl
 
 theorem Trace.agrees {j} (h : Trace j) : Claim j := by
   induction h with
