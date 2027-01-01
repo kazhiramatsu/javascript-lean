@@ -39,7 +39,7 @@ theorem runHeap_iff :
       cases eq
       cases r <;> exact .write .done
 
-theorem install_iff (supported : (decide (i = 0) && Act.hiddenRootKey k || callable m s.heap i) = false)
+theorem install_iff (supported : (decide (i = 0) && Act.hiddenRootKey k || Module.opaqueFunction m s.heap i) = false)
     (plain : isArray s.heap i = false) :
     Runs sys (install m i k d) s out t ↔
       ∃ r h, Objects.Properties.Applies .object s.heap i k d (r,h) ∧
@@ -52,7 +52,7 @@ theorem install_iff (supported : (decide (i = 0) && Act.hiddenRootKey k || calla
   · rintro ⟨r,h,hit,same,state⟩
     exact ⟨r,h,Objects.Properties.applyOne_iff.mpr hit,same,state⟩
 
-theorem commit_iff (supported : (decide (i = 0) || callable m s.heap i) = false)
+theorem commit_iff (supported : (decide (i = 0) || Module.opaqueFunction m s.heap i) = false)
     (plain : isArray s.heap i = false) :
     Runs sys (commit m i ds) s out t ↔
       ∃ r h, Objects.Properties.Writes i s.heap ds (r,h) ∧

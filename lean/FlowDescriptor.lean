@@ -19,7 +19,7 @@ namespace Transfer
 
 def inspect (m : Module) (i : Nat) {A : Type} (f : Object → A) : Action A :=
   .read fun s =>
-    if (Module.callableIn m s.heap i).isSome then .blocked "function descriptors"
+    if Module.opaqueFunction m s.heap i then .blocked "function descriptors"
     else match s.heap.node i with
       | some o => Act.pure (f o)
       | none => .blocked "missing object"
@@ -77,7 +77,7 @@ def runHeap (op : Heap → Option (Objects.Outcome Slots Val)) : Action Val :=
 
 def commit (m : Module) (i : Nat) (ds : Entries) : Action Val :=
   .read fun s =>
-    if i = 0 || callable m s.heap i then .blocked "intrinsic descriptor target"
+    if i = 0 || Module.opaqueFunction m s.heap i then .blocked "intrinsic descriptor target"
     else if isArray s.heap i then
       if i = Module.arrayProto m && ds.any (fun p => Act.arrayIntrinsic p.1) then
         .blocked "intrinsic descriptor target"
@@ -86,7 +86,7 @@ def commit (m : Module) (i : Nat) (ds : Entries) : Action Val :=
 
 def install (m : Module) (i : Nat) (k : Key) (d : Fields) : Action Val :=
   .read fun s =>
-    if i = 0 && Act.hiddenRootKey k || callable m s.heap i then .blocked "intrinsic descriptor target"
+    if i = 0 && Act.hiddenRootKey k || Module.opaqueFunction m s.heap i then .blocked "intrinsic descriptor target"
     else if isArray s.heap i then
       if i = Module.arrayProto m && Act.arrayIntrinsic k then .blocked "intrinsic descriptor target"
       else ArrayStore.commit i [(k,d)]

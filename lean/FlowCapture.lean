@@ -44,6 +44,16 @@ def save (s : World) (params : List String) (body : List Stmt)
     (name : Option Values.Text) : Closure :=
   ⟨params,body,name,s.receiver,(Env.share s.frames s.heap.extra.cells).1⟩
 
+/-- Define length before name with the flags used by SetFunctionLength
+and SetFunctionName. Function.prototype is opaque, so clients can only
+inspect the own descriptors or traverse past unshadowed keys. -/
+def surface (params : List String) (name : Option Values.Text) : Objects.Object :=
+  { prototype := some 0
+    properties := (key "length", .data (num params.length) false false true) ::
+      match name with
+      | some units => [(key "name", .data (text units) false false true)]
+      | none => [] }
+
 def allocate (s : World) (params : List String) (body : List Stmt)
     (name : Option Values.Text) : World :=
   let saved := save s params body name
@@ -51,7 +61,7 @@ def allocate (s : World) (params : List String) (body : List Stmt)
   let slots := {s.heap.extra with
     closures := (id,saved) :: s.heap.extra.closures
     cells := (Env.share s.frames s.heap.extra.cells).2}
-  let h := (s.heap.allocate {prototype := some 0}).2
+  let h := (s.heap.allocate (surface params name)).2
   {s with heap := {h with extra := slots}, frames := saved.frames}
 
 def create (params : List String) (body : List Stmt) (name : Option Values.Text) : Action Val :=

@@ -172,7 +172,9 @@ for (const n of depths) {
   assert.equal(odd(n), n % 2n === 1n);
 }
 // The snippets below are checked-in regression inputs, never proof or user input.
-const controls = ["FlowArrayTests", "FlowClosureTests", "FlowLexicalTests"].map(name =>
+const controls = [
+  "FlowArrayTests", "FlowClosureTests", "FlowLexicalTests", "FlowFunctionDataTests",
+].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
 for (const [, name, quoted, result] of controls.matchAll(
@@ -189,7 +191,7 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared, 82);
+assert.equal(compared, 96);
 let counterCalls = 0;
 for (const seed of inputs) {
   const a = makeCounter(seed);

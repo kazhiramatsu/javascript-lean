@@ -51,7 +51,9 @@ def objectCreate (m : Module) (proto desc : Val) : Action Val :=
 
 def objectProto (m : Module) : Val → Action Val
   | .primitive .null | .primitive .undef => stop .typeError
-  | .object i => Transfer.inspect m i (fun o => encode o.prototype)
+  | .object i => .read fun s =>
+    if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
+    else Transfer.inspect m i (fun o => encode o.prototype)
   | _ => .blocked "primitive prototype"
 
 def objectSetProto (m : Module) (target proto : Val) : Action Val :=
@@ -68,7 +70,7 @@ def objectHas (m : Module) (base raw : Val) : Action Val :=
   | _ => bind (toKey raw) fun k =>
     match base with
     | .object i => .read fun s =>
-      if (Module.callableIn m s.heap i).isSome then .blocked "function descriptors"
+      if Module.opaqueFunction m s.heap i then .blocked "function descriptors"
       else if (i = 0 && intrinsic k) || (i = Module.arrayProto m && arrayIntrinsic k) then
         pure (flag true)
       else Transfer.inspect m i fun o => flag (o.own k).isSome
@@ -83,7 +85,7 @@ def extensible (m : Module) : Val → Action Val
 def closeObject (m : Module) (v : Val) : Action Val :=
   match v with
   | .object i => .read fun s =>
-    if (Module.callableIn m s.heap i).isSome then .blocked "function extensibility"
+    if Module.opaqueFunction m s.heap i then .blocked "function extensibility"
     else
       match s.heap.node i with
       | none => .blocked "missing object"

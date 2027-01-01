@@ -178,6 +178,7 @@ const MODEL: &[Module] = embedded!(
     FlowInstall,
     FlowSharing,
     FlowCallable,
+    FlowFunctionData,
     FlowLexicalFacts,
     FlowSpecs,
     Test262Reflexivity,

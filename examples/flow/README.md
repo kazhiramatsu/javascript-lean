@@ -188,9 +188,17 @@ function. Induction over the input proves termination and the arithmetic
 identity for every nonnegative BigInt. The model has unbounded logical
 call depth. A host engine may hit its physical stack limit.
 
+An arrow with a known name has real own `length` and `name` descriptors.
+Both start non-writable, non-enumerable and configurable. [Field
+proofs](../../lean/FlowFunctionData.lean) cover reads, redefinition and
+preservation of the executable. Replacing the length descriptor changes
+the reported property while parameter binding still uses the original
+list. Own accessors can invoke other functions and retain their effects.
+
 Symbol descriptions, caller-injected closures in the initial realm and
-function prototype chains remain
-outside this profile.
+the identity of Function.prototype remain outside this profile. An
+inherited function key that could depend on that prototype blocks
+execution unless an own property supplies it.
 
 ## Calls made by array methods
 

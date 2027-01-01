@@ -103,7 +103,7 @@ theorem keys {i : Nat} {o : Objects.Object}
     Runs sys (perform m (.keys i)) s (.ok o.ownKeys) s := by
   rw [perform,inspect]
   apply Runs.read
-  rw [ordinary,node]
+  rw [Module.opaqueFunction,ordinary,node]
   exact .done
 
 theorem own {i : Nat} {o : Objects.Object}
@@ -111,7 +111,7 @@ theorem own {i : Nat} {o : Objects.Object}
     Runs sys (perform m (.own i k)) s (.ok (o.own k)) s := by
   rw [perform,inspect]
   apply Runs.read
-  rw [ordinary,node]
+  rw [Module.opaqueFunction,ordinary,node]
   exact .done
 
 theorem write {i : Nat} {k : Key} {v : Val}

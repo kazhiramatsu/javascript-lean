@@ -115,6 +115,13 @@ def callableIn (m : Module) (h : Heap) (id : Nat) : Option Callable :=
   | some f => some f
   | none => (closureAt h id).map fun c => ⟨c.name, c.params.length⟩
 
+/-- Only heap closures with a known inferred name have a complete
+set of own descriptors. Static functions retain their opaque surface. -/
+def opaqueFunction (m : Module) (h : Heap) (id : Nat) : Bool :=
+  match callableIn m h id with
+  | none => false
+  | some fn => (callableAt m id).isSome || fn.functionName.isNone
+
 theorem static_callable {m h i} (known : (callableAt m i).isSome = true) :
     (callableIn m h i).isSome = true := by
   unfold callableIn

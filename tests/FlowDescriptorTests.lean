@@ -15,10 +15,12 @@ private inductive Observation where
   | exhausted
   | done (out : Reply)
 
+-- A descriptor round trip contains two full conversion passes and
+-- nested getters. Leave room for the state reads at each field.
 private def observe (s : String) : Observation :=
   match parse s with
   | .error _ => .parsedError
-  | .ok m => match execute m 96 "go" [] with
+  | .ok m => match execute m 192 "go" [] with
     | .done out _ => .done out
     | .blocked reason => .blocked reason
     | .exhausted => .exhausted

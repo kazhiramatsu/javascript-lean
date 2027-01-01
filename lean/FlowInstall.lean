@@ -33,8 +33,8 @@ theorem Vacant.after (slot : Vacant m h i o k) (next : Descriptor) :
 theorem Vacant.install (slot : Vacant m s.heap i o k) (valid : d.valid = true) :
     Runs sys (Defs.install m i k d) s (.ok (.object i))
       {s with heap := updateOwn s.heap i o k d.complete} := by
-  have supported : (decide (i = 0) && Act.hiddenRootKey k || Defs.callable m s.heap i) = false := by
-    rw [decide_eq_false slot.distinct,Defs.callable,slot.ordinary]
+  have supported : (decide (i = 0) && Act.hiddenRootKey k || Module.opaqueFunction m s.heap i) = false := by
+    rw [decide_eq_false slot.distinct,Module.opaqueFunction,slot.ordinary]
     rfl
   apply (Defs.install_iff supported slot.plain).mpr
   have success : Objects.Properties.Applied o k d (o.put k d.complete) := by

@@ -80,21 +80,35 @@ def readOwn (id : Nat) (d : Descriptor) : Action Val :=
   | .accessor none .. => pure .undef
   | .accessor (some getter) .. => .send (.invoke getter (.object id) [])
 
+/-- Function.prototype itself has no public address here. A missing
+key it could supply is opaque. An existing own descriptor takes priority,
+including a getter installed by a previous call. -/
+def hiddenFunctionKey (h : Heap) (id : Nat) (k : Key) : Bool :=
+  if ((h.node id).bind (·.own k)).isSome then false else
+    match k with
+    | .symbol _ => true
+    | .string _ =>
+      ["apply","bind","call","arguments","caller","constructor","toString","__proto__",
+       "name","length"].any fun x => decide (key x = k)
+
 def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
+    let ordinary : Action Val :=
+      match Objects.search s.heap id k s.heap.nodes.length with
+      | none => .blocked "invalid prototype path"
+      | some none => readMissing m s id k
+      | some (some hit) => readOwn id hit.descriptor
     match Module.callableIn m s.heap id with
+    | none => ordinary
     | some fn =>
-      if k = key "name" then
+      if (Module.callableAt m id).isNone && fn.functionName.isSome then
+        if hiddenFunctionKey s.heap id k then .blocked "function property" else ordinary
+      else if k = key "name" then
         match fn.functionName with
         | some name => pure (text name)
         | none => .blocked "unknown function name"
       else if k = key "length" then pure (num fn.arity)
       else .blocked "function property"
-    | none =>
-      match Objects.search s.heap id k s.heap.nodes.length with
-      | none => .blocked "invalid prototype path"
-      | some none => readMissing m s id k
-      | some (some hit) => readOwn id hit.descriptor
 
 def changeProto (m : Module) (s : World) (id : Nat) (v : Val) : Action Val :=
   match decode v with
@@ -108,7 +122,11 @@ def changeProto (m : Module) (s : World) (id : Nat) (v : Val) : Action Val :=
 
 def writeAt (m : Module) (id : Nat) (k : Key) (v : Val) : Action Val :=
   .read fun s =>
-    if (Module.callableIn m s.heap id).isSome then .blocked "function property"
+    let hidden := match Module.callableIn m s.heap id with
+      | none => false
+      | some fn => (Module.callableAt m id).isSome || fn.functionName.isNone ||
+          hiddenFunctionKey s.heap id k
+    if hidden then .blocked "function property"
     else
       let data := if isArray s.heap id then ArrayStore.write s id k v
         else writeResult s v (Objects.writeData s.heap k v (.object id))

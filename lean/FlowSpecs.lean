@@ -4,6 +4,7 @@ import FlowGraph
 import FlowCopy
 import FlowInstall
 import FlowCallable
+import FlowFunctionData
 import FlowLexicalFacts
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
