@@ -26,6 +26,7 @@ import JModelTrapEffects
 import JModelObservedTags
 import JModelLiteralBoundary
 import JModelProxyObservation
+import JModelResumptions
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -311,3 +312,7 @@ import JModelProxyObservation
 #print axioms JsProof.JSCert.Registered.Files.reflect_abrupt
 #print axioms JsProof.JSCert.Registered.Files.temporal_calendar_input
 #print axioms JsProof.JSCert.Registered.Files.promise_tail_completion
+#print axioms JsProof.JSCert.Registered.Files.boxed_method
+#print axioms JsProof.JSCert.Registered.Files.async_eval_parameters
+#print axioms JsProof.JSCert.Registered.Files.generator_control
+#print axioms JsProof.JSCert.Registered.Files.temporal_future

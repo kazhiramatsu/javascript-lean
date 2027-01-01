@@ -39,7 +39,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelTrapEffects",
          "JModelObservedTags",
          "JModelLiteralBoundary",
-         "JModelProxyObservation")
+         "JModelProxyObservation",
+         "JModelResumptions")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -985,6 +986,22 @@ def mapped(r):
         return "proxy-observations", NAMESPACE + "Files.promise_tail_completion", (
             "species construction, branching, thrown handlers and job dispatch"), (
             "ordinary promise tail programs with diagnostic mode disabled")
+    if r.judgment == "BoxedMethod.Pass":
+        return "resumption-files", NAMESPACE + "Files.boxed_method", (
+            "both lexing cuts, selected receivers and post-call heaps"), (
+            "nonempty programs with valid built-in method loans")
+    if r.judgment == "GeneratorControl.Pass":
+        return "resumption-files", NAMESPACE + "Files.generator_control", (
+            "suspension, injected completions, finalizers and resumed statements"), (
+            "the full command trace ending at a checked action")
+    if r.judgment == "AsyncEvalParams.Pass":
+        return "resumption-files", NAMESPACE + "Files.async_eval_parameters", (
+            "initializer binding collisions, immediate errors and queued reporting"), (
+            "sloppy callers for every prior global binding")
+    if r.judgment == "TemporalFuture.Pass":
+        return "resumption-files", NAMESPACE + "Files.temporal_future", (
+            "calendar conversions and comparisons with the final world"), (
+            "the accepted future calendar trials over all modeled hosts")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1080,6 +1097,7 @@ def ledgers(rows, definitions):
                        "observed-tags": "The observed calls start in the grammar and worlds supplied by each file.",
                        "proxy-creation": "Program execution uses the source profile's own heap and call schedule.",
                        "proxy-observations": "Match guards and observed state for each admitted source",
+                       "resumption-files": "Recover receiver state, resumption and host assumptions at each file",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1164,7 +1182,8 @@ def verify_tables(ledger, judgments, names):
             and counts["observed-tags"] == 7
             and counts["proxy-creation"] == 7
             and counts["proxy-observations"] == 3
-            and counts[""] == 1886, "program adapters")
+            and counts["resumption-files"] == 5
+            and counts[""] == 1881, "program adapters")
     return counts
 
 
