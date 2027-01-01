@@ -41,7 +41,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelLiteralBoundary",
          "JModelProxyObservation",
          "JModelResumptions",
-         "JModelInitialization")
+         "JModelInitialization",
+         "JModelArgumentLinks")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1019,6 +1020,18 @@ def mapped(r):
         return "initialization-effect", NAMESPACE + "Files.temporal_zone", (
             "time zone labels on created and existing objects"), (
             "temporal calls admitting the retained label map")
+    if r.judgment == "ArgumentScripts.Pass":
+        return "argument-links", NAMESPACE + "Files.mapped_arguments", (
+            "invocation, parameter links, detachment and subsequent writes"), (
+            "a segmented body with the selected property helpers")
+    if r.judgment == "ArgumentDefaults.Pass":
+        return "argument-links", NAMESPACE + "Files.argument_initializers", (
+            "ordinary arguments access and independent parameter initialization"), (
+            "valid scripts with the admitted index bound")
+    if r.judgment == "ModuleAsync.Pass":
+        return "argument-links", NAMESPACE + "Files.module_await", (
+            "module scanner, awaited steps and final job delivery"), (
+            "an entire module with a finite delivery trace")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1116,6 +1129,7 @@ def ledgers(rows, definitions):
                        "proxy-observations": "Match guards and observed state for each admitted source",
                        "resumption-files": "Recover receiver state, resumption and host assumptions at each file",
                        "initialization-effect": "Relate binding and temporal state to the selected programs",
+                       "argument-links": "Keep argument links, initialization and module delivery observable",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1202,7 +1216,8 @@ def verify_tables(ledger, judgments, names):
             and counts["proxy-observations"] == 3
             and counts["resumption-files"] == 5
             and counts["initialization-effect"] == 5
-            and counts[""] == 1876, "program adapters")
+            and counts["argument-links"] == 4
+            and counts[""] == 1872, "program adapters")
     return counts
 
 

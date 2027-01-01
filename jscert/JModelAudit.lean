@@ -28,6 +28,7 @@ import JModelLiteralBoundary
 import JModelProxyObservation
 import JModelResumptions
 import JModelInitialization
+import JModelArgumentLinks
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -323,3 +324,7 @@ import JModelInitialization
 #print axioms JsProof.JSCert.Registered.Files.object_defaults
 #print axioms JsProof.JSCert.Registered.Files.async_thenable
 #print axioms JsProof.JSCert.Registered.Files.temporal_zone
+#print axioms JsProof.JSCert.Registered.Files.module_await
+#print axioms JsProof.JSCert.Registered.Files.zoned_transfer
+#print axioms JsProof.JSCert.Registered.Files.mapped_arguments
+#print axioms JsProof.JSCert.Registered.Files.argument_initializers
