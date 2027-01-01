@@ -28,7 +28,7 @@ const composed = new Set([
   "asyncReturned", "asyncYieldStar", "generatorMethod", "intrinsicVerify", "intrinsicIntegrity",
   "intrinsicPresence", "ownCheck", "temporalTypes",
   "classFresh", "classFactory", "classFactoryRealm", "classStampLog", "classStamp",
-  "computedAbrupt", "computedYield", "temporalFrom", "temporalMoveDate", "temporalMoveTime",
+  "computedAbrupt", "computedYield", "temporalFrom", "temporalMoveISO", "temporalMoveDate", "temporalMoveTime",
   "temporalMoveZoned", "temporalMoveMonth", "temporalCycle", "temporalYear", "asyncClassAll",
   "asyncPromiseIter", "asyncReject", "asyncPromiseMethod", "asyncPromiseSequence",
   "intrinsicOwn", "temporalGetter", "intrinsicType",

@@ -18917,6 +18917,24 @@ export function split(source) {
   return [source.slice(0, end + 5), source.slice(end + 5)];
 }
 
+// Every alias of a replay template must request exactly the names that
+// Lean prints, even when no proof from that alias is in a focused batch.
+export function checkTemplateAudits() {
+  const cached = new Map();
+  function checked(profile, diagnostic) {
+    const name = templateFor(profile);
+    if (!cached.has(name)) {
+      const source = readFileSync(new URL("./" + name + ".lean", import.meta.url), "utf8");
+      cached.set(name, [...source.matchAll(/^#print axioms Case0\.(\w+)$/gm)].map(m => m[1]));
+    }
+    const expected = [diagnostic ? "diagnostic" : "proved", ...extraTheorems(profile, diagnostic)];
+    assert.deepEqual(cached.get(name), expected, profile + " via " + name);
+  }
+  for (const [profile, spec] of Object.entries(profiles))
+    if (spec.phase === "positive") checked(profile, false);
+  for (const profile of Object.keys(diagnosticTemplates)) checked(profile, true);
+}
+
 function templateFor(profile) {
   if (Object.hasOwn(diagnosticTemplates, profile)) return diagnosticTemplates[profile];
   const { template, phase } = profiles[profile];
