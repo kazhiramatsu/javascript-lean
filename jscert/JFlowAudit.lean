@@ -9,6 +9,10 @@ import JFlowNumeric
 import JFlowArithmetic
 import JFlowPower
 import JFlowArithmeticTree
+import JFlowEnvironment
+import JFlowReadFormula
+import JFlowCertificate
+import JFlowPrograms
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -85,3 +89,39 @@ import JFlowArithmeticTree
 #print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.short
 #print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.compose
 #print axioms JsProof.JSCert.FlowBridge.ArithmeticTree.run
+#print axioms JsProof.JSCert.FlowBridge.Environment.Stable.exact
+#print axioms JsProof.JSCert.FlowBridge.Environment.Stable.replay
+#print axioms JsProof.JSCert.FlowBridge.Environment.Stable.rewrite
+#print axioms JsProof.JSCert.FlowBridge.Environment.Stable.bind
+#print axioms JsProof.JSCert.FlowBridge.Environment.read
+#print axioms JsProof.JSCert.FlowBridge.Environment.primitive
+#print axioms JsProof.JSCert.FlowBridge.Environment.prefix_result
+#print axioms JsProof.JSCert.FlowBridge.Environment.unary
+#print axioms JsProof.JSCert.FlowBridge.Environment.arithmetic
+#print axioms JsProof.JSCert.FlowBridge.Environment.choice
+#print axioms JsProof.JSCert.FlowBridge.Environment.program
+#print axioms JsProof.JSCert.FlowBridge.Environment.execution
+#print axioms JsProof.JSCert.FlowBridge.Environment.preserves
+#print axioms JsProof.JSCert.FlowBridge.ReadFormula.accepted
+#print axioms JsProof.JSCert.FlowBridge.ReadFormula.execute
+#print axioms JsProof.JSCert.FlowBridge.ReadFormula.return_value
+#print axioms JsProof.JSCert.FlowBridge.ReadFormula.shape
+#print axioms JsProof.JSCert.FlowBridge.ReadFormula.stable
+#print axioms JsProof.JSCert.FlowBridge.Certificate.stored
+#print axioms JsProof.JSCert.FlowBridge.Certificate.requires
+#print axioms JsProof.JSCert.FlowBridge.Certificate.installed
+#print axioms JsProof.JSCert.FlowBridge.Certificate.exact
+#print axioms JsProof.JSCert.FlowBridge.Certificate.satisfies
+#print axioms JsProof.JSCert.FlowBridge.Certificate.covers
+#print axioms JsProof.JSCert.FlowBridge.Certificate.File.verified
+#print axioms JsProof.JSCert.FlowBridge.Certificate.File.checked
+#print axioms JsProof.JSCert.FlowBridge.Certificate.forBigInt
+#print axioms JsProof.JSCert.FlowBridge.Programs.parsed
+#print axioms JsProof.JSCert.FlowBridge.Programs.divide_ok
+#print axioms JsProof.JSCert.FlowBridge.Programs.twice_ok
+#print axioms JsProof.JSCert.FlowBridge.Programs.together_ok
+#print axioms JsProof.JSCert.FlowBridge.Programs.certificate
+#print axioms JsProof.JSCert.FlowBridge.Programs.complete
+#print axioms JsProof.JSCert.FlowBridge.Programs.wrong_answer
+#print axioms JsProof.JSCert.FlowBridge.Programs.missing_helper
+#print axioms JsProof.JSCert.FlowBridge.Programs.effects_rejected

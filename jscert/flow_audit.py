@@ -12,7 +12,8 @@ import build as modules
 
 UNITS = ("JFlowOrdinary", "JFlowFinally", "JFlowSource", "JFlowSymbols",
          "JFlowConversion", "JFlowEquality", "JFlowComma", "JFlowNumeric",
-         "JFlowArithmetic", "JFlowPower", "JFlowArithmeticTree")
+         "JFlowArithmetic", "JFlowPower", "JFlowArithmeticTree", "JFlowEnvironment",
+         "JFlowReadFormula", "JFlowCertificate", "JFlowPrograms")
 AUDIT = "JFlowAudit"
 
 

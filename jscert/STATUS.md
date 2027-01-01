@@ -266,6 +266,36 @@ Test262 Number realm and the Math constants to checked decimal rounding.
 Source reads first resolve any lexical binding, including an uninitialized
 one. The realm comparison explicitly requires an unshadowed name.
 
+### From function source to a module theorem
+
+[JFlowPrograms](JFlowPrograms.lean) verifies a complete three-function
+source string against named contracts. `divide` covers every BigInt,
+including the exceptional result at zero. `twice` cancels two complements
+and `together` reads two different parameters and doubles their sum.
+The theorem `Programs.complete` concludes `ModuleResult` for that string.
+A universal normal-return specification for division is refuted at zero,
+and omitting the third contract cannot produce a certificate.
+
+1. [ReadFormula](JFlowReadFormula.lean) accepts a function body consisting
+   of one return. The translation carries an equality with the input AST.
+   Names, Number and BigInt literals, numeric unary and binary operators
+   and logical selection are supported. An out-of-budget or unsupported
+   translation returns `none`.
+2. [Environment](JFlowEnvironment.lean) relates variable lookup at the
+   entry state to a Test262 binding. Only names occurring in the tree
+   need scalar bindings. Success and exceptions preserve both states.
+   A missing computation precludes every successful proof of a run.
+3. [Certificate](JFlowCertificate.lean) populates those bindings from
+   the actual call frame. For each input satisfying the contract, the
+   Test262 evaluation must return a completion satisfying its postcondition.
+   Each precondition also needs a witness. The file theorem checks source
+   equality, distinct names and exact coverage before applying the
+   source verifier's call and termination theorems.
+
+This path lives in the JSCert replay. It uses the Flow source parser and
+the Test262 expression evaluator. It does not certify a second parser.
+Effectful expressions require a separate alignment argument.
+
 [JFlowArithmeticTree](JFlowArithmeticTree.lean) builds both expression trees
 from the same formula. For arbitrary nesting of unary signs, complement,
 twelve [binary operators](JFlowArithmetic.lean), grouping, sequencing and
@@ -410,6 +440,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Parallel JSCert replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53210266103) | `43a4cac1` | Rules took 32 min 10 s, programs 21 min 9 s. The joint source comparison and audit passed in 21 s. The run took 32 min 36 s including scheduling. |
 | [View construction, resizing and inherited species](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53213372721) | `a58700f0` | 91 files and 182 matched observations. Includes reflective creation, resizing, typed species and shadowed array operations. |
 | [Driver with powers, bitwise operators and staged controls](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53211849552) | `aa3589e8` | All 41 Rust tests passed with 1,260 Flow audit entries and 4,748 Node observations. The 59 Lean fixture files took 398 seconds. The driver took 845 seconds. |
 | [Concatenation, view construction and species](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53212950167) | `0bb55488` | 121 files, 242 observations. Both modes of Array/prototype/concat/arg-length-near-integer-limit.js remain in the separate disagreement ledger. No new findings. |
