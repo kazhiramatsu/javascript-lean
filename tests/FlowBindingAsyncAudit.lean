@@ -1,0 +1,34 @@
+import FlowBindingAsyncFile
+
+#print axioms JsProof.Flow.Component.Fits.forward
+#print axioms JsProof.Flow.Component.Fits.reflectBounded
+#print axioms JsProof.Flow.Component.Fits.iff
+#print axioms JsProof.Flow.Component.Fits.runs_iff
+#print axioms JsProof.Flow.Component.Fits.trace_iff
+#print axioms JsProof.Test262.QueueComposition.enter
+#print axioms JsProof.Test262.QueueComposition.idle
+#print axioms JsProof.Test262.QueueComposition.busy
+#print axioms JsProof.Test262.QueueComposition.runs_iff
+#print axioms JsProof.Test262.QueueComposition.executes_iff
+#print axioms JsProof.Test262.QueueComposition.bounded
+#print axioms JsProof.Test262.QueueComposition.Executes.unique
+#print axioms JsProof.Test262.QueueComposition.Executes.budget
+#print axioms JsProof.Test262.QueueComposition.Executes.empty
+#print axioms JsProof.Test262.BindingLifecycle.data_part
+#print axioms JsProof.Test262.BindingLifecycle.job_part
+#print axioms JsProof.Test262.BindingLifecycle.data_iff
+#print axioms JsProof.Test262.BindingLifecycle.jobs_iff
+#print axioms JsProof.Test262.BindingLifecycle.create_exact
+#print axioms JsProof.Test262.BindingLifecycle.start_iff
+#print axioms JsProof.Test262.BindingLifecycle.body_iff
+#print axioms JsProof.Test262.BindingLifecycle.resume_iff
+#print axioms JsProof.Test262.BindingLifecycle.split
+#print axioms JsProof.Test262.BindingLifecycle.Executes.replay
+#print axioms JsProof.Test262.BindingLifecycle.run_iff
+#print axioms JsProof.Test262.BindingLifecycle.synchronous
+#print axioms JsProof.Test262.BindingLifecycle.rejected
+#print axioms JsProof.Test262.BindingLifecycle.replay
+#print axioms JsProof.Test262.BindingLifecycle.Executes.unique
+#print axioms JsProof.Test262.BindingLifecycle.accepted_iff
+#print axioms JsProof.Test262.BindingLifecycle.post
+#print axioms JsProof.Test262.BindingLifecycle.pass_iff

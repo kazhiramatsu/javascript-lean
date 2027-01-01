@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262AsyncBinding
+import FlowBindingAsyncFile
 import Test262AsyncForBinding
 import Test262AsyncForWritePromise
 

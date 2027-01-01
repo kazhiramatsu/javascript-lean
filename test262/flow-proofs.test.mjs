@@ -24,7 +24,8 @@ test("both kernel judgments refer to the same source in every required mode", ()
 });
 
 test("all destructuring helpers require the additional machine proof", () => {
-  const profiles = ["binding", "bindingCompare", "bindingProperties"];
+  const profiles = ["binding", "bindingCompare", "bindingProperties",
+    "asyncBinding", "asyncBindingCompare", "asyncBindingProperties"];
   const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
   for (const row of rows)
     assert.deepEqual(theoremNames(row, 31, "proofs", row.profile), Object.keys(row.audit));

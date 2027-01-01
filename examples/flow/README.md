@@ -232,6 +232,24 @@ preserves the final heap, bindings, assertion count and event order.
 This includes setup, the holder for a method, suspension before the
 generator body, a possible exception assertion and subsequent tests.
 
+For `asyncBinding`, `asyncBindingCompare` and `asyncBindingProperties`,
+a [single machine](../../lean/FlowAsyncBinding.lean) executes generator
+parameter initialization, the body, and each reaction. It distinguishes
+a synchronous exception before suspension from rejection of the promise
+returned by the first request. A [passing trace](../../lean/FlowBindingAsyncFile.lean)
+has exactly the comparison and reporting jobs in that order, an empty
+queue and one successful host report. The proof preserves the number
+of jobs needed for [bounded replay](../../lean/FlowBindingLifecycle.lean)
+for every budget, including insufficient budgets.
+
+The [component theorem](../../lean/FlowComponent.lean) applies to any
+two Flow machines with matching expansion and permission rules. Each
+finite lifted execution is equivalent to a source execution, with
+exactly the final local state written back into the enclosing state.
+The [FIFO theorem](../../lean/FlowQueue.lean) applies to any Test262
+reaction engine. A handler sees the state after dequeuing its own job.
+The remaining queue can grow, shrink or become empty during that call.
+
 The Test262 report counts these files once. Its separate composition
 table requires both theorem names and the same source echo. The file
 proof uses the Test262 grammar and primitive hooks for that profile.
