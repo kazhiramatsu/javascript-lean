@@ -19,6 +19,7 @@ import FlowClassFactoryFile
 import FlowClassStampFile
 import FlowClassPrivateEvalFile
 import FlowClassParamFile
+import FlowClassInheritedFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

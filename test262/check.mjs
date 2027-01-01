@@ -8974,6 +8974,15 @@ const modules = [
   "FlowTypedArrayPropertyLocate", "FlowTypedArrayPropertyClaim", "FlowTypedArrayPropertyRead",
   "FlowBuiltinProbeAccessor", "FlowBuiltinProbeRun", "FlowBuiltinProbeTerminal",
   "FlowTypedArrayPropertyScript", "FlowTypedArrayPropertyFile",
+  "FlowFrameFormula", "FlowLinearAsk", "FlowFrameBody", "FlowRequestMap", "FlowCallbackEntry",
+  "FlowCallbackBoundary", "FlowCallbackScope", "FlowCallbackEffect", "FlowFrameEntry",
+  "FlowFrameInputs", "FlowFrameCall", "FlowFrameExpression", "FlowFrameStatements",
+  "FlowFrameTrace", "FlowFrameFile", "FlowClassInheritedStart", "FlowClassInheritedConstruct",
+  "FlowClassInheritedResolve", "FlowClassInheritedDispatch", "FlowClassInheritedPrefix",
+  "FlowClassInheritedInterrupt", "FlowClassInheritedStatement", "FlowClassInheritedFile",
+  "FlowTypedArrayVisits", "FlowTypedArrayInheritanceLookup", "FlowTypedArrayInheritanceAlias",
+  "FlowTypedArrayInheritanceVisit", "FlowTypedArrayVisitsTable",
+  "FlowTypedArrayInheritanceScript", "FlowTypedArrayInheritanceFile",
   "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
@@ -9043,6 +9052,7 @@ const checks = [
   "FlowSearchHooksAudit", "FlowViewOperationsAudit", "FlowAdapterThisAudit",
   "FlowIndexMutationAudit", "FlowViewReceiverAudit", "FlowAdapterOrderAudit",
   "FlowUnicodePropertyAudit", "FlowTypedLocationsAudit",
+  "FlowFrameInvocationAudit", "FlowInheritedCallbackAudit", "FlowTypedVisitsAudit",
   "FlowEarlyAudit", "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",

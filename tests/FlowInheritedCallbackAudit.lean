@@ -1,0 +1,36 @@
+import FlowClassInheritedFile
+
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.declared_effect
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.registered
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.declarations_effect
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.dispatches
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.replaced
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.readProto_effect
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.create_effect
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.created
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.setup_effect
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.started_iff
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.resolved
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.resolution
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.request_effect
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.request_exact
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.call_exact
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.dispatched
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.trace_iff
+#print axioms JsProof.Flow.Callback.Profile.Terminal.observed
+#print axioms JsProof.Flow.Callback.Profile.Terminal.previous
+#print axioms JsProof.Flow.Callback.Profile.Terminal.cut
+#print axioms JsProof.Flow.Callback.Profile.Terminal.segment
+#print axioms JsProof.Flow.Callback.Profile.Terminal.stopped
+#print axioms JsProof.Flow.Callback.Profile.Terminal.locate
+#print axioms JsProof.Flow.Callback.Profile.Terminal.interrupt
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.receiver
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.accepts
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.checked_brand
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.command_exact
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.caught
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.append
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.compiled
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.path_iff
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.checked_iff
+#print axioms JsProof.Test262.InheritedScripts.InheritFlow.pass_iff

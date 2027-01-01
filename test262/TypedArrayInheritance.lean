@@ -29,6 +29,10 @@ theorem evaluated : TypedArrayInheritance.check program = true := by kernel_rfl
 theorem proved : ∀ strict, TypedArrayInheritance.Pass strict (script strict raw) :=
   TypedArrayInheritance.pass_cut bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedArrayInheritanceComposition.Pass strict (script strict raw) :=
+  fun mode => TypedArrayInheritanceComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -3,6 +3,7 @@ import FlowCallbackVariants
 import Test262Callback
 import Test262CallbackBranch
 import Test262Frame
+import FlowFrameFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

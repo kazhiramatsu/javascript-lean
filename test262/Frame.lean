@@ -33,6 +33,10 @@ theorem evaluated : FrameScripts.check program = true := by
 theorem proved : ∀ strict, FrameScripts.Pass strict (script strict raw) :=
   FrameScripts.pass_cut bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, FrameComposition.Pass strict (script strict raw) :=
+  fun mode => FrameComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
