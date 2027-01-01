@@ -78,6 +78,8 @@ if [[ "$version" != "8.4pl4" ]]; then
   # Use the primitive unfold tactic. Arguments to the tactic
   # notation "unfolds" otherwise elaborate implicit types too early.
   perl -0777 -i -pe 's/\bunfolds (\w+(?:,\s*\w+)*)\./unfold $1 in *./g' tlc/Lib{Set,Heap}.v
+  # Only e is bound in the three set image notations.
+  sed -i '297,305s/P at level 200/e at level 200/' tlc/LibSet.v
   for file in LibTactics LibRelation LibOrder LibSet LibHeap; do
     diff -u "$tlc/src/$file.v" "tlc/$file.v" >> tlc.diff.txt || test "$?" = 1
   done
