@@ -38,6 +38,10 @@ theorem evaluated : ConcatScripts.check false program = true :=
 theorem proved : ∀ strict, ConcatScripts.Pass false strict (script strict raw) :=
   ConcatScripts.pass_cut bind comment lex parse (by intro e; cases e) evaluated
 
+theorem composed : ∀ strict, ConcatScripts.ConcatFlow.Pass false strict (script strict raw) :=
+  fun mode => ConcatScripts.ConcatFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

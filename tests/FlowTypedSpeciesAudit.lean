@@ -1,0 +1,37 @@
+import FlowTypedSpeciesGateFile
+
+#print axioms JsProof.Flow.SpeciesSelection.finish_iff
+#print axioms JsProof.Flow.SpeciesSelection.inspect_iff
+#print axioms JsProof.Flow.SpeciesSelection.select_iff
+#print axioms JsProof.Flow.TypedSpecies.finish_iff
+#print axioms JsProof.Flow.TypedSpecies.create_iff
+#print axioms JsProof.Flow.TypedSpecies.produce_iff
+#print axioms JsProof.Flow.TypedSpecies.produced
+#print axioms JsProof.Test262.TypedSpeciesComposition.dispatches
+#print axioms JsProof.Test262.TypedSpeciesComposition.recorded
+#print axioms JsProof.Test262.TypedSpeciesComposition.locate_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.construct_eq
+#print axioms JsProof.Test262.TypedSpeciesComposition.built
+#print axioms JsProof.Test262.TypedSpeciesComposition.produce_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.direct_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.loop_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.selected_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.filter_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.start_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.start_then
+#print axioms JsProof.Test262.TypedSpeciesComposition.restored
+#print axioms JsProof.Test262.TypedSpeciesComposition.append_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.nil_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.cons_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.modify_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.edit_iff
+#print axioms JsProof.Test262.TypedSpeciesGateComposition.expect_iff
+#print axioms JsProof.Test262.TypedSpeciesGateComposition.command_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.factories_iff
+#print axioms JsProof.Test262.TypedSpeciesComposition.complete_iff
+#print axioms JsProof.Test262.TypedSpeciesGateComposition.restores
+#print axioms JsProof.Test262.TypedSpeciesGateComposition.trace_iff
+#print axioms JsProof.Test262.TypedSpeciesGateComposition.append_iff
+#print axioms JsProof.Test262.TypedSpeciesGateComposition.passed_iff
+#print axioms JsProof.Test262.TypedSpeciesGateComposition.pass_iff
+#print axioms JsProof.Test262.TypedSpeciesGateComposition.passBoth

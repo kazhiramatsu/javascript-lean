@@ -1,0 +1,32 @@
+import FlowDataViewDirectFile
+
+#print axioms JsProof.Test262.DataViewCreation.length_eq
+#print axioms JsProof.Test262.DataViewCreation.first_eq
+#print axioms JsProof.Test262.DataViewCreation.first_iff
+#print axioms JsProof.Test262.DataViewCreation.final_eq
+#print axioms JsProof.Test262.DataViewCreation.initialize_eq
+#print axioms JsProof.Test262.DataViewCreation.constructs
+#print axioms JsProof.Test262.DataViewCreation.bypass
+#print axioms JsProof.Test262.DataViewCreation.rechecked
+#print axioms JsProof.Test262.DataViewDirectComposition.base_eq
+#print axioms JsProof.Test262.DataViewDirectComposition.arguments_eq
+#print axioms JsProof.Test262.DataViewDirectComposition.arguments_iff
+#print axioms JsProof.Test262.DataViewDirectComposition.converted
+#print axioms JsProof.Test262.DataViewDirectComposition.reserved
+#print axioms JsProof.Test262.DataViewDirectComposition.counted
+#print axioms JsProof.Test262.DataViewDirectComposition.perform_eq
+#print axioms JsProof.Test262.DataViewDirectComposition.performed
+#print axioms JsProof.Test262.DataViewDirectComposition.declare_eq
+#print axioms JsProof.Test262.DataViewDirectComposition.declared
+#print axioms JsProof.Test262.DataViewDirectComposition.statement_eq
+#print axioms JsProof.Test262.DataViewDirectComposition.statement_iff
+#print axioms JsProof.Test262.DataViewDirectComposition.installed
+#print axioms JsProof.Test262.DataViewDirectComposition.thrown
+#print axioms JsProof.Test262.DataViewDirectComposition.split_program
+#print axioms JsProof.Test262.DataViewDirectComposition.program_iff
+#print axioms JsProof.Test262.DataViewDirectComposition.unique
+#print axioms JsProof.Test262.DataViewDirectComposition.each
+#print axioms JsProof.Test262.DataViewDirectComposition.file_iff
+#print axioms JsProof.Test262.DataViewDirectComposition.check_iff
+#print axioms JsProof.Test262.DataViewDirectComposition.pass_iff
+#print axioms JsProof.Test262.DataViewDirectComposition.pass_cut
