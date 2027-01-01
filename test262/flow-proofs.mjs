@@ -27,6 +27,7 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "proxyPrototype", "reflectAbrupt", "promiseTail", "temporalCalendarInput",
   "objectLiteralProperties", "objectLiteral", "proxyCreate", "proxyCreateConstructor",
   "proxyCreateProperty", "promiseBirth", "promiseFollow", "promiseIdentity", "temporalMonth",
   "objectTag", "promiseLift", "promiseLiftConstructor", "promiseSurface", "promiseSurfaceHelper",
@@ -122,7 +123,15 @@ const composed = new Set([
 
 // Refusals describe execution only in the diagnostic lane. Counting one
 // as a verified Test262 program would turn an error into a pass.
-const refusals = new Set(["promiseIdentityRejected", "promiseFlowRejected", "promiseStaticRejected", "dynamicDiagnostic", "dynamicDiagnosticSloppy"]);
+const refusals = new Set([
+  "promiseTailRejected",
+  "promiseTailAsyncRejected",
+  "promiseIdentityRejected",
+  "promiseFlowRejected",
+  "promiseStaticRejected",
+  "dynamicDiagnostic",
+  "dynamicDiagnosticSloppy",
+]);
 
 export function extraTheorems(profile, diagnostic) {
   if (refusals.has(profile)) {

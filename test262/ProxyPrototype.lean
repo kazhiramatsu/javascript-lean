@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, ProxyPrototype.Pass strict (script strict raw) :=
   ProxyPrototype.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ProxyPrototype.LinkFlow.Pass strict (script strict raw) :=
+  fun mode => ProxyPrototype.LinkFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -13,6 +13,10 @@ theorem evaluated : proposal.2.diagnostic true = true := by kernel_rfl
 theorem diagnostic : ∀ strict, PromiseTail.Diagnostic true strict (script strict raw) :=
   PromiseTail.diagnose bind comment lex parse evaluated
 
+theorem composed : ∀ strict, PromiseTailComposition.Diagnostic true strict (script strict raw) :=
+  fun mode => PromiseTailComposition.diagnostic_iff.mpr (diagnostic mode)
+
 end Case0
 #print axioms Case0.diagnostic
+#print axioms Case0.composed
 #eval echo Case0.raw

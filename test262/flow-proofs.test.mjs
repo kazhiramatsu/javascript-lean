@@ -349,7 +349,15 @@ test("Computed super properties, module metadata and calendar tables follow the 
 });
 
 test("failed imports, identity checks and rejected promise jobs keep both diagnostic gates and earn no positive credit", () => {
-  for (const profile of ["promiseIdentityRejected", "promiseFlowRejected", "promiseStaticRejected", "dynamicDiagnostic", "dynamicDiagnosticSloppy"]) {
+  for (const profile of [
+    "promiseTailRejected",
+    "promiseTailAsyncRejected",
+    "promiseIdentityRejected",
+    "promiseFlowRejected",
+    "promiseStaticRejected",
+    "dynamicDiagnostic",
+    "dynamicDiagnosticSloppy",
+  ]) {
     const row = { ...source, profile, audit: { "Case31.diagnostic": [], "Case31.composed": ["propext"] } };
     assert.deepEqual(theoremNames(row, 31, "diagnostics", profile), Object.keys(row.audit));
     assert.throws(() => theoremNames(row, 31, "proofs", profile));
@@ -716,6 +724,21 @@ test("literal checks, proxy creation, promise identity and repeated month querie
   const profiles = [
     "objectLiteralProperties", "objectLiteral", "proxyCreate", "proxyCreateConstructor",
     "proxyCreateProperty", "promiseBirth", "promiseFollow", "promiseIdentity", "temporalMonth",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("reflection and calendar requests retain their effects through the last checkpoint", () => {
+  const profiles = [
+    "proxyPrototype", "reflectAbrupt", "promiseTail", "temporalCalendarInput",
   ];
   const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
   for (const row of rows) {
