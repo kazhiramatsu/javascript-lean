@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 75
     env:
       LEAN_NUM_THREADS: '1'
-      JSCERT_JOBS: '3'
+      JSCERT_JOBS: '4'
       RUST_TEST_THREADS: '1'
       TEST262_COMMIT: 3bdf15a6e251c469fea90cc613486b84272785a7
       JS_COMMIT: b6190ca89fc64a0b6438decc74430b5400bb9298

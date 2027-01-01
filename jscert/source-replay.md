@@ -77,6 +77,15 @@ build directory with its absolute `LEAN_PATH`. The reviewed inputs are
 the JS model checkout at `b6190ca89fc64a0b6438decc74430b5400bb9298` and
 Test262 at `3bdf15a6e251c469fea90cc613486b84272785a7`.
 
+The mutable `for` and countdown `while` proofs use one Lean process
+per mode. The previous combined `for` replay exceeded 1,300 MiB in the
+kernel when checking the second mode. Each process now checks the full
+original theorem and its own mode's ordered history. It derives coverage
+from the checked verdict vector with `List.all_map`, so decoding is
+only reduced once. The limit is 2,048 MiB for an isolated history and
+1,300 MiB for other files. Each mode records the digest of the Lean
+source it checked. Missing or repeated modes fail the replay.
+
 The harness checks the target registration, the unmodified case template
 hash in `models.csv`, the snapshot elaborator file, harness dependency
 hashes, and the SHA-256 of each source in `source-cases.csv`. It extracts

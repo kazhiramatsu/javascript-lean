@@ -192,18 +192,21 @@ COUNTERS = frozenset({
 COUNTDOWN = frozenset({"test/language/statements/while/cptn-iter.js"})
 
 
-def countdown(case):
+def countdown(case, modes=MODES):
     bridge = f"{CMP}.Countdown"
     lines = [f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) (mode : Bool) :
     ∃ events target, {bridge}.Evidence cfg mode (script mode raw) proposal.2 events target :=
   {bridge}.replay_all cfg bind comment lex parse evaluated mode
 """]
-    for label, strict in MODES:
+    for label, strict in modes:
         values = ", ".join("some true" if b == "T" else "some false" for b in case[label])
-        lines.append(f"""theorem {label}_scope :
-    {bridge}.covered {strict} proposal.2 = true := by kernel_rfl
-theorem {label}_verdicts :
+        lines.append(f"""theorem {label}_verdicts :
     proposal.2.map ({bridge}.allAgreement {strict}) = [{values}] := by kernel_rfl
+theorem {label}_scope :
+    {bridge}.covered {strict} proposal.2 = true := by
+  have h := congrArg (fun ys => ys.all Option.isSome) {label}_verdicts
+  rw [List.all_map] at h
+  exact h
 theorem {label}_sequence (cfg : JsProof.JSCert.Concrete.Input) :
     ∃ events target last, {bridge}.Evidence cfg {strict} (script {strict} raw) proposal.2 events target ∧
       {bridge}.History ({bridge}.configuration cfg {strict} proposal.2) {strict}
@@ -215,20 +218,20 @@ theorem {label}_sequence (cfg : JsProof.JSCert.Concrete.Input) :
     return "".join(lines)
 
 
-def mutable(case):
-    # Use a fresh declarative environment in strict mode and carry
-    # global writes between the non-strict evaluations of this file.
+def mutable_strict(case):
+    # The strict eval calls start in fresh declarative environments.
     bridge = f"{CMP}.Mutable"
-    persistent = f"{CMP}.Persistent"
-    other = ", ".join("some true" if b == "T" else "some false" for b in case["sloppy"])
     values = ", ".join("some true" if b == "T" else "some false" for b in case["strict"])
     return f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) :
     ∃ events target, {bridge}.Evidence cfg (script true raw) proposal.2 events target :=
   {bridge}.replay_all cfg bind comment lex parse evaluated
-theorem strict_scope :
-    {bridge}.covered true proposal.2 = true := by kernel_rfl
 theorem strict_verdicts :
     proposal.2.map ({bridge}.allAgreement true) = [{values}] := by kernel_rfl
+theorem strict_scope :
+    {bridge}.covered true proposal.2 = true := by
+  have h := congrArg (fun ys => ys.all Option.isSome) strict_verdicts
+  rw [List.all_map] at h
+  exact h
 open JsProof.JSCert.Typed.Invariant JsProof.JSCert.Typed.Invariant.Script
 theorem strict_sequence (cfg : JsProof.JSCert.Concrete.Input) :
     ∃ events target last, {bridge}.Evidence cfg (script true raw) proposal.2 events target ∧
@@ -242,13 +245,24 @@ theorem strict_sequence (cfg : JsProof.JSCert.Concrete.Input) :
   obtain ⟨last,chain⟩ := evidence.chain strict_scope
   obtain ⟨closed,fresh,heap,_⟩ := chain.frame
   exact ⟨events,target,last,evidence,chain,chain.each,closed,fresh,heap⟩
-theorem sloppy_replay (cfg : JsProof.JSCert.Concrete.Input) :
+"""
+
+
+def mutable_sloppy(case):
+    # Global writes persist between non-strict evaluations of the same file.
+    persistent = f"{CMP}.Persistent"
+    other = ", ".join("some true" if b == "T" else "some false" for b in case["sloppy"])
+    return f"""open JsProof.JSCert.Typed.Invariant JsProof.JSCert.Typed.Invariant.Script
+theorem replay (cfg : JsProof.JSCert.Concrete.Input) :
     ∃ events target, {persistent}.Evidence cfg (script false raw) proposal.2 events target :=
   {persistent}.replay_all cfg bind comment lex parse evaluated
-theorem sloppy_scope :
-    {persistent}.covered false proposal.2 = true := by kernel_rfl
 theorem sloppy_verdicts :
     proposal.2.map ({persistent}.allAgreement false) = [{other}] := by kernel_rfl
+theorem sloppy_scope :
+    {persistent}.covered false proposal.2 = true := by
+  have h := congrArg (fun ys => ys.all Option.isSome) sloppy_verdicts
+  rw [List.all_map] at h
+  exact h
 theorem sloppy_sequence (cfg : JsProof.JSCert.Concrete.Input) :
     ∃ events target last, {persistent}.Evidence cfg (script false raw) proposal.2 events target ∧
       {persistent}.History ({persistent}.configuration cfg proposal.2)
@@ -258,7 +272,7 @@ theorem sloppy_sequence (cfg : JsProof.JSCert.Concrete.Input) :
       {persistent}.Mirror last target ∧
       last.val.atN 1 = JsProof.JSCert.Typed.F.state_initial_0.val.atN 1 ∧
       last.val.atN 2 = JsProof.JSCert.Typed.F.state_initial_0.val.atN 2 := by
-  obtain ⟨events,target,evidence⟩ := sloppy_replay cfg
+  obtain ⟨events,target,evidence⟩ := replay cfg
   obtain ⟨last,chain⟩ := evidence.chain sloppy_scope
   exact ⟨events,target,last,evidence,chain,chain.each,chain.frame⟩
 """
@@ -318,17 +332,24 @@ ADAPTERS["completionFlowSloppy"] = Adapter("JPreservationBridgeEvalUse", "Replay
                                            "completionComparisons", completions, 2, MODES[:1])
 
 
-MUTABLE = Adapter("JPreservationBridgePersistentUse", "ReplayInvocation",
-                  "completionComparisons", mutable, len(COUNTERS))
-COUNTING = Adapter("JPreservationBridgeCountdownUse", "ReplayInvocation",
-                   "completionComparisons", countdown, len(COUNTDOWN))
+# Split only at the mode boundary. Each worker imports the complete
+# history for that mode and checks the same original modern theorem.
+MUTABLE = (
+    Adapter("JPreservationBridgePersistentUse", "ReplayInvocation", "completionComparisons",
+            mutable_sloppy, len(COUNTERS), MODES[:1]),
+    Adapter("JPreservationBridgeMutableUse", "ReplayInvocation", "completionComparisons",
+            mutable_strict, len(COUNTERS), MODES[1:]),
+)
+COUNTING = tuple(Adapter("JPreservationBridgeCountdownUse", "ReplayInvocation", "completionComparisons",
+                         lambda case, m=mode: countdown(case, (m,)), len(COUNTDOWN), (mode,))
+                 for mode in MODES)
 
 
-def comparison(case):
+def comparisons(case):
     if case["path"] in COUNTERS or case["path"] in COUNTDOWN:
         require(case["profile"] == "completionFlow", "unexpected profile for mutable comparison")
         return COUNTING if case["path"] in COUNTDOWN else MUTABLE
-    return ADAPTERS[case["profile"]]
+    return (ADAPTERS[case["profile"]],)
 
 
 def manifest(path):
@@ -339,7 +360,9 @@ def manifest(path):
     require(len(set(c["path"] for c in rows)) == len(rows), "repeated Test262 input")
     require((COUNTERS | COUNTDOWN).issubset(c["path"] for c in rows), "missing mutable counter comparison")
     for c in rows:
-        modes = dict(comparison(c).modes)
+        selected = tuple(mode for adapter in comparisons(c) for mode in adapter.modes)
+        require(selected == ADAPTERS[c["profile"]].modes, f"repeated or missing pinned mode: {c}")
+        modes = dict(selected)
         require(set(c) == {"profile", "path", "sha256", "sloppy", "strict"} and
                 re.fullmatch(r"test/[\w./-]+\.js", c["path"]) and ".." not in c["path"] and
                 re.fullmatch("[0-9a-f]{64}", c["sha256"]) and
@@ -357,10 +380,10 @@ def snapshot(root, adapter):
     return block[0].rstrip()
 
 
-def generate(root, registration, case, *, adapter=None):
+def generate(root, registration, case, *, adapter):
     """Instantiate the pinned template and append a separately audited proof."""
     profile = case["profile"]
-    a = adapter if adapter is not None else comparison(case)
+    a = adapter
     require(registration["phase"] == "positive" and registration["template_audits"] == "proved",
             f"unexpected source theorem for {profile}")
     template = checked(root / (registration["template"] + ".lean"), registration["template_sha256"])
@@ -408,9 +431,12 @@ def failure_vectors(work, cmd, source):
         return ""
     output = [prefix]
     if f"{CMP}.Countdown.Evidence" in source:
-        probes = [(f"{CMP}.Countdown", *mode) for mode in MODES]
+        probes = [(f"{CMP}.Countdown", *mode) for mode in MODES
+                  if f"theorem {mode[0]}_verdicts" in source]
     elif f"{CMP}.Persistent.Evidence" in source:
-        probes = [(f"{CMP}.Persistent", *MODES[0]), (f"{CMP}.Mutable", *MODES[1])]
+        probes = [(f"{CMP}.Persistent", *MODES[0])]
+    elif f"{CMP}.Mutable.Evidence" in source:
+        probes = [(f"{CMP}.Mutable", *MODES[1])]
     elif f"{CMP}.WithScopes.complete.Each" in source:
         probes = [(f"{CMP}.WithScopes", *MODES[0])]
     else:
@@ -434,11 +460,11 @@ def failure_vectors(work, cmd, source):
         return f"\nComparison diagnostic unavailable: {exc}"
 
 
-def check_case(work, source, names, raw):
+def check_case(work, source, names, raw, *, memory_mb=1300):
     header, body = split(raw)
     for suffix, data in (("raw", raw), ("header", header), ("body", body), ("lean", source)):
         (work / ("Case0." + suffix)).write_bytes(data.encode("utf-8"))
-    cmd = ["lean", "-j1", "-s", "65536", "-M1300", "-DwarningAsError=true", "./Case0.lean"]
+    cmd = ["lean", "-j1", "-s", "65536", f"-M{memory_mb}", "-DwarningAsError=true", "./Case0.lean"]
     child = subprocess.run(cmd, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if child.returncode or child.stderr:
         raise ValueError(f"Lean failed ({child.returncode}): " +
@@ -468,19 +494,21 @@ def run(js, suite):
             require(targets[profile].count(path) == 1, f"not a pinned target of {profile}: {path}")
             print(profile, path, flush=True)
             raw = checked(suite / path, row["sha256"])
-            text, names = generate(root, registry[profile], row)
-            audits = check_case(work, text, names, raw)
-            digest = sha256(text.encode("utf-8")).hexdigest()
-            log.write(f"{profile} {path} {digest}\n{audits}")
-            adapter = comparison(row)
-            pinned_modes = ADAPTERS[profile].modes
-            require(adapter.modes == pinned_modes, f"missing a pinned mode for {path}")
-            for mode, _ in adapter.modes:
-                vector = row[mode]
-                # The pinned theorem certifies each modern assertion. Its
-                # legacy comparison is a separate, kernel-checked vector.
-                results.append([profile, path, row["sha256"], mode, "T" * len(vector),
-                                vector, len(vector), vector.count("T"), vector.count("F"), digest])
+            batches = comparisons(row)
+            for adapter in batches:
+                text, names = generate(root, registry[profile], row, adapter=adapter)
+                labels = ",".join(label for label, _ in adapter.modes)
+                if len(batches) > 1:
+                    print("  checking complete history", labels, flush=True)
+                audits = check_case(work, text, names, raw,
+                                    memory_mb=2048 if len(batches) > 1 else 1300)
+                digest = sha256(text.encode("utf-8")).hexdigest()
+                log.write(f"{profile} {path} {labels} {digest}\n{audits}")
+                for mode, _ in adapter.modes:
+                    vector = row[mode]
+                    # Every mode retains its own complete certificate digest.
+                    results.append([profile, path, row["sha256"], mode, "T" * len(vector),
+                                    vector, len(vector), vector.count("T"), vector.count("F"), digest])
     require(len(results) == sum(len(ADAPTERS[r["profile"]].modes) for r in rows),
             "incomplete source comparison")
     columns = ["profile", "path", "sha256", "mode", "modern", "legacy",

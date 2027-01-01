@@ -50,10 +50,31 @@ def build(unit):
     return ok
 
 
+def priorities(deps):
+    """Prefer the longest remaining chain of imports when workers are scarce."""
+    consumers = dict.fromkeys(deps, 0)
+    levels = dict.fromkeys(deps, 0)
+    for inputs in deps.values():
+        for name in inputs:
+            if name in consumers:
+                consumers[name] += 1
+    ends = [name for name, count in consumers.items() if not count]
+    while ends:
+        name = ends.pop()
+        for parent in deps[name]:
+            if parent in consumers:
+                levels[parent] = max(levels[parent], levels[name] + 1)
+                consumers[parent] -= 1
+                if not consumers[parent]:
+                    ends.append(parent)
+    return levels
+
+
 def schedule(deps, jobs, compile_unit=build):
     """Compile exactly the declared nodes, including independent branches after a failure."""
     if not 1 <= jobs <= 4:
         raise ValueError("expected 1–4 independent Lean processes")
+    levels = priorities(deps)
     pending = dict(deps)
     active = {}
     built = set()
@@ -61,6 +82,7 @@ def schedule(deps, jobs, compile_unit=build):
     with ThreadPoolExecutor(jobs) as workers:
         while pending or active:
             ready = [unit for unit, inputs in pending.items() if inputs <= built]
+            ready.sort(key=levels.get, reverse=True)
             for unit in ready[:jobs-len(active)]:
                 del pending[unit]
                 active[workers.submit(compile_unit, unit)] = unit
