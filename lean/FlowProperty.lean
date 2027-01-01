@@ -1,5 +1,6 @@
 import FlowArrayStore
 import FlowPrivate
+import FlowProxyPath
 import ObjectPrototypeChange
 import ObjectStringExotic
 
@@ -108,6 +109,16 @@ An inherited method can be shadowed by an earlier class in that chain. -/
 def compact (h : Heap) (i : Nat) : Bool :=
   (h.node i).any (fun o => o.prototype == some 0)
 
+theorem compact_path {h : Heap} {i : Nat}
+    (regular : Proxy.exotic h i = false) (root : compact h i = true) (k : Key) :
+    Proxy.barrier h i k = none := by
+  unfold compact at root
+  cases node : h.node i with
+  | none => rw [node] at root; cases root
+  | some o =>
+    rw [node] at root
+    exact Proxy.root_path regular node root k
+
 def functionDefault (m : Module) (k : Key) : Option Descriptor :=
   if k = key "name" then some (.data (text []) false false true)
   else if k = key "length" then some (.data (num 0) false false true)
@@ -155,8 +166,8 @@ def writeExtra (m : Module) (s : World) (i : Nat) (k : Key) (v receiver : Val)
 def readAt (m : Module) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
     -- A statically reserved function identity cannot be allocated as a proxy.
-    if Proxy.exotic s.heap id && (Module.callableAt m id).isNone then
-      .send (.intercept id (.read k (.object id)))
+    if let some p := Proxy.readBarrier m s.heap id k then
+      .send (.intercept p (.read k (.object id)))
     else
       let ordinary : Action Val :=
         match Objects.search s.heap id k s.heap.nodes.length with
@@ -184,16 +195,15 @@ def changeProto (m : Module) (s : World) (id : Nat) (v : Val) : Action Val :=
   | some proposed =>
     if Proxy.exotic s.heap id then
       bind (.send (.intercept id (.setPrototype proposed true))) fun _ => pure v
-    else if proposed.any (Proxy.exotic s.heap) then .blocked "proxy as prototype"
     else if id = Module.arrayProto m && proposed != some 0 then
       .blocked "intrinsic array prototype chain"
-    else if proposed.any (fun i => (Module.callableIn m s.heap i).isSome) then
+    else if proposed.any (Proxy.compactFunction m s.heap) then
       .blocked "prototype is a function"
     else writeResult s v (Objects.Prototypes.Change.update 0 s.heap id proposed)
 
 def writeAt (m : Module) (id : Nat) (k : Key) (v : Val) : Action Val :=
   .read fun s =>
-    if Proxy.exotic s.heap id then .send (.intercept id (.write k v (.object id) true))
+    if let some p := Proxy.barrier s.heap id k then .send (.intercept p (.write k v (.object id) true))
     else
       let hidden := match Module.callableIn m s.heap id with
         | none => false
@@ -253,7 +263,7 @@ def stringMember (s : Values.Text) (raw : Val) (next : Val → Action Val) : Act
 extracted method. Accessors receive the actual this binding. -/
 def superReadAt (m : Module) (receiver : Val) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
-    if Proxy.exotic s.heap id then .send (.intercept id (.read k receiver))
+    if let some p := Proxy.barrier s.heap id k then .send (.intercept p (.read k receiver))
     else
       if (Module.callableIn m s.heap id).isSome && hiddenFunctionKey s.heap id k then
         match Module.callableAt m id with
@@ -304,7 +314,7 @@ def writeReceiver (m : Module) (s : World) (k : Key) (v : Val) : Val → Action 
 
 def superWriteAt (m : Module) (receiver : Val) (v : Val) (id : Nat) (k : Key) : Action Val :=
   .read fun s =>
-    if Proxy.exotic s.heap id then .send (.intercept id (.write k v receiver true))
+    if let some p := Proxy.barrier s.heap id k then .send (.intercept p (.write k v receiver true))
     else
       if (Module.callableIn m s.heap id).isSome && hiddenFunctionKey s.heap id k then
         writeExtra m s id k v receiver (writeReceiver m s k v receiver)
@@ -324,7 +334,7 @@ def superWriteAt (m : Module) (receiver : Val) (v : Val) (id : Nat) (k : Key) : 
           match receiver with
           | .primitive .undef | .primitive .null => stop .typeError
           | .object i =>
-            if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
+            if Proxy.compactFunction m s.heap i then .blocked "function prototype"
             else changeProto m s i v
           | _ => pure v
 

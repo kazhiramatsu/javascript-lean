@@ -27,7 +27,7 @@ theorem inherited {fn : Callable} (regular : Proxy.exotic s.heap i = false) (roo
     Runs sys (Act.readAt m i (key "bind")) s (.ok (.object (bindId m))) s := by
   have x : Act.hiddenFunctionKey s.heap i (key "bind") = true := by
     rw [Act.hiddenFunctionKey.eq_def,missing]; rfl
-  rw [Act.readAt,Runs.read_iff,regular,hit,x]
+  rw [Act.readAt,Runs.read_iff,Proxy.simple_read (Act.compact_path regular root _),hit,x]
   dsimp only
   cases (Module.callableAt m i).isNone && fn.functionName.isSome <;>
     first | exact .done | rw [Act.readExtra,Act.extraProperty,root]; exact .done

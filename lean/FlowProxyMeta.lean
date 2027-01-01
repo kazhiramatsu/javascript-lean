@@ -65,9 +65,8 @@ def setPlain (m : Module) (i : Nat) (proposed : Option Nat) (strict : Bool)
     (base : Nat) : Action Val :=
   .read fun s =>
     let cls := ((closureAt s.heap base).bind Closure.classData).isSome
-    if proposed.any (exotic s.heap) then .blocked "proxy as prototype"
-    else if cls && proposed == some 0 then .blocked "class inheriting directly from Object.prototype"
-    else if !cls && (enabled m s.heap base || proposed.any (enabled m s.heap)) then
+    if cls && proposed == some 0 then .blocked "class inheriting directly from Object.prototype"
+    else if !cls && (enabled m s.heap base || proposed.any (compactFunction m s.heap)) then
       .blocked "function prototype"
     else if base = Module.arrayProto m && proposed != some 0 then
       .blocked "intrinsic array prototype chain"

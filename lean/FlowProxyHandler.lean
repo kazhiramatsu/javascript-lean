@@ -24,7 +24,7 @@ variable {sys : Machine} {m : Module} {s t : World} {i j f : Nat}
   {k : Key} {call : Calls Slots} {d : Descriptor}
 
 theorem read_handler (ordinary : Module.callableIn m s.heap i = none)
-    (regular : exotic s.heap i = false)
+    (regular : barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,d⟩))
     (callback : Getter sys s call i d) :
     Agrees sys (Act.readAt m i k) s (handlerRead call s.heap i k) := by
@@ -43,13 +43,13 @@ theorem read_handler (ordinary : Module.callableIn m s.heap i = none)
       exact Runs.readFound ordinary regular path callback
 
 theorem missing_handler (ordinary : Module.callableIn m s.heap i = none)
-    (regular : exotic s.heap i = false)
+    (regular : barrier s.heap i k = none)
     (absent : Search s.heap i k s.heap.nodes.length none)
     (visible : Act.fromRoot m s.heap i k = some false) :
     Agrees sys (Act.readAt m i k) s (handlerRead call s.heap i k) := by
   rw [handlerRead,Objects.get,absent.run]
   change Runs sys (Act.readAt m i k) s (.ok .undef) s
-  rw [Act.readAt,Runs.read_iff,regular,ordinary,absent.run]
+  rw [Act.readAt,Runs.read_iff,simple_read regular,ordinary,absent.run]
   change Runs sys (Act.readMissing m s i k) s _ _
   rw [Act.readMissing,visible]
   exact .done
@@ -66,7 +66,7 @@ without an assumption about calling the method. -/
 theorem selected {handler target : Nat} {w e c : Bool} {n : Nat}
     (live : link s.heap i = .live ⟨target,handler⟩)
     (ordinary : Module.callableIn m s.heap handler = none)
-    (regular : exotic s.heap handler = false)
+    (regular : barrier s.heap handler k = none)
     (path : Search s.heap handler k s.heap.nodes.length (some ⟨j,.data (.object f) w e c⟩))
     (callable : enabled m s.heap f = true) :
     Runs sys (route m k (n+1) i) s (.ok (.trap f handler target)) s := by

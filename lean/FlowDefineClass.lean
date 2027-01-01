@@ -27,8 +27,7 @@ def resolve (m : Module) : Val → Action Parent
     Act.bind (Act.readAt m id (key "prototype")) fun
       | .primitive .null => Act.pure ⟨none,id,true⟩
       | .object proto => .read fun s =>
-        if Proxy.exotic s.heap proto then .blocked "proxy as prototype"
-        else if (Module.callableIn m s.heap proto).isSome then .blocked "function as instance prototype"
+        if Proxy.compactFunction m s.heap proto then .blocked "function as instance prototype"
         else Act.pure ⟨some proto,id,true⟩
       | _ => Act.stop .typeError
   | _ => Act.stop .typeError

@@ -30,6 +30,9 @@ theorem Extension.regular (ext : Extension m h) (id : Nat) : Proxy.exotic h id =
   rw [ext.noProxies]
   rfl
 
+theorem Own.path (hit : Own m h i o k d) : Proxy.barrier h i k = none :=
+  Proxy.own_path hit.regular hit.node hit.field
+
 theorem Own.lookup (hit : Own m h i o k d) :
     Search h i k h.nodes.length (some ⟨i,d⟩) := by
   have lt := Objects.Heap.node_lt hit.node
@@ -51,18 +54,18 @@ theorem Own.frame (hit : Own m h i o k d) (d' : Descriptor) :
     rfl,rfl,List.length_set, (hit.after d').node⟩
 
 theorem Runs.readFound {out : Reply}
-    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.exotic s.heap i = false)
+    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,d⟩))
     (descriptor : Runs sys (Act.readOwn i d) s out t) :
     Runs sys (Act.readAt m i k) s out t := by
   unfold Act.readAt
   apply Runs.read
-  rw [regular,ordinary,path.run]
+  rw [Proxy.simple_read regular,ordinary,path.run]
   exact descriptor
 
 theorem Own.read (hit : Own m s.heap i o k (.data v w e c)) :
     Runs sys (Act.readAt m i k) s (.ok v) s :=
-  .readFound hit.ordinary hit.regular hit.lookup .done
+  .readFound hit.ordinary hit.path hit.lookup .done
 
 theorem Own.write (hit : Own m s.heap i o k (.data x true e c)) (v : Val) :
     Runs sys (Act.writeAt m i k v) s (.ok v)
@@ -71,18 +74,18 @@ theorem Own.write (hit : Own m s.heap i o k (.data x true e c)) (v : Val) :
   apply Runs.read
   have data := Objects.writeData_iff.mp
     (Objects.WriteData.replace (v := v) hit.node hit.field)
-  rw [hit.regular,hit.ordinary,hit.plain,data,hit.lookup.run]
+  rw [hit.path,hit.ordinary,hit.plain,data,hit.lookup.run]
   exact .write .done
 
 theorem Own.readonly (hit : Own m s.heap i o k (.data x false e c)) (v : Val) :
     Runs sys (Act.writeAt m i k v) s (.error .typeError) s := by
   unfold Act.writeAt
   apply Runs.read
-  rw [hit.regular,hit.ordinary,hit.lookup.run]
+  rw [hit.path,hit.ordinary,hit.lookup.run]
   exact .done
 
 theorem Runs.getter {out : Reply} {g : Nat} {setter : Option Nat}
-    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.exotic s.heap i = false)
+    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length
       (some ⟨j,.accessor (some g) setter e c⟩))
     (call : Runs sys (.send (.invoke g (.object i) [])) s out t) :
@@ -90,7 +93,7 @@ theorem Runs.getter {out : Reply} {g : Nat} {setter : Option Nat}
   .readFound ordinary regular path call
 
 theorem Runs.setter {g : Option Nat} {setter : Nat} {out : Reply}
-    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.exotic s.heap i = false)
+    (ordinary : Module.callableIn m s.heap i = none) (regular : Proxy.barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length
       (some ⟨j,.accessor g (some setter) e c⟩))
     (call : Runs sys (.send (.invoke setter (.object i) [v])) s out t) :

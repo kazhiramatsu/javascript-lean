@@ -76,17 +76,17 @@ theorem convert (ext : Extension m s.heap) (first : Defs.callable m s.heap g = t
   have put : Own m z.heap j a Field.setter.key (.fresh (.object p)) := ⟨ordinary,node,rfl,ext.untagged,regular⟩
   have missing (f : Field) (absent : a.own f.key = none) :
       Runs sys (Defs.fetch m j {} f) z (.ok {}) z :=
-    Defs.skip regular (Extension.field_absent (s := s) ext rfl absent)
+    Defs.skip (Proxy.clear_path (h := z.heap) ext.noProxies _ _) (Extension.field_absent (s := s) ext rfl absent)
   change Runs sys (Defs.toFields m (.object j)) z _ z
   rw [Defs.toFields,Runs.read_iff,Defs.callable,ordinary]
   apply Defs.convert_iff.mpr
   refine .next (missing .enumerable rfl) (.next (missing .configurable rfl)
     (.next (missing .value rfl) (.next (missing .writable rfl)
       (.next (u := z) (e := {getter := some (some g)}) ?_ (.next ?_ (.done rfl))))))
-  · apply Defs.read (x := .object g) regular get.lookup .done
+  · apply Defs.read (x := .object g) get.path get.lookup .done
     have first : Defs.callable m z.heap g = true := first
     rw [Field.fill,Objects.Properties.functionId,first]; rfl
-  · apply Defs.read (x := .object p) regular put.lookup .done
+  · apply Defs.read (x := .object p) put.path put.lookup .done
     have second : Defs.callable m z.heap p = true := second
     rw [Field.fill,Objects.Properties.functionId,second]; rfl
 

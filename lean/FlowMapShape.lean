@@ -28,7 +28,7 @@ def Slot (h : Heap) (i k : Nat) : Option Val → Prop
 The default species path does not read any user-defined constructor. -/
 structure Source (m : Module) (h : Heap) (i n : Nat) (xs : Items) : Prop where
   ordinary : Module.callableIn m h i = none
-  regular : Proxy.exotic h i = false
+  regular : ∀ k, Proxy.barrier h i k = none
   small : n ≤ maxLength
   method : Data h i (key "map") (.object (Module.builtin m 0))
   length : Data h i lengthKey (num n)
@@ -61,7 +61,7 @@ variable {h t u : Heap} {i n j k fn : Nat} {key' : Key} {x : Val} {xs : Items}
   {m : Module} {s : World} {sys : Machine}
 
 theorem Data.read (data : Data s.heap i key' x) (plain : Module.callableIn m s.heap i = none)
-    (regular : Proxy.exotic s.heap i = false) :
+    (regular : Proxy.barrier s.heap i key' = none) :
     Runs sys (Act.readAt m i key') s (.ok x) s := by
   obtain ⟨_,_,_,_,path⟩ := data
   exact .readFound plain regular path .done
@@ -95,6 +95,41 @@ theorem Extends.callable (ext : Extends h t) (m : Module) (i : Nat) :
   unfold Module.callableIn closureAt boundAt
   rw [ext.functions,ext.bounds]
 
+/-- Extending the output array cannot introduce a proxy between the
+input and an indexed hit or an absence already established by Search. -/
+theorem Extends.parents {key : Key} {budget : Nat} {hit : Option Found}
+    (ext : Extends h t) (path : Search h i key budget hit) :
+    Proxy.findParent t key (budget+2) (some i) =
+      Proxy.findParent h key (budget+1) (some i) := by
+  induction path with
+  | own node f =>
+    rw [Proxy.findParent.eq_3 t,Proxy.findParent.eq_3 h,ext.exotic,ext.keeps _ _ node,node]
+    dsimp only
+    rw [f]
+    rfl
+  | missing node f p =>
+    rw [Proxy.findParent.eq_3 t,Proxy.findParent.eq_3 h,ext.exotic,ext.keeps _ _ node,node]
+    dsimp only
+    rw [p]
+    rfl
+  | parent node f p _ ih =>
+    rw [Proxy.findParent.eq_3 t,Proxy.findParent.eq_3 h,ext.exotic,ext.keeps _ _ node,node]
+    dsimp only
+    rw [p,ih]
+
+theorem Extends.barrier {key : Key} {hit : Option Found}
+    (ext : Extends h t) (path : Search h i key h.nodes.length hit) :
+    Proxy.barrier t i key = Proxy.barrier h i key := by
+  rw [Proxy.barrier,Proxy.barrier,ext.proxies,ext.nodes,ext.parents path]
+
+theorem Extends.slot_path {v : Option Val} (ext : Extends h t) (slot : Slot h i k v) :
+    Proxy.barrier t i (indexKey k) = Proxy.barrier h i (indexKey k) := by
+  cases v with
+  | none => exact ext.barrier slot
+  | some x =>
+    obtain ⟨_,_,_,_,path⟩ := slot
+    exact ext.barrier path
+
 theorem Extends.keepSearch {key : Key} {budget : Nat} {hit : Option Found}
     (ext : Extends h t) (path : Search h i key budget hit) :
     Search t i key (budget+1) hit := by
@@ -119,7 +154,8 @@ theorem Source.species_run (src : Source m s.heap i n xs) :
     Runs sys (Callback.species m i) s (.ok ()) s := by
   unfold Callback.species
   apply Runs.read
-  simp only [src.regular,Bool.false_eq_true,↓reduceIte]
+  rw [src.regular]
+  change Runs sys (if !isArray s.heap i then _ else _) _ _ _
   split
   · exact .done
   · next yes =>
@@ -138,7 +174,7 @@ theorem Source.prepared (src : Source m s.heap i n xs)
       (.ok (Objects.ArraySearch.truncate (.ofNat n))) s := .done
   rw [Callback.prepare_eq]
   apply Runs.thenDo (a := i) (u := s) .done
-  apply Runs.thenDo (src.length.read src.ordinary src.regular)
+  apply Runs.thenDo (src.length.read src.ordinary (src.regular _))
   apply Runs.thenDo size
   rw [Objects.ArraySearch.length_nat (Nat.le_trans src.small (by decide))]
   rw [Callback.ready,Runs.read_iff,Callback.Algorithm.select]

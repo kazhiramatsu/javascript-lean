@@ -35,7 +35,7 @@ theorem create_run (small : k < maxLength)
   rw [entry]
   exact .write .done
 
-theorem skipped (regular : Proxy.exotic s.heap i = false)
+theorem skipped (regular : Proxy.barrier s.heap i (indexKey k) = none)
     (missing : Slot s.heap i k none) (fn r n : Nat) :
     Runs sys ((loop i fn r n).tick m {} k) s (.ok (.more {})) s := by
   have miss : Search s.heap i (indexKey k) s.heap.nodes.length none := missing
@@ -49,7 +49,7 @@ theorem skipped (regular : Proxy.exotic s.heap i = false)
   exact observe.thenDo .done
 
 theorem tapped (plain : Module.callableIn m s.heap i = none)
-    (regular : Proxy.exotic s.heap i = false) (data : Slot s.heap i k (some x))
+    (regular : Proxy.barrier s.heap i (indexKey k) = none) (data : Slot s.heap i k (some x))
     (called : Runs sys (.send (.invoke fn .undef [x,num k,.object i])) s (.ok y) s)
     (stored : Runs sys (ArrayStore.create r k y) s (.ok ()) {s with heap := t}) (n : Nat) :
     Runs sys ((loop i fn r n).tick m {} k) s (.ok (.more {})) {s with heap := t} := by

@@ -25,8 +25,8 @@ theorem staticLookup (hit : Module.functionAt m i = some fn) (s : World) (sys : 
     Runs sys (Act.readAt m i nameKey) s (.ok (text fn.functionName)) s ∧
     Runs sys (Act.readAt m i (key "bind")) s (.ok (.object (bindId m))) s := by
   refine ⟨?_,?_,?_⟩ <;>
-    rw [Act.readAt,Runs.read_iff,Module.callableIn,Module.callableAt,hit] <;>
-    cases Proxy.exotic s.heap i <;> exact .done
+    rw [Act.readAt,Runs.read_iff,Proxy.readBarrier,Module.callableIn,Module.callableAt,hit] <;>
+      exact .done
 
 theorem staticEnabled (hit : Module.functionAt m i = some fn) (h : Heap) :
     Forward.enabled m h i = true := by

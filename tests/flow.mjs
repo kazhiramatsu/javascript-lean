@@ -17,6 +17,7 @@ import { captureThis, makeFunction, makeObject } from "../examples/flow/receiver
 import { inherited } from "../examples/flow/inherited.mjs";
 import { privateItem } from "../examples/flow/privateitem.mjs";
 import { relay } from "../examples/flow/relay.mjs";
+import { inheritedTraps } from "../examples/flow/inheritedtraps.mjs";
 import { dispatch } from "../examples/flow/dispatch.mjs";
 import { unpack } from "../examples/flow/construct.mjs";
 import { defer, viaBound } from "../examples/flow/bound.mjs";
@@ -49,7 +50,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "Linked"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -83,6 +84,8 @@ const arbitrary = [undefined, null, true, false, 0, -0, NaN, Infinity, -Infinity
   0n, 10n ** 200n, "", "\ud800", Symbol("x"), {}, id];
 for (const x of arbitrary) {
   assert(Object.is(x, id(x)));
+  assert(Object.is(x, inheritedTraps(x)));
+  assert(Object.is(x, inheritedTraps.call(x, x, true)));
   assert(Object.is(x, unpack(x)));
   assert(Object.is(x, inherited(x)));
   assert(Object.is(x, inherited.call(null, x, 42)));
@@ -100,6 +103,7 @@ for (const x of arbitrary) {
 assert.equal(inherited(), undefined);
 assert.equal(privateItem(), undefined);
 assert.equal(relay(), undefined);
+assert.equal(inheritedTraps(), undefined);
 assert.equal(dispatch().item, undefined);
 for (const x of arbitrary) {
   const box = Object.defineProperty({ other: 17 }, "x", { writable: true, value: null });
@@ -205,6 +209,7 @@ const controls = [
   "FlowSuperTests", "FlowHeritageTests", "FlowPrivateTests", "FlowPrivateInstallTests",
   "FlowProxyTests", "FlowProxyWriteTests", "FlowProxyKeyTests", "FlowProxyProtoTests",
   "FlowProxyCallTests", "FlowProxyConstructTests", "FlowProxyBindTests",
+  "FlowProxyParentTests", "FlowProxyParentWriteTests", "FlowProxyParentClassTests",
 ].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
@@ -286,7 +291,7 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared + syntaxDifferences.length + superDifferences.length, 854);
+assert.equal(compared + syntaxDifferences.length + superDifferences.length, 942);
 console.log("Flow super differences", superDifferences);
 if (process.versions.node === "25.2.1") {
   assert.deepEqual(syntaxDifferences, ["setter_trailing"]);
@@ -357,8 +362,8 @@ assert.throws(() => ratios([2n, , 0n]), RangeError);
 assert.throws(() => ratios([2n, 3]), TypeError);
 // Identity, ordinary construction and two calls to each class example.
 const argumentCalls = 6 * arbitrary.length + 2;
-// Two calls to relay, one call to dispatch and a construction through its result.
-const proxyCalls = 4 * arbitrary.length + 2;
+// relay and inheritedTraps each run twice, then dispatch and its returned constructor.
+const proxyCalls = 6 * arbitrary.length + 3;
 const observations = compared + proxyCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

@@ -34,13 +34,14 @@ def reflectDescriptor (m : Module) (k : Key) (v recv : Val) : Descriptor → Act
 def legacyWrite (m : Module) (s : World) (v : Val) : Val → Action Val
   | .primitive .undef | .primitive .null => Act.stop .typeError
   | .object i =>
-    if enabled m s.heap i then .blocked "function prototype"
+    if compactFunction m s.heap i then .blocked "function prototype"
     else bind (Act.changeProto m s i v) fun _ => pure (flag true)
   | _ => pure (flag true)
 
 def reflectSet (m : Module) (k : Key) (v recv : Val) (base : Nat) : Action Val :=
   .read fun s =>
-    if enabled m s.heap base && Act.hiddenFunctionKey s.heap base k then
+    if let some p := barrier s.heap base k then .send (.intercept p (.write k v recv false))
+    else if enabled m s.heap base && Act.hiddenFunctionKey s.heap base k then
       match Act.extraProperty m s.heap base k with
       | some (some d) => reflectDescriptor m k v recv d
       | some none => reflectData m k v recv

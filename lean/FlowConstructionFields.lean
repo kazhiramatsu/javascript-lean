@@ -29,13 +29,13 @@ theorem Extension.fixed (before : Extension m h) (entry : (Module.initial m).hea
     | succ a => exact ih a hit
 
 theorem Vacant.write (slot : Vacant m s.heap i o k)
-    (miss : Search s.heap i k s.heap.nodes.length none)
+    (regular : Proxy.barrier s.heap i k = none) (miss : Search s.heap i k s.heap.nodes.length none)
     (away : i ≠ Module.arrayProto m) (normal : k ≠ Objects.Prototypes.legacyKey) (v : Val) :
     Runs sys (Act.writeAt m i k v) s (.ok v)
       {s with heap := updateOwn s.heap i o k (.fresh v)} := by
   have data := Objects.writeData_iff.mp
     (Objects.WriteData.create (v := v) slot.node slot.absent slot.extensible)
-  rw [Act.writeAt,Runs.read_iff,slot.regular,slot.ordinary,slot.plain,data,miss.run]
+  rw [Act.writeAt,Runs.read_iff,regular,slot.ordinary,slot.plain,data,miss.run]
   dsimp only
   rw [ite_eq_right normal,decide_eq_false slot.distinct,decide_eq_false away]
   exact .write .done
@@ -72,7 +72,7 @@ theorem initialize_field (before : Extension m h) (parent : h.node p = some o)
     Runs sys (Act.writeAt m h.nodes.length k v) ⟨instanceHeap h p,frames,r⟩
       (.ok v) ⟨installed h p k v,frames,r⟩ := by
   have step := Vacant.write (sys := sys) (s := ⟨instanceHeap h p,frames,r⟩)
-    (vacancy before p k) (miss before parent positive next absent)
+    (vacancy before p k) (Proxy.clear_path (h := instanceHeap h p) before.noProxies _ _) (miss before parent positive next absent)
     (Nat.ne_of_gt before.after_intrinsics) normal v
   change Runs sys _ _ _ ⟨(h.allocate (shell p)).2.setNode h.nodes.length
       ((shell p).put k (.fresh v)),frames,r⟩ at step
@@ -93,13 +93,13 @@ theorem prototype {fn : Decl} (found : Module.functionAt m i = some fn)
     cases n : s.heap.nodes.length with
     | zero => rw [n] at lt; cases lt
     | succ _ => exact .own atId owns
-  rw [Act.readAt,Runs.read_iff,Module.callableIn,Module.callableAt,found,path.run]
-  cases Proxy.exotic s.heap i <;> exact .done
+  rw [Act.readAt,Runs.read_iff,Proxy.readBarrier,Module.callableIn,Module.callableAt,found,path.run]
+  exact .done
 
 theorem ready (before : Extension m s.heap) (plain : Module.callableAt m p = none)
     (atId : s.heap.node p = some o) : Ready m s p := by
-  rw [Ready,before.regular,before.registryOnly,plain,atId]
-  exact ⟨rfl,rfl,rfl⟩
+  rw [Ready,Proxy.compactFunction,before.regular,before.registryOnly,plain,atId]
+  exact ⟨rfl,rfl⟩
 
 /-- Assemble a construction after argument evaluation. The following
 prototype lookup can itself have changed the heap. -/

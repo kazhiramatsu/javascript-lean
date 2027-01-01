@@ -25,7 +25,7 @@ theorem write_iff (conversion : propertyKey raw = some k) :
   rw [Act.write,Act.member,conversion]
 
 theorem found_iff (ordinary : Module.callableIn m s.heap i = none)
-    (regular : Proxy.exotic s.heap i = false)
+    (regular : Proxy.barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,d⟩)) :
     Runs sys (Act.superReadAt m receiver i k) s out t ↔
       Runs sys (Act.readDescriptor receiver d) s out t := by
@@ -34,7 +34,7 @@ theorem found_iff (ordinary : Module.callableIn m s.heap i = none)
 
 theorem getter_iff {set : Option Nat}
     (ordinary : Module.callableIn m s.heap i = none)
-    (regular : Proxy.exotic s.heap i = false)
+    (regular : Proxy.barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,.accessor (some g) set e c⟩)) :
     Runs sys (Act.superReadAt m receiver i k) s out t ↔
       Runs sys (.send (.invoke g receiver [])) s out t :=
@@ -42,7 +42,7 @@ theorem getter_iff {set : Option Nat}
 
 theorem setter_iff {get : Option Nat}
     (ordinary : Module.callableIn m s.heap i = none)
-    (regular : Proxy.exotic s.heap i = false)
+    (regular : Proxy.barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,.accessor get (some setter) e c⟩)) :
     Runs sys (Act.superWriteAt m receiver v i k) s out t ↔
       ∃ r, Runs sys (.send (.invoke setter receiver [v])) s r t ∧
@@ -57,7 +57,7 @@ theorem setter_iff {get : Option Nat}
     cases r <;> exact ⟨_,_,ran,.done⟩
 
 theorem data_iff (ordinary : Module.callableIn m s.heap i = none)
-    (regular : Proxy.exotic s.heap i = false)
+    (regular : Proxy.barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,.data x true e c⟩)) :
     Runs sys (Act.superWriteAt m receiver v i k) s out t ↔
       Runs sys (Act.writeReceiver m s k v receiver) s out t := by
@@ -65,7 +65,7 @@ theorem data_iff (ordinary : Module.callableIn m s.heap i = none)
   rfl
 
 theorem readonly (ordinary : Module.callableIn m s.heap i = none)
-    (regular : Proxy.exotic s.heap i = false)
+    (regular : Proxy.barrier s.heap i k = none)
     (path : Search s.heap i k s.heap.nodes.length (some ⟨j,.data x false e c⟩)) :
     Runs sys (Act.superWriteAt m receiver v i k) s (.error .typeError) s := by
   rw [Act.superWriteAt,Runs.read_iff,regular,ordinary,path.run]

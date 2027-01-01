@@ -18,7 +18,7 @@ def viaCall := bigint "viaCall" nonzero result
 /-- Length and index 0 may be inherited. No array brand is required. -/
 structure One (h : Heap) (i : Nat) (x : Int) : Prop where
   plain : Module.callableIn m h i = none
-  regular : Proxy.exotic h i = false
+  regular : ∀ k, Proxy.barrier h i k = none
   length : Data h i lengthKey (num 1)
   value : Data h i (indexKey 0) (big x)
 
@@ -77,8 +77,8 @@ theorem one_arg {s : World} {i : Nat} {x : Int} (one : One s.heap i x) :
       s (.ok [big x]) s := by
   have measured : Runs sys (Forward.size (Forward.reads m) i) s
       (.ok (JsProof.Objects.ArraySearch.truncate (.ofNat 1))) s :=
-    (one.length.read one.plain one.regular).thenDo .done
-  exact measured.thenDo ((one.value.read one.plain one.regular).thenDo .done)
+    (one.length.read one.plain (one.regular _)).thenDo .done
+  exact measured.thenDo ((one.value.read one.plain (one.regular _)).thenDo .done)
 
 def start (h : Heap) (r : Val) (i : Nat) : World := ⟨h,[Env.params ["xs"] [.object i]],r⟩
 

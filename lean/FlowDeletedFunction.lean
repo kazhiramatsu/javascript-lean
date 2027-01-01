@@ -50,12 +50,12 @@ theorem FunctionField.erased (hit : FunctionField m s.heap i o k d fn)
   · rw [Transfer.inspect,Runs.read_iff,regular,vis,node]
     simp only [o.own_erase]
     exact .done
-  · rw [Act.readAt,Runs.read_iff,regular,Bool.false_and,ite_eq_right (by decide : ¬ false = true),Module.callableIn,hit.dynamic,code]
+  · rw [Act.readAt,Runs.read_iff,Proxy.simple_read (Act.compact_path regular compact _),Module.callableIn,hit.dynamic,code]
     simp only [Option.map_some,Option.orElse,hit.named]
     rw [hidden,Act.readExtra,Act.extraProperty,compact]
     cases known <;> exact .done
   · intro x
-    rw [Act.writeAt,Runs.read_iff,regular,ite_eq_right (by decide : ¬ false = true),vis,Module.callableIn,hit.dynamic,code]
+    rw [Act.writeAt,Runs.read_iff,Act.compact_path regular compact _,vis,Module.callableIn,hit.dynamic,code]
     rw [Option.map_some,Option.orElse]
     dsimp only
     rw [hidden, Bool.or_true]

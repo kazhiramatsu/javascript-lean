@@ -665,6 +665,32 @@ The [call](../../tests/FlowProxyCallTests.lean),
 Binding consults the target's prototype before the own length descriptor,
 reads length only when present and reads the name last.
 
+### Proxies on the prototype chain
+
+[InheritedTraps.lean](InheritedTraps.lean) proves that an inherited static
+assignment and the following read both reach the proxy in the parent
+position. The original receiver is `Child` on both calls. The contract
+also checks that `Child` has no own `item` and that the handler kept the
+first argument. This distinguishes two executions with the same return
+value. The [source](inheritedtraps.mjs) accepts any argument list in
+the initial realm.
+
+[First](../../lean/FlowProxyInheritance.lean) characterizes the first
+proxy reached by an ordinary lookup. Each earlier object must lack
+the key. An own descriptor stops that walk, even if a revoked proxy
+follows it. A read, write or membership test that reaches the proxy
+uses its internal method, including the original receiver for reads
+and writes. Getter and setter contracts that use an ordinary search
+must establish that this part of the path is clear. An own property
+or a heap with no proxy links suffices. The [frame proof](../../lean/FlowFrames.lean)
+preserves this fact when a getter changes a different data property.
+
+The [lookup](../../tests/FlowProxyParentTests.lean),
+[write](../../tests/FlowProxyParentWriteTests.lean) and
+[inheritance](../../tests/FlowProxyParentClassTests.lean) controls include
+`super`, descriptor fields, sparse arrays and a prototype replacement
+between a membership test and a read.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
@@ -710,7 +736,7 @@ length and indexed code-unit hits, and materialization of
 a caught native error object. Setting a class constructor's parent directly
 to Object.prototype is also outside this model. Nested function declarations,
 mutable exports, re-exports,
-dynamic imports, proxy objects used as prototypes, promises,
+dynamic imports, promises,
 generators and the full ECMAScript grammar require additional semantics.
 The [Test262 profiles](../../test262/README.md) and the
 [JSCert port](../../jscert/STATUS.md) have their own coverage boundaries.

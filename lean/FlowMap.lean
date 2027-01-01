@@ -24,7 +24,7 @@ theorem Pointwise.step (f : Pointwise sys i fn n xs ys) (src : Source m h i n xs
     (inside : k < n) (part : Partial m h s.heap n k ys) :
     ∃ u, Runs sys ((loop i fn h.nodes.length n).tick m {} k) s (.ok (.more {}))
         {s with heap := u} ∧ Partial m h u n (k+1) ys := by
-  have regular := (part.extendsHeap.exotic i).trans src.regular
+  have regular := (part.extendsHeap.slot_path (src.slots k inside)).trans (src.regular _)
   have slot := part.extendsHeap.slot (src.slots k inside)
   cases seen : xs k with
   | none =>
@@ -91,6 +91,6 @@ theorem Pointwise.expression (f : Pointwise (guarded m cs) i fn n xs ys)
       (.ok (.object s.heap.nodes.length)) {s with heap := t} ∧ Output m s.heap t n ys := by
   obtain ⟨t,call,valid⟩ := f.invoke (s := s) src callable
   refine ⟨t,Runs.callValue (base.memberRef _) ?_ (Runs.argumentsCons arg .done) call,valid⟩
-  exact src.method.read src.ordinary src.regular
+  exact src.method.read src.ordinary (src.regular _)
 
 end JsProof.Flow.Mapping

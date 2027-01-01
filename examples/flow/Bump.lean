@@ -13,7 +13,8 @@ def field := key "x"
 def data (n : Int) := Descriptor.fresh (big n)
 def access := Descriptor.accessor (some 1) (some 2) true true
 def Slot (h : Heap) (i : Nat) (o : Object) (n : Int) := Own m h i o storage (data n)
-def Path (h : Heap) (i j : Nat) := Search h i field h.nodes.length (some ⟨j,access⟩)
+def Path (h : Heap) (i j : Nat) :=
+  Proxy.barrier h i field = none ∧ Search h i field h.nodes.length (some ⟨j,access⟩)
 def put (h : Heap) (i : Nat) (o : Object) (n : Int) := updateOwn h i o storage (data n)
 
 def getter : Contract where
@@ -62,7 +63,7 @@ theorem live : ∃ h i o, Extension m h ∧ validValue h (.object i) ∧ Slot h 
   let ext := Extension.initial m
   have node := JsProof.Objects.Heap.node_allocate (Module.initial m).heap o
   have ord := ext.freshObject o
-  refine ⟨_,_,o,ext.allocate ok,⟨o,node⟩,⟨ord,node,rfl,rfl,rfl⟩,?_⟩
+  refine ⟨_,_,o,ext.allocate ok,⟨o,node⟩,⟨ord,node,rfl,rfl,rfl⟩,rfl,?_⟩
   exact Own.lookup (m := m) (o := o) ⟨ord,node,rfl,rfl,rfl⟩
 
 theorem same {h i o o' a b} (slot : Slot h i o a) (other : Slot h i o' b) :
@@ -127,24 +128,25 @@ theorem bump_ok : Satisfies m contracts third bump := by
     obtain ⟨a,u,get,post,_,_⟩ := read_ok.invoke (s := s) (id := 1)
       (args := []) (r := .object i) rfl rfl ⟨rfl,i,o,n,rfl,hit⟩
     obtain ⟨rfl,firstWrite⟩ := post i o n rfl hit
-    have read := Runs.getter (s := s) (m := m) hit.ordinary hit.regular (j := j)
-      (k := field) (e := true) (c := true) (setter := some 2) path get
+    have read := Runs.getter (s := s) (m := m) hit.ordinary path.1 (j := j)
+      (k := field) (e := true) (c := true) (setter := some 2) path.2 get
     have ne : field ≠ storage := by decide
     have now : Slot u.heap i (o.put storage (data (n+1))) (n+1) := by
       rw [firstWrite]; exact hit.after _
     have path' : Path u.heap i j := by
-      rw [firstWrite]; exact hit.keepPath _ ne path
+      rw [firstWrite]
+      exact ⟨(hit.keepBarrier _ ne path.2).trans path.1,hit.keepPath _ ne path.2⟩
     obtain ⟨b,t,set,post',_,_⟩ := write_ok.invoke (s := u) (id := 2)
       (args := [big (n+1)]) (r := .object i) rfl rfl ⟨i,_,n+1,n+1,rfl,now,rfl⟩
     obtain ⟨rfl,secondWrite⟩ := post' i _ (n+1) (n+1) rfl now rfl
-    have write := Runs.setter (s := u) (m := m) now.ordinary now.regular (j := j)
-      (k := field) (e := true) (c := true) (g := some 1) path' set
+    have write := Runs.setter (s := u) (m := m) now.ordinary path'.1 (j := j)
+      (k := field) (e := true) (c := true) (g := some 1) path'.2 set
     have base : Runs (guarded m contracts) (eval m (.ident "box")) s (.ok (.object i)) s :=
       .localValue rfl
     refine ⟨.ok (big n),t,Runs.returned ?_,i,j,o,n,rfl,hit,path,rfl,?_,?_,?_⟩
     · exact Runs.updateBig (base.memberRef field) read.readReference write.writeReference
     · rw [secondWrite]
-      exact now.keepPath _ ne path'
+      exact ⟨(now.keepBarrier _ ne path'.2).trans path'.1,now.keepPath _ ne path'.2⟩
     · intro p diff
       rw [secondWrite]
       refine ((now.frame _).1 p diff).trans ?_

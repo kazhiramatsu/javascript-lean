@@ -65,22 +65,21 @@ theorem commit_iff (supported : (decide (i = 0) || Module.opaqueFunction m s.hea
   · rintro ⟨r,h,hit,same,state⟩
     exact ⟨r,h,Objects.Properties.commit_iff.mpr hit,same,state⟩
 
-theorem skip (regular : Proxy.exotic s.heap i = false)
+theorem skip (regular : Proxy.barrier s.heap i f.key = none)
     (absent : Search s.heap i f.key s.heap.nodes.length none) :
     Runs sys (fetch m i d f) s (.ok d) s := by
   rw [fetch,Runs.read_iff,regular,absent.run]
   exact .done
 
 theorem field {result : Exit Fields} {hit : Found}
-    (regular : Proxy.exotic s.heap i = false)
+    (regular : Proxy.barrier s.heap i f.key = none)
     (present : Search s.heap i f.key s.heap.nodes.length (some hit)) :
     Runs sys (fetch m i d f) s result t ↔
       Runs sys (Act.bind (Act.readOwn i hit.descriptor) (fill m d f)) s result t := by
   rw [fetch,Runs.read_iff,regular,present.run]
-  rfl
 
 theorem read {x : Val} {next : Fields} {hit : Found}
-    (regular : Proxy.exotic s.heap i = false)
+    (regular : Proxy.barrier s.heap i f.key = none)
     (present : Search s.heap i f.key s.heap.nodes.length (some hit))
     (got : Runs sys (Act.readOwn i hit.descriptor) s (.ok x) t)
     (kept : f.fill (callable m t.heap) d x = some next) :
@@ -91,7 +90,7 @@ theorem read {x : Val} {next : Fields} {hit : Found}
   exact .done
 
 theorem propagate {err : Abrupt} {hit : Found}
-    (regular : Proxy.exotic s.heap i = false)
+    (regular : Proxy.barrier s.heap i f.key = none)
     (present : Search s.heap i f.key s.heap.nodes.length (some hit))
     (got : Runs sys (Act.readOwn i hit.descriptor) s (.error err) t) :
     Runs sys (fetch m i d f) s (.error err) t := by

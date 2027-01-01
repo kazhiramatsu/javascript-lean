@@ -12,7 +12,7 @@ def access := Descriptor.accessor (some 1) (some 2) true true
 
 -- The lookup can reach an inherited getter. The original base is this.
 def target (h : Heap) (i : Nat) : Prop :=
-  Module.callableIn m h i = none ∧ Proxy.exotic h i = false ∧
+  Module.callableIn m h i = none ∧ Proxy.barrier h i field = none ∧
     ∃ owner, Search h i field h.nodes.length (some ⟨owner,access⟩)
 
 def getter : Contract where
@@ -44,7 +44,7 @@ theorem live : ∃ h i, Extension m h ∧ validValue h (.object i) ∧ target h 
   have descOK : validDescriptor m (Module.initial m).heap access := by
     constructor <;> intro i eq <;> cases eq <;> rfl
   obtain ⟨h,i,_,ext,valid,hit⟩ := Own.witness m field access keyOK descOK
-  exact ⟨h,i,ext,valid,hit.ordinary,hit.regular,i,hit.lookup⟩
+  exact ⟨h,i,ext,valid,hit.ordinary,hit.path,i,hit.lookup⟩
 
 theorem raise_ok : Satisfies m contracts first getter := by
   refine ⟨rfl,Contract.witness (args := []) (fun _ bad => by cases bad) rfl,?_⟩

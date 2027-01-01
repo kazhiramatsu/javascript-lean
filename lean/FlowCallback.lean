@@ -16,8 +16,8 @@ open Objects.Assign (lengthKey indexKey)
 
 def has (i : Nat) (key : Key) : Action Bool :=
   .read fun s =>
-    if Proxy.exotic s.heap i then
-      Act.bind (.send (.intercept i (.has key))) fun v => Act.pure (truth v)
+    if let some p := Proxy.barrier s.heap i key then
+      Act.bind (.send (.intercept p (.has key))) fun v => Act.pure (truth v)
     else match Objects.search s.heap i key s.heap.nodes.length with
     | none => .blocked "invalid indexed prototype path"
     | some hit => Act.pure hit.isSome
@@ -27,7 +27,7 @@ allocate. A custom species needs a constructible-function model. The
 omitted default constructor on Array.prototype is known in a fresh realm. -/
 def species (m : Module) (i : Nat) : Action Unit :=
   .read fun s =>
-    if Proxy.exotic s.heap i then
+    if (Proxy.barrier s.heap i (key "constructor")).isSome then
       Act.bind (Proxy.array s.heap i) fun arr =>
         if !arr then Act.pure ()
         else Act.bind (Act.readAt m i (key "constructor")) fun

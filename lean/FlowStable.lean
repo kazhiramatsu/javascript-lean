@@ -116,17 +116,23 @@ theorem Stable.get (m : Module) (i : Nat) (key : Key) :
   intro s
   unfold Act.readAt Act.inheritedMethod
   apply StableAt.read
-  repeat' first | exact StableAt.done | exact StableAt.blocked |
-    exact Stable.intercept m i _ s | exact Stable.miss m s i key | exact Stable.extra m s i key | exact Stable.own m _ _ s | split
+  cases Proxy.readBarrier m s.heap i key with
+  | some p => exact Stable.intercept m p _ s
+  | none =>
+    dsimp only
+    repeat' first | exact StableAt.done | exact StableAt.blocked | exact Stable.miss m s i key |
+      exact Stable.extra m s i key | exact Stable.own m _ _ s | split
 
 theorem Stable.has (m : Module) (i : Nat) (key : Key) :
     Stable m (Callback.has i key) := by
   intro s
   unfold Callback.has
   apply StableAt.read
-  split
-  · exact (intercept m i _ s).bind fun _ _ => .done
-  · split
+  cases Proxy.barrier s.heap i key with
+  | some p => exact (intercept m p _ s).bind fun _ _ => .done
+  | none =>
+    dsimp only
+    split
     · exact .blocked
     · exact .done
 

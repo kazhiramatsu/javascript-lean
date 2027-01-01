@@ -77,7 +77,8 @@ def mayHide (m : Module) (target : Nat) (k : Key) : Action Unit :=
 
 def hasDirect (m : Module) (k : Key) (i : Nat) : Action Val :=
   .read fun s =>
-    if (Module.callableIn m s.heap i).isSome && Act.hiddenFunctionKey s.heap i k then
+    if let some p := barrier s.heap i k then .send (.intercept p (.has k))
+    else if (Module.callableIn m s.heap i).isSome && Act.hiddenFunctionKey s.heap i k then
       match Act.extraProperty m s.heap i k with
       | some d => Act.pure (flag d.isSome)
       | none => .blocked "function property"

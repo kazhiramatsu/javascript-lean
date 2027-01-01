@@ -51,6 +51,38 @@ theorem Own.keepPath (slot : Own m h i o k d) (next : Descriptor)
   rw [(slot.frame next).2.2.2.2.1]
   exact slot.otherSearch next ne path
 
+/-- A data write to a different key preserves the position of the
+first proxy, including when that position is absent. -/
+theorem Own.otherParent (slot : Own m h i o k d) (next : Descriptor)
+    (ne : q ≠ k) (path : Search h j q fuel hit) :
+    Proxy.findParent (updateOwn h i o k next) q (fuel+1) (some j) =
+      Proxy.findParent h q (fuel+1) (some j) := by
+  have links (j : Nat) : Proxy.exotic (updateOwn h i o k next) j = Proxy.exotic h j := rfl
+  induction path with
+  | own node got =>
+    obtain ⟨_,n,same,_⟩ := slot.otherNode next ne node
+    rw [Proxy.findParent.eq_3,Proxy.findParent.eq_3 h,links,n,node]
+    dsimp only
+    rw [same,got]
+    rfl
+  | missing node no stop =>
+    obtain ⟨_,n,same,parent⟩ := slot.otherNode next ne node
+    rw [Proxy.findParent.eq_3,Proxy.findParent.eq_3 h,links,n,node]
+    dsimp only
+    rw [same,parent,stop]
+    rfl
+  | parent node no step _ ih =>
+    obtain ⟨_,n,same,parent⟩ := slot.otherNode next ne node
+    rw [Proxy.findParent.eq_3,Proxy.findParent.eq_3 h,links,n,node]
+    dsimp only
+    rw [same,parent,step,ih ne]
+
+theorem Own.keepBarrier (slot : Own m h i o k d) (next : Descriptor)
+    (ne : q ≠ k) (path : Search h j q h.nodes.length hit) :
+    Proxy.barrier (updateOwn h i o k next) j q = Proxy.barrier h j q := by
+  rw [Proxy.barrier,Proxy.barrier,(slot.frame next).2.2.2.2.1,slot.otherParent next ne path]
+  rfl
+
 theorem Runs.readReference
     (step : Runs sys (Act.readAt m i k) s r t) :
     Runs sys (Act.read m (.member (.object i) (keyValue k))) s r t := by

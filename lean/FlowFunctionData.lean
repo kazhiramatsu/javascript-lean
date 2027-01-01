@@ -65,10 +65,13 @@ theorem lookup (hit : FunctionField m h i o k d fn) :
   | zero => rw [len] at lt; exact False.elim (Nat.not_lt_zero i lt)
   | succ _ => exact .own hit.node hit.field
 
+theorem path (hit : FunctionField m h i o k d fn) : Proxy.barrier h i k = none :=
+  Proxy.own_path hit.regular hit.node hit.field
+
 theorem observe (hit : FunctionField m s.heap i o k d fn)
     (read : Runs sys (Act.readOwn i d) s out t) :
     Runs sys (Act.readAt m i k) s out t := by
-  rw [Act.readAt,Runs.read_iff,hit.regular,hit.lookup.run,Module.callableIn,hit.dynamic,hit.executable]
+  rw [Act.readAt,Runs.read_iff,Proxy.simple_read hit.path,hit.lookup.run,Module.callableIn,hit.dynamic,hit.executable]
   simp only [Option.map_some,Option.orElse,hit.named,hit.accessible]
   exact read
 
@@ -78,7 +81,7 @@ theorem data (hit : FunctionField m s.heap i o k (.data v false e c) fn) :
 
 theorem readOnly (hit : FunctionField m s.heap i o k (.data x false e c) fn) (v : Val) :
     Runs sys (Act.writeAt m i k v) s (.error .typeError) s := by
-  rw [Act.writeAt,Runs.read_iff,hit.regular,Module.callableIn,hit.dynamic,hit.executable,hit.lookup.run]
+  rw [Act.writeAt,Runs.read_iff,hit.path,Module.callableIn,hit.dynamic,hit.executable,hit.lookup.run]
   cases eq : fn.name with
   | none => have yes := hit.named; rw [eq] at yes; cases yes
   | some =>
@@ -102,7 +105,7 @@ theorem writable (hit : FunctionField m s.heap i o k (.data x true e c) fn)
       {s with heap := updateOwn s.heap i o k (.data v true e c)} := by
   have data := Objects.writeData_iff.mp
     (Objects.WriteData.replace (v := v) hit.node hit.field)
-  rw [Act.writeAt,Runs.read_iff,hit.regular,Module.callableIn,hit.dynamic,hit.executable,
+  rw [Act.writeAt,Runs.read_iff,hit.path,Module.callableIn,hit.dynamic,hit.executable,
     hit.lookup.run,plain,data]
   cases eq : fn.name with
   | none => have yes := hit.named; rw [eq] at yes; cases yes

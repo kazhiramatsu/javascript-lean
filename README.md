@@ -89,6 +89,13 @@ own constructor through a second trap. The [proof](examples/flow/Dispatch.lean)
 checks both argument arrays, the identity of `new.target`, the prototype of
 the new instance and its stored value for every argument list in the initial realm.
 
+In [inheritedTraps](examples/flow/inheritedtraps.mjs), `Child` extends a
+proxy. A write followed by a read would return the same value if the
+engine skipped the handler and created an own property on `Child`.
+The [proof](examples/flow/InheritedTraps.lean) rules out that execution by
+checking both recorded receivers, the handler's store and the absence of
+an own property on `Child`.
+
 The [counter proof](examples/flow/Counter.lean) follows an escaping
 [arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
 call returns the next value. The result covers any finite sequence of

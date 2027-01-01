@@ -81,8 +81,8 @@ theorem static_read {fn : Callable} (hit : Module.callableAt m id = some fn)
     (s : World) (sys : Machine) :
     Runs sys (Act.readAt m id (key "call")) s (.ok (.object (callId m))) s ∧
     Runs sys (Act.readAt m id (key "apply")) s (.ok (.object (applyId m))) s := by
-  constructor <;> rw [Act.readAt,Runs.read_iff,Module.callableIn,hit] <;>
-    cases Proxy.exotic s.heap id <;> exact .done
+  constructor <;> rw [Act.readAt,Runs.read_iff,Proxy.readBarrier,Module.callableIn,hit] <;>
+    exact .done
 
 theorem inherited {fn : Callable} (regular : Proxy.exotic s.heap id = false) (root : Act.compact s.heap id = true)
     (hit : Module.callableIn m s.heap id = some fn)
@@ -95,11 +95,11 @@ theorem inherited {fn : Callable} (regular : Proxy.exotic s.heap id = false) (ro
   have y : Act.hiddenFunctionKey s.heap id (key "apply") = true := by
     rw [Act.hiddenFunctionKey.eq_def,b]; rfl
   constructor
-  · rw [Act.readAt,Runs.read_iff,regular,hit,x]
+  · rw [Act.readAt,Runs.read_iff,Proxy.simple_read (Act.compact_path regular root _),hit,x]
     dsimp only
     cases (Module.callableAt m id).isNone && fn.functionName.isSome <;>
       first | exact .done | rw [Act.readExtra,Act.extraProperty,root]; exact .done
-  · rw [Act.readAt,Runs.read_iff,regular,hit,y]
+  · rw [Act.readAt,Runs.read_iff,Proxy.simple_read (Act.compact_path regular root _),hit,y]
     dsimp only
     cases (Module.callableAt m id).isNone && fn.functionName.isSome <;>
       first | exact .done | rw [Act.readExtra,Act.extraProperty,root]; exact .done

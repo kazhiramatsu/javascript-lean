@@ -184,6 +184,12 @@ import FlowSpecs
 #print axioms JsProof.Flow.numeric_string
 #print axioms JsProof.Flow.incremented_big
 #print axioms JsProof.Flow.numeric_symbol
+#print axioms JsProof.Flow.Proxy.clear_path
+#print axioms JsProof.Flow.Proxy.own_path
+#print axioms JsProof.Flow.Proxy.root_path
+#print axioms JsProof.Flow.Proxy.simple_read
+#print axioms JsProof.Flow.Proxy.intercepts
+#print axioms JsProof.Flow.Act.compact_path
 #print axioms JsProof.Flow.Observation.record_sound
 #print axioms JsProof.Flow.Observation.record_exit
 #print axioms JsProof.Flow.Observation.same_exit
@@ -297,6 +303,7 @@ import FlowSpecs
 #print axioms JsProof.Flow.wp.statement
 #print axioms JsProof.Flow.Runs.branch
 #print axioms JsProof.Flow.Extension.regular
+#print axioms JsProof.Flow.Own.path
 #print axioms JsProof.Flow.Own.lookup
 #print axioms JsProof.Flow.Own.after
 #print axioms JsProof.Flow.Own.frame
@@ -404,6 +411,9 @@ import FlowSpecs
 #print axioms JsProof.Flow.Mapping.Extends.after
 #print axioms JsProof.Flow.Mapping.Extends.exotic
 #print axioms JsProof.Flow.Mapping.Extends.callable
+#print axioms JsProof.Flow.Mapping.Extends.parents
+#print axioms JsProof.Flow.Mapping.Extends.barrier
+#print axioms JsProof.Flow.Mapping.Extends.slot_path
 #print axioms JsProof.Flow.Mapping.Extends.keepSearch
 #print axioms JsProof.Flow.Mapping.Extends.slot
 #print axioms JsProof.Flow.Mapping.Source.species_run
@@ -459,6 +469,8 @@ import FlowSpecs
 #print axioms JsProof.Flow.Own.keep
 #print axioms JsProof.Flow.Own.otherSearch
 #print axioms JsProof.Flow.Own.keepPath
+#print axioms JsProof.Flow.Own.otherParent
+#print axioms JsProof.Flow.Own.keepBarrier
 #print axioms JsProof.Flow.Runs.readReference
 #print axioms JsProof.Flow.Runs.writeReference
 #print axioms JsProof.Flow.Act.stringLength
@@ -606,6 +618,7 @@ import FlowSpecs
 #print axioms JsProof.Flow.FunctionField.visible
 #print axioms JsProof.Flow.FunctionField.accessible
 #print axioms JsProof.Flow.FunctionField.lookup
+#print axioms JsProof.Flow.FunctionField.path
 #print axioms JsProof.Flow.FunctionField.observe
 #print axioms JsProof.Flow.FunctionField.data
 #print axioms JsProof.Flow.FunctionField.readOnly
@@ -972,6 +985,19 @@ import FlowSpecs
 #print axioms JsProof.Flow.Proxy.Invocation.construct_trap
 #print axioms JsProof.Flow.Proxy.Invocation.apply_agrees
 #print axioms JsProof.Flow.Proxy.Invocation.construct_agrees
+#print axioms JsProof.Flow.Proxy.First.exotic_target
+#print axioms JsProof.Flow.Proxy.First.run
+#print axioms JsProof.Flow.Proxy.findParent_iff
+#print axioms JsProof.Flow.Proxy.barrier_iff
+#print axioms JsProof.Flow.Proxy.First.barrier_eq
+#print axioms JsProof.Flow.Proxy.First.read_iff
+#print axioms JsProof.Flow.Proxy.First.write_iff
+#print axioms JsProof.Flow.Proxy.First.get_iff
+#print axioms JsProof.Flow.Proxy.First.set_iff
+#print axioms JsProof.Flow.Proxy.First.reflect_iff
+#print axioms JsProof.Flow.Proxy.First.has_iff
+#print axioms JsProof.Flow.Proxy.First.descriptor_iff
+#print axioms JsProof.Flow.Proxy.First.index_iff
 #print axioms JsProof.Flow.Screen.exact_iff
 #print axioms JsProof.Flow.Screen.sound_run
 #print axioms JsProof.Flow.Screen.sound

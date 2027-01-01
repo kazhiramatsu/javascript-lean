@@ -36,7 +36,6 @@ def proxy (m : Module) (target : Nat) (receiver : Val) (args : List Val) : Actio
     | none => .blocked "invalid bound prototype"
     | some parent => .read fun s =>
       if parent == some 0 then .blocked "bound function directly inheriting Object.prototype"
-      else if parent.any (Proxy.exotic s.heap) then .blocked "proxy as prototype"
       else
         let (id,h) := s.heap.allocate {prototype := parent}
         let ops := active m target receiver args

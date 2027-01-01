@@ -45,8 +45,7 @@ def objectCreate (m : Module) (proto desc : Val) : Action Val :=
   match decode proto with
   | none => stop .typeError
   | some p => .read fun s =>
-    if p.any (Proxy.exotic s.heap) then .blocked "proxy as prototype"
-    else if p.any (fun i => (Module.callableIn m s.heap i).isSome) then .blocked "function prototype"
+    if p.any (Proxy.compactFunction m s.heap) then .blocked "function prototype"
     else
       let (id,h) := s.heap.allocate {prototype := p}
       .write {s with heap := h}
@@ -65,7 +64,6 @@ def objectSetProto (m : Module) (target proto : Val) : Action Val :=
   | .primitive .null, _ | .primitive .undef, _ | _, none => stop .typeError
   | .object i, some proposed => .read fun s =>
     if Proxy.exotic s.heap i then Proxy.setPrototype m i proposed true
-    else if proposed.any (Proxy.exotic s.heap) then .blocked "proxy as prototype"
     else if isClass s.heap i then
       if proposed = some 0 then .blocked "class inheriting directly from Object.prototype"
       else writeResult s target (Objects.Prototypes.Change.update 0 s.heap i proposed)

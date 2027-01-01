@@ -58,28 +58,21 @@ def parent : Val → Nat
   | .object i => i
   | _ => 0
 
-/-- A function used as a prototype is outside this realm. Missing heap
+/-- Compact functions lack a concrete prototype chain here. Missing heap
 entries cannot supply a receiver or turn into a JavaScript exception. -/
 def Ready (m : Module) (s : World) (p : Nat) :=
-  Proxy.exotic s.heap p = false ∧ (Module.callableIn m s.heap p).isSome = false ∧ (s.heap.node p).isSome = true
+  Proxy.compactFunction m s.heap p = false ∧ (s.heap.node p).isSome = true
 
 theorem allocate_iff {o : Exit Nat} :
     Runs sys (allocate m proto) s o t ↔ Ready m s (parent proto) ∧
       o = .ok s.heap.nodes.length ∧ t = freshWorld s (parent proto) := by
   rw [allocate.eq_def,Runs.read_iff]
-  change Runs sys (if Proxy.exotic s.heap (parent proto) then .blocked "proxy as prototype"
-    else if (Module.callableIn m s.heap (parent proto)).isSome then
+  change Runs sys (if Proxy.compactFunction m s.heap (parent proto) then
     .blocked "prototype is a function" else if (s.heap.node (parent proto)).isSome then
     .write (freshWorld s (parent proto)) (Act.pure s.heap.nodes.length)
     else .blocked "missing construction prototype") s o t ↔ _
   unfold Ready
-  cases px : Proxy.exotic s.heap (parent proto)
-  case true =>
-    constructor
-    · intro bad; cases bad
-    · rintro ⟨⟨bad,_⟩,_⟩; cases bad
-  simp only [Bool.false_eq_true,↓reduceIte,true_and]
-  cases fn : (Module.callableIn m s.heap (parent proto)).isSome with
+  cases fn : Proxy.compactFunction m s.heap (parent proto) with
   | true =>
     constructor
     · intro bad; cases bad

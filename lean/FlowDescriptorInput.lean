@@ -50,8 +50,8 @@ def fill (m : Module) (d : Fields) (f : Field) (v : Val) : Action Fields :=
 
 def fetch (m : Module) (src : Nat) (d : Fields) (f : Field) : Action Fields :=
   .read fun s =>
-    if Proxy.exotic s.heap src then
-      bind (.send (.intercept src (.has f.key))) fun present =>
+    if let some p := Proxy.barrier s.heap src f.key then
+      bind (.send (.intercept p (.has f.key))) fun present =>
         if truth present then bind (Act.readAt m src f.key) (fill m d f) else pure d
     else match Objects.search s.heap src f.key s.heap.nodes.length with
     | none => .blocked "descriptor lookup"
