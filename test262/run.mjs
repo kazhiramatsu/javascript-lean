@@ -5,6 +5,7 @@ import { inventory, project } from "./inventory.mjs";
 import { isDiagnostic, unobservedDiagnosticModes } from "./diagnostics.mjs";
 import { prepare, prove, verify, suggest } from "./check.mjs";
 import { receive } from "./parts.mjs";
+import { checkCompositionIndex } from "./flow-proofs.mjs";
 import { coverage, history } from "./coverage.mjs";
 import { options } from "./options.mjs";
 import { checkDifferenceLinks, publish } from "./publish.mjs";
@@ -15,6 +16,11 @@ const { label, record, discover, worker, collect, preview, count, item } = optio
 const json = name => JSON.parse(readFileSync(join(project, "test262", name + ".json")));
 const out = resolve(process.env.TEST262_OUT || join(project, "artifacts/test262"));
 const start = performance.now();
+// Review workers intentionally produce a new index. Only check the
+// committed one for workers running a full non-preview workflow.
+if (worker && process.env.TEST262_REVIEW === "0") {
+  checkCompositionIndex(JSON.parse(readFileSync(join(project, "docs/test262/summary.json"), "utf8")));
+}
 const corpus = inventory();
 const inventoryMs = Math.round(performance.now() - start);
 const differences = json("divergences");

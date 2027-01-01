@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extraTheorems, compositionCoverage } from "./flow-proofs.mjs";
+import { extraTheorems, compositionCoverage, checkCompositionIndex } from "./flow-proofs.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { theoremNames } from "./parts.mjs";
 
@@ -8,6 +8,24 @@ import { checkTemplateAudits } from "./check.mjs";
 
 test("every positive and diagnostic template prints the registered audit in order", () => {
   checkTemplateAudits();
+});
+
+test("the tracked Flow table must cover the exact registry before running workers", () => {
+  const data = compositionCoverage([], []);
+  const rows = Object.entries(data.profiles);
+  checkCompositionIndex({ composition: data });
+  for (const changed of [rows.slice(1), rows.toReversed(), [...rows, ["extra", rows[0][1]]]]) {
+    const profiles = Object.fromEntries(changed);
+    assert.throws(() => checkCompositionIndex({ composition: { ...data, profiles } }), /stale Flow profile/);
+  }
+  const row = rows[0][1];
+  row.files = 1;
+  row.variants = 2;
+  assert.throws(() => checkCompositionIndex({ composition: data }), /stale Flow file/);
+  data.files = 1;
+  assert.throws(() => checkCompositionIndex({ composition: data }), /stale Flow mode/);
+  data.variants = 2;
+  checkCompositionIndex({ composition: data });
 });
 
 const source = {

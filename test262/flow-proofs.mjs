@@ -202,6 +202,25 @@ export function checkEvidence({ path, profile, audit }, diagnostic) {
     assert.deepEqual(audit[key], audit[key].length ? ["propext"] : [], key);
 }
 
+// Reject an out-of-date report before a full CI worker starts Lean.
+// The final publication check still rebuilds every count from receipts.
+// Key order matters because the tracked JSON and Markdown retain it.
+export function checkCompositionIndex(summary) {
+  const { profiles, files, variants } = summary.composition;
+  assert.deepEqual(Object.keys(profiles), [...composed],
+    "docs/test262/summary.json has a stale Flow profile list or order");
+  let counted = 0, modes = 0;
+  for (const [profile, row] of Object.entries(profiles)) {
+    assert(Number.isSafeInteger(row.files) && row.files >= 0, profile);
+    assert(Number.isSafeInteger(row.variants) && row.variants >= row.files
+      && row.variants <= 2 * row.files, profile);
+    counted += row.files;
+    modes += row.variants;
+  }
+  assert.equal(files, counted, "stale Flow file count");
+  assert.equal(variants, modes, "stale Flow mode count");
+}
+
 export function compositionCoverage(proofs, diagnostics) {
   const count = () => ({ files: 0, variants: 0 });
   const profiles = Object.fromEntries([...composed].map(name => [name, count()]));
