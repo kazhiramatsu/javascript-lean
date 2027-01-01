@@ -29,15 +29,24 @@ fetch() {
   done
   return 1
 }
+case "${COQ_RELEASE:-84}" in
+  84) deb=(https://mirrors.edge.kernel.org/ubuntu/pool/universe/c/coq
+            https://archive.ubuntu.com/ubuntu/pool/universe/c/coq)
+      manifest=packages.sha256 version=8.4pl4 ;;
+  85) deb=(https://old-releases.ubuntu.com/ubuntu/pool/universe/c/coq)
+      manifest=packages-85.sha256 version=8.5 ;;
+  86) deb=(https://archive.debian.org/debian/pool/main/c/coq)
+      manifest=packages-86.sha256 version=8.6 ;;
+  *) exit 1 ;;
+esac
 while read -r digest file; do
   case "$file" in
-    *.deb) fetch "$file" https://mirrors.edge.kernel.org/ubuntu/pool/universe/c/coq \
-      https://archive.ubuntu.com/ubuntu/pool/universe/c/coq ;;
+    *.deb) fetch "$file" "${deb[@]}" ;;
     flocq-2.5.2.tar.gz) fetch "$file" https://flocq.gitlabpages.inria.fr/releases ;;
     *) exit 1 ;;
   esac
-done < "$here/packages.sha256"
-sha256sum --check --strict "$here/packages.sha256"
+done < "$here/$manifest"
+sha256sum --check --strict "$here/$manifest"
 mkdir toolchain
 for package in coq_*.deb coq-theories_*.deb libcoq-ocaml_*.deb; do
   dpkg-deb --extract "$package" toolchain
@@ -46,7 +55,7 @@ export PATH="$PWD/toolchain/usr/bin:$PATH"
 export COQLIB="$PWD/toolchain/usr/lib/coq"
 export COQBIN="$PWD/toolchain/usr/bin/"
 coqc -coqlib "$COQLIB" -v | tee version.txt
-grep -F '8.4pl4' version.txt
+grep -F "$version" version.txt
 test -f "$COQLIB/theories/Init/Prelude.vo"
 tar -xzf flocq-2.5.2.tar.gz
 mv flocq-2.5.2 flocq
