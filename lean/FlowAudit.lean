@@ -35,6 +35,8 @@ import FlowSpecs
 #print axioms JsProof.Flow.ArrayStore.fresh
 #print axioms JsProof.Flow.Callback.execute
 #print axioms JsProof.Flow.Callback.opsFor
+#print axioms JsProof.Flow.Callback.Algorithm.execute
+#print axioms JsProof.Flow.Callback.active
 #print axioms JsProof.Flow.Runs.erase
 #print axioms JsProof.Flow.Runs.done_iff
 #print axioms JsProof.Flow.Runs.read_iff
@@ -77,6 +79,10 @@ import FlowSpecs
 #print axioms JsProof.Flow.numeric_string
 #print axioms JsProof.Flow.incremented_big
 #print axioms JsProof.Flow.numeric_symbol
+#print axioms JsProof.Flow.Callback.Loop.scan_zero
+#print axioms JsProof.Flow.Callback.Loop.scan_succ
+#print axioms JsProof.Flow.Callback.prepare_eq
+#print axioms JsProof.Flow.Callback.specialization
 #print axioms JsProof.Flow.entry_sound
 #print axioms JsProof.Flow.entry_complete
 #print axioms JsProof.Flow.wp.read

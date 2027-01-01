@@ -19,7 +19,7 @@ theorem Supports.read (ok : Supports sys s m ops) (h : Heap) (i : Nat) (k : Key)
 
 theorem Supports.probe (ok : Supports sys s m q.ops) (h : Heap) (k : Nat) :
     Match sys s h ((view q).probe m k) (q.probe h k) id := by
-  unfold Loop.probe Objects.ArrayCallback.Loop.probe Objects.ArraySearch.probe
+  unfold Loop.probe Algorithm.probe Objects.ArrayCallback.Loop.probe Objects.ArraySearch.probe
   have same : (view q).method = q.method := rfl
   rw [same]
   cases q.method.probe with
@@ -33,7 +33,7 @@ theorem Supports.probe (ok : Supports sys s m q.ops) (h : Heap) (k : Nat) :
 theorem Supports.store (ok : Supports sys s m q.ops)
     (h : Heap) (k : Nat) (v : Val) (p : Progress) :
     Match sys s h ((view q).store k v p) (q.store h k v p) id := by
-  rw [Loop.store,Objects.ArrayCallback.Loop.store]
+  rw [Loop.store,Algorithm.store,Objects.ArrayCallback.Loop.store]
   rw [show (view q).target = q.target from rfl]
   cases q.target with
   | none => intro r t e; cases e
@@ -44,7 +44,7 @@ theorem truth_same (x : Val) : Objects.ArrayCallback.truth x = truth x := by cas
 theorem Supports.result (ok : Supports sys s m q.ops)
     (h : Heap) (k : Nat) (p : Progress) (x answer : Val) :
     Match sys s h ((view q).result p k x answer) (q.result h p k x answer) id := by
-  rw [Loop.result,Objects.ArrayCallback.Loop.result,show (view q).method = q.method from rfl,
+  rw [Loop.result,Algorithm.result,Objects.ArrayCallback.Loop.result,show (view q).method = q.method from rfl,
     truth_same]
   cases q.method with
   | map => exact ok.store h k answer p
@@ -57,7 +57,7 @@ theorem Supports.result (ok : Supports sys s m q.ops)
 theorem Supports.present (ok : Supports sys s m q.ops)
     (h : Heap) (p : Progress) (k : Nat) (x : Val) :
     Match sys s h ((view q).present p k x) (q.present h p k x) id := by
-  rw [Loop.present,Objects.ArrayCallback.Loop.present,
+  rw [Loop.present,Algorithm.present,Objects.ArrayCallback.Loop.present,
     show (view q).callFor p k x = q.callFor p k x from rfl]
   cases q.callFor p k x with
   | none => exact .pure rfl
@@ -96,7 +96,7 @@ structure Position (sys : Machine) (m : Module) (l : Loop) (p : Progress) (pos :
 theorem Position.runs {l : Loop} {p : Progress} {pos : Nat} {ev : Event}
     {out : Exit Control} {t : World} (step : Position sys m l p pos s ev out t) :
     Runs sys (l.tick m p (l.index pos)) s out t := by
-  rw [← step.index,Loop.tick,Act.bind]
+  rw [← step.index,Loop.tick,Algorithm.tick,Algorithm.bind]
   obtain ⟨u,read,res⟩ := step.steps
   apply read.bind
   cases h : ev.slot with

@@ -22,6 +22,7 @@ import sites_abort
 import sites_repair
 import sites_dispatch
 import sites_composition
+import sites_witness
 
 
 @dataclass(frozen=True)
@@ -322,6 +323,14 @@ class Composition(Solver):
         super().__init__(totals, projection)
         self.closure = closure
         self.leaves = {x: t for x, t in env.items() if isinstance(t, str)}
+        self.mandatory = {x for x, t in env.items() if sites_witness.required(t)}
+
+    def add(self, expr):
+        super().add(expr)
+        # A clean typed witness is available even at its first occurrence.
+        # This establishes no relation between it and a lookup result.
+        if expr.text in self.mandatory:
+            self.offer(expr, Fact(apply("Witness.total", [expr.text, "rfl"])))
 
     def offer(self, expr, proof):
         super().offer(expr, proof)
@@ -675,7 +684,7 @@ def modules(uniques):
             if level == "Representation":
                 imports = ["import JSiteForms", "import JProofSyntaxOps", "import JProofStore"]
             if level == "Derived":
-                imports = ["import JSiteBranch", "import JSiteReturned", "import JSiteFollow"]
+                imports = ["import JSiteBranch", "import JSiteReturned", "import JSiteFollow", "import JSiteWitness"]
             sources[title] = [*imports, "", *HEADER]
             for name, statement, proof in ordinary[offset:offset + CHUNK]:
                 positions[name] = title, len(sources[title]) + 1
@@ -770,6 +779,8 @@ def artifacts():
     rows, selected, uniques = compile_sites()
     matches, uniques["Pattern"] = patterns(rows)
     sources, positions, audits = modules(uniques)
+    witness = sites_witness.generate()
+    sources = {sites_witness.MODULE + ".lean": witness, **sources}
     domain_sources = sites_domains.build()
     sources.update(domain_sources)
     kernel = [*domain_sources.values(), Path("JSiteNode.lean").read_text(), Path("JSiteEntry.lean").read_text()]
@@ -810,6 +821,9 @@ def artifacts():
     sources.update(additions)
     dispatch, names = sites_dispatch.build()
     sources.update(dispatch)
+    control, witness_names = sites_witness.audit(witness)
+    sources[sites_witness.AUDIT + ".lean"] = control
+    audits[sites_witness.AUDIT] = witness_names
     sources.update(repaired)
     audits[sites_dispatch.AUDIT] = names
     public, checks = sites_composition.build()
@@ -857,6 +871,11 @@ def main():
             print("JSiteBranch")
             print("JSiteFollow")
             for name in sources:
+                if name == sites_witness.MODULE + ".lean":
+                    for unit in sites_witness.UNITS:
+                        print(unit)
+                if name == sites_witness.AUDIT + ".lean":
+                    print(sites_witness.MODULE + "Counter")
                 if name == sites_abort.MODULE + ".lean":
                     for unit in sites_abort.UNITS:
                         print(unit)

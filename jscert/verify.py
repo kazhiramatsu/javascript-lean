@@ -122,3 +122,5 @@ import source_coercion
 source_coercion.check(audit)
 import source_string
 source_string.check(audit)
+import source_replay
+source_replay.check(audit)

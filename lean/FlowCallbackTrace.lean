@@ -27,16 +27,16 @@ theorem Trace.runs (proof : Trace sys m l p pos n s events out t) :
     Runs sys (l.scan m p pos n) s out t := by
   induction proof with
   | @done p =>
-    rw [Loop.scan]
+    rw [Loop.scan_zero]
     cases l.finish p <;> exact .done
   | @stop _ _ _ _ c _ _ _ step final =>
-    rw [Loop.scan,Act.bind]
+    rw [Loop.scan_succ,Act.bind]
     apply step.runs.bind
     cases c with
     | normal control => cases control <;> cases final; exact .done
     | _ => cases final; exact .done
   | more step _ ih =>
-    rw [Loop.scan]
+    rw [Loop.scan_succ]
     exact step.runs.thenDo ih
 
 theorem Supports.trace (ok : Supports sys s m q.ops) {h : Heap}

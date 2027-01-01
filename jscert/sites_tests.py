@@ -205,7 +205,7 @@ class Safety(unittest.TestCase):
         self.assertEqual(len(negative), 14)
         self.assertEqual(len(set(r["proof"] for r in negative)), 4)
         pending = {sites.key(r) for r in self.indexes["sites-open.csv"]}
-        self.assertEqual(sum(sites.key(r) in pending for r in accepted), 200)
+        self.assertEqual(sum(sites.key(r) in pending for r in accepted), 162)
         self.assertEqual(sum(sites.key(r) in pending for r in negative), 9)
         src = {module: Path(module + ".lean").read_text().splitlines()
                for module in ("JSiteAccepted", "JSiteNegativeCases")}
@@ -250,11 +250,31 @@ class Safety(unittest.TestCase):
         self.assertEqual((annotated["premise"], annotated["assumptions"]), ("3", "g2;i1"))
         accessor, = [r for r in rows if r["function"] == "attributes_accessor_intro_4"
                      and r["constructor"] == "red_spec_arguments_object_map_6"]
-        self.assertEqual(accessor["assumptions"], "i3")
+        self.assertEqual((accessor["basis"], accessor["assumptions"]), ("Closed", ""))
         # The after-bind inputs are known value lists. The array split
         # introduces two witnesses, whose cleanliness is not yet available.
         pending = [r for r in self.indexes["sites-open.csv"] if r["function"] == "LibList_append_2"]
         self.assertEqual({r["constructor"] for r in pending}, {"red_expr_array_1", "red_expr_array_3_none"})
+
+    def test_required_witness_sorts(self):
+        witness = sites.sites_witness
+        self.assertEqual(len(witness.REQUIRED), 24)
+        self.assertTrue(witness.required([".opt", [".opt", ".t_call"]]))
+        for sort in [".t_builtin_get_own_prop", ".t_bool", [".opt", ".t_value"],
+                     [".seq", ".t_object_loc"], [".pair", ".t_call", ".t_call"]]:
+            self.assertFalse(witness.required(sort))
+        # This location comes from a negative guard. Do not use the guard
+        # or its surrounding disjunction to justify the witness.
+        loc, = [r for r in self.indexes["sites-local.csv"]
+                if r["constructor"] == "red_spec_function_apply_3" and r["function"] == "value_object_1"]
+        self.assertEqual((loc["premise"], loc["assumptions"]), ("1", ""))
+        self.assertIn("Witness.total v5 rfl", Path(loc["module"] + ".lean")
+                      .read_text().splitlines()[int(loc["lean_line"])])
+        get, = [r for r in self.indexes["sites-conditional.csv"]
+                if r["constructor"] == "red_spec_object_get" and r["function"] == "object_method_4"]
+        self.assertEqual(get["assumptions"], "i1")
+        self.assertTrue(any(r["constructor"] == "red_spec_object_get_own_prop"
+                            and r["function"] == "object_method_4" for r in self.indexes["sites-open.csv"]))
 
     def test_successful_boolean_and_option_payloads(self):
         # Interpreting a Boolean must not assume that the call testing it
@@ -272,8 +292,11 @@ class Safety(unittest.TestCase):
                           "red_spec_from_descriptor_4",
                           "red_spec_from_descriptor_5"})
         self.assertTrue(all(r["assumptions"] == "i3" for r in reads))
-        defaults = [r for r in conditional if r["function"] == "unsome_default_2"]
-        self.assertEqual(Counter(r["assumptions"] for r in defaults), {"i3": 2})
+        defaults = [r for r in conditional + self.indexes["sites-local.csv"]
+                    if r["function"] == "unsome_default_2"]
+        self.assertEqual({r["constructor"]: r["assumptions"] for r in defaults},
+                         {"red_spec_object_default_value_1_default": "",
+                          "red_spec_env_record_create_mutable_binding": "i3"})
         self.assertEqual(Counter(sites.key(r) for r in defaults),
                          Counter(sites.key(r) for r in self.rows if r["function"] == "unsome_default_2"))
 
@@ -360,7 +383,7 @@ class Safety(unittest.TestCase):
         name = "red_spec_env_record_delete_binding_1_decl_indom"
         rows = [r for r in self.indexes["sites-local.csv"] + self.indexes["sites-conditional.csv"]
                 if r["constructor"] == name and r["slot"] == "result"]
-        self.assertEqual(Counter(r["assumptions"] for r in rows), {"g2": 4, "g1;g2;i1;i3": 1})
+        self.assertEqual(Counter(r["assumptions"] for r in rows), {"g2": 4, "g1;g2;i1": 1})
         self.assertFalse(any(r["slot"] == "result" for r in self.indexes["sites-open.csv"]))
         p, x, y, u, v = (sites.Expr(t, []) for t in ("p", "x", "y", "u", "v"))
         a = sites.Expr("x = u", [x, u], kind="=")

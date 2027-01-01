@@ -22,7 +22,8 @@ BRANDS = {
     "red_spec_call_bool_proto_value_of_not_bool": ("bool", "lit8", "prealloc_bool_proto_value_of_0"),
     "red_spec_call_number_proto_value_of_not_number": ("number", "lit11", "prealloc_number_proto_value_of_0"),
 }
-REPLACED = {"red_spec_function_apply_3", "red_spec_call_array_new_single_not_prim_number"}
+# red_spec_function_apply_3 has a total typed object-location witness.
+REPLACED = {"red_spec_call_array_new_single_not_prim_number"}
 
 
 def start(namespace, entry):

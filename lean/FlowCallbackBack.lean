@@ -60,7 +60,7 @@ theorem ready (r : Input) (i len : Nat) :
     Reflects m s (Callback.ready m r i len)
       (fun n h => Objects.ArrayCallback.ready (opsFor m s n) r i len h) (inflate m s) := by
   have ok (n : Nat) (h : Heap) : (opsFor m s n).callable h r.callback = callable m r.callback := rfl
-  rw [Callback.ready]
+  rw [Callback.ready,Algorithm.select]
   split
   · next yes =>
     cases hit : r.method.allocation len with
@@ -95,7 +95,8 @@ theorem ready (r : Input) (i len : Nat) :
 theorem prepare (r : Input) :
     Reflects m s (Callback.prepare m r)
       (fun n h => Objects.ArrayCallback.prepare (opsFor m s n) h r) (inflate m s) := by
-  unfold Callback.prepare Objects.ArrayCallback.prepare
+  rw [Callback.prepare_eq]
+  unfold Objects.ArrayCallback.prepare
   refine (box m s _).bind fun i => ?_
   refine (readAt m s i _).bind fun size => ?_
   refine (convert m s size).bind fun value => ?_
@@ -109,7 +110,7 @@ theorem read (i : Nat) (k : Key) :
 theorem probe (l : Loop) (k : Nat) :
     Reflects m s (l.probe m k)
       (fun n h => (inflate m s n l).probe h k) (fun _ => id) := by
-  delta Loop.probe Objects.ArrayCallback.Loop.probe Objects.ArraySearch.probe
+  delta Loop.probe Algorithm.probe Objects.ArrayCallback.Loop.probe Objects.ArraySearch.probe
   dsimp only [inflate, Objects.ArrayCallback.Loop.method, Loop.method]
   cases l.request.method.probe with
   | includes => exact read m s _ _
@@ -121,7 +122,7 @@ theorem probe (l : Loop) (k : Nat) :
 
 theorem store (l : Loop) (k : Nat) (x : Val) (p : Progress) :
     Reflects m s (l.store k x p) (fun n h => (inflate m s n l).store h k x p) (fun _ => id) := by
-  unfold Loop.store Objects.ArrayCallback.Loop.store
+  unfold Loop.store Algorithm.store Objects.ArrayCallback.Loop.store
   dsimp only [inflate]
   cases l.target with
   | none => intro _ _ _ impossible; cases impossible
@@ -130,7 +131,7 @@ theorem store (l : Loop) (k : Nat) (x : Val) (p : Progress) :
 theorem result (l : Loop) (p : Progress) (k : Nat) (x a : Val) :
     Reflects m s (l.result p k x a)
       (fun n h => (inflate m s n l).result h p k x a) (fun _ => id) := by
-  rw [Loop.result,← truth_same]
+  rw [Loop.result,Algorithm.result,← truth_same]
   delta Objects.ArrayCallback.Loop.result
   dsimp only [inflate,Objects.ArrayCallback.Loop.method,Loop.method]
   cases l.request.method with
@@ -144,7 +145,7 @@ theorem result (l : Loop) (p : Progress) (k : Nat) (x a : Val) :
 theorem present (l : Loop) (p : Progress) (k : Nat) (x : Val) :
     Reflects m s (l.present p k x)
       (fun n h => (inflate m s n l).present h p k x) (fun _ => id) := by
-  rw [Loop.present]
+  rw [Loop.present,Algorithm.present]
   delta Objects.ArrayCallback.Loop.present
   change Reflects _ _ _ (fun n h => match l.callFor p k x with
     | none => some (.normal (.more {p with accumulator := some x}),h)

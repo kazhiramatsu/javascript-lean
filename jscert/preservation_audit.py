@@ -76,6 +76,9 @@ MODULES = (
     "JPreservationBridgeSolo", "JPreservationBridgeSoloRead", "JPreservationBridgeSoloRun",
     "JPreservationBridgeSoloEffect", "JPreservationBridgeSoloInitial", "JPreservationBridgeSoloLink",
     "JPreservationBridgeFragments", "JPreservationBridgeSoloExamples", "JPreservationBridgeSoloUse",
+    "JPreservationPostLoop", "JPreservationPostDispatch", "JPreservationPostPending",
+    "JPreservationPostBody", "JPreservationPostTest", "JPreservationPostSchedule",
+    "JPreservationPostFinite", "JPreservationPostResult",
 )
 
 

@@ -66,7 +66,7 @@ theorem Supports.toObject (ok : Supports sys s m ops) (h : Heap) (v : Val) :
 theorem Supports.ready (ok : Supports sys s m ops)
     (h : Heap) (r : Input) (i n : Nat) :
     Match sys s h (Callback.ready m r i n) (Objects.ArrayCallback.ready ops r i n h) view := by
-  rw [Callback.ready,Objects.ArrayCallback.ready,ok.callable]
+  rw [Callback.ready,Algorithm.select,Objects.ArrayCallback.ready,ok.callable]
   split
   · cases r.method.allocation n with
     | none => exact .pure rfl
@@ -75,7 +75,7 @@ theorem Supports.ready (ok : Supports sys s m ops)
 
 theorem Supports.prepare (ok : Supports sys s m ops) (h : Heap) (r : Input) :
     Match sys s h (Callback.prepare m r) (Objects.ArrayCallback.prepare ops h r) view := by
-  rw [Callback.prepare,Objects.ArrayCallback.prepare]
+  rw [Callback.prepare_eq,Objects.ArrayCallback.prepare]
   refine (ok.toObject _ _).bind fun i t => ?_
   refine (ok.get _ _ _).bind fun size u => ?_
   refine (ok.convert _ _).bind fun measured v => ?_

@@ -16,6 +16,14 @@ inductive Tag where
   | stat_block_2
   | stat_if
   | stat_if_1
+  | stat_do_while
+  | stat_do_while_1
+  | stat_do_while_2
+  | stat_do_while_3
+  | stat_do_while_4
+  | stat_do_while_5
+  | stat_do_while_6
+  | stat_do_while_7
   | stat_while
   | stat_while_1
   | stat_while_2
@@ -38,6 +46,14 @@ def tag : String → Tag
   | "stat_block_2" => .stat_block_2
   | "stat_if" => .stat_if
   | "stat_if_1" => .stat_if_1
+  | "stat_do_while" => .stat_do_while
+  | "stat_do_while_1" => .stat_do_while_1
+  | "stat_do_while_2" => .stat_do_while_2
+  | "stat_do_while_3" => .stat_do_while_3
+  | "stat_do_while_4" => .stat_do_while_4
+  | "stat_do_while_5" => .stat_do_while_5
+  | "stat_do_while_6" => .stat_do_while_6
+  | "stat_do_while_7" => .stat_do_while_7
   | "stat_while" => .stat_while
   | "stat_while_1" => .stat_while_1
   | "stat_while_2" => .stat_while_2
@@ -93,6 +109,48 @@ inductive Layer (child : Judgment → Prop) :
       Layer child .stat_if_1 v0 v2 (F.stat_if_1_3 (F.vret_2 v1 (F.false_0)) v3 (F.Some_1 v4)) v5
   | red_stat_if_1_false_implicit (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_stat) :
       Layer child .stat_if_1 v0 v2 (F.stat_if_1_3 (F.vret_2 v1 (F.false_0)) v3 (F.None_0)) (F.out_ter_2 v1 (F.resvalue_empty_0))
+  | red_stat_do_while (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_stat) (v4 : E .t_expr) (v5 : E .t_out) :
+      child (.stat v0 v1 (F.stat_do_while_1_4 v2 v3 v4 (F.resvalue_empty_0)) v5) →
+      Layer child .stat_do_while v0 v1 (F.stat_do_while_3 v2 v3 v4) v5
+  | red_stat_do_while_1 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_stat) (v4 : E .t_expr) (v5 : E .t_resvalue) (v6 : E .t_out) (v7 : E .t_out) :
+      child (.stat v0 v1 v3 v6) →
+      child (.stat v0 v1 (F.stat_do_while_2_5 v2 v3 v4 v5 v6) v7) →
+      Layer child .stat_do_while_1 v0 v1 (F.stat_do_while_1_4 v2 v3 v4 v5) v7
+  | red_stat_do_while_2 (v0 : E .t_resvalue) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E (.seq .t_label)) (v5 : E .t_stat) (v6 : E .t_expr) (v7 : E .t_resvalue) (v8 : E .t_res) (v9 : E .t_out) :
+      (v0 = (choose ((F.res_value_1 v8) = (F.resvalue_empty_0)) v7 (F.res_value_1 v8))) →
+      child (.stat v2 v3 (F.stat_do_while_3_5 v4 v5 v6 v0 v8) v9) →
+      Layer child .stat_do_while_2 v1 v3 (F.stat_do_while_2_5 v4 v5 v6 v7 (F.out_ter_2 v2 v8)) v9
+  | red_stat_do_while_3_continue (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_stat) (v4 : E .t_expr) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
+      (((F.res_type_1 v6) = (F.restype_continue_0)) ∧ (holds (F.res_label_in_2 v6 v2))) →
+      child (.stat v0 v1 (F.stat_do_while_6_4 v2 v3 v4 v5) v7) →
+      Layer child .stat_do_while_3 v0 v1 (F.stat_do_while_3_5 v2 v3 v4 v5 v6) v7
+  | red_stat_do_while_3_not_continue (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_stat) (v4 : E .t_expr) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
+      (¬ (((F.res_type_1 v6) = (F.restype_continue_0)) ∧ (holds (F.res_label_in_2 v6 v2)))) →
+      child (.stat v0 v1 (F.stat_do_while_4_5 v2 v3 v4 v5 v6) v7) →
+      Layer child .stat_do_while_3 v0 v1 (F.stat_do_while_3_5 v2 v3 v4 v5 v6) v7
+  | red_stat_do_while_4_break (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_stat) (v4 : E .t_expr) (v5 : E .t_resvalue) (v6 : E .t_res) :
+      (((F.res_type_1 v6) = (F.restype_break_0)) ∧ (holds (F.res_label_in_2 v6 v2))) →
+      Layer child .stat_do_while_4 v0 v1 (F.stat_do_while_4_5 v2 v3 v4 v5 v6) (F.out_ter_2 v0 v5)
+  | red_stat_do_while_4_not_break (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_stat) (v4 : E .t_expr) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
+      (¬ (((F.res_type_1 v6) = (F.restype_break_0)) ∧ (holds (F.res_label_in_2 v6 v2)))) →
+      child (.stat v0 v1 (F.stat_do_while_5_5 v2 v3 v4 v5 v6) v7) →
+      Layer child .stat_do_while_4 v0 v1 (F.stat_do_while_4_5 v2 v3 v4 v5 v6) v7
+  | red_stat_do_while_5_abort (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_stat) (v4 : E .t_expr) (v5 : E .t_resvalue) (v6 : E .t_res) :
+      ((F.res_type_1 v6) ≠ (F.restype_normal_0)) →
+      Layer child .stat_do_while_5 v0 v1 (F.stat_do_while_5_5 v2 v3 v4 v5 v6) (F.out_ter_2 v0 v6)
+  | red_stat_do_while_5_normal (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_stat) (v4 : E .t_expr) (v5 : E .t_resvalue) (v6 : E .t_res) (v7 : E .t_out) :
+      ((F.res_type_1 v6) = (F.restype_normal_0)) →
+      child (.stat v0 v1 (F.stat_do_while_6_4 v2 v3 v4 v5) v7) →
+      Layer child .stat_do_while_5 v0 v1 (F.stat_do_while_5_5 v2 v3 v4 v5 v6) v7
+  | red_stat_do_while_6 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_stat) (v4 : E .t_expr) (v5 : E .t_resvalue) (v6 : E (.reply .t_value)) (v7 : E .t_out) :
+      child (.spec v0 v1 (F.spec_expr_get_value_conv_2 (F.spec_to_boolean_0) v4) v6) →
+      child (.stat v0 v1 (F.stat_do_while_7_5 v2 v3 v4 v5 v6) v7) →
+      Layer child .stat_do_while_6 v0 v1 (F.stat_do_while_6_4 v2 v3 v4 v5) v7
+  | red_stat_do_while_7_false (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_stat) (v5 : E .t_expr) (v6 : E .t_resvalue) :
+      Layer child .stat_do_while_7 v0 v2 (F.stat_do_while_7_5 v3 v4 v5 v6 (F.vret_2 v1 (F.false_0))) (F.out_ter_2 v1 v6)
+  | red_stat_do_while_7_true (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_label)) (v4 : E .t_stat) (v5 : E .t_expr) (v6 : E .t_resvalue) (v7 : E .t_out) :
+      child (.stat v1 v2 (F.stat_do_while_1_4 v3 v4 v5 v6) v7) →
+      Layer child .stat_do_while_7 v0 v2 (F.stat_do_while_7_5 v3 v4 v5 v6 (F.vret_2 v1 (F.true_0))) v7
   | red_stat_while (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_label)) (v3 : E .t_expr) (v4 : E .t_stat) (v5 : E .t_out) :
       child (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 (F.resvalue_empty_0)) v5) →
       Layer child .stat_while v0 v1 (F.stat_while_3 v2 v3 v4) v5
@@ -258,29 +316,29 @@ private theorem family01 (h : Execution.Family01 cfg (.stat s c e o) xs)
   | red_stat_if_1_false_implicit v0 v1 v2 v3 =>
     exact listed (k := "stat_if_1") [(F.vret_2 v1 (F.false_0)).val, v3.val, (F.None_0).val] r933 rfl (.red_stat_if_1_false_implicit s v1 c v3)
   | red_stat_do_while v0 v1 v2 v3 v4 v5 =>
-    exact listed (k := "stat_do_while") [v2.val, v3.val, v4.val] r910 rfl .untracked
+    exact listed (k := "stat_do_while") [v2.val, v3.val, v4.val] r910 rfl (.red_stat_do_while s c v2 v3 v4 o (first children))
   | red_stat_do_while_1 v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_do_while_1") [v2.val, v3.val, v4.val, v5.val] r911 rfl .untracked
+    exact listed (k := "stat_do_while_1") [v2.val, v3.val, v4.val, v5.val] r911 rfl (.red_stat_do_while_1 s c v2 v3 v4 v5 v6 o (first children) (second children))
   | red_stat_do_while_2 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 =>
-    exact listed (k := "stat_do_while_2") [v4.val, v5.val, v6.val, v7.val, (F.out_ter_2 v2 v8).val] r912 rfl .untracked
+    exact listed (k := "stat_do_while_2") [v4.val, v5.val, v6.val, v7.val, (F.out_ter_2 v2 v8).val] r912 rfl (.red_stat_do_while_2 v0 s v2 c v4 v5 v6 v7 v8 o h0 (first children))
   | red_stat_do_while_3_continue v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
-    exact listed (k := "stat_do_while_3") [v2.val, v3.val, v4.val, v5.val, v6.val] r913 rfl .untracked
+    exact listed (k := "stat_do_while_3") [v2.val, v3.val, v4.val, v5.val, v6.val] r913 rfl (.red_stat_do_while_3_continue s c v2 v3 v4 v5 v6 o h0 (first children))
   | red_stat_do_while_3_not_continue v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
-    exact listed (k := "stat_do_while_3") [v2.val, v3.val, v4.val, v5.val, v6.val] r913 rfl .untracked
+    exact listed (k := "stat_do_while_3") [v2.val, v3.val, v4.val, v5.val, v6.val] r913 rfl (.red_stat_do_while_3_not_continue s c v2 v3 v4 v5 v6 o h0 (first children))
   | red_stat_do_while_4_break v0 v1 v2 v3 v4 v5 v6 h0 =>
-    exact listed (k := "stat_do_while_4") [v2.val, v3.val, v4.val, v5.val, v6.val] r914 rfl .untracked
+    exact listed (k := "stat_do_while_4") [v2.val, v3.val, v4.val, v5.val, v6.val] r914 rfl (.red_stat_do_while_4_break s c v2 v3 v4 v5 v6 h0)
   | red_stat_do_while_4_not_break v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
-    exact listed (k := "stat_do_while_4") [v2.val, v3.val, v4.val, v5.val, v6.val] r914 rfl .untracked
+    exact listed (k := "stat_do_while_4") [v2.val, v3.val, v4.val, v5.val, v6.val] r914 rfl (.red_stat_do_while_4_not_break s c v2 v3 v4 v5 v6 o h0 (first children))
   | red_stat_do_while_5_abort v0 v1 v2 v3 v4 v5 v6 h0 =>
-    exact listed (k := "stat_do_while_5") [v2.val, v3.val, v4.val, v5.val, v6.val] r915 rfl .untracked
+    exact listed (k := "stat_do_while_5") [v2.val, v3.val, v4.val, v5.val, v6.val] r915 rfl (.red_stat_do_while_5_abort s c v2 v3 v4 v5 v6 h0)
   | red_stat_do_while_5_normal v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
-    exact listed (k := "stat_do_while_5") [v2.val, v3.val, v4.val, v5.val, v6.val] r915 rfl .untracked
+    exact listed (k := "stat_do_while_5") [v2.val, v3.val, v4.val, v5.val, v6.val] r915 rfl (.red_stat_do_while_5_normal s c v2 v3 v4 v5 v6 o h0 (first children))
   | red_stat_do_while_6 v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_do_while_6") [v2.val, v3.val, v4.val, v5.val] r916 rfl .untracked
+    exact listed (k := "stat_do_while_6") [v2.val, v3.val, v4.val, v5.val] r916 rfl (.red_stat_do_while_6 s c v2 v3 v4 v5 v6 o (first children) (second children))
   | red_stat_do_while_7_false v0 v1 v2 v3 v4 v5 v6 =>
-    exact listed (k := "stat_do_while_7") [v3.val, v4.val, v5.val, v6.val, (F.vret_2 v1 (F.false_0)).val] r917 rfl .untracked
+    exact listed (k := "stat_do_while_7") [v3.val, v4.val, v5.val, v6.val, (F.vret_2 v1 (F.false_0)).val] r917 rfl (.red_stat_do_while_7_false s v1 c v3 v4 v5 v6)
   | red_stat_do_while_7_true v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_do_while_7") [v3.val, v4.val, v5.val, v6.val, (F.vret_2 v1 (F.true_0)).val] r917 rfl .untracked
+    exact listed (k := "stat_do_while_7") [v3.val, v4.val, v5.val, v6.val, (F.vret_2 v1 (F.true_0)).val] r917 rfl (.red_stat_do_while_7_true s v1 c v3 v4 v5 v6 o (first children))
   | red_stat_while v0 v1 v2 v3 v4 v5 =>
     exact listed (k := "stat_while") [v2.val, v3.val, v4.val] r974 rfl (.red_stat_while s c v2 v3 v4 o (first children))
   | red_stat_while_1 v0 v1 v2 v3 v4 v5 v6 v7 =>

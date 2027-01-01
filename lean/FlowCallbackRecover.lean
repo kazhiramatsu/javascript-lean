@@ -119,7 +119,7 @@ theorem scan (ran : Runs (system m) (l.scan m pr pos count) {s with heap := h} (
   | zero =>
     have base : Runs (system m) (.done (exit id (l.finish pr))) {s with heap := h}
         (exit id res) t := by
-      rw [Loop.scan] at ran
+      rw [Loop.scan_zero] at ran
       cases e : l.finish pr <;> rw [e] at ran <;> exact ran
     obtain ⟨eq,rfl⟩ := Runs.done_iff.mp base
     cases injective eq
@@ -130,7 +130,7 @@ theorem scan (ran : Runs (system m) (l.scan m pr pos count) {s with heap := h} (
     have inside : pos < l.length := by
       rw [← window]
       exact Nat.lt_succ_of_le (Nat.le_add_right _ _)
-    rw [Loop.scan] at ran
+    rw [Loop.scan_succ] at ran
     obtain ⟨c,u,first,rest⟩ := separate (f := next l m pos count) ran
     obtain ⟨same,ev,a,step⟩ := tick first
     cases transition : nextStep c with

@@ -115,6 +115,7 @@ const MODEL: &[Module] = embedded!(
     FlowScope,
     FlowSource,
     ObjectArrayCallbackStep,
+    FlowCallbackProgram,
     FlowCallback,
     FlowExecute,
     FlowLaws,

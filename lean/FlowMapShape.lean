@@ -113,12 +113,12 @@ theorem Source.prepared (src : Source m s.heap i n xs)
       s (.ok (loop i fn s.heap.nodes.length n)) {s with heap := ArrayStore.fresh m s.heap n} := by
   have size : Runs sys (Callback.convert (num n)) s
       (.ok (Objects.ArraySearch.truncate (.ofNat n))) s := .done
-  rw [Callback.prepare]
+  rw [Callback.prepare_eq]
   apply Runs.thenDo (a := i) (u := s) .done
   apply Runs.thenDo (src.length.read src.ordinary)
   apply Runs.thenDo size
   rw [Objects.ArraySearch.length_nat (Nat.le_trans src.small (by decide))]
-  rw [Callback.ready]
+  rw [Callback.ready,Callback.Algorithm.select]
   have yes : Callback.callable m (Callback.request .map (.object i) [.object fn]).callback = true := f
   rw [ite_eq_left yes]
   dsimp only [Callback.request,Objects.ArrayCallback.Method.allocation]

@@ -56,7 +56,8 @@ export function sync(write = false) {
       "ObjectMethod.parse", "Transfer.perform", "Transfer.assign", "Defs.toFields",
       "Defs.one", "Defs.many", "Defs.descriptor", "Defs.descriptors",
       "Module.initialHeap", "Module.callableAt", "Module.nativeAt", "isArray",
-      "ArrayStore.modify", "ArrayStore.fresh", "Callback.execute", "Callback.opsFor"]
+      "ArrayStore.modify", "ArrayStore.fresh", "Callback.execute", "Callback.opsFor",
+      "Callback.Algorithm.execute", "Callback.active"]
       .map(n => "JsProof.Flow." + n),
     ...declarations(units),
   ];

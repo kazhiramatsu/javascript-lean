@@ -168,6 +168,14 @@ import JPreservationBridgeSoloLink
 import JPreservationBridgeFragments
 import JPreservationBridgeSoloExamples
 import JPreservationBridgeSoloUse
+import JPreservationPostLoop
+import JPreservationPostDispatch
+import JPreservationPostPending
+import JPreservationPostBody
+import JPreservationPostTest
+import JPreservationPostSchedule
+import JPreservationPostFinite
+import JPreservationPostResult
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1309,3 +1317,43 @@ import JPreservationBridgeSoloUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.combined_results
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.replay_all
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.slot_difference
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.source
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.typed
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.at_body
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.at_test
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.clean
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.pending_caught
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.choose_eq
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.finish_expand
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.finish.map
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.dispatched
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.dispatch_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.bypass_mode
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.pending_at
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.pending_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.start_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.step_at
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.step_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.test_at
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.test_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.guard_false
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.guard_at
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.guard_true
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.iteration_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.suffix_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.tail_agrees
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.Schedule.positive
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.Schedule.closed
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.Schedule.runs_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.Schedule.effect
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.Schedule.count_unique
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.Schedule.unique
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.descend
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.schedule_at
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.tails_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.finite_iff
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.no_run
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.repeating
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.once
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.stopped
+#print axioms JsProof.JSCert.Typed.Invariant.PostLoop.escape

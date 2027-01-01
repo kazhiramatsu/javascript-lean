@@ -40,7 +40,7 @@ theorem Position.called {f : Objects.ArrayCallback.Invocation}
     | some x =>
       change l.callFor p a.index x = some f at called
       change Runs _ (l.present p a.index x) _ _ _ at ran
-      rw [Loop.present,called] at ran
+      rw [Loop.present,Algorithm.present,called] at ran
       obtain ⟨answer,after,hit,_⟩ := Runs.bind_iff.mp ran
       rw [found] at read
       exact ⟨_,_,_,read,hit⟩

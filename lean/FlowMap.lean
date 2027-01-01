@@ -52,7 +52,7 @@ theorem Pointwise.scan (f : Pointwise sys i fn n xs ys) (src : Source m h i n xs
       next (by rw [Nat.succ_add]; exact atEnd)
     have index : (loop i fn h.nodes.length n).index k = k := Nat.zero_add _
     refine ⟨t,?_,valid⟩
-    rw [Callback.Loop.scan,index]
+    rw [Callback.Loop.scan_succ,index]
     exact step.thenDo tail
 
 theorem Pointwise.map (f : Pointwise sys i fn n xs ys) (src : Source m s.heap i n xs)
