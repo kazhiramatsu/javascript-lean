@@ -10,6 +10,7 @@ import sites_proofs as sites
 import sites_repair
 import sites_visible
 import sites_plain
+import sites_reach
 import sites_arguments
 import sites_dispatch
 import sites_composition
@@ -196,6 +197,50 @@ class Safety(unittest.TestCase):
             self.assertEqual(where, "disabled" if visible["result"] == "disabled" else "result")
             self.assertLessEqual(set(filter(None, deps.split("+"))), available)
         self.assertEqual(slots, 3060)
+
+    def test_store_coverage_and_order(self):
+        rows = self.indexes[sites_reach.TABLE]
+        self.assertEqual(Counter(r["kind"] for r in rows),
+                         {"forward": 713, "return": 219, "abort": 4, "disabled": 2})
+        self.assertEqual(sum(int(r["inputs"]) for r in rows), 1020)
+        self.assertEqual(sum("allocation" in r["steps"].split(";") for r in rows), 19)
+        self.assertEqual({r["constructor"] for r in rows if "object_write_3" in r["steps"].split(";")},
+                         {"red_spec_arguments_object_map_8_cons", "red_spec_call_object_object_create_2",
+                          "red_spec_call_object_prevent_extensions_object"})
+        for r, plain in zip(rows, self.indexes[sites_plain.TABLE], strict=True):
+            for key in ("family", "constructor", "source_order", "revised_order"):
+                self.assertEqual(r[key], plain[key])
+            self.assertEqual(r["proof"], sites_reach.NS + ".transfer" + r["family"])
+            available = {"entry", "origin"}
+            evidence = iter(r["sources"].split(";"))
+            count = 0
+            for label in filter(None, r["revised_order"].split(";")):
+                if label.startswith("d"):
+                    count += 1
+                    i = label[1:]
+                    available.add("before" + i)
+                    key, deps = next(evidence).split("=")
+                    self.assertEqual(key, "input" + i)
+                    self.assertLessEqual(set(filter(None, deps.split("+"))), available)
+                    available.add("clean" + i)
+                available.add(label)
+            self.assertEqual(count, int(r["inputs"]))
+            key, deps = next(evidence).split("=")
+            self.assertEqual(key, "disabled" if r["kind"] == "disabled" else "answer")
+            self.assertIsNone(next(evidence, None))
+            self.assertLessEqual(set(filter(None, deps.split("+"))), available | {"result"})
+
+    def test_store_rejects_late_answers_and_unjustified_updates(self):
+        plan = sites_reach.Plan(sites, "probe", type("Facts", (), {"leaves": {}}), {}, {})
+        plan.allowed.add("before4")
+        plan.trace("input4", "p4.1.2.2")
+        self.assertEqual(plan.sources, ["input4=before4"])
+        for term in ("result", "d4", "gextra1", "p4.2.1", "p4.2.2", "p5.1"):
+            with self.assertRaises(ValueError):
+                plan.trace("input4", term)
+        arbitrary = sites.Expr("op", [sites.Expr(v, []) for v in ("s", "l", "val")], "object_write_3")
+        with self.assertRaisesRegex(ValueError, "unjustified object update"):
+            plan.state(arbitrary)
 
     def test_plain_box_needs_the_canonical_guard(self):
         rows = {r["constructor"]: r for r in self.indexes[sites_plain.TABLE]}

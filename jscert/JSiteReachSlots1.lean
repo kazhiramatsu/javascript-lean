@@ -1,0 +1,110 @@
+import JSiteReachControl
+
+namespace JsProof.JSCert.Typed.Reach
+open Concrete Total
+set_option maxRecDepth 18000
+set_option maxHeartbeats 125000
+set_option backward.match.sparseCases false
+set_option Elab.async false
+
+theorem marker505 : Index "spec_arguments_object_map_2" none [] := by decide +kernel
+theorem marker506 : Index "spec_arguments_object_map_3" (some ("spec_arguments_object_map_3",8,false)) [] := by decide +kernel
+theorem marker507 : Index "spec_arguments_object_map_4" none [] := by decide +kernel
+theorem marker508 : Index "spec_arguments_object_map_5" (some ("spec_arguments_object_map_5",9,false)) [] := by decide +kernel
+theorem marker509 : Index "spec_arguments_object_map_6" (some ("spec_arguments_object_map_6",9,false)) [] := by decide +kernel
+theorem marker510 : Index "spec_arguments_object_map_7" (some ("spec_arguments_object_map_7",8,false)) [] := by decide +kernel
+theorem marker511 : Index "spec_arguments_object_map_8" none [] := by decide +kernel
+theorem marker512 : Index "spec_binding_inst" none [] := by decide +kernel
+theorem marker513 : Index "spec_binding_inst_1" none [] := by decide +kernel
+theorem marker514 : Index "spec_binding_inst_2" (some ("spec_binding_inst_2",6,false)) [] := by decide +kernel
+theorem marker515 : Index "spec_binding_inst_3" none [] := by decide +kernel
+theorem marker516 : Index "spec_binding_inst_4" (some ("spec_binding_inst_4",7,false)) [] := by decide +kernel
+theorem marker517 : Index "spec_binding_inst_5" none [] := by decide +kernel
+theorem marker518 : Index "spec_binding_inst_6" (some ("spec_binding_inst_6",7,false)) [] := by decide +kernel
+theorem marker519 : Index "spec_binding_inst_7" (some ("spec_binding_inst_7",3,false)) [] := by decide +kernel
+theorem marker520 : Index "spec_binding_inst_8" none [] := by decide +kernel
+theorem marker521 : Index "spec_binding_inst_arg_obj" none [] := by decide +kernel
+theorem marker522 : Index "spec_binding_inst_arg_obj_1" (some ("spec_binding_inst_arg_obj_1",2,false)) [] := by decide +kernel
+theorem marker523 : Index "spec_binding_inst_arg_obj_2" (some ("spec_binding_inst_arg_obj_2",2,false)) [] := by decide +kernel
+theorem marker524 : Index "spec_binding_inst_formal_params" none [] := by decide +kernel
+theorem marker525 : Index "spec_binding_inst_formal_params_1" (some ("spec_binding_inst_formal_params_1",6,false)) [] := by decide +kernel
+theorem marker526 : Index "spec_binding_inst_formal_params_2" (some ("spec_binding_inst_formal_params_2",6,false)) [] := by decide +kernel
+theorem marker527 : Index "spec_binding_inst_formal_params_3" none [] := by decide +kernel
+theorem marker528 : Index "spec_binding_inst_formal_params_4" (some ("spec_binding_inst_formal_params_4",4,false)) [] := by decide +kernel
+theorem marker529 : Index "spec_binding_inst_function_decls" none [] := by decide +kernel
+theorem marker530 : Index "spec_binding_inst_function_decls_1" (some ("spec_binding_inst_function_decls_1",5,false)) [] := by decide +kernel
+theorem marker531 : Index "spec_binding_inst_function_decls_2" (some ("spec_binding_inst_function_decls_2",6,false)) [] := by decide +kernel
+theorem marker532 : Index "spec_binding_inst_function_decls_3" (some ("spec_binding_inst_function_decls_3",5,true)) [] := by decide +kernel
+theorem marker533 : Index "spec_binding_inst_function_decls_3a" none [] := by decide +kernel
+theorem marker534 : Index "spec_binding_inst_function_decls_4" (some ("spec_binding_inst_function_decls_4",6,false)) [] := by decide +kernel
+theorem marker535 : Index "spec_binding_inst_function_decls_5" none [] := by decide +kernel
+theorem marker536 : Index "spec_binding_inst_function_decls_6" (some ("spec_binding_inst_function_decls_6",4,false)) [] := by decide +kernel
+theorem marker537 : Index "spec_binding_inst_var_decls" none [] := by decide +kernel
+theorem marker538 : Index "spec_binding_inst_var_decls_1" (some ("spec_binding_inst_var_decls_1",5,false)) [] := by decide +kernel
+theorem marker539 : Index "spec_binding_inst_var_decls_2" (some ("spec_binding_inst_var_decls_2",4,false)) [] := by decide +kernel
+theorem marker540 : Index "spec_build_error" none [] := by decide +kernel
+theorem marker541 : Index "spec_build_error_1" none [] := by decide +kernel
+theorem marker542 : Index "spec_build_error_2" (some ("spec_build_error_2",1,false)) [] := by decide +kernel
+theorem marker543 : Index "spec_call" none [] := by decide +kernel
+theorem marker544 : Index "spec_call_1" none [] := by decide +kernel
+theorem marker545 : Index "spec_call_array_is_array_1" none [] := by decide +kernel
+theorem marker546 : Index "spec_call_array_is_array_2_3" none [] := by decide +kernel
+theorem marker547 : Index "spec_call_array_new_1" none [] := by decide +kernel
+theorem marker548 : Index "spec_call_array_new_2" none [] := by decide +kernel
+theorem marker549 : Index "spec_call_array_new_3" none [] := by decide +kernel
+theorem marker550 : Index "spec_call_array_new_single_1" none [] := by decide +kernel
+theorem marker551 : Index "spec_call_array_new_single_2" none [] := by decide +kernel
+theorem marker552 : Index "spec_call_array_new_single_3" (some ("spec_call_array_new_single_3",2,true)) [] := by decide +kernel
+theorem marker553 : Index "spec_call_array_new_single_4" none [] := by decide +kernel
+theorem marker554 : Index "spec_call_array_proto_join" (some ("spec_call_array_proto_join",0,false)) [] := by decide +kernel
+theorem marker555 : Index "spec_call_array_proto_join_1" (some ("spec_call_array_proto_join_1",1,false)) [] := by decide +kernel
+theorem marker556 : Index "spec_call_array_proto_join_2" (some ("spec_call_array_proto_join_2",1,true)) [] := by decide +kernel
+theorem marker557 : Index "spec_call_array_proto_join_3" none [] := by decide +kernel
+theorem marker558 : Index "spec_call_array_proto_join_4" (some ("spec_call_array_proto_join_4",2,false)) [] := by decide +kernel
+theorem marker559 : Index "spec_call_array_proto_join_5" (some ("spec_call_array_proto_join_5",3,true)) [] := by decide +kernel
+theorem marker560 : Index "spec_call_array_proto_join_elements" none [] := by decide +kernel
+theorem marker561 : Index "spec_call_array_proto_join_elements_1" none [] := by decide +kernel
+theorem marker562 : Index "spec_call_array_proto_join_elements_2" (some ("spec_call_array_proto_join_elements_2",5,true)) [] := by decide +kernel
+theorem marker563 : Index "spec_call_array_proto_join_vtsfj" none [] := by decide +kernel
+theorem marker564 : Index "spec_call_array_proto_join_vtsfj_1" (some ("spec_call_array_proto_join_vtsfj_1",1,false)) [] := by decide +kernel
+theorem marker565 : Index "spec_call_array_proto_join_vtsfj_2" (some ("spec_call_array_proto_join_vtsfj_2",1,false)) [] := by decide +kernel
+theorem marker566 : Index "spec_call_array_proto_join_vtsfj_3" (some ("spec_call_array_proto_join_vtsfj_3",0,false)) [] := by decide +kernel
+theorem marker567 : Index "spec_call_array_proto_pop_1" (some ("spec_call_array_proto_pop_1",0,false)) [] := by decide +kernel
+theorem marker568 : Index "spec_call_array_proto_pop_2" (some ("spec_call_array_proto_pop_2",1,false)) [] := by decide +kernel
+theorem marker569 : Index "spec_call_array_proto_pop_3" (some ("spec_call_array_proto_pop_3",1,true)) [] := by decide +kernel
+theorem marker570 : Index "spec_call_array_proto_pop_3_empty_1" none [] := by decide +kernel
+theorem marker571 : Index "spec_call_array_proto_pop_3_empty_2" (some ("spec_call_array_proto_pop_3_empty_2",0,false)) [] := by decide +kernel
+theorem marker572 : Index "spec_call_array_proto_pop_3_nonempty_1" none [] := by decide +kernel
+theorem marker573 : Index "spec_call_array_proto_pop_3_nonempty_2" (some ("spec_call_array_proto_pop_3_nonempty_2",1,false)) [] := by decide +kernel
+theorem marker574 : Index "spec_call_array_proto_pop_3_nonempty_3" (some ("spec_call_array_proto_pop_3_nonempty_3",2,false)) [] := by decide +kernel
+theorem marker575 : Index "spec_call_array_proto_pop_3_nonempty_4" (some ("spec_call_array_proto_pop_3_nonempty_4",3,false)) [] := by decide +kernel
+theorem marker576 : Index "spec_call_array_proto_pop_3_nonempty_5" (some ("spec_call_array_proto_pop_3_nonempty_5",1,false)) [] := by decide +kernel
+theorem marker577 : Index "spec_call_array_proto_push_1" (some ("spec_call_array_proto_push_1",0,false)) [] := by decide +kernel
+theorem marker578 : Index "spec_call_array_proto_push_2" (some ("spec_call_array_proto_push_2",2,false)) [] := by decide +kernel
+theorem marker579 : Index "spec_call_array_proto_push_3" (some ("spec_call_array_proto_push_3",2,true)) [] := by decide +kernel
+theorem marker580 : Index "spec_call_array_proto_push_4" none [] := by decide +kernel
+theorem marker581 : Index "spec_call_array_proto_push_4_nonempty_1" none [] := by decide +kernel
+theorem marker582 : Index "spec_call_array_proto_push_4_nonempty_2" (some ("spec_call_array_proto_push_4_nonempty_2",4,false)) [] := by decide +kernel
+theorem marker583 : Index "spec_call_array_proto_push_4_nonempty_3" (some ("spec_call_array_proto_push_4_nonempty_3",4,false)) [] := by decide +kernel
+theorem marker584 : Index "spec_call_array_proto_push_5" none [] := by decide +kernel
+theorem marker585 : Index "spec_call_array_proto_push_6" (some ("spec_call_array_proto_push_6",1,false)) [] := by decide +kernel
+theorem marker586 : Index "spec_call_array_proto_to_string" (some ("spec_call_array_proto_to_string",0,false)) [] := by decide +kernel
+theorem marker587 : Index "spec_call_array_proto_to_string_1" (some ("spec_call_array_proto_to_string_1",1,false)) [] := by decide +kernel
+theorem marker588 : Index "spec_call_default" none [] := by decide +kernel
+theorem marker589 : Index "spec_call_default_1" none [] := by decide +kernel
+theorem marker590 : Index "spec_call_default_2" none [] := by decide +kernel
+theorem marker591 : Index "spec_call_default_3" (some ("spec_call_default_3",0,false)) [] := by decide +kernel
+theorem marker592 : Index "spec_call_error_proto_to_string_1" none [] := by decide +kernel
+theorem marker593 : Index "spec_call_error_proto_to_string_2" (some ("spec_call_error_proto_to_string_2",1,false)) [] := by decide +kernel
+theorem marker594 : Index "spec_call_error_proto_to_string_3" (some ("spec_call_error_proto_to_string_3",1,false)) [] := by decide +kernel
+theorem marker595 : Index "spec_call_error_proto_to_string_4" (some ("spec_call_error_proto_to_string_4",2,false)) [] := by decide +kernel
+theorem marker596 : Index "spec_call_error_proto_to_string_5" (some ("spec_call_error_proto_to_string_5",2,false)) [] := by decide +kernel
+theorem marker597 : Index "spec_call_error_proto_to_string_6" (some ("spec_call_error_proto_to_string_6",2,false)) [] := by decide +kernel
+theorem marker598 : Index "spec_call_global_eval" none [] := by decide +kernel
+theorem marker599 : Index "spec_call_global_eval_1" none [] := by decide +kernel
+theorem marker600 : Index "spec_call_global_eval_2" none [] := by decide +kernel
+theorem marker601 : Index "spec_call_global_eval_3" (some ("spec_call_global_eval_3",0,false)) [] := by decide +kernel
+theorem marker602 : Index "spec_call_global_is_finite_1" (some ("spec_call_global_is_finite_1",0,false)) [] := by decide +kernel
+theorem marker603 : Index "spec_call_global_is_nan_1" (some ("spec_call_global_is_nan_1",0,false)) [] := by decide +kernel
+theorem marker604 : Index "spec_call_object_call_1" none [] := by decide +kernel
+end JsProof.JSCert.Typed.Reach

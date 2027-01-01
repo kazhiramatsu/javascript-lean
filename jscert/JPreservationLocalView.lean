@@ -38,6 +38,8 @@ inductive Stage where
   | spec_entering_eval_code
   | spec_entering_eval_code_1
   | spec_entering_eval_code_2
+  | spec_call_global_eval
+  | spec_call_global_eval_1
   | spec_call_global_eval_2
   | spec_call_global_eval_3
 
@@ -68,6 +70,8 @@ def stage : String → Stage
   | "spec_entering_eval_code" => .spec_entering_eval_code
   | "spec_entering_eval_code_1" => .spec_entering_eval_code_1
   | "spec_entering_eval_code_2" => .spec_entering_eval_code_2
+  | "spec_call_global_eval" => .spec_call_global_eval
+  | "spec_call_global_eval_1" => .spec_call_global_eval_1
   | "spec_call_global_eval_2" => .spec_call_global_eval_2
   | "spec_call_global_eval_3" => .spec_call_global_eval_3
   | _ => .other
@@ -208,6 +212,23 @@ inductive Step (cfg : Input) : Stage → Judgment → Prop where
   | red_spec_binding_inst_var_decls_2 (v0 : E .t_env_loc) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E (.seq .t_string)) (v5 : E .t_bool) (v6 : E .t_bool) (v7 : E .t_out) :
       Execution.Derives cfg (.expr v2 v3 (F.spec_binding_inst_var_decls_4 v0 v4 v5 v6) v7) →
       Step cfg .spec_binding_inst_var_decls_2 (.expr v1 v3 (F.spec_binding_inst_var_decls_2_5 v0 v4 v5 v6 (F.out_void_1 v2)) v7)
+  | red_spec_call_global_eval (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_bool) (v3 : E (.seq .t_value)) (v4 : E .t_value) (v5 : E .t_out) :
+      (holds (F.arguments_from_2 v3 (F.sym47 v4 (F.nil_0)))) →
+      Execution.Derives cfg (.expr v0 v1 (F.spec_call_global_eval_1_2 v2 v4) v5) →
+      Step cfg .spec_call_global_eval (.expr v0 v1 (F.spec_call_global_eval_2 v2 v3) v5)
+  | red_spec_call_global_eval_1_not_string (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_bool) (v3 : E .t_value) :
+      ((F.type_of_1 v3) ≠ (F.type_string_0)) →
+      Step cfg .spec_call_global_eval_1 (.expr v0 v1 (F.spec_call_global_eval_1_2 v2 v3) (F.out_ter_2 v0 v3))
+  | red_spec_call_global_eval_1_string_not_parse (v0 : E .t_string) (v1 : E .t_bool) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_bool) (v5 : E .t_out) :
+      (parseEntry cfg v0.val v1.val = some none) →
+      (Execution.validEvalFlag v4 v3 v1) →
+      Execution.Derives cfg (.expr v2 v3 (F.spec_error_1 (F.native_error_syntax_0)) v5) →
+      Step cfg .spec_call_global_eval_1 (.expr v2 v3 (F.spec_call_global_eval_1_2 v4 v0) v5)
+  | red_spec_call_global_eval_1_string_parse (v0 : E .t_string) (v1 : E .t_bool) (v2 : E .t_prog) (v3 : E .t_state) (v4 : E .t_execution_ctx) (v5 : E .t_bool) (v6 : E .t_out) :
+      (parses cfg v0 v1 v2) →
+      (Execution.validEvalFlag v5 v4 v1) →
+      Execution.Derives cfg (.expr v3 v4 (F.spec_entering_eval_code_3 v5 (F.funcbody_intro_2 v2 v0) (F.spec_call_global_eval_2_1 v2)) v6) →
+      Step cfg .spec_call_global_eval_1 (.expr v3 v4 (F.spec_call_global_eval_1_2 v5 v0) v6)
   | red_spec_call_global_eval_2 (v0 : E .t_out) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_prog) (v4 : E .t_out) :
       Execution.Derives cfg (.prog v1 v2 v3 v0) →
       Execution.Derives cfg (.expr v1 v2 (F.spec_call_global_eval_3_1 v0) v4) →
@@ -632,14 +653,14 @@ theorem family23 {cfg : Input} {g xs k args} (rule : Execution.Family23 cfg g xs
     exact project (b := "spec_from_descriptor_6") [_, _] r735 rfl code .omitted
   | red_spec_call_throw_type_error  =>
     exact project (b := "spec_call_prealloc") [_, _, _] r655 rfl code .omitted
-  | red_spec_call_global_eval  =>
-    exact project (b := "spec_call_global_eval") [_, _] r598 rfl code .omitted
-  | red_spec_call_global_eval_1_not_string  =>
-    exact project (b := "spec_call_global_eval_1") [_, _] r599 rfl code .omitted
-  | red_spec_call_global_eval_1_string_not_parse  =>
-    exact project (b := "spec_call_global_eval_1") [_, _] r599 rfl code .omitted
-  | red_spec_call_global_eval_1_string_parse  =>
-    exact project (b := "spec_call_global_eval_1") [_, _] r599 rfl code .omitted
+  | red_spec_call_global_eval v0 v1 v2 v3 v4 v5 h0 =>
+    exact project (b := "spec_call_global_eval") [_, _] r598 rfl code (.red_spec_call_global_eval v0 v1 v2 v3 v4 v5 h0 (children _ (.head _)))
+  | red_spec_call_global_eval_1_not_string v0 v1 v2 v3 h0 =>
+    exact project (b := "spec_call_global_eval_1") [_, _] r599 rfl code (.red_spec_call_global_eval_1_not_string v0 v1 v2 v3 h0)
+  | red_spec_call_global_eval_1_string_not_parse v0 v1 v2 v3 v4 v5 h0 h1 =>
+    exact project (b := "spec_call_global_eval_1") [_, _] r599 rfl code (.red_spec_call_global_eval_1_string_not_parse v0 v1 v2 v3 v4 v5 h0 h1 (children _ (.head _)))
+  | red_spec_call_global_eval_1_string_parse v0 v1 v2 v3 v4 v5 v6 h0 h1 =>
+    exact project (b := "spec_call_global_eval_1") [_, _] r599 rfl code (.red_spec_call_global_eval_1_string_parse v0 v1 v2 v3 v4 v5 v6 h0 h1 (children _ (.head _)))
   | red_spec_call_global_eval_2 v0 v1 v2 v3 v4 =>
     exact project (b := "spec_call_global_eval_2") [_] r600 rfl code (.red_spec_call_global_eval_2 v0 v1 v2 v3 v4 (children _ (.head _)) (children _ (.tail _ (.head _))))
   | red_spec_call_global_eval_3_normal_value v0 v1 v2 v3 =>

@@ -21,7 +21,11 @@ def Params (x : T) := ∃ xs, x = ls xs ∧ Names xs
 
 def Rows (x : T) := ∃ xs, x = ls xs ∧ ∀ y ∈ xs, ∃ u rest, y = pair (units u) rest
 
-def Plain (k : String) := !(["stat_var_decl","stat_for_var","stat_for_in_var","stat_switch"].contains k)
+/-- A nonempty ordinary syntax node cannot be an intermediate control
+with an outcome slot. The four tagged binder forms have dedicated cases. -/
+def Plain (k : String) :=
+  !["stat_var_decl","stat_for_var","stat_for_in_var","stat_switch"].contains k &&
+    (outPositions.find? (fun p => p.1 == k)).isNone
 
 inductive Scanned : T → Prop where
   | atom (k : String) : Scanned (Concrete.atom k)

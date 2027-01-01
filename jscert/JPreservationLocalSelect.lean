@@ -139,6 +139,16 @@ theorem at_spec_entering_eval_code_2 {cfg g args} (d : Execution.Derives cfg g)
     (quiet : ¬ Bypass (.node "spec_entering_eval_code_2" args)) : Step cfg .spec_entering_eval_code_2 g :=
   select d code (by decide) (by decide +kernel) quiet
 
+theorem at_spec_call_global_eval {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_call_global_eval" args)
+    (quiet : ¬ Bypass (.node "spec_call_global_eval" args)) : Step cfg .spec_call_global_eval g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_call_global_eval_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_call_global_eval_1" args)
+    (quiet : ¬ Bypass (.node "spec_call_global_eval_1" args)) : Step cfg .spec_call_global_eval_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
 theorem at_spec_call_global_eval_2 {cfg g args} (d : Execution.Derives cfg g)
     (code : payload g = .node "spec_call_global_eval_2" args)
     (quiet : ¬ Bypass (.node "spec_call_global_eval_2" args)) : Step cfg .spec_call_global_eval_2 g :=

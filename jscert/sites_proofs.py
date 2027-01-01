@@ -29,6 +29,7 @@ import sites_matching
 import sites_execution
 import sites_visible
 import sites_plain
+import sites_reach
 import sites_arguments
 
 
@@ -926,6 +927,10 @@ def artifacts():
     sources.update(preserved)
     indexes[sites_plain.TABLE] = plain
     audits[sites_plain.AUDIT] = names
+    stores, reached, names = sites_reach.build(sys.modules[__name__])
+    sources.update(stores)
+    indexes[sites_reach.TABLE] = reached
+    audits[sites_reach.AUDIT] = names
     return sources, indexes, audits
 
 
@@ -975,6 +980,12 @@ def main():
                         print(unit)
                 if name == sites_plain.BASE + "00.lean":
                     for unit in sites_plain.SUPPORT:
+                        print(unit)
+                if name == sites_reach.SLOTS + "0.lean":
+                    for unit in sites_reach.MANUAL:
+                        print(unit)
+                if name == sites_reach.AUDIT + ".lean":
+                    for unit in sites_reach.AFTER:
                         print(unit)
                 if name == sites_plain.AUDIT + ".lean":
                     print(sites_plain.TREE)

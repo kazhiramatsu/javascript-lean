@@ -1,0 +1,110 @@
+import JSiteReachControl
+
+namespace JsProof.JSCert.Typed.Reach
+open Concrete Total
+set_option maxRecDepth 18000
+set_option maxHeartbeats 125000
+set_option backward.match.sparseCases false
+set_option Elab.async false
+
+theorem marker194 : Index "expr_access" none [] := by decide +kernel
+theorem marker195 : Index "expr_access_1" (some ("expr_access_1",0,true)) [] := by decide +kernel
+theorem marker196 : Index "expr_access_2" (some ("expr_access_2",1,true)) [] := by decide +kernel
+theorem marker197 : Index "expr_access_3" (some ("expr_access_3",1,false)) [] := by decide +kernel
+theorem marker198 : Index "expr_access_4" (some ("expr_access_4",1,false)) [] := by decide +kernel
+theorem marker200 : Index "expr_array_0" (some ("expr_array_0",0,false)) [] := by decide +kernel
+theorem marker201 : Index "expr_array_1" none [] := by decide +kernel
+theorem marker202 : Index "expr_array_2" none [] := by decide +kernel
+theorem marker203 : Index "expr_array_3" none [] := by decide +kernel
+theorem marker204 : Index "expr_array_3_1" (some ("expr_array_3_1",1,true)) [] := by decide +kernel
+theorem marker205 : Index "expr_array_3_2" (some ("expr_array_3_2",2,false)) [] := by decide +kernel
+theorem marker206 : Index "expr_array_3_3" (some ("expr_array_3_3",2,true)) [] := by decide +kernel
+theorem marker207 : Index "expr_array_3_4" (some ("expr_array_3_4",2,false)) [] := by decide +kernel
+theorem marker208 : Index "expr_array_3_5" (some ("expr_array_3_5",1,false)) [] := by decide +kernel
+theorem marker209 : Index "expr_array_add_length" (some ("expr_array_add_length",2,false)) [] := by decide +kernel
+theorem marker210 : Index "expr_array_add_length_0" none [] := by decide +kernel
+theorem marker211 : Index "expr_array_add_length_1" (some ("expr_array_add_length_1",2,false)) [] := by decide +kernel
+theorem marker212 : Index "expr_array_add_length_2" (some ("expr_array_add_length_2",1,true)) [] := by decide +kernel
+theorem marker213 : Index "expr_array_add_length_3" (some ("expr_array_add_length_3",1,true)) [] := by decide +kernel
+theorem marker214 : Index "expr_array_add_length_4" (some ("expr_array_add_length_4",1,false)) [] := by decide +kernel
+theorem marker216 : Index "expr_assign_1" (some ("expr_assign_1",0,false)) [] := by decide +kernel
+theorem marker217 : Index "expr_assign_2" (some ("expr_assign_2",1,true)) [] := by decide +kernel
+theorem marker218 : Index "expr_assign_3" (some ("expr_assign_3",3,true)) [] := by decide +kernel
+theorem marker219 : Index "expr_assign_3'" (some ("expr_assign_3'",1,false)) [] := by decide +kernel
+theorem marker220 : Index "expr_assign_4" (some ("expr_assign_4",1,true)) [] := by decide +kernel
+theorem marker221 : Index "expr_assign_5" (some ("expr_assign_5",1,false)) [] := by decide +kernel
+theorem marker223 : Index "expr_binary_op_1" (some ("expr_binary_op_1",1,true)) [] := by decide +kernel
+theorem marker224 : Index "expr_binary_op_2" (some ("expr_binary_op_2",2,true)) [] := by decide +kernel
+theorem marker225 : Index "expr_binary_op_3" none [] := by decide +kernel
+theorem marker226 : Index "expr_binary_op_add_1" (some ("expr_binary_op_add_1",0,true)) [] := by decide +kernel
+theorem marker227 : Index "expr_binary_op_add_string_1" (some ("expr_binary_op_add_string_1",0,true)) [] := by decide +kernel
+theorem marker228 : Index "expr_binary_op_disequal_1" (some ("expr_binary_op_disequal_1",0,false)) [] := by decide +kernel
+theorem marker229 : Index "expr_binary_op_in_1" (some ("expr_binary_op_in_1",1,false)) [] := by decide +kernel
+theorem marker230 : Index "expr_bitwise_op_1" (some ("expr_bitwise_op_1",1,true)) [] := by decide +kernel
+theorem marker231 : Index "expr_bitwise_op_2" (some ("expr_bitwise_op_2",2,true)) [] := by decide +kernel
+theorem marker233 : Index "expr_call_1" (some ("expr_call_1",0,false)) [] := by decide +kernel
+theorem marker234 : Index "expr_call_2" (some ("expr_call_2",3,true)) [] := by decide +kernel
+theorem marker235 : Index "expr_call_3" (some ("expr_call_3",3,true)) [] := by decide +kernel
+theorem marker236 : Index "expr_call_4" none [] := by decide +kernel
+theorem marker237 : Index "expr_call_5" (some ("expr_call_5",3,false)) [] := by decide +kernel
+theorem marker239 : Index "expr_conditional_1" (some ("expr_conditional_1",0,true)) [] := by decide +kernel
+theorem marker240 : Index "expr_conditional_2" (some ("expr_conditional_2",0,true)) [] := by decide +kernel
+theorem marker241 : Index "expr_delete_1" (some ("expr_delete_1",0,false)) [] := by decide +kernel
+theorem marker242 : Index "expr_delete_2" none [] := by decide +kernel
+theorem marker243 : Index "expr_delete_3" (some ("expr_delete_3",1,false)) [] := by decide +kernel
+theorem marker244 : Index "expr_delete_4" none [] := by decide +kernel
+theorem marker246 : Index "expr_function_1" (some ("expr_function_1",5,false)) [] := by decide +kernel
+theorem marker247 : Index "expr_function_2" (some ("expr_function_2",2,false)) [] := by decide +kernel
+theorem marker248 : Index "expr_function_3" (some ("expr_function_3",1,false)) [] := by decide +kernel
+theorem marker250 : Index "expr_identifier_1" (some ("expr_identifier_1",0,true)) [] := by decide +kernel
+theorem marker251 : Index "expr_inequality_op_1" none [] := by decide +kernel
+theorem marker252 : Index "expr_inequality_op_2" (some ("expr_inequality_op_2",2,true)) [] := by decide +kernel
+theorem marker253 : Index "expr_lazy_op_1" (some ("expr_lazy_op_1",1,true)) [] := by decide +kernel
+theorem marker254 : Index "expr_lazy_op_2" (some ("expr_lazy_op_2",2,false)) [] := by decide +kernel
+theorem marker255 : Index "expr_lazy_op_2_1" (some ("expr_lazy_op_2_1",0,true)) [] := by decide +kernel
+theorem marker259 : Index "expr_new_1" (some ("expr_new_1",0,true)) [] := by decide +kernel
+theorem marker260 : Index "expr_new_2" (some ("expr_new_2",1,true)) [] := by decide +kernel
+theorem marker262 : Index "expr_object_0" (some ("expr_object_0",0,false)) [] := by decide +kernel
+theorem marker263 : Index "expr_object_1" none [] := by decide +kernel
+theorem marker264 : Index "expr_object_2" none [] := by decide +kernel
+theorem marker265 : Index "expr_object_3_get" (some ("expr_object_3_get",2,false)) [] := by decide +kernel
+theorem marker266 : Index "expr_object_3_set" (some ("expr_object_3_set",2,false)) [] := by decide +kernel
+theorem marker267 : Index "expr_object_3_val" (some ("expr_object_3_val",2,true)) [] := by decide +kernel
+theorem marker268 : Index "expr_object_4" none [] := by decide +kernel
+theorem marker269 : Index "expr_object_5" (some ("expr_object_5",2,false)) [] := by decide +kernel
+theorem marker270 : Index "expr_prepost_1" (some ("expr_prepost_1",1,false)) [] := by decide +kernel
+theorem marker271 : Index "expr_prepost_2" (some ("expr_prepost_2",2,true)) [] := by decide +kernel
+theorem marker272 : Index "expr_prepost_3" (some ("expr_prepost_3",2,false)) [] := by decide +kernel
+theorem marker273 : Index "expr_prepost_4" (some ("expr_prepost_4",1,false)) [] := by decide +kernel
+theorem marker274 : Index "expr_puremath_op_1" (some ("expr_puremath_op_1",1,true)) [] := by decide +kernel
+theorem marker275 : Index "expr_shift_op_1" (some ("expr_shift_op_1",1,true)) [] := by decide +kernel
+theorem marker276 : Index "expr_shift_op_2" (some ("expr_shift_op_2",2,true)) [] := by decide +kernel
+theorem marker278 : Index "expr_typeof_1" (some ("expr_typeof_1",0,false)) [] := by decide +kernel
+theorem marker279 : Index "expr_typeof_2" (some ("expr_typeof_2",0,true)) [] := by decide +kernel
+theorem marker281 : Index "expr_unary_op_1" (some ("expr_unary_op_1",1,true)) [] := by decide +kernel
+theorem marker282 : Index "expr_unary_op_2" none [] := by decide +kernel
+theorem marker283 : Index "expr_unary_op_bitwise_not_1" (some ("expr_unary_op_bitwise_not_1",0,true)) [] := by decide +kernel
+theorem marker284 : Index "expr_unary_op_neg_1" (some ("expr_unary_op_neg_1",0,false)) [] := by decide +kernel
+theorem marker285 : Index "expr_unary_op_not_1" (some ("expr_unary_op_not_1",0,false)) [] := by decide +kernel
+theorem marker302 : Index "javascript_1" (some ("javascript_1",0,false)) [] := by decide +kernel
+theorem marker442 : Index "prog_1" (some ("prog_1",0,false)) [] := by decide +kernel
+theorem marker443 : Index "prog_2" (some ("prog_2",1,false)) [] := by decide +kernel
+theorem marker445 : Index "prog_intro" none [] := by decide +kernel
+theorem marker488 : Index "spec_args_obj_define_own_prop_1" (some ("spec_args_obj_define_own_prop_1",5,true)) [] := by decide +kernel
+theorem marker489 : Index "spec_args_obj_define_own_prop_2" (some ("spec_args_obj_define_own_prop_2",6,false)) [] := by decide +kernel
+theorem marker490 : Index "spec_args_obj_define_own_prop_3" (some ("spec_args_obj_define_own_prop_3",5,false)) [] := by decide +kernel
+theorem marker491 : Index "spec_args_obj_define_own_prop_4" none [] := by decide +kernel
+theorem marker492 : Index "spec_args_obj_define_own_prop_5" (some ("spec_args_obj_define_own_prop_5",0,false)) [] := by decide +kernel
+theorem marker493 : Index "spec_args_obj_define_own_prop_6" none [] := by decide +kernel
+theorem marker494 : Index "spec_args_obj_delete_1" (some ("spec_args_obj_delete_1",4,true)) [] := by decide +kernel
+theorem marker495 : Index "spec_args_obj_delete_2" (some ("spec_args_obj_delete_2",5,false)) [] := by decide +kernel
+theorem marker496 : Index "spec_args_obj_delete_3" (some ("spec_args_obj_delete_3",0,false)) [] := by decide +kernel
+theorem marker497 : Index "spec_args_obj_delete_4" none [] := by decide +kernel
+theorem marker498 : Index "spec_args_obj_get_1" (some ("spec_args_obj_get_1",4,true)) [] := by decide +kernel
+theorem marker499 : Index "spec_args_obj_get_own_prop_1" (some ("spec_args_obj_get_own_prop_1",2,true)) [] := by decide +kernel
+theorem marker500 : Index "spec_args_obj_get_own_prop_2" (some ("spec_args_obj_get_own_prop_2",4,true)) [] := by decide +kernel
+theorem marker501 : Index "spec_args_obj_get_own_prop_3" (some ("spec_args_obj_get_own_prop_3",1,false)) [] := by decide +kernel
+theorem marker502 : Index "spec_args_obj_get_own_prop_4" none [] := by decide +kernel
+theorem marker503 : Index "spec_arguments_object_map" none [] := by decide +kernel
+theorem marker504 : Index "spec_arguments_object_map_1" (some ("spec_arguments_object_map_1",5,false)) [] := by decide +kernel
+end JsProof.JSCert.Typed.Reach

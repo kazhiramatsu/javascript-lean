@@ -14,6 +14,7 @@ HEADS = (
     "expr_assign", "expr_assign_1", "expr_assign_4", "expr_assign_5",
     "spec_binding_inst_var_decls_1", "spec_binding_inst_var_decls_2",
     "spec_entering_eval_code", "spec_entering_eval_code_1", "spec_entering_eval_code_2",
+    "spec_call_global_eval", "spec_call_global_eval_1",
     "spec_call_global_eval_2", "spec_call_global_eval_3",
 )
 
@@ -31,6 +32,7 @@ def artifacts():
     units[key] = selectors.without_abort(units[key], idx="05").replace(
         "red_spec_abort _ _ _ req out seen abrupt _", "red_expr_abort _ _ req out seen abrupt _"
     ).replace("OutSelection.spec req", "OutSelection.expr req")
+    units[key] = units[key].replace("(validEvalFlag ", "(Execution.validEvalFlag ")
     return units
 
 

@@ -1,0 +1,110 @@
+import JSiteReachControl
+
+namespace JsProof.JSCert.Typed.Reach
+open Concrete Total
+set_option maxRecDepth 18000
+set_option maxHeartbeats 125000
+set_option backward.match.sparseCases false
+set_option Elab.async false
+
+theorem marker605 : Index "spec_call_object_create_1" none [] := by decide +kernel
+theorem marker606 : Index "spec_call_object_create_2" (some ("spec_call_object_create_2",0,false)) [] := by decide +kernel
+theorem marker607 : Index "spec_call_object_create_3" none [] := by decide +kernel
+theorem marker608 : Index "spec_call_object_define_prop_1" none [] := by decide +kernel
+theorem marker609 : Index "spec_call_object_define_prop_2" (some ("spec_call_object_define_prop_2",1,false)) [] := by decide +kernel
+theorem marker610 : Index "spec_call_object_define_prop_3" (some ("spec_call_object_define_prop_3",2,true)) [] := by decide +kernel
+theorem marker611 : Index "spec_call_object_define_prop_4" (some ("spec_call_object_define_prop_4",1,false)) [] := by decide +kernel
+theorem marker612 : Index "spec_call_object_define_props_1" none [] := by decide +kernel
+theorem marker613 : Index "spec_call_object_define_props_2" (some ("spec_call_object_define_props_2",0,false)) [] := by decide +kernel
+theorem marker614 : Index "spec_call_object_define_props_3" none [] := by decide +kernel
+theorem marker615 : Index "spec_call_object_define_props_4" (some ("spec_call_object_define_props_4",0,false)) [] := by decide +kernel
+theorem marker616 : Index "spec_call_object_define_props_5" (some ("spec_call_object_define_props_5",5,true)) [] := by decide +kernel
+theorem marker617 : Index "spec_call_object_define_props_6" none [] := by decide +kernel
+theorem marker618 : Index "spec_call_object_define_props_7" (some ("spec_call_object_define_props_7",0,false)) [] := by decide +kernel
+theorem marker619 : Index "spec_call_object_freeze_1" none [] := by decide +kernel
+theorem marker620 : Index "spec_call_object_freeze_2" none [] := by decide +kernel
+theorem marker621 : Index "spec_call_object_freeze_3" (some ("spec_call_object_freeze_3",3,true)) [] := by decide +kernel
+theorem marker622 : Index "spec_call_object_freeze_4" none [] := by decide +kernel
+theorem marker623 : Index "spec_call_object_freeze_5" (some ("spec_call_object_freeze_5",2,false)) [] := by decide +kernel
+theorem marker624 : Index "spec_call_object_get_own_prop_descriptor_1" none [] := by decide +kernel
+theorem marker625 : Index "spec_call_object_get_own_prop_descriptor_2" (some ("spec_call_object_get_own_prop_descriptor_2",1,false)) [] := by decide +kernel
+theorem marker626 : Index "spec_call_object_get_proto_of_1" none [] := by decide +kernel
+theorem marker627 : Index "spec_call_object_is_extensible_1" none [] := by decide +kernel
+theorem marker628 : Index "spec_call_object_is_frozen_1" none [] := by decide +kernel
+theorem marker629 : Index "spec_call_object_is_frozen_2" none [] := by decide +kernel
+theorem marker630 : Index "spec_call_object_is_frozen_3" (some ("spec_call_object_is_frozen_3",2,true)) [] := by decide +kernel
+theorem marker631 : Index "spec_call_object_is_frozen_4" none [] := by decide +kernel
+theorem marker632 : Index "spec_call_object_is_frozen_5" none [] := by decide +kernel
+theorem marker633 : Index "spec_call_object_is_sealed_1" none [] := by decide +kernel
+theorem marker634 : Index "spec_call_object_is_sealed_2" none [] := by decide +kernel
+theorem marker635 : Index "spec_call_object_is_sealed_3" (some ("spec_call_object_is_sealed_3",2,true)) [] := by decide +kernel
+theorem marker636 : Index "spec_call_object_new_1" none [] := by decide +kernel
+theorem marker637 : Index "spec_call_object_prevent_extensions_1" none [] := by decide +kernel
+theorem marker638 : Index "spec_call_object_proto_has_own_prop_1" (some ("spec_call_object_proto_has_own_prop_1",0,false)) [] := by decide +kernel
+theorem marker639 : Index "spec_call_object_proto_has_own_prop_2" (some ("spec_call_object_proto_has_own_prop_2",0,false)) [] := by decide +kernel
+theorem marker640 : Index "spec_call_object_proto_has_own_prop_3" (some ("spec_call_object_proto_has_own_prop_3",0,true)) [] := by decide +kernel
+theorem marker641 : Index "spec_call_object_proto_is_prototype_of_2_1" none [] := by decide +kernel
+theorem marker642 : Index "spec_call_object_proto_is_prototype_of_2_2" (some ("spec_call_object_proto_is_prototype_of_2_2",0,false)) [] := by decide +kernel
+theorem marker643 : Index "spec_call_object_proto_is_prototype_of_2_3" none [] := by decide +kernel
+theorem marker644 : Index "spec_call_object_proto_is_prototype_of_2_4" none [] := by decide +kernel
+theorem marker645 : Index "spec_call_object_proto_prop_is_enumerable_1" none [] := by decide +kernel
+theorem marker646 : Index "spec_call_object_proto_prop_is_enumerable_2" (some ("spec_call_object_proto_prop_is_enumerable_2",1,false)) [] := by decide +kernel
+theorem marker647 : Index "spec_call_object_proto_prop_is_enumerable_3" (some ("spec_call_object_proto_prop_is_enumerable_3",0,false)) [] := by decide +kernel
+theorem marker648 : Index "spec_call_object_proto_prop_is_enumerable_4" (some ("spec_call_object_proto_prop_is_enumerable_4",0,true)) [] := by decide +kernel
+theorem marker649 : Index "spec_call_object_proto_to_string_1" none [] := by decide +kernel
+theorem marker650 : Index "spec_call_object_proto_to_string_2" (some ("spec_call_object_proto_to_string_2",0,false)) [] := by decide +kernel
+theorem marker651 : Index "spec_call_object_seal_1" none [] := by decide +kernel
+theorem marker652 : Index "spec_call_object_seal_2" none [] := by decide +kernel
+theorem marker653 : Index "spec_call_object_seal_3" (some ("spec_call_object_seal_3",3,true)) [] := by decide +kernel
+theorem marker654 : Index "spec_call_object_seal_4" (some ("spec_call_object_seal_4",2,false)) [] := by decide +kernel
+theorem marker655 : Index "spec_call_prealloc" none [] := by decide +kernel
+theorem marker656 : Index "spec_call_string_non_empty" (some ("spec_call_string_non_empty",0,false)) [] := by decide +kernel
+theorem marker657 : Index "spec_check_object_coercible" none [] := by decide +kernel
+theorem marker658 : Index "spec_construct" none [] := by decide +kernel
+theorem marker659 : Index "spec_construct_1" none [] := by decide +kernel
+theorem marker660 : Index "spec_construct_1_after_bind" none [] := by decide +kernel
+theorem marker661 : Index "spec_construct_bool_1" (some ("spec_construct_bool_1",0,false)) [] := by decide +kernel
+theorem marker662 : Index "spec_construct_default" none [] := by decide +kernel
+theorem marker663 : Index "spec_construct_default_1" (some ("spec_construct_default_1",2,false)) [] := by decide +kernel
+theorem marker664 : Index "spec_construct_default_2" (some ("spec_construct_default_2",1,false)) [] := by decide +kernel
+theorem marker665 : Index "spec_construct_number_1" (some ("spec_construct_number_1",0,false)) [] := by decide +kernel
+theorem marker666 : Index "spec_construct_prealloc" none [] := by decide +kernel
+theorem marker667 : Index "spec_construct_string_1" none [] := by decide +kernel
+theorem marker668 : Index "spec_construct_string_2" (some ("spec_construct_string_2",0,false)) [] := by decide +kernel
+theorem marker669 : Index "spec_convert_twice" none [0, 1] := by decide +kernel
+theorem marker670 : Index "spec_convert_twice_1" (some ("spec_convert_twice_1",0,false)) [1] := by decide +kernel
+theorem marker671 : Index "spec_convert_twice_2" (some ("spec_convert_twice_2",1,false)) [] := by decide +kernel
+theorem marker672 : Index "spec_create_arguments_object" none [] := by decide +kernel
+theorem marker673 : Index "spec_create_arguments_object_1" (some ("spec_create_arguments_object_1",6,false)) [] := by decide +kernel
+theorem marker674 : Index "spec_create_arguments_object_2" (some ("spec_create_arguments_object_2",3,false)) [] := by decide +kernel
+theorem marker675 : Index "spec_create_arguments_object_3" (some ("spec_create_arguments_object_3",3,false)) [] := by decide +kernel
+theorem marker676 : Index "spec_create_arguments_object_4" (some ("spec_create_arguments_object_4",1,false)) [] := by decide +kernel
+theorem marker677 : Index "spec_create_new_function_in" none [] := by decide +kernel
+theorem marker678 : Index "spec_creating_function_object" none [] := by decide +kernel
+theorem marker679 : Index "spec_creating_function_object_1" (some ("spec_creating_function_object_1",2,false)) [] := by decide +kernel
+theorem marker680 : Index "spec_creating_function_object_2" (some ("spec_creating_function_object_2",2,false)) [] := by decide +kernel
+theorem marker681 : Index "spec_creating_function_object_3" (some ("spec_creating_function_object_3",1,false)) [] := by decide +kernel
+theorem marker682 : Index "spec_creating_function_object_4" (some ("spec_creating_function_object_4",1,false)) [] := by decide +kernel
+theorem marker683 : Index "spec_creating_function_object_proto" none [] := by decide +kernel
+theorem marker684 : Index "spec_creating_function_object_proto_1" (some ("spec_creating_function_object_proto_1",1,false)) [] := by decide +kernel
+theorem marker685 : Index "spec_creating_function_object_proto_2" (some ("spec_creating_function_object_proto_2",2,false)) [] := by decide +kernel
+theorem marker686 : Index "spec_entering_eval_code" none [2] := by decide +kernel
+theorem marker687 : Index "spec_entering_eval_code_1" none [1] := by decide +kernel
+theorem marker688 : Index "spec_entering_eval_code_2" (some ("spec_entering_eval_code_2",0,false)) [1] := by decide +kernel
+theorem marker689 : Index "spec_entering_func_code" none [3] := by decide +kernel
+theorem marker690 : Index "spec_entering_func_code_1" none [5] := by decide +kernel
+theorem marker691 : Index "spec_entering_func_code_2" (some ("spec_entering_func_code_2",3,false)) [4] := by decide +kernel
+theorem marker692 : Index "spec_entering_func_code_3" none [5] := by decide +kernel
+theorem marker693 : Index "spec_entering_func_code_4" (some ("spec_entering_func_code_4",0,false)) [1] := by decide +kernel
+theorem marker694 : Index "spec_env_record_create_immutable_binding" none [] := by decide +kernel
+theorem marker695 : Index "spec_env_record_create_mutable_binding" none [] := by decide +kernel
+theorem marker696 : Index "spec_env_record_create_mutable_binding_1" none [] := by decide +kernel
+theorem marker697 : Index "spec_env_record_create_mutable_binding_2" (some ("spec_env_record_create_mutable_binding_2",4,false)) [] := by decide +kernel
+theorem marker698 : Index "spec_env_record_create_mutable_binding_3" (some ("spec_env_record_create_mutable_binding_3",0,false)) [] := by decide +kernel
+theorem marker699 : Index "spec_env_record_create_set_mutable_binding" none [] := by decide +kernel
+theorem marker700 : Index "spec_env_record_create_set_mutable_binding_1" (some ("spec_env_record_create_set_mutable_binding_1",0,false)) [] := by decide +kernel
+theorem marker701 : Index "spec_env_record_delete_binding" none [] := by decide +kernel
+theorem marker702 : Index "spec_env_record_delete_binding_1" none [] := by decide +kernel
+theorem marker703 : Index "spec_env_record_get_binding_value" none [] := by decide +kernel
+theorem marker704 : Index "spec_env_record_get_binding_value_1" none [] := by decide +kernel
+end JsProof.JSCert.Typed.Reach

@@ -308,6 +308,9 @@ import JPreservationLocalEvalExit
 import JPreservationLocalEvalFinish
 import JPreservationLocalEvalIntercept
 import JPreservationLocalEvalProgram
+import JPreservationLocalEvalText
+import JPreservationLocalEvalParsed
+import JPreservationLocalEvalCall
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2040,6 +2043,8 @@ import JPreservationLocalEvalProgram
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_entering_eval_code
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_entering_eval_code_1
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_entering_eval_code_2
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_global_eval
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_global_eval_1
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_global_eval_2
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_global_eval_3
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Response.iff
@@ -2266,3 +2271,18 @@ import JPreservationLocalEvalProgram
 #print axioms JsProof.JSCert.Typed.Invariant.Local.EvalExit.program_iff
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.eval_iff
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.eval_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Local.argument_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Local.argument_source
+#print axioms JsProof.JSCert.Typed.Invariant.Local.argument_type
+#print axioms JsProof.JSCert.Typed.Invariant.Local.reads_first
+#print axioms JsProof.JSCert.Typed.Invariant.Local.first_arg
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.parsed
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Parsed.unique
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Parsed.afterArg
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Parsed.decompose
+#print axioms JsProof.JSCert.Typed.Invariant.Local.single_argument
+#print axioms JsProof.JSCert.Typed.Invariant.Local.single_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Parsed.call_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.call_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.call_exists
+#print axioms JsProof.JSCert.Typed.Invariant.Local.first_entry
