@@ -1,6 +1,6 @@
 # JSCert port verification status
 
-The latest driver evidence covers `bb04b996d86bb971597453622ab6f616d0c53c9b`.
+The latest driver evidence covers `aa3589e867bfa021d972ab3f25ef966a0e3157c4`.
 Evidence is tied to the revisions in the run table. The latest extensions
 are awaiting the combined replay. [Earlier results and failure
 diagnoses](REPLAY-HISTORY.md) include the initial bundle and the first
@@ -406,6 +406,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [View construction, resizing and inherited species](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53213372721) | `a58700f0` | 91 files and 182 matched observations. Includes reflective creation, resizing, typed species and shadowed array operations. |
+| [Driver with powers, bitwise operators and staged controls](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53211849552) | `aa3589e8` | All 41 Rust tests passed with 1,260 Flow audit entries and 4,748 Node observations. The 59 Lean fixture files took 398 seconds. The driver took 845 seconds. |
 | [Concatenation, view construction and species](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53212950167) | `0bb55488` | 121 files, 242 observations. Both modes of Array/prototype/concat/arg-length-near-integer-limit.js remain in the separate disagreement ledger. No new findings. |
 | [Sorting, indexed stores and buffer slots](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53212349027) | `7e8a231a` | 98 files and 196 matched observations. The helper requirement follows the detach count. |
 | [Resizing, deletion and species callbacks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53211926040) | `81d3d55b` | 121 files and 218 matched observations. The strict-only and sloppy-only deletions run in their own modes. Resize traces retain each modeled resource decision. |
