@@ -29,6 +29,7 @@ import JModelProxyObservation
 import JModelResumptions
 import JModelInitialization
 import JModelArgumentLinks
+import JModelPendingJobs
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -328,3 +329,10 @@ import JModelArgumentLinks
 #print axioms JsProof.JSCert.Registered.Files.zoned_transfer
 #print axioms JsProof.JSCert.Registered.Files.mapped_arguments
 #print axioms JsProof.JSCert.Registered.Files.argument_initializers
+#print axioms JsProof.JSCert.Registered.Files.top_level_jobs
+#print axioms JsProof.JSCert.Registered.Files.source_read
+#print axioms JsProof.JSCert.Registered.Files.read_each
+#print axioms JsProof.JSCert.Registered.Files.module_tree
+#print axioms JsProof.JSCert.Registered.Files.bag_zone
+#print axioms JsProof.JSCert.Registered.Files.argument_probes
+#print axioms JsProof.JSCert.Registered.Files.argument_contexts

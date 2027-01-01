@@ -42,7 +42,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelProxyObservation",
          "JModelResumptions",
          "JModelInitialization",
-         "JModelArgumentLinks")
+         "JModelArgumentLinks",
+         "JModelPendingJobs")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1032,6 +1033,22 @@ def mapped(r):
         return "argument-links", NAMESPACE + "Files.module_await", (
             "module scanner, awaited steps and final job delivery"), (
             "an entire module with a finite delivery trace")
+    if r.judgment == "ArgumentProbes.Pass":
+        return "pending-jobs", NAMESPACE + "Files.argument_probes", (
+            "full invocation logs for mapped indices and restricted access"), (
+            "nonempty probe scripts for each property helper selection")
+    if r.judgment == "ArgumentContexts.Pass":
+        return "pending-jobs", NAMESPACE + "Files.argument_contexts", (
+            "argument length and descriptor effects in the inner context"), (
+            "lexically admissible setup and checked commands")
+    if r.judgment == "ModuleJobs.Pass":
+        return "pending-jobs", NAMESPACE + "Files.top_level_jobs", (
+            "suspended module jobs, iteration and final observation"), (
+            "whole module with the required comparison helper")
+    if r.judgment == "ModuleTree.Pass":
+        return "pending-jobs", NAMESPACE + "Files.module_tree", (
+            "each input file, direct dependencies and the pending root"), (
+            "JavaScript entries parsed and scanned in source order")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1130,6 +1147,7 @@ def ledgers(rows, definitions):
                        "resumption-files": "Recover receiver state, resumption and host assumptions at each file",
                        "initialization-effect": "Relate binding and temporal state to the selected programs",
                        "argument-links": "Keep argument links, initialization and module delivery observable",
+                       "pending-jobs": "Recover argument state and the finite trace of the pending module graph",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1217,7 +1235,8 @@ def verify_tables(ledger, judgments, names):
             and counts["resumption-files"] == 5
             and counts["initialization-effect"] == 5
             and counts["argument-links"] == 4
-            and counts[""] == 1872, "program adapters")
+            and counts["pending-jobs"] == 7
+            and counts[""] == 1865, "program adapters")
     return counts
 
 
