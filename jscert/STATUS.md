@@ -485,6 +485,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Keyed state, typed byte conversions and modifier scopes](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53217173226) | `acdffb01` | 355 files and 710 modes. All observations matched. No kernel-only cases or diagnostics. |
 | [Typed array constructors, views and regular expression failures](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53216123207) | `8554b19b` | 350 passing files and 700 observed modes. No disagreements or kernel-only cases. |
 | [Match arrays and buffer transfers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53215466045) | `b7bb03b8` | 195 passing files in both modes and a separate two-mode disagreement. The passing total now includes 29,399 files, up from 29,204. |
 | [Species and allocation limits](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53215225593) | `de8ed3c6` | 82 passing files, 2 recorded differences and 4 separate allocation-limit diagnostics. All 176 mode observations keep both source and execution proofs. |

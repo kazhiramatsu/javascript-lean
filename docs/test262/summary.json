@@ -3,9 +3,33 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 29749,
-    "variants": 58346,
+    "files": 30104,
+    "variants": 59056,
     "profiles": {
+      "keyedBrand": {
+        "files": 187,
+        "variants": 374
+      },
+      "keyedTable": {
+        "files": 104,
+        "variants": 208
+      },
+      "typedArrayBigConversion": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedArrayConversion": {
+        "files": 8,
+        "variants": 16
+      },
+      "regExpModifier": {
+        "files": 52,
+        "variants": 104
+      },
+      "regExpModifierParts": {
+        "files": 1,
+        "variants": 2
+      },
       "typedArrayConstructor": {
         "files": 33,
         "variants": 66
