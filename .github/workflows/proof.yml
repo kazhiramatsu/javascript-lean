@@ -14,13 +14,14 @@ on:
 permissions:
   contents: read
 concurrency:
-  # Selector builds, engine checks and proof replay use independent jobs and
-  # per-run artifacts. Each kind keeps one active run and one pending request.
+  # A driver-only request can check a new CLI proof while the full corpus
+  # is running. Separate groups have no shared output or approval state.
   group: >-
     js-lean-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{
       (inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,')) && '-engine' ||
       startsWith(inputs.preview, 'probe/Suggest,') && '-selector' ||
-      startsWith(inputs.preview, 'probe/') && '-replay' || '' }}
+      startsWith(inputs.preview, 'probe/') && '-replay' ||
+      inputs.preview == 'driver' && '-driver' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
