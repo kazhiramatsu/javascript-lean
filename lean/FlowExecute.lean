@@ -94,7 +94,10 @@ def expand (m : Module) : Request → Action Val
         match closureAt s.heap id with
         | some fn => closureBody m fn receiver args
         | none =>
-          if (s.heap.node id).isSome then Act.stop .typeError else .blocked "dangling call target"
+          match boundAt s.heap id with
+          | some b => Act.enter [] receiver (.send (.invoke b.target b.receiver (b.args ++ args)))
+          | none =>
+            if (s.heap.node id).isSome then Act.stop .typeError else .blocked "dangling call target"
   | .iterate test body update => iteration m test body update
 
 def system (m : Module) (permit : Permission := fun _ _ => True) : Machine :=

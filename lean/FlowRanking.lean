@@ -102,19 +102,27 @@ theorem Runs.argumentsCons {sys : Machine} {s u t : World}
   apply one.thenDo
   exact more.thenDo .done
 
+theorem Runs.callOperand {sys : Machine} {s u z w t : World}
+    {expr : Expr} {target : Operand} {es : List Expr} {vs : List Val} {v : Val}
+    (reference : Runs sys (evaluate m expr) s (.ok target) u)
+    (get : Runs sys (target.get m) u (.ok (.object i)) z)
+    (args : Runs sys (arguments m es) z (.ok vs) w)
+    (call : Runs sys (.send (.invoke i target.receiver vs)) w (.ok v) t) :
+    Runs sys (evaluate m (.call expr es)) s (.ok (.value v)) t := by
+  rw [evaluate]
+  apply reference.thenDo
+  apply Runs.rvalue
+  rw [callTarget]
+  exact get.thenDo (args.thenDo call)
+
 theorem Runs.callValue {sys : Machine} {s u z w t : World}
     {expr : Expr} {target : Operand} {es : List Expr} {vs : List Val} {v : Val}
     (reference : Runs sys (evaluate m expr) s (.ok target) u)
     (get : Runs sys (target.get m) u (.ok (.object i)) z)
     (args : Runs sys (arguments m es) z (.ok vs) w)
     (call : Runs sys (.send (.invoke i target.receiver vs)) w (.ok v) t) :
-    Runs sys (eval m (.call expr es)) s (.ok v) t := by
-  apply Runs.value
-  rw [evaluate]
-  apply reference.thenDo
-  apply Runs.rvalue
-  rw [callTarget]
-  exact get.thenDo (args.thenDo call)
+    Runs sys (eval m (.call expr es)) s (.ok v) t :=
+  Runs.value (Runs.callOperand reference get args call)
 
 theorem Runs.namedCall {sys : Machine} {s u t : World}
     {name : String} {es : List Expr} {vs : List Val} {v : Val}

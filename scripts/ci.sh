@@ -91,6 +91,7 @@ check_driver() {
     examples/flow/sum.mjs --trusted-proof examples/flow/Sum.lean \
     examples/flow/receiver.mjs --trusted-proof examples/flow/Receiver.lean \
     examples/flow/forward.mjs --trusted-proof examples/flow/Forward.lean \
+    examples/flow/bound.mjs --trusted-proof examples/flow/Bound.lean \
     examples/flow/linked.mjs --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
       --trusted-proof examples/flow/Linked.lean \
     --json > "$artifacts/flow-batch.json" \

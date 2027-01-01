@@ -50,12 +50,23 @@ structure Closure where
 slot initialized to the value undefined or a dangling location. -/
 abbrev CellStore := List (Option Val)
 
+/-- A bound function's internal call target and argument prefix are
+independent of its mutable property descriptors. The original label
+marks an initialized function surface even if its name is deleted. -/
+structure BoundFunction where
+  target : Nat
+  receiver : Val
+  args : List Val
+  label : Values.Text
+  deriving Repr, Lean.ToExpr
+
 /-- Array brands, function bodies and shared binding cells are internal.
 Only object allocation chooses a new function identity. -/
 structure Slots where
   arrays : List Nat := []
   closures : List (Nat × Closure) := []
   cells : CellStore := []
+  bound : List (Nat × BoundFunction) := []
   deriving Repr, Lean.ToExpr
 
 abbrev Heap := Objects.Heap Slots
@@ -66,6 +77,13 @@ def Slots.findClosure (i : Nat) : List (Nat × Closure) → Option Closure
 
 def closureAt (h : Heap) (i : Nat) : Option Closure :=
   Slots.findClosure i h.extra.closures
+
+def Slots.findBound (i : Nat) : List (Nat × BoundFunction) → Option BoundFunction
+  | [] => none
+  | (j,fn) :: rest => if i = j then some fn else findBound i rest
+
+def boundAt (h : Heap) (i : Nat) : Option BoundFunction :=
+  Slots.findBound i h.extra.bound
 
 def isArray (h : Heap) (i : Nat) : Bool := h.extra.arrays.contains i
 
@@ -104,7 +122,7 @@ def methodTable : List (String × Method) :=
 
 inductive Native where
   | array (method : Method)
-  | call | apply
+  | call | apply | bind
   deriving Repr, DecidableEq
 
 def Native.arity : Native → Nat
@@ -113,7 +131,7 @@ def Native.arity : Native → Nat
 
 def asNative (p : String × Method) : String × Native := (p.1,.array p.2)
 
-def functionTable : List (String × Native) := [("call",.call),("apply",.apply)]
+def functionTable : List (String × Native) := [("call",.call),("apply",.apply),("bind",.bind)]
 
 def nativeTable := methodTable.map asNative ++ functionTable
 
@@ -122,6 +140,7 @@ def builtin (m : Module) (offset : Nat) := m.length + 1 + offset
 def functionMethod (m : Module) (k : Key) : Option Nat :=
   if k = key "call" then some (builtin m methodTable.length)
   else if k = key "apply" then some (builtin m (methodTable.length + 1))
+  else if k = key "bind" then some (builtin m (methodTable.length + 2))
   else none
 
 def arrayProto (m : Module) := builtin m nativeTable.length
@@ -140,10 +159,11 @@ of the check. Static functions retain their original identities. -/
 def callableIn (m : Module) (h : Heap) (id : Nat) : Option Callable :=
   match callableAt m id with
   | some f => some f
-  | none => (closureAt h id).map fun c => ⟨c.name, c.params.length⟩
+  | none => ((closureAt h id).map fun c => (⟨c.name,c.params.length⟩ : Callable)).orElse
+      fun _ => (boundAt h id).map fun b => ⟨some b.label,0⟩
 
-/-- Only heap closures with a known inferred name have a complete
-set of own descriptors. Static functions retain their opaque surface. -/
+/-- Bound functions and heap closures with a known inferred name have
+a complete set of own descriptors. Static functions retain their opaque surface. -/
 def opaqueFunction (m : Module) (h : Heap) (id : Nat) : Bool :=
   match callableIn m h id with
   | none => false

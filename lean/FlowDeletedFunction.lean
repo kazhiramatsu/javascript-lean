@@ -45,12 +45,12 @@ theorem FunctionField.erased (hit : FunctionField m s.heap i o k d fn)
     simp only [o.own_erase]
     exact .done
   · rw [Act.readAt,Runs.read_iff,Module.callableIn,hit.dynamic,code]
-    simp only [Option.map_some,hit.named]
+    simp only [Option.map_some,Option.orElse,hit.named]
     rw [hidden]
     cases known <;> exact .done
   · intro x
     rw [Act.writeAt,Runs.read_iff,vis,Module.callableIn,hit.dynamic,code]
-    rw [Option.map_some]
+    rw [Option.map_some,Option.orElse]
     dsimp only
     rw [hidden, Bool.or_true]
     cases known <;> exact .done

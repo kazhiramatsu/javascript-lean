@@ -403,6 +403,30 @@ preserves the profile's realm, mode and dynamic compilation flag. The
 requires one formal parameter in a setter. Node 25.2.1 also accepts
 `set x(a,) {}`. The differential harness reports that case separately.
 
+## Bound functions
+
+[bound.mjs](bound.mjs) separates a call to
+[Function.prototype.bind](https://tc39.es/ecma262/multipage/fundamental-objects.html#sec-function.prototype.bind)
+from invocation of its result. The [proof](Bound.lean) admits every BigInt
+when creating the wrapper. Calling the result of `defer(0n)` violates the
+target contract. In an unguarded JavaScript call the division throws
+`RangeError`. The two judgments answer different questions.
+
+* [Source execution](../../lean/FlowBindStages.lean) allocates before
+  reading metadata. It reads an own length if present, defines the new
+  length, then reads the name. An exception retains every preceding effect.
+* [The static case](../../lean/FlowBindStatic.lean) preserves all old heap
+  nodes and cells and creates a callable object with configurable, non-enumerable,
+  read-only own properties for its length and name.
+* [Bound calls](../../lean/FlowBindContracts.lean) use fixed internal slots
+  independently of those descriptors. For any finite chain of wrappers,
+  the original receiver and the accumulated arguments reach the target
+  with the current heap. The contract must hold there.
+* [Profile equivalence](../../lean/FlowBindProfile.lean) relates both
+  successful and throwing metadata construction to the ordinary Test262
+  object model. The profile stores the public descriptors. Source execution
+  also records the internal call slots.
+
 ## Scope
 
 The current parser accepts named function declarations with simple

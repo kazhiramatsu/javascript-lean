@@ -66,7 +66,7 @@ theorem observe (hit : FunctionField m s.heap i o k d fn)
     (read : Runs sys (Act.readOwn i d) s out t) :
     Runs sys (Act.readAt m i k) s out t := by
   rw [Act.readAt,Runs.read_iff,hit.lookup.run,Module.callableIn,hit.dynamic,hit.executable]
-  simp only [Option.map_some,hit.named,hit.accessible]
+  simp only [Option.map_some,Option.orElse,hit.named,hit.accessible]
   exact read
 
 theorem data (hit : FunctionField m s.heap i o k (.data v false e c) fn) :
@@ -79,7 +79,8 @@ theorem readOnly (hit : FunctionField m s.heap i o k (.data x false e c) fn) (v 
   cases eq : fn.name with
   | none => have yes := hit.named; rw [eq] at yes; cases yes
   | some =>
-    simp only [Option.map_some,eq,hit.accessible]
+    rw [Option.map_some,Option.orElse,eq]
+    simp only [hit.accessible]
     exact .done
 
 theorem inspect (hit : FunctionField m s.heap i o k d fn) :
@@ -103,7 +104,8 @@ theorem writable (hit : FunctionField m s.heap i o k (.data x true e c) fn)
   cases eq : fn.name with
   | none => have yes := hit.named; rw [eq] at yes; cases yes
   | some =>
-    simp only [Option.map_some,eq,hit.accessible]
+    rw [Option.map_some,Option.orElse,eq]
+    simp only [hit.accessible]
     exact .write .done
 
 end FunctionField

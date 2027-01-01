@@ -33,7 +33,7 @@ theorem Module.root_valid (m : Module) : (Module.initial m).heap.Valid (some 0) 
   ⟨_,rfl⟩
 
 theorem Extension.initial (m : Module) : Extension m (Module.initial m).heap := by
-  refine ⟨⟨[],(List.append_nil _).symm⟩,?_,?_,?_,?_,?_,.head _,?_,rfl,rfl⟩
+  refine ⟨⟨[],(List.append_nil _).symm⟩,?_,?_,?_,?_,?_,.head _,?_,rfl,rfl,rfl⟩
   · intro i a node
     rcases Module.initial_member (m := m) (heap_member node) with rfl | rfl | rfl
     · trivial
@@ -123,7 +123,7 @@ theorem Extension.registryOnly (before : Extension m h) (i : Nat) :
   rw [Module.callableIn]
   cases Module.callableAt m i with
   | some => rfl
-  | none => rw [closureAt,before.lexical.1]; rfl
+  | none => rw [closureAt,before.lexical.1,boundAt,before.lexical.2.2]; rfl
 
 theorem Extension.freshObject (before : Extension m h) (o : Object) :
     Module.callableIn m (h.allocate o).2 (h.allocate o).1 = none := by

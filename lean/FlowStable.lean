@@ -66,9 +66,14 @@ theorem Stable.request (m : Module) (i : Nat) (v : Val) (args : List Val) :
       | none =>
         rw [hit] at result
         dsimp only at result
-        split at result
-        · cases result; exact ⟨rfl,rfl⟩
-        · cases result
+        cases bound : boundAt s.heap i with
+        | some b => rw [bound] at result; exact result.restore
+        | none =>
+          rw [bound] at result
+          dsimp only at result
+          split at result
+          · cases result; exact ⟨rfl,rfl⟩
+          · cases result
 
 theorem Stable.invoke (m : Module) (f r : Val) (args : List Val) :
     Stable m (Act.invoke f r args) := by

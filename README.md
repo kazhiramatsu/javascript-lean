@@ -53,6 +53,11 @@ It accounts for inherited data, holes and the newly allocated result.
 [Forward.lean](examples/flow/Forward.lean) proves the same obligation
 through [`call`, `apply` and `Reflect.apply`](examples/flow/forward.mjs).
 The check uses the argument values and heap at entry to the target.
+In [bound.mjs](examples/flow/bound.mjs), `defer(0n)` successfully
+creates a function. [The proof](examples/flow/Bound.lean) shows that
+calling it would violate the contract even if the caller changed
+`this` or passed more arguments. For every nonzero BigInt, calling the
+returned function computes the quotient and preserves the new heap.
 The [counter proof](examples/flow/Counter.lean) follows an escaping
 [arrow function](examples/flow/counter.mjs). Starting at any BigInt, each
 call returns the next value. The result covers any finite sequence of

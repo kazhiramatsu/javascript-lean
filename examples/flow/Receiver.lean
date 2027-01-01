@@ -116,6 +116,8 @@ theorem object_ok : Satisfies m contracts objectFn literal := by
       exact (Closure.registered_other mid _ (mid.heap.allocate (Closure.surface [] (some label))).2 ne).trans prev
     have ordinary : Module.callableIn m t.heap i = none := by
       rw [Module.callableIn,Module.past_builtins (Nat.le_of_lt before.after_intrinsics),hidden]
+      change (boundAt h i).map (fun b => (⟨some b.label,0⟩ : Callable)) = none
+      rw [boundAt,before.lexical.2.2]
       rfl
     have own : Own m now.heap i (Method.placed blank k .plain j) k (.fresh (.object j)) := by
       rw [same]

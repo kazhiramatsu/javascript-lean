@@ -46,6 +46,7 @@ structure Extends (h t : Heap) : Prop where
   tags : t.extra.arrays = h.nodes.length :: h.extra.arrays
   bindings : t.extra.cells = h.extra.cells
   functions : t.extra.closures = h.extra.closures
+  bounds : t.extra.bound = h.extra.bound
   keeps : ∀ j o, h.node j = some o → t.node j = some o
 
 structure Output (m : Module) (h t : Heap) (n : Nat) (ys : Items) : Prop where
@@ -63,24 +64,25 @@ theorem Data.read (data : Data s.heap i key' x) (plain : Module.callableIn m s.h
 
 theorem Extends.fresh (h : Heap) (n : Nat) (m : Module) :
     Extends h (ArrayStore.fresh m h n) := by
-  refine ⟨?_,rfl,rfl,rfl,fun _ _ node => Objects.Heap.allocate_preserves node _⟩
+  refine ⟨?_,rfl,rfl,rfl,rfl,fun _ _ node => Objects.Heap.allocate_preserves node _⟩
   exact List.length_append (as := h.nodes)
     (bs := [Objects.Arrays.build (proto m) n []])
 
 theorem Extends.after (base : Extends h t) (same : u.nodes.length = t.nodes.length)
     (frame : Objects.ArrayCallback.DenseMap.Frame t u h.nodes.length) : Extends h u := by
-  refine ⟨same.trans base.nodes,?_,?_,?_,?_⟩
+  refine ⟨same.trans base.nodes,?_,?_,?_,?_,?_⟩
   · rw [frame.1,base.tags]
   · rw [frame.1,base.bindings]
   · rw [frame.1,base.functions]
+  · rw [frame.1,base.bounds]
   · intro j o node
     rw [frame.2 j (Nat.ne_of_lt (Objects.Heap.node_lt node))]
     exact base.keeps _ _ node
 
 theorem Extends.callable (ext : Extends h t) (m : Module) (i : Nat) :
     Module.callableIn m t i = Module.callableIn m h i := by
-  unfold Module.callableIn closureAt
-  rw [ext.functions]
+  unfold Module.callableIn closureAt boundAt
+  rw [ext.functions,ext.bounds]
 
 theorem Extends.keepSearch {key : Key} {budget : Nat} {hit : Option Found}
     (ext : Extends h t) (path : Search h i key budget hit) :

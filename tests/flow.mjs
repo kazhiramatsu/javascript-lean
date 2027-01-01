@@ -14,6 +14,7 @@ import { bump, read, write } from "../examples/flow/bump.mjs";
 import { makeCounter } from "../examples/flow/counter.mjs";
 import { makeSum, sumTo } from "../examples/flow/sum.mjs";
 import { captureThis, makeFunction, makeObject } from "../examples/flow/receiver.mjs";
+import { defer, viaBound } from "../examples/flow/bound.mjs";
 import { viaCall, viaApply, viaReflect } from "../examples/flow/forward.mjs";
 import { count } from "../examples/flow/count.mjs";
 import { get, set, raise, ignore } from "../examples/flow/accessors.mjs";
@@ -43,7 +44,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Linked"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -176,7 +177,7 @@ for (const n of depths) {
 // The snippets below are checked-in regression inputs, never proof or user input.
 const controls = [
   "FlowArrayTests", "FlowClosureTests", "FlowLexicalTests", "FlowFunctionDataTests",
-  "FlowDeleteTests", "FlowOrdinaryTests", "FlowForwardTests",
+  "FlowDeleteTests", "FlowOrdinaryTests", "FlowForwardTests", "FlowBoundTests",
 ].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
@@ -214,14 +215,22 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared + syntaxDifferences.length, 200);
+assert.equal(compared + syntaxDifferences.length, 248);
 if (process.versions.node === "25.2.1") {
   assert.deepEqual(syntaxDifferences, ["setter_trailing"]);
 }
 console.log("Flow syntax differences", syntaxDifferences);
 let forwardCalls = 0;
 for (const x of inputs) {
+  const bound = defer(x);
+  assert.equal(bound.name, "bound quotient");
+  assert.equal(bound.length, 0);
+  assert.equal(Object.hasOwn(bound, "prototype"), false);
   for (const run of [
+    () => viaBound(x),
+    () => bound(),
+    () => bound.call({}, 19n),
+    () => bound.bind(8n, 5n)(),
     () => viaCall(x),
     () => viaApply([x]),
     () => viaApply(Object.create({ length: 1, 0: x })),

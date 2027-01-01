@@ -1,4 +1,5 @@
 import FlowCallback
+import FlowBind
 import FlowForwardProgram
 
 /-! Source programs and the Test262 interpreter share the forwarding
@@ -20,6 +21,7 @@ def Module.Native.execute (m : Module) (op : Native) (receiver : Val) (args : Li
     Action Val :=
   match op with
   | .array method => Callback.execute m method receiver args
+  | .bind => Binding.run m (args.headD .undef) args.tail receiver
   | .call => Forward.run (Forward.active m) (args.headD .undef) (.call args.tail) receiver
   | .apply => Forward.applyWith (Forward.active m) .function receiver
       (args.headD .undef) (args.tail.headD .undef)
