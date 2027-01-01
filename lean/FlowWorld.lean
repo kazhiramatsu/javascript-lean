@@ -32,7 +32,15 @@ namespace Env
 
 /-- Internal lexical slot. A dot cannot occur in a source identifier.
 An arrow captures the slot, whereas a nested ordinary function masks it. -/
-def targetFrame (v : Val) : Frame := [⟨"new.target",.direct v,false⟩]
+def functionFrame (target home : Val) : Frame :=
+  [⟨"new.target",.direct target,false⟩,⟨"super.",.direct home,false⟩]
+
+def targetFrame (v : Val) : Frame := functionFrame v .undef
+
+/-- A method captures the identity of its home object. Its prototype is
+looked up later, each time a super reference is evaluated. -/
+def methodFrame (home : Nat) : Frame :=
+  functionFrame .undef (.object home)
 
 def params : List String → List Val → Frame
   | [], _ => []

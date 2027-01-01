@@ -16,7 +16,7 @@ mutual
     | .ident y => x == y
     | .arrow _ body _ | .function _ _ body _ | .method _ _ body => inBlock x body
     | .nextBinding y e => x == y || mentions x e
-    | .delete e | .typeOf e | .unary _ e | .get e _ | .update _ _ e => mentions x e
+    | .delete e | .typeOf e | .unary _ e | .get e _ | .superGet e | .update _ _ e => mentions x e
     | .binary _ a b | .index a b | .assign a b | .modify _ a b =>
       mentions x a || mentions x b
     | .choose e a b => mentions x e || mentions x a || mentions x b

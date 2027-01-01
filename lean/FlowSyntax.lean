@@ -64,6 +64,8 @@ mutual
     | ident (name : String)
     | self
     | newTarget
+    /-- The key expression is evaluated before consulting the home object's prototype. -/
+    | superGet (property : Expr)
     | arrow (params : List String) (body : List Stmt) (name : Option Values.Text)
     /-- The inner binding of a named expression is independent of the
     inferred display name of an anonymous function. -/

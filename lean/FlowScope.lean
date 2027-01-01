@@ -42,7 +42,14 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .lit _ | .self | .newTarget => return ()
     | .ident name => reference name false env
     | .arrow params body _ => nested env params body
+    | .superGet k =>
+      if !(env.any fun p => p.1 == "super.") then
+        reject "flow-super" "super property outside a method"
+      visit k
     | .function inner params body _ =>
+      -- An ordinary nested function is a boundary. Arrows inherit the
+      -- nearest method environment, including its lexical super binding.
+      let env := env.filter (fun p => p.1 != "super.")
       if let some x := inner then
         if !binding x then reject "flow-binding" ("invalid function expression name " ++ x)
         nested ((x,.localVar) :: env) params body
@@ -52,7 +59,7 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
       | .getter => if !params.isEmpty then reject "flow-getter" "getter takes no parameters"
       | .setter => if params.length != 1 then reject "flow-setter" "setter requires one parameter"
       | .plain => pure ()
-      nested env params body
+      nested (("super.",.localVar) :: env) params body
     | .nextBinding name update => reference name true env; visit update
     | .delete (.ident _) | .delete (.lit (.primitive .undef)) =>
       reject "flow-delete" "cannot delete an unqualified name in a module"
@@ -79,12 +86,12 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .update _ _ lhs =>
       match lhs with
       | .ident name => reference name true env
-      | .get .. | .index .. => visit lhs
+      | .get .. | .index .. | .superGet .. => visit lhs
       | _ => reject "flow-write" "invalid update target"
     | .assign lhs rhs | .modify _ lhs rhs =>
       match lhs with
       | .ident name => reference name true env
-      | .get .. | .index .. => visit lhs
+      | .get .. | .index .. | .superGet .. => visit lhs
       | _ => reject "flow-write" "invalid assignment target"
       visit rhs
 

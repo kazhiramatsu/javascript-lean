@@ -197,6 +197,23 @@ binding. Its prototype initially points back to the function through
 `prototype`. A getter or setter can call other functions and perform
 writes. Both halves of an accessor pair survive either definition order.
 
+[Super property references](../../lean/FlowSuperReference.lean) in these
+methods and their nested arrows distinguish the home object from the
+receiver. In `super[k()]`, the method obtains `this`, evaluates `k()` and
+then looks up the home object's current prototype. A subsequent assignment
+keeps that base throughout evaluation of its right-hand side. This follows
+[SuperProperty evaluation](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-super-keyword)
+and [OrdinarySetWithOwnDescriptor](https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html#sec-ordinarysetwithowndescriptor).
+For example, a writable data property on the base can update the receiver's
+own writable data property. An own setter on that receiver instead makes
+the strict assignment fail. A setter found on the base receives `this`.
+
+The [agreement proof](../../lean/FlowSuperAgreement.lean) relates these
+references to the Test262 operators for a corresponding key computation
+on the same input heap. It covers deletion before conversion and failure
+of a write through a null base after the right-hand side. Function bases,
+some exotic receivers and conversion of object keys remain unsupported.
+
 A closure with a known name has real own `length` and `name` descriptors.
 Both start non-writable, non-enumerable and configurable. [Field
 proofs](../../lean/FlowFunctionData.lean) cover reads, redefinition and
@@ -471,7 +488,7 @@ The current parser accepts named function declarations with simple
 parameters, ordinary function expressions, expression and block arrows,
 optional named exports, block-scoped `let` and `const`,
 single-statement and braced control flow, ordinary calls through values, `this`,
-`new`, `new.target`, `Reflect.construct`, data record literals
+`new`, `new.target`, `Reflect.construct`, `super.x` and `super[k]` inside methods, data record literals
 (including shorthand, computed keys, concise methods, getters, setters and a prototype setter), property
 reads, `delete`, simple and compound assignments, prefix and postfix updates,
 arithmetic, strict comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
@@ -505,7 +522,7 @@ A missing semantics rule blocks the computation. It cannot count as a JS
 throw or as successful verification. Examples include conversion hooks on
 objects, most intrinsic properties, primitive boxing beyond String
 length and indexed code-unit hits, and materialization of
-a caught native error object. Nested function declarations, `super`, mutable exports, re-exports, dynamic imports, classes, Proxy, promises,
+a caught native error object. Nested function declarations, derived `super()` calls, mutable exports, re-exports, dynamic imports, classes, Proxy, promises,
 generators and the full ECMAScript grammar require additional semantics.
 The [Test262 profiles](../../test262/README.md) and the
 [JSCert port](../../jscert/STATUS.md) have their own coverage boundaries.

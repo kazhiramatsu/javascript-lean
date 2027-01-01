@@ -7,7 +7,7 @@ import FlowConstruct
 An expression can yield a reference until its enclosing operation
 performs GetValue. Assignment uses the original reference exactly once.
 A call reads its target before its arguments and tests callability after
-evaluating them. Only direct member references contribute a receiver.
+evaluating them. Member and super references contribute a receiver.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -30,6 +30,22 @@ def Operand.delete (m : Module) : Operand → Action Val
   | .value _ => Act.pure (flag true)
   | .ref (.member base raw) => Act.deleteMember m base raw
   | .ref (.localVar _) => .blocked "unqualified delete"
+  | .ref (.inherited ..) => Act.stop .referenceError
+
+/-- The method home is immutable. Evaluate the key with the receiver
+already captured. Resolve the base in the heap *after* key evaluation.
+Leave raw key conversion to GetValue or PutValue. -/
+def superRef (index : Action Val) : Action Operand :=
+  .read fun s =>
+    match Env.find "super." s.frames with
+    | some ⟨_,.direct (.object home),false⟩ =>
+      Act.bind index fun raw =>
+        .read fun t =>
+          match t.heap.node home with
+          | none => .blocked "missing method home"
+          | some o => Act.pure (.ref (.inherited
+              (Objects.Prototypes.encode o.prototype) raw s.receiver))
+    | _ => .blocked "missing super binding"
 
 def force (m : Module) (p : Action Operand) : Action Val :=
   Act.bind p (Operand.get m)
@@ -144,6 +160,7 @@ mutual
       | some t => .write t (evaluate m update)
     | .self => .read fun s => Act.pure (.value s.receiver)
     | .newTarget => rvalue Act.newTarget
+    | .superGet k => superRef (force m (evaluate m k))
     | .ident x => Act.pure (.ref (.localVar x))
     | .delete e =>
       Act.bind (evaluate m e) fun operand => rvalue (operand.delete m)

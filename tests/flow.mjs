@@ -181,7 +181,7 @@ for (const n of depths) {
 // The snippets below are checked-in regression inputs, never proof or user input.
 const controls = [
   "FlowArrayTests", "FlowClosureTests", "FlowLexicalTests", "FlowFunctionDataTests",
-  "FlowDeleteTests", "FlowOrdinaryTests", "FlowForwardTests", "FlowBoundTests", "FlowConstructTests",
+  "FlowDeleteTests", "FlowOrdinaryTests", "FlowForwardTests", "FlowBoundTests", "FlowConstructTests", "FlowSuperTests",
 ].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
@@ -219,7 +219,7 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared + syntaxDifferences.length, 311);
+assert.equal(compared + syntaxDifferences.length, 372);
 if (process.versions.node === "25.2.1") {
   assert.deepEqual(syntaxDifferences, ["setter_trailing"]);
 }

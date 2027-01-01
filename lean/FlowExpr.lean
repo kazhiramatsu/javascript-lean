@@ -27,7 +27,7 @@ private def precedence : Binary → Nat
   | .mul | .div | .rem => 8
 
 private def target : Expr → Bool
-  | .ident _ | .get .. | .index .. => true
+  | .ident _ | .get .. | .index .. | .superGet .. => true
   | _ => false
 
 -- The callback consumes one level of expression nesting. Each separate
@@ -196,6 +196,15 @@ private def atom (block : Read (List Stmt)) (parse : Parse) (budget : Nat) (ts :
   | .word "undefined" => return (.lit .undef, rest)
   | .word "this" => return (.self, rest)
   | .word "function" => functionExpression block budget rest
+  | .word "super" =>
+    match rest with
+    | ⟨.dot,_,_⟩ :: ⟨.word name,_,_⟩ :: more =>
+      return (.superGet (.lit (keyValue (key name))),more)
+    | ⟨.lb,_,_⟩ :: tail =>
+      let (field,after) ← parse 1 tail
+      let more ← expect .rb "expected ']' after super property expression" after
+      return (.superGet field.value,more)
+    | _ => failAt rest "expected a super property"
   | .word "new" =>
     match rest with
     | ⟨.dot,_,_⟩ :: ⟨.word "target",_,_⟩ :: more => return (.newTarget,more)

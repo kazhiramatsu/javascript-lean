@@ -15,15 +15,17 @@ namespace JsProof.Flow
 open Objects (Descriptor Found Object)
 open Objects.Prototypes (walk encode decode legacyKey)
 
-/-- A lexical reference or a computed property reference. -/
+/-- A super reference retains a distinct receiver even for a null base. -/
 inductive Reference where
   | localVar (name : String)
   | member (base raw : Val)
+  | inherited (base raw receiver : Val)
   deriving Repr, DecidableEq
 
 def Reference.receiver : Reference → Val
   | .localVar _ => .undef
   | .member base _ => base
+  | .inherited _ _ self => self
 
 namespace Act
 
@@ -74,11 +76,13 @@ def readMissing (m : Module) (s : World) (id : Nat) (k : Key) : Action Val :=
       | some o => pure (encode o.prototype)
     else .blocked "intrinsic property"
 
-def readOwn (id : Nat) (d : Descriptor) : Action Val :=
+def readDescriptor (receiver : Val) (d : Descriptor) : Action Val :=
   match d with
   | .data v .. => pure v
   | .accessor none .. => pure .undef
-  | .accessor (some getter) .. => .send (.invoke getter (.object id) [])
+  | .accessor (some getter) .. => .send (.invoke getter receiver [])
+
+def readOwn (id : Nat) (d : Descriptor) : Action Val := readDescriptor (.object id) d
 
 /-- Function.prototype itself has no public address here. A missing
 key it could supply is opaque. An existing own descriptor takes priority,
@@ -188,14 +192,81 @@ def stringMember (s : Values.Text) (raw : Val) (next : Val → Action Val) : Act
   | some v => next v
   | none => .blocked "string wrapper lookup"
 
+/-- The ordinary chain starts at the captured base, even for an
+extracted method. Accessors receive the actual this binding. -/
+def superReadAt (m : Module) (receiver : Val) (id : Nat) (k : Key) : Action Val :=
+  .read fun s =>
+    if (Module.callableIn m s.heap id).isSome then .blocked "function as super base"
+    else match Objects.search s.heap id k s.heap.nodes.length with
+    | none => .blocked "invalid prototype path"
+    | some (some hit) => readDescriptor receiver hit.descriptor
+    | some none =>
+      match fromRoot m s.heap id k with
+      | none => .blocked "invalid prototype path"
+      | some false => pure .undef
+      | some true =>
+        if k ≠ legacyKey then .blocked "intrinsic property"
+        else match receiver with
+        | .primitive .undef | .primitive .null => stop .typeError
+        | .object i =>
+          if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
+          else match s.heap.node i with
+          | none => .blocked "missing receiver"
+          | some o => pure (encode o.prototype)
+        | _ => .blocked "primitive wrapper"
+
+/-- OrdinarySetWithOwnDescriptor checks the receiver's own descriptor
+without following the receiver's prototype. A receiver accessor cannot
+replace a writable data descriptor on the base. Array length is checked
+for writability before performing either value conversion. -/
+def writeReceiver (m : Module) (s : World) (k : Key) (v : Val) : Val → Action Val
+  | .object i =>
+    if (Module.callableIn m s.heap i).isSome then .blocked "function as super receiver"
+    else match s.heap.node i with
+    | none => .blocked "missing receiver"
+    | some o =>
+      match o.own k with
+      | some (.data _ false ..) | some (.accessor ..) => stop .typeError
+      | own =>
+        if own.isNone && ((i = 0 && hiddenRootKey k) ||
+            (i = Module.arrayProto m && arrayIntrinsic k)) then .blocked "intrinsic property"
+        else if isArray s.heap i then ArrayStore.write s i k v
+        else writeResult s v (Objects.writeData s.heap k v (.object i))
+  | _ => stop .typeError
+
+def superWriteAt (m : Module) (receiver : Val) (v : Val) (id : Nat) (k : Key) : Action Val :=
+  .read fun s =>
+    if (Module.callableIn m s.heap id).isSome then .blocked "function as super base"
+    else match Objects.search s.heap id k s.heap.nodes.length with
+    | none => .blocked "invalid prototype path"
+    | some (some ⟨_,.data _ false ..⟩)
+    | some (some ⟨_,.accessor _ none ..⟩) => stop .typeError
+    | some (some ⟨_,.accessor _ (some setter) ..⟩) =>
+      bind (.send (.invoke setter receiver [v])) fun _ => pure v
+    | some (some ⟨_,.data _ true ..⟩) => writeReceiver m s k v receiver
+    | some none =>
+      if k ≠ legacyKey then writeReceiver m s k v receiver
+      else match fromRoot m s.heap id k with
+      | none => .blocked "invalid prototype path"
+      | some false => writeReceiver m s k v receiver
+      | some true =>
+        match receiver with
+        | .primitive .undef | .primitive .null => stop .typeError
+        | .object i =>
+          if (Module.callableIn m s.heap i).isSome then .blocked "function prototype"
+          else changeProto m s i v
+        | _ => pure v
+
 def read (m : Module) : Reference → Action Val
   | .localVar x => localValue m x
+  | .inherited base raw recv => member base raw (superReadAt m recv)
   | .member (.primitive (.text s)) raw => stringMember s raw pure
   | .member base raw => member base raw (readAt m)
 
 def write (m : Module) (ref : Reference) (v : Val) : Action Val :=
   match ref with
   | .localVar x => assignLocal x v
+  | .inherited base raw recv => member base raw (superWriteAt m recv v)
   | .member (.primitive (.text s)) raw => stringMember s raw (fun _ => stop .typeError)
   | .member base raw => member base raw (fun i k => writeAt m i k v)
 

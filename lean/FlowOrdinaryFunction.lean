@@ -21,8 +21,11 @@ def inner (name : Option String) (id : Nat) (frames : List Frame) : List Frame :
 
 def bind (s : World) (binding : Option String) (ps : List String) (body : List Stmt)
     (name : Option Values.Text) (mode : ClosureMode) : Closure :=
+  let frame := match mode with
+    | .method home => Env.methodFrame home
+    | _ => Env.targetFrame .undef
   ⟨ps,body,name,.undef,inner binding s.heap.nodes.length
-    (Env.targetFrame .undef :: (Env.share s.frames s.heap.extra.cells).1),mode⟩
+    (frame :: (Env.share s.frames s.heap.extra.cells).1),mode⟩
 
 def register (s : World) (fn : Closure) (objects : Heap) : World :=
   let shared := Env.share s.frames s.heap.extra.cells
