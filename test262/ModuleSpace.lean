@@ -10,6 +10,10 @@ theorem evaluated : ModuleImportSpace.fromCount .module graph tokens count = tru
 theorem proved : ModuleImportSpace.Observes .module graph count :=
   ModuleImportSpace.fromCount_sound scanned evaluated
 
+theorem composed : ModuleSpaceComposition.Observes .module graph count :=
+  ModuleSpaceComposition.observes_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echoGraph Case0.graph

@@ -313,7 +313,8 @@ test("promise evidence stays separate from conformance and rejects stale worker 
   const linked = evidence(5,"asyncChainAwait","review");
   const rejected = evidence(6,"asyncChainRejected","diagnostics");
   const getter = evidence(7,"asyncGeneratorGetter","review");
-  assert.deepEqual(Object.keys(getter.audit),["Case7.proved","Case7.returnProtocol"]);
+  assert.deepEqual(Object.keys(getter.audit),["Case7.proved","Case7.composed","Case7.returnProtocol"]);
+  assert.throws(() => queueCoverage([{...getter,audit:{"Case7.proved":[],"Case7.returnProtocol":[]}}],[]));
   assert.throws(() => queueCoverage([{...getter,audit:{"Case7.proved":[]}}],[]));
   assert.throws(() => queueCoverage([],[getter]));
   assert.deepEqual(queueCoverage([head,linked,getter],[rejected]),{

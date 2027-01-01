@@ -18,6 +18,7 @@ import JModelElementFiles
 import JModelRequests
 import JModelGraphs
 import JModelFragments
+import JModelDeclarations
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -237,3 +238,18 @@ import JModelFragments
 #print axioms JsProof.JSCert.Registered.Files.option_fault
 #print axioms JsProof.JSCert.Registered.Files.option_load
 #print axioms JsProof.JSCert.Registered.Files.option_order
+#print axioms JsProof.JSCert.Registered.Files.class_default
+#print axioms JsProof.JSCert.Registered.Files.class_extends
+#print axioms JsProof.JSCert.Registered.Files.class_override
+#print axioms JsProof.JSCert.Registered.Files.class_static
+#print axioms JsProof.JSCert.Registered.Files.class_schedule
+#print axioms JsProof.JSCert.Registered.Files.class_asi
+#print axioms JsProof.JSCert.Registered.Files.temporal_merge
+#print axioms JsProof.JSCert.Registered.Files.temporal_chain
+#print axioms JsProof.JSCert.Registered.Files.async_construct
+#print axioms JsProof.JSCert.Registered.Files.async_reentry
+#print axioms JsProof.JSCert.Registered.Files.temporal_day
+#print axioms JsProof.JSCert.Registered.Files.return_getter
+#print axioms JsProof.JSCert.Registered.Files.namespace_space
+#print axioms JsProof.JSCert.Registered.Files.deferred_import
+#print axioms JsProof.JSCert.Registered.Files.deferred_jobs

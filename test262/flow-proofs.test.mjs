@@ -537,7 +537,7 @@ test("class declarations, Temporal updates and module jobs require composition",
     "classDefault", "classExtends", "classOverride", "classStatic", "classSchedule", "classAsi",
     "classStaticOrder", "classScheduleProperties", "temporalDay", "temporalMerge",
     "temporalChain", "temporalStringPrecision", "asyncSpace", "asyncSpaceSloppy",
-    "asyncSpaceStrict", "moduleDeferred", "moduleDeferredPrivate", "moduleDeferredAsync",
+    "asyncSpaceStrict", "moduleAsyncSpace", "moduleDeferred", "moduleDeferredPrivate", "moduleDeferredAsync",
     "moduleDeferredOrder", "moduleDeferredSyntax",
   ];
   const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));

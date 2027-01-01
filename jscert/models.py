@@ -31,7 +31,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelElementFiles",
          "JModelRequests",
          "JModelGraphs",
-         "JModelFragments")
+         "JModelFragments",
+         "JModelDeclarations")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -725,6 +726,66 @@ def mapped(r):
         return "fragment-file", NAMESPACE + "Files.temporal_pair", (
             "table traversal, calendar differences, comparisons and final state"), (
             "accepted table rows, labels and supported calendar methods")
+    if r.judgment == "ClassDefault.Pass":
+        return "initialization-files", NAMESPACE + "Files.class_default", (
+            "class declarations, field definitions and default constructor effects"), (
+            "supported definition and command lists in the initial realm")
+    if r.judgment == "ClassExtends.Pass":
+        return "initialization-files", NAMESPACE + "Files.class_extends", (
+            "base expression, instance allocation and derived initialization"), (
+            "recognized parent and constructor bodies")
+    if r.judgment == "ClassOverride.Pass":
+        return "initialization-files", NAMESPACE + "Files.class_override", (
+            "derived method installation and inherited dispatch"), (
+            "accepted receiver, method and result observations")
+    if r.judgment == "ClassStatic.Pass":
+        return "initialization-files", NAMESPACE + "Files.class_static", (
+            "static field execution, initialization order and array observations"), (
+            "recognized static clients with the selected helper mode")
+    if r.judgment == "ClassSchedule.Pass":
+        return "initialization-files", NAMESPACE + "Files.class_schedule", (
+            "class evaluation, key effects, abrupt completion and descriptor checks"), (
+            "matching helper flag and supported field schedules")
+    if r.judgment == "ClassAsi.Pass":
+        return "initialization-files", NAMESPACE + "Files.class_asi", (
+            "line-sensitive class field parsing and ordinary object updates"), (
+            "recognized boundary tokens and property observations")
+    if r.judgment == "TemporalMerge.Pass":
+        return "initialization-files", NAMESPACE + "Files.temporal_merge", (
+            "calendar field merging, receiver and resulting world"), (
+            "valid calendar updates in supported realms")
+    if r.judgment == "TemporalChain.Pass":
+        return "initialization-files", NAMESPACE + "Files.temporal_chain", (
+            "consecutive date updates, intermediate objects and final projection"), (
+            "recognized chained calendar programs")
+    if r.judgment == "TemporalDay.Fragments.Pass":
+        return "initialization-files", NAMESPACE + "Files.temporal_day", (
+            "decoded source fragments, selected day inputs and complete calendar traces"), (
+            "supported fragment tree and successful assembly")
+    if r.judgment == "AsyncConstruct.Pass":
+        return "initialization-files", NAMESPACE + "Files.async_construct", (
+            "dynamic construction, caller state and reaction queue trace"), (
+            "host permits string compilation and accepted source forms")
+    if r.judgment == "AsyncReentry.Pass":
+        return "initialization-files", NAMESPACE + "Files.async_reentry", (
+            "generator reentry and the exact reaction history"), (
+            "matching sync or async flag and recognized invocation sequence")
+    if r.judgment == "AsyncGeneratorGetter.Pass":
+        return "initialization-files", NAMESPACE + "Files.return_getter", (
+            "return method lookup, getter completion and drained jobs"), (
+            "recognized async iterator getter program")
+    if r.judgment == "ModuleImportSpace.Observes":
+        return "initialization-files", NAMESPACE + "Files.namespace_space", (
+            "module namespace, root name, dependent source list and assertion count"), (
+            "supported goal and passive dependencies")
+    if r.judgment == "ModuleDeferred.Pass":
+        return "initialization-files", NAMESPACE + "Files.deferred_import", (
+            "deferred binding, setup order, loading, linking and observed effects"), (
+            "three files with matching operation metadata")
+    if r.judgment == "ModuleDeferredGraph.Pass":
+        return "initialization-files", NAMESPACE + "Files.deferred_jobs", (
+            "root selection, graph loading, linking, scheduled work and queue completion"), (
+            "accepted dependency graph, completion and comparison flags")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -812,6 +873,7 @@ def ledgers(rows, definitions):
                        "graph-request": "connect host goals, cross-module bindings and the consumer state after each actual operation",
                        "graph-program": "Verify a caller in a shared realm and compose its live store, heap and pending requests with the next program",
                        "fragment-file": "full source grammar, host resources and programs outside the class, async and calendar profiles",
+                       "initialization-files": "extend declaration, job and dependency execution beyond recognized clients",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -888,7 +950,8 @@ def verify_tables(ledger, judgments, names):
             and counts["graph-request"] == 25
             and counts["graph-program"] == 28
             and counts["fragment-file"] == 25
-            and counts[""] == 1980, "program adapters")
+            and counts["initialization-files"] == 24
+            and counts[""] == 1956, "program adapters")
     return counts
 
 

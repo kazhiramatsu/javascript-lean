@@ -32,7 +32,7 @@ const composed = new Set([
   "classDefault", "classExtends", "classOverride", "classStatic", "classSchedule", "classAsi",
   "classStaticOrder", "classScheduleProperties", "temporalDay", "temporalMerge", "temporalChain",
   "temporalStringPrecision", "asyncSpace", "asyncSpaceSloppy", "asyncSpaceStrict",
-  "moduleDeferred", "moduleDeferredPrivate", "moduleDeferredAsync", "moduleDeferredOrder",
+  "moduleAsyncSpace", "moduleDeferred", "moduleDeferredPrivate", "moduleDeferredAsync", "moduleDeferredOrder",
   "moduleDeferredSyntax",
   "yieldSpread", "yieldSpreadCompare", "temporalPairDate", "temporalPairTime",
   "temporalPairMonth", "temporalPairZoned",
