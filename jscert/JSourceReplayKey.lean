@@ -68,12 +68,14 @@ theorem StringReplay.changes {name : Text} {key : E .t_string} (h : key.val = un
   exact ⟨fun ne e => ne (Subtype.ext e),fun ne e => ne (congrArg Subtype.val e)⟩
 
 theorem StringReplay.decimal {k : Text} (s : String)
+    (lexical : malformedNumberText k = false)
     (trim : (((k.dropWhile ByteIndex.spaces).reverse.dropWhile ByteIndex.spaces).reverse = k))
     (full : k.isEmpty = false) (ascii : k.any (· > 127) = false)
     (encoded : String.ofList (k.map Char.ofNat) = s)
     (dec : s.toLower.startsWith "0x" = false) :
     fromText k = (decimalParts s).getD .nan := by
-  unfold fromText
+  rw [fromText, lexical, ite_eq_right (by decide)]
+  unfold fromTextUnchecked
   unfold ByteIndex.spaces at trim
   simp only [trim,full,ascii,encoded,dec,Bool.false_and,Bool.false_eq_true,↓reduceIte]
   rfl
@@ -81,7 +83,7 @@ theorem StringReplay.decimal {k : Text} (s : String)
 /-- The literal is the original string, the unsigned part and its
 ASCII lowercase spelling are supplied separately and checked. -/
 local macro "read_key " lit:str " core " core:str " lower " low:str : tactic => `(tactic| (
-  rw [StringReplay.decimal $lit (by decide +kernel) (by decide +kernel)
+  rw [StringReplay.decimal $lit (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)]
   have chops : ($low : String).splitOn "e" = [$low] ∧ ($low : String).splitOn "." = [$low] := by
     constructor
@@ -124,7 +126,7 @@ theorem StringReplay.nan : StringReplay.signed (StringReplay.unitsOf "NaN") = 0 
 
 theorem StringReplay.infinite : StringReplay.signed (StringReplay.unitsOf "Infinity") = 0 := by
   unfold StringReplay.signed
-  rw [StringReplay.decimal "Infinity" (by decide +kernel) (by decide +kernel)
+  rw [StringReplay.decimal "Infinity" (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)]
   decide +kernel
 

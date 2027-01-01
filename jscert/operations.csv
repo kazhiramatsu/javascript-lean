@@ -39,39 +39,39 @@ symbol,arity,route,implementation
 %string,1,compute,JControl:83
 &,2,compute,JControl:87
 &&,2,compute,JControl:81
-+,2,compute,JNumbers:127
-++,2,compute,JNumbers:162 JControl:88
++,2,compute,JNumbers:138
+++,2,compute,JNumbers:173 JControl:88
 ",",2,node,pair
--,2,compute,JNumbers:128
-0,0,compute,JNumbers:124
-1,0,compute,JNumbers:125
-4294967295,0,compute,JNumbers:126
+-,2,compute,JNumbers:139
+0,0,compute,JNumbers:135
+1,0,compute,JNumbers:136
+4294967295,0,compute,JNumbers:137
 ::,2,compute,JControl:86
-<,2,compute,JNumbers:129
-<=,2,compute,JNumbers:131
->,2,compute,JNumbers:130
->=,2,compute,JNumbers:132
+<,2,compute,JNumbers:140
+<=,2,compute,JNumbers:142
+>,2,compute,JNumbers:141
+>=,2,compute,JNumbers:143
 @nil,1,compute,JControl:85
 @specret_out,2,compute,JControl:71
 Forall,2,compute,JControl:92
 JsNumber.add,0,node,fn
-JsNumber.infinity,0,compute,JNumbers:140
-JsNumber.int32_bitwise_not,1,compute,JNumbers:136
-JsNumber.modulo_32,1,compute,JNumbers:135
-JsNumber.nan,0,compute,JNumbers:142
-JsNumber.neg,1,compute,JNumbers:143
-JsNumber.neg_infinity,0,compute,JNumbers:141
-JsNumber.of_int,1,compute,JNumbers:134
-JsNumber.to_int32,1,compute,JNumbers:137
-JsNumber.to_string,1,compute,JNumbers:150
-JsNumber.to_uint32,1,compute,JNumbers:138
-JsNumber.zero,0,compute,JNumbers:139
+JsNumber.infinity,0,compute,JNumbers:151
+JsNumber.int32_bitwise_not,1,compute,JNumbers:147
+JsNumber.modulo_32,1,compute,JNumbers:146
+JsNumber.nan,0,compute,JNumbers:153
+JsNumber.neg,1,compute,JNumbers:154
+JsNumber.neg_infinity,0,compute,JNumbers:152
+JsNumber.of_int,1,compute,JNumbers:145
+JsNumber.to_int32,1,compute,JNumbers:148
+JsNumber.to_string,1,compute,JNumbers:161
+JsNumber.to_uint32,1,compute,JNumbers:149
+JsNumber.zero,0,compute,JNumbers:150
 LibList.append,2,compute,JControl:88
 Mem,2,compute,JControl:91
 None,0,node,option
 Some,1,node,option
-String.append,2,compute,JNumbers:163
-String.length,1,compute,JNumbers:160
+String.append,2,compute,JNumbers:174
+String.length,1,compute,JNumbers:171
 ZNth,3,compute,JControl:90
 abort,1,compute,JControl:63
 abort_intercepted_expr,1,compute,JControl:64
@@ -79,7 +79,7 @@ abort_intercepted_prog,1,compute,JControl:64
 abort_intercepted_spec,1,compute,JControl:66
 abort_intercepted_stat,1,compute,JControl:65
 abrupt_res,1,compute,JControl:62
-abs,1,compute,JNumbers:133
+abs,1,compute,JNumbers:144
 add_infos_prog,2,compute,JSyntaxOps:51
 apply,2,compute,JControl:119
 apply,3,compute,JControl:117 JControl:118
@@ -148,12 +148,12 @@ codetype_global,0,node,codetype
 construct_after_bind,0,node,construct
 construct_default,0,node,construct
 construct_prealloc,1,node,construct
-convert_bool_to_string,1,compute,JNumbers:151
+convert_bool_to_string,1,compute,JNumbers:162
 convert_literal_to_prim,1,compute,JSyntaxOps:62
-convert_number_to_integer,1,compute,JNumbers:144
-convert_prim_to_number,1,compute,JNumbers:149
-convert_prim_to_string,1,compute,JNumbers:148 JNumbers:152
-convert_value_to_boolean,1,compute,JNumbers:153 JNumbers:154
+convert_number_to_integer,1,compute,JNumbers:155
+convert_prim_to_number,1,compute,JNumbers:160
+convert_prim_to_string,1,compute,JNumbers:159 JNumbers:163
+convert_value_to_boolean,1,compute,JNumbers:164 JNumbers:165
 decl_env_record_binds,4,compute,JStore:144
 decl_env_record_indom,2,compute,JStore:145
 decl_env_record_rem,2,compute,JStore:146
@@ -184,7 +184,7 @@ env_record_object,2,node,env_record
 env_record_write,3,compute,JStore:140
 env_record_write_decl_env,5,compute,JStore:141
 eqSection,1,node,predicate
-equality_test_for_same_type,3,compute,JNumbers:155
+equality_test_for_same_type,3,compute,JNumbers:166
 execution_ctx_initial,1,compute,JSyntaxOps:47
 execution_ctx_intro_same,3,compute,JStore:151
 execution_ctx_lexical_env,1,compute,JStore:152
@@ -297,7 +297,7 @@ funcdecl_name,1,compute,JSyntaxOps:56
 funcdecl_parameters,1,compute,JSyntaxOps:57
 implementation_prealloc,1,compute,JControl:66
 inequality_op,3,compute,JControl:114
-inequality_test_primitive,2,compute,JNumbers:156 JNumbers:157
+inequality_test_primitive,2,compute,JNumbers:167 JNumbers:168
 int,0,node,Type
 is_callable,2,compute,JStore:124
 is_syntactic_eval,1,compute,JSyntaxOps:66
@@ -983,12 +983,12 @@ stat_while_6,5,node,ext_stat
 stat_with,2,node,stat
 stat_with_1,2,node,ext_stat
 state_initial,0,compute,JSyntaxOps:46
-strict_equality_test,2,compute,JNumbers:155
+strict_equality_test,2,compute,JNumbers:166
 strictness_false,0,compute,JControl:79
 strictness_true,0,compute,JControl:78
-string_concat,2,compute,JNumbers:164
+string_concat,2,compute,JNumbers:175
 string_of_propname,1,compute,JSyntaxOps:63
-string_sub,3,compute,JNumbers:161
+string_sub,3,compute,JNumbers:172
 switchbody_nodefault,1,node,switchbody
 switchbody_withdefault,3,node,switchbody
 switchclause_intro,2,node,switchclause
@@ -1000,7 +1000,7 @@ type_bool,0,node,type
 type_null,0,node,type
 type_number,0,node,type
 type_object,0,node,type
-type_of,1,compute,JNumbers:159
+type_of,1,compute,JNumbers:170
 type_string,0,node,type
 type_undef,0,node,type
 typeof_value,2,compute,JStore:127

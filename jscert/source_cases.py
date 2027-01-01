@@ -5,6 +5,7 @@ and their named snapshot elaborators come from the reviewed JS checkout.
 Official scripts remain separate data files in an ephemeral working tree.
 """
 from collections import Counter
+from collections.abc import Callable
 import csv
 from dataclasses import dataclass
 from hashlib import sha256
@@ -67,15 +68,15 @@ def completions(case):
     # A missing comparison cannot be counted as either true or false.
     lines = [f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) (mode : Bool) :
     ∃ events target, {CMP}.FileEvidence cfg mode (script mode raw) proposal.2 events target ∧
-      {CMP}.combined.Each cfg mode proposal.2 events :=
-  {CMP}.replay_all cfg bind comment lex parse evaluated mode
+      {CMP}.Outer.complete.Each cfg mode proposal.2 events :=
+  {CMP}.Outer.replay_all cfg bind comment lex parse evaluated mode
 """]
     for label, strict in MODES:
         values = ", ".join("some true" if b == "T" else "some false" for b in case[label])
         lines.append(f"""theorem {label}_scope :
-    {CMP}.combined.covered {strict} proposal.2 = true := by kernel_rfl
+    {CMP}.Outer.complete.covered {strict} proposal.2 = true := by kernel_rfl
 theorem {label}_verdicts :
-    proposal.2.map ({CMP}.allAgreement {strict}) = [{values}] := by kernel_rfl
+    proposal.2.map ({CMP}.Outer.allAgreement {strict}) = [{values}] := by kernel_rfl
 """)
     return "".join(lines)
 
@@ -85,7 +86,7 @@ class Adapter:
     module: str
     snapshot_file: str
     elaborator: str
-    supplement: object
+    supplement: Callable[[dict[str, str]], str]
     count: int
 
 
@@ -93,8 +94,8 @@ ADAPTERS = {
     name: Adapter("JSourceReplay", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
-ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeSoloUse", "ReplayInvocation",
-                                     "completionComparisons", completions, 13)
+ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeOuterUse", "ReplayInvocation",
+                                     "completionComparisons", completions, 19)
 
 
 def manifest(path):
@@ -201,14 +202,19 @@ def run(js, suite):
             log.write(f"{profile} {path} {digest}\n{audits}")
             for mode, _ in MODES:
                 vector = row[mode]
-                results.append([profile, path, row["sha256"], mode, vector,
-                                vector.count("T"), vector.count("F"), digest])
+                # The pinned theorem certifies each modern assertion. Its
+                # legacy comparison is a separate, kernel-checked vector.
+                results.append([profile, path, row["sha256"], mode, "T" * len(vector),
+                                vector, len(vector), vector.count("T"), vector.count("F"), digest])
     with (HERE / "source-cases-results.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
-        writer.writerow(["profile", "path", "sha256", "mode", "vector", "agree", "different", "case_sha256"])
+        writer.writerow(["profile", "path", "sha256", "mode", "modern", "legacy",
+                         "modern_agreements", "legacy_agreements", "legacy_differences", "case_sha256"])
         writer.writerows(results)
     print("Test262 paired sources", len(rows), "modes", len(results),
-          "same", sum(r[5] for r in results), "different", sum(r[6] for r in results))
+          "modern agreements", sum(r[6] for r in results),
+          "legacy agreements", sum(r[7] for r in results),
+          "legacy differences", sum(r[8] for r in results))
 
 
 if __name__ == "__main__":

@@ -276,6 +276,59 @@ class Safety(unittest.TestCase):
         self.assertTrue(any(r["constructor"] == "red_spec_object_get_own_prop"
                             and r["function"] == "object_method_4" for r in self.indexes["sites-open.csv"]))
 
+    def test_candidate_boundary(self):
+        rejected = self.indexes["sites-rejected.csv"]
+        self.assertEqual(Counter(r["binding"] for r in rejected), {"fresh": 215, "quantified": 24})
+        self.assertEqual(len(set(r["proof"] for r in rejected)), 161)
+        pending = {sites.key(r): r for r in self.indexes["sites-open.csv"]}
+        unmatched = set(pending)
+        for r in self.indexes["sites-patterns.csv"]:
+            unmatched.discard(sites.key(r))
+        for r in self.indexes["sites-repairs.csv"]:
+            unmatched.remove(sites.key(r))
+        outlines = {}
+        for rule, (_, clause, _) in zip(calls.table("rules.csv"), calls.constructors(Path("JTyped.lean")),
+                                        strict=True):
+            steps = list(calls.schedule(rule, clause))
+            goal = steps[-1][-1]
+            code = " ".join(map(calls.show, goal[:-1]))
+            for i, role, syntax in steps[:-1]:
+                if role == "guard":
+                    outlines[clause[0], str(i)] = sites.variable_names(code), calls.show(syntax)
+                code += " " + calls.show(syntax)
+        lines = Path("JSiteRejectedCases.lean").read_text().splitlines()
+        for r in rejected:
+            key = sites.key(r)
+            unmatched.remove(key)
+            self.assertEqual(r["status"], "candidate_failure")
+            self.assertEqual(r["goal"], pending[key]["goal"])
+            self.assertEqual(r["role"], "guard")
+            before, current = outlines[key[:2]]
+            x, t = r["candidate"], r["type"]
+            self.assertIn(x, sites.variable_names(r["goal"]))
+            if r["binding"] == "fresh":
+                self.assertNotIn(x, before)
+            else:
+                self.assertIn(f"({x} : E {t})", current)
+            line = lines[int(r["lean_line"]) - 1]
+            self.assertTrue(line.startswith("theorem " + r["proof"].split(".")[-1]))
+            self.assertIn(f"∃ {x} : E {t}, {x}.val.ok = false ∧ ", line)
+            self.assertTrue(line.endswith(" ∧ ¬ " + r["goal"] + " := by"))
+        self.assertEqual(unmatched, set())
+        with self.assertRaisesRegex(ValueError, "overlap or omission"):
+            sites.sites_rejected.partition(self.indexes, rejected[1:])
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            sites.sites_rejected.partition(self.indexes, rejected + rejected[:1])
+
+    def test_choice_needs_two_failing_branches(self):
+        x, y, test = (sites.Expr(v, []) for v in ("x", "y", "p"))
+        choose = sites.Expr("choose p x y", [test, x, y], kind="choose")
+        self.assertIsNone(sites.sites_rejected.propagation(choose, "x", {}))
+        self.assertIsNone(sites.sites_rejected.propagation(choose, "p", {}))
+        self.assertIsNone(sites.sites_rejected.example(".t_object_loc"))
+        self.assertIsNone(sites.sites_rejected.example([".opt", ".t_call"]))
+        self.assertIsNotNone(sites.sites_rejected.example([".seq", ".t_env_loc"]))
+
     def test_quantified_witness_is_local(self):
         rows = [r for r in self.indexes["sites-local.csv"] + self.indexes["sites-conditional.csv"]
                 if "local0" in r["goal"]]

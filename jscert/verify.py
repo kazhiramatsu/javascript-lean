@@ -124,3 +124,5 @@ import source_string
 source_string.check(audit)
 import source_replay
 source_replay.check(audit)
+import source_numeric
+source_numeric.check(audit)

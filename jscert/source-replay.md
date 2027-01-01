@@ -88,14 +88,22 @@ exactly. Success requires all expected kernel checks with the exact
 theorem names and only the permitted Lean axioms. Neither missing verdicts
 nor an empty source sequence are successes.
 
-`source-cases-results.csv` records one row per source and mode. Each
-`T` denotes an assertion for which the observed values agree and `F`
-denotes a proved difference. For StringExotic the arity, domain and
-universal line proof certify all `T` entries. For CompletionFlow the
-parser and evaluator provide a single assertion list. The bridge's
-`covered` and complete `List (Option Bool)` are checked by kernel
-reduction for each mode. Every `F` therefore requires an actual
-`some false` on a covered comparison and the accompanying indexed
-semantics. An original Test262 assertion must still pass. This replay
-uses no native JS engine and adds no new JS conformance count.
+`source-cases-results.csv` records one row per source and mode. The
+`modern` vector tracks the existing Test262 assertions. A result row
+requires the whole modern proof, so every entry in this column is `T`.
+The `legacy` vector records agreement (`T`) or a proved difference (`F`)
+between the observed values in that proof and the companion ES5 model.
+The two columns follow source order. The separate totals count assertions
+in each mode. They do not count files.
 
+For StringExotic the arity, domain and universal line proof certify all
+`T` entries. For CompletionFlow the parser and evaluator provide a single
+assertion list. The `Outer` bridge's `complete.covered` and complete
+`List (Option Bool)` are checked by kernel reduction for each mode.
+Every `F` therefore requires an actual `some false` on a covered comparison
+and the accompanying indexed semantics. An original Test262 assertion
+must still pass. The manifest requests 15 StringExotic and 19 CompletionFlow
+files in two modes. Its expected totals are 178 modern successes, 92 ES5
+agreements and 86 ES5 differences. Only a successful Actions replay of
+the pinned sources confirms these totals. This replay uses no native JS
+engine and adds no new JS conformance count.

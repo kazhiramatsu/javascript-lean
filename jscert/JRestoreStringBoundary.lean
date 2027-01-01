@@ -100,7 +100,8 @@ theorem decimalValue : fromText decimalUnits = .ofNat 2147483648 := by
   have num : decimalParts (String.ofList (decimalUnits.map Char.ofNat)) =
       some (.ofNat 2147483648) := by
     rw [show String.ofList (decimalUnits.map Char.ofNat) = "2147483648" from rfl,decimalBig]
-  unfold fromText
+  rw [fromText, ite_eq_right (by decide +kernel)]
+  unfold fromTextUnchecked
   simp only [trimmed,t,nz,units,num,Bool.false_and,Bool.false_eq_true,↓reduceIte]
   rfl
 

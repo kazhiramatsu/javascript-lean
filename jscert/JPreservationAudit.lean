@@ -185,6 +185,14 @@ import JPreservationBridgePostCriterion
 import JPreservationBridgePostTrace
 import JPreservationBridgePostExamples
 import JPreservationBridgePostUse
+import JPreservationBridgeComponent
+import JPreservationBridgeGrammar
+import JPreservationBridgeOuter
+import JPreservationBridgeOuterRun
+import JPreservationBridgeOuterEffect
+import JPreservationBridgeOuterEntry
+import JPreservationBridgeOuterExamples
+import JPreservationBridgeOuterUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1416,3 +1424,44 @@ import JPreservationBridgePostUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.translated_runs
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.all_agreement
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Posted.replay_all
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Statements.Law.alignment
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Statements.Law.plan
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Statements.Law.legacy_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Statements.Law.legacy_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Statements.Law.runs
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Statements.Law.compare
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Statements.Grammar.translated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Statements.Law.paired
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Statements.Grammar.sound
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.key_text
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.key_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.key_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.labels_source
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.labels_typed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.prepend_items
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.body_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.escaped
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.inner_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.named_run
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.jump_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.body_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.mismatch
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.pre_effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.match_label
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.effect
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.body_info
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.annotated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.raw
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.Nested.law
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.complete_sound
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.prior_unchanged
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.controls_evaluated
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.controls_compared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.tests_continue
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.tests_break
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.excludes_self
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.excludes_unknown
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.excludes_split
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.excludes_tail
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.all_agreement
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.replay_all

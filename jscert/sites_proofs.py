@@ -23,6 +23,7 @@ import sites_repair
 import sites_dispatch
 import sites_composition
 import sites_witness
+import sites_rejected
 
 
 @dataclass(frozen=True)
@@ -856,6 +857,10 @@ def artifacts():
     repaired, guarded, names = sites_repair.build(indexes["sites-open.csv"], NS)
     indexes["sites-repairs.csv"] = guarded
     audits[sites_repair.AUDIT] = names
+    failed, rejected, names = sites_rejected.build(indexes, ops, calls.coercions(ops), TermMap, variable_names)
+    sources.update(failed)
+    indexes[sites_rejected.TABLE] = rejected
+    audits[sites_rejected.AUDIT] = names
     sources.update(additions)
     dispatch, names = sites_dispatch.build()
     sources.update(dispatch)
@@ -914,6 +919,8 @@ def main():
                         print(unit)
                 if name == sites_witness.AUDIT + ".lean":
                     print(sites_witness.MODULE + "Counter")
+                if name == sites_rejected.MODULE + ".lean":
+                    print(sites_rejected.BASE)
                 if name == sites_abort.MODULE + ".lean":
                     for unit in sites_abort.UNITS:
                         print(unit)

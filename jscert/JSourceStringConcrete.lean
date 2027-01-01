@@ -35,6 +35,7 @@ def ByteIndex.spaces (n : Nat) :=
     (8192 ≤ n && n ≤ 8202)
 
 theorem ByteIndex.numeral {i : Nat} (s : String) (small : i < 2147483648)
+    (lexical : malformedNumberText (ByteIndex.digits i) = false)
     (trim : (((ByteIndex.digits i).dropWhile ByteIndex.spaces).reverse.dropWhile
       ByteIndex.spaces).reverse = ByteIndex.digits i)
     (full : (ByteIndex.digits i).isEmpty = false)
@@ -45,14 +46,15 @@ theorem ByteIndex.numeral {i : Nat} (s : String) (small : i < 2147483648)
     (printed : text (numberString (.ofNat i)) = units (ByteIndex.digits i)) :
     ByteIndex.Arithmetic i := by
   have h : fromText (ByteIndex.digits i) = .ofNat i := by
-    unfold fromText
+    rw [fromText, lexical, ite_eq_right (by decide)]
+    unfold fromTextUnchecked
     unfold ByteIndex.spaces at trim
     simp only [trim,full,ascii,encoded,decimal,num,Bool.false_and,Bool.false_eq_true,↓reduceIte]
     rfl
   exact ⟨by rw [h,ByteIndex.truncated_of_nat small],printed⟩
 
 local macro "plain_index " lit:str " at " k:num : tactic => `(tactic| (
-  apply ByteIndex.numeral $lit (by decide) (by decide +kernel) (by decide +kernel)
+  apply ByteIndex.numeral $lit (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) _
     (by apply (T.beq_iff _ _).mp; decide +kernel)
   have splits : ($lit : String).splitOn "e" = [$lit] ∧ ($lit : String).splitOn "." = [$lit] := by

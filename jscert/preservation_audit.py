@@ -82,6 +82,9 @@ MODULES = (
     "JPreservationBridgePostSyntax", "JPreservationBridgePostRead", "JPreservationBridgePostModern",
     "JPreservationBridgePostLegacy", "JPreservationBridgePostInitial", "JPreservationBridgePostCriterion",
     "JPreservationBridgePostTrace", "JPreservationBridgePostExamples", "JPreservationBridgePostUse",
+    "JPreservationBridgeComponent", "JPreservationBridgeGrammar", "JPreservationBridgeOuter",
+    "JPreservationBridgeOuterRun", "JPreservationBridgeOuterEffect", "JPreservationBridgeOuterEntry",
+    "JPreservationBridgeOuterExamples", "JPreservationBridgeOuterUse",
 )
 
 

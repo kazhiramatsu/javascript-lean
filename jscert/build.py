@@ -15,7 +15,8 @@ def visit(name):
 visit('ObjectRules')
 for extra in ['ObjectDescriptor','ObjectDefineOwn','NumberOrder','Test262Decimal','ObjectArrayLength',
               'ObjectArrayCreate','ObjectStringExotic','Test262StringExotic','ObjectApplyArguments',
-              'Test262ThrowValueLaws','Test262CompletionFlow','Test262Reflexivity']:
+              'Test262ThrowValueLaws','Test262CompletionFlow','Test262Reflexivity',
+              'Test262NumericInvalid']:
  assert (src/(extra+'.lean')).is_file(),extra
  visit(extra)
 # Only the actual profile adapters extend the reference dependency graph.

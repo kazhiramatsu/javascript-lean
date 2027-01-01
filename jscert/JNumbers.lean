@@ -29,7 +29,9 @@ def decimalParts (s : String) : Option Number := do
   let (a,b) := parts n power
   ofRatio neg a b
 
-def fromText (s : List Nat) : Number := Id.run do
+/-- The earlier reader, retained to state exactly what the lexical guard
+changes. Callers converting JavaScript strings use `fromText` below. -/
+def fromTextUnchecked (s : List Nat) : Number := Id.run do
   let ws := fun (n : Nat) => [9,10,11,12,13,32,160,5760,6158,8232,8233,8239,8287,12288,65279].contains n || (8192 ≤ n && n ≤ 8202)
   let trimmed := ((s.dropWhile ws).reverse.dropWhile ws).reverse
   if trimmed.isEmpty then return .posZero
@@ -43,6 +45,15 @@ def fromText (s : List Nat) : Number := Id.run do
       else return .nan
     return Number.ofNat v
   return (decimalParts str).getD .nan
+
+/-- Lean's integer readers admit digit separators. Removing a leading
+plus from an exponent can also expose a second sign to `toInt?`. Neither
+an underscore nor adjacent + and - can occur in a StringNumericLiteral. -/
+def malformedNumberText (s : List Nat) : Bool :=
+  s.contains 95 || (s.zip s.tail).contains (43,45)
+
+def fromText (s : List Nat) : Number :=
+  if malformedNumberText s then .nan else fromTextUnchecked s
 
 def zeros (n : Nat) := String.ofList (List.replicate n '0')
 def formatDigits (m : Nat) (power : Int) : String := Id.run do
