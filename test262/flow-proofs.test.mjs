@@ -108,6 +108,52 @@ test("operator expressions and delegated generator requests preserve the origina
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("constructors, generator histories and compound writes require a second derivation", () => {
+  const profiles = [
+    "classProperties", "generatorPatternThrow", "asyncGen", "compound", "compoundPrivate",
+    "compoundWrite", "compoundAccess",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("missing compound references preserve the required script mode", () => {
+  const profiles = [
+    "compoundMissing", "compoundMissingStrict",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
+test("computed class member names and initializer effects use the original source", () => {
+  const profiles = [
+    "classComputed",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

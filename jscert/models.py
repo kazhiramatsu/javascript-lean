@@ -22,7 +22,8 @@ PIN = {
 }
 UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelModule", "JModelRejects", "JModelFiles", "JModelStrings", "JModelNumbers",
-         "JModelFunctions", "JModelProperties")
+         "JModelFunctions", "JModelProperties",
+         "JModelExpressions")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -240,6 +241,50 @@ def mapped(r):
         return "descriptor-file", NAMESPACE + "Files.descriptors", (
             "declarations, ordered descriptor actions, checks and cumulative heap"), (
             "registered helper, supplied initial bindings and callback semantics")
+    if r.judgment == "BinaryScript.Pass":
+        return "script-machine", NAMESPACE + "Files.operators", (
+            "ordered operands, coercion, short circuits, declarations, checks and final heap"), (
+            "relational lexer and parser derivations for the effective strictness")
+    if r.judgment == "Classes.WithComputed.Pass":
+        return "script-machine", NAMESPACE + "Files.class_computed", (
+            "left-to-right keys, member installation, initializers, accessors and final class store"), (
+            "computed member grammar and supported class method effects")
+    if r.judgment == "Classes.WithProperties.Pass":
+        return "script-machine", NAMESPACE + "Files.class_properties", (
+            "class declaration, initialization, calls, exact probes and final store"), (
+            "registered class realm, method call budget and nonempty observation sequence")
+    if r.judgment == "Compound.Pass":
+        return "script-machine", NAMESPACE + "Files.compound", (
+            "left reference, read, right operand, operator and final assignment"), (
+            "registered compound-assignment script and operand conversions")
+    if r.judgment == "CompoundPrivate.Pass":
+        return "script-machine", NAMESPACE + "Files.compound_private", (
+            "private slots, class installation, update and observed or hidden result"), (
+            "registered private class and update syntax")
+    if r.judgment == "CompoundWrite.Pass":
+        return "script-machine", NAMESPACE + "Files.compound_write", (
+            "strict final write failure after successful read and computation"), (
+            "strict script with the registered write target")
+    if r.judgment == "CompoundAccess.Pass":
+        return "script-machine", NAMESPACE + "Files.compound_access", (
+            "accessor counts, stores between trials and branch-specific results"), (
+            "registered getter, setter and initial state")
+    if r.judgment == "CompoundMissing.Pass":
+        return "script-machine", NAMESPACE + "Files.compound_missing", (
+            "unresolvable target and abrupt exit before assignment"), (
+            "flag-selected script and registered missing reference")
+    if r.judgment == "AsyncDelegate.Pass":
+        return "script-machine", NAMESPACE + "Files.async_delegate", (
+            "iterator handoff, scheduled resumes, reactions and final observer completion"), (
+            "registered delegate, host protocol and FIFO jobs")
+    if r.judgment == "AsyncPatternThrow.Pass":
+        return "script-machine", NAMESPACE + "Files.generator_failure", (
+            "binding and close effects, observed exception and generator creation failure"), (
+            "registered binding pattern, initial value and observation")
+    if r.judgment == "AsyncGen.Pass":
+        return "script-machine", NAMESPACE + "Files.async_gen", (
+            "generator body, request and response jobs, abrupt recovery and observers"), (
+            "profile scheduler, generator grammar and observer protocol")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -318,6 +363,7 @@ def ledgers(rows, definitions):
                        "bound-file": "general function bodies, external receivers and proxy traps",
                        "property-file": "external tables and unrelated descriptor shapes",
                        "descriptor-file": "arbitrary expressions and pre-existing user realms",
+                       "script-machine": "general syntax, heap relations and host behavior outside each selected profile",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -385,7 +431,8 @@ def verify_tables(ledger, judgments, names):
             and counts["function-metadata"] == 1 and counts["delete-file"] == 10
             and counts["variable-file"] == 1 and counts["apply-file"] == 2
             and counts["bound-file"] == 7 and counts["property-file"] == 3
-            and counts["descriptor-file"] == 2 and counts[""] == 2157, "program adapters")
+            and counts["descriptor-file"] == 2 and counts["script-machine"] == 18
+            and counts[""] == 2139, "program adapters")
     return counts
 
 

@@ -9,6 +9,7 @@ import JModelStrings
 import JModelNumbers
 import JModelFunctions
 import JModelProperties
+import JModelExpressions
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -98,3 +99,14 @@ import JModelProperties
 #print axioms JsProof.JSCert.Registered.Files.bound_metadata
 #print axioms JsProof.JSCert.Registered.Files.bound_intrinsic
 #print axioms JsProof.JSCert.Registered.Files.bound_new_target
+#print axioms JsProof.JSCert.Registered.Files.operators
+#print axioms JsProof.JSCert.Registered.Files.class_properties
+#print axioms JsProof.JSCert.Registered.Files.class_computed
+#print axioms JsProof.JSCert.Registered.Files.compound
+#print axioms JsProof.JSCert.Registered.Files.compound_private
+#print axioms JsProof.JSCert.Registered.Files.compound_write
+#print axioms JsProof.JSCert.Registered.Files.compound_access
+#print axioms JsProof.JSCert.Registered.Files.compound_missing
+#print axioms JsProof.JSCert.Registered.Files.async_delegate
+#print axioms JsProof.JSCert.Registered.Files.generator_failure
+#print axioms JsProof.JSCert.Registered.Files.async_gen

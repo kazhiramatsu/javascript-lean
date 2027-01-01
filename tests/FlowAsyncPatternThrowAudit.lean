@@ -1,0 +1,27 @@
+import FlowAsyncPatternThrowFile
+
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.before_exact
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.prepared
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.invoke_exact
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.failure
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.caught
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.interrupted
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.runTest_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.again_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.compare_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.counters_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.counters_append
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.returning_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.after_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.execution_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.shared_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.unique
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.success_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.check_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.rejected
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.early_failure
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.normal_creation
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.missing_operation
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.pass_iff
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.pass
+#print axioms JsProof.Test262.AsyncPatternThrowComposition.Pass.effects

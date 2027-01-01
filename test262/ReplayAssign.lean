@@ -28,6 +28,11 @@ import Test262Compound
 import Test262Assign
 import Test262AssignProxy
 import Test262AssignArray
+import FlowAssignExprFile
+import FlowAssignExprPrivate
+import FlowAssignExprWrite
+import FlowAssignExprAccess
+import FlowAssignExprMissing
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

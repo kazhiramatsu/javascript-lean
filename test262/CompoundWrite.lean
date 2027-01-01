@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : CompoundWrite.Pass true (script true raw) :=
   CompoundWrite.pass bind comment lex parse evaluated
 
+theorem composed : CompoundWriteComposition.Pass true (script true raw) :=
+  CompoundWriteComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

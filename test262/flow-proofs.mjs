@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 import { queueTheorems } from "./queue-proofs.mjs";
 
 const composed = new Set([
+  "classComputed",
+  "compoundMissing", "compoundMissingStrict",
+  "classProperties", "generatorPatternThrow", "asyncGen", "compound", "compoundPrivate",
+  "compoundWrite", "compoundAccess",
   "binary", "binarySloppy", "valueScripts", "binaryEffects", "longLiteral", "operatorSequence",
   "operatorGroups", "asyncDelegate",
   "annexMethods", "regExpCompileTraits",
