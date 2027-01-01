@@ -29,6 +29,10 @@ theorem evaluated : SpeciesEdits.check true program = true := by kernel_rfl
 theorem proved : ∀ strict, SpeciesEdits.Pass true strict (script strict raw) :=
   SpeciesEdits.pass_cut bind comment lex parse evaluated
 
+theorem composed : ∀ strict, SpeciesEdits.EditFlow.Pass true strict (script strict raw) :=
+  fun mode => SpeciesEdits.EditFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

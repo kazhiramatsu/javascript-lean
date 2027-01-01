@@ -1,0 +1,30 @@
+import FlowTypedArrayDetachFile
+
+#print axioms JsProof.Test262.TypedArrayDetachComposition.found
+#print axioms JsProof.Test262.TypedArrayDetachComposition.get_eq
+#print axioms JsProof.Test262.TypedArrayDetachComposition.lookup_eq
+#print axioms JsProof.Test262.TypedArrayDetachComposition.resolves
+#print axioms JsProof.Test262.TypedArrayDetachComposition.species_eq
+#print axioms JsProof.Test262.TypedArrayDetachComposition.construct_eq
+#print axioms JsProof.Test262.TypedArrayDetachComposition.selected
+#print axioms JsProof.Test262.TypedArrayDetachComposition.constructed
+#print axioms JsProof.Test262.TypedArrayDetachComposition.effects_append
+#print axioms JsProof.Test262.TypedArrayDetachComposition.converted
+#print axioms JsProof.Test262.TypedArrayDetachComposition.after_conversion
+#print axioms JsProof.Test262.TypedArrayDetachComposition.exact_flags
+#print axioms JsProof.Test262.TypedArrayDetachComposition.effects_iff
+#print axioms JsProof.Test262.TypedArrayDetachComposition.bounds
+#print axioms JsProof.Test262.TypedArrayDetachComposition.compare
+#print axioms JsProof.Test262.TypedArrayDetachComposition.delegate_eq
+#print axioms JsProof.Test262.TypedArrayDetachComposition.route_eq
+#print axioms JsProof.Test262.TypedArrayDetachComposition.invoke_iff
+#print axioms JsProof.Test262.TypedArrayDetachComposition.flags_iff
+#print axioms JsProof.Test262.TypedArrayDetachComposition.throws_iff
+#print axioms JsProof.Test262.TypedArrayDetachComposition.observed
+#print axioms JsProof.Test262.TypedArrayDetachComposition.after_iff
+#print axioms JsProof.Test262.TypedArrayDetachComposition.iteration_iff
+#print axioms JsProof.Test262.TypedArrayDetachComposition.script_iff
+#print axioms JsProof.Test262.TypedArrayDetachComposition.file_iff
+#print axioms JsProof.Test262.TypedArrayDetachComposition.check_iff
+#print axioms JsProof.Test262.TypedArrayDetachComposition.pass_iff
+#print axioms JsProof.Test262.TypedArrayDetachComposition.pass_cut

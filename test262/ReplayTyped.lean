@@ -18,6 +18,9 @@ import FlowTypedArrayBrandFile
 import FlowTypedArrayPropertyFile
 import FlowTypedArrayInheritanceFile
 import FlowTypedOrdinaryFile
+import FlowTypedIndexFile
+import FlowTypedUpdateFile
+import FlowTypedArrayDetachFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
