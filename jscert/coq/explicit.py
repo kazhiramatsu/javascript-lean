@@ -25,6 +25,7 @@ def declarations(text):
         # The printer elides parentheses around ascriptions in a match.
         ty = re.sub(r"\b(\w+):bool return", r"(\1 : bool) return", body)
         ty = "\n".join(line.rstrip() for line in ty.strip().splitlines())
+        require(".." not in ty, f"truncated output in {name}")
         yield f"\nDefinition historical_{name} :\n       {ty}\n  := @JsPrettyRules.{name}."
 
 

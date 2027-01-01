@@ -35,7 +35,7 @@ with out.open("x") as f:
 # Also capture all implicit types and arguments without pretty notation.
 # A later stage can check these against both versions of the kernel.
 with out.with_name("JExplicit.v").open("x") as f:
-    print("Require JsPrettyRules.\nSet Printing All.", file=f)
+    print("Require JsPrettyRules.\nSet Printing All.\nSet Printing Depth 1000.", file=f)
     for n in (*families, *names):
         print(f"Check @JsPrettyRules.{n}.", file=f)
 print("Coq constructor queries", len(names), dict(counts))
