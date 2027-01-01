@@ -1,0 +1,391 @@
+--- a/tlc/LibTactics.v
++++ b/tlc/LibTactics.v
+@@ -562,7 +562,7 @@
+ Hint Unfold eq'.
+ 
+ Notation "x '='' y" := (@eq' _ x y) 
+-  (at level 70, arguments at next level).
++  (at level 70, y at next level).
+ 
+ 
+ (* ********************************************************************** *)
+@@ -2146,29 +2146,29 @@
+ 
+ (** [unfolds P1,..,PN] is a shortcut for [unfold P1,..,PN in *]. *)
+ 
+-Tactic Notation "unfolds" reference(F1) :=
++Tactic Notation "unfolds" constr(F1) :=
+   unfold F1 in *.
+-Tactic Notation "unfolds" reference(F1) "," reference(F2) :=
++Tactic Notation "unfolds" constr(F1) "," constr(F2) :=
+   unfold F1,F2 in *.
+-Tactic Notation "unfolds" reference(F1) "," reference(F2) 
+- "," reference(F3) :=
++Tactic Notation "unfolds" constr(F1) "," constr(F2) 
++ "," constr(F3) :=
+   unfold F1,F2,F3 in *.
+-Tactic Notation "unfolds" reference(F1) "," reference(F2) 
+- "," reference(F3) "," reference(F4) :=
++Tactic Notation "unfolds" constr(F1) "," constr(F2) 
++ "," constr(F3) "," constr(F4) :=
+   unfold F1,F2,F3,F4 in *.
+-Tactic Notation "unfolds" reference(F1) "," reference(F2) 
+- "," reference(F3) "," reference(F4) "," reference(F5) :=
++Tactic Notation "unfolds" constr(F1) "," constr(F2) 
++ "," constr(F3) "," constr(F4) "," constr(F5) :=
+   unfold F1,F2,F3,F4,F5 in *.
+-Tactic Notation "unfolds" reference(F1) "," reference(F2) 
+- "," reference(F3) "," reference(F4) "," reference(F5) "," reference(F6) :=
++Tactic Notation "unfolds" constr(F1) "," constr(F2) 
++ "," constr(F3) "," constr(F4) "," constr(F5) "," constr(F6) :=
+   unfold F1,F2,F3,F4,F5,F6 in *.
+-Tactic Notation "unfolds" reference(F1) "," reference(F2) 
+- "," reference(F3) "," reference(F4) "," reference(F5) 
+- "," reference(F6) "," reference(F7) :=
++Tactic Notation "unfolds" constr(F1) "," constr(F2) 
++ "," constr(F3) "," constr(F4) "," constr(F5) 
++ "," constr(F6) "," constr(F7) :=
+   unfold F1,F2,F3,F4,F5,F6,F7 in *.
+-Tactic Notation "unfolds" reference(F1) "," reference(F2) 
+- "," reference(F3) "," reference(F4) "," reference(F5) 
+- "," reference(F6) "," reference(F7) "," reference(F8) :=
++Tactic Notation "unfolds" constr(F1) "," constr(F2) 
++ "," constr(F3) "," constr(F4) "," constr(F5) 
++ "," constr(F6) "," constr(F7) "," constr(F8) :=
+   unfold F1,F2,F3,F4,F5,F6,F7,F8 in *.
+ 
+ (** [folds P1,..,PN] is a shortcut for [fold P1 in *; ..; fold PN in *]. *)
+@@ -2198,15 +2198,15 @@
+ (** [simpls P1,..,PN] is a shortcut for 
+     [simpl P1 in *; ..; simpl PN in *]. *)
+ 
+-Tactic Notation "simpls" reference(F1) :=
++Tactic Notation "simpls" constr(F1) :=
+   simpl F1 in *.
+-Tactic Notation "simpls" reference(F1) "," reference(F2) :=
++Tactic Notation "simpls" constr(F1) "," constr(F2) :=
+   simpls F1; simpls F2.
+-Tactic Notation "simpls" reference(F1) "," reference(F2) 
+- "," reference(F3) :=
++Tactic Notation "simpls" constr(F1) "," constr(F2) 
++ "," constr(F3) :=
+   simpls F1; simpls F2; simpls F3.
+-Tactic Notation "simpls" reference(F1) "," reference(F2) 
+- "," reference(F3) "," reference(F4) :=
++Tactic Notation "simpls" constr(F1) "," constr(F2) 
++ "," constr(F3) "," constr(F4) :=
+   simpls F1; simpls F2; simpls F3; simpls F4.
+ 
+ (** [unsimpl E] replaces all occurence of [X] by [E], where [X] is 
+@@ -3147,7 +3147,7 @@
+ (** Underlying implementation of [branch]. *)
+ 
+ Ltac branch_tactic K N := 
+-  match constr:(K,N) with
++  match constr:((K,N)) with
+   | (_,0) => fail 1
+   | (0,_) => fail 1
+   | (1,1) => idtac
+@@ -3411,7 +3411,7 @@
+ (** [auto_star] is the tactic which will be called each time a symbol
+     [*] is used after a tactic. *)
+ 
+-Ltac auto_star_default := try solve [ auto | eauto | intuition eauto ].
++Ltac auto_star_default := try solve [ auto | eauto | intuition eauto | dintuition eauto ].
+   (* TODO: should be jauto *)
+ Ltac auto_star := auto_star_default.
+ 
+@@ -3663,14 +3663,14 @@
+ 
+ Tactic Notation "unfolds" "~" :=
+   unfolds; auto_tilde.
+-Tactic Notation "unfolds" "~" reference(F1) :=
++Tactic Notation "unfolds" "~" constr(F1) :=
+   unfolds F1; auto_tilde.
+-Tactic Notation "unfolds" "~" reference(F1) "," reference(F2) :=
++Tactic Notation "unfolds" "~" constr(F1) "," constr(F2) :=
+   unfolds F1, F2; auto_tilde.
+-Tactic Notation "unfolds" "~" reference(F1) "," reference(F2) "," reference(F3) :=
++Tactic Notation "unfolds" "~" constr(F1) "," constr(F2) "," constr(F3) :=
+   unfolds F1, F2, F3; auto_tilde.
+-Tactic Notation "unfolds" "~" reference(F1) "," reference(F2) "," reference(F3) ","  
+- reference(F4) :=
++Tactic Notation "unfolds" "~" constr(F1) "," constr(F2) "," constr(F3) ","  
++ constr(F4) :=
+   unfolds F1, F2, F3, F4; auto_tilde.
+ 
+ Tactic Notation "simple" "~" :=
+@@ -4041,14 +4041,14 @@
+ 
+ Tactic Notation "unfolds" "*" :=
+   unfolds; auto_star.
+-Tactic Notation "unfolds" "*" reference(F1) :=
++Tactic Notation "unfolds" "*" constr(F1) :=
+   unfolds F1; auto_star.
+-Tactic Notation "unfolds" "*" reference(F1) "," reference(F2) :=
++Tactic Notation "unfolds" "*" constr(F1) "," constr(F2) :=
+   unfolds F1, F2; auto_star.
+-Tactic Notation "unfolds" "*" reference(F1) "," reference(F2) "," reference(F3) :=
++Tactic Notation "unfolds" "*" constr(F1) "," constr(F2) "," constr(F3) :=
+   unfolds F1, F2, F3; auto_star.
+-Tactic Notation "unfolds" "*" reference(F1) "," reference(F2) "," reference(F3) ","  
+- reference(F4) :=
++Tactic Notation "unfolds" "*" constr(F1) "," constr(F2) "," constr(F3) ","  
++ constr(F4) :=
+   unfolds F1, F2, F3, F4; auto_star.
+ 
+ Tactic Notation "simple" "*" :=
+--- a/tlc/LibRelation.v
++++ b/tlc/LibRelation.v
+@@ -489,7 +489,7 @@
+ Lemma flip_equiv : forall A (E:binary A),
+   equiv E -> equiv (flip E).
+ Proof.
+-  introv Equi. unfold flip. constructor; intros_all*.
++  introv Equi. unfold flip. constructor; intros_all; dintuition eauto.
+ Qed.
+ 
+ (** Product of two equivalences is an equivalence *)
+@@ -498,9 +498,9 @@
+   equiv E1 -> equiv E2 -> equiv (prod2 E1 E2).
+ Proof.
+   introv Equi1 Equi2. constructor.
+-  intros [x1 x2]. simple*.
+-  intros [x1 x2] [y1 y2]. simple*.
+-  intros [x1 x2] [y1 y2] [z1 z2]. simple*.
++  intros [x1 x2]. simpl. dintuition eauto.
++  intros [x1 x2] [y1 y2]. simpl. dintuition eauto.
++  intros [x1 x2] [y1 y2] [z1 z2]. simpl. dintuition eauto.
+ Qed.
+ 
+ (* todo: other arities of Prod *)
+--- a/tlc/LibOrder.v
++++ b/tlc/LibOrder.v
+@@ -95,7 +95,7 @@
+ 
+ Coercion order_to_preorder (A:Type) (R:binary A) 
+   (O:order R) : preorder R.
+-Proof. destruct* O. Qed.
++Proof. destruct O; constructor; eauto. Qed.
+ 
+ Hint Resolve order_to_preorder.
+ 
+@@ -149,7 +149,7 @@
+ 
+ Coercion total_order_to_total_preorder (A:Type) (R:binary A) 
+   (O:total_order R) : total_preorder R.
+-Proof. destruct* O. Qed.
++Proof. destruct O as [[Re Tr An] To]; constructor; assumption. Qed.
+ 
+ Definition total_order_to_order := total_order_order.
+ 
+@@ -255,8 +255,8 @@
+ Proof.
+   introv [Re As Tr]. unfold strict. constructor; intros_all; simpls.
+   destruct* H. 
+-  applys* antisym_elim.
+-  split. applys* As. intros_all. subst. applys* antisym_elim.
++  applys* antisym_elim x y.
++  split. applys* As. intros E. subst. applys* antisym_elim y z.
+ Qed.
+ 
+ Lemma order_from_strict : forall (A:Type) (R:binary A),
+@@ -627,31 +627,31 @@
+ 
+ Global Instance le_preorder_from_le_order :
+   Le_order -> Le_preorder.
+-Proof. constructor. intros. apply* order_to_preorder. Qed.
++Proof. intros [Packed]. constructor. intros. apply* order_to_preorder. Qed.
+ 
+ Global Instance le_total_preorder_from_le_total_order :
+   Le_total_order -> Le_total_preorder.
+-Proof. constructor. intros. apply* total_order_to_total_preorder. Qed.
++Proof. intros [Packed]. constructor. intros. apply* total_order_to_total_preorder. Qed.
+ 
+ Global Instance le_preorder_from_total_preorder :
+   Le_total_preorder -> Le_preorder.
+-Proof. constructor. intros. apply* total_preorder_to_preorder. Qed.
++Proof. intros [Packed]. constructor. intros. apply* total_preorder_to_preorder. Qed.
+ 
+ Global Instance le_order_from_le_total_order :
+   Le_total_order -> Le_order.
+-Proof. constructor. intros. apply* total_order_to_order. Qed.
++Proof. intros [Packed]. constructor. intros. apply* total_order_to_order. Qed.
+ 
+ Global Instance lt_strict_order_from_lt_strict_total_order :
+   Lt_strict_total_order -> Lt_strict_order.
+-Proof. constructor. intros. apply* strict_total_order_to_strict_order. Qed.
++Proof. intros [Packed]. constructor. intros. apply* strict_total_order_to_strict_order. Qed.
+ 
+ Global Instance lt_strict_order_from_le_order :
+   Le_order -> Lt_strict_order.
+-Proof. constructor. intros. rew_to_le. apply* strict_order_strict. Qed.
++Proof. intros [Packed]. constructor. intros. rew_to_le. apply* strict_order_strict. Qed.
+ 
+ Global Instance lt_strict_total_order_from_le_total_order :
+   Le_total_order -> Lt_strict_total_order.
+-Proof. constructor. intros. rew_to_le. apply* strict_total_order_from_total_order. Qed.
++Proof. intros [Packed]. constructor. intros. rew_to_le. apply* strict_total_order_from_total_order. Qed.
+ 
+ (** symmetric structures *)
+ 
+--- a/tlc/LibSet.v
++++ b/tlc/LibSet.v
+@@ -120,7 +120,7 @@
+ Proof. 
+   unfold to_list_impl. spec_epsilon as l.
+   exists (@nil A). split. constructor. auto*.
+-  inverts Hl. simpls. unfolds empty_inst, empty_impl, const.
++  inverts Hl. simpls. unfold empty_inst, empty_impl, const in *.
+    destruct l. auto. false. eapply H0. constructor~.
+ Qed.
+ 
+@@ -132,7 +132,7 @@
+   unfold single_inst, single_impl. simple~.
+     iff H. destruct* H. auto*. 
+   inverts Hl. 
+-  unfolds single_inst, single_impl. simpls~.
++  unfold single_inst, single_impl in *. simpls~.
+     destruct l. destruct (H0 x). false~ H2.
+     lets [K _]:(>> H0 a). specializes K __. constructor~. subst.
+     fequal. destruct l. auto. 
+@@ -187,29 +187,29 @@
+ Global Instance set_in_double_inst : In_double_eq (A:=A) (T:=set A).
+ Proof.
+   constructor. intros. apply prop_ext_1.
+-  unfolds is_in, in_inst, in_impl.
++  unfold is_in, in_inst, in_impl in *.
+   intros. rewrite* H.
+ Qed.
+ 
+ Global Instance set_incl_in_inst : Incl_in (A:=A) (T:=set A).
+ Proof.
+   constructor. intros. 
+-  unfolds incl, incl_inst, incl_impl, pred_le, is_in, in_inst, in_impl. 
++  unfold incl, incl_inst, incl_impl, pred_le, is_in, in_inst, in_impl in *. 
+   auto*.
+ Qed.
+ 
+ Global Instance set_in_incl_inst : In_incl (A:=A) (T:=set A).
+ Proof.
+   constructor. intros. 
+-  unfolds incl, incl_inst, incl_impl, pred_le, is_in, in_inst, in_impl. 
++  unfold incl, incl_inst, incl_impl, pred_le, is_in, in_inst, in_impl in *. 
+   auto*.
+ Qed.
+ 
+ Global Instance set_incl_union_l_inst : Incl_union_l (T:=set A).
+ Proof.
+   constructor. intros. 
+-  unfolds incl, incl_inst, incl_impl, pred_le,
+-          union, union_inst, union_impl, pred_or.
++  unfold incl, incl_inst, incl_impl, pred_le,
++          union, union_inst, union_impl, pred_or in *.
+   auto*.
+ Qed.
+ 
+@@ -296,13 +296,13 @@
+ 
+ Notation "\set{= e | x '\in' E }" := 
+   (@set_st _ (fun a => exists_ x \in E, a = e ))
+-  (at level 0, x ident, P at level 200).
++  (at level 0, x ident, e at level 200).
+ Notation "\set{= e | x '\in' E , y ''\in' F }" := 
+   (@set_st _ (fun a => exists_ x \in E, exists_ y \in F, a = e ))
+-  (at level 0, x ident, P at level 200).
++  (at level 0, x ident, e at level 200).
+ Notation "\set{= e | x y '\in' E }" := 
+   (@set_st _ (fun a => exists_ x y \in E, a = e ))
+-  (at level 0, x ident, y ident, P at level 200).
++  (at level 0, x ident, y ident, e at level 200).
+ 
+ (* ---------------------------------------------------------------------- *)
+ (** ** Notation for domains that are sets *)
+--- a/tlc/LibHeap.v
++++ b/tlc/LibHeap.v
+@@ -152,7 +152,7 @@
+ 
+ Lemma indom_equiv_binds : forall h k,
+   indom h k = (exists v, binds h k v).
+-Admitted.
++Proof using. Admitted.
+ 
+ Lemma dom_empty :
+   dom (@empty K V) = \{}.
+@@ -160,7 +160,7 @@
+ 
+ Lemma binds_equiv_read : forall h k,
+   indom h k -> (forall v, (binds h k v) = (read h k = v)).
+-Admitted.
++Proof using. Admitted.
+ 
+ Lemma dom_write : forall h r v,
+   dom (write h r v) = dom h \u \{r}.
+@@ -168,25 +168,25 @@
+ 
+ Lemma binds_write_eq : forall h k v,
+   binds (write h k v) k v.
+-Proof. unfolds binds, write. intros. constructors. Qed.
++Proof. unfold binds, write in *. intros. constructors. Qed.
+ 
+ Lemma binds_write_neq : forall h k v k' v',
+   binds h k v -> k <> k' -> 
+   binds (write h k' v') k v.
+-Proof. unfolds binds, write. intros. constructors~. Qed.
++Proof. unfold binds, write in *. intros. constructors~. Qed.
+ 
+ Lemma binds_write_inv : forall h k v k' v',
+   binds (write h k' v') k v -> 
+   (k = k' /\ v = v') \/ (k <> k' /\ binds h k v). 
+-Proof. unfolds binds, write. introv M. inverts* M. Qed.
++Proof. unfold binds, write in *. introv M. inverts* M. Qed.
+ 
+ Lemma binds_rem : forall h k k' v,
+   binds h k v -> k <> k' -> binds (rem h k') k v.
+-Admitted.
++Proof using. Admitted.
+ 
+ Lemma binds_rem_inv : forall h k v k',
+   binds (rem h k') k v -> k <> k' /\ binds h k v.
+-Admitted.
++Proof using. Admitted.
+ 
+ (* TODO: need to add the instance BagRemove to LibSet
+ Lemma dom_rem : forall h k,
+@@ -196,12 +196,12 @@
+ 
+ Lemma not_indom_rem : forall h k,
+   ~ indom (rem h k) k.
+-Admitted. (* TODO: prove *)
++Proof using. Admitted. (* TODO: prove *)
+ 
+ Lemma binds_equiv_read_option : forall h k v,
+   (binds h k v) = (read_option h k = Some v).
+ Proof.
+-  unfolds binds. introv. extens.
++  unfold binds in *. introv. extens.
+   induction h as [|(x&v0)].
+    splits ; intro N ; invert* N.
+    simpl. cases_if.
+--- a/coq/JsSyntaxAux.v
++++ b/coq/JsSyntaxAux.v
+@@ -294,7 +294,7 @@
+ Proof.
+   applys (comparable_beq prealloc_compare). intros x y.
+   (* This shall take a long, like some tens of seconds. *)
+-  destruct x; destruct y; simpls; iff; tryfalse; auto~; rew_refl in *; congruence.
++  destruct x; abstract (destruct y; simpls; iff; tryfalse; auto~; rew_refl in *; congruence).
+ Qed.
+ 
+ (* for debugging *)
+--- a/coq/JsPrettyRules.v
++++ b/coq/JsPrettyRules.v
+@@ -3933,7 +3933,7 @@
+    | red_spec_function_has_instance_3_null : forall S C lo, (* Step 4b *)
+        red_expr S C (spec_function_has_instance_3 lo null) (out_ter S false)
+ 
+-   | red_spec_function_has_instance_3_eq : forall S C lo lv, (* Step 4c *)
++   | red_spec_function_has_instance_3_eq : forall S C (lo lv : object_loc), (* Step 4c *)
+        lv = lo ->
+        red_expr S C (spec_function_has_instance_3 lo lv) (out_ter S true)
+ 

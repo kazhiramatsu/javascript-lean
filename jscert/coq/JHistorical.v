@@ -5178,7 +5178,19 @@ Definition historical_red_spec_object_define_own_prop_array_branch_4_5_b_4 :
                                                   (BinNums.xI
                                                   (BinNums.xI
                                                   (BinNums.xI
-                                                  (BinNums.xI (..))))))))))))))))))))))) ->
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI BinNums.xH)))))))))))))))))))))))))))))))))) ->
        JsPrettyRules.red_expr S' C
          (JsPrettyInterm.spec_object_define_own_prop_array_4a l x Desc throw
             (JsCommon.descriptor_of_attributes
@@ -5223,7 +5235,20 @@ Definition historical_red_spec_object_define_own_prop_array_branch_4_5_b_5 :
                                                   (BinNums.xI
                                                   (BinNums.xI
                                                   (BinNums.xI
-                                                  (BinNums.xI (..))))))))))))))))))))))) ->
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI
+                                                  (BinNums.xI BinNums.xH))))))))))))))))))))))))))))))))))) ->
        JsPrettyRules.red_expr S' C
          (JsPrettyInterm.spec_object_define_own_prop_array_5 l x Desc throw)
          o ->

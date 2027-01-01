@@ -35,8 +35,6 @@ case "${COQ_RELEASE:-84}" in
       manifest=packages.sha256 version=8.4pl4 ;;
   85) deb=(https://old-releases.ubuntu.com/ubuntu/pool/universe/c/coq)
       manifest=packages-85.sha256 version=8.5 ;;
-  86) deb=(https://archive.debian.org/debian/pool/main/c/coq)
-      manifest=packages-86.sha256 version=8.6 ;;
   *) exit 1 ;;
 esac
 while read -r digest file; do
@@ -64,43 +62,11 @@ mkdir coq tlc
 cp "$js"/coq/*.v coq/
 cp "$tlc"/src/*.v tlc/
 if [[ "$version" != "8.4pl4" ]]; then
-  # Coq 8.5 removed the collective argument-level notation.
-  # Specify the right-hand operand level on this auxiliary TLC notation.
-  grep -F 'arguments at next level' tlc/LibTactics.v
-  sed -i '565s/arguments at next level/y at next level/' tlc/LibTactics.v
-  sed -i -E 's/reference\((F[1-8])\)/constr(\1)/g;s/constr:\(K,N\)/constr:((K,N))/' tlc/LibTactics.v
-  # The older intuition tactic also split records. Restore that
-  # behavior at the equivalence proofs as TLC did in b34aad7.
-  sed -i '492s/intros_all\*/intros_all; dintuition eauto/;501,503s/simple\*/simpl. dintuition eauto/' tlc/LibRelation.v
-  sed -i '98s/destruct\* O/destruct O; constructor; eauto/;152s/destruct\* O/destruct O as [[Re Tr An] To]; constructor; assumption/;258s/antisym_elim/antisym_elim x y/;259s/intros_all\. subst\. applys\* antisym_elim/intros E. subst. applys* antisym_elim y z/' tlc/LibOrder.v
-  sed -i '630,654s/Proof\. constructor\./Proof. intros [Packed]. constructor./' tlc/LibOrder.v
-  sed -i '3414s/intuition eauto/intuition eauto | dintuition eauto/' tlc/LibTactics.v
-  # Use the primitive unfold tactic. Arguments to the tactic
-  # notation "unfolds" otherwise elaborate implicit types too early.
-  perl -0777 -i -pe 's/\bunfolds (\w+(?:,\s*\w+)*)\./unfold $1 in *./g' tlc/Lib{Set,Heap}.v
-  # Only e is bound in the three set image notations.
-  sed -i '297,305s/P at level 200/e at level 200/' tlc/LibSet.v
-  # Five declarations were left open by TLC. In 8.5 these inherit
-  # hypotheses absent from their signatures unless the section
-  # dependencies are made explicit, as in the upstream TLC fix.
-  sed -i '149,200s/^Admitted\./Proof using. Admitted./' tlc/LibHeap.v
-  # The prealloc equality proof leaves around 5,000 case pairs on the
-  # tactic stack at once in 8.5. Store each constructor row as an
-  # opaque auxiliary proof. Preserve the comparison and its type.
-  python3 -B - <<'PY'
-from pathlib import Path
-src = Path("coq/JsSyntaxAux.v")
-old = "destruct x; destruct y; simpls; iff; tryfalse; auto~; rew_refl in *; congruence."
-new = "destruct x; abstract (destruct y; simpls; iff; tryfalse; auto~; rew_refl in *; congruence)."
-block = src.read_bytes()
-if block.count(old.encode()) != 1:
-    raise ValueError("unexpected prealloc_comparable proof")
-src.write_bytes(block.replace(old.encode(), new.encode()))
-PY
+  # Use an exact, reviewable overlay for Coq 8.5. Check the postimages as
+  # well as the pinned pristine source commits to catch any patch drift.
+  patch -p1 --batch --fuzz=0 < "$here/compat.patch"
+  sha256sum --check --strict "$here/compat.sha256"
   diff -u "$js/coq/JsSyntaxAux.v" coq/JsSyntaxAux.v > prealloc.diff.txt || test "$?" = 1
-  # In 8.4 both lo and lv are object locations (see JInventory).
-  # The newer elaborator needs those types to resolve the coercion.
-  sed -i '/red_spec_function_has_instance_3_eq : forall S C lo lv,/s/lo lv,/(lo lv : object_loc),/' coq/JsPrettyRules.v
   diff -u "$js/coq/JsPrettyRules.v" coq/JsPrettyRules.v > binder.diff.txt || test "$?" = 1
   for file in LibTactics LibRelation LibOrder LibSet LibHeap; do
     diff -u "$tlc/src/$file.v" "tlc/$file.v" >> tlc.diff.txt || test "$?" = 1
@@ -122,7 +88,7 @@ language.require(Path("JSourceCheck.v").read_bytes() == expected.encode(), "Coq 
 language.require(expected.count("Print Assumptions ") == 24, "Coq projection inventory")
 PY
 )
-cp "$here"/../JSource{Check,Bits,Fields,Global,Coercion}.v coq/
+cp "$here"/../JSource{Check,Bits,Fields,Global,Coercion,String}.v coq/
 if [[ "$version" == "8.4pl4" ]]; then
   flags=(-coqlib "$COQLIB" -I coq -I tlc -R flocq/src Flocq)
   compat=()
@@ -158,6 +124,12 @@ if bash compile.sh coq/JHistorical.v > historical.txt 2>&1; then
   check+=(JHistorical)
 else
   tail -38 historical.txt
+  status=1
+fi
+if bash compile.sh coq/JSourceString.v > string.txt 2>&1; then
+  check+=(JSourceString)
+else
+  tail -34 string.txt
   status=1
 fi
 if bash compile.sh coq/JSourceCoercion.v > coercion.txt 2>&1; then
@@ -203,6 +175,6 @@ else
 fi
 sha256sum --check --quiet inputs.sha256
 find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
-wc -l compiled.txt inventory.txt explicit.txt projected.txt bits.txt fields.txt global.txt coercion.txt
+wc -l compiled.txt inventory.txt explicit.txt projected.txt bits.txt fields.txt global.txt coercion.txt string.txt
 if ((status)); then exit "$status"; fi
-echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies, 10 binary64, 6 descriptor, 7 global and 10 coercion checks"
+echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies, 10 binary64, 6 descriptor, 7 global, 10 coercion and 14 string checks"
