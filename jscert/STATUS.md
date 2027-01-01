@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 418 local projections, 1,811 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 421 local projections, 1,808 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -108,7 +108,7 @@ pinned tree. A new direct dependency on the old module fails this check.
 None of these transfers
 arbitrary property hooks to every profile.
 
-The 418 registry projections include 19 isolated parse violations and 399
+The 421 registry projections include 19 isolated parse violations and 402
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -340,6 +340,8 @@ the canonical allocation trace is stronger than the original condition.
 [JModelIteratorOrder](JModelIteratorOrder.lean) exposes array edits with partial writes, typed receivers and the single-agent shared byte observations. The async iterator cases keep separate tickets, queued callbacks and the reset log between invocations.
 
 [JModelPropertySamples](JModelPropertySamples.lean) checks the entire reconstructed Unicode property script before running each alias. Its atom machine decides anchored repetition over UTF-16 with a proof of termination and exact acceptance and rejection. Typed array locations keep the store, selected site and observed value.
+
+[JModelCallbackSites](JModelCallbackSites.lean) connects concrete closure frames, inherited property reads and typed prototype visits to their source scripts. A callback can stop a traversal with its own heap effects preserved.
 
 [JArithmetic](JArithmetic.lean) selects total instances of the five
 numeric operations from the pinned Test262 model. The arithmetic

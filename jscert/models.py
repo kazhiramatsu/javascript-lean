@@ -51,7 +51,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelOptionalSearch",
          "JModelViewAccess",
          "JModelIteratorOrder",
-         "JModelPropertySamples")
+         "JModelPropertySamples",
+         "JModelCallbackSites")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1213,6 +1214,18 @@ def mapped(r):
         return "property-samples", NAMESPACE + "Files.typed_location", (
             "the receiver, accessor location and final heap"), (
             "an accessor chosen by the source and its expected outcome")
+    if r.judgment == "FrameScripts.Pass":
+        return "callback-sites", NAMESPACE + "Files.frame_calls", (
+            "callback entry, local statements, effects and exits"), (
+            "a nonempty script with concrete callback frames in the selected mode")
+    if r.judgment == "InheritedScripts.Pass":
+        return "callback-sites", NAMESPACE + "Files.inherited_visit", (
+            "indexed lookup, recovered receiver and interrupted visits"), (
+            "a complete callback script with the retained heap")
+    if r.judgment == "TypedArrayInheritance.Pass":
+        return "callback-sites", NAMESPACE + "Files.typed_inheritance", (
+            "typed prototype access, receiver order and observations"), (
+            "a source-selected accessor and typed constructor list")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1320,6 +1333,7 @@ def ledgers(rows, definitions):
                        "view-effects": "the exact receiver, event order and final state for the chosen script mode",
                        "array-order": "the order of mutation, receiver checks, reads and iterator effects",
                        "property-samples": "source equality, observed membership and typed property selection",
+                       "callback-sites": "the dispatched closure, frame and heap at each indexed access",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1416,7 +1430,8 @@ def verify_tables(ledger, judgments, names):
             and counts["view-effects"] == 7
             and counts["array-order"] == 7
             and counts["property-samples"] == 3
-            and counts[""] == 1811, "program adapters")
+            and counts["callback-sites"] == 3
+            and counts[""] == 1808, "program adapters")
     return counts
 
 
