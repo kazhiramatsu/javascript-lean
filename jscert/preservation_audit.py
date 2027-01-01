@@ -154,6 +154,8 @@ MODULES = (
     "JPreservationPropertyRead", "JPreservationPropertyHas", "JPreservationPropertyObject",
     "JPreservationPropertyGet", "JPreservationPropertySet",
     "JPreservationPropertyFresh", "JPreservationPropertyCreate", "JPreservationPropertySeed",
+    "JPreservationPropertyTable", "JPreservationPropertyMissing", "JPreservationPropertyCurrent",
+    "JPreservationPropertyUpdate", "JPreservationPropertyFlip",
 )
 
 

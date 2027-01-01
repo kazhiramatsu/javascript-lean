@@ -365,6 +365,11 @@ import JPreservationPropertySet
 import JPreservationPropertyFresh
 import JPreservationPropertyCreate
 import JPreservationPropertySeed
+import JPreservationPropertyTable
+import JPreservationPropertyMissing
+import JPreservationPropertyCurrent
+import JPreservationPropertyUpdate
+import JPreservationPropertyFlip
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2577,3 +2582,25 @@ import JPreservationPropertySeed
 #print axioms JsProof.JSCert.Typed.Invariant.Property.seed_tail
 #print axioms JsProof.JSCert.Typed.Invariant.Property.BoundTo.seed
 #print axioms JsProof.JSCert.Typed.Invariant.Property.BoundTo.install
+#print axioms JsProof.JSCert.Typed.Invariant.Property.vacant_read
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Table.start
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Table.after
+#print axioms JsProof.JSCert.Typed.Invariant.Property.initial_methods
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Table.readable
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Table.heap
+#print axioms JsProof.JSCert.Typed.Invariant.Property.admitted
+#print axioms JsProof.JSCert.Typed.Invariant.Property.vacant_at
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Table.missing
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Table.arguments_missing
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Current.layout
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Current.bound
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Current.present
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Current.asked
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Current.prepare
+#print axioms JsProof.JSCert.Typed.Invariant.Property.call_stack
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Current.resolve
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Current.read
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Table.introduce
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Current.write
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Current.store_bit
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Current.flip

@@ -93,6 +93,19 @@ theorem assignment_compared (cfg : JsProof.JSCert.Concrete.Input)
         ∀ (i : Nat) a, p.tests[i]? = some a →
           JsProof.JSCert.Source.StringGet.Certified cfg st cx l p.setup a :=
   JsProof.JSCert.Source.StringDefine.compare cfg cx (proved mode)
+theorem put_equivalent (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
+    JsProof.JSCert.Source.StringAdd.Pass cfg cx EXPECT_HELPER EXPECT_POWER mode (script mode raw) ↔
+      StringExotic.Pass EXPECT_HELPER EXPECT_POWER mode (script mode raw) :=
+  JsProof.JSCert.Source.StringAdd.pass_iff cfg cx
+theorem put (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
+    JsProof.JSCert.Source.StringAdd.Pass cfg cx EXPECT_HELPER EXPECT_POWER mode (script mode raw) :=
+  (put_equivalent cfg cx mode).mpr (proved mode)
+theorem put_compared (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
+    JsProof.JSCert.Source.StringAdd.Comparison cfg cx mode EXPECT_HELPER program :=
+  JsProof.JSCert.Source.StringAdd.compare cfg cx mode lex parse evaluated
 """
 
 
@@ -179,7 +192,7 @@ class Adapter:
 
 
 ADAPTERS = {
-    name: Adapter("JSourceDefineSource", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
+    name: Adapter("JSourceAddSource", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
 ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
