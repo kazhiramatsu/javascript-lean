@@ -1,0 +1,35 @@
+import FlowApplyFile
+
+#print axioms JsProof.Flow.Forward.Profile.Match.lifted
+#print axioms JsProof.Flow.Forward.Profile.Match.bind
+#print axioms JsProof.Flow.Forward.Profile.Match.map
+#print axioms JsProof.Flow.Forward.Profile.Match.iff
+#print axioms JsProof.Flow.Forward.Profile.Match.unsupported
+#print axioms JsProof.Flow.Forward.Profile.walk
+#print axioms JsProof.Flow.Forward.Profile.size
+#print axioms JsProof.Flow.Forward.Profile.provide
+#print axioms JsProof.Flow.Forward.Profile.invoke_match
+#print axioms JsProof.Flow.Forward.Profile.collect
+#print axioms JsProof.Flow.Forward.Profile.dispatch
+#print axioms JsProof.Flow.Forward.Profile.run
+#print axioms JsProof.Flow.Forward.Profile.applyWith
+#print axioms JsProof.Flow.Forward.Profile.run_iff
+#print axioms JsProof.Flow.Forward.Profile.apply_iff
+#print axioms JsProof.Flow.Forward.Profile.normal_iff
+#print axioms JsProof.Flow.Forward.Profile.abrupt_iff
+#print axioms JsProof.Test262.ApplyComposition.expect_iff
+#print axioms JsProof.Test262.ApplyComposition.call_iff
+#print axioms JsProof.Test262.ApplyComposition.normal_iff
+#print axioms JsProof.Test262.ApplyComposition.leaves_iff
+#print axioms JsProof.Test262.ApplyComposition.failure_iff
+#print axioms JsProof.Test262.ApplyComposition.trials_iff
+#print axioms JsProof.Test262.ApplyComposition.comparison_iff
+#print axioms JsProof.Test262.ApplyComposition.compare_iff
+#print axioms JsProof.Test262.ApplyComposition.restored_iff
+#print axioms JsProof.Test262.ApplyComposition.restorations_iff
+#print axioms JsProof.Test262.ApplyComposition.after_iff
+#print axioms JsProof.Test262.ApplyComposition.runs_iff
+#print axioms JsProof.Test262.ApplyComposition.checked
+#print axioms JsProof.Test262.ApplyComposition.agreement
+#print axioms JsProof.Test262.ApplyComposition.unique
+#print axioms JsProof.Test262.ApplyComposition.pass_iff

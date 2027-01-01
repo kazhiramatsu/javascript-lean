@@ -39,6 +39,18 @@ test("deletion and variable assignment keep both proofs in every replay lane", (
   }
 });
 
+test("apply and Reflect.apply have the same source, flag and modes", () => {
+  const profiles = ["applyEffects", "applyEffectsRest"];
+  const rows = profiles.map(profile => ({ ...source, path: profile + ".js", profile }));
+  for (const row of rows) {
+    assert.deepEqual(theoremNames(row, 31, "proofs", row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, 2);
+  assert.equal(totals.variants, 4);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

@@ -13,6 +13,10 @@ theorem accepted : ApplyEffects.check FORWARD_DYNAMIC proposal.2 = true := by ke
 theorem proved : ∀ strict, ApplyEffects.Pass FORWARD_DYNAMIC strict (script strict raw) :=
   ApplyEffects.pass bind comment lex parse accepted
 
+theorem composed : ∀ strict, ApplyComposition.Pass FORWARD_DYNAMIC strict (script strict raw) :=
+  fun mode => ApplyComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -8281,12 +8281,14 @@ const modules = [
   "FlowDeleteScriptFile", "FlowDeleteAliases", "FlowDeleteArguments", "FlowSeries",
   "FlowObjectAssignment", "FlowVariableTarget", "FlowVariableSteps", "FlowVariableFile",
   "FlowDeleteLoop", "FlowDeleteFinalSteps", "FlowDeleteFinalFile",
+  "FlowForwardProgram", "FlowForwardProfile", "FlowForwardAgreement",
+  "FlowApplyPlan", "FlowApplySeries", "FlowApplyFile",
   "FlowMetadataInspect", "FlowMetadataProbe", "FlowMetadataCheck", "FlowMetadataSteps", "FlowMetadataFile",
   "FlowJobQueue", "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
   "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
-  "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit",
+  "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
   "Test262IntlLunarCompareTests",
   "Test262SmTypedSpeciesTests",
