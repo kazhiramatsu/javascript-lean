@@ -13,6 +13,10 @@ import JFlowEnvironment
 import JFlowReadFormula
 import JFlowCertificate
 import JFlowPrograms
+import JFlowIntegers
+import JFlowArguments
+import JFlowAnalyze
+import JFlowGenerated
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -125,3 +129,36 @@ import JFlowPrograms
 #print axioms JsProof.JSCert.FlowBridge.Programs.wrong_answer
 #print axioms JsProof.JSCert.FlowBridge.Programs.missing_helper
 #print axioms JsProof.JSCert.FlowBridge.Programs.effects_rejected
+#print axioms JsProof.JSCert.FlowBridge.Integers.static_value
+#print axioms JsProof.JSCert.FlowBridge.Integers.permitted
+#print axioms JsProof.JSCert.FlowBridge.Integers.run
+#print axioms JsProof.JSCert.FlowBridge.Integers.applied
+#print axioms JsProof.JSCert.FlowBridge.Integers.applyPrefix
+#print axioms JsProof.JSCert.FlowBridge.Integers.pairwise
+#print axioms JsProof.JSCert.FlowBridge.Integers.branch
+#print axioms JsProof.JSCert.FlowBridge.Integers.equality
+#print axioms JsProof.JSCert.FlowBridge.Arguments.find
+#print axioms JsProof.JSCert.FlowBridge.Arguments.lookup
+#print axioms JsProof.JSCert.FlowBridge.Arguments.every
+#print axioms JsProof.JSCert.FlowBridge.Arguments.present
+#print axioms JsProof.JSCert.FlowBridge.Arguments.local_name
+#print axioms JsProof.JSCert.FlowBridge.Arguments.certify
+#print axioms JsProof.JSCert.FlowBridge.Arguments.pack_eq
+#print axioms JsProof.JSCert.FlowBridge.Arguments.assignment
+#print axioms JsProof.JSCert.FlowBridge.Arguments.all_arguments
+#print axioms JsProof.JSCert.FlowBridge.Arguments.valid
+#print axioms JsProof.JSCert.FlowBridge.Arguments.proof
+#print axioms JsProof.JSCert.FlowBridge.Analyze.recovered
+#print axioms JsProof.JSCert.FlowBridge.Analyze.aligned
+#print axioms JsProof.JSCert.FlowBridge.Analyze.sound
+#print axioms JsProof.JSCert.FlowBridge.Analyze.Analysis.certificate
+#print axioms JsProof.JSCert.FlowBridge.Analyze.checked
+#print axioms JsProof.JSCert.FlowBridge.Analyze.automatic
+#print axioms JsProof.JSCert.FlowBridge.Generated.supported
+#print axioms JsProof.JSCert.FlowBridge.Generated.complete
+#print axioms JsProof.JSCert.FlowBridge.Generated.free_name
+#print axioms JsProof.JSCert.FlowBridge.Generated.missing_body
+#print axioms JsProof.JSCert.FlowBridge.Generated.unsupported
+#print axioms JsProof.JSCert.FlowBridge.Generated.wrong_number_domain
+#print axioms JsProof.JSCert.FlowBridge.Generated.empty
+#print axioms JsProof.JSCert.FlowBridge.Generated.shallow

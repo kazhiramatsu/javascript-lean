@@ -268,6 +268,38 @@ one. The realm comparison explicitly requires an unshadowed name.
 
 ### From function source to a module theorem
 
+[JFlowGenerated](JFlowGenerated.lean) derives contracts directly from a
+five-function JavaScript string. No hand-written AST or list of functions
+is needed. With a source string `src` and a syntax depth of three, the
+entire proof has the following form inside `JsProof.JSCert.FlowBridge`.
+
+```lean
+open JsProof.Flow Analyze
+
+theorem supported : (analyze 3 src).isSome = true := by kernel_rfl
+def file := (analyze 3 src).get supported
+theorem complete : ModuleResult src (program file) (specs file) :=
+  automatic supported
+```
+
+[Analyze](JFlowAnalyze.lean) rejects the whole file if any declaration
+fails. [Arguments](JFlowArguments.lean) proves that every list of BigInt
+arguments of the declared arity is in the domain. Extra arguments,
+the receiver and the incoming heap are arbitrary. Each call preserves the
+heap and returns the exact mathematical answer or JavaScript exception
+computed by [Integers](JFlowIntegers.lean), with a separate equality
+to the Test262 evaluation. Generated contracts describe observable
+behavior. Checking a requirement supplied by the caller is a further step.
+
+The automatic fragment permits a single return expression per function,
+parameter references, BigInt constants, unary signs, complement, integer
+arithmetic and bitwise operations, and short-circuit selection. Signed
+shifts require a literal count of magnitude at most 4,096. Exponentiation
+here requires a statically negative exponent. These restrictions prevent
+a resource cutoff from being classified as a JavaScript exception.
+The depth argument limits translation only. It imposes no bound on input
+integers and supplies no execution fuel.
+
 [JFlowPrograms](JFlowPrograms.lean) verifies a complete three-function
 source string against named contracts. `divide` covers every BigInt,
 including the exceptional result at zero. `twice` cancels two complements
