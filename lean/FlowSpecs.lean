@@ -1,4 +1,4 @@
-import FlowFrames
+import FlowRanking
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
 set_option Elab.async false
@@ -37,6 +37,24 @@ theorem single_body {A : Type} {m : Module} {cs : Contracts} {fn : Decl}
     Body m cs fn (single name encode domain result) := by
   rintro h r args ⟨x,rfl,ok⟩
   apply (run h r x ok).consequence
+  intro o t hit
+  refine ⟨hit.1,?_⟩
+  intro y same _
+  cases injective x y (List.cons.inj same).1
+  exact hit.2
+
+theorem ranked_single {A : Type} {m : Module} {cs : Contracts} {rank : Measure}
+    {fn : Decl} {name : String} {encode : A → Val} {domain : A → Prop} {result : A → Reply}
+    (named : name = fn.name) (live : (single name encode domain result).live m)
+    (injective : ∀ a b, encode a = encode b → a = b)
+    (run : ∀ h r x, domain x → Smaller m cs rank (rank fn h r [encode x]) →
+      wp (guarded m cs) (Act.finishCall (execList m fn.body))
+        (fun o t => t.heap = h ∧ o = result x)
+        ⟨h,[Env.params fn.params [encode x]],r⟩) :
+    Ranked m cs rank fn (single name encode domain result) := by
+  refine ⟨named,live,?_⟩
+  rintro h r _ ⟨x,rfl,ok⟩ smaller
+  apply (run h r x ok smaller).consequence
   intro o t hit
   refine ⟨hit.1,?_⟩
   intro y same _

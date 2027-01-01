@@ -169,9 +169,14 @@ unaffected. There were 169 audited Flow declarations, 146 Node observations
 and five complete module proofs. The `fromUnknown` contract covers every
 argument list and receiver, including calls without an argument.
 
-The next execution tests include the signed-index counterexample in
-`JRestoreStringTests.lean` and an accessor update in
-`examples/flow/Bump.lean`. `Own.keepPath` proves stability of an arbitrary
+[Run 53105455144](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53105455144)
+checked the driver in `d86059e77af04a0a8abdbe1c78dff0a0e352e07c`.
+The group timings were 271, 302, 303 and 362 seconds. It verified 190
+model declarations, six module proofs and 218 Node observations. All
+39 Rust tests passed once. The batch took 52,677 ms with a 45,893 ms
+shared build. These figures include an accessor update in
+`examples/flow/Bump.lean`. The separate JSCert replay includes the
+signed-index counterexample in `JRestoreStringTests.lean`. `Own.keepPath` proves stability of an arbitrary
 lookup path across a data write to a different key.
 
 ## Model registry

@@ -43,6 +43,7 @@ Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 | [count](count.mjs) | [Count](Count.lean) | Starting at a nonnegative BigInt, the loop terminates and returns the original input. The proof decreases a natural number while preserving the sum. |
 | [accessors](accessors.mjs) | [Accessors](Accessors.lean) | Given a lookup path to the specified getter and setter, the getter throws its receiver and the assignment returns its right-hand side even when the setter returns false. |
 | [bump](bump.mjs) | [Bump](Bump.lean) | In `box.x++` the getter increments `this.n`, then the setter adds its argument to that **updated** value. Starting at any BigInt `n`, the result is `n` and storage becomes `2n * (n + 1n)`. All other keys and identities are preserved. |
+| [parity](parity.mjs) | [Parity](Parity.lean) | `even` and `odd` call one another. Both terminate for every nonnegative BigInt and classify the input by the remainder modulo two. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
 declaration, `quotient`. It deliberately requires a nonzero argument.
@@ -57,6 +58,13 @@ rules](../../lean/FlowDynamic.lean) prove that a runtime `typeof` check
 supplies the BigInt required by `safe`. Missing and non-BigInt inputs
 return `null`, extra arguments are ignored, and the heap is unchanged.
 The proof does not need a TypeScript annotation or a caller-side type test.
+
+[Ranking](../../lean/FlowRanking.lean) lets a recursive group use each
+other's contracts at strictly smaller measures. The measure sees the
+callee, heap, receiver and argument list. The result is the same
+`Verified` judgment used by nonrecursive declarations. The evaluator
+models an unbounded stack. A particular JavaScript engine can run out
+of physical stack or memory even when termination holds in the model.
 
 Check several independent modules with one fresh model build.
 

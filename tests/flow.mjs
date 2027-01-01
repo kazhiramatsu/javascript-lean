@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { sync } from "../scripts/flow-model.mjs";
 import { id } from "../examples/flow/identity.mjs";
 import { replace } from "../examples/flow/replace.mjs";
+import { even, odd } from "../examples/flow/parity.mjs";
 import { bump, read, write } from "../examples/flow/bump.mjs";
 import { count } from "../examples/flow/count.mjs";
 import { get, set, raise, ignore } from "../examples/flow/accessors.mjs";
@@ -34,7 +35,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Parity"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -109,6 +110,11 @@ for (const proto of prototypes) {
     }
   }
 }
-const observations = 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + inputs.length + totals.length + children.length * (1 + arbitrary.length);
+const depths = [0n, 1n, 2n, 7n, 10n, 99n, 256n];
+for (const n of depths) {
+  assert.equal(even(n), n % 2n === 0n);
+  assert.equal(odd(n), n % 2n === 1n);
+}
+const observations = 2 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

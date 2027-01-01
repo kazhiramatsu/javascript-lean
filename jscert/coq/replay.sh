@@ -56,6 +56,21 @@ cp "$js"/coq/*.v coq/
 cp "$tlc"/src/*.v tlc/
 sha256sum coq/*.v tlc/*.v flocq/src/**/*.v flocq/src/*.v > inputs.sha256
 python3 -B "$here/inventory.py" coq/JInventory.v
+(
+  cd "$here/.."
+  python3 -B - "$js" <<'PY'
+from pathlib import Path
+import sys
+import source_language as language
+import source_render as render
+
+src = language.Language(language.read(sys.argv[1]))
+expected = render.Renderer(src, True).coq_probes()
+language.require(Path("JSourceCheck.v").read_bytes() == expected.encode(), "Coq projection mismatch")
+language.require(expected.count("Print Assumptions ") == 24, "Coq projection inventory")
+PY
+)
+cp "$here/../JSourceCheck.v" coq/
 flags=(-coqlib "$COQLIB" -I coq -I tlc -R flocq/src Flocq)
 coqdep "${flags[@]}" tlc/*.v flocq/src/*.v flocq/src/*/*.v coq/*.v > deps.mk
 cat >> deps.mk <<'RULES'
@@ -66,11 +81,15 @@ RULES
 # strips proofs. The input hash check also covers all compiled .v files.
 make -j2 -f deps.mk coq/JsPrettyRules.vo
 coqc -q "${flags[@]}" coq/JInventory.v > inventory.txt
-coqchk "${flags[@]}" -silent -o JsPrettyRules JInventory > assumptions.txt 2>&1 || {
+coqc -q "${flags[@]}" coq/JSourceCheck.v > projected.txt 2>&1 || {
+  tail -60 projected.txt
+  exit 1
+}
+coqchk "${flags[@]}" -silent -o JsPrettyRules JInventory JSourceCheck > assumptions.txt 2>&1 || {
   tail -80 assumptions.txt
   exit 1
 }
 sha256sum --check --quiet inputs.sha256
 find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
-wc -l compiled.txt inventory.txt assumptions.txt
-echo "Checked JsPrettyRules, five judgments and 938 constructor queries"
+wc -l compiled.txt inventory.txt projected.txt assumptions.txt
+echo "Checked JsPrettyRules, five judgments, 938 constructor queries and 24 helper bodies"
