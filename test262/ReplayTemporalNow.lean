@@ -5,6 +5,7 @@ import Test262TemporalOverride
 import Test262TemporalZoneWrong
 import Test262TemporalZone
 import Test262TemporalNow
+import FlowTemporalZoneFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

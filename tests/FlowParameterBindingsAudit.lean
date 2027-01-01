@@ -1,0 +1,40 @@
+import FlowClassParamFile
+import FlowClassParamHolder
+
+#print axioms JsProof.Flow.Linear.Query.read_all
+#print axioms JsProof.Test262.Defaults.ParameterFlow.load_effect
+#print axioms JsProof.Test262.Defaults.ParameterFlow.input_effect
+#print axioms JsProof.Test262.Defaults.ParameterFlow.actual_effect
+#print axioms JsProof.Test262.Defaults.ParameterFlow.argument_list
+#print axioms JsProof.Test262.Defaults.ParameterFlow.bumped
+#print axioms JsProof.Test262.Defaults.ParameterFlow.init_effect
+#print axioms JsProof.Test262.Defaults.ParameterFlow.choose_effect
+#print axioms JsProof.Test262.Defaults.ParameterFlow.choice_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.bindings
+#print axioms JsProof.Test262.Defaults.ParameterFlow.bound_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.omitted_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.later_shadow
+#print axioms JsProof.Test262.Defaults.ParameterFlow.reserved
+#print axioms JsProof.Test262.Defaults.ParameterFlow.enter_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.dispatched
+#print axioms JsProof.Test262.Defaults.ParameterFlow.launch_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.value_effect
+#print axioms JsProof.Test262.Defaults.ParameterFlow.compare_effect
+#print axioms JsProof.Test262.Defaults.ParameterFlow.holds_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.body_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.joined
+#print axioms JsProof.Test262.Defaults.ParameterFlow.counted
+#print axioms JsProof.Test262.Defaults.ParameterFlow.observe_effect
+#print axioms JsProof.Test262.Defaults.ParameterFlow.posts_effect
+#print axioms JsProof.Test262.Defaults.ParameterFlow.verified_back
+#print axioms JsProof.Test262.Defaults.ParameterFlow.checked_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.leave_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.evaluated_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.delivered_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.traced_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.completes_iff
+#print axioms JsProof.Test262.Defaults.ParameterFlow.pass_iff
+#print axioms JsProof.Test262.ObjectDefaults.HolderFlow.core_trace
+#print axioms JsProof.Test262.ObjectDefaults.HolderFlow.identity
+#print axioms JsProof.Test262.ObjectDefaults.HolderFlow.traced_iff
+#print axioms JsProof.Test262.ObjectDefaults.HolderFlow.pass_iff

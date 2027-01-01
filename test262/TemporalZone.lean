@@ -13,6 +13,10 @@ theorem evaluated : TemporalZone.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TemporalZone.Pass strict (script strict raw) :=
   TemporalZone.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TemporalZoneComposition.Pass strict (script strict raw) :=
+  fun mode => TemporalZoneComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
