@@ -10,6 +10,9 @@ on:
       - 'jscert/source_render.py'
       - 'jscert/audit_coq.py'
       - 'jscert/rules.csv'
+      - 'jscert/audit-rules.csv'
+      - 'jscert/JTyped.lean'
+      - 'jscert/JExecution.lean'
       - 'jscert/source.sha256'
       - '.github/workflows/coq.yml'
   pull_request:
@@ -20,6 +23,9 @@ on:
       - 'jscert/source_render.py'
       - 'jscert/audit_coq.py'
       - 'jscert/rules.csv'
+      - 'jscert/audit-rules.csv'
+      - 'jscert/JTyped.lean'
+      - 'jscert/JExecution.lean'
       - 'jscert/source.sha256'
       - '.github/workflows/coq.yml'
 
@@ -72,6 +78,7 @@ jobs:
             ${{ runner.temp }}/replay/*.log
             ${{ runner.temp }}/replay/deps.mk
             ${{ runner.temp }}/replay/coq/JInventory.v
+            ${{ runner.temp }}/replay/coq/JExplicit.v
             ${{ runner.temp }}/replay/coq/JSource*.v
             ${{ runner.temp }}/replay/compile.sh
           retention-days: 30
