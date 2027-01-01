@@ -179,13 +179,27 @@ const controls = [
 ].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
+const syntaxDifferences = [];
 for (const [, name, quoted, result] of controls.matchAll(
   /^theorem (\w+) :\n    observe (".*") =\n      (.*?) := by kernel_rfl$/gm,
 )) {
   if (result.startsWith(".blocked ")) continue;
   const source = '"use strict";\n' + JSON.parse(quoted) + "\nreturn go();";
   if (result === ".parsedError") {
-    assert.throws(() => Function(source), SyntaxError, name);
+    // ECMA-262 15.4 requires one FormalParameter with no trailing comma.
+    // Node 25.2.1 accepts this exact source. Keep the Lean rejection.
+    if (name === "setter_trailing") {
+      assert.equal(JSON.parse(quoted), "function go(){return {set x(a,){}}}");
+      try {
+        Function(source);
+        syntaxDifferences.push(name);
+        continue;
+      } catch (err) {
+        assert(err instanceof SyntaxError);
+      }
+    } else {
+      assert.throws(() => Function(source), SyntaxError, name);
+    }
     ++compared;
     continue;
   }
@@ -199,7 +213,11 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared, 165);
+assert.equal(compared + syntaxDifferences.length, 165);
+if (process.versions.node === "25.2.1") {
+  assert.deepEqual(syntaxDifferences, ["setter_trailing"]);
+}
+console.log("Flow syntax differences", syntaxDifferences);
 let receiverCalls = 0;
 for (const creator of arbitrary) {
   const a = captureThis.call(creator);

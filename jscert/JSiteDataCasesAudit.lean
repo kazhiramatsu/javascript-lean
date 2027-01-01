@@ -1,0 +1,16 @@
+import JSiteDataCases
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_prim_new_object_string_p2
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_object_delete_2_some_configurable_p2
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_object_define_own_prop_3_undef_true_p2
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_object_define_own_prop_6a_accept_p3
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_object_define_own_prop_write_p2
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_call_object_seal_2_nil_p1
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_call_object_freeze_2_nil_p1
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_function_bind_6_p2
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_call_array_new_2_p1
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_call_array_new_3_nonempty_p1
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_call_array_new_single_not_prim_number_p2
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_call_array_new_single_not_prim_number_p3
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_call_array_new_single_set_length_p1
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_construct_string_2_p7
+#print axioms JsProof.JSCert.Typed.Invariant.PropertyEdit.red_spec_build_error_2_p1

@@ -11,6 +11,7 @@ import sites_repair
 import sites_visible
 import sites_plain
 import sites_reach
+import sites_edits
 import sites_arguments
 import sites_dispatch
 import sites_composition
@@ -232,6 +233,34 @@ class Safety(unittest.TestCase):
             self.assertEqual(key, "disabled" if r["kind"] == "disabled" else "answer")
             self.assertIsNone(next(evidence, None))
             self.assertLessEqual(set(filter(None, deps.split("+"))), available | {"result"})
+
+    def test_edits_are_postconditions_only(self):
+        rows = self.indexes[sites_edits.TABLE]
+        names = {"object_set_property_5": 12, "object_rem_property_4": 1,
+                 "object_heap_set_extensible_4": 2}
+        self.assertEqual(Counter(r["function"] for r in rows), names)
+        self.assertEqual(len({r["constructor"] for r in rows}), 14)
+        guards = [g for g in self.indexes["sites-execution.csv"] if g["function"] in names]
+        source = Path("JSiteDataCases.lean").read_text().splitlines()
+        for r, guard in zip(rows, guards, strict=True):
+            self.assertEqual(guard["goal"], "Safe " + r["guarded"])
+            self.assertEqual((r["constructor"], r["premise"]), (guard["constructor"], guard["premise"]))
+            self.assertEqual((guard["role"], guard["path"], guard["boundary"]), ("guard", "1", "after_true"))
+            if r["constructed"]:
+                self.assertLess(int(r["constructed"]), int(r["premise"]))
+            line = source[int(r["lean_line"]) - 1]
+            self.assertTrue(line.startswith("theorem " + r["proof"].split(".")[-1] + " "))
+        self.assertEqual(Counter(r["exact"] for r in rows if r["exact"]),
+                         {"Value v0.val v4.val": 1, "Value v0.val v5.val": 1, "Name v5.val": 1})
+        self.assertEqual({r["lemma"] for r in rows if r["requires"]}, {"define_new", "define_write"})
+        chain = [r for r in rows if r["constructor"] == "red_spec_call_array_new_single_not_prim_number"]
+        self.assertEqual([(r["before"], r["after"]) for r in chain], [("v0", "v1"), ("v1", "v2")])
+
+    def test_edit_rejects_reordered_inputs(self):
+        ledger = self.indexes["sites-execution.csv"]
+        guards = [r for r in ledger if r["function"] in sites_edits.FUNCTIONS]
+        with self.assertRaisesRegex(ValueError, "does not match the guard"):
+            sites_edits.build(sites, [guards[1], guards[0], *guards[2:]])
 
     def test_store_rejects_late_answers_and_unjustified_updates(self):
         plan = sites_reach.Plan(sites, "probe", type("Facts", (), {"leaves": {}}), {}, {})

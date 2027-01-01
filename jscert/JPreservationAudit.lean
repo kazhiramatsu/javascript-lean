@@ -370,6 +370,18 @@ import JPreservationPropertyMissing
 import JPreservationPropertyCurrent
 import JPreservationPropertyUpdate
 import JPreservationPropertyFlip
+import JPreservationBridgePersistentStart
+import JPreservationBridgePersistentWork
+import JPreservationBridgePersistentLabel
+import JPreservationBridgePersistentModern
+import JPreservationBridgePersistentMirror
+import JPreservationBridgePersistentInput
+import JPreservationBridgePersistentPair
+import JPreservationBridgePersistentHistory
+import JPreservationBridgePersistentEach
+import JPreservationBridgePersistentEvidence
+import JPreservationBridgePersistentExamples
+import JPreservationBridgePersistentUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2604,3 +2616,37 @@ import JPreservationPropertyFlip
 #print axioms JsProof.JSCert.Typed.Invariant.Property.Current.write
 #print axioms JsProof.JSCert.Typed.Invariant.Property.Current.store_bit
 #print axioms JsProof.JSCert.Typed.Invariant.Property.Current.flip
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Available.bind
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Binding.enter
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Available.prepare
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Available.call
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.label_roundtrip
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.label_injective
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.recorded
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.installed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.modern_step
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Matches.presence
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Mirror.start
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Mirror.available
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Mirror.before
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Mirror.after
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Mirror.log
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.selected
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.configured
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.step_pair
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.history
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.History.frame
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.History.retains
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.History.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Each.read
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.Evidence.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.replay
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.selected_all
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.compared
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.reject_strict
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.reject_builtin
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.reject_inherited
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.reject_implicit
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.checked_history
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.replay_all
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Persistent.repeated

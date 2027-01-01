@@ -156,6 +156,10 @@ MODULES = (
     "JPreservationPropertyFresh", "JPreservationPropertyCreate", "JPreservationPropertySeed",
     "JPreservationPropertyTable", "JPreservationPropertyMissing", "JPreservationPropertyCurrent",
     "JPreservationPropertyUpdate", "JPreservationPropertyFlip",
+    "JPreservationBridgePersistentStart", "JPreservationBridgePersistentWork", "JPreservationBridgePersistentLabel",
+    "JPreservationBridgePersistentModern", "JPreservationBridgePersistentMirror", "JPreservationBridgePersistentInput",
+    "JPreservationBridgePersistentPair", "JPreservationBridgePersistentHistory", "JPreservationBridgePersistentEach",
+    "JPreservationBridgePersistentEvidence", "JPreservationBridgePersistentExamples", "JPreservationBridgePersistentUse",
 )
 
 
