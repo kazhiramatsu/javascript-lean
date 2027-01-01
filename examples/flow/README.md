@@ -182,11 +182,21 @@ evaluation budgets. The reference completion type has no RangeError
 case. The comparison concerns the shared algorithm and these operations.
 A new JavaScript source still needs a proof of its contract.
 
+The converse integration uses the [same Flow algorithm](../../lean/FlowCallbackProgram.lean)
+with a Test262 profile's primitive operations. [`Profile.executes_iff`](../../lean/FlowProfileAgreement.lean)
+is an equivalence for every profile state and every operation table.
+The Flow execution records the result of each probe before calling the
+function. Its result, complete heap and event log determine the original
+Test262 trail exactly. [`Profile.bounded_iff`](../../lean/FlowProfileAgreement.lean)
+recovers the file checker's budget convention, including calls that
+finish early. Neither statement makes a claim about arbitrary host hooks
+outside the supplied operation table.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
-parameters, optional named exports, block-scoped `let` and `const`, braced
-control flow, ordinary calls through values, `this`, data record literals
+parameters, optional named exports, block-scoped `let` and `const`,
+single-statement and braced control flow, ordinary calls through values, `this`, data record literals
 (including shorthand, computed keys and a prototype setter), property
 reads, simple and compound assignments, prefix and postfix updates,
 arithmetic, strict comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader

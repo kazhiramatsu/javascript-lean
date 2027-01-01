@@ -1,8 +1,8 @@
 import FlowExpr
 import FlowScope
 
-/-! A closed strict module of named function declarations. Statements
-consume complete braced control-flow bodies. Check the entire program
+/-! A closed strict module of named function declarations. Parse a single
+statement or block for each control-flow body. Check the entire program
 before exposing its source tree to the evaluator. -/
 set_option backward.match.sparseCases false
 namespace JsProof.Flow
@@ -102,14 +102,14 @@ private def tryStmt (block : Read Stmt) (ts : Tokens) : Result (Stmt × Tokens) 
     return (.cleanup inner after, more)
   | _ => return (inner, tail)
 
-private def statement (expr : Read Expr) (block : Read Stmt) : Read Stmt
+private def statement (expr : Read Expr) (block sub : Read Stmt) : Read Stmt
   | ⟨.semi,_,_⟩ :: rest => .ok (.skip, rest)
-  | ⟨.word "if",_,_⟩ :: ts => branch expr block ts
+  | ⟨.word "if",_,_⟩ :: ts => branch expr sub ts
   | ⟨.word "while",_,_⟩ :: ts => do
     let (test, rest) ← condition expr ts
-    let (body, more) ← block rest
+    let (body, more) ← sub rest
     return (.loop test body, more)
-  | ⟨.word "for",_,_⟩ :: ts => forStmt expr block ts
+  | ⟨.word "for",_,_⟩ :: ts => forStmt expr sub ts
   | ⟨.word "try",_,_⟩ :: ts => tryStmt block ts
   | ⟨.word "break",_,_⟩ :: ts => do return (.breakLoop, ← terminate ts)
   | ⟨.word "continue",_,_⟩ :: ts => do return (.nextLoop, ← terminate ts)
@@ -126,6 +126,17 @@ private def statement (expr : Read Expr) (block : Read Stmt) : Read Stmt
     let (stmt, rest) ← simple expr ts
     return (stmt, ← terminate rest)
 
+/-- Single-statement bodies exclude lexical declarations. Consuming
+a nested statement in full binds an else to the nearest unmatched if.
+A try, catch or finally clause always uses the braced reader. -/
+private def nested (expr : Read Expr) (block : Read Stmt) : Nat → Read Stmt
+  | 0, ts => failAt ts "statement nesting limit"
+  | n+1, ts =>
+    match ts with
+    | ⟨.word "let",_,_⟩ :: _ | ⟨.word "const",_,_⟩ :: _ =>
+      failAt ts "lexical declaration requires a block"
+    | _ => statement expr block (nested expr block n) ts
+
 private def statements : Nat → Read (List Stmt)
   | 0, ts => failAt ts "block limit"
   | _+1, [] => failAt [] "unterminated block"
@@ -134,7 +145,8 @@ private def statements : Nat → Read (List Stmt)
     let block : Read Stmt := fun more => do
       let (body, rest) ← statements n (← expect .lc "expected a braced block" more)
       return (.block body, rest)
-    let (head, rest) ← statement (expression (n+1)) block ts
+    let expr := expression (n+1)
+    let (head, rest) ← statement expr block (nested expr block n) ts
     let (tail, rest) ← statements n rest
     return (head :: tail, rest)
 

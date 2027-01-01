@@ -68,6 +68,18 @@ theorem control :
       some [.loop x (.block [.branch y (.block [.breakLoop]) (.block [.nextLoop])]),
         .handle (.block [.raise x]) none (.block [.ret (.lit .undef)])] := by kernel_rfl
 
+theorem nested_if :
+    body "if(x)if(y)return z;else throw x;else return y" =
+      some [.branch x (.branch y (.ret z) (.raise x)) (.ret y)] := by kernel_rfl
+
+theorem unbraced :
+    body "if(x)return x" = some [.branch x (.ret x) .skip] ∧
+    body "while(x)if(y)break;else continue;" =
+      some [.loop x (.branch y .breakLoop .nextLoop)] ∧
+    body "for(;x;y)if(z)return x;" =
+      some [.forLoop x y (.branch z (.ret x) .skip)] := by
+  exact ⟨by kernel_rfl,by kernel_rfl,by kernel_rfl⟩
+
 theorem asi :
     body "return/*\r\n*/x // note\ny\n(z)" =
       some [.ret (.lit .undef), .expr x, .expr (.call y [z])] := by kernel_rfl
@@ -108,7 +120,9 @@ theorem lexical_rejections :
   kernel_rfl
 
 theorem grammar_rejections :
-    [ "if(x)return x", "return x ?? x || x", "return x && x ?? x", "return x ?? x && x",
+    [ "if(x) let k = 1", "if(x);else const k = 2", "for(;;) let k", "while(x) const k=1",
+      "try return x; finally {}", "try{}catch return x", "try{}finally return x",
+      "if(x)return x else return y", "return x ?? x || x", "return x && x ?? x", "return x ?? x && x",
       "return {__proto__:x, __proto__:null}", "return {'__pro\\u0074o__':x,__proto__:x}",
       "return {[x]}", "return {missing}", "return {default}", "return {[missing]:x}",
       "return x()=x", "return x==x", "try{}", "const c;", "for(;;++1){}",
@@ -137,6 +151,8 @@ end JsProof.Flow.SourceTests
 #print axioms JsProof.Flow.SourceTests.loop_and_cleanup
 #print axioms JsProof.Flow.SourceTests.empty_for
 #print axioms JsProof.Flow.SourceTests.control
+#print axioms JsProof.Flow.SourceTests.nested_if
+#print axioms JsProof.Flow.SourceTests.unbraced
 #print axioms JsProof.Flow.SourceTests.asi
 #print axioms JsProof.Flow.SourceTests.record
 #print axioms JsProof.Flow.SourceTests.mixed_fields

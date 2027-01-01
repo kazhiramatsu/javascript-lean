@@ -27,9 +27,6 @@ def Stable (m : Module) (p : Action A) : Prop := ∀ s, StableAt m s p
 variable {m : Module} {s : World} {A B C D : Type}
   {a : A} {p : Action A} {ref : ReferenceOp B} {f : Nat → A → B} {g : Nat → C → D}
 
-theorem record_exit (r : Objects.Completion A) : record (exit id r) = some r := by
-  cases r <;> rfl
-
 theorem reflect_observe (stable : Stable m p) (s : World) :
     Reflects m s p (fun n h => observe m s n h p) (fun _ => id) := by
   intro h r t ran

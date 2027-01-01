@@ -19,10 +19,8 @@ def following (k : A → Action B) : Objects.Completion A → Action B
   | .typeError => Act.stop .typeError
   | .throwValue v => Act.stop (.throwValue v)
 
-theorem injective {u v : Objects.Completion A} (same : exit id u = exit id v) : u = v := by
-  have eq := congrArg Observation.record same
-  rw [Observation.record_exit,Observation.record_exit] at eq
-  exact Option.some.inj eq
+theorem injective {u v : Objects.Completion A} (same : exit id u = exit id v) : u = v :=
+  Observation.same_exit same
 
 theorem separate (run : Runs (system m) (Act.bind p f) s (exit id r) t) :
     ∃ c : Objects.Completion A, ∃ u, Runs (system m) p s (exit id c) u ∧

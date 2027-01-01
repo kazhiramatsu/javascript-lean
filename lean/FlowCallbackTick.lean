@@ -39,8 +39,6 @@ theorem Supports.store (ok : Supports sys s m q.ops)
   | none => intro r t e; cases e
   | some i => exact (ok.create h i k v).map fun _ => rfl
 
-theorem truth_same (x : Val) : Objects.ArrayCallback.truth x = truth x := by cases x <;> rfl
-
 theorem Supports.result (ok : Supports sys s m q.ops)
     (h : Heap) (k : Nat) (p : Progress) (x answer : Val) :
     Match sys s h ((view q).result p k x answer) (q.result h p k x answer) id := by
@@ -62,11 +60,6 @@ theorem Supports.present (ok : Supports sys s m q.ops)
   cases q.callFor p k x with
   | none => exact .pure rfl
   | some f => exact (ok.invoke h f).bind fun answer t => ok.result t k p x answer
-
-def Loop.plan (l : Loop) (p : Progress) (k : Nat) :
-    Objects.Completion (Option Val) → Option Objects.ArrayCallback.Invocation
-  | .normal (some x) => l.callFor p k x
-  | _ => none
 
 def Loop.consume (l : Loop) (p : Progress) (k : Nat) :
     Objects.Completion (Option Val) → Action Control

@@ -1,4 +1,5 @@
 import FlowRules
+import FlowCompletion
 import ObjectArrayCallback
 
 /-!
@@ -11,11 +12,6 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.Observation
 open Objects (Outcome)
-
-def exit (f : B → A) : Objects.Completion B → Exit A
-  | .normal b => .ok (f b)
-  | .typeError => .error .typeError
-  | .throwValue x => .error (.throwValue x)
 
 def Match (sys : Machine) (s : World) (h : Heap) (p : Action A)
     (ref : Option (Outcome Slots B)) (f : B → A) : Prop :=
@@ -61,18 +57,6 @@ theorem Match.map {k : A → C} {ref : B → D}
     exact ran.thenDo (by rw [same]; exact .done)
   | typeError => cases eq; exact ran.bind .done
   | throwValue e => cases eq; exact ran.bind .done
-
-def record : Exit A → Option (Objects.Completion A)
-  | .ok a => some (.normal a)
-  | .error .typeError => some .typeError
-  | .error (.throwValue v) => some (.throwValue v)
-  | _ => none
-
-theorem record_sound {out : Exit A} {answer : Objects.Completion A}
-    (seen : record out = some answer) : out = exit id answer := by
-  cases out with
-  | ok => cases seen; rfl
-  | error e => cases e <;> cases seen <;> rfl
 
 /-- The fuel applies to one operation. A native error without a matching
 profile completion, a timeout or an unsupported feature gives no answer. -/

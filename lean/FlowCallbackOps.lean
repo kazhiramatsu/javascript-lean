@@ -14,8 +14,6 @@ open Objects.ArrayCallback (Ops Method Progress Control)
 abbrev Model := Objects.ArrayCallback.Loop Slots
 abbrev Input := Objects.ArrayCallback.Request
 
-def view (q : Model) : Loop := ⟨q.request,q.receiver,q.length,q.target⟩
-
 def invoke (call : Objects.ArrayCallback.Invocation) :=
   Act.invoke call.callback call.thisArg call.args
 
@@ -80,30 +78,5 @@ theorem Supports.prepare (ok : Supports sys s m ops) (h : Heap) (r : Input) :
   refine (ok.get _ _ _).bind fun size u => ?_
   refine (ok.convert _ _).bind fun measured v => ?_
   exact ok.ready v r i (Objects.ArraySearch.toLength measured)
-
-theorem prepared_ops {q : Model} {h t : Heap} {r : Input}
-    (seen : Objects.ArrayCallback.prepare ops h r = some (.normal q,t)) : q.ops = ops := by
-  obtain ⟨⟨boxed,_⟩,_,length⟩ := Objects.Assign.bind_some_iff.mp seen
-  cases boxed with
-  | normal i =>
-    obtain ⟨⟨size,_⟩,_,measure⟩ := Objects.Assign.bind_some_iff.mp length
-    cases size with
-    | normal v =>
-      obtain ⟨⟨measured,_⟩,_,ready⟩ := Objects.Assign.bind_some_iff.mp measure
-      cases measured with
-      | normal n =>
-        unfold Objects.Outcome.bind at ready
-        dsimp only at ready
-        rw [Objects.ArrayCallback.ready] at ready
-        split at ready
-        · split at ready
-          · cases ready; rfl
-          · obtain ⟨⟨target,_⟩,_,eq⟩ := Objects.Assign.map_some ready
-            cases target <;> cases eq
-            rfl
-        · cases ready
-      | _ => cases ready
-    | _ => cases measure
-  | _ => cases length
 
 end JsProof.Flow.Callback
