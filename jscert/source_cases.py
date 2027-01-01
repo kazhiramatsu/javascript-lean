@@ -58,6 +58,19 @@ theorem domain : JsProof.JSCert.Source.StringReplay.gate program = true := by ke
 theorem replay : ∀ mode, JsProof.JSCert.Source.StringReplay.Pass
     EXPECT_HELPER EXPECT_POWER mode (script mode raw) :=
   JsProof.JSCert.Source.StringReplay.pass_cut bind comment lex parse uses evaluated domain
+theorem repaired (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
+    JsProof.JSCert.Source.StringGet.Pass cfg cx EXPECT_HELPER EXPECT_POWER mode (script mode raw) :=
+  JsProof.JSCert.Source.StringGet.pass_cut cfg cx bind comment lex parse uses evaluated mode
+theorem equivalent (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
+    JsProof.JSCert.Source.StringGet.Pass cfg cx EXPECT_HELPER EXPECT_POWER mode (script mode raw) ↔
+    StringExotic.Pass EXPECT_HELPER EXPECT_POWER mode (script mode raw) :=
+  JsProof.JSCert.Source.StringGet.pass_iff cfg cx
+theorem compared (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : JsProof.JSCert.Typed.E .t_execution_ctx) :
+    JsProof.JSCert.Source.StringGet.Comparison cfg cx EXPECT_HELPER program :=
+  JsProof.JSCert.Source.StringGet.compared cfg cx lex parse evaluated domain
 """
 
 
@@ -69,17 +82,23 @@ def completions(case):
     # A missing comparison cannot be counted as either true or false.
     if case["profile"] == "completionFlowSloppy":
         bridge = f"{CMP}.WithScopes"
-        replay = f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) :
-    ∃ events target, {CMP}.Stateful.Evidence true false (script false raw)
-      proposal.2 events target ∧ {bridge}.complete.Each cfg false proposal.2 events :=
-  {bridge}.replay_all cfg bind comment lex parse evaluated
-"""
+        parameter, argument, mode = "", "", "false"
+        evidence = f"{CMP}.Stateful.Evidence true false (script false raw)"
     else:
         bridge = f"{CMP}.Counted"
-        replay = f"""theorem replay (cfg : JsProof.JSCert.Concrete.Input) (mode : Bool) :
-    ∃ events target, {CMP}.FileEvidence cfg mode (script mode raw) proposal.2 events target ∧
-      {bridge}.complete.Each cfg mode proposal.2 events :=
-  {bridge}.replay_all cfg bind comment lex parse evaluated mode
+        parameter, argument, mode = " (mode : Bool)", " mode", "mode"
+        evidence = f"{CMP}.FileEvidence cfg mode (script mode raw)"
+    signature = f"(cfg : JsProof.JSCert.Concrete.Input){parameter}"
+    result = f"""∃ events target, {evidence} proposal.2 events target ∧
+      {bridge}.complete.Each cfg {mode} proposal.2 events"""
+    replay = f"""theorem replay {signature} :
+    {result} :=
+  {bridge}.replay_all cfg bind comment lex parse evaluated{argument}
+theorem direct_eval {signature} :
+    {result} ∧
+      {CMP}.Direct.Each {bridge}.complete cfg {mode} proposal.2 events := by
+  obtain ⟨events,target,source,each⟩ := replay cfg{argument}
+  exact ⟨events,target,source,each,{bridge}.eval_all cfg each⟩
 """
     lines = [replay]
     for label, strict in ADAPTERS[case["profile"]].modes:
@@ -103,12 +122,12 @@ class Adapter:
 
 
 ADAPTERS = {
-    name: Adapter("JSourceReplay", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
+    name: Adapter("JSourceReadPaired", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
-ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeForUse", "ReplayInvocation",
+ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
                                      "completionComparisons", completions, 41)
-ADAPTERS["completionFlowSloppy"] = Adapter("JPreservationBridgeWithUse", "ReplayInvocation",
+ADAPTERS["completionFlowSloppy"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",
                                            "completionComparisons", completions, 2, MODES[:1])
 
 
@@ -187,7 +206,7 @@ def failure_vectors(work, cmd, source):
     if not sep:
         return ""
     output = [prefix]
-    sloppy_only = "import JPreservationBridgeWithUse\n" in prefix
+    sloppy_only = f"{CMP}.WithScopes.complete.Each" in source
     bridge = f"{CMP}.WithScopes" if sloppy_only else f"{CMP}.Counted"
     for label, strict in (MODES[:1] if sloppy_only else MODES):
         expr = f"proposal.2.map ({bridge}.allAgreement {strict})"

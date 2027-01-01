@@ -30,7 +30,8 @@ def check(audit):
 
 
 TARGETS = ("FlowSpecs", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile",
-           "FlowBindingFile", "FlowBindingAsyncFile", "FlowIterationFile", "FlowWriteFile")
+           "FlowBindingFile", "FlowBindingAsyncFile", "FlowIterationFile", "FlowWriteFile",
+           "FlowMetadataFile")
 
 
 def dependencies(src):

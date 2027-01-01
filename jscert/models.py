@@ -21,7 +21,8 @@ PIN = {
     "test262/check.mjs": "2829dffd921b2eac93c4ae7c50e97aec6c089cc5ff49d2a9506fd54352526087",
 }
 UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
-         "JModelModule", "JModelRejects", "JModelFiles", "JModelStrings", "JModelNumbers")
+         "JModelModule", "JModelRejects", "JModelFiles", "JModelStrings", "JModelNumbers",
+         "JModelFunctions")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -208,6 +209,10 @@ def mapped(r):
         return "async-parameters", NAMESPACE + "Files.async_parameters", (
             "binding state, first request, ordered reactions, final capabilities and host verdict"), (
             "profile generator, observer and source grammar with the exact helper flag")
+    if r.judgment == "FunctionMetadata.Pass":
+        return "function-metadata", NAMESPACE + "Files.metadata", (
+            "own data descriptors, strict comparisons, assignment probes and surviving deletions"), (
+            "the registered expression evaluator and ordinary own data targets")
     if r.judgment == "Destructuring.Write.Pass":
         return "assignment-file", NAMESPACE + "Files.assignments", (
             "resolved references, ordered reads, iterator closes, writes and exact terminal state"), (
@@ -270,6 +275,7 @@ def ledgers(rows, definitions):
                        "callback-file": "independent proof of every supplied callback and property primitive",
                        "binding-file": "full destructuring grammar and external iterator implementations",
                        "async-parameters": "general yield and external thenable resolution",
+                       "function-metadata": "general function bodies, proxies and inherited inspection",
                        "assignment-file": "external properties and general expression evaluation",
                        "async-iterations": "arbitrary asynchronous iterables and external hosts",
                        "direct-eval": "correspondence for each selected nested evaluator",
@@ -331,7 +337,7 @@ def verify_tables(ledger, judgments, names):
             and counts["direct-eval"] == 4 and counts["string-index"] == 3
             and counts["binding-file"] == 3 and counts["async-parameters"] == 3
             and counts["assignment-file"] == 4 and counts["async-iterations"] == 2
-            and counts[""] == 2183, "program adapters")
+            and counts["function-metadata"] == 1 and counts[""] == 2182, "program adapters")
     return counts
 
 

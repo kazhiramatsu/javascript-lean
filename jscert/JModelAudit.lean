@@ -7,6 +7,7 @@ import JModelRejects
 import JModelFiles
 import JModelStrings
 import JModelNumbers
+import JModelFunctions
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -50,6 +51,7 @@ import JModelNumbers
 #print axioms JsProof.JSCert.Registered.rejects_names
 #print axioms JsProof.JSCert.Registered.rejects_parse
 #print axioms JsProof.JSCert.Registered.rejects_assignment
+#print axioms JsProof.JSCert.Registered.Files.metadata
 #print axioms JsProof.JSCert.Registered.Files.bindings
 #print axioms JsProof.JSCert.Registered.Files.async_parameters
 #print axioms JsProof.JSCert.Registered.Files.assignments
@@ -67,3 +69,12 @@ import JModelNumbers
 #print axioms JsProof.JSCert.Registered.Numbers.multiply
 #print axioms JsProof.JSCert.Registered.Numbers.divide
 #print axioms JsProof.JSCert.Registered.Numbers.remainder
+#print axioms JsProof.JSCert.Registered.Functions.arity
+#print axioms JsProof.JSCert.Registered.Functions.properties
+#print axioms JsProof.JSCert.Registered.Functions.own
+#print axioms JsProof.JSCert.Registered.Functions.name
+#print axioms JsProof.JSCert.Registered.Functions.length
+#print axioms JsProof.JSCert.Registered.Functions.names
+#print axioms JsProof.JSCert.Registered.Functions.creation
+#print axioms JsProof.JSCert.Registered.Functions.flags
+#print axioms JsProof.JSCert.Registered.Functions.checked

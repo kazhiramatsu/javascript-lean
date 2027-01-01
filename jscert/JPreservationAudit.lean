@@ -311,6 +311,14 @@ import JPreservationLocalEvalProgram
 import JPreservationLocalEvalText
 import JPreservationLocalEvalParsed
 import JPreservationLocalEvalCall
+import JPreservationLocalEvalRoot
+import JPreservationLocalEvalReceipt
+import JPreservationBridgeEval
+import JPreservationBridgeEvalRows
+import JPreservationBridgeEvalCore
+import JPreservationBridgeEvalLink
+import JPreservationBridgeEvalExamples
+import JPreservationBridgeEvalUse
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -2286,3 +2294,35 @@ import JPreservationLocalEvalCall
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.call_iff
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Entry.call_exists
 #print axioms JsProof.JSCert.Typed.Invariant.Local.first_entry
+#print axioms JsProof.JSCert.Typed.Invariant.Local.root_mode
+#print axioms JsProof.JSCert.Typed.Invariant.Local.absent_arguments
+#print axioms JsProof.JSCert.Typed.Invariant.Local.strictRoot
+#print axioms JsProof.JSCert.Typed.Invariant.Local.eval_state
+#print axioms JsProof.JSCert.Typed.Invariant.Local.eval_context_ok
+#print axioms JsProof.JSCert.Typed.Invariant.Local.eval_alloc
+#print axioms JsProof.JSCert.Typed.Invariant.Local.ready_declarations
+#print axioms JsProof.JSCert.Typed.Invariant.Local.no_variables
+#print axioms JsProof.JSCert.Typed.Invariant.Local.receipt
+#print axioms JsProof.JSCert.Typed.Invariant.Local.configured
+#print axioms JsProof.JSCert.Typed.Invariant.Local.Receipt.iff
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.valid_text
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.scalar_exit
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.Replay.observed
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.replay
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.Lift.merge
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.Lift.each
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.Each.covered
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.prior
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.solo
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.post_test
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.component
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.branch
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.posted
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.labeled
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.switched
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.counted
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.sloppy
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.empty_demo
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Direct.edition_demo
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Counted.eval_all
+#print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.WithScopes.eval_all

@@ -4,6 +4,7 @@ import FlowCompletionFile
 import FlowBindingAsyncFile
 import FlowIterationFile
 import FlowWriteFile
+import FlowMetadataFile
 
 /-!
 A source-bound continuation can use every final heap and trace result
@@ -16,6 +17,13 @@ namespace JsProof.JSCert.Registered.Files
 open Test262
 variable {W Q R : Type} {sys : Flow.System W Q R} {s : W}
   {mode : Bool} {src : String}
+
+theorem metadata :
+    FunctionMetadata.Pass mode src ↔
+      Accepted sys s FunctionMetadata.lexAll FunctionMetadata.parse mode src
+        FunctionMetadataComposition.Success := by
+  rw [accepted_iff,← FunctionMetadataComposition.pass_iff]
+  rfl
 
 theorem bindings {helpers} :
     Destructuring.Pass helpers mode src ↔

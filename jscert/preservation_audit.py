@@ -129,6 +129,12 @@ MODULES = (
     "JPreservationLocalEvalLaunch",
     "JPreservationLocalEvalLayout", "JPreservationLocalEvalScope", "JPreservationLocalEvalFresh",
     "JPreservationLocalEvalEntry", "JPreservationLocalEvalRun", "JPreservationLocalEvalForce",
+    "JPreservationLocalEvalExit", "JPreservationLocalEvalFinish", "JPreservationLocalEvalIntercept",
+    "JPreservationLocalEvalProgram",
+    "JPreservationLocalEvalText", "JPreservationLocalEvalParsed", "JPreservationLocalEvalCall",
+    "JPreservationLocalEvalRoot", "JPreservationLocalEvalReceipt", "JPreservationBridgeEval",
+    "JPreservationBridgeEvalRows", "JPreservationBridgeEvalCore", "JPreservationBridgeEvalLink",
+    "JPreservationBridgeEvalExamples", "JPreservationBridgeEvalUse",
 )
 
 
