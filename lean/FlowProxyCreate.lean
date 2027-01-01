@@ -1,4 +1,5 @@
 import FlowProxyTrap
+import FlowConstruct
 import FlowCapture
 import ObjectProxyRevocation
 
@@ -28,6 +29,25 @@ def reserve (h : Heap) (p : Pair) : Heap :=
   let next := (h.allocate {}).2
   {next with extra := {h.extra with proxies := (h.nodes.length,some p) :: h.extra.proxies}}
 
+/-- [[Call]] and [[Construct]] are fixed at allocation. Removing the
+link must not change typeof, the ordering of a Reflect.construct
+argument read, or which internal methods a later wrapper receives. -/
+def wrapper (i : Nat) (constructible : Bool) : Closure :=
+  ⟨[],[],some [],.undef,[],.proxyCall i constructible⟩
+
+def attach (h : Heap) (p : Pair) (constructible : Bool) : Heap :=
+  let next := reserve h p
+  let entry := (h.nodes.length,wrapper h.nodes.length constructible)
+  {next with extra := {next.extra with closures := entry :: h.extra.closures}}
+
+def allocate (m : Module) (h : Heap) (p : Pair) : Option Heap :=
+  if enabled m h p.target then
+    match Construction.resolve m h p.target p.target with
+    | some (.ok _) => some (attach h p true)
+    | some (.error .typeError) => some (attach h p false)
+    | _ => none
+  else some (reserve h p)
+
 def addRevoker (h : Heap) (i : Nat) : Heap :=
   let fn : Closure := ⟨[],[],some [],.undef,[],.revoker i⟩
   let next := (h.allocate (Closure.surface [] (some []))).2
@@ -46,11 +66,13 @@ def create (m : Module) (rev : Bool) : List Val → Action Val
   | .object target :: .object handler :: _ => .read fun s =>
     if (s.heap.node target).isNone || (s.heap.node handler).isNone then
       .blocked "invalid proxy input"
-    else if enabled m s.heap target then .blocked "callable proxy target"
     else
-      let i := s.heap.nodes.length
-      let t := {s with heap := reserve s.heap ⟨target,handler⟩}
-      if rev then revocable t i else .write t (Act.pure (.object i))
+      match allocate m s.heap ⟨target,handler⟩ with
+      | none => .blocked "invalid proxy target chain"
+      | some h =>
+        let i := s.heap.nodes.length
+        let t := {s with heap := h}
+        if rev then revocable t i else .write t (Act.pure (.object i))
   | _ => Act.stop .typeError
 
 end JsProof.Flow.Proxy

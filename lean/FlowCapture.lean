@@ -73,7 +73,7 @@ an arrow keeps the receiver of the surrounding execution. -/
 def effective (fn : Closure) (supplied : Val) : Val :=
   match fn.mode with
   | .lexical => fn.receiver
-  | .ordinary | .method _ | .classCtor _ | .revoker _ => supplied
+  | .ordinary | .method _ | .classCtor _ | .revoker _ | .proxyCall .. => supplied
 
 /-- The effective receiver and captured frames replace the caller's frames
 for this invocation. Both normal return and throw keep the final store. -/

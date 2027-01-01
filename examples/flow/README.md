@@ -638,6 +638,33 @@ array brands and the corresponding `Reflect` methods. A reflective
 rejection can return false. An exception in the trap propagates. A strict
 assignment or deletion turns a false internal result into a TypeError.
 
+### Callable and constructible proxies
+
+[dispatch.mjs](dispatch.mjs) calls a proxy whose `apply` trap constructs
+through the same proxy. The `construct` trap calls `Reflect.construct` with
+the captured new target. [Dispatch.lean](Dispatch.lean) fixes the initial
+module heap and quantifies over every receiver and argument list. On
+return, the handler has stored two distinct array identities. The fresh
+object inherits from `Product.prototype`, contains the first argument
+(or `undefined`) and identifies the proxy as its builder.
+
+[Method slots](../../lean/FlowProxyInvokeRules.lean) survive revocation.
+The next request sees a cleared link and raises a TypeError. A selected
+trap keeps the handler and target captured during lookup. It receives a
+fresh array with ordinary element descriptors and a writable length.
+A constructor trap returning a primitive throws after the callback's
+effects. [The correspondence](../../lean/FlowProxyInvokeMatch.lean)
+with [ObjectProxyInvoke](../../lean/ObjectProxyInvoke.lean) assumes
+agreement for the lookups and the one base operation or trap reached
+by that dispatch. It adds the array brand at trap entry and preserves
+the typed constructor result, thrown values and post-heap.
+
+The [call](../../tests/FlowProxyCallTests.lean),
+[construction](../../tests/FlowProxyConstructTests.lean) and
+[bind](../../tests/FlowProxyBindTests.lean) controls check those cases.
+Binding consults the target's prototype before the own length descriptor,
+reads length only when present and reads the name last.
+
 ## Scope
 
 The current parser accepts named function declarations with simple
@@ -683,7 +710,7 @@ length and indexed code-unit hits, and materialization of
 a caught native error object. Setting a class constructor's parent directly
 to Object.prototype is also outside this model. Nested function declarations,
 mutable exports, re-exports,
-dynamic imports, callable proxy targets, proxy objects used as prototypes, promises,
+dynamic imports, proxy objects used as prototypes, promises,
 generators and the full ECMAScript grammar require additional semantics.
 The [Test262 profiles](../../test262/README.md) and the
 [JSCert port](../../jscert/STATUS.md) have their own coverage boundaries.

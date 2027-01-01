@@ -57,12 +57,7 @@ def isClass (h : Heap) (i : Nat) : Bool :=
 
 def objectProto (m : Module) : Val → Action Val
   | .primitive .null | .primitive .undef => stop .typeError
-  | .object i => .read fun s =>
-    if Proxy.exotic s.heap i then Proxy.prototype m i
-    else if i = Module.functionProto m then pure (.object 0)
-    else if (Module.callableIn m s.heap i).isSome && !isClass s.heap i then
-      .blocked "function prototype"
-    else Transfer.inspect m i (fun o => encode o.prototype)
+  | .object i => Proxy.prototype m i
   | _ => .blocked "primitive prototype"
 
 def objectSetProto (m : Module) (target proto : Val) : Action Val :=

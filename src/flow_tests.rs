@@ -267,6 +267,18 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
             include_str!("../tests/FlowProxyProtoTests.lean"),
         ),
         (
+            "FlowProxyCallTests",
+            include_str!("../tests/FlowProxyCallTests.lean"),
+        ),
+        (
+            "FlowProxyConstructTests",
+            include_str!("../tests/FlowProxyConstructTests.lean"),
+        ),
+        (
+            "FlowProxyBindTests",
+            include_str!("../tests/FlowProxyBindTests.lean"),
+        ),
+        (
             "FlowDescriptorTests",
             include_str!("../tests/FlowDescriptorTests.lean"),
         ),

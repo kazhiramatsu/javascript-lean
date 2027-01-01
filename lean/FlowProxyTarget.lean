@@ -49,9 +49,17 @@ theorem Target.visible (base : Target m s.heap i o) (key : Key) :
   rw [Proxy.visible,decide_eq_false base.user,decide_eq_false base.array]
   rfl
 
+theorem Target.dynamic (base : Target m h i o) : Module.callableAt m i = none := by
+  have complete := base.complete
+  cases found : Module.callableAt m i with
+  | none => rfl
+  | some fn =>
+    rw [Module.opaqueFunction,Module.callableIn,found] at complete
+    cases complete
+
 theorem Target.own (base : Target m s.heap i o) (key : Key) :
     Runs sys (Proxy.own m i key) s (.ok (o.own key)) s := by
-  rw [Proxy.own,ownFrom,direct_iff base.plain,ownDirect,ite_eq_left (base.visible key)]
+  rw [Proxy.own,ownFrom,direct_iff base.plain,ownDirect,ite_eq_left (base.visible key),base.dynamic]
   rw [Transfer.inspect,Runs.read_iff,base.regular,base.complete,base.node]
   exact .done
 

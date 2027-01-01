@@ -28,7 +28,7 @@ caller-supplied receiver. The contract observes the attempted call. -/
 theorem CallableMeets.closure
     (body : ∀ h r args, c.pre h r args →
       Module.callableAt m id = none ∧ ∃ fn, closureAt h id = some fn ∧
-        wp (guarded m cs) (fn.callCode m)
+        wp (guarded m cs) (fn.callCode m r args)
           (fun out t => c.post h r args out t.heap) (fn.start args h r)) :
     CallableMeets m cs id c := by
   intro s r args pre

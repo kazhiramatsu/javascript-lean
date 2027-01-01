@@ -34,6 +34,7 @@ theorem staticEnabled (hit : Module.functionAt m i = some fn) (h : Heap) :
   rfl
 
 theorem method (on : Forward.enabled m s.heap i = true)
+    (direct : externalTarget m s.heap i = false)
     (ok : Stages (guarded m cs) m i r args (Forward.context s i) (.ok j) u) :
     Runs (guarded m cs) (.send (.invoke (bindId m) (.object i) (r::args))) s
       (.ok (.object j)) {s with heap := u.heap} := by
@@ -43,6 +44,9 @@ theorem method (on : Forward.enabled m s.heap i = true)
   rw [run,Runs.read_iff]
   change Runs _ (if Forward.enabled m s.heap i then _ else _) _ _ _
   rw [ite_eq_left on]
+  dsimp only
+  change externalTarget m (Forward.context s i).heap i = false at direct
+  rw [direct]
   exact (stages_iff.mpr ok).thenDo .done
 
 def staticSlots (i : Nat) (fn : Decl) (r : Val) (args : List Val) : BoundFunction :=
@@ -129,7 +133,10 @@ theorem createStatic (before : Extension m s.heap)
     rw [closureAt,before.lexical.1]; rfl
   obtain ⟨u,ok,built⟩ := staticStages (s := Forward.context s i) hit node
     (Module.past_builtins (Nat.le_of_lt before.after_intrinsics)) free finite fits r args (guarded m cs)
-  exact ⟨_,method (staticEnabled hit _) ok,built⟩
+  have direct : externalTarget m s.heap i = false := by
+    rw [externalTarget,Module.callableAt,hit]
+    exact Bool.and_false _
+  exact ⟨_,method (staticEnabled hit _) direct ok,built⟩
 
 end Binding
 end JsProof.Flow

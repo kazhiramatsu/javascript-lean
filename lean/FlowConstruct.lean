@@ -13,6 +13,7 @@ open Objects.BoundForward (redirected baseResult)
 
 inductive Kind where
   | base
+  -- No upfront allocation. A derived body or proxy dispatch decides the result.
   | derived
   | wrapper (slots : BoundFunction)
   | other
@@ -28,6 +29,7 @@ def classify (m : Module) (h : Heap) (i : Nat) : Kind :=
       match closureAt h i with
       | some f => match f.mode with
         | .ordinary => .base
+        | .proxyCall _ canConstruct => if canConstruct then .derived else .other
         | .classCtor data => if data.derived then .derived else .base
         | _ => .other
       | none =>

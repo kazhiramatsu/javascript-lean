@@ -39,8 +39,8 @@ def prevent (m : Module) (i : Nat) (strict : Bool) : Action Val :=
 def ordinaryProto (m : Module) (i : Nat) : Action Val :=
   onNode i fun s o =>
     if i = Module.functionProto m then Act.pure (.object 0)
-    else if (Module.callableIn m s.heap i).isSome &&
-        ((closureAt s.heap i).bind Closure.classData).isNone then .blocked "function prototype"
+    else if (Module.callableIn m s.heap i).isSome && o.prototype == some 0 then
+      Act.pure (.object (Module.functionProto m))
     else Act.pure (encode o.prototype)
 
 /-- A GetPrototypeOf trap can report a different object only if the

@@ -1,5 +1,5 @@
 import FlowBindProgram
-import FlowProperty
+import FlowProxyOwn
 import ObjectBoundForward
 
 /-! The lexical store is shared by getters, bound functions and their
@@ -27,10 +27,34 @@ def active (m : Module) (target : Nat) (receiver : Val) (args : List Val) :
   read := Act.readAt m
   publish := fun i name => register i ⟨target,receiver,args,name⟩
 
+/-- BoundFunctionCreate consults [[GetPrototypeOf]] before asking for
+an own length descriptor. The handler can change the target in between.
+The name is always read, even after a negative descriptor result. -/
+def proxy (m : Module) (target : Nat) (receiver : Val) (args : List Val) : Action Nat :=
+  Act.bind (Proxy.prototype m target) fun proto =>
+    match Objects.Prototypes.decode proto with
+    | none => .blocked "invalid bound prototype"
+    | some parent => .read fun s =>
+      if parent == some 0 then .blocked "bound function directly inheriting Object.prototype"
+      else if parent.any (Proxy.exotic s.heap) then .blocked "proxy as prototype"
+      else
+        let (id,h) := s.heap.allocate {prototype := parent}
+        let ops := active m target receiver args
+        let len := Objects.BoundProperties.lengthKey
+        .write {s with heap := h} (
+          Act.bind (Proxy.own m target len) fun d =>
+          Act.bind (if d.isSome then Act.readAt m target len else Act.pure .undef)
+            (length ops id target args.length))
+
+def externalTarget (m : Module) (h : Heap) (i : Nat) :=
+  Proxy.exotic h i && (Module.callableAt m i).isNone
+
 def run (m : Module) (receiver : Val) (args : List Val) : Val → Action Val
   | .object i => .read fun s =>
     if (Module.callableIn m s.heap i).isSome then
-      Act.bind (create (active m i receiver args) i args.length) fun j => Act.pure (.object j)
+      let formed := if externalTarget m s.heap i then proxy m i receiver args
+        else create (active m i receiver args) i args.length
+      Act.bind formed fun j => Act.pure (.object j)
     else Act.stop .typeError
   | _ => Act.stop .typeError
 

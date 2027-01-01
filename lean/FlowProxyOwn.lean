@@ -15,8 +15,23 @@ def snapshot (k : Key) (d : Option Descriptor) (flexible : Bool) : Object :=
 def visible (m : Module) (i : Nat) (k : Key) : Bool :=
   !((i = 0 && Act.intrinsic k) || (i = Module.arrayProto m && Act.arrayIntrinsic k))
 
+/-- The static registry stores immutable metadata outside the ordinary
+object. This includes the descriptors checked after a proxy trap.
+Intrinsic prototypes can have other unrepresented keys. -/
+def registeredOwn (m : Module) (k : Key) (i : Nat) (fn : Callable) : Action (Option Descriptor) :=
+  if k = key "length" then Act.pure (some (.data (num fn.arity) false false true))
+  else if k = key "name" then
+    match fn.functionName with
+    | some name => Act.pure (some (.data (text name) false false true))
+    | none => .blocked "unknown function name"
+  else if i = Module.functionProto m then .blocked "intrinsic function prototype"
+  else onNode i fun _ o => Act.pure (o.own k)
+
 def ownDirect (m : Module) (k : Key) (i : Nat) : Action (Option Descriptor) :=
-  if visible m i k then Transfer.inspect m i (·.own k)
+  if visible m i k then
+    match Module.callableAt m i with
+    | some fn => registeredOwn m k i fn
+    | none => Transfer.inspect m i (·.own k)
   else .blocked "intrinsic property"
 
 def missing (target : Nat) : Option Descriptor → Action (Option Descriptor)

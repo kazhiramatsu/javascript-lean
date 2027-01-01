@@ -1,4 +1,5 @@
 import FlowEvaluate
+import FlowProxyInvoke
 import FlowSource
 import FlowForward
 
@@ -66,15 +67,16 @@ end
 def functionBody (m : Module) (fn : Decl) (receiver : Val) (args : List Val) : Action Val :=
   Act.enter (Env.params fn.params args) receiver (Act.finishCall (execList m fn.body))
 
-def Closure.callCode (fn : Closure) (m : Module) : Action Val :=
+def Closure.callCode (fn : Closure) (m : Module) (receiver : Val) (args : List Val) : Action Val :=
   match fn.classData with
   | some _ => Act.stop .typeError
   | none => match fn.mode with
     | .revoker i => Proxy.revoke i
+    | .proxyCall i _ => Proxy.invoke m i receiver args
     | _ => Act.finishCall (execList m fn.body)
 
 def closureBody (m : Module) (fn : Closure) (receiver : Val) (args : List Val) : Action Val :=
-  fn.enter args (fn.callCode m) receiver
+  fn.enter args (fn.callCode m receiver args) receiver
 
 def loopTail (m : Module) (test : Expr) (body : Stmt) (update : Option Expr) : Action Val :=
   let next := Plan.send (W := World) (R := Reply) (Request.iterate test body update)
@@ -157,7 +159,10 @@ def derived (m : Module) (id nt : Nat) (args : List Val) : Action Val :=
     | none => .blocked "missing derived constructor"
     | some fn =>
       match fn.classData with
-      | none => .blocked "invalid derived constructor"
+      | none =>
+        match fn.mode with
+        | .proxyCall i true => Act.enter [] .undef (Proxy.construct m i nt args)
+        | _ => .blocked "invalid derived constructor"
       | some data =>
         if !data.derived then .blocked "unexpected base constructor"
         else if data.automatic then forward m id nt args

@@ -73,6 +73,7 @@ inductive ClosureMode where
   | method (home : Nat)
   | classCtor (data : ClassData)
   | revoker (proxy : Nat)
+  | proxyCall (proxy : Nat) (canConstruct : Bool)
   deriving Repr, Lean.ToExpr
 
 structure Closure where
