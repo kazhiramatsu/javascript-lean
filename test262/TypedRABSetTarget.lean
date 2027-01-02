@@ -6,7 +6,7 @@ def body := include_str "Case0.body"
 def proposal : TypedRABSetTarget.Staged.Certificate body :=
   typedRABSetTargetSnapshot% "Case0.body"
 
-theorem bind : raw = header ++ body := by kernel_rfl
+theorem bind : raw = header ++ body := typedRABSetTargetBind% "Case0"
 theorem comment : headerOK header = true := by kernel_rfl
 theorem proved : ∀ strict, TypedRABSetTarget.Staged.Pass strict (script strict raw) :=
   TypedRABSetTarget.Staged.passBoth proposal bind comment

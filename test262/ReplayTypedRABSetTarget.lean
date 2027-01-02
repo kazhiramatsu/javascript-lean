@@ -9,6 +9,15 @@ set_option maxRecDepth 32000
 set_option exponentiation.threshold 4096
 open JsProof.Test262 JsProof.Values
 
+-- Use the same bounded string-join proof for the header and the large
+-- internal edges of the fragment tree. The template checks the result
+-- against the independently included raw, header and body literals.
+open Lean Meta in
+elab "typedRABSetTargetBind%" stem:str : term => do
+  let header ← IO.FS.readFile (stem.getString ++ ".header")
+  let body ← IO.FS.readFile (stem.getString ++ ".body")
+  mkEqSymm (← ReplayFragments.joinText header body)
+
 open Lean Meta TypedRABSetTarget TypedRABSetTarget.Staged ReplayFragments in
 elab "typedRABSetTargetSnapshot%" filename:str : term => do
   let source ← IO.FS.readFile filename.getString
@@ -30,10 +39,10 @@ elab "typedRABSetTargetSnapshot%" filename:str : term => do
   let some p := grouped (parts.toList.map Prod.snd) | throwError "unsupported typedRABSetTarget layout"
   let ty := mkConst ``Piece
   let reader := mkConst ``TypedRABSetTarget.readPiece
-  let root ← tree source ty reader parts
+  let root ← treeWith joinText source ty reader parts
   let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
     (toExpr true) (toExpr source) root
-  let program := toExpr p
+  let program := ShareCommon.shareCommon (toExpr p)
   let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``TypedRABSetTarget.Script) program
   let parse ← prove (mkApp (mkConst ``TypedRABSetTarget.grouped) items) target
   let init ← prove (mkApp (mkConst ``Script.ready) program) (toExpr true)
@@ -56,4 +65,5 @@ elab "typedRABSetTargetSnapshot%" filename:str : term => do
     complete := mkAppN (mkConst ``Staged.more) #[ctx,a,b,item,tail,good,complete]
     tail := mkApp3 (mkConst ``List.cons [.zero]) (mkConst ``TypedRABSetTarget.Command) item tail
   ok := mkApp ok complete
-  return mkApp5 (mkConst ``Staged.Certificate.mk) (toExpr source) root program parse ok
+  return ShareCommon.shareCommon <|
+    mkApp5 (mkConst ``Staged.Certificate.mk) (toExpr source) root program parse ok
