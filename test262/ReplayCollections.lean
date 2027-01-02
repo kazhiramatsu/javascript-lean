@@ -21,6 +21,8 @@ import FlowKeyedCombineFile
 import FlowKeyedRequestFile
 import FlowKeyedReceiverFile
 import FlowKeyedShapeFile
+import FlowKeyedEachFile
+import FlowKeyedIteratorFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

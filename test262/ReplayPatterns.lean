@@ -33,6 +33,8 @@ import FlowClassRegExpFlagAccessFile
 import FlowClassRegExpFlagDescriptorFile
 import FlowClassRegExpFlagPropertyFile
 import FlowClassRegExpFlagWriteFile
+import FlowClassRegExpFlagsFile
+import FlowClassRegExpFlagRealmFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

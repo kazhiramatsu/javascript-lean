@@ -27,6 +27,9 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "keyedEach", "keyedEachSloppy", "keyedEachStrict", "keyedIterator", "keyedResume",
+  "keyedResumeMetadata", "regexpFlags", "regexpFlagRealm", "stringBuild", "typedCtorBacked",
+  "typedCtorSubclass", "typedStaticGate",
   "keyedInsert", "keyedInsertProperties", "keyedInsertConstructors", "keyedShape",
   "keyedShapeProperties", "keyedShapeConstructors", "regexpFlagAccess", "regexpFlagDescriptor",
   "regexpFlagProperty", "regexpFlagWrite", "typedCtorObject", "typedCtorPop",
