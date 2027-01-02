@@ -1,6 +1,6 @@
 # javascript-lean
 
-Verify every function in a small JavaScript module against a separate contract in Lean 4. The verifier reads the source and the contract, checks every declaration including private helpers, and proves a result for **every input allowed by each contract**. When it can disprove a claim, it reports an input and a checked result or exception.
+Verify every function in a small JavaScript module, a dependency-free npm package or a single bundled file against separate contracts in Lean 4. The verifier reads the source and the contract, checks every declaration including private helpers, and proves a result for **every input allowed by each contract**. When it can disprove a claim, it reports an input and a checked result or exception.
 
 [Example module](examples/guarded.mjs) · [Contract](examples/guarded.spec.json) · [Design and roadmap](docs/design/javascript-lean/README.md) · [CI workflow](.github/workflows/proof.yml)
 
@@ -9,6 +9,9 @@ Choose the command that matches your module. Each profile checks every declarati
 | Command | Supported code | Example |
 | --- | --- | --- |
 | `js-proof verify` | BigInt arithmetic, booleans, local constants and acyclic calls | [Division by zero](examples/guarded.mjs) |
+| `js-proof artifact verify` | A self-contained ES module, including supported TypeScript compiler and bundler output | [An emitted arrow function](examples/npm/emitted/share.mjs) |
+| `js-proof package verify` | All declared public routes and private functions of a small ESM package | [A package with two public paths](examples/npm/guarded/package.json) |
+| `js-proof package verify --emitted` | A package and a corresponding single-file output checked against the same contracts | [Compare source and output](examples/npm/README.md#compare-the-package-with-its-emitted-file) |
 | `js-proof linked verify` | BigInt and Boolean contracts across named imports | [A guarded import](examples/esm/contracts/entry.mjs) |
 | `js-proof values verify` | Unary expressions over Numbers, UTF-16 strings, BigInts, booleans, `null` and `undefined` | [Nullish defaults and signed zero](examples/values.mjs) |
 | `js-proof descent verify` | A recursive BigInt sum over an arithmetic progression | [Stride of three](examples/stride.mjs) |
@@ -16,6 +19,32 @@ Choose the command that matches your module. Each profile checks every declarati
 | `js-proof flow check` | Trusted Lean proofs over a strict module with mutable state, loops and calls through values | [A callback with a guarded precondition](examples/flow/quotient.mjs) |
 | `js-proof flow partial` | Every reached call and every completion, allowing nontermination | [Two mutually recursive modules](examples/flow/README.md#prove-partial-correctness) |
 | `js-proof flow refute` | Checked counterexamples for exported calls, including linked modules | [A failed call through a function value](examples/flow/README.md#check-a-counterexample) |
+
+## Find the failing expression
+
+```sh
+./js-proof artifact verify examples/npm/failing/calls.mjs \
+  examples/npm/failing/calls.contract.json --human
+```
+
+```text
+error[call-precondition]  divide(0n) violates the argument contract
+  --> examples/npm/failing/calls.mjs:6:23
+   |
+ 6 |   return divide(1n) + divide(x);
+   |                       ~~~~~~~~~  requires x !== 0n
+```
+
+Only the second call fails. The complete diagnostic links to the [required
+condition](examples/npm/failing/calls.contract.json#L9), shows the input
+`total(0n)` and suggests how to handle zero. A checked counterexample
+exits with 1. An incomplete proof exits with 2. [Read the full example
+and repair](examples/npm/README.md#read-a-counterexample) or
+[show the ranges in VS Code](editors/vscode/README.md).
+
+Use `--json` for structured diagnostics and `--lean-details` for internal
+proof failures. Interactive verification defaults to English source
+excerpts. Redirected output defaults to JSON.
 
 ## Test262 proof coverage
 
@@ -43,7 +72,16 @@ During a [local replay](test262/README.md), open `artifacts/test262/replay.svg` 
 
 ## Verifying compiler output
 
-The proof target is the JavaScript that will run. A [tsc-rs example](https://github.com/kazhiramatsu/tsc-rs/blob/86b744f976371748c23aa5ea24a3970cb3d5cec1/proofs/interop/README.md) checks the emitted bytes, including [calls through an imported callback](https://github.com/kazhiramatsu/tsc-rs/blob/86b744f976371748c23aa5ea24a3970cb3d5cec1/proofs/interop/linked/batch.mts). The separate type-erasure theorem covers a smaller single-module language.
+The proof target is the JavaScript that will run. [Check a standalone build or a small package](examples/npm/README.md) with the shipped examples.
+
+```sh
+./js-proof artifact verify examples/npm/emitted/share.mjs examples/npm/emitted/share.contract.json
+./js-proof package verify examples/npm/guarded --emitted examples/npm/emitted/ratio.mjs
+```
+
+The first command reads the emitted bytes and their own contract. The second also checks a correspondence between the original package and the emitted program, including renamed functions, resolved calls and the public API. The [execution theorem](lean/PackageRenameExec.lean) preserves completions and call histories under that correspondence. Optimization passes such as inlining can put a build outside this comparison.
+
+A [tsc-rs example](https://github.com/kazhiramatsu/tsc-rs/blob/86b744f976371748c23aa5ea24a3970cb3d5cec1/proofs/interop/README.md) checks the emitted bytes, including [calls through an imported callback](https://github.com/kazhiramatsu/tsc-rs/blob/86b744f976371748c23aa5ea24a3970cb3d5cec1/proofs/interop/linked/batch.mts). The separate type-erasure theorem covers a smaller single-module language.
 
 The [integration plan](docs/design/javascript-lean/compiler-output.md) explains how [Touchstone](https://github.com/kazhiramatsu/touchstone/blob/7c1ca5a050dfb92cc7c9816fac5439ef501e80f1/README.md) could identify possible callees and how Lean would check their preconditions against the emitted code. For example, knowing that an argument is a BigInt still leaves the obligation to exclude zero before division. Using the resulting facts in [Garnet](https://github.com/kazhiramatsu/garnet/blob/278e3fb3e1d348a657d91f54ba85208371b9d290/README.md) would also require proving that the optimization preserves the observable behavior. Neither tool is required to run the verifier.
 
