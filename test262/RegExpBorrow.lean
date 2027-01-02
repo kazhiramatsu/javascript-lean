@@ -29,6 +29,10 @@ theorem evaluated : RegExpBorrow.check program = true := by kernel_rfl
 theorem proved : ∀ strict, RegExpBorrow.Pass strict (script strict raw) :=
   fun strict => RegExpBorrow.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, RegExpBorrow.BorrowFlow.Pass strict (script strict raw) :=
+  fun mode => RegExpBorrow.BorrowFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

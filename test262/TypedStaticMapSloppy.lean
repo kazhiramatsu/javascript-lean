@@ -15,6 +15,10 @@ theorem evaluated : TypedStaticMap.verifyMode false proposal.2 = true := by kern
 theorem proved : TypedStaticMap.Pass false (script false raw) :=
   TypedStaticMap.passOne bind comment lex parse evaluated
 
+theorem composed : TypedStaticMapComposition.Pass false (script false raw) :=
+  TypedStaticMapComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -15,6 +15,10 @@ theorem evaluated : TypedStaticValues.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedStaticValues.Pass strict (script strict raw) :=
   TypedStaticValues.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedStaticValuesComposition.Pass strict (script strict raw) :=
+  fun mode => TypedStaticValuesComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1251,6 +1251,23 @@ test("Keyed iteration, regular expression and string calls, typed constructors a
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("Map and set construction, typed static mapping, code units and pattern execution", () => {
+  const profiles = [
+    "keyedConstructor", "keyedAdder", "keyedAdderArray", "keyedLike", "keyedLikeArray",
+    "stringUnits", "regExpCompare", "regExpBorrow", "regExpGuard", "typedStaticValues",
+    "typedStaticMap", "typedStaticMapStrict", "typedStaticMapSloppy",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",
