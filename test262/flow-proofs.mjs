@@ -27,6 +27,7 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "mathExact", "methodTraits", "methodReadonly",
   "unicodeDeclarations", "classSets", "numeral",
   "numeralSloppy", "numeralEval",
   "iteratorTrace", "iteratorArguments", "iteratorShape",

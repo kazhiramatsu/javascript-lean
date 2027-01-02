@@ -13,6 +13,13 @@ theorem accepted : MathExact.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, MathExact.Pass strict (script strict raw) :=
   MathExact.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, MathExpression.OpenFile strict (script strict raw) ∧
+    MathExpression.Checked strict (script strict raw) :=
+  fun strict => ⟨MathExpression.file.mp (proved strict),
+    MathExpression.checked (lexedWith _ bind comment lex strict) parse accepted⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

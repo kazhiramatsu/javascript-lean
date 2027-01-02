@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelMethodFile
 import Test262StringPrimitiveGuard
 import Test262StringVisit
 import Test262StringRoundMV

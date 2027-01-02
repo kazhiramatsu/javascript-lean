@@ -29,6 +29,11 @@ theorem evaluated : MethodReadonly.check program = true := by kernel_rfl
 theorem proved : ∀ strict, MethodReadonly.Pass strict (script strict raw) :=
   fun strict => MethodReadonly.pass_cut (strict := strict) bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, MethodProfile.ReadonlyFile strict (script strict raw) :=
+  fun strict => MethodProfile.readonly_file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -10137,6 +10137,13 @@ const modules = [
   "JModelClassSetScript",
   "JModelNumeralRuntime",
   "JModelNumeralScript",
+  "JModelMathExpression",
+  "JModelMathStatements",
+  "JModelMathScript",
+  "JModelMethodAttempt",
+  "JModelMethodAction",
+  "JModelMethodProgram",
+  "JModelMethodFile",
 ];
 const checks = [
   "FlowScriptCommandAudit",
@@ -10148,6 +10155,8 @@ const checks = [
   "FlowUnicodeDeclarationAudit",
   "FlowClassSetProbeAudit",
   "FlowNumberLiteralAudit",
+  "FlowMathExpressionAudit",
+  "FlowMethodProfileAudit",
   "FlowArrayClientAudit",
   "FlowArrayConcatAudit",
   "FlowArrayFlatAudit",

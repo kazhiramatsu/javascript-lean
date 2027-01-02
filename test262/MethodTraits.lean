@@ -29,6 +29,11 @@ theorem evaluated : MethodTraits.check program = true := by kernel_rfl
 theorem proved : ∀ strict, MethodTraits.Pass strict (script strict raw) :=
   fun strict => MethodTraits.pass_cut (strict := strict) bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, MethodProfile.Ordinary strict (script strict raw) :=
+  fun strict => MethodProfile.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
