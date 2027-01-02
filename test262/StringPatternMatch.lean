@@ -90,6 +90,7 @@ theorem proved : ∀ strict, StringPatternMatch.Pass strict (script strict raw) 
 theorem composed : ∀ strict, StringPatternMatch.MatchFlow.CheckedPass strict (script strict raw) :=
   fun strict => StringPatternMatch.MatchFlow.checked_pass (strict := strict) bind comment lex parse evaluated
 
-if(ix<0||!sig.match
+end Case0
+#print axioms Case0.proved
 #print axioms Case0.composed
 #eval echo Case0.raw

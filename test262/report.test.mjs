@@ -175,7 +175,7 @@ test("paired disagreements require both registered goals on distinct source iden
     const a = row(12), b = row(13);
     const samples = [
       [a, b], [a], [a, b, row(14)], [a, { ...b, path: a.path }], [a, { ...b, audit: a.audit }],
-      [a, { ...b, modes: ["sloppy"] }],
+      [a, { ...b, modes: modes.includes("strict") ? ["sloppy"] : ["strict"] }],
       [a, { ...b, audit: { ...b.audit, "Case13.proved": ["sorryAx"] } }],
       [a, { ...b, audit: { "Case13.proved": [], "Case14.composed": [] } }],
       [a, { ...b, audit: composed ? { "Case13.proved": [] } : { ...b.audit, "Case13.composed": [] } }],

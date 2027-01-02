@@ -17,6 +17,7 @@ theorem proved : AnnexLocal.Contrast.Diverges (script false raw) :=
 theorem composed : AnnexLocalComposition.Diverges (script false raw) :=
   AnnexLocalComposition.diverges_iff.mpr proved
 
-if(ix<0||!sig.match
+end Case0
+#print axioms Case0.proved
 #print axioms Case0.composed
 #eval echo Case0.raw
