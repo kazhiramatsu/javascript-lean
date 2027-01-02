@@ -3,9 +3,61 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 31072,
-    "variants": 60986,
+    "files": 31254,
+    "variants": 61346,
     "profiles": {
+      "keyedConstructor": {
+        "files": 22,
+        "variants": 44
+      },
+      "keyedAdder": {
+        "files": 21,
+        "variants": 42
+      },
+      "keyedAdderArray": {
+        "files": 2,
+        "variants": 4
+      },
+      "keyedLike": {
+        "files": 11,
+        "variants": 22
+      },
+      "keyedLikeArray": {
+        "files": 16,
+        "variants": 32
+      },
+      "stringUnits": {
+        "files": 20,
+        "variants": 40
+      },
+      "regExpCompare": {
+        "files": 18,
+        "variants": 36
+      },
+      "regExpBorrow": {
+        "files": 20,
+        "variants": 40
+      },
+      "regExpGuard": {
+        "files": 14,
+        "variants": 28
+      },
+      "typedStaticValues": {
+        "files": 30,
+        "variants": 60
+      },
+      "typedStaticMap": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedStaticMapStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "typedStaticMapSloppy": {
+        "files": 2,
+        "variants": 2
+      },
       "keyedEach": {
         "files": 27,
         "variants": 54

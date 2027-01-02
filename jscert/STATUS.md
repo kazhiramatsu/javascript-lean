@@ -543,6 +543,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Constructing keyed collections and mapping typed inputs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53223409913) | `f16a02f3` | 182 files and 360 modes. The traces retain insertion effects and iterator closing, repeated pattern operations and typed mapper frames. The string observations include both code unit arrays and the end index. |
 | [Collection visits and typed array entry checks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53222160157) | `d16009ac` | 158 files and 312 modes. Each callback obtains the current keyed collection before the next step. Other checks cover flag access, borrowed getters, string building and typed array construction and mapping preconditions. |
 | [Property checks and typed array construction from iterables](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53220909503) | `5672f4e0` | 129 files and 258 modes. The insertion helpers include 31 files with 62 observations on Node.js 26.15.1. The file results include property probes, regular expression flag access and assignment, and iteration through completion. |
 | [Keyed callbacks, string receivers and typed copies](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53220286076) | `fbf10496` | 239 files and 476 modes. The callback cases include 35 files with 68 observations on Node.js 26.15.1. The other cases cover the actual string and regular expression receivers and typed array copying and index conversion. |
