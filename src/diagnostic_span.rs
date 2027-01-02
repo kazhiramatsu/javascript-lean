@@ -105,7 +105,13 @@ fn crop(text: &str, start: usize, len: usize) -> (String, String) {
     (shown, format!("{}{}", " ".repeat(pad), "~".repeat(mark)))
 }
 
-fn range(module: &str, origin: &str, source: &str, offset: usize, end: usize) -> Option<Span> {
+pub(super) fn range(
+    module: &str,
+    origin: &str,
+    source: &str,
+    offset: usize,
+    end: usize,
+) -> Option<Span> {
     source.get(offset..end)?;
     let (line, base, stop) = line_at(source, offset);
     let (end_line, last, end_stop) = line_at(source, end);

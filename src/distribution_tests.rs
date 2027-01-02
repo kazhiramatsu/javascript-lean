@@ -84,6 +84,12 @@ fn package_and_emitted_artifact_are_checked_by_the_kernel() -> Result<()> {
     assert_eq!(detail.json["violation"]["target"], "ratio.mjs::split");
     assert_eq!(detail.json["violation"]["actual"], json!(["0n"]));
     assert_eq!(detail.json["violationFromEntry"], false);
+    let violation = &detail.json["diagnostics"][0];
+    assert_eq!(violation["caller"], "ratio.mjs::perShare");
+    assert_eq!(violation["primary"]["line"], 8);
+    assert_eq!(violation["primary"]["column"], 10);
+    assert_eq!(violation["primary"]["underline"], "         ~~~~~~~~");
+    assert_eq!(violation["related"]["line"], 9);
     // Recompute all checksums for the altered file but keep the original proof.
     let forged = Bundle::create(artifact, bad, None, cert.budget, cert.evidence)?;
     assert!(verified(&build, &forged, Mode::Verify(None)).is_err());
@@ -208,6 +214,22 @@ fn package_and_emitted_artifact_are_checked_by_the_kernel() -> Result<()> {
             .code,
         "missing-module"
     );
+    let mut unguarded = files.clone();
+    let share = unguarded
+        .iter_mut()
+        .find(|f| f.0 == "src/share.mjs")
+        .unwrap();
+    share.1 = share.1.replace("x && divide(x)", "divide(x)");
+    let failing = propose_for(&build, package, unguarded, manifest.clone(), 128)?;
+    let cross = verified(&build, &failing, Mode::Verify(None))?;
+    assert_eq!(cross.code, 1);
+    let issue = &cross.json["diagnostics"][0];
+    assert_eq!(issue["target"], "internal/math.mjs::split");
+    assert_eq!(issue["caller"], "src/share.mjs::perShare");
+    assert_eq!(issue["primary"]["module"], "src/share.mjs");
+    assert_eq!(issue["primary"]["sourceLine"], "  return divide(x);");
+    assert_eq!(issue["primary"]["underline"], "         ~~~~~~~~~");
+    assert_eq!(issue["related"]["module"], "internal/math.mjs");
     let mut hidden = files;
     hidden[0].1 = hidden[0].1.replace("perShare }", "other as perShare }");
     assert_eq!(
@@ -321,5 +343,25 @@ fn arithmetic(build: &Build) -> Result<()> {
     let bad = verified(build, &cert, Mode::Verify(None))?;
     assert_eq!(bad.code, 1);
     assert_eq!(bad.json["claims"][0]["verdict"], "refuted");
+    let issue = &bad.json["diagnostics"][0];
+    assert_eq!(issue["code"], "postcondition");
+    assert_eq!(issue["returnedExpression"], true);
+    assert_eq!(issue["primary"]["sourceLine"], "  return gross - 4n + 2n;");
+    assert_eq!(
+        issue["primary"]["underline"],
+        format!("         {}", "~".repeat("gross - 4n + 2n".len()))
+    );
+    assert_eq!(issue["related"]["line"], 10);
+    assert_eq!(issue["inputs"], bad.json["claims"][0]["sample"]);
+    let amount = |field: &str| {
+        issue[field]["return"]
+            .as_str()
+            .unwrap()
+            .strip_suffix('n')
+            .unwrap()
+            .parse::<i64>()
+            .unwrap()
+    };
+    assert_eq!(amount("expected") - amount("actual"), 1);
     Ok(())
 }

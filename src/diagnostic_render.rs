@@ -214,8 +214,15 @@ impl Options {
         }
         (
             title,
-            self.tr("function with the failing result", "結果が異なる関数")
-                .into(),
+            if issue["returnedExpression"] == true {
+                self.tr(
+                    "this expression gives the reported result",
+                    "この式の結果が仕様と異なります",
+                )
+            } else {
+                self.tr("function with the failing result", "結果が異なる関数")
+            }
+            .into(),
             notes,
             self.tr(
                 "Check the return value or exception for this input against the postcondition.",
