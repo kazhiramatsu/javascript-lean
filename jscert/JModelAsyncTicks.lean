@@ -41,7 +41,9 @@ theorem launch (p : AsyncTicks.Program) (seed : World) :
   cases pull p.mode p.hook p.payload (p.payload+1) false with
   | none => rfl
   | some pkt =>
-    simp only [Option.bind_eq_bind,Option.bind_some,AsyncBatch.install_eq,folded,slots]
+    dsimp only [Option.bind_eq_bind,Option.bind]
+    rw [AsyncBatch.install_eq,folded]
+    dsimp only [slots]
     cases issue {} (AsyncTicks.start p pkt) <;> rfl
 
 def react (p : AsyncTicks.Program) (job : Job) : Code World Unit :=
@@ -57,12 +59,15 @@ theorem reacted (p : AsyncTicks.Program) (job : Job) (s : World) :
   | none => rfl
   | some pair =>
     obtain ⟨next,ops⟩ := pair
-    simp only [Option.bind_eq_bind,Option.bind_some,Flow.Linear.test,
-      AsyncBatch.commit_eq,folded,slots,decide_eq_true_eq]
+    dsimp only [Option.bind_eq_bind,Option.bind]
+    rw [insist]
+    unfold guard
     by_cases short : (next.actual p).length < 4294967296
-    · simp only [guard,ite_eq_left short]
+    · rw [ite_eq_left (decide_eq_true short),ite_eq_left short,AsyncBatch.commit_eq,folded]
+      dsimp only [slots]
       cases issue s.tasks ops <;> rfl
-    · simp only [guard,ite_eq_right short]; rfl
+    · rw [ite_eq_right (mt of_decide_eq_true short),ite_eq_right short]
+      rfl
 
 def processor (p : AsyncTicks.Program) : LinearJobs.Processor World Job :=
   AsyncBatch.processor (AsyncTicks.engine p) (react p) (reacted p)

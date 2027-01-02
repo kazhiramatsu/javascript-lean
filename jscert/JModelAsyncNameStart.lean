@@ -28,20 +28,23 @@ theorem launch_eq (g : Bool) (r : Report) (s : World) :
       let w ← w.subscribe 1 (if g then .start else .resume)
       let w ← w.alloc.subscribe 0 .done
       pure ((if g then .suspendedStart else .enter),w)) := by
-  simp only [launch,sequence,emit_effect,Option.bind_eq_bind,Option.bind_some,
-    AsyncMachine.modify,effect,Flow.Linear.lookup]
+  rw [launch,sequence,emit_effect,Option.bind_eq_bind,Option.bind_some,Flow.Linear.lookup]
   cases (if g then some (.fulfilled generatorObject) else outcome r.2) with
   | none => rfl
   | some initial =>
-    simp only [Option.bind_some]
+    dsimp only [Option.bind_eq_bind,Option.bind]
+    rw [sequence,AsyncMachine.modify,effect,Flow.Linear.lookup]
     cases s.alloc.alloc.settle 1 initial with
     | none => rfl
     | some a =>
-      simp only [Option.bind_some]
+      dsimp only [Option.bind_eq_bind,Option.bind,effect]
+      rw [sequence,AsyncMachine.modify,effect,Flow.Linear.lookup]
       cases a.subscribe 1 (if g then .start else .resume) with
       | none => rfl
       | some b =>
-        simp only [Option.bind_some]
+        dsimp only [Option.bind_eq_bind,Option.bind,effect]
+        rw [sequence,emit_effect,Option.bind_eq_bind,Option.bind_some,
+          sequence,AsyncMachine.modify,effect,Flow.Linear.lookup]
         cases b.alloc.subscribe 0 .done <;> rfl
 
 def Started {W : Type} (w : W) (g : Bool) (r : Report) (m : Machine) :=
@@ -52,10 +55,14 @@ theorem started {W : Type} {w : W} {g : Bool} {r : Report} {m : Machine} :
   have eq : (effect (launch g r) {}).map (fun pair => Machine.mk pair.2 [pair.1]) =
       prepare g r := by
     rw [launch_eq,prepare]
-    cases g <;> simp only [Option.bind_eq_bind,Option.map_bind,Function.comp_def] <;> rfl
+    cases g <;> obtain ⟨n,x⟩ := r <;> cases x with
+    | returned a => cases a <;> rfl
+    | threwTypeError => rfl
   rw [← eq]
-  simp only [Started,preserved,true_and]
-  simp only [relation,runs_iff]
+  unfold Started
+  refine Iff.trans (b := ∃ e, effect (launch g r) {} = some (e,m.world) ∧ m.events = [e]) ?_ ?_
+  · exact exists_congr fun _ => and_congr
+      (preserved.trans ((and_iff_right rfl).trans trace_iff)) Iff.rfl
   cases effect (launch g r) {} with
   | none =>
     constructor

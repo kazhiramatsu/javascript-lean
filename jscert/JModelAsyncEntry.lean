@@ -31,9 +31,11 @@ theorem initialize_eq (src : Source) (s : Store) :
   | initializer rhs arg =>
     rw [Test262.AsyncGenEnter.enter,setSlot,Source.bound,Source.events]
     by_cases absent : arg = .undef
-    · simp only [absent,ite_true,AsyncMachine.modify,effect,Linear.lookup]
+    · subst arg
+      rw [ite_eq_left rfl,ite_eq_left rfl,ite_eq_left rfl,ite_eq_left rfl,AsyncMachine.modify,effect,Linear.lookup]
       cases setPrototype s rhs <;> rfl
-    · simp only [ite_eq_right absent]; rfl
+    · rw [ite_eq_right absent,ite_eq_right absent,ite_eq_right absent,ite_eq_right absent]
+      rfl
 
 def step (g : Factory) (src : Source) : Code Store Observation :=
   (setSlot src).bind fun _ =>
@@ -50,11 +52,16 @@ theorem step_eq (g : Factory) (src : Source) (h : Store) :
   | none => rfl
   | some r =>
     obtain ⟨_,s⟩ := r
-    simp only [Option.map_some,Option.bind_eq_bind,Option.bind_some,effect,Linear.lookup]
+    dsimp only [Option.map,Option.bind_eq_bind]
+    rw [Option.bind_some,Option.bind_some,effect,Linear.lookup]
+    dsimp only [Option.bind_eq_bind]
     cases saved s with
     | none => rfl
     | some v =>
-      simp only [Option.bind_some,sequence,emit_effect,effect,Linear.lookup,Option.bind_eq_bind]
+      rw [Option.bind_some,Option.bind_some,sequence,emit_effect]
+      dsimp only [Option.bind_eq_bind]
+      rw [Option.bind_some,effect,Linear.lookup]
+      dsimp only [Option.bind_eq_bind]
       cases observed (s.allocate (instanceObject (fromConstructor g.family g.source v))).2
         (s.allocate (instanceObject (fromConstructor g.family g.source v))).1 <;> rfl
 

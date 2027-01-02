@@ -42,7 +42,7 @@ theorem sync_iff :
     (AsyncNamedScope.compare c r >>= fun tail =>
       some ((if g then [Event.suspendedStart,.advance,.enter] else [.enter]) ++ tail)) = some es := by
   rw [preserved,and_iff_right rfl,relation,runs_iff,syncClient,sequence,emit_effect]
-  simp only [Option.bind_eq_bind,Option.bind_some,effect,Flow.Linear.lookup,List.nil_append]
+  rw [Option.bind_eq_bind,Option.bind_some,effect,Flow.Linear.lookup,List.nil_append]
   cases AsyncNamedScope.compare c r <;> constructor <;> intro h <;> cases h <;> rfl
 
 variable {p : AsyncNamedScope.Program}

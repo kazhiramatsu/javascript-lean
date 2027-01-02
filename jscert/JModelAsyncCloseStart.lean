@@ -8,6 +8,7 @@ close method can terminate immediately or save the previous exit and
 suspend before any comparison can occur.
 -/
 set_option Elab.async false
+set_option backward.match.sparseCases false
 set_option autoImplicit false
 namespace JsProof.JSCert.Registered.CloseClient
 open Test262 Flow.Linear AsyncMachine
@@ -72,16 +73,28 @@ theorem reacted (p : AsyncClose.Program) (job : Async.Job Job) (s : World) :
   obtain ⟨task,arg⟩ := job
   cases task with
   | body =>
-    by_cases ok : arg = .fulfilled (.object 4)
-    · subst arg; exact body_effect p s
-    · rw [react,AsyncClose.handle] <;> first | rfl | simp [ok]
+    cases arg with
+    | rejected => rfl
+    | fulfilled val =>
+      cases val with
+      | object id =>
+        match id with
+        | 0 | 1 | 2 | 3 | _ + 5 => rfl
+        | 4 => exact body_effect p s
+      | _ => rfl
   | resume prior =>
-    rw [react,Flow.Linear.lookup,AsyncClose.handle]
+    change effect (fetch (AsyncClose.decode arg) fun value =>
+      AsyncMachine.modify fun a : World => a.finish (AsyncClose.prefer prior value)) s =
+      (AsyncClose.decode arg >>= fun value => s.finish (AsyncClose.prefer prior value)).map
+        (Prod.mk ())
     cases AsyncClose.decode arg with
     | none => rfl
-    | some v => simp only [Option.bind_eq_bind,Option.bind_some,modify_effect]
+    | some v => exact modify_effect (fun a : World => a.finish (AsyncClose.prefer prior v)) s
   | inspect => exact modify_effect _ _
-  | report => cases arg <;> simp only [react,effect,modify_effect,AsyncClose.handle]
+  | report =>
+    cases arg with
+    | fulfilled v | rejected v =>
+      exact modify_effect (fun a : World => a.settle 3 Async.unitResult) (s.report v)
 
 def processor (p : AsyncClose.Program) : LinearJobs.Processor World (Async.Job Job) :=
   AsyncBatch.processor (AsyncClose.engine p) (react p) (reacted p)

@@ -76,11 +76,17 @@ theorem binding {h : World} :
     · rintro ⟨bad,_⟩; cases bad
   | some t =>
     by_cases valid : t.read AsyncIntrinsic.name = some (.object generatorCtor)
-    · have good : guardName t = some t := by simp [guardName,guard,valid]
+    · have good : guardName t = some t := by
+        unfold guardName guard
+        rw [ite_eq_left valid]
+        rfl
       change guardName t = some h ↔ _
       rw [good]
       exact ⟨fun same => by cases same; exact ⟨rfl,valid⟩,And.left⟩
-    · have bad : guardName t = none := by simp [guardName,guard,valid]
+    · have bad : guardName t = none := by
+        unfold guardName guard
+        rw [ite_eq_right valid]
+        rfl
       change guardName t = some h ↔ _
       rw [bad]
       constructor

@@ -25,7 +25,9 @@ theorem calls_eq (g : Factory) (xs : List Source) (h : Store) :
     | none => rfl
     | some pair =>
       obtain ⟨o,t⟩ := pair
-      simp only [Option.bind_eq_bind,Option.bind_some,sequence]
+      dsimp only [Option.bind_eq_bind]
+      rw [Option.bind_some,Option.bind_some,sequence]
+      dsimp only [Option.bind_eq_bind]
       unfold calls at ih
       rw [ih]
       cases applyAll g t xs with
@@ -55,12 +57,15 @@ def plan (p : Input) : Code Store (List Observation) :=
 
 theorem plan_eq (p : Input) : effect (plan p) p.fn.create = p.evaluate := by
   rw [plan,effect,Linear.lookup,snapshot_eq,Test262.AsyncGenEnter.Program.evaluate,p.captured]
-  simp only [Option.bind_eq_bind,Option.bind_some,sequence,calls_eq]
+  dsimp only [Option.bind_eq_bind]
+  rw [Option.bind_some,Option.bind_some,sequence,calls_eq]
+  dsimp only [Option.bind_eq_bind]
   cases applyAll p.fn p.fn.create p.calls with
   | none => rfl
   | some pair =>
     obtain ⟨xs,t⟩ := pair
-    simp only [Option.bind_some,Linear.test,Option.bind_eq_bind]
+    rw [Option.bind_some,Option.bind_some,Linear.test]
+    dsimp only [Option.bind_eq_bind]
     cases xs.all (p.agrees p.reference) <;> rfl
 
 variable {p : Input} {xs : List Observation} {t : Store}

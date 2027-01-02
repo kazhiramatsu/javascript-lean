@@ -244,7 +244,43 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelReadProgram",
          "JModelIteratorGuardScript",
          "JModelIteratorAccessScript",
-         "JModelIteratorResumeScript")
+         "JModelIteratorResumeScript",
+         "JModelModuleSyncCheck",
+         "JModelModuleFailureQueue",
+         "JModelModuleFailureStore",
+         "JModelModuleFailure",
+         "JModelModuleMissingSearch",
+         "JModelModuleMissing",
+         "JModelModuleSyncResume",
+         "JModelModuleSync",
+         "JModelModuleIdentityPool",
+         "JModelModuleIdentity",
+         "JModelArrayUpdateTrace",
+         "JModelArrayRangeWalk",
+         "JModelArrayActions",
+         "JModelArrayChanges",
+         "JModelArrayCapture",
+         "JModelArrayCopyTrace",
+         "JModelArrayCopy",
+         "JModelArrayCopyOrder",
+         "JModelArrayBorrow",
+         "JModelArrayHook",
+         "JModelArrayRangeAbrupt",
+         "JModelArrayCut",
+         "JModelArraySpliceTrap",
+         "JModelArraySpliceWrites",
+         "JModelAsyncDelivery",
+         "JModelGeneratorRelease",
+         "JModelGeneratorSubscription",
+         "JModelGeneratorDisposal",
+         "JModelGeneratorPending",
+         "JModelGeneratorReleaseFile",
+         "JModelUnicodeEnv",
+         "JModelUnicodeScript",
+         "JModelClassSetProbe",
+         "JModelClassSetScript",
+         "JModelNumeralRuntime",
+         "JModelNumeralScript")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -749,6 +785,70 @@ def mapped(r):
         return "iterator-clients", NAMESPACE + "IteratorResumeScript.file", (
             "fresh helper, outer record and reentrant operations at their actual suspension states"), (
             "relational setup, with the executable launch direction established separately")
+    if r.judgment == "ModuleFailure.Pass":
+        return "module-deferred-state", NAMESPACE + "FailureFile.file", (
+            "fresh thrown object, exact identity retained after comparison, rejection handler and possible namespace forwarding"), (
+            "direct or forwarded graph, both phase checks, selected dynamic mode and every starting heap")
+    if r.judgment == "ModuleMissing.Pass":
+        return "module-deferred-state", NAMESPACE + "MissingFile.file", (
+            "the exact bounded missing-request search, unchanged body state and delivery of the host rejection object"), (
+            "three supplied modules with linked entry and no valid link for the dynamically selected root")
+    if r.judgment == "ModuleSync.Pass":
+        return "module-deferred-state", NAMESPACE + "SyncFile.file", (
+            "negative bounded readiness, TypeError preceding body effects and exact continuation before module completion"), (
+            "closed cyclic dependencies, selected route and module phases, one resume and completion when asynchronous")
+    if r.judgment == "ModuleIdentity.Pass":
+        return "module-deferred-state", NAMESPACE + "IdentityFile.file", (
+            "eager evaluation and the first, second, forwarded and dynamic namespace ids tracked through allocation"), (
+            "root, bridge and leaf satisfying the linked shape, over every prior valid namespace pool")
+    if r.judgment == "ArrayCopy.Pass":
+        return "array-schedules", NAMESPACE + "CopyTrace.file", (
+            "range or sort trace, fresh results and heap transfer to the throwing constructor receiver"), (
+            "helper selection, registered receiver and argument forms and original call budget")
+    if r.judgment == "ArrayCopyOrder.Pass":
+        return "array-schedules", NAMESPACE + "CopyOrder.file", (
+            "getter effects before dense creates and final result and log reads in each call heap"), (
+            "independent frames with the available direct or borrowed copying method")
+    if r.judgment == "ArrayBorrow.Pass":
+        return "array-schedules", NAMESPACE + "ArrayBorrowed.file", (
+            "heap-threaded borrowed edits, sorting or Boolean prototype mutations and copy outcomes"), (
+            "helper selection, resolved methods and primitive receiver alternatives")
+    if r.judgment == "ArrayHook.Pass":
+        return "array-schedules", NAMESPACE + "ArrayHooked.file", (
+            "inherited hook, failed length assignment, edit prefix, counter and optional own check"), (
+            "installed getter or setter and a two-action update reservation")
+    if r.judgment == "ArrayRangeAbrupt.Pass":
+        return "array-schedules", NAMESPACE + "RangeFault.file", (
+            "empty frozen schedules, a single failing range action or denied unshift with its edit prefix"), (
+            "registered method, installed receiver effect and expected abrupt completion")
+    if r.judgment == "ArrayCut.Pass":
+        return "array-schedules", NAMESPACE + "CutOrder.file", (
+            "preparation overflow, visible write after failure or species and source length assignments"), (
+            "large slice, read-only insertion or observed length accessors in the cut realm")
+    if r.judgment == "ArraySpliceWrites.Pass":
+        return "array-schedules", NAMESPACE + "SpliceWrites.file", (
+            "species copy, target resize, source edits and resize with descriptor checks or trap journal"), (
+            "selected helper, ordinary or proxy receiver and successful species creation")
+    if r.judgment == "GeneratorResource.Pass":
+        return "generator-resource", NAMESPACE + "GeneratorRelease.file", (
+            "captured resource, two resumptions, synchronous done or exact two-queue delivery, snapshots and one disposal call"), (
+            "registered Script and helper modes, single captured resource, native promise queue and modeled disposer")
+    if r.judgment == "Unicode.Pass":
+        return "source-observations", NAMESPACE + "UnicodeEnv.file", (
+            "all ready environments, independent global writes or class binding and owner-scoped private names"), (
+            "rendered declaration runs, fresh bindings and supplied constructor identity")
+    if r.judgment == "ClassSets.Pass":
+        return "source-observations", NAMESPACE + "ClassSetProbe.file", (
+            "UTF-16 decoding, actual join probes and separate per-string outcomes for both input lists"), (
+            "safe two-operand v-mode grammar and the pinned extended-class helper")
+    if r.judgment == "Numeral.Pass":
+        return "source-observations", NAMESPACE + "NumeralRuntime.file", (
+            "converted numbers and signed equality, or an absent binding bypassing every right operand"), (
+            "checked script mode, numeral scanner, empty user bindings and harness realm")
+    if r.judgment == "Numeral.Direct.Pass":
+        return "source-observations", NAMESPACE + "NumeralRuntime.direct_file", (
+            "direct strict eval rejects a legacy second numeral before either write for every runtime state"), (
+            "registered pair of assignments and decoded legacy spelling in the strict eval source")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -4000,6 +4100,10 @@ def ledgers(rows, definitions):
                        "module-traversal": "arbitrary host interleavings, open or indefinitely pending graphs and unrestricted top-level side effects",
                        "module-json": "additional import attributes, arbitrary module side effects, unrelated host jobs and accessor-bearing data sources",
                        "iterator-clients": "iterator protocols, callback bodies and initial objects outside the supported launch and observation forms",
+                       "module-deferred-state": "unrestricted deferred operations, concurrency outside the modeled promise jobs and arbitrary phase transitions",
+                       "array-schedules": "other receiver and accessor forms and schedules outside the registered array methods",
+                       "generator-resource": "general resumptions, arbitrary scope nesting, host methods, multiple resources and abrupt disposal outside the two registered clients",
+                       "source-observations": "beyond these grammars, general lexical environments, field effects, regular expressions and numeric scripts",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -4163,7 +4267,11 @@ def verify_tables(ledger, judgments, names):
             and counts["module-traversal"] == 5
             and counts["module-json"] == 6
             and counts["iterator-clients"] == 9
-            and counts[""] == 1022, "program adapters")
+            and counts["module-deferred-state"] == 6
+            and counts["array-schedules"] == 10
+            and counts["generator-resource"] == 2
+            and counts["source-observations"] == 5
+            and counts[""] == 999, "program adapters")
     return counts
 
 

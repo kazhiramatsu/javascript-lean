@@ -28,8 +28,8 @@ theorem invoke_effect (strict : Bool) (site : Site) (self rhs : A)
     (outer : Environment A) (previous : Nat) :
     effect (invoke strict site self rhs outer) previous =
       some ((if strict then .threwTypeError else .returned self),previous+1) := by
-  simp only [invoke,sequence,emit_effect,Option.bind_eq_bind,Option.bind_some,
-    assign_eq,AsyncNamedScope.immutable,Option.map_some]
+  rw [invoke,sequence,emit_effect,Option.bind_eq_bind,Option.bind_some,sequence,assign_eq,
+    AsyncNamedScope.immutable]
   cases strict with
   | true => rfl
   | false =>

@@ -45,14 +45,18 @@ def invoke (g : Bool) (f : Body S) : Code (Heap S) Unit :=
 theorem stages : Ends (invoke true f) s () t ↔
     ∃ u, f (stage s).h = some u ∧ (make u .undef true).2 = t := by
   rw [relation,runs_iff,invoke,ite_eq_left rfl,sequence,allocate,emit_effect]
-  simp only [Option.bind_eq_bind,Option.bind_some,sequence,lookup_result,
-    AsyncMachine.modify,effect,Flow.Linear.lookup,deliver,emit_effect]
+  dsimp only [Option.bind_eq_bind,Option.bind]
+  rw [sequence,lookup_result]
+  dsimp only [Option.bind_eq_bind,Option.bind]
+  rw [sequence,AsyncMachine.modify,effect,Flow.Linear.lookup]
   cases f (stage s).h with
   | none =>
     constructor
     · intro bad; cases bad
     · rintro ⟨_,bad,_⟩; cases bad
   | some u =>
+    dsimp only [Option.bind_eq_bind,Option.bind,effect]
+    rw [deliver,emit_effect]
     constructor
     · intro h; cases h; exact ⟨_,rfl,rfl⟩
     · rintro ⟨_,same,rfl⟩; cases same; rfl

@@ -30,9 +30,14 @@ theorem prepared {k : Shadow} {s : World} :
     effect ((AsyncMachine.modify fun h => copy h (.object p.1)).bind
       fun _ => emit fun h => ((),shadow h k)) p.2) = some ((),s) ↔
     (copy saved.2 (.object saved.1) >>= fun h => some (shadow h k)) = some s
-  simp only [Option.bind_eq_bind,Option.bind_some,sequence,AsyncMachine.modify,effect,
-    Flow.Linear.lookup,emit_effect]
-  cases copy saved.2 (.object saved.1) <;> constructor <;> intro h <;> cases h <;> rfl
+  dsimp only [Option.bind_eq_bind,Option.bind]
+  rw [sequence,AsyncMachine.modify,effect,Flow.Linear.lookup]
+  cases copy saved.2 (.object saved.1) with
+  | none => constructor <;> intro h <;> cases h
+  | some u =>
+    dsimp only [Option.bind_eq_bind,Option.bind,effect]
+    rw [emit_effect]
+    constructor <;> intro h <;> cases h <;> rfl
 
 def enter (p : ArgumentsCase) : Code World Unit :=
   (setup p.localName).bind fun _ => GeneratorInvocation.invoke p.generator runBody

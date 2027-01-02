@@ -38,21 +38,28 @@ theorem write_eq (c : Change) (s : World) :
   cases c with
   | define name args =>
     rw [write,sequence,emit_effect,Change.run]
-    simp only [Option.bind_eq_bind,Option.bind_some,set]
+    dsimp only [Option.bind_eq_bind,Option.bind]
+    exact set _ _
   | viaLiteral | extend => exact set _ _
   | viaPrototype =>
     rw [write,sequence,emit_effect,Change.run]
     generalize AsyncFactory.allocate s AsyncFactory.base "" 0 = p
     obtain ⟨i,t⟩ := p
-    simp only [Option.bind_eq_bind,Option.bind_some,sequence,observe,effect,Flow.Linear.lookup]
+    dsimp only [Option.bind_eq_bind,Option.bind]
+    rw [sequence,observe,effect,Flow.Linear.lookup]
     cases t.parent i with
     | none => rfl
-    | some v => simp only [Option.bind_some,set]
+    | some v =>
+      dsimp only [Option.bind_eq_bind,Option.bind,effect]
+      exact set _ _
   | build dst op args =>
     rw [write,sequence,Flow.Linear.action,Change.run]
     cases AsyncFactory.create s op args with
     | none => rfl
-    | some p => cases p; simp only [Option.bind_eq_bind,Option.bind_some,set]
+    | some p =>
+      cases p
+      dsimp only [Option.bind_eq_bind,Option.bind]
+      exact set _ _
 
 theorem destination {dst : Destination} {op : AsyncConstruct.Entry} {args : List Values.Datum}
     {s u : World} : Ends (write (.build dst op args)) s () u ↔
@@ -95,7 +102,8 @@ theorem program_eq (ops : List Instruction) (s : World) :
     | none => rfl
     | some p =>
       obtain ⟨head,t⟩ := p
-      simp only [Option.bind_eq_bind,Option.bind_some,sequence]
+      dsimp only [Option.bind_eq_bind,Option.bind]
+      rw [sequence]
       unfold program at ih
       rw [ih]
       cases AsyncFactory.execute t ops with

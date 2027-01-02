@@ -39,7 +39,9 @@ theorem launch (strict : Bool) (p : AsyncForYield.Program) (seed : World) :
   cases AsyncForWrite.initial p.base strict false with
   | none => rfl
   | some input =>
-    simp only [Option.bind_eq_bind,Option.bind_some,AsyncBatch.install_eq,folded,slots]
+    dsimp only [Option.bind_eq_bind,Option.bind]
+    rw [AsyncBatch.install_eq,folded]
+    dsimp only [slots]
     cases issue {} (AsyncForYield.start p input) <;> rfl
 
 def react (strict : Bool) (p : AsyncForYield.Program) (job : Job) : Code World Unit :=
@@ -55,7 +57,9 @@ theorem reacted (strict : Bool) (p : AsyncForYield.Program) (job : Job) (s : Wor
   | none => rfl
   | some pair =>
     obtain ⟨phase,ops⟩ := pair
-    simp only [Option.bind_eq_bind,Option.bind_some,AsyncBatch.commit_eq,folded,slots]
+    dsimp only [Option.bind_eq_bind,Option.bind]
+    rw [AsyncBatch.commit_eq,folded]
+    dsimp only [slots]
     cases issue s.tasks ops <;> rfl
 
 def processor (strict : Bool) (p : AsyncForYield.Program) : LinearJobs.Processor World Job :=

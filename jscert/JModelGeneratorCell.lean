@@ -64,7 +64,8 @@ theorem assign_effect (strict : Bool) (site : Origin) (rhs : V) (s : World) :
   cases GeneratorCapture.Names.resolve s site with
   | none => rfl
   | some env =>
-    simp only [Option.map_some,Option.bind_eq_bind,Option.bind_some,sequence,assign_eq]
+    dsimp only [Option.map,Option.bind_eq_bind,Option.bind]
+    rw [sequence,assign_eq]
     cases AsyncNamedScope.assign strict rhs env with
     | none => rfl
     | some pair =>
@@ -72,12 +73,13 @@ theorem assign_effect (strict : Bool) (site : Origin) (rhs : V) (s : World) :
       cases why with
       | ignored | typeError => rfl
       | changed =>
-        simp only [Option.map_some,Option.bind_some,flush,sequence,read_effect]
+        dsimp only [Option.map,Option.bind_eq_bind,Option.bind,flush]
+        rw [sequence,read_effect]
         cases AsyncNamedScope.get after with
         | none => rfl
         | some v =>
-          simp only [Option.map_some,Option.bind_some,AsyncMachine.modify,
-            effect,Flow.Linear.lookup,Option.bind_eq_bind]
+          dsimp only [Option.map,Option.bind_eq_bind,Option.bind]
+          rw [sequence,AsyncMachine.modify,effect,Flow.Linear.lookup]
           cases store s v <;> rfl
 
 end JsProof.JSCert.Registered.CaptureCell
