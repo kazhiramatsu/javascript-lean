@@ -3,9 +3,177 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34759,
-    "variants": 67312,
+    "files": 34991,
+    "variants": 67631,
     "profiles": {
+      "variableHoist": {
+        "files": 5,
+        "variants": 10
+      },
+      "variableHoistEval": {
+        "files": 1,
+        "variants": 1
+      },
+      "variableGlobal": {
+        "files": 3,
+        "variants": 6
+      },
+      "variableGlobalSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "variableFrame": {
+        "files": 3,
+        "variants": 6
+      },
+      "globalConstructor": {
+        "files": 17,
+        "variants": 34
+      },
+      "globalDynamicConstructor": {
+        "files": 1,
+        "variants": 2
+      },
+      "stringGlobal": {
+        "files": 1,
+        "variants": 2
+      },
+      "stringTrimTypes": {
+        "files": 2,
+        "variants": 4
+      },
+      "stringTrimBox": {
+        "files": 3,
+        "variants": 6
+      },
+      "stringTrimJoin": {
+        "files": 1,
+        "variants": 2
+      },
+      "stringTrimCallable": {
+        "files": 1,
+        "variants": 2
+      },
+      "stringAtPrimitive": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedNaNCopy": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedNaNOrigin": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedNaNCompare": {
+        "files": 3,
+        "variants": 6
+      },
+      "callerPolicy": {
+        "files": 47,
+        "variants": 47
+      },
+      "callerPolicyDynamic": {
+        "files": 6,
+        "variants": 6
+      },
+      "callerPolicyStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "callerLegacy": {
+        "files": 16,
+        "variants": 16
+      },
+      "callerLegacyDynamic": {
+        "files": 5,
+        "variants": 5
+      },
+      "ordinarySine": {
+        "files": 1,
+        "variants": 2
+      },
+      "functionAccess": {
+        "files": 13,
+        "variants": 26
+      },
+      "functionAccessStrict": {
+        "files": 9,
+        "variants": 9
+      },
+      "functionAccessSloppy": {
+        "files": 14,
+        "variants": 14
+      },
+      "strictCaller": {
+        "files": 19,
+        "variants": 19
+      },
+      "strictCallerEval": {
+        "files": 4,
+        "variants": 4
+      },
+      "legacyCaller": {
+        "files": 2,
+        "variants": 2
+      },
+      "stringOverride": {
+        "files": 3,
+        "variants": 6
+      },
+      "stringCustom": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedRABSetTarget": {
+        "files": 1,
+        "variants": 2
+      },
+      "iteratorResizeSlice": {
+        "files": 2,
+        "variants": 4
+      },
+      "iteratorSavedSlice": {
+        "files": 1,
+        "variants": 2
+      },
+      "ordinaryDynamic": {
+        "files": 1,
+        "variants": 2
+      },
+      "ordinaryDynamicSloppy": {
+        "files": 5,
+        "variants": 5
+      },
+      "ordinaryDynamicStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "ordinaryParameterSloppy": {
+        "files": 12,
+        "variants": 12
+      },
+      "ordinaryComparator": {
+        "files": 1,
+        "variants": 2
+      },
+      "stringFactory": {
+        "files": 6,
+        "variants": 12
+      },
+      "stringGate": {
+        "files": 4,
+        "variants": 8
+      },
+      "stringHint": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedRABSetSource": {
+        "files": 1,
+        "variants": 2
+      },
       "withEval": {
         "files": 12,
         "variants": 12

@@ -267,10 +267,52 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **34,759 files** (67,312 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **34,991 files** (67,631 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `variableHoist` | 5 | 10 |
+| `variableHoistEval` | 1 | 1 |
+| `variableGlobal` | 3 | 6 |
+| `variableGlobalSloppy` | 1 | 1 |
+| `variableFrame` | 3 | 6 |
+| `globalConstructor` | 17 | 34 |
+| `globalDynamicConstructor` | 1 | 2 |
+| `stringGlobal` | 1 | 2 |
+| `stringTrimTypes` | 2 | 4 |
+| `stringTrimBox` | 3 | 6 |
+| `stringTrimJoin` | 1 | 2 |
+| `stringTrimCallable` | 1 | 2 |
+| `stringAtPrimitive` | 1 | 2 |
+| `typedNaNCopy` | 2 | 4 |
+| `typedNaNOrigin` | 2 | 4 |
+| `typedNaNCompare` | 3 | 6 |
+| `callerPolicy` | 47 | 47 |
+| `callerPolicyDynamic` | 6 | 6 |
+| `callerPolicyStrict` | 2 | 2 |
+| `callerLegacy` | 16 | 16 |
+| `callerLegacyDynamic` | 5 | 5 |
+| `ordinarySine` | 1 | 2 |
+| `functionAccess` | 13 | 26 |
+| `functionAccessStrict` | 9 | 9 |
+| `functionAccessSloppy` | 14 | 14 |
+| `strictCaller` | 19 | 19 |
+| `strictCallerEval` | 4 | 4 |
+| `legacyCaller` | 2 | 2 |
+| `stringOverride` | 3 | 6 |
+| `stringCustom` | 4 | 8 |
+| `typedRABSetTarget` | 1 | 2 |
+| `iteratorResizeSlice` | 2 | 4 |
+| `iteratorSavedSlice` | 1 | 2 |
+| `ordinaryDynamic` | 1 | 2 |
+| `ordinaryDynamicSloppy` | 5 | 5 |
+| `ordinaryDynamicStrict` | 2 | 2 |
+| `ordinaryParameterSloppy` | 12 | 12 |
+| `ordinaryComparator` | 1 | 2 |
+| `stringFactory` | 6 | 12 |
+| `stringGate` | 4 | 8 |
+| `stringHint` | 4 | 8 |
+| `typedRABSetSource` | 1 | 2 |
 | `withEval` | 12 | 12 |
 | `withCapture` | 14 | 14 |
 | `withCaptureEval` | 1 | 1 |
