@@ -93,7 +93,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelConstructionOrder",
          "JModelResizeCommands",
          "JModelBlockAndView",
-         "JModelEvalAndTrace")
+         "JModelEvalAndTrace",
+         "JModelCallsAndCopies")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -3047,6 +3048,58 @@ def mapped(r):
         return "eval-and-trace", NAMESPACE + "Files.typed_rab_offset", (
             "offset and length after resizing"), (
             "the tracking and fixed views over the same buffer")
+    if r.judgment == "FunctionNew.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.function_new", (
+            "function creation and writes on prototypes"), (
+            "the allocation order, selected form, observable properties and receiver")
+    if r.judgment == "FunctionReturn.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.function_return", (
+            "normal and exceptional returns through calls"), (
+            "the invocation mode, arguments, closures and final heap")
+    if r.judgment == "FunctionAlias.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.function_alias", (
+            "nested calls and shared bindings"), (
+            "the lexical chunks, argument aliases, captured receiver and enclosing bindings")
+    if r.judgment == "RegExpWordIterator.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.regexp_word_iterator", (
+            "successive results of a string iterator"), (
+            "every match and the distinct result objects returned on completion")
+    if r.judgment == "RegExpWordFallback.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.regexp_word_fallback", (
+            "fallback dispatch of a regular expression"), (
+            "the initial binding, primitive operands and projected results")
+    if r.judgment == "RegExpMatchPoison.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.regexp_match_poison", (
+            "accesses after selecting a species constructor"), (
+            "the constructed receiver and the observed reads after setup")
+    if r.judgment == "RegExpMatchSnapshot.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.regexp_match_snapshot", (
+            "match iteration over a captured receiver"), (
+            "the call order, observed identities and final state")
+    if r.judgment == "TypedRABSlice.Staged.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.typed_rab_slice", (
+            "copying elements after a buffer shrinks"), (
+            "the surviving source range and unfilled destination bytes")
+    if r.judgment == "TypedRABSpecies.Staged.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.typed_rab_species", (
+            "resizing in a typed array species constructor"), (
+            "the constructor arguments, changed capacity and post-resize checks")
+    if r.judgment == "TypedRABMapSpecies.Staged.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.typed_rab_map_species", (
+            "resizing during species selection for map"), (
+            "the callback arguments, element reads and conversions")
+    if r.judgment == "TypedRABCopy.Staged.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.typed_rab_copy", (
+            "overlapping typed array copies across editions"), (
+            "the selected edition and the surviving bytes after conversion effects")
+    if r.judgment == "TypedRABFill.Staged.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.typed_rab_fill", (
+            "validation and argument effects of fill"), (
+            "the initial bounds, conversion steps and validation after resizing")
+    if r.judgment == "TypedRABFillOne.Pass":
+        return "calls-and-copies", NAMESPACE + "Files.typed_rab_fill_one", (
+            "single range writes after resizing"), (
+            "the stored value, unchanged bytes outside the range and other memory")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -3196,6 +3249,7 @@ def ledgers(rows, definitions):
                        "resize-commands": "Compare the decoded commands, intermediate states, completion and accepted source.",
                        "blocks-and-views": "Check lexical exits, regexp call frames and resized view histories for each admitted file.",
                        "eval-and-trace": "Supply the program state and a continuation for the observed results, errors and object identities.",
+                       "calls-and-copies": "Check the call mode, alias lifetimes, heap changes and selected edition before resuming the consumer.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3334,7 +3388,8 @@ def verify_tables(ledger, judgments, names):
             and counts["resize-commands"] == 19
             and counts["blocks-and-views"] == 19
             and counts["eval-and-trace"] == 22
-            and counts[""] == 1255, "program adapters")
+            and counts["calls-and-copies"] == 16
+            and counts[""] == 1239, "program adapters")
     return counts
 
 

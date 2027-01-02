@@ -80,6 +80,7 @@ import JModelConstructionOrder
 import JModelResizeCommands
 import JModelBlockAndView
 import JModelEvalAndTrace
+import JModelCallsAndCopies
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -901,3 +902,17 @@ import JModelEvalAndTrace
 #print axioms JsProof.JSCert.Registered.Files.typed_rab_prototype
 #print axioms JsProof.JSCert.Registered.Files.typed_rab_exhausted
 #print axioms JsProof.JSCert.Registered.Files.typed_rab_offset
+#print axioms JsProof.JSCert.Registered.Files.function_return
+#print axioms JsProof.JSCert.Registered.Files.function_alias
+#print axioms JsProof.JSCert.Registered.Files.regexp_word_iterator
+#print axioms JsProof.JSCert.Registered.Files.regexp_word_fallback
+#print axioms JsProof.JSCert.Registered.Files.regexp_match_poison
+#print axioms JsProof.JSCert.Registered.Files.regexp_match_snapshot
+#print axioms JsProof.JSCert.Registered.Files.regexp_match_snapshot_checked
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_slice
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_species
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_map_species
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_copy
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_fill
+#print axioms JsProof.JSCert.Registered.Files.function_new
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_fill_one
