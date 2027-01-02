@@ -84,6 +84,7 @@ import JModelCallsAndCopies
 import JModelResolutionAndIterations
 import JModelScopedCallsAndCollections
 import JModelParametersAndConversions
+import JModelCallersAndSlices
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -945,3 +946,12 @@ import JModelParametersAndConversions
 #print axioms JsProof.JSCert.Registered.Files.string_gate
 #print axioms JsProof.JSCert.Registered.Files.string_hint
 #print axioms JsProof.JSCert.Registered.Files.resize_set_source
+#print axioms JsProof.JSCert.Registered.Files.access_mode
+#print axioms JsProof.JSCert.Registered.Files.strict_caller
+#print axioms JsProof.JSCert.Registered.Files.string_override
+#print axioms JsProof.JSCert.Registered.Files.string_custom
+#print axioms JsProof.JSCert.Registered.Files.borrowed_slice
+#print axioms JsProof.JSCert.Registered.Files.resize_set_target
+#print axioms JsProof.JSCert.Registered.Files.retained_slice
+#print axioms JsProof.JSCert.Registered.Files.sine_closure
+#print axioms JsProof.JSCert.Registered.Files.legacy_caller

@@ -97,7 +97,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelCallsAndCopies",
          "JModelResolutionAndIterations",
          "JModelScopedCallsAndCollections",
-         "JModelParametersAndConversions")
+         "JModelParametersAndConversions",
+         "JModelCallersAndSlices")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -3207,6 +3208,42 @@ def mapped(r):
         return "parameter-conversions", NAMESPACE + "Files.resize_set_source", (
             "resizing set sources"), (
             "the grouped source and buffer obligations")
+    if r.judgment == "SineClosure.Pass":
+        return "callers-and-slices", NAMESPACE + "Files.sine_closure", (
+            "closure visibility in numeric callbacks"), (
+            "all modeled implementations of sine and their final globals")
+    if r.judgment == "FunctionAccess.Pass":
+        return "callers-and-slices", NAMESPACE + "Files.access_mode", (
+            "function object access"), (
+            "the admitted script mode, lookup and final completion")
+    if r.judgment == "StrictCaller.Pass":
+        return "callers-and-slices", NAMESPACE + "Files.strict_caller", (
+            "strict caller access"), (
+            "the dynamic code flag and the final caller observation")
+    if r.judgment == "LegacyCaller.Pass":
+        return "callers-and-slices", NAMESPACE + "Files.legacy_caller", (
+            "legacy caller probes"), (
+            "the helper flag, recursion and the throwing access")
+    if r.judgment == "StringOverride.Pass":
+        return "callers-and-slices", NAMESPACE + "Files.string_override", (
+            "overridden string methods"), (
+            "the effective method body and the allocated receiver")
+    if r.judgment == "StringCustom.Pass":
+        return "callers-and-slices", NAMESPACE + "Files.string_custom", (
+            "custom string conversions"), (
+            "the retained prototype, exact function allocation and final heap")
+    if r.judgment == "TypedRABSetTarget.Staged.Pass":
+        return "callers-and-slices", NAMESPACE + "Files.resize_set_target", (
+            "resizing set targets"), (
+            "the grouped input and views after ordered writes")
+    if r.judgment == "IteratorResizeSlice.Staged.Pass":
+        return "callers-and-slices", NAMESPACE + "Files.borrowed_slice", (
+            "borrowing slice"), (
+            "the bounded transfers, holes and final length")
+    if r.judgment == "IteratorSavedSlice.Staged.Pass":
+        return "callers-and-slices", NAMESPACE + "Files.retained_slice", (
+            "reusing the slice result"), (
+            "the retained result identity and later observations")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -3360,6 +3397,7 @@ def ledgers(rows, definitions):
                        "resolution-and-iterations": "Invocation mode and argument changes, match effects and iterator updates after resizing.",
                        "scoped-calls-and-collections": "Scope-sensitive calls, match collection progress, string method lookup and typed array mutation order.",
                        "parameter-conversions": "Register dynamic calls, comparator scheduling, string conversion and resized set sources.",
+                       "callers-and-slices": "Expose exact string allocations, typed writes and strict caller observations.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3502,7 +3540,8 @@ def verify_tables(ledger, judgments, names):
             and counts["resolution-and-iterations"] == 13
             and counts["scoped-calls-and-collections"] == 9
             and counts["parameter-conversions"] == 9
-            and counts[""] == 1208, "program adapters")
+            and counts["callers-and-slices"] == 12
+            and counts[""] == 1196, "program adapters")
     return counts
 
 
