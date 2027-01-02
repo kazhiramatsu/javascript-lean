@@ -59,10 +59,15 @@ theorem finished_iff {p : ModuleClient.Program} : Finished sys w p ↔ Observed 
       exact ⟨branded_iff.mpr d.intrinsic,delivered_iff.mpr d.ready,d.compared⟩
     | guarded _ _ _ exec => exact fun S k s => clauses_iff.mpr ⟨exec S k s,rfl⟩
 
+def GraphObservation (sys : System (Engine × W) Q R) (w : W)
+    (k : ModuleClient.Kind) (files : List Modules.File) : Prop :=
+  ModuleRead.Single sys ({},w) (Read.read k) files
+    (fun _ p => Finished sys w p)
+
 theorem file (sys : System (Engine × W) Q R) (w : W) {k : ModuleClient.Kind}
     {files : List Modules.File} :
-    ModuleClient.Pass k files ↔ ModuleRead.Single sys ({},w) (Read.read k) files
-      (fun _ p => Finished sys w p) := by
+    ModuleClient.Pass k files ↔ GraphObservation sys w k files := by
+  unfold GraphObservation
   rw [ModuleRead.single_iff]
   constructor
   · rintro ⟨f,p,order,ast,seen⟩

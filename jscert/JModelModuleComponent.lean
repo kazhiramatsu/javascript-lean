@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleRead
 import JModelModuleComponentResult
 import Test262ModuleComponent
@@ -10,6 +11,8 @@ before and after completion, retaining the back edge and both job orders.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.ComponentFile
+
+attribute [local congr] ModuleLogic.witness
 open Test262 Test262.ModuleComponent
 open Flow (System)
 
@@ -26,27 +29,35 @@ def Sources (sys : System W Q R) (s : W) (files : List Modules.File)
     p = ⟨⟨m.name,r⟩,⟨a.name,x⟩,⟨b.name,y⟩,⟨c.name,z⟩,⟨d.name,l⟩,⟨u.name,i⟩,⟨h.name,g⟩,f.name⟩
 
 theorem sources_iff : Sources sys s files p ↔ Read.Reads files p := by
-  simp only [Sources,ModuleRead.read_iff,and_true]
   constructor
   · rintro ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rfl,a,b,c,d,e,f,g,h,rfl⟩
+    simp only [ModuleRead.read_iff,and_true] at a b c d e f g h
     exact .graph a b c d e f g h
   · intro h
     cases h with
     | graph a b c d e f g h =>
-      exact ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rfl,a,b,c,d,e,f,g,h,rfl⟩
+      exact ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rfl,
+        ModuleRead.read_iff.mpr ⟨a,rfl⟩,ModuleRead.read_iff.mpr ⟨b,rfl⟩,
+        ModuleRead.read_iff.mpr ⟨c,rfl⟩,ModuleRead.read_iff.mpr ⟨d,rfl⟩,
+        ModuleRead.read_iff.mpr ⟨e,rfl⟩,ModuleRead.read_iff.mpr ⟨f,rfl⟩,
+        ModuleRead.read_iff.mpr ⟨g,rfl⟩,ModuleRead.read_iff.mpr ⟨h,rfl⟩,rfl⟩
+
+def GraphObservation (sys : System W Q R) (s : W)
+    (files : List Modules.File) : Prop :=
+  ∃ p, Sources sys s files p ∧ ModuleSourceBinding.unique files = true ∧ p.shape ∧
+    Modules.Links p.db p.root.name .ready ∧ Modules.Links p.db p.root.code.first .ready ∧
+    Modules.Links p.db p.root.code.second .ready ∧
+    (Absent p p.root.code.first "then" ∧ Absent p p.root.code.second "then") ∧
+    Absent p p.middle.code.dep p.middle.code.key ∧ p.middle.code.key ≠ "then" ∧
+    Frontier.Collected (p.inputs false) [] [p.middle.code.dep] [p.member.name] ∧
+    ComponentResult.Owner p ∧ SyncCheck.Available (p.inputs false) p.middle.code.dep false ∧
+    Frontier.Collected (p.inputs true) [] [p.middle.code.dep] [] ∧
+    SyncCheck.Answer (p.inputs true) [] [p.middle.code.dep] true ∧
+    ComponentResult.AllOrders p
 
 theorem file (sys : System W Q R) (s : W) :
-    ModuleComponent.Pass files ↔
-    ∃ p, Sources sys s files p ∧ ModuleSourceBinding.unique files = true ∧ p.shape ∧
-      Modules.Links p.db p.root.name .ready ∧ Modules.Links p.db p.root.code.first .ready ∧
-      Modules.Links p.db p.root.code.second .ready ∧
-      (Absent p p.root.code.first "then" ∧ Absent p p.root.code.second "then") ∧
-      Absent p p.middle.code.dep p.middle.code.key ∧ p.middle.code.key ≠ "then" ∧
-      Frontier.Collected (p.inputs false) [] [p.middle.code.dep] [p.member.name] ∧
-      ComponentResult.Owner p ∧ SyncCheck.Available (p.inputs false) p.middle.code.dep false ∧
-      Frontier.Collected (p.inputs true) [] [p.middle.code.dep] [] ∧
-      SyncCheck.Answer (p.inputs true) [] [p.middle.code.dep] true ∧
-      ComponentResult.AllOrders p := by
+    ModuleComponent.Pass files ↔ GraphObservation sys s files := by
+  unfold GraphObservation
   simp only [sources_iff,Frontier.collected_iff,ComponentResult.owner_iff,Frontier.blocked_iff,
     SyncCheck.answer_iff,ComponentResult.orders_iff]
   constructor

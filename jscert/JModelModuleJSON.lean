@@ -89,9 +89,12 @@ theorem result (loader : System Loaded Q R) (sys : System World Q R)
   · rintro ⟨g,r,read,run,b⟩
     exact ⟨g,r,ModuleJSONLoad.files_iff.mp read,executed_iff.mp run,b⟩
 
+def GraphObservation (loader : System Loaded Q R) (sys : System World Q R)
+    (mode : ModuleJSON.Mode) (files : List Modules.File) : Prop :=
+  ∃ g r, ModuleJSONLoad.decodeFiles loader mode files g ∧ Evaluation sys g r ∧ r.passed = true
+
 theorem file (loader : System Loaded Q R) (sys : System World Q R)
-    {mode files} : ModuleJSON.Pass mode files ↔
-    ∃ g r, ModuleJSONLoad.decodeFiles loader mode files g ∧ Evaluation sys g r ∧ r.passed = true :=
+    {mode files} : ModuleJSON.Pass mode files ↔ GraphObservation loader sys mode files :=
   result loader sys
 
 end JsProof.JSCert.Registered.ModuleJSONFile

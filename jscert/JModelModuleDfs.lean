@@ -87,12 +87,17 @@ theorem unchanged {sys : System (World × W) Q R} {s : W} {log : System ModuleDf
   obtain ⟨_,walk,_,_,owner,_⟩ := done
   exact (Traversal.next_iff.mp again).unchanged (Traversal.static_iff.mp walk) owner
 
+def GraphObservation (sys : System (World × W) Q R) (s : W) (log : System ModuleDfs.Frame Q R)
+    (promise : System (Engine × W) Q R)
+    (files : List Modules.File) : Prop :=
+  ∃ p r h target, Sources sys (ModuleTraversal.first {},s) Read.root Read.child
+    ModuleDfs.Program.mk files p ∧ ModuleSourceBinding.unique files = true ∧
+    Resumed sys s log promise p r h target
+
 theorem file (sys : System (World × W) Q R) (s : W) (log : System ModuleDfs.Frame Q R)
     (promise : System (Engine × W) Q R) :
-    ModuleDfs.Pass files ↔
-    ∃ p r h target, Sources sys (ModuleTraversal.first {},s) Read.root Read.child
-      ModuleDfs.Program.mk files p ∧ ModuleSourceBinding.unique files = true ∧
-      Resumed sys s log promise p r h target := by
+    ModuleDfs.Pass files ↔ GraphObservation sys s log promise files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨p,r,h,target,v⟩
     exact ⟨p,r,h,target,sources_iff.mpr v.sources,v.names,v.linked,Traversal.static_iff.mpr v.staticRun,

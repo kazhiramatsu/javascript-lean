@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleRead
 import JModelModuleDeliveryWalk
 
@@ -10,6 +11,8 @@ of the ordinary namespace read.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.DeferredDeliveryFile
+
+attribute [local congr] ModuleLogic.witness
 open Test262
 open Flow (System)
 open ModuleDeferredGraph (Dependency)
@@ -45,12 +48,16 @@ theorem sources_iff : Sources sys s files p ↔ ModuleDelivery.Read.Reads files 
   · intro h; cases h with
     | graph a b => exact ⟨_,_,_,_,rfl,a,b,rfl⟩
 
+def GraphObservation (sys : System W Q R) (s : W)
+    (files : List Modules.File) : Prop :=
+  ∃ p v t, Sources sys s files p ∧ ModuleSourceBinding.unique files = true ∧
+    p.closed = true ∧ Modules.Links p.graph.database p.name .ready ∧
+    Modules.Links p.graph.database p.entry.target .ready ∧ DeliveryWalk.Prepared p v ∧
+    DeliveryWalk.Access p v t ∧ DeliveryWalk.Results p v t
+
 theorem file (sys : System W Q R) (s : W) :
-    ModuleDelivery.Pass files ↔
-    ∃ p v t, Sources sys s files p ∧ ModuleSourceBinding.unique files = true ∧
-      p.closed = true ∧ Modules.Links p.graph.database p.name .ready ∧
-      Modules.Links p.graph.database p.entry.target .ready ∧ DeliveryWalk.Prepared p v ∧
-      DeliveryWalk.Access p v t ∧ DeliveryWalk.Results p v t := by
+    ModuleDelivery.Pass files ↔ GraphObservation sys s files := by
+  unfold GraphObservation
   simp only [sources_iff,DeliveryWalk.prepared_iff,DeliveryWalk.access_iff,DeliveryWalk.results_iff]
   constructor
   · rintro ⟨p,v,t,h⟩

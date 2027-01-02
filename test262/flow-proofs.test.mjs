@@ -148,6 +148,32 @@ test("enumeration, length changes, literal calls and generator bindings require 
   }
 });
 
+test("module receipts bind the same file graph, import order and final observations", () => {
+  const profiles = [
+    "moduleLocal", "moduleAsyncOrder", "moduleDeferredReject",
+    "moduleDeferredThrow", "moduleDeferredMissing", "moduleDeferredJSON",
+    "moduleDeferredExotic", "moduleDeferredTag", "moduleDeferredIdentity",
+    "moduleDeferredCoordination", "moduleDeferredComponent", "moduleDeferredDelivery",
+    "moduleText", "moduleBytes", "moduleSchedule",
+    "moduleScheduleCycle", "moduleCache", "moduleAwaitExports",
+    "moduleThenExports", "moduleImportFailure", "moduleImportCatch",
+    "moduleDfs", "moduleOverlap", "moduleResourceScope",
+    "moduleResourceHook", "moduleObject", "moduleShadow",
+    "moduleHelper", "moduleNoDone", "moduleDeclaration",
+    "moduleCatch", "moduleChain", "moduleDeferredCycle",
+    "moduleDeferredCycleAsync", "moduleSourceExport", "moduleSourceRealm",
+    "moduleSourceRealmHelper", "moduleJSON", "moduleJSONProperty",
+    "moduleAsyncJSON",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",
@@ -487,7 +513,7 @@ test("Computed super properties, module metadata and calendar tables follow the 
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
-test("host limits, failed imports and rejected promises require both diagnostic proofs and earn no positive credit", () => {
+test("host limits, module order, failed imports and rejected promises require two diagnostic proofs", () => {
   for (const profile of [
     "promiseTailRejected",
     "promiseTailAsyncRejected",
@@ -496,6 +522,7 @@ test("host limits, failed imports and rejected promises require both diagnostic 
     "promiseStaticRejected",
     "dynamicDiagnostic",
     "dynamicDiagnosticSloppy",
+    "moduleOrderEdition",
     "bufferLimit",
   ]) {
     const row = { ...source, profile, audit: { "Case31.diagnostic": [], "Case31.composed": ["propext"] } };

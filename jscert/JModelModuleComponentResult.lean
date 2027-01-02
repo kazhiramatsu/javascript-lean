@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleFrontier
 import JModelModuleComponentTurns
 
@@ -9,6 +10,8 @@ runs the leaf and caches success. Later reads do not append another event.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.ComponentResult
+
+attribute [local congr] ModuleLogic.witness
 open Test262 Test262.ModuleComponent
 open Flow.Linear (machine)
 open Flow (Runs)
@@ -21,7 +24,15 @@ def Owner (p : ModuleComponent.Program) :=
 
 theorem owner_iff : Owner p ↔ p.dependencies = some [p.starter.name] := by
   simp only [Owner,Flow.Linear.runs_iff,Frontier.effect_eq,Program.dependencies,ModuleFrontier.gather]
-  cases ModuleFrontier.walk _ _ _ _ <;> simp
+  cases ModuleFrontier.walk _ _ _ _ with
+  | none => exact ⟨fun ⟨_,h,_⟩ => (nomatch h),fun h => nomatch h⟩
+  | some xs =>
+    constructor
+    · rintro ⟨_,h,found⟩
+      cases h
+      exact congrArg some found
+    · intro h
+      exact ⟨xs,rfl,Option.some.inj h⟩
 
 def Ready (p : ModuleComponent.Program) :=
   SyncCheck.Available (p.inputs true) p.middle.code.dep true
@@ -66,7 +77,7 @@ def AllOrders (p : ModuleComponent.Program) :=
 
 theorem orders_iff : AllOrders p ↔
     ∀ a b, ModuleComponent.run p a b = some (.done p.root.code.expected) := by
-  simp only [AllOrders,ComponentTurns.completed_iff]
+  exact forall_congr' fun _ => forall_congr' fun _ => ComponentTurns.completed_iff
 
 theorem expected_iff (owner : Owner p) (key : p.middle.code.key ≠ "then") :
     AllOrders p ↔ Ready p ∧ output p = p.root.code.expected := by

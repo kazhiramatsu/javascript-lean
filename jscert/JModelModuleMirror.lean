@@ -82,10 +82,14 @@ theorem live_iff : Live loader mode files p s xs ↔ ScriptPass mode files p s x
   · rintro ⟨a,b,c,d,e,f,g⟩; exact ⟨a,b,c,d,e,f,g⟩
   · intro h; exact ⟨h.read,h.target,h.consts,h.linked,h.instantiated,h.exports,h.observations⟩
 
+def GraphObservation (loader : System ModuleJSON.Loaded Q R) (heap : System GeneratorMeta.Store Q R)
+    (mode : ModuleMirror.Mode) (files : List Modules.File) : Prop :=
+  if mode == .json then ∃ j id o, MirrorJSON.Ready loader heap files j id o
+    else ∃ p s xs, Live loader mode files p s xs
+
 theorem file (loader : System ModuleJSON.Loaded Q R) (heap : System GeneratorMeta.Store Q R) :
-    ModuleMirror.Pass mode files ↔
-    if mode == .json then ∃ j id o, MirrorJSON.Ready loader heap files j id o
-    else ∃ p s xs, Live loader mode files p s xs := by
+    ModuleMirror.Pass mode files ↔ GraphObservation loader heap mode files := by
+  unfold GraphObservation
   rw [ModuleMirror.Pass]
   split
   · constructor

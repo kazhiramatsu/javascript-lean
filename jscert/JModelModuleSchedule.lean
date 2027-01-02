@@ -69,12 +69,16 @@ theorem log_iff {sys : System Log Q R} {h tr} : Logged sys p h tr ↔ Observes p
       obtain ⟨t,⟨tail,rfl,run⟩,result⟩ := ih
       exact ⟨t,⟨_::tail,rfl,TraversalTrace.cons.mpr ⟨_,head,run⟩⟩,result⟩
 
+def GraphObservation (sys : System (World × W) Q R) (s : W) (log : System Log Q R)
+    (array : Bool) (files : List Modules.File) : Prop :=
+  ∃ p r, Sources sys (ModuleTraversal.first {},s) (Read.root array) Read.body
+    ModuleSchedule.Program.mk files p ∧ ModuleSourceBinding.unique files = true ∧
+    Modules.Links (db p.code) p.name .ready ∧ Traversal.Static sys s p.code p.name r ∧
+    Logged log p {} r.last.trace
+
 theorem file (sys : System (World × W) Q R) (s : W) (log : System Log Q R) {array : Bool} :
-    ModuleSchedule.Pass array files ↔
-    ∃ p r, Sources sys (ModuleTraversal.first {},s) (Read.root array) Read.body
-      ModuleSchedule.Program.mk files p ∧ ModuleSourceBinding.unique files = true ∧
-      Modules.Links (db p.code) p.name .ready ∧ Traversal.Static sys s p.code p.name r ∧
-      Logged log p {} r.last.trace := by
+    ModuleSchedule.Pass array files ↔ GraphObservation sys s log array files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨p,r,h⟩
     exact ⟨p,r,sources_iff.mpr h.reads,h.names,h.linked,Traversal.static_iff.mpr h.order,

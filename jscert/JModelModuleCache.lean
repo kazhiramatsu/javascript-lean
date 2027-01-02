@@ -74,15 +74,20 @@ theorem once {sys : System (World × W) Q R} {w : W} {r t}
   have c := h.requested.terminal
   exact ⟨c.starts.once,c.ends.once,(c.starts.iff _).mp ((c.ends.iff _).mpr h.target)⟩
 
+def GraphObservation (sys : System (World × W) Q R) (w : W)
+    (promise : System (ImportJobs × W) Q R)
+    (files : List Modules.File) : Prop :=
+  ∃ p r t s u, Sources sys (ModuleTraversal.first {},w) Read.client Read.body
+    ModuleCache.Program.mk files p ∧ ModuleSourceBinding.unique files = true ∧
+    ReadyGraph sys w p r t ∧ Created p.db [] p.graph s ∧ CacheBody.Played p s t.last.trace u ∧
+    (∃ q, Flow.Runs promise (deliverImport p.client.target) ({},w) () (q,w) ∧
+      q.queue = [(p.client.target,space)] ∧ q.lookup 0 = some (.settled space) ∧ q.unhandled = []) ∧
+    CacheBody.Expected p u
+
 theorem file (sys : System (World × W) Q R) (w : W)
     (promise : System (ImportJobs × W) Q R) :
-    ModuleCache.Pass files ↔
-    ∃ p r t s u, Sources sys (ModuleTraversal.first {},w) Read.client Read.body
-      ModuleCache.Program.mk files p ∧ ModuleSourceBinding.unique files = true ∧
-      ReadyGraph sys w p r t ∧ Created p.db [] p.graph s ∧ CacheBody.Played p s t.last.trace u ∧
-      (∃ q, Flow.Runs promise (deliverImport p.client.target) ({},w) () (q,w) ∧
-        q.queue = [(p.client.target,space)] ∧ q.lookup 0 = some (.settled space) ∧ q.unhandled = []) ∧
-      CacheBody.Expected p u := by
+    ModuleCache.Pass files ↔ GraphObservation sys w promise files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨p,r,t,s,u,h⟩
     obtain ⟨q,reaction,obs⟩ := h.reaction

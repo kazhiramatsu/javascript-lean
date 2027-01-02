@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleRead
 import JModelModuleCoordinationQueue
 import JModelModuleCoordinationValue
@@ -10,6 +11,8 @@ side effects and the final live namespace lookup.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.CoordinationFile
+
+attribute [local congr] ModuleLogic.witness
 open Test262 Test262.ModuleCoordination
 open Flow (System)
 variable {W Q R : Type} {sys : System W Q R} {s : W}
@@ -45,18 +48,22 @@ theorem sources_iff : Sources sys s files p ↔ Read.Reads files p := by
         (ModuleRead.read_iff.mpr ⟨c,rfl⟩) (ModuleRead.read_iff.mpr ⟨d,rfl⟩)
         (ModuleRead.read_iff.mpr ⟨e,rfl⟩)
 
+def GraphObservation (sys : System W Q R) (s : W)
+    (files : List Modules.File) : Prop :=
+  ∃ p, Sources sys s files p ∧ ModuleSourceBinding.unique files = true ∧ p.graph = true ∧
+    Modules.Links p.db p.entry .ready ∧
+    Modules.Resolves p.db (.query [] ⟨p.watches.target,p.watches.key⟩)
+      (.found ⟨p.watches.target,p.watches.key⟩) ∧ p.probes = p.root.assertions ∧
+    Frontier.Collected (p.atPhase .evaluating) [] [p.watches.target] [p.start] ∧
+    (∃ a b, initial = some a ∧ CoordinationQueue.Schedule a path b ∧ report b = some points) ∧
+    SyncCheck.Available (p.atPhase .evaluating) p.watches.target false ∧
+    SyncCheck.Available (p.atPhase .asynchronous) p.watches.target false ∧
+    SyncCheck.Answer (p.atPhase (.evaluated true)) [] [p.watches.target] true ∧
+    CoordinationValue.PublishedValue p p.root.assertions.expected
+
 theorem file (sys : System W Q R) (s : W) :
-    ModuleCoordination.Pass files ↔
-    ∃ p, Sources sys s files p ∧ ModuleSourceBinding.unique files = true ∧ p.graph = true ∧
-      Modules.Links p.db p.entry .ready ∧
-      Modules.Resolves p.db (.query [] ⟨p.watches.target,p.watches.key⟩)
-        (.found ⟨p.watches.target,p.watches.key⟩) ∧ p.probes = p.root.assertions ∧
-      Frontier.Collected (p.atPhase .evaluating) [] [p.watches.target] [p.start] ∧
-      (∃ a b, initial = some a ∧ CoordinationQueue.Schedule a path b ∧ report b = some points) ∧
-      SyncCheck.Available (p.atPhase .evaluating) p.watches.target false ∧
-      SyncCheck.Available (p.atPhase .asynchronous) p.watches.target false ∧
-      SyncCheck.Answer (p.atPhase (.evaluated true)) [] [p.watches.target] true ∧
-      CoordinationValue.PublishedValue p p.root.assertions.expected := by
+    ModuleCoordination.Pass files ↔ GraphObservation sys s files := by
+  unfold GraphObservation
   simp only [sources_iff,Frontier.collected_iff,CoordinationQueue.schedule_iff,Frontier.blocked_iff,
     SyncCheck.answer_iff,CoordinationValue.published_iff]
   constructor

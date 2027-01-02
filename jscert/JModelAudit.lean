@@ -111,6 +111,7 @@ import JModelFlatEach
 import JModelFlatLike
 import JModelFlatTypedStep
 import JModelFlatTyped
+import JModelModuleLogic
 import JModelModuleRead
 import JModelModuleStep
 import JModelModuleDelivery
@@ -1415,6 +1416,13 @@ import JModelLiteralMethodFile
 #print axioms JsProof.JSCert.Registered.FlatTyped.trace
 #print axioms JsProof.JSCert.Registered.FlatTyped.replay
 #print axioms JsProof.JSCert.Registered.FlatTyped.file
+#print axioms JsProof.JSCert.Registered.ModuleLogic.witness
+#print axioms JsProof.JSCert.Registered.ModuleLogic.next
+#print axioms JsProof.JSCert.Registered.ModuleLogic.transition
+#print axioms JsProof.JSCert.Registered.ModuleLogic.assoc
+#print axioms JsProof.JSCert.Registered.ModuleLogic.finish
+#print axioms JsProof.JSCert.Registered.ModuleLogic.every
+#print axioms JsProof.JSCert.Registered.ModuleLogic.ordinal
 #print axioms JsProof.JSCert.Registered.ModuleRead.scan_iff
 #print axioms JsProof.JSCert.Registered.ModuleRead.read_iff
 #print axioms JsProof.JSCert.Registered.ModuleRead.single_iff

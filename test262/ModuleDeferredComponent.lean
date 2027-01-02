@@ -15,6 +15,13 @@ theorem scheduled : ModuleComponent.validate proposal = true := by kernel_rfl
 theorem proved : ModuleComponent.Pass graph :=
   ModuleComponent.replay parsed names scheduled
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W : Type) (world : W),
+    ComponentFile.GraphObservation JsProof.Flow.Linear.machine world graph :=
+  fun _ world =>
+    (ComponentFile.file JsProof.Flow.Linear.machine world).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echoGraph Case0.graph

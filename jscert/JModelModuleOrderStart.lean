@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import FlowLinearJobs
 import Test262ModuleOrder
 
@@ -9,6 +10,8 @@ before either aggregate subscribes. Both editions use this same plan.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.OrderStart
+
+attribute [local congr] ModuleLogic.transition
 open Test262 Test262.ModuleOrder
 open Flow.Linear (Code effect)
 abbrev Transition := World → Option World
@@ -35,7 +38,15 @@ def resolvers (p : Setup) : Code World Unit :=
 
 theorem resolvers_eq (p : Setup) : effect (resolvers p) {} =
     (withResolvers p).map (Prod.mk ()) := by
-  rw [resolvers,series_eq,withResolvers,List.foldlM_map]
+  rw [resolvers,series_eq,withResolvers]
+  apply congrArg (Option.map (Prod.mk ()))
+  generalize p.keys = keys
+  generalize ({} : World) = s
+  induction keys generalizing s with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [List.map_cons,List.foldlM_cons,List.foldlM_cons]
+    exact ModuleLogic.transition rfl ih
 
 def subscriptions (p : Setup) : Code World Unit :=
   series [
@@ -62,7 +73,7 @@ theorem start_eq (p : Setup) : effect (start p) {} = (launch p).map (Prod.mk ())
   | some w =>
     change effect (subscriptions p) w = _
     rw [subscriptions,series_eq]
-    simp only [List.foldlM_cons,List.foldlM_nil,bind_pure]
+    simp only [List.foldlM_cons,List.foldlM_nil,ModuleLogic.finish]
     rfl
 
 theorem start_iff {p : Setup} {w : World} :

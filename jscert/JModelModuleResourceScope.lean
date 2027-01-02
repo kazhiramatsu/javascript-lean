@@ -59,7 +59,13 @@ def Nullish (k : Resources.Kind) : Prop :=
     Immediate .undef ∧ next {todo := [],hasAwaited := true} = .done (.ok .undef)
 
 theorem nullish_iff : Nullish k ↔ NullExit k := by
-  cases k <;> simp only [Nullish,NullExit,choose_iff,immediate_iff]
+  unfold Nullish NullExit
+  apply and_congr
+  · apply forall_congr'; intro h
+    exact and_congr choose_iff choose_iff
+  · cases k
+    · exact Iff.rfl
+    · exact and_congr Iff.rfl (and_congr immediate_iff Iff.rfl)
 
 def block (k : Resources.Kind) : Code ModuleResource.Env Unit :=
   .read fun s =>

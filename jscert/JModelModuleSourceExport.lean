@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleSourceRealm
 import Test262ModuleSourceExport
 import FlowLinear
@@ -11,6 +12,8 @@ The identity supplied by the host ranges over all successful loads.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.SourceExport
+
+attribute [local congr] ModuleLogic.witness
 open Test262 Test262.ModuleSourceBinding
 open ModuleSourceRealm (realm moduleObject abstractCtor abstractProto className callable wasmProto)
 open SourceSlots (Machine)
@@ -49,12 +52,21 @@ def bindAndRead (load : Loader) (owner : String) (b : Modules.Binding) (access :
 theorem received_iff {load : Loader} {owner : String} {b : Modules.Binding} {access : Access} {v : Cell} :
     (∃ c, Runs Flow.Linear.machine (bindAndRead load owner b access) none v (some c)) ↔
       observe load owner b access = some v := by
-  simp only [Flow.Linear.runs_iff,bindAndRead,observe,Flow.Linear.lookup]
-  cases bindImport load owner b access with
-  | none => simp
-  | some c =>
-    simp only [Option.bind_some,Flow.Linear.effect,Flow.Linear.lookup]
-    cases h : ModuleSourceBinding.read load owner b c <;> simp [h]
+  rw [observe]
+  constructor
+  · rintro ⟨i,h⟩
+    rw [Flow.Linear.runs_iff,bindAndRead,Flow.Linear.lookup] at h
+    obtain ⟨c,found,h⟩ := Objects.Assign.bind_some_iff.mp h
+    simp only [Flow.Linear.effect,Option.bind_some,Flow.Linear.lookup] at h
+    obtain ⟨val,got,h⟩ := Objects.Assign.bind_some_iff.mp h
+    cases h
+    rw [found,Option.bind_some,got]
+  · intro h
+    obtain ⟨c,found,got⟩ := Objects.Assign.bind_some_iff.mp h
+    refine ⟨c,?_⟩
+    rw [Flow.Linear.runs_iff,bindAndRead,Flow.Linear.lookup,found,Option.bind_eq_bind,Option.bind_some]
+    simp only [Flow.Linear.effect,Option.bind_some,Flow.Linear.lookup,got]
+    rfl
 
 def Observed (sys : Machine) (p : ModuleSourceBinding.Program) :=
   Modules.Resolves p.graph.database p.goal (.found (location reserved)) ∧
@@ -68,10 +80,14 @@ def Observed (sys : Machine) (p : ModuleSourceBinding.Program) :=
   Objects.Reach realm moduleObject abstractProto ∧
   ModuleSourceRealm.Parent moduleObject wasmProto ∧ ModuleSourceRealm.Parent wasmProto abstractProto
 
+def GraphObservation (sys : Machine)
+    (stars : Bool) (files : List Modules.File) : Prop :=
+  ∃ p, Decoded sys files p ∧ unique files = true ∧ p.graph.isDouble = stars ∧
+    Graph.Closed p.importer p.graph ∧ Observed sys p
+
 theorem file (sys : Machine) {stars : Bool} {files : List Modules.File} :
-    ModuleSourceBinding.Pass stars files ↔
-    ∃ p, Decoded sys files p ∧ unique files = true ∧ p.graph.isDouble = stars ∧
-      Graph.Closed p.importer p.graph ∧ Observed sys p := by
+    ModuleSourceBinding.Pass stars files ↔ GraphObservation sys stars files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨p,h⟩
     have brand := h.instanceCheck

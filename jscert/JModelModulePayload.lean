@@ -83,12 +83,16 @@ theorem observed_iff : Observation sys input checks ↔ Observed input checks :=
       exact ⟨_,Values.Text.quoted_iff.mpr ⟨.inr rfl,chars⟩,kind,count⟩
     | bytes data => exact bytes_iff.mpr data
 
+def GraphObservation (sys : System Block Q R) (s : Block)
+    (k : ModulePayload.Kind) (files : List Modules.File) : Prop :=
+  ∃ p, PayloadRead.Decoded sys s k files p s ∧
+    Modules.fileFormat p.root = some .javascript ∧ p.root ≠ p.owner ∧ p.input.kind = k ∧
+    Modules.admissible p.record = true ∧ Modules.Links p.database p.root .ready ∧
+    Modules.Resolves p.database p.goal p.target ∧ Observation sys p.input p.entry.checks
+
 theorem file (sys : System Block Q R) (s : Block) {k : ModulePayload.Kind} {files} :
-    ModulePayload.Pass k files ↔
-    ∃ p, PayloadRead.Decoded sys s k files p s ∧
-      Modules.fileFormat p.root = some .javascript ∧ p.root ≠ p.owner ∧ p.input.kind = k ∧
-      Modules.admissible p.record = true ∧ Modules.Links p.database p.root .ready ∧
-      Modules.Resolves p.database p.goal p.target ∧ Observation sys p.input p.entry.checks := by
+    ModulePayload.Pass k files ↔ GraphObservation sys s k files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨p,h⟩
     exact ⟨p,PayloadRead.decoded_iff.mpr ⟨h.parsed,rfl⟩,h.root,h.distinctNames,h.typeTag,h.valid,

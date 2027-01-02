@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleRead
 import JModelModuleOrderResults
 
@@ -9,6 +10,8 @@ and terminal state. The rejection case records an edition diagnostic.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.OrderFile
+
+attribute [local congr] ModuleLogic.witness
 open Test262 Test262.ModuleOrder
 open Flow (System)
 

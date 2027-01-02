@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleRead
 import JModelModuleFailureStore
 import JModelModuleSyncCheck
@@ -10,6 +11,8 @@ the cached identity on the post-comparison heap without re-evaluation.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.FailureFile
+
+attribute [local congr] ModuleLogic.witness
 open Test262 Test262.ModuleFailure
 open ModuleDeferredComposition (guarded)
 open FailureStore (Retained Compared)
@@ -65,11 +68,15 @@ theorem second {initial id t u} (ready : Ready p) (run : Twice p initial id t u)
       {t with state := u} (.error id) {t with state := u} :=
   FailureStore.recorded (ready_iff.mp ready) run.1 _ u
 
+def GraphObservation (sys : System W Q R) (s : W)
+    (async : Bool) (files : List Modules.File) : Prop :=
+  ∃ p, Decoded sys s files p ∧ ModuleSourceBinding.unique files = true ∧
+    p.entry.origin.dynamicImport = async ∧ Ready p ∧
+    ∀ initial, ∃ id t u, Twice p initial id t u
+
 theorem file (sys : System W Q R) (s : W) {async : Bool} :
-    ModuleFailure.Pass async files ↔
-    ∃ p, Decoded sys s files p ∧ ModuleSourceBinding.unique files = true ∧
-      p.entry.origin.dynamicImport = async ∧ Ready p ∧
-      ∀ initial, ∃ id t u, Twice p initial id t u := by
+    ModuleFailure.Pass async files ↔ GraphObservation sys s async files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨p,h⟩
     have ok := ready_iff.mpr h.linked

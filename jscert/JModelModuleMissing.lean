@@ -42,10 +42,14 @@ theorem before_body {A : Type} (h : Rejects p) (body : W → Except Nat A × W) 
     ModuleMissing.enter p.db p.main id body s = some (.error id,s) :=
   (bounded_iff.mp h.1).2 id body s
 
+def GraphObservation (sys : System W Q R) (s : W)
+    (files : List Modules.File) : Prop :=
+  ∃ p, Decoded sys s files p ∧ ModuleSourceBinding.unique files = true ∧ p.closed ∧
+    Modules.Links p.db p.name .ready ∧ Rejects p
+
 theorem file (sys : System W Q R) (s : W) :
-    ModuleMissing.Pass files ↔
-    ∃ p, Decoded sys s files p ∧ ModuleSourceBinding.unique files = true ∧ p.closed ∧
-      Modules.Links p.db p.name .ready ∧ Rejects p := by
+    ModuleMissing.Pass files ↔ GraphObservation sys s files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨p,h⟩
     exact ⟨p,decoded_iff.mpr h.parsed,h.distinct,h.requests,h.linked,

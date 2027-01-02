@@ -49,12 +49,16 @@ theorem supplied_iff {l} : Supplied p l ↔ Linked p l := by
   · rintro ⟨a,b,c,d,e⟩; exact ⟨a,b,c,d,e⟩
   · intro h; exact ⟨h.unique,h.complete,h.reads,h.links,h.cells⟩
 
+def GraphObservation (sys : System (Queue.Q × W) Q R) (w : W)
+    (files : List Modules.File) : Prop :=
+  ∃ p l stages t, Sources sys (Queue.engine,w) Read.root Read.body ModuleOverlap.Program.mk files p ∧
+    ModuleSourceBinding.unique files = true ∧ Supplied p l ∧ OverlapRelease.Awakened p l stages t ∧
+    p.root.expected = [.text l.first,.text l.second] ∧
+    ∀ c, OverlapQueue.Completed sys w c
+
 theorem file (sys : System (Queue.Q × W) Q R) (w : W) :
-    ModuleOverlap.Pass files ↔
-    ∃ p l stages t, Sources sys (Queue.engine,w) Read.root Read.body ModuleOverlap.Program.mk files p ∧
-      ModuleSourceBinding.unique files = true ∧ Supplied p l ∧ OverlapRelease.Awakened p l stages t ∧
-      p.root.expected = [.text l.first,.text l.second] ∧
-      ∀ c, OverlapQueue.Completed sys w c := by
+    ModuleOverlap.Pass files ↔ GraphObservation sys w files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨p,l,stages,t,h⟩
     exact ⟨p,l,stages,t,sources_iff.mpr h.parsed,h.names,supplied_iff.mpr h.bindings,

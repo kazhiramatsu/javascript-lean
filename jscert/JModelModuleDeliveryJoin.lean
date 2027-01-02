@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleStep
 import Test262ModuleDeliveryQueue
 
@@ -9,6 +10,8 @@ Use only internal subscriptions for these two reactions.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.DeliveryJoin
+
+attribute [local congr] ModuleLogic.transition
 open Test262 ModuleDelivery.Queue
 open ModuleStep (Models changeState step)
 abbrev Store := ModuleDelivery.Queue.State
@@ -41,6 +44,6 @@ theorem join_iff (dependency : Bool) :
         (Models.next (step (f := fun s => subscribe s .internal 4 .resolve))
           (Models.next (publish_iff 3 (.element 0) (.scalar .undef))
             (publish_iff 4 .resolve (.object 1))))]
-    simp only [joined, Bool.not_true, Bool.false_eq_true, ite_false,bind_assoc]
+    simp only [joined, Bool.not_true, Bool.false_eq_true, ite_false,ModuleLogic.assoc]
 
 end JsProof.JSCert.Registered.DeliveryJoin

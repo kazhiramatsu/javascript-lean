@@ -27,6 +27,20 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "moduleLocal", "moduleAsyncOrder", "moduleDeferredReject",
+  "moduleDeferredThrow", "moduleDeferredMissing", "moduleDeferredJSON",
+  "moduleDeferredExotic", "moduleDeferredTag", "moduleDeferredIdentity",
+  "moduleDeferredCoordination", "moduleDeferredComponent", "moduleDeferredDelivery",
+  "moduleText", "moduleBytes", "moduleSchedule",
+  "moduleScheduleCycle", "moduleCache", "moduleAwaitExports",
+  "moduleThenExports", "moduleImportFailure", "moduleImportCatch",
+  "moduleDfs", "moduleOverlap", "moduleResourceScope",
+  "moduleResourceHook", "moduleObject", "moduleShadow",
+  "moduleHelper", "moduleNoDone", "moduleDeclaration",
+  "moduleCatch", "moduleChain", "moduleDeferredCycle",
+  "moduleDeferredCycleAsync", "moduleSourceExport", "moduleSourceRealm",
+  "moduleSourceRealmHelper", "moduleJSON", "moduleJSONProperty",
+  "moduleAsyncJSON",
   "arraySize", "arraySizeRealm", "arraySizeOrder",
   "arraySizeOrderHints", "arrayLengthRestore", "arrayConfigGuard",
   "generatorAwait", "generatorYieldGlobal", "generatorGoal",
@@ -345,6 +359,7 @@ const composed = new Set([
 // Refusals describe execution only in the diagnostic lane. Counting one
 // as a verified Test262 program would turn an error into a pass.
 const refusals = new Set([
+  "moduleOrderEdition",
   "bufferLimit",
   "promiseTailRejected",
   "promiseTailAsyncRejected",

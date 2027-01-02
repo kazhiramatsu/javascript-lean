@@ -36,15 +36,17 @@ def one (expected : Job) : Code ModuleCoordination.State Unit :=
 theorem turn_iff :
     Flow.Runs machine (one j) s () t ↔ ModuleCoordination.resume s j = some t := by
   rw [one,Flow.Runs.bind_iff,resume_eq]
-  simp only [Flow.Runs.action_iff]
-  cases take j s with
-  | none => simp
-  | some pair =>
-    rcases pair with ⟨actual,u⟩
-    simp
-    constructor
-    · rintro ⟨_,_,⟨rfl,rfl⟩,h⟩; exact h
-    · intro h; exact ⟨_,_,⟨rfl,rfl⟩,h⟩
+  constructor
+  · rintro ⟨actual,u,taken,done⟩
+    rw [Flow.Runs.action_iff] at taken done
+    rw [taken,Option.bind_eq_bind,Option.bind_some]
+    cases h : advance u actual <;> rw [h] at done
+    · contradiction
+    · cases done; exact h
+  · intro h
+    obtain ⟨⟨actual,u⟩,got,ran⟩ := Objects.Assign.bind_some_iff.mp h
+    exact ⟨actual,u,Flow.Runs.action_iff.mpr got,
+      Flow.Runs.action_iff.mpr (by rw [show advance u actual = some t from ran]; rfl)⟩
 
 def Schedule (s : ModuleCoordination.State) (jobs : List Job) (t : ModuleCoordination.State) :=
   Flow.Runs machine (Flow.Series.compile one jobs) s () t

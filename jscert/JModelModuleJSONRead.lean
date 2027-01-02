@@ -9,6 +9,7 @@ starts in the preceding heap and exposes its new heap to the caller.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.ModuleJSONRead
+
 open Test262 Test262.ModuleJSON
 open GeneratorMeta (Store V)
 open Flow (Plan Runs System)
@@ -64,6 +65,8 @@ theorem data_iff {m : System Store Q R} {str : String} {h u : Store} {v : V} :
   refine ⟨Data.consumed,?_⟩
   rintro ⟨tail,parsed,done⟩
   rw [Data.parse,parsed]
-  simp [guard,done]
+  dsimp only [Option.bind_eq_bind,Option.bind]
+  rw [done]
+  rfl
 
 end JsProof.JSCert.Registered.ModuleJSONRead

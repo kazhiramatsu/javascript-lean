@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelModuleComponent
 import Test262ModuleComponent
 
 set_option Elab.async false

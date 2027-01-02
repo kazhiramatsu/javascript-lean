@@ -37,7 +37,11 @@ def Checked (sys : System (Heap S) Invocation Unit) (calls : Calls S)
 theorem checked_iff : Checked sys calls h id slot ↔
     ∃ t, DataProbe.Outcome slot calls h id t ∧ DataProbe.After slot h id t ∧
       ∀ u, DataProbe.Outcome slot calls h id u → u = t := by
-  simp only [Checked,probe_iff]
+  constructor
+  · rintro ⟨t,run,after,unique⟩
+    exact ⟨t,probe_iff.mp run,after,fun u h => unique u (probe_iff.mpr h)⟩
+  · rintro ⟨t,run,after,unique⟩
+    exact ⟨t,probe_iff.mpr run,after,fun u h => unique u (probe_iff.mp h)⟩
 
 abbrev Machine := System Store Invocation Unit
 variable {m : Machine}

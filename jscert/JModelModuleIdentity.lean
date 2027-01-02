@@ -32,16 +32,20 @@ theorem decoded_iff : Decoded sys s files p ↔ Read.Reads files p := by
       exact ⟨_,_,_,_,_,_,rfl,ModuleRead.read_iff.mpr ⟨a,rfl⟩,
         ModuleRead.read_iff.mpr ⟨b,rfl⟩,ModuleUnit.source_iff.mpr ⟨c,rfl⟩,rfl⟩
 
+def GraphObservation (sys : System W Q R) (s : W)
+    (files : List Modules.File) : Prop :=
+  ∃ p, Decoded sys s files p ∧ ModuleSourceBinding.unique files = true ∧ shape p ∧
+    Modules.admissible p.entry.record = true ∧ Modules.admissible p.bridge.record = true ∧
+    p.leaf.code.all ModuleMirror.closed = true ∧ Modules.Links p.db p.name .ready ∧
+    Modules.Links p.db p.entry.dynamic.request.name .ready ∧
+    Modules.Resolves p.db (.query [] ⟨p.entry.via.request.name,p.entry.external⟩)
+      (.found ⟨p.middle,p.bridge.binding⟩) ∧
+    (∃ keys, ModuleNamespace.names p.db p.leaf.name = some keys) ∧
+    (∃ a b, Created p.db [] [p.leaf] a ∧ Trace p.db a [p.leaf] b) ∧ NamespacePool.Correct p
+
 theorem file (sys : System W Q R) (s : W) :
-    ModuleIdentity.Pass files ↔
-    ∃ p, Decoded sys s files p ∧ ModuleSourceBinding.unique files = true ∧ shape p ∧
-      Modules.admissible p.entry.record = true ∧ Modules.admissible p.bridge.record = true ∧
-      p.leaf.code.all ModuleMirror.closed = true ∧ Modules.Links p.db p.name .ready ∧
-      Modules.Links p.db p.entry.dynamic.request.name .ready ∧
-      Modules.Resolves p.db (.query [] ⟨p.entry.via.request.name,p.entry.external⟩)
-        (.found ⟨p.middle,p.bridge.binding⟩) ∧
-      (∃ keys, ModuleNamespace.names p.db p.leaf.name = some keys) ∧
-      (∃ a b, Created p.db [] [p.leaf] a ∧ Trace p.db a [p.leaf] b) ∧ NamespacePool.Correct p := by
+    ModuleIdentity.Pass files ↔ GraphObservation sys s files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨p,h⟩
     obtain ⟨a,b,created,run⟩ := h.eager

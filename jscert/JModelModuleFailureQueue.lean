@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import FlowLinear
 import Test262ModuleFailure
 
@@ -10,6 +11,8 @@ and no unhandled rejections. All identities are arbitrary naturals.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.FailureQueue
+
+attribute [local congr] ModuleLogic.witness ModuleLogic.next
 open Test262 Test262.ModuleFailure
 open Flow.Linear (effect machine fetch)
 open Flow (Runs)
@@ -82,40 +85,56 @@ theorem missing (id : Nat) : effect (missingImport id) {} = Jobs.missing id := b
 
 theorem forward_eq (id : Nat) (s : ModuleFailure.State) :
     effect (forward id) s = Jobs.forward s id := by
-  simp only [forward,Flow.Linear.sequence,allocate,resolve,effect,Flow.Linear.lookup,
-    Jobs.forward,Option.bind_eq_bind]
+  rw [forward,Flow.Linear.sequence,allocate,effect,Flow.Linear.lookup,Jobs.forward]
   cases s.alloc.subscribe s.fresh .forward with
   | none => rfl
   | some a =>
-    simp only [Option.bind_some]
+    dsimp only [Option.bind_eq_bind,Option.bind]
+    rw [effect,effect]
+    dsimp only
+    rw [Flow.Linear.sequence,resolve,effect,Flow.Linear.lookup]
     cases a.settle s.fresh (.fulfilled (.object id)) with
     | none => rfl
     | some b =>
-      simp only [Option.bind_some]
-      split
-      next value shape =>
-        rw [shape]
-        split
-        next yes => simp [guard,yes,effect]
-        next no => simp [guard,no,effect]; rfl
-      next fail =>
-        split
-        next _ same => exact False.elim (fail _ same)
-        next => rfl
+      dsimp only [Option.bind_eq_bind,Option.bind]
+      rw [effect,effect]
+      dsimp only
+      rw [effect]
+      rcases b.queue with _ | ⟨⟨kind,out⟩,tail⟩
+      · rfl
+      cases kind <;> try rfl
+      cases out with
+      | rejected => rfl
+      | fulfilled v =>
+        cases v <;> try rfl
+        cases tail with
+        | cons => rfl
+        | nil => cases b.unhandled <;> rfl
 
 theorem complete_iff {s : ModuleFailure.State} : Final s ↔ Jobs.finish s = true := by
+  have stopped {e : Option (Unit × ModuleFailure.State)} {b : Bool} (bad : e = none) (no : b = false) :
+      (∃ t, e = some ((),t) ∧ t.queue = [(.complete,Jobs.completed)] ∧ t.unhandled = []) ↔
+      b = true := by
+    rw [bad,no]
+    exact ⟨fun ⟨_,eq,_⟩ => (nomatch eq),fun h => nomatch h⟩
   simp only [Final,Flow.Linear.runs_iff,complete,Flow.Linear.sequence,resolve,effect,
     Flow.Linear.lookup,Jobs.finish,Id.run,pure,Option.bind_eq_bind]
   cases s.settle 0 Jobs.completed with
-  | none => simp
+  | none => exact stopped rfl rfl
   | some u =>
     simp only [Option.bind_some]
-    split
-    next match_ =>
-      cases empty : u.unhandled with
-      | nil => simp [effect,match_,Jobs.completed,empty]
-      | cons => simp [effect,match_]
-    next => simp [effect]
+    rcases shape : u.queue with _ | ⟨⟨kind,out⟩,tail⟩
+    all_goals try exact stopped rfl rfl
+    cases kind <;> try exact stopped rfl rfl
+    cases out <;> try exact stopped rfl rfl
+    rename_i v
+    cases v <;> try exact stopped rfl rfl
+    rename_i val
+    cases val <;> try exact stopped rfl rfl
+    cases tail <;> try exact stopped rfl rfl
+    cases empty : u.unhandled with
+    | nil => exact ⟨fun _ => rfl,fun _ => ⟨u,rfl,shape,empty⟩⟩
+    | cons => exact stopped rfl rfl
 
 theorem check_iff {x : Code Nat} {jobs : Option (Nat × ModuleFailure.State)} {id}
     (eq : effect x {} = jobs) :

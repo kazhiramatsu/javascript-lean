@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import FlowModuleDeferredExports
 import FlowModuleLiveFile
 import JModelModuleFrontier
@@ -10,6 +11,8 @@ positive phase check and end with the successful completion cached.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.CoordinationValue
+
+attribute [local congr] ModuleLogic.witness
 open Test262 Test262.ModuleCoordination
 open ModuleLive (Env)
 open ModuleLiveComposition (Created Trace instantiate_iff trace_iff)
@@ -47,8 +50,11 @@ theorem reads_iff : Reads p b c v t ↔
         some (.ok (.scalar v),⟨t,some (.ok ())⟩) := by
   rw [Reads,SyncCheck.budget_iff,get_iff (guarded_handles (p.linked b).body),ModuleSync.demand]
   cases ModuleSync.ready _ _ with
-  | none => simp
-  | some y => cases y <;> simp
+  | none => exact ⟨fun h => (nomatch h.1),fun h => nomatch h⟩
+  | some y =>
+    cases y with
+    | false => exact ⟨fun h => (nomatch h.1),fun h => nomatch h⟩
+    | true => exact ⟨fun h => congrArg some h.2,fun h => ⟨rfl,Option.some.inj h⟩⟩
 
 def PublishedValue (p : ModuleCoordination.Program) (v : Values.Datum) :=
   ∃ b s c t, p.provided = some b ∧ Created p.db [] [p.unitSource b] s ∧

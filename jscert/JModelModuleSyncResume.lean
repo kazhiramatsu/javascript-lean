@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import FlowModuleDeferredGraphSuspend
 import JModelModuleSyncCheck
 import Test262ModuleSyncRun
@@ -10,6 +11,8 @@ message and only its completion reaction after the check.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.SyncResume
+
+attribute [local congr] ModuleLogic.witness
 open Test262 Test262.ModuleSync
 open ModuleDeferredGraph (Promises ended awaited)
 open Flow (Runs)
@@ -31,20 +34,27 @@ theorem resume_iff : Runs machine (resume x) {} () s ↔ ModuleSync.resume x = s
   rw [Flow.Linear.runs_iff,resume,Flow.Linear.sequence,ModuleDeferredGraphComposition.start_eq,
     ModuleSync.resume]
   cases ModuleDeferredGraph.start {} x .undef with
-  | none => simp
+  | none => exact ⟨fun h => (nomatch h),fun h => nomatch h⟩
   | some q =>
-    simp only [Option.map_some,Option.bind_eq_bind,Option.bind_some,pop,effect]
-    split
-    next actual id out eq =>
-      rw [eq]
-      simp only [insist,guard]
-      split
-      · simp [effect]
-      · constructor <;> intro h <;> cases h
-    next fail =>
-      split
-      next _ _ _ same => exact False.elim (fail _ _ _ same)
-      next => constructor <;> intro h <;> cases h
+    rw [Option.map_some,Option.bind_eq_bind,Option.bind_some,Option.bind_eq_bind,Option.bind_some,pop,effect]
+    have refused {v : Option (Unit × Promises)} {u : Option Promises}
+        (a : v = none) (b : u = none) : v = some ((),s) ↔ u = some s := by
+      rw [a,b]
+      exact ⟨fun h => (nomatch h),fun h => nomatch h⟩
+    rcases q.queue with _ | ⟨⟨kind,out⟩,tail⟩
+    · exact refused rfl rfl
+    cases kind with
+    | complete => exact refused rfl rfl
+    | resume name id v =>
+      cases v <;> try exact refused rfl rfl
+      cases tail with
+      | cons => exact refused rfl rfl
+      | nil =>
+        dsimp only [insist,guard]
+        cases (name == x && id == 0 && decide (out = awaited)) with
+        | false => exact refused rfl rfl
+        | true => exact ⟨fun h => congrArg (fun p : Unit × Promises => some p.2) (Option.some.inj h),
+            fun h => by cases h; rfl⟩
 
 def settle : Flow.Linear.Code Promises Unit :=
   .read fun s => fetch (s.settle 0 ended) fun t => .write t (.done ())
@@ -62,15 +72,23 @@ theorem reported_iff : Reported x s ↔ completes x s = true := by
     constructor
     · rintro ⟨t,eq,queue,none⟩
       cases eq
-      simp [queue,none]
+      rw [queue]
+      change (decide (x = x) && decide (ended = ended) && q.unhandled.isEmpty) = true
+      rw [none,decide_eq_true (Eq.refl x),decide_eq_true (Eq.refl ended)]
+      rfl
     · intro h
-      split at h
-      next name out queue =>
-        simp only [Bool.and_eq_true,decide_eq_true_eq,List.isEmpty_iff] at h
-        obtain ⟨⟨who,rfl⟩,empty⟩ := h
-        cases eq_of_beq who
-        exact ⟨q,rfl,queue,empty⟩
-      next => contradiction
+      rcases queue : q.queue with _ | ⟨⟨kind,out⟩,tail⟩ <;> rw [queue] at h
+      · contradiction
+      cases kind with
+      | resume => contradiction
+      | complete name =>
+        cases tail with
+        | cons => contradiction
+        | nil =>
+          change (decide (name = x) && decide (out = ended) && q.unhandled.isEmpty) = true at h
+          simp only [Bool.and_eq_true,decide_eq_true_eq,List.isEmpty_iff] at h
+          obtain ⟨⟨rfl,rfl⟩,empty⟩ := h
+          exact ⟨q,rfl,queue,empty⟩
 
 def Positioned (p : ModuleSync.Program) (e : ModuleSync.Event) (s : Promises) :=
   match e.route with

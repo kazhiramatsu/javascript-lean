@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import FlowModuleDeferredGraphRead
 import JModelModuleSyncCheck
 import JModelModuleDeliveryQueue
@@ -11,6 +12,8 @@ state. A regular property access can run the target in the same world.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.DeliveryWalk
+
+attribute [local congr] ModuleLogic.witness
 open Test262
 open ModuleDeferredGraph (World Context visits inputs quiet)
 open ModuleDeferredGraphComposition (Graph Initial Walks Drained)
@@ -37,7 +40,11 @@ theorem kept_iff : Kept g w seen todo xs ↔ ModuleDeferredGraph.Gathers g w see
     | empty => exact ⟨1,rfl⟩
     | done head _ ih | first head _ ih | next head _ ih =>
       obtain ⟨n,eq⟩ := ih
-      exact ⟨n+1, by simp only [ModuleDeferredGraph.gather,head,Option.bind_eq_bind,Option.bind,eq] <;> rfl⟩
+      refine ⟨n+1,?_⟩
+      rw [ModuleDeferredGraph.gather,head]
+      dsimp only [Option.bind_eq_bind,Option.bind]
+      rw [eq]
+      <;> rfl
 
 def Prepared (p : ModuleDelivery.Program) (v : ModuleDelivery.Visit) :=
   Initial p.graph v.initial ∧ Kept p.graph v.initial [] [p.entry.target] v.list ∧

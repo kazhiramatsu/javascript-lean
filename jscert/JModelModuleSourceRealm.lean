@@ -58,9 +58,13 @@ def Observed (sys : Machine) (helper : Bool) (_ : Modules.File) (p : ModuleSourc
   callable abstractCtor = true ∧ p.ctorType = typeName abstractCtor ∧
   p.query.helper = helper ∧ Examined sys p.query
 
+def GraphObservation (sys : Machine)
+    (helper : Bool) (files : List Modules.File) : Prop :=
+  ModuleRead.Single sys realm Read.parse files (Observed sys helper)
+
 theorem file (sys : Machine) {files : List Modules.File} :
-    ModuleSourceRealm.Pass helper files ↔
-      ModuleRead.Single sys realm Read.parse files (Observed sys helper) := by
+    ModuleSourceRealm.Pass helper files ↔ GraphObservation sys helper files := by
+  unfold GraphObservation
   rw [ModuleRead.single_iff]
   constructor
   · rintro ⟨f,p,order,h⟩

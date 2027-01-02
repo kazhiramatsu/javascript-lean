@@ -34,10 +34,15 @@ def Result (sys : System (ModuleLive.Env × W) Q R) (jobs : System (Engine × W)
     Walk sys jobs w g.name c.message items s t ∧ Inspected c.message ∧
     ∀ late, Delivered jobs w failed late true
 
+def GraphObservation (sys : System (ModuleLive.Env × W) Q R) (jobs : System (Engine × W) Q R)
+    (w : W)
+    (files : List Modules.File) : Prop :=
+  ModuleRead.Pair sys ([],w) Read.client Read.body files (Result sys jobs w)
+
 theorem file (sys : System (ModuleLive.Env × W) Q R) (jobs : System (Engine × W) Q R)
     (w : W) {files : List Modules.File} :
-    ModuleImportFailure.Pass files ↔
-      ModuleRead.Pair sys ([],w) Read.client Read.body files (Result sys jobs w) := by
+    ModuleImportFailure.Pass files ↔ GraphObservation sys jobs w files := by
+  unfold GraphObservation
   rw [ModuleRead.pair_iff]
   constructor
   · rintro ⟨f,g,c,items,s,t,order,h⟩

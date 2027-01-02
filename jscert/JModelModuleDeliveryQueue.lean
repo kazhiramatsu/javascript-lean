@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleDeliveryJoin
 import FlowLinear
 
@@ -9,6 +10,8 @@ property call instead of the saved intrinsic exhibits both interceptions.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.DeliveryQueue
+
+attribute [local congr] ModuleLogic.transition
 open Test262 ModuleDelivery.Queue
 open ModuleStep (Models changeState step)
 open DeliveryJoin (Store Work publish publish_iff join_iff)
@@ -48,7 +51,7 @@ theorem schedule_iff (via dep) : Models sys (schedule via dep) (perform via dep)
     (Models.next (publish_iff 0 .compare (.object 0))
     (Models.next (step (f := fun s : Store => some {s with installed := false}))
       (publish_iff 1 .done (.scalar .undef))))))))]
-  simp only [perform,bind_assoc]
+  simp only [perform,ModuleLogic.assoc]
   rfl
 
 def finish (s : Store) : Option (Nat × Bool) := do
@@ -62,8 +65,8 @@ def Report (watch dep : Bool) (via : Method) (count : Nat) (installed : Bool) :=
 theorem report_iff {watch dep via n live} : Report watch dep via n live ↔
     protocol watch dep via = some (n,live) := by
   have eq : protocol watch dep via = (perform via dep (initial watch) >>= finish) := by
-    simp only [protocol,perform,initial,bind_assoc]
-    rfl
+    rw [protocol,perform,initial]
+    repeat' first | rfl | rw [ModuleLogic.assoc] | apply ModuleLogic.transition rfl; intro
   rw [Report,eq]
   refine Iff.trans ?_ Objects.Assign.bind_some_iff.symm
   apply exists_congr

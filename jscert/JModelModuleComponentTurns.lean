@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleStep
 import FlowLinear
 import Test262ModuleComponentRun
@@ -10,6 +11,8 @@ observable turns. The final inspection checks the unhandled set too.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.ComponentTurns
+
+attribute [local congr] ModuleLogic.witness ModuleLogic.next
 open Test262 Test262.ModuleComponent
 open Queue (Q Turn setup dispatch complete deliver inspect)
 open Flow.Linear (machine)

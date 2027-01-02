@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleDelivery
 import Test262ModuleImportFailure
 
@@ -96,7 +97,7 @@ theorem walk_iff : Walk sys jobs w name msg items s t ↔ Aborts name msg s item
     | first error pause reported waiting =>
       obtain ⟨q,installed⟩ := reported
       exact ⟨rfl,inspected_iff.mpr error,paused_iff.mpr pause,⟨q,installed_iff.mpr installed⟩,
-        List.all_eq_true.mpr (fun i h => decide_eq_true (waiting i h)),rfl⟩
+        ModuleLogic.every (fun i h => decide_eq_true (waiting i h)),rfl⟩
 
 theorem stopped (h : Walk sys jobs w name msg items s t) :
     ∃ before x after, items = before ++ ⟨x,.reject true msg⟩ :: after ∧

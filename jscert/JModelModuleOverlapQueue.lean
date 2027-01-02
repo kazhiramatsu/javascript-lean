@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleStep
 import Test262ModuleOverlapQueue
 import Test262ModuleTraversalRun
@@ -97,6 +98,6 @@ theorem handled (h : Completed sys w c) :
   obtain ⟨t,run,done⟩ := h
   simp only [quiet,Bool.and_eq_true,List.isEmpty_iff] at done
   exact ⟨t,run,done.1.1,done.1.2,
-    fun i h => ModuleTraversal.every done.2 i (List.mem_range.mpr h)⟩
+    fun i h => ModuleTraversal.every done.2 i (ModuleLogic.ordinal h)⟩
 
 end JsProof.JSCert.Registered.OverlapQueue

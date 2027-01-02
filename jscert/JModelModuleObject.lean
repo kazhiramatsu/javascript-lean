@@ -90,11 +90,15 @@ theorem observed_iff : Observation name a ↔ Evaluates name a := by
       exact ⟨fun c => published.mpr (run c),assigned,fun c => Objects.get_iff.mp (field c)⟩
     | capture run => exact nested_iff.mpr run
 
+def GraphObservation (sys : System W Q R) (s : W)
+    (files : List Modules.File) : Prop :=
+  ∃ f n, files = [f] ∧ ModuleSourceBinding.unique [f] = true ∧
+      Flow.wp sys (decode (privateLex n) Read.body f.source)
+        (fun a t => t = s ∧ Observation f.name a) s
+
 theorem file (sys : System W Q R) (s : W) {files : List Modules.File} :
-    ModuleObject.Pass files ↔
-      ∃ f n, files = [f] ∧ ModuleSourceBinding.unique [f] = true ∧
-        Flow.wp sys (decode (privateLex n) Read.body f.source)
-          (fun a t => t = s ∧ Observation f.name a) s := by
+    ModuleObject.Pass files ↔ GraphObservation sys s files := by
+  unfold GraphObservation
   constructor
   · intro p
     cases p with

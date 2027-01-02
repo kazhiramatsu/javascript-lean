@@ -119,10 +119,15 @@ def Observe (sys : System (ModuleLive.Env × W) Q R) (jobs : System (Engine × W
     ∀ early late, ModuleDelivery.Delivered jobs w r.inner early false ∧
       Crossed r c.expected ∧ ModuleDelivery.Delivered jobs w r.outer late true
 
+def GraphObservation (sys : System (ModuleLive.Env × W) Q R) (jobs : System (Engine × W) Q R)
+    (w : W)
+    (files : List Modules.File) : Prop :=
+  ModuleRead.Pair sys ([],w) Read.client Read.dependency files (Observe sys jobs w)
+
 theorem file (sys : System (ModuleLive.Env × W) Q R) (jobs : System (Engine × W) Q R)
     (w : W) {files : List Modules.File} :
-    ModuleShadow.Pass files ↔
-      ModuleRead.Pair sys ([],w) Read.client Read.dependency files (Observe sys jobs w) := by
+    ModuleShadow.Pass files ↔ GraphObservation sys jobs w files := by
+  unfold GraphObservation
   rw [ModuleRead.pair_iff]
   constructor
   · rintro ⟨f,g,c,d,r,order,h⟩

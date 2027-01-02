@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import FlowLinear
 import Test262ModuleJSONJobs
 
@@ -9,6 +10,8 @@ that exact value. No other reaction may be dropped by either dequeue.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.ModuleJSONQueue
+
+attribute [local congr] ModuleLogic.witness
 open Test262 Test262.ModuleJSON
 open ModuleImportSpace (Engine Reaction Report dequeue result namespaceValue)
 open ModuleDynamic (returned)

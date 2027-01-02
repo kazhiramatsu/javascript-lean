@@ -18,11 +18,15 @@ def ResultAt (t : World) (cap : Cap) (r : Async.Outcome) :=
 theorem result_iff {cap r} : ResultAt t cap r ↔ resultAt t cap r = true := by
   rw [ResultAt,resultAt]
   cases t.id cap with
-  | none => simp
+  | none => exact ⟨fun ⟨_,h,_⟩ => (nomatch h),fun h => nomatch h⟩
   | some k =>
-    simp only [Option.some.injEq,exists_eq_left']
+    have stored : (∃ id, some k = some id ∧ t.engine.lookup id = some (.settled r)) ↔
+        t.engine.lookup k = some (.settled r) :=
+      ⟨fun ⟨_,eq,h⟩ => (Option.some.inj eq).symm ▸ h,fun h => ⟨k,rfl,h⟩⟩
+    rw [stored]
+    dsimp only
     cases t.engine.lookup k with
-    | none => simp
+    | none => exact ⟨fun h => (nomatch h),fun h => nomatch h⟩
     | some value => cases value <;> simp
 
 def Finals (t : World) (r : Async.Outcome) :=
@@ -44,7 +48,14 @@ theorem tracked_iff : Tracked t ok ↔ unhandled t ok = true := by
   cases ok with
   | false =>
     simp only [Tracked,unhandled,Bool.false_eq_true,ite_false]
-    cases t.id .report <;> simp
+    cases t.id .report with
+    | none => exact ⟨fun ⟨_,h,_⟩ => (nomatch h),fun h => nomatch h⟩
+    | some id =>
+      constructor
+      · rintro ⟨_,eq,found⟩
+        cases eq
+        exact decide_eq_true found
+      · intro h; exact ⟨id,rfl,of_decide_eq_true h⟩
   | true => simp [Tracked,unhandled]
 
 def Seen (ed : Edition) (p : ModuleOrder.Program) (ok : Bool) (t : World) :=

@@ -1,3 +1,4 @@
+import JModelModuleLogic
 import JModelModuleTraversal
 import FlowSeries
 
@@ -9,6 +10,8 @@ Clients that assert a final log at entry time split off that observation.
 set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.JSCert.Registered.TraversalTrace
+
+attribute [local congr] ModuleLogic.witness
 open Test262
 open ModuleTraversal (Trace)
 open Flow (Plan Runs System)

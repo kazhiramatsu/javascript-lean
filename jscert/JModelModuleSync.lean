@@ -52,12 +52,16 @@ theorem blocked {e} {A : Type} (h : Refusal p e) (sys : System W Q R)
     Flow.Runs sys (SyncCheck.demand (outside p e) e.target body) s (.error .typeError) s :=
   SyncCheck.untouched h.2 body sys s
 
+def GraphObservation (sys : System W Q R) (s : W)
+    (async : Bool) (files : List Modules.File) : Prop :=
+  ∃ p e, Sources sys s Read.root Read.child ModuleSync.Program.mk files p ∧
+    ModuleSourceBinding.unique files = true ∧
+    (∃ visited, Modules.Loads p.db [] [p.name] (.ready visited) ∧ visited.length = files.length) ∧
+    Modules.Links p.db p.name .ready ∧ event p = some e ∧ e.async = async ∧ Refusal p e
+
 theorem file (sys : System W Q R) (s : W) {async : Bool} :
-    ModuleSync.Pass async files ↔
-    ∃ p e, Sources sys s Read.root Read.child ModuleSync.Program.mk files p ∧
-      ModuleSourceBinding.unique files = true ∧
-      (∃ visited, Modules.Loads p.db [] [p.name] (.ready visited) ∧ visited.length = files.length) ∧
-      Modules.Links p.db p.name .ready ∧ event p = some e ∧ e.async = async ∧ Refusal p e := by
+    ModuleSync.Pass async files ↔ GraphObservation sys s async files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨p,e,h⟩
     obtain ⟨q,pos⟩ := h.position

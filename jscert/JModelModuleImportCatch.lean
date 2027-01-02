@@ -46,12 +46,17 @@ theorem resumed_iff : Resumed sys w late o ↔ completes late o := by
     exact ⟨q,_,value,installed_iff.mpr ⟨beginRun,ready⟩,
       finish_iff.mpr ⟨drain_iff.mpr ⟨ready.scheduled,rfl,rfl⟩,eq⟩,empty⟩
 
+def GraphObservation (sys : System (Engine × W) Q R) (w : W)
+    (files : List Modules.File) : Prop :=
+  ModuleRead.Single sys ({},w) statement files
+    (fun f specifier => ModuleSourceBinding.unique [f] = true ∧
+      Modules.Links (table f) f.name .ready ∧
+      ∀ (host : Text → Test262.Async.Outcome) l, (host specifier).supported = true →
+        Resumed sys w l (host specifier))
+
 theorem file (sys : System (Engine × W) Q R) (w : W) {files : List Modules.File} :
-    ModuleImportCatch.Pass files ↔ ModuleRead.Single sys ({},w) statement files
-      (fun f specifier => ModuleSourceBinding.unique [f] = true ∧
-        Modules.Links (table f) f.name .ready ∧
-        ∀ (host : Text → Test262.Async.Outcome) l, (host specifier).supported = true →
-          Resumed sys w l (host specifier)) := by
+    ModuleImportCatch.Pass files ↔ GraphObservation sys w files := by
+  unfold GraphObservation
   rw [ModuleRead.single_iff]
   constructor
   · rintro ⟨f,request,order,ast,unique,linked,done⟩
