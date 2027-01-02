@@ -550,6 +550,14 @@
       "eligibleFiles": 45996,
       "eligibleVariants": 88848,
       "profiles": 809
+    },
+    {
+      "date": "2027-01-02",
+      "files": 33959,
+      "variants": 65785,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 833
     }
   ]
 }

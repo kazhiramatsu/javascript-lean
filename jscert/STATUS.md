@@ -695,6 +695,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Cleanup, exception scopes and typed copies](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53252354532) | `1e798033` | 119 files and 233 modes across 24 profiles. All observations matched. |
 | [Iteration bindings, patterns and typed replacements](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53250639857) | `df0d861a` | 109 files and 212 matching modes over 22 profiles. The three registered typedWithResize differences reproduced in six additional modes and remain excluded. |
 | [Getter dispatch and heap agreement](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53247275487) | `52644bbd` | Both pinned source checks and the aggregate audit passed. |
 | [Iterator exits, string properties and buffer callbacks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53248536057) | `4e014f78` | 190 files and 380 modes across 19 profiles. All observations matched. |

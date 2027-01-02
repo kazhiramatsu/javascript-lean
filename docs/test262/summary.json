@@ -3,9 +3,105 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 33840,
-    "variants": 65552,
+    "files": 33959,
+    "variants": 65785,
     "profiles": {
+      "forOfUsingDraft": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncForOfUsingDraft": {
+        "files": 1,
+        "variants": 2
+      },
+      "moduleAsyncForOfUsingDraft": {
+        "files": 1,
+        "variants": 1
+      },
+      "ifChoice": {
+        "files": 16,
+        "variants": 32
+      },
+      "ifChoiceEval": {
+        "files": 1,
+        "variants": 2
+      },
+      "tryLoop": {
+        "files": 24,
+        "variants": 48
+      },
+      "tryFinally": {
+        "files": 3,
+        "variants": 6
+      },
+      "tryFunction": {
+        "files": 3,
+        "variants": 6
+      },
+      "tryForIn": {
+        "files": 4,
+        "variants": 8
+      },
+      "tryCatch": {
+        "files": 7,
+        "variants": 14
+      },
+      "tryReceiver": {
+        "files": 4,
+        "variants": 4
+      },
+      "regExpEscape": {
+        "files": 8,
+        "variants": 16
+      },
+      "regExpEscapeParts": {
+        "files": 2,
+        "variants": 4
+      },
+      "regExpEscapeType": {
+        "files": 1,
+        "variants": 2
+      },
+      "regExpEscapeLoop": {
+        "files": 3,
+        "variants": 6
+      },
+      "regExpUnicodeError": {
+        "files": 8,
+        "variants": 16
+      },
+      "stringPair": {
+        "files": 8,
+        "variants": 16
+      },
+      "typedRelative": {
+        "files": 8,
+        "variants": 16
+      },
+      "typedChange": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedChangePreserves": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedChangeKind": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedChangeLength": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedChangeInvalid": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedChangeBorrow": {
+        "files": 1,
+        "variants": 2
+      },
       "forOfLive": {
         "files": 14,
         "variants": 28

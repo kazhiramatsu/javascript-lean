@@ -267,10 +267,34 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **33,840 files** (65,552 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **33,959 files** (65,785 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `forOfUsingDraft` | 2 | 4 |
+| `asyncForOfUsingDraft` | 1 | 2 |
+| `moduleAsyncForOfUsingDraft` | 1 | 1 |
+| `ifChoice` | 16 | 32 |
+| `ifChoiceEval` | 1 | 2 |
+| `tryLoop` | 24 | 48 |
+| `tryFinally` | 3 | 6 |
+| `tryFunction` | 3 | 6 |
+| `tryForIn` | 4 | 8 |
+| `tryCatch` | 7 | 14 |
+| `tryReceiver` | 4 | 4 |
+| `regExpEscape` | 8 | 16 |
+| `regExpEscapeParts` | 2 | 4 |
+| `regExpEscapeType` | 1 | 2 |
+| `regExpEscapeLoop` | 3 | 6 |
+| `regExpUnicodeError` | 8 | 16 |
+| `stringPair` | 8 | 16 |
+| `typedRelative` | 8 | 16 |
+| `typedChange` | 3 | 6 |
+| `typedChangePreserves` | 3 | 6 |
+| `typedChangeKind` | 3 | 6 |
+| `typedChangeLength` | 3 | 6 |
+| `typedChangeInvalid` | 2 | 4 |
+| `typedChangeBorrow` | 1 | 2 |
 | `forOfLive` | 14 | 28 |
 | `forOfArguments` | 6 | 6 |
 | `forOfArray` | 5 | 10 |
