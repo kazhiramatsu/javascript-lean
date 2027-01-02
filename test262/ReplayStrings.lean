@@ -56,6 +56,8 @@ import FlowClassStringAnnexSubstrFile
 import FlowClassStringComparePlainFile
 import FlowClassStringComparePairFile
 import FlowClassStringFallbackPlainFile
+import FlowClassStringIndexLoopFile
+import FlowClassStringCharLoopFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

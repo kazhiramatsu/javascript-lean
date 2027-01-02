@@ -1,0 +1,61 @@
+import FlowResizeAtFile
+import FlowResizeAtDirectFile
+import FlowResizeLocateFile
+import FlowResizeLocateTypedFile
+
+#print axioms JsProof.Test262.ResizeAt.models
+#print axioms JsProof.Test262.ResizeAt.primitive_iff
+#print axioms JsProof.Test262.ResizeAt.convert_eq
+#print axioms JsProof.Test262.ResizeAt.convert_iff
+#print axioms JsProof.Test262.ResizeAt.get_eq
+#print axioms JsProof.Test262.ResizeAt.supported
+#print axioms JsProof.Test262.ResizeAt.borrowed_iff
+#print axioms JsProof.Test262.ResizeAt.direct_iff
+#print axioms JsProof.Test262.ResizeAt.helpers_iff
+#print axioms JsProof.Test262.ResizeAt.logical_iff
+#print axioms JsProof.Test262.ResizeAt.borrowed_result
+#print axioms JsProof.Test262.ResizeAt.typed_result
+#print axioms JsProof.Test262.ResizeAt.linked_iff
+#print axioms JsProof.Test262.ResizeAt.inspected_iff
+#print axioms JsProof.Test262.ResizeAt.returned_iff
+#print axioms JsProof.Test262.ResizeAt.checked_iff
+#print axioms JsProof.Test262.ResizeAt.inspected
+#print axioms JsProof.Test262.ResizeAt.heap_iff
+#print axioms JsProof.Test262.ResizeAt.recorded_iff
+#print axioms JsProof.Test262.ResizeAt.resize_iff
+#print axioms JsProof.Test262.ResizeAt.prepared
+#print axioms JsProof.Test262.ResizeAt.changed
+#print axioms JsProof.Test262.ResizeAt.lost_iff
+#print axioms JsProof.Test262.ResizeAt.array_iff
+#print axioms JsProof.Test262.ResizeAt.typed_iff
+#print axioms JsProof.Test262.ResizeAt.batch_iff
+#print axioms JsProof.Test262.ResizeAt.passed_iff
+#print axioms JsProof.Test262.ResizeAt.pass_iff
+#print axioms JsProof.Test262.ResizeAt.passBoth
+#print axioms JsProof.Test262.ResizeAt.Typed.passed_iff
+#print axioms JsProof.Test262.ResizeAt.Typed.pass_iff
+#print axioms JsProof.Test262.ResizeAt.Typed.passBoth
+#print axioms JsProof.Test262.ResizeLocate.get_eq
+#print axioms JsProof.Test262.ResizeLocate.has_eq
+#print axioms JsProof.Test262.ResizeLocate.models
+#print axioms JsProof.Test262.ResizeLocate.methods_iff
+#print axioms JsProof.Test262.ResizeLocate.available_iff
+#print axioms JsProof.Test262.ResizeLocate.bounded
+#print axioms JsProof.Test262.ResizeLocate.search_iff
+#print axioms JsProof.Test262.ResizeLocate.formatted
+#print axioms JsProof.Test262.ResizeLocate.join_iff
+#print axioms JsProof.Test262.ResizeLocate.query_iff
+#print axioms JsProof.Test262.ResizeLocate.inspect_iff
+#print axioms JsProof.Test262.ResizeLocate.passed_iff
+#print axioms JsProof.Test262.ResizeLocate.pass_iff
+#print axioms JsProof.Test262.ResizeLocate.passBoth
+#print axioms JsProof.Test262.ResizeLocate.directSearch_iff
+#print axioms JsProof.Test262.ResizeLocate.scan_eq
+#print axioms JsProof.Test262.ResizeLocate.scan_iff
+#print axioms JsProof.Test262.ResizeLocate.directJoin_iff
+#print axioms JsProof.Test262.ResizeLocate.direct_iff
+#print axioms JsProof.Test262.ResizeLocate.dispatch_iff
+#print axioms JsProof.Test262.ResizeLocate.checked_iff
+#print axioms JsProof.Test262.ResizeLocate.Typed.passed_iff
+#print axioms JsProof.Test262.ResizeLocate.Typed.pass_iff
+#print axioms JsProof.Test262.ResizeLocate.Typed.passBoth

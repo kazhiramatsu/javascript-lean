@@ -27,6 +27,10 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "typedSortResize", "typedRABViews", "iteratorStable", "iteratorStableArray", "typedRABStable",
+  "typedRABStableArray", "typedRABResult", "iteratorAt", "typedRABAt", "iteratorLocate",
+  "typedRABLocate", "regExpUnicodeMatch", "stringIndexLoop", "stringCharLoop",
+  "regExpUnicodeExec", "regExpUnicodeRows", "jumpSum", "jumpEval", "jumpLet", "jumpBlock",
   "errorCause", "errorCauseNative", "errorSequence", "errorSequenceArray", "errorReceiverBag",
   "errorCreateCopy", "aggregateFields", "aggregateFieldsProperty", "aggregateTarget",
   "aggregateTargetEval", "aggregateIter", "aggregateIterArray", "aggregateIterOrder",

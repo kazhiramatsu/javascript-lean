@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262IteratorLocateStage
 import Test262ReplayFragments
+import FlowResizeLocateFile
 
 /-! Isolate the large resizable-buffer searches from the unrelated
     callback and typed-array machines. Each equality still goes through

@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262TypedSortResizeStage
 import Test262ReplayFragments
+import FlowTypedSortResizeFile
 set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxHeartbeats 6000000

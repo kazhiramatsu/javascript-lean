@@ -11,6 +11,8 @@ import Test262RegExpSplitSpecies
 import Test262RegExpSplitEarly
 import FlowClassRegExpSplitDynamicFile
 import FlowClassRegExpSplitSpeciesFile
+import FlowClassRegExpUnicodeMatchFile
+import FlowClassRegExpUnicodeExecFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

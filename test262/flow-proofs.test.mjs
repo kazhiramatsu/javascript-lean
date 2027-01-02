@@ -1650,6 +1650,25 @@ test("Error construction, string callbacks and abrupt loop clauses preserve obse
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("Resizable array observations retain the source commands, callback order and typed storage", () => {
+  const profiles = [
+    "typedSortResize", "typedRABViews", "iteratorStable", "iteratorStableArray",
+    "typedRABStable", "typedRABStableArray", "typedRABResult", "iteratorAt", "typedRABAt",
+    "iteratorLocate", "typedRABLocate", "regExpUnicodeMatch", "stringIndexLoop",
+    "stringCharLoop", "regExpUnicodeExec", "regExpUnicodeRows", "jumpSum", "jumpEval", "jumpLet",
+    "jumpBlock",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

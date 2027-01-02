@@ -29,6 +29,13 @@ import FlowIteratorResizeFile
 import FlowIteratorResizeCallbackFile
 import FlowIteratorAttemptFile
 import FlowTypedRABAttemptFile
+import FlowTypedRABViewsFile
+import FlowResizeStableIteratorFile
+import FlowResizeStableDirectFile
+import FlowTypedRABResultFile
+import FlowResizeAtFile
+import FlowResizeAtDirectFile
+import FlowResizeLocateTypedFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

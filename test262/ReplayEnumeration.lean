@@ -115,6 +115,10 @@ import FlowTryCompletionFile
 import FlowTryIntegerFile
 import FlowJumpCatchFile
 import FlowJumpLineFile
+import FlowJumpSumFile
+import FlowJumpEvalFile
+import FlowJumpLetFile
+import FlowJumpBlockFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
