@@ -56,6 +56,7 @@ import JModelStringIndices
 import JModelKeyedRequests
 import JModelPropertyChecks
 import JModelCollectionVisits
+import JModelCollectionConstruction
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -504,3 +505,12 @@ import JModelCollectionVisits
 #print axioms JsProof.JSCert.Registered.Files.typed_ctor_backed
 #print axioms JsProof.JSCert.Registered.Files.typed_ctor_subclass
 #print axioms JsProof.JSCert.Registered.Files.typed_static_gate
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_compare
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_borrow
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_guard
+#print axioms JsProof.JSCert.Registered.Files.keyed_constructor
+#print axioms JsProof.JSCert.Registered.Files.keyed_adder
+#print axioms JsProof.JSCert.Registered.Files.keyed_like
+#print axioms JsProof.JSCert.Registered.Files.string_units
+#print axioms JsProof.JSCert.Registered.Files.typed_static_values
+#print axioms JsProof.JSCert.Registered.Files.typed_static_map

@@ -69,7 +69,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelStringIndices",
          "JModelKeyedRequests",
          "JModelPropertyChecks",
-         "JModelCollectionVisits")
+         "JModelCollectionVisits",
+         "JModelCollectionConstruction")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1631,6 +1632,42 @@ def mapped(r):
         return "collection-visits", NAMESPACE + "Files.typed_static_gate", (
             "typed array creation with conversion and mapping gates"), (
             "all effects up to the first failure")
+    if r.judgment == "KeyedConstructor.Pass":
+        return "keyed-construction", NAMESPACE + "Files.keyed_constructor", (
+            "keyed construction, iterator close and exception order"), (
+            "the real constructor and its final state")
+    if r.judgment == "KeyedAdder.Pass":
+        return "keyed-construction", NAMESPACE + "Files.keyed_adder", (
+            "inserting on the observed receiver during construction"), (
+            "the captured table and insertion effects")
+    if r.judgment == "KeyedLike.Pass":
+        return "keyed-construction", NAMESPACE + "Files.keyed_like", (
+            "the receiver and order of set-like fields"), (
+            "the record reads, next and close calls")
+    if r.judgment == "StringUnits.Pass":
+        return "keyed-construction", NAMESPACE + "Files.string_units", (
+            "code unit conversion and index observations"), (
+            "the observed elements and end index")
+    if r.judgment == "RegExpCompare.Pass":
+        return "keyed-construction", NAMESPACE + "Files.reg_exp_compare", (
+            "repeated use of a regular expression"), (
+            "two consistent observations on the resulting heap")
+    if r.judgment == "RegExpBorrow.Pass":
+        return "keyed-construction", NAMESPACE + "Files.reg_exp_borrow", (
+            "borrowed test and execution on exotic receivers"), (
+            "the wrapper, receiver and prototype observations")
+    if r.judgment == "RegExpGuard.Pass":
+        return "keyed-construction", NAMESPACE + "Files.reg_exp_guard", (
+            "regular expression guard evaluation"), (
+            "the complete selection and effects")
+    if r.judgment == "TypedStaticValues.Pass":
+        return "keyed-construction", NAMESPACE + "Files.typed_static_values", (
+            "typed static factory values"), (
+            "all factory and element observations")
+    if r.judgment == "TypedStaticMap.Pass":
+        return "keyed-construction", NAMESPACE + "Files.typed_static_map", (
+            "mapping a typed static input"), (
+            "the actual mapper arguments and writes")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1756,6 +1793,7 @@ def ledgers(rows, definitions):
                        "keyed-callbacks": "Keyed callbacks and string and typed array observations",
                        "property-checks": "Keyed and regular expression properties and typed iteration",
                        "collection-visits": "Collection traversal and construction observations",
+                       "keyed-construction": "Keyed construction, pattern observations and typed factory values",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1870,7 +1908,8 @@ def verify_tables(ledger, judgments, names):
             and counts["keyed-callbacks"] == 9
             and counts["property-checks"] == 12
             and counts["collection-visits"] == 12
-            and counts[""] == 1684, "program adapters")
+            and counts["keyed-construction"] == 13
+            and counts[""] == 1671, "program adapters")
     return counts
 
 
