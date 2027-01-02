@@ -68,7 +68,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelKeyedState",
          "JModelStringIndices",
          "JModelKeyedRequests",
-         "JModelPropertyChecks")
+         "JModelPropertyChecks",
+         "JModelCollectionVisits")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1590,6 +1591,46 @@ def mapped(r):
         return "property-checks", NAMESPACE + "Files.typed_ctor_pop", (
             "popping values to construct a typed array"), (
             "all next calls including completion")
+    if r.judgment == "KeyedEach.Pass":
+        return "collection-visits", NAMESPACE + "Files.keyed_each", (
+            "callback iteration on a live keyed collection"), (
+            "all visits and the final state")
+    if r.judgment == "KeyedIterator.Pass":
+        return "collection-visits", NAMESPACE + "Files.keyed_iterator", (
+            "independent iterator cursors and closing"), (
+            "complete iteration observations")
+    if r.judgment == "KeyedResume.Pass":
+        return "collection-visits", NAMESPACE + "Files.keyed_resume", (
+            "a resuming iterator and its slots"), (
+            "the captured state and all next calls")
+    if r.judgment == "KeyedResumeMetadata.Pass":
+        return "collection-visits", NAMESPACE + "Files.keyed_resume_metadata", (
+            "iterator metadata with descriptor probes"), (
+            "all receiver and descriptor observations")
+    if r.judgment == "RegexpFlags.Pass":
+        return "collection-visits", NAMESPACE + "Files.regexp_flags", (
+            "ordered flag getters with failures"), (
+            "the complete flag access trace")
+    if r.judgment == "RegexpFlagRealm.Pass":
+        return "collection-visits", NAMESPACE + "Files.regexp_flag_realm", (
+            "borrowed flag getters across realms"), (
+            "the observed receiver and error constructor")
+    if r.judgment == "StringBuild.Pass":
+        return "collection-visits", NAMESPACE + "Files.string_build", (
+            "conversion and string construction"), (
+            "the full string or abrupt completion")
+    if r.judgment == "TypedCtorBacked.Pass":
+        return "collection-visits", NAMESPACE + "Files.typed_ctor_backed", (
+            "copying typed arrays over a shared buffer"), (
+            "the observed allocation and copy")
+    if r.judgment == "TypedCtorSubclass.Pass":
+        return "collection-visits", NAMESPACE + "Files.typed_ctor_subclass", (
+            "derived typed construction"), (
+            "the super call and result checks")
+    if r.judgment == "TypedStaticGate.Pass":
+        return "collection-visits", NAMESPACE + "Files.typed_static_gate", (
+            "typed array creation with conversion and mapping gates"), (
+            "all effects up to the first failure")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1714,6 +1755,7 @@ def ledgers(rows, definitions):
                        "string-indices": "String observations, record access and constructor realms",
                        "keyed-callbacks": "Keyed callbacks and string and typed array observations",
                        "property-checks": "Keyed and regular expression properties and typed iteration",
+                       "collection-visits": "Collection traversal and construction observations",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1827,7 +1869,8 @@ def verify_tables(ledger, judgments, names):
             and counts["string-indices"] == 8
             and counts["keyed-callbacks"] == 9
             and counts["property-checks"] == 12
-            and counts[""] == 1696, "program adapters")
+            and counts["collection-visits"] == 12
+            and counts[""] == 1684, "program adapters")
     return counts
 
 

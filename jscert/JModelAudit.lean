@@ -55,6 +55,7 @@ import JModelKeyedState
 import JModelStringIndices
 import JModelKeyedRequests
 import JModelPropertyChecks
+import JModelCollectionVisits
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -493,3 +494,13 @@ import JModelPropertyChecks
 #print axioms JsProof.JSCert.Registered.Files.keyed_shape
 #print axioms JsProof.JSCert.Registered.Files.typed_ctor_object
 #print axioms JsProof.JSCert.Registered.Files.typed_ctor_pop
+#print axioms JsProof.JSCert.Registered.Files.regexp_flags
+#print axioms JsProof.JSCert.Registered.Files.regexp_flag_realm
+#print axioms JsProof.JSCert.Registered.Files.string_build
+#print axioms JsProof.JSCert.Registered.Files.keyed_each
+#print axioms JsProof.JSCert.Registered.Files.keyed_iterator
+#print axioms JsProof.JSCert.Registered.Files.keyed_resume
+#print axioms JsProof.JSCert.Registered.Files.keyed_resume_metadata
+#print axioms JsProof.JSCert.Registered.Files.typed_ctor_backed
+#print axioms JsProof.JSCert.Registered.Files.typed_ctor_subclass
+#print axioms JsProof.JSCert.Registered.Files.typed_static_gate
