@@ -1,3 +1,5 @@
+import JModelPipeline
+
 /-!
 Local congruence rules for module observations and the option-valued
 transitions that implement them. Rewriting uses witnesses directly, so

@@ -41,6 +41,17 @@ def message := "import body"
         self.assertTrue(all(inputs <= deps.keys() for inputs in deps.values()))
         self.assertEqual(set(build_extensions.graph(names)), set(names))
 
+    def test_all_program_headers_before_the_dependency_build(self):
+        # Run in the fresh replay directory, while a bad header or a cycle
+        # can still fail before either Lean dependency tree is compiled.
+        names = build_extensions.inventory(("flow_audit", "models"))
+        deps = build_extensions.graph(names, include_local=True)
+        self.assertTrue(names.keys() <= deps.keys())
+        levels = build_extensions.priorities(deps)
+        for unit, parents in deps.items():
+            for parent in parents:
+                self.assertGreater(levels[parent], levels[unit], (unit, parent))
+
     def test_unrecognized_header(self):
         for text in ["import A trailing", "import", "import A\n/- open"]:
             with self.assertRaises(ValueError):
