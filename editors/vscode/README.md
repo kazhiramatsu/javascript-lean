@@ -19,8 +19,15 @@ For a file such as `calls.mjs`, keep one adjacent contract.
 | Contract | What is checked |
 | --- | --- |
 | `calls.contract.json` or `calls.mjs.contract.json` | A self-contained ES module, including supported bundler output |
-| `calls.spec.json` | The single-file BigInt or primitive values profile selected by the schema |
+| `calls.spec.json` | BigInt contracts with optional sibling imports, a map callback or the single-file primitive values profile |
 | `calls.descent.json` | The arithmetic progression profile |
+
+For a [callback example](https://github.com/kazhiramatsu/javascript-lean/tree/main/examples/esm/contracts),
+open `unsafe-batch.mjs` and run the file command. Follow the underline on
+`xs.map(quotient)` to the precondition in `math.spec.json`. The verifier
+finds a failing singleton array, `[0n]`. Each named import must refer to a
+sibling `.js` or `.mjs` with its own `.spec.json`. Lean checks the entire
+set of imported modules. Editing any of them clears the result.
 
 The package command selects the nearest enclosing package inside the
 workspace folder. It checks all its supported source and contract files.

@@ -24,6 +24,44 @@ function packageFile(root, filename) {
   return !filename.endsWith(".DS_Store");
 }
 
+// Discovery supplies candidate file pairs only. Lean parses every import
+// and rejects missing, additional, malformed and out-of-scope modules.
+async function readSmallFile(file) {
+  const info = await fs.lstat(file);
+  if (!info.isFile() || info.size > 65536) return "";
+  return fs.readFile(file, "utf8");
+}
+
+async function linkedPlan(active, spec, choices, schema) {
+  const first = await readSmallFile(active);
+  if (schema !== "js-lean.map-contract/1" &&
+      !/^[ \t\n\r]*import(?![A-Za-z0-9_$])/.test(first)) return;
+  const root = path.dirname(active);
+  const pairs = new Map([[active, spec]]);
+  const watched = new Set([active, ...choices]);
+  // Only the leading named-import grammar, with explicit sibling files.
+  // The queue is the insertion order of the map. Cycles add no new pairs.
+  const header = /[ \t\n\r]*import[ \t\n\r]*\{[A-Za-z0-9_$, \t\n\r]+\}[ \t\n\r]*from[ \t\n\r]*(["'])\.\/([A-Za-z0-9_$.-]+\.m?js)\1[ \t\n\r]*;/y;
+  for (const source of pairs.keys()) {
+    const text = source === active ? first : await readSmallFile(source);
+    header.lastIndex = 0;
+    let match;
+    while ((match = header.exec(text))) {
+      const sibling = path.join(root, match[2]);
+      if (watched.has(sibling)) continue;
+      const contract = sibling.replace(/\.m?js$/, ".spec.json");
+      watched.add(sibling);
+      watched.add(contract);
+      // Leave incomplete edges to the verifier's missing-module diagnostic.
+      if (await exists(sibling) && await exists(contract)) {
+        pairs.set(sibling, contract);
+      }
+    }
+  }
+  return { root, active, pairs, args: ["linked", "verify", ...[...pairs].flat()],
+    relevant: file => watched.has(file) };
+}
+
 // Only choose verifier profiles that treat the submitted files as data.
 async function plan(active, folder, asPackage) {
   if (asPackage) {
@@ -61,12 +99,14 @@ async function plan(active, folder, asPackage) {
     // Select the checker. Only js-proof decides whether this input is valid.
     let schema;
     try {
-      if ((await fs.stat(spec)).size <= 65536) {
-        schema = JSON.parse(await fs.readFile(spec, "utf8")).schema;
-      }
+      schema = JSON.parse(await readSmallFile(spec)).schema;
     } catch { /* The CLI diagnoses malformed JSON. */ }
     const prefix = schema === "js-lean.values/1" ? ["values"]
       : schema === "js-lean.descent/1" || spec.endsWith(".descent.json") ? ["descent"] : [];
+    if (!prefix.length) {
+      const linked = await linkedPlan(active, spec, choices, schema);
+      if (linked) return linked;
+    }
     args = [...prefix, "verify", active, "--spec", spec];
   }
   return { root, active, spec, args, relevant: file => file === active || choices.includes(file) };
@@ -75,6 +115,7 @@ async function plan(active, folder, asPackage) {
 function allowed(plan, file) {
   if (typeof file !== "string" || !path.isAbsolute(file)) return false;
   file = path.normalize(file);
+  if (plan.pairs) return plan.pairs.has(file) || [...plan.pairs.values()].includes(file);
   if (plan.active) return file === plan.active || file === plan.spec;
   return packageFile(plan.root, file) &&
     (file === plan.manifest || /\.m?js(?:\.contract\.json)?$/.test(file));
@@ -97,13 +138,18 @@ async function current(plan, report) {
   if (report.inputOrigin && report.inputOrigin !== "current") return false;
   if (plan.manifest && !(await matches(plan.manifest, report.manifest))) return false;
   if (!Array.isArray(report.inputs) || !report.inputs.length) return false;
-  if (plan.active && report.inputs.length !== 1) return false;
+  if (plan.pairs && (report.profile !== "linked-bigint-v1" ||
+      report.entry !== path.basename(plan.active))) return false;
+  if (plan.active && report.inputs.length !== (plan.pairs?.size ?? 1)) return false;
+  const seen = new Set();
   for (const input of report.inputs) {
     if (typeof input.module !== "string") return false;
     const src = path.resolve(plan.root, input.module);
-    const spec = plan.spec || src + ".contract.json";
+    if (seen.has(src)) return false;
+    seen.add(src);
+    const spec = plan.pairs ? plan.pairs.get(src) : plan.spec || src + ".contract.json";
     if (!allowed(plan, src) || !allowed(plan, spec) ||
-        (plan.active && src !== plan.active) ||
+        (!plan.pairs && plan.active && src !== plan.active) ||
         !(await matches(src, input.source)) || !(await matches(spec, input.spec))) return false;
   }
   return true;

@@ -46,7 +46,24 @@ async function run() {
   assert.equal(await workspace.applyEdit(change), true);
   assert.deepEqual(results(second.doc.uri), []);
   assert.deepEqual(results(second.spec.uri), []);
-  console.log("Editing source or contract clears both sides");
+  const guarded = await open("linked/batch.mjs");
+  await window.showTextDocument(guarded);
+  assert.equal(await commands.executeCommand("javascript-lean.verify"), 0,
+    "A map entry through an alias and a guarded callback must verify");
+  assert.deepEqual(results(guarded.uri), []);
+  const mapped = await check("linked/unsafe-batch.mjs", "verify", "xs.map(quotient)",
+    "linked/math.spec.json");
+  assert.ok(mapped.error.message.includes("array element [0] is 0n"));
+  assert.equal(mapped.error.range.start.line, 3);
+  assert.equal(mapped.error.range.start.character, 9);
+  assert.equal(mapped.error.relatedInformation[0].location.range.start.line, 8);
+  const callback = await open("linked/math.mjs");
+  const changeCallback = new vscode.WorkspaceEdit();
+  changeCallback.insert(callback.uri, new vscode.Position(0, 0), " ");
+  assert.equal(await workspace.applyEdit(changeCallback), true);
+  assert.deepEqual(results(mapped.doc.uri), []);
+  assert.deepEqual(results(mapped.spec.uri), []);
+  console.log("Editing source or contract clears both sides, including imported callbacks");
 }
 
 module.exports = { run };

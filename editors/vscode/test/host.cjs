@@ -13,6 +13,7 @@ async function main() {
     await fs.access(binary);
     await fs.cp("examples/npm/failing", folder, { recursive: true });
     await fs.cp("examples/npm/guarded", path.join(folder, "guarded"), { recursive: true });
+    await fs.cp("examples/esm/contracts", path.join(folder, "linked"), { recursive: true });
     const sub = path.join(folder, "guarded", "src", "share.mjs");
     const original = await fs.readFile(sub, "utf8");
     assert.ok(original.includes("x && divide(x)"));
