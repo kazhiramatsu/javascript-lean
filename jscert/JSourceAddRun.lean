@@ -36,18 +36,16 @@ variable {prior : E .t_out} {item : E .t_value}
 
 variable {x : Datum}
 
-theorem StringAdd.result (heap : StringGet.Heap st l o str) (openObj : o.extensible = true)
-    (valid : Text.Valid word) (licensed : StringExotic.available word = true)
-    (clean : b.val.ok = true) (selected : ∀ p, own p ↔ p = DataGet.missing st) :
-    StringAdd.Through cfg st cx l (HeapReplay.key valid) (.primitive x) b own out ↔
-      out = F.out_void_1 (heap.layout.ready.put valid (.fresh (.primitive x))) := by
-  let value := Objects.Value.primitive x
-  have live : StateOK (heap.layout.ready.put valid (.fresh value)).val :=
-    (heap.put valid x true true true).state
-  have written := fun z => FreshDefine.when_absent (v:=value) (out:=z) (cx:=cx) (cfg:=cfg)
-    heap.layout.ready rfl openObj valid clean selected
+theorem FreshPut.commit_iff (heap : FreshPut.Room st l o c m word n)
+    (valid : Text.Valid word) (clean : b.val.ok = true)
+    (selected : ∀ p, own p ↔ p = DataGet.missing st)
+    (live : StateOK (heap.ready.put valid (.fresh v)).val) :
+    StringAdd.Commit cfg st cx l (HeapReplay.key valid) v b own out ↔
+      out = F.out_void_1 (heap.ready.put valid (.fresh v)) := by
+  have written := fun z => FreshDefine.when_absent (v:=v) (out:=z) (cx:=cx) (cfg:=cfg)
+    heap.ready heap.define heap.extensible valid clean selected
   constructor
-  · rintro ⟨_,_,_,_,edit,run,tail⟩
+  · rintro ⟨edit,run,tail⟩
     have exactEdit := (written edit).mp run
     apply Subtype.ext
     apply Eq.trans _ (void_result live).symm
@@ -56,12 +54,21 @@ theorem StringAdd.result (heap : StringGet.Heap st l o str) (openObj : o.extensi
     rw [exactEdit,FreshDefine.success live.clean]
     exact node_eq r849 (single_ok (Property.on_clean live))
   · rintro rfl
-    refine ⟨has_method heap.state heap.layout.ready.pointer (node_eq (xs:=[]) r359 rfl)
+    exact ⟨_,(written _).mpr rfl,.red_spec_object_put_5_return st _ cx
+      (F.resvalue_value_1 (F.value_prim_1 (F.prim_bool_1 F.true_0)))⟩
+
+theorem StringAdd.result (heap : StringGet.Heap st l o str) (openObj : o.extensible = true)
+    (valid : Text.Valid word) (licensed : StringExotic.available word = true)
+    (clean : b.val.ok = true) (selected : ∀ p, own p ↔ p = DataGet.missing st) :
+    StringAdd.Through cfg st cx l (HeapReplay.key valid) (.primitive x) b own out ↔
+      out = F.out_void_1 (heap.layout.ready.put valid (.fresh (.primitive x))) := by
+  have step := FreshPut.commit_iff (cfg:=cfg) (cx:=cx) (out:=out) (v:=.primitive x)
+    (StringAdd.room heap openObj licensed) valid clean selected (heap.put valid x true true true).state
+  exact ⟨fun h => step.mp h.2.2.2.2,fun eq =>
+    ⟨has_method heap.state heap.layout.ready.pointer (node_eq (xs:=[]) r359 rfl)
       (node_eq (xs:=[]) r138 rfl) (StringPut.methods heap).put,
       (StringAdd.can_put heap openObj rfl licensed selected).mpr rfl,(selected _).mpr rfl,
-      (StringAdd.property heap rfl licensed selected).mpr rfl,_,(written _).mpr rfl,?_⟩
-    exact .red_spec_object_put_5_return st _ cx
-      (F.resvalue_value_1 (F.value_prim_1 (F.prim_bool_1 F.true_0)))
+      (StringAdd.property heap rfl licensed selected).mpr rfl,step.mpr eq⟩⟩
 
 def StringAdd.Run (cfg : Input) (st : E .t_state) (cx : E .t_execution_ctx)
     (l : E .t_object_loc) (key : E .t_string) (x : Datum) (mode : Bool)
@@ -104,6 +111,7 @@ theorem StringAdd.fresh (heap : StringGet.Heap st l o str) (openObj : o.extensib
 
 end JsProof.JSCert.Source
 
+#print axioms JsProof.JSCert.Source.FreshPut.commit_iff
 #print axioms JsProof.JSCert.Source.StringAdd.result
 #print axioms JsProof.JSCert.Source.StringAdd.run_iff
 #print axioms JsProof.JSCert.Source.StringAdd.void_post

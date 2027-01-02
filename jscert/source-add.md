@@ -6,6 +6,12 @@ how the object Put method reaches the definition. These proofs extend
 [the read-only branch](source-put.md) and [the definition
 comparison](source-define.md) to that method.
 
+[The common preconditions](JSourceAddCan.lean) now record the actual
+receiver, prototype link and chain of misses. The own lookup remains
+a separate premise. The same [permission](JSourceAddQuery.lean),
+[dispatch](JSourceAddStages.lean) and [completion](JSourceAddRun.lean)
+proofs also handle the ordinary receiver of a [mutating getter](source-push-getter.md).
+
 ## Which operation runs
 
 * The dispatch rules are at `JsPrettyRules.v` lines 1670–1683. The

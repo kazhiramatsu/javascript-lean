@@ -115,6 +115,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   `Object.preventExtensions` on the assigned object. The child can still
   invoke the inherited setter after extensions are disabled. Both models
   inspect the parent and the child with `isExtensible`.
+* [A state-changing getter](source-push-getter.md) invokes an inherited
+  `Array.prototype.push` on a child. The next statement reads the
+  newly created length. The block and the Test262 edit model agree
+  on both results, the descriptor and the unchanged parent.
 * [Writable length updates](source-push-effect.md) characterize the
   store change and prove exactly when the ES5 conversion agrees with
   modern length normalization for every Number. The parsed borrowed
@@ -139,7 +143,7 @@ intrinsics is documented alongside those examples.
 
 [JFlowOrdinary](JFlowOrdinary.lean) connects ordinary reads and writes to
 the Test262 object rules and the ordinary fragment of JSCert. [Getter calls](source-getter.md) require an execution of the selected
-body. The source proofs supply this for two preallocated functions. [JFlowFinally](JFlowFinally.lean) compares
+body. The source proofs include identity, error and state-changing examples. [JFlowFinally](JFlowFinally.lean) compares
 the two directions of completed cleanup and [JFlowSource](JFlowSource.lean)
 connects one source-bound throwing finalizer. [JModelNumbers](JModelNumbers.lean)
 checks arithmetic against the pinned model. The pinned compound profile

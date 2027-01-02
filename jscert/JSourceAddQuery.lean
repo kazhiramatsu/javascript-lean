@@ -35,39 +35,45 @@ open JsProof.Test262
 variable {prior : E .t_out} {item : E .t_value} {fields : E .t_descriptor}
 
 
-theorem StringAdd.allow (heap : StringGet.Heap st l o str) (openObj : o.extensible = true)
-    (name : key.val = units word) (licensed : StringExotic.available word = true)
+theorem StringAdd.allow (heap : FreshPut.Room st l o c m word n)
+    (name : key.val = units word)
     (cfg : Input) (cx : E .t_execution_ctx) :
     Execution.Derives cfg (.expr st cx (F.spec_object_can_put_2_3 l key (DataGet.missing st))
       (F.out_ter_2 st F.true_0)) := by
-  refine .red_spec_object_can_put_2_undef st st cx l key _ (F.value_object_1 (addressOf 70))
-    ?_ (.red_spec_object_can_put_4_not_null st cx l key (addressOf 70) _
-      _ (lookup_exists cfg cx heap.state (heap.chain licensed) name rfl) ?_)
-  · have value : (F.value_object_1 (addressOf 70)).val = loc 70 :=
-      ptr_node (x:=loc 70) (by simp [loc,T.ok])
-    exact (proto _ _ _).mpr ⟨three_ok heap.state.clean heap.layout.ready.pointer
+  refine .red_spec_object_can_put_2_undef st st cx l key _ (F.value_object_1 (addressOf n))
+    ?_ (.red_spec_object_can_put_4_not_null st cx l key (addressOf n) _
+      _ (lookup_exists cfg cx heap.state (heap.chain) name rfl) ?_)
+  · have value : (F.value_object_1 (addressOf n)).val = loc n :=
+      ptr_node (x:=loc n) (by simp [loc,T.ok])
+    exact (proto _ _ _).mpr ⟨three_ok heap.state.clean heap.ready.pointer
       (by rw [value];simp [loc,T.ok]),value.trans heap.parent.symm⟩
   · change Execution.Derives cfg (.expr st cx
       (F.spec_object_can_put_5_2 l (DataGet.missing st)) _)
     rw [←(DataGet.empty heap.state.clean).1]
     exact .red_spec_object_can_put_5_undef st st cx l F.true_0
-      (heap.layout.ready.extensible openObj)
+      (heap.ready.extensible heap.extensible)
 
-theorem StringAdd.can_put (heap : StringGet.Heap st l o str) (openObj : o.extensible = true)
-    (name : key.val = units word) (licensed : StringExotic.available word = true)
+theorem FreshPut.can_put (heap : FreshPut.Room st l o c m word n)
+    (name : key.val = units word)
     (selected : ∀ p, own p ↔ p = DataGet.missing st) :
     PutAttempt.Can cfg st cx l key own out ↔ out = F.out_ter_2 st F.true_0 := by
   constructor
   · rintro ⟨_,prior,hit,next⟩
     have get := (selected prior).mp hit
-    apply StringAdd.own_miss heap openObj licensed next
+    apply StringAdd.own_miss heap next
     change op {} "spec_object_can_put_2" [l.val,key.val,prior.val] = _
     rw [name,get,(DataGet.empty heap.state.clean).2]
-    exact node_eq r776 (three_ok heap.layout.ready.pointer (text_clean _) (answer_clean heap.state))
+    exact node_eq r776 (three_ok heap.ready.pointer (text_clean _) (answer_clean heap.state))
   · rintro rfl
-    exact ⟨has_method heap.state heap.layout.ready.pointer (node_eq (xs:=[]) r328 rfl)
-      (node_eq (xs:=[]) r121 rfl) (StringPut.methods heap).can,
-      DataGet.missing st,(selected _).mpr rfl,StringAdd.allow heap openObj name licensed cfg cx⟩
+    exact ⟨has_method heap.state heap.ready.pointer (node_eq (xs:=[]) r328 rfl)
+      (node_eq (xs:=[]) r121 rfl) heap.methods.can,
+      DataGet.missing st,(selected _).mpr rfl,StringAdd.allow heap name cfg cx⟩
+
+theorem StringAdd.can_put (heap : StringGet.Heap st l o str) (openObj : o.extensible = true)
+    (name : key.val = units word) (licensed : StringExotic.available word = true)
+    (selected : ∀ p, own p ↔ p = DataGet.missing st) :
+    PutAttempt.Can cfg st cx l key own out ↔ out = F.out_ter_2 st F.true_0 :=
+  FreshPut.can_put (StringAdd.room heap openObj licensed) name selected
 
 def StringAdd.Property (cfg : Input) (st : E .t_state) (cx : E .t_execution_ctx)
     (l : E .t_object_loc) (key : E .t_string) (own : Getter → Prop) (r : Getter) : Prop :=
@@ -109,6 +115,7 @@ theorem StringAdd.previous_property (heap : StringGet.Heap st l o str)
 end JsProof.JSCert.Source
 
 #print axioms JsProof.JSCert.Source.StringAdd.allow
+#print axioms JsProof.JSCert.Source.FreshPut.can_put
 #print axioms JsProof.JSCert.Source.StringAdd.can_put
 #print axioms JsProof.JSCert.Source.StringAdd.property
 #print axioms JsProof.JSCert.Source.StringAdd.previous_property

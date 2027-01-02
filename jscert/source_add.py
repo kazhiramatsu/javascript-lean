@@ -30,7 +30,7 @@ AUDIT = "JSourceAddAudit"
 NS = "JsProof.JSCert.Source."
 REQUIRED = [
     "StringAdd." + name for name in (
-        "lookup", "inherited", "own_miss", "allow",
+        "room", "lookup", "inherited", "own_miss", "allow",
         "can_put", "property", "previous_property", "fields",
         "four", "resume", "three", "two",
         "raw_iff", "result", "run_iff", "void_post",
@@ -40,7 +40,7 @@ REQUIRED = [
         "verified_iff", "program_iff", "pass_iff", "compare",
         "edge_source", "edge_write", "ordinary_write", "reject_inside",
     )
-]
+] + ["FreshPut." + name for name in ("can_put", "resume", "raw_iff", "commit_iff")]
 
 
 def inventory(write=False):

@@ -58,7 +58,9 @@ theorem StringAdd.fields (v : Objects.Value) :
   rw [StringPut.value,Property.on]
   exact compute_eq r161 (by simp [yes,flag,T.ok]) rfl
 
-theorem StringAdd.four (heap : StringGet.Heap st l o str) (name : key.val = units word)
+theorem StringAdd.four (ready : HeapReplay.Ready st l o c m)
+    (define : slot (record o c m) "object_define_own_prop_" = atom "builtin_define_own_prop_default")
+    (name : key.val = units word)
     (clean : b.val.ok = true) (run : Execution.Derives cfg (.expr st cx expr out))
     (code : expr.val = .node "spec_object_put_4"
       [l.val,l.val,units word,.val v,b.val,getter st.val]) :
@@ -68,7 +70,7 @@ theorem StringAdd.four (heap : StringGet.Heap st l o str) (name : key.val = unit
     exact (Forced.attr_not_missing (a:=F.attributes_accessor_of_1 a)
       (UniqueGet.returned (six (unwrap r848 code).2).2.2.2.2.2).2).elim
   | red_spec_object_put_4_not_accessor_prim _ _ _ prim =>
-    exact (Property.not_primitive heap.layout.ready.pointer prim (six (unwrap r848 code).2).1).elim
+    exact (Property.not_primitive ready.pointer prim (six (unwrap r848 code).2).1).elim
   | red_spec_object_put_4_not_accessor_object _ post _ d _ addr k item fail _ _ edit _ _
       create write cont =>
     obtain ⟨_,ptr,keyEq,xEq,modeEq,reply⟩ := six (unwrap r848 code).2
@@ -78,27 +80,43 @@ theorem StringAdd.four (heap : StringGet.Heap st l o str) (name : key.val = unit
       (keyEq.trans name.symm),create,show item = StringPut.item v from Subtype.ext
         (xEq.trans (StringPut.value v).symm),StringAdd.fields,show fail = b from
           Subtype.ext modeEq] at write
-    exact ⟨edit,(FreshDefine.dispatch heap.layout.ready rfl clean
+    exact ⟨edit,(FreshDefine.dispatch ready define clean
       (by rw [name]; exact text_clean _)).mp write,cont⟩
+
+theorem FreshPut.resume (ready : HeapReplay.Ready st l o c m) (state : StateOK st.val)
+    (methods : Property.Methods st l)
+    (define : slot (record o c m) "object_define_own_prop_" = atom "builtin_define_own_prop_default")
+    (name : key.val = units word) (clean : b.val.ok = true)
+    (top : holds (F.object_method_4 F.object_put__0 st l F.builtin_put_default_0))
+    (can : PutAttempt.Can cfg st cx l key (FreshDefine.original cfg st cx l key) (F.out_ter_2 st F.true_0))
+    (miss : FreshDefine.original cfg st cx l key (DataGet.missing st))
+    (query : Execution.Derives cfg (.spec st cx (F.spec_object_get_prop_2 l key) (DataGet.missing st)))
+    (run : StringAdd.Commit cfg st cx l key v b (FreshDefine.original cfg st cx l key) out) :
+    Execution.Derives cfg (.expr st cx (F.spec_object_put_4 l key (StringPut.item v) b) out) := by
+  obtain ⟨edit,update,next⟩ := run
+  apply (PutAttempt.dispatch state ready.pointer
+    (by rw [name];exact text_clean _) methods (StringPut.clean v) clean).mpr
+  refine ⟨top,_,can,.red_spec_object_put_2_true st st cx _ l key _ b _ _ miss ?_⟩
+  refine .red_spec_object_put_3_not_data st st cx _ l key _ b (Field.access none none false false)
+    _ out F.full_descriptor_undef_0 (.inl rfl) query ?_
+  rw [←(DataGet.empty state.clean).1]
+  exact .red_spec_object_put_4_not_accessor_object st st cx F.full_descriptor_undef_0 l l key
+    (StringPut.item v) b (Field.data v true true true) _ edit out (.inl rfl)
+    (StringAdd.fields v).symm ((FreshDefine.dispatch ready define clean
+      (by rw [name]; exact text_clean _)).mpr update) next
 
 theorem StringAdd.resume (heap : StringGet.Heap st l o str) (name : key.val = units word)
     (clean : b.val.ok = true)
     (run : StringAdd.Through cfg st cx l key v b (FreshDefine.original cfg st cx l key) out) :
     Execution.Derives cfg (.expr st cx (F.spec_object_put_4 l key (StringPut.item v) b) out) := by
-  obtain ⟨top,can,miss,query,edit,update,next⟩ := run
-  apply (PutAttempt.dispatch heap.state heap.layout.ready.pointer
-    (by rw [name];exact text_clean _) (StringPut.methods heap) (StringPut.clean v) clean).mpr
-  refine ⟨top,_,can,.red_spec_object_put_2_true st st cx _ l key _ b _ _ miss ?_⟩
-  refine .red_spec_object_put_3_not_data st st cx _ l key _ b (Field.access none none false false)
-    _ out F.full_descriptor_undef_0 (.inl rfl) ((StringAdd.previous_property heap name).mpr query) ?_
-  rw [←(DataGet.empty heap.state.clean).1]
-  exact .red_spec_object_put_4_not_accessor_object st st cx F.full_descriptor_undef_0 l l key
-    (StringPut.item v) b (Field.data v true true true) _ edit out (.inl rfl)
-    (StringAdd.fields v).symm ((FreshDefine.dispatch heap.layout.ready rfl clean
-      (by rw [name]; exact text_clean _)).mpr update) next
+  obtain ⟨top,can,miss,query,edit⟩ := run
+  exact FreshPut.resume heap.layout.ready heap.state (StringPut.methods heap) rfl
+    name clean top can miss
+    ((StringAdd.previous_property heap name).mpr query) edit
 
 end JsProof.JSCert.Source
 
 #print axioms JsProof.JSCert.Source.StringAdd.fields
 #print axioms JsProof.JSCert.Source.StringAdd.four
+#print axioms JsProof.JSCert.Source.FreshPut.resume
 #print axioms JsProof.JSCert.Source.StringAdd.resume
