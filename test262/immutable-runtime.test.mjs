@@ -43,8 +43,11 @@ test("only the registered immutable cases may opt in to a different factory rost
   assert.equal(ordinaryScript(item),false);
   route(row,profile);
   const inventory={files:new Map([[row.path,row]]),helpers:4,fixtures:0};
-  const proof={path:row.path,profile,sha256:row.sha256,modes:row.modes};
+  const base={path:row.path,profile,sha256:row.sha256,modes:row.modes};
+  const proof={...base,audit:{"Case1.proved":[],"Case1.composed":["propext"]}};
+  assert.throws(()=>coverage(inventory,[{...base,audit:{"Case1.proved":[]}}]));
   const {summary}=coverage(inventory,[proof]);
+  assert.deepEqual(summary.composition.profiles.typedImmutableGate,{files:1,variants:2});
   assert.deepEqual(summary.immutable,
     {node:"v26.15.1",flag:"--js-immutable-arraybuffer",files:1,observations:2});
   assert.equal(summary.temporal.files+summary.upsert.files+summary.iteratorConcat.files,0);
