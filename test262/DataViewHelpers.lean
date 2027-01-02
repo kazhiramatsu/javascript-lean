@@ -30,6 +30,10 @@ theorem evaluated : DataViewHelpers.check program = true := by kernel_rfl
 theorem proved : ∀ strict, DataViewHelpers.Pass VIEW_HELPER strict (script strict raw) :=
   DataViewHelpers.pass_cut bind comment lex parse helper evaluated
 
+theorem composed : ∀ strict, DataViewHelpersComposition.Pass VIEW_HELPER strict (script strict raw) :=
+  fun mode => DataViewHelpersComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -29,6 +29,10 @@ theorem evaluated : DataViewPrimitive.check program = true := by kernel_rfl
 theorem proved : ∀ strict, DataViewPrimitive.Pass strict (script strict raw) :=
   DataViewPrimitive.pass_cut bind comment lex parse evaluated
 
+theorem composed : ∀ strict, DataViewPrimitiveComposition.Pass strict (script strict raw) :=
+  fun mode => DataViewPrimitiveComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

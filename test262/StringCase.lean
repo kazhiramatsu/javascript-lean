@@ -10,6 +10,10 @@ theorem sections : StringCase.Section body := stringCaseProof% "Case0.body"
 theorem proved : ∀ strict, StringCase.Pass strict (script strict raw) :=
   StringCase.pass bind comment sections
 
+theorem composed : ∀ strict, StringCase.CaseFlow.Pass strict (script strict raw) :=
+  fun mode => StringCase.CaseFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

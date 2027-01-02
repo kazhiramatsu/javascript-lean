@@ -20,6 +20,9 @@ import FlowDataViewBrandFile
 import FlowDataViewDirectFile
 import FlowDataViewReflectFile
 import FlowDataViewResizeFile
+import FlowDataViewAccessFile
+import FlowDataViewPrimitiveFile
+import FlowDataViewHelpersFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

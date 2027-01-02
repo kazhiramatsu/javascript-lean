@@ -29,6 +29,10 @@ theorem evaluated : DataViewConversion.check program = true := by kernel_rfl
 theorem proved : ∀ strict, DataViewConversion.Pass ByteConversionValues.source strict (script strict raw) :=
   DataViewConversion.pass_cut ByteConversionValues.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, DataViewConversionComposition.Pass ByteConversionValues.source strict (script strict raw) :=
+  fun mode => DataViewConversionComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

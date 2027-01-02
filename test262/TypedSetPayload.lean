@@ -15,6 +15,10 @@ theorem evaluated : TypedSetPayload.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedSetPayload.Pass strict (script strict raw) :=
   TypedSetPayload.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedSetPayloadComposition.Pass strict (script strict raw) :=
+  fun mode => TypedSetPayloadComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

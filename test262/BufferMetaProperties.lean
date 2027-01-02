@@ -14,6 +14,10 @@ theorem evaluated : BufferMeta.approved true proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, BufferMeta.Verified true strict (script strict raw) :=
   BufferMeta.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, BufferMetaComposition.Verified true strict (script strict raw) :=
+  fun mode => BufferMetaComposition.verified_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

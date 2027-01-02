@@ -30,6 +30,10 @@ theorem evaluated : DataViewAccess.check program = true := by kernel_rfl
 theorem proved : ∀ strict, DataViewAccess.Pass ACCESS_PROPERTIES strict (script strict raw) :=
   DataViewAccess.pass_cut bind comment lex parse helper evaluated
 
+theorem composed : ∀ strict, DataViewAccessComposition.Pass ACCESS_PROPERTIES strict (script strict raw) :=
+  fun mode => DataViewAccessComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

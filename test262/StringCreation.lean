@@ -29,6 +29,10 @@ theorem evaluated : StringCreation.check program = true := by kernel_rfl
 theorem proved : ∀ strict, StringCreation.Pass strict (script strict raw) :=
   fun strict => StringCreation.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, StringCreation.CreationFlow.Pass strict (script strict raw) :=
+  fun mode => StringCreation.CreationFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
