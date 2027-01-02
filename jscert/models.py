@@ -822,7 +822,41 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelAsyncWaitIndex",
          "JModelAsyncWaitIteration",
          "JModelAsyncWaitProduce",
-         "JModelAsyncWaitBoundary")
+         "JModelAsyncWaitBoundary",
+         "JModelCounted",
+         "JModelScannedFile",
+         "JModelPowerTableSetup",
+         "JModelPowerTableTrial",
+         "JModelPowerTableLoops",
+         "JModelPowerTableFile",
+         "JModelArrayJoinConvert",
+         "JModelArrayJoinRoute",
+         "JModelArrayJoinNested",
+         "JModelArrayJoinMethod",
+         "JModelArrayJoinAbort",
+         "JModelArrayJoinCall",
+         "JModelArrayJoinExpression",
+         "JModelArrayJoinStatement",
+         "JModelArrayJoinFile",
+         "JModelComputedLiteral",
+         "JModelComputedKeys",
+         "JModelComputedNumericFile",
+         "JModelComputedHooks",
+         "JModelComputedObserve",
+         "JModelComputedCoerceFile",
+         "JModelIteratorFromApply",
+         "JModelIteratorFromDispatch",
+         "JModelIteratorFromCollect",
+         "JModelIteratorFromDrain",
+         "JModelIteratorFromInput",
+         "JModelIteratorFromTarget",
+         "JModelIteratorFromGetter",
+         "JModelIteratorFromSnapshots",
+         "JModelIteratorFromReturn",
+         "JModelIteratorFromHeritage",
+         "JModelIteratorFromArity",
+         "JModelIteratorFromThrough",
+         "JModelIteratorFromFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1867,6 +1901,30 @@ def mapped(r):
         return "atomic-boundary", NAMESPACE + "AsyncWaitBoundary.file", (
             "expanded worker source, two index conversions per generated slot, full byte history, primitive await resumptions, joined output and a single checked completion"), (
             "one private worker buffer at byte offset 32 with 20 elements, either byte order and an initially active mailbox without a startup counter")
+    if r.judgment == "OperatorTable.Pass":
+        return "power-table", NAMESPACE + "PowerTable.file", (
+            "table setup, indexed reads, bounded loop counter products and exact exponentiation with strict or SameValue assertions"), (
+            "registered primitive-number power tables with immutable bindings during traversal")
+    if r.judgment == "JoinScripts.Pass":
+        return "array-join-nested", NAMESPACE + "ArrayJoinVM.file", (
+            "ordered receiver and argument effects, recursive join and toString, getter and conversion traces, and exception suffixes"), (
+            "registered direct, borrowed and overridden join and toString with the reader's depth, work and numeric printing limits")
+    if r.judgment == "ComputedAsync.Pass":
+        return "computed-literal", NAMESPACE + "ComputedLiteral.file", (
+            "source-preserving function keys with computed preparation and receiver-sensitive probes on the evolving class heap"), (
+            "source-available async arrow spelling and accepted computed member syntax")
+    if r.judgment == "ComputedCoerce.Pass":
+        return "computed-literal", NAMESPACE + "ComputedCoerceFile.file", (
+            "string-hint key conversion before each member update, exact callback count and logs, and ordered class probes"), (
+            "two hook objects with separate conversion and declaration stores in the restricted reader")
+    if r.judgment == "ComputedNumeric.Pass":
+        return "computed-literal", NAMESPACE + "ComputedNumericFile.file", (
+            "numeric key installation, replacement and stable descriptor reads for all permitted shortest spellings"), (
+            "numeric literal fragment with unique property text at each definition and use")
+    if r.judgment == "IteratorFrom.Pass":
+        return "iterator-from", NAMESPACE + "FromClient.file", (
+            "The VM preserves the helper bit and final heap of every accepted Script, including captured methods, iterator identity or wrappers, callback counts, fallback, result identity and getter access logs."), (
+            "IteratorFrom initial realm and closed callback dispatch. Array.from and eager collection use the model budget of 24.")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5190,6 +5248,10 @@ def ledgers(rows, definitions):
                        "resource-stack": "live user disposal callbacks, asynchronous draining of a nonempty list and custom constructor overrides",
                        "array-species-capture": "general arguments use, parameter aliasing, arbitrary bodies and nonstandard constructor return behavior",
                        "atomic-boundary": "the two parties may poll at any time, but the proof supplies a finite completed trace and does not force fairness from an arbitrary host.",
+                       "power-table": "indexed side effects inside loops, mutable arrays visible to the trial or inexact exponentiation",
+                       "array-join-nested": "unbounded or cyclic rendering, user code and conversions beyond the profile",
+                       "computed-literal": "only the supported computed syntax, source-available function text, restricted hooks and numeric witnesses are covered.",
+                       "iterator-from": "iteratorFrom script subsets, fixed helper selection, callback table and bounded collection.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5425,7 +5487,11 @@ def verify_tables(ledger, judgments, names):
             and counts["resource-stack"] == 1
             and counts["array-species-capture"] == 1
             and counts["atomic-boundary"] == 1
-            and counts[""] == 842, "program adapters")
+            and counts["power-table"] == 1
+            and counts["array-join-nested"] == 1
+            and counts["computed-literal"] == 3
+            and counts["iterator-from"] == 2
+            and counts[""] == 835, "program adapters")
     return counts
 
 
