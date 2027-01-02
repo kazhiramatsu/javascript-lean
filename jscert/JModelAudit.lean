@@ -58,6 +58,7 @@ import JModelPropertyChecks
 import JModelCollectionVisits
 import JModelCollectionConstruction
 import JModelLiveCollections
+import JModelKeyedValidation
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -527,3 +528,16 @@ import JModelLiveCollections
 #print axioms JsProof.JSCert.Registered.Files.typed_input_hooks
 #print axioms JsProof.JSCert.Registered.Files.typed_input_big
 #print axioms JsProof.JSCert.Registered.Files.typed_input_width
+#print axioms JsProof.JSCert.Registered.Files.keyed_spelling
+#print axioms JsProof.JSCert.Registered.Files.keyed_valid
+#print axioms JsProof.JSCert.Registered.Files.keyed_valid_nan
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_coercion
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_built
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_identity
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_copy
+#print axioms JsProof.JSCert.Registered.Files.keyed_extras
+#print axioms JsProof.JSCert.Registered.Files.typed_from_edit
+#print axioms JsProof.JSCert.Registered.Files.typed_of_edit
+#print axioms JsProof.JSCert.Registered.Files.typed_from_truncate
+#print axioms JsProof.JSCert.Registered.Files.typed_set_gate
+#print axioms JsProof.JSCert.Registered.Files.typed_set_detach

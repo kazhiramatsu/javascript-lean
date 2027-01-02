@@ -71,7 +71,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelPropertyChecks",
          "JModelCollectionVisits",
          "JModelCollectionConstruction",
-         "JModelLiveCollections")
+         "JModelLiveCollections",
+         "JModelKeyedValidation")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1717,6 +1718,54 @@ def mapped(r):
         return "live-collections", NAMESPACE + "Files.typed_input_width", (
             "numeric width conversion"), (
             "the exact element and resulting heap")
+    if r.judgment == "KeyedValid.Chunks.Pass":
+        return "key-validation", NAMESPACE + "Files.keyed_valid", (
+            "key acceptance trials and grouped spelling"), (
+            "one source tree with all probes and numeric choices")
+    if r.judgment == "KeyedValid.NanInputs.Pass":
+        return "key-validation", NAMESPACE + "Files.keyed_valid_nan", (
+            "NaN keys and generator input"), (
+            "registration, equality and both argument reads")
+    if r.judgment == "KeyedExtras.Pass":
+        return "key-validation", NAMESPACE + "Files.keyed_extras", (
+            "map and set variants"), (
+            "key rejection, allowed host calls and stack state")
+    if r.judgment == "RegExpCoercion.Pass":
+        return "key-validation", NAMESPACE + "Files.reg_exp_coercion", (
+            "conversions in regular expression creation"), (
+            "all conversion hooks and constructor results")
+    if r.judgment == "RegExpBuilt.Pass":
+        return "key-validation", NAMESPACE + "Files.reg_exp_built", (
+            "RegExp construction and source display"), (
+            "shared instance slots and initial index")
+    if r.judgment == "RegExpIdentity.Pass":
+        return "key-validation", NAMESPACE + "Files.reg_exp_identity", (
+            "RegExp instance identity or cloning"), (
+            "the allocated or reused record and rendered fields")
+    if r.judgment == "RegExpCopy.Pass":
+        return "key-validation", NAMESPACE + "Files.reg_exp_copy", (
+            "regular expression cloning and cursor updates"), (
+            "the source record and both indices")
+    if r.judgment == "TypedFromEdit.Pass":
+        return "key-validation", NAMESPACE + "Files.typed_from_edit", (
+            "mapper edits during typed creation"), (
+            "detach and resize effects on subsequent indices")
+    if r.judgment == "TypedOfEdit.Pass":
+        return "key-validation", NAMESPACE + "Files.typed_of_edit", (
+            "element conversion during typed creation"), (
+            "ordered resize operations and final length")
+    if r.judgment == "TypedFromTruncate.Pass":
+        return "key-validation", NAMESPACE + "Files.typed_from_truncate", (
+            "array truncation during typed creation"), (
+            "pre-collected values and final indices")
+    if r.judgment == "TypedSetGate.Pass":
+        return "key-validation", NAMESPACE + "Files.typed_set_gate", (
+            "typed array set preconditions"), (
+            "receiver validation and source access order")
+    if r.judgment == "TypedSetDetach.Pass":
+        return "key-validation", NAMESPACE + "Files.typed_set_detach", (
+            "typed array set with detachment"), (
+            "the exact last access and its completion")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1844,6 +1893,7 @@ def ledgers(rows, definitions):
                        "collection-visits": "Collection traversal and construction observations",
                        "keyed-construction": "Keyed construction, pattern observations and typed factory values",
                        "live-collections": "Grouping, pattern evaluation and typed inputs",
+                       "key-validation": "Key validation, RegExp identity and typed transfer",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1960,7 +2010,8 @@ def verify_tables(ledger, judgments, names):
             and counts["collection-visits"] == 12
             and counts["keyed-construction"] == 13
             and counts["live-collections"] == 15
-            and counts[""] == 1656, "program adapters")
+            and counts["key-validation"] == 15
+            and counts[""] == 1641, "program adapters")
     return counts
 
 
