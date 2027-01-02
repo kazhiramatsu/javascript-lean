@@ -273,15 +273,23 @@ TARGETS = ("FlowSpecs", "Test262NumberSurfaceRealm", "Test262SymbolIdentity", "F
            "FlowForOfAssignFile", "FlowForOfResizeFile", "FlowClassStringSplitProbeFile",
            "FlowClassRegExpKindFile", "FlowClassRegExpBirthFile", "FlowClassRegExpHierarchyFile",
            "FlowTypedTransformFile", "FlowTypedFilterOrderFile", "FlowTypedFilterCutFile",
-           "FlowTypedWithFile", "FlowTypedWithEditFile", "FlowTypedWithResizeFile")
+           "FlowTypedWithFile", "FlowTypedWithEditFile", "FlowTypedWithResizeFile",
+           "FlowForOfUsingFile", "FlowIfChoiceFile", "FlowIfChoiceEvalFile", "FlowTryLoopFile",
+           "FlowTryFinallyFile", "FlowTryFunctionFile", "FlowTryForInFile", "FlowTryCatchFile",
+           "FlowTryReceiverFile", "FlowClassRegExpEscapeFile", "FlowClassRegExpEscapeParts",
+           "FlowClassRegExpEscapeTypeFile", "FlowClassRegExpEscapeLoopFile",
+           "FlowClassRegExpUnicodeErrorFile", "FlowClassStringPairFile", "FlowTypedRelativeFile",
+           "FlowTypedChangeFile", "FlowTypedChangePreservesFile", "FlowTypedChangeKindFile",
+           "FlowTypedChangeLengthFile", "FlowTypedChangeInvalidFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.
 # The current module verifier imports BinaryArithmetic, compared in
-# JModelNumbers. The two pinned interfaces use the same source on both
-# sides of this boundary. The raw sum used by StringExoticKey and the
-# dispatch in CompoundArithmetic have separate Lean equality proofs.
-INTERFACES = ("Test262CompoundArithmetic", "Test262StringExoticKey")
+# JModelNumbers. The pinned interfaces use the same source in both
+# trees. The raw sum for exotic keys and relative-index hooks, and
+# the dispatch in CompoundArithmetic have separate Lean equality proofs.
+INTERFACES = ("Test262CompoundArithmetic", "Test262StringExoticKey",
+              "Test262TypedRelativeState")
 OLD = "545398d05b5b2b7d24865cd9e5f4882333fddfd5bda66a941726e19e91e92754"
 WRAPPER = "23043beebbf849dd12b3ab8b5b37c69cd7967aed70c19be289333a044ee8c13b"
 

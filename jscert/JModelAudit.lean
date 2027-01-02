@@ -72,6 +72,7 @@ import JModelResizeIteration
 import JModelIterationTargets
 import JModelIteratorStages
 import JModelIterationAndEdits
+import JModelIterationAndHandlers
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -747,3 +748,25 @@ import JModelIterationAndEdits
 #print axioms JsProof.JSCert.Registered.Files.typed_with_resize
 #print axioms JsProof.JSCert.Registered.Files.typed_filter_order
 #print axioms JsProof.JSCert.Registered.Files.typed_with_edit
+#print axioms JsProof.JSCert.Registered.Files.for_of_using
+#print axioms JsProof.JSCert.Registered.Files.for_of_using_module
+#print axioms JsProof.JSCert.Registered.Files.try_receiver
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_escape_parts
+#print axioms JsProof.JSCert.Registered.Files.typed_change_invalid
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_escape
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_escape_type
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_escape_loop
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_unicode_error
+#print axioms JsProof.JSCert.Registered.Files.if_choice
+#print axioms JsProof.JSCert.Registered.Files.if_choice_eval
+#print axioms JsProof.JSCert.Registered.Files.try_loop
+#print axioms JsProof.JSCert.Registered.Files.try_finally
+#print axioms JsProof.JSCert.Registered.Files.try_function
+#print axioms JsProof.JSCert.Registered.Files.try_for_in
+#print axioms JsProof.JSCert.Registered.Files.try_catch
+#print axioms JsProof.JSCert.Registered.Files.string_pair
+#print axioms JsProof.JSCert.Registered.Files.typed_relative
+#print axioms JsProof.JSCert.Registered.Files.typed_change
+#print axioms JsProof.JSCert.Registered.Files.typed_change_kind
+#print axioms JsProof.JSCert.Registered.Files.typed_change_length
+#print axioms JsProof.JSCert.Registered.Files.typed_change_preserves

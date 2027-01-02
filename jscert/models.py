@@ -85,7 +85,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelResizeIteration",
          "JModelIterationTargets",
          "JModelIteratorStages",
-         "JModelIterationAndEdits")
+         "JModelIterationAndEdits",
+         "JModelIterationAndHandlers")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2511,6 +2512,94 @@ def mapped(r):
         return "iteration-and-edits", NAMESPACE + "Files.typed_with_resize", (
             "replacement during resizing"), (
             "the length checks, resize and resulting completion")
+    if r.judgment == "ForOf.Using.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.for_of_using", (
+            "resource acquisition in loops"), (
+            "the header, disposal order and pending jobs of the selected script form")
+    if r.judgment == "ForOf.Using.ModulePass":
+        return "iteration-and-handlers", NAMESPACE + "Files.for_of_using_module", (
+            "module resource acquisition"), (
+            "the exact module head, captured values and asynchronous disposal jobs")
+    if r.judgment == "TryReceiver.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.try_receiver", (
+            "sloppy receivers in try statements"), (
+            "the permitted mode and selected call receiver")
+    if r.judgment == "TryLoop.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.try_loop", (
+            "exceptions inside loops"), (
+            "the loop budget and completion after all executed iterations")
+    if r.judgment == "TryFinally.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.try_finally", (
+            "cleanup on control transfer"), (
+            "the finalizer effects and resulting completion")
+    if r.judgment == "TryFunction.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.try_function", (
+            "function bodies with handlers"), (
+            "the caller observations of the selected return or throw")
+    if r.judgment == "TryForIn.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.try_for_in", (
+            "for-in and throw"), (
+            "the observed property order and throw position")
+    if r.judgment == "TryCatch.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.try_catch", (
+            "catch scopes"), (
+            "the environment updates and restoration of the outer scope")
+    if r.judgment == "IfChoice.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.if_choice", (
+            "branch choice"), (
+            "the tested conditions and selected branch effects")
+    if r.judgment == "IfChoiceEval.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.if_choice_eval", (
+            "evaluated branch choice"), (
+            "the scanned body and resulting branch effects")
+    if r.judgment == "RegExpEscapeParts.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.reg_exp_escape_parts", (
+            "segmented RegExp escaping"), (
+            "the joined source and observed escaping calls")
+    if r.judgment == "RegExpEscape.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.reg_exp_escape", (
+            "RegExp escaping"), (
+            "the ordered code points and escape results")
+    if r.judgment == "RegExpEscapeType.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.reg_exp_escape_type", (
+            "RegExp escape type checks"), (
+            "the input type, allocation and exception constructor")
+    if r.judgment == "RegExpEscapeLoop.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.reg_exp_escape_loop", (
+            "RegExp escape iteration"), (
+            "the traversed units or points and each callback")
+    if r.judgment == "RegExpUnicodeError.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.reg_exp_unicode_error", (
+            "Unicode pattern syntax failures"), (
+            "the first exception and its inherited constructor")
+    if r.judgment == "StringPair.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.string_pair", (
+            "paired string comparisons"), (
+            "the input order and strict and loose comparison results")
+    if r.judgment == "TypedRelative.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.typed_relative", (
+            "relative typed array access"), (
+            "the conversion hooks, call count and selected element")
+    if r.judgment == "TypedChange.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.typed_change", (
+            "typed array copies"), (
+            "the method lookup and element observations")
+    if r.judgment == "TypedChangeKind.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.typed_change_kind", (
+            "typed copy constructors"), (
+            "the selected intrinsic and resulting element type")
+    if r.judgment == "TypedChangeLength.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.typed_change_length", (
+            "typed copy lengths"), (
+            "the ordered length reads and construction results")
+    if r.judgment == "TypedChangePreserves.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.typed_change_preserves", (
+            "typed copy storage"), (
+            "the compared source and destination bytes")
+    if r.judgment == "TypedChangeInvalid.Pass":
+        return "iteration-and-handlers", NAMESPACE + "Files.typed_change_invalid", (
+            "invalid copy receivers"), (
+            "the detached or borrowed receiver and resulting throw")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2652,6 +2741,7 @@ def ledgers(rows, definitions):
                        "iteration-target-file": "Loop and callback projections bind the selected mode and source to an ordered execution.",
                        "iterator-stages": "Each iterator client must preserve the selected profile, callback effects and result access order.",
                        "iteration-and-edits": "extension to unregistered iterators, built-ins and user callbacks",
+                       "iteration-and-handlers": "extension to arbitrary control flow, source grammars and callback effects",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2782,7 +2872,8 @@ def verify_tables(ledger, judgments, names):
             and counts["iteration-target-file"] == 11
             and counts["iterator-stages"] == 16
             and counts["iteration-and-edits"] == 22
-            and counts[""] == 1418, "program adapters")
+            and counts["iteration-and-handlers"] == 24
+            and counts[""] == 1394, "program adapters")
     return counts
 
 
