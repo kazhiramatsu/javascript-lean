@@ -1154,7 +1154,48 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelUint8EncodeFile",
          "JModelUint8DecodeEntry",
          "JModelUint8DecodeScan",
-         "JModelUint8DecodeFile")
+         "JModelUint8DecodeFile",
+         "JModelOrderedActions",
+         "JModelConstructMethod",
+         "JModelConstructExpression",
+         "JModelConstructOperands",
+         "JModelConstructHost",
+         "JModelConstructSyntax",
+         "JModelConstructBody",
+         "JModelConstructQuery",
+         "JModelConstructEffects",
+         "JModelConstructFile",
+         "JModelProxyRoute",
+         "JModelProxyEndpoint",
+         "JModelProxyMethod",
+         "JModelProxyQuery",
+         "JModelProxyStationary",
+         "JModelProxyQueryFixed",
+         "JModelProxyQuerySelect",
+         "JModelProxyQueryMethod",
+         "JModelProxyQueryClient",
+         "JModelProxyQueryRows",
+         "JModelProxyVisit",
+         "JModelProxyQueryFile",
+         "JModelIteratorSequence",
+         "JModelIteratorBudgetSetup",
+         "JModelIteratorBudgetCall",
+         "JModelIteratorBudgetInvoke",
+         "JModelIteratorBudgetLoop",
+         "JModelIteratorBudgetFile",
+         "JModelUint8OptionsFile",
+         "JModelUint8FactoryCall",
+         "JModelUint8FactoryFile",
+         "JModelUint8LimitStep",
+         "JModelUint8LimitMemory",
+         "JModelUint8LimitFile",
+         "JModelTypedPredicateJournal",
+         "JModelTypedDirectView",
+         "JModelTypedDirectRows",
+         "JModelTypedDirectFile",
+         "JModelTypedFillConversions",
+         "JModelTypedFillActions",
+         "JModelTypedFillActionsFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2427,6 +2468,42 @@ def mapped(r):
         return "uint8-base64", NAMESPACE + "Uint8DecodeFile.file", (
             "fresh option state and log followed by unitwise capacity-aware decoding, assembly and allocation or prefix updates on success and syntax error"), (
             "authenticated array-helper selection with strict, loose and stop tails and typed views in the codec model")
+    if r.judgment == "DynamicFunction.Pass":
+        return "function-constructor", NAMESPACE + "FunctionMaker.file", (
+            "Parse an outer script, evaluate arguments before conversion, check the host and grammar, then construct, call or inspect the resulting function or exception."), (
+            "Restricted dynamic function expressions and simple non-strict bodies. Source acceptance uses an allowing host.")
+    if r.judgment == "ProxyQuery.Pass":
+        return "proxy-query", NAMESPACE + "QueryView.file", (
+            "budgeted proxy lookup and endpoint VM traces, two- and three-argument traps, original receivers and consecutive paired length and index reads"), (
+            "get and has with direct, child and sibling views, switch or membership handlers and comparison of dense arrays")
+    if r.judgment == "IteratorLimits.Pass":
+        return "iterator-budget", NAMESPACE + "IteratorBudget.file", (
+            "One empty iterator, optional conversion hook, fresh method array and ordered trial traces thread the shared heap and symbol identities through helper calls, conversions, error allocations and result assertions."), (
+            "The source projection uses fixed iterator hooks, method dispatch fuel 4 and the client Get rule. The supplemental checker projection requires original static reads.")
+    if r.judgment == "Uint8Options.Pass":
+        return "uint8-arguments", NAMESPACE + "Uint8OptionsFile.file", (
+            "boxed and poisoned options rejected with unchanged state and two separate getter slots with exact one-call traces and decoded observations"), (
+            "profile with zero coercion counts and one getter for each accepted slot")
+    if r.judgment == "Uint8Factory.Pass":
+        return "uint8-arguments", NAMESPACE + "Uint8FactoryFile.file", (
+            "direct and inherited codec paths, property resolution, separate fresh allocations, prototypes and uncalled subclass constructor"), (
+            "selected static Hex and Base64 methods with the represented subclass and receiver-independent dispatch")
+    if r.judgment == "Uint8Limit.Pass":
+        return "uint8-window", NAMESPACE + "Uint8LimitFile.file", (
+            "ordered calls on a single capacity-limited destination using each returned image as input, including clears, exact prefix stores, read and write reports and address preservation"), (
+            "fixed-length byte destinations in the admitted tables under either endianness, with optional syntax error observations")
+    if r.judgment == "TypedPredicateDetach.Pass":
+        return "typed-direct-view", NAMESPACE + "TypedPredicateJournal.file", (
+            "ordered typed visits with an exact invocation count, detachment on the first call and undefined data on subsequent callbacks"), (
+            "predicate-specific syntax and helper order with the selected mutable factories and modeled callback bounds")
+    if r.judgment == "TypedArrayDirectWrite.Pass":
+        return "typed-direct-view", NAMESPACE + "TypedDirectFile.file", (
+            "prototype path, explicit receiver and value conversion, growth and post-write read, or a BigInt sequence with VM descriptor checks and backing bytes threaded between rows"), (
+            "both source cuts and both byte orders with modeled allocation and resizable-buffer success")
+    if r.judgment == "TypedFillCoerce.Pass":
+        return "typed-fill-lifetime", NAMESPACE + "TypedFillActionsFile.file", (
+            "sample construction and method lookup, coercion hooks on the range VM, distinct type and fresh syntax errors, then observed fill edits across sample resets"), (
+            "nonempty script steps for admitted families and mutable factories, with either byte order")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5789,6 +5866,13 @@ def ledgers(rows, definitions):
                        "iterator-fields": "class and helper clients use their specified hook policies. Lazy.Created leaves the fresh heap open. Require IteratorTrial.replay for that profile, with a two-object contrast at Test262IteratorLazyClass.lean lines 36-40.",
                        "uint8-gate": "only the recorded receiver combinations and getter behaviors are covered. The codec algorithm after successful preparation is separate.",
                        "uint8-base64": "accepted probes cover the selected alphabets, option hooks, lengths and exact script claims. Physical stores are modeled under the view and byte-order hypotheses.",
+                       "function-constructor": "full generated JavaScript grammar, strict or inherited code and additional host policies",
+                       "proxy-query": "general effectful client bodies outside the query grammar",
+                       "iterator-budget": "guarded static lookups in the checker imply the client Get relation. The converse for arbitrary heaps fails at the getter witness IteratorBudget.lookup_gap. Require IteratorBudget.replay with the supplied checker proof.",
+                       "uint8-arguments": "option objects and inheritance are the modeled cases. Receiver independence holds for both factory decoders.",
+                       "uint8-window": "chain steps require the observed reports and images. Engine disagreement on trailing garbage is independent of the proof.",
+                       "typed-direct-view": "direct cases retain their prescribed constructors, receivers and memory assumptions. Callback rows observe each actual invocation.",
+                       "typed-fill-lifetime": "only the options and coercions represented by the supplied sample and offset hooks are interpreted.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -6063,7 +6147,14 @@ def verify_tables(ledger, judgments, names):
             and counts["iterator-fields"] == 2
             and counts["uint8-gate"] == 4
             and counts["uint8-base64"] == 3
-            and counts[""] == 765, "program adapters")
+            and counts["function-constructor"] == 1
+            and counts["proxy-query"] == 2
+            and counts["iterator-budget"] == 1
+            and counts["uint8-arguments"] == 2
+            and counts["uint8-window"] == 1
+            and counts["typed-direct-view"] == 2
+            and counts["typed-fill-lifetime"] == 1
+            and counts[""] == 755, "program adapters")
     return counts
 
 
