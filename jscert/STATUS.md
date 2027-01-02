@@ -104,6 +104,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   resulting state and yields the assigned value. The three heap examples
   agree with the Test262 model, including strict-mode errors. Successful
   writes compose into arbitrarily long finite assignment chains.
+* [A state-changing setter](source-prevent.md) executes
+  `Object.preventExtensions` on the assigned object. The child can still
+  invoke the inherited setter after extensions are disabled. Both models
+  inspect the parent and the child with `isExtensible`.
 
 ## JavaScript programs and Test262
 

@@ -73,7 +73,9 @@ stores the key directly. An arbitrary key may require computed syntax in
 source text. The test log belongs to the model. The JSCert theorems
 recover the receiver and argument from the call derivation, then compare
 the completion and post-state under the concrete heap correspondence.
-The examples leave ordinary properties unchanged. They do not cover
+The examples leave ordinary properties unchanged. A separate
+[state-changing example](source-prevent.md) updates the argument's
+extensibility. They do not cover
 proxy traps, arbitrary user function bodies or parsing a whole script.
 
 The rules job checks [60 declarations](JSourceSetterAudit.lean) against
