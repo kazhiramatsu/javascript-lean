@@ -52,6 +52,7 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelOptionalSearch",
          "JModelViewAccess",
          "JModelIteratorOrder",
+         "JModelSpelled",
          "JModelPropertySamples",
          "JModelCallbackSites",
          "JModelArrayRange",
@@ -1053,7 +1054,55 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelIteratorConsumerChecked",
          "JModelIteratorConsumerRelations",
          "JModelIteratorConsumerOriginal",
-         "JModelIteratorConsumerFile")
+         "JModelIteratorConsumerFile",
+         "JModelIndexedSeries",
+         "JModelClockInput",
+         "JModelClockAllocate",
+         "JModelClockAccess",
+         "JModelClockAction",
+         "JModelClockSeries",
+         "JModelClockFile",
+         "JModelAssignPort",
+         "JModelAssignSelect",
+         "JModelAssignReport",
+         "JModelAssignReceiver",
+         "JModelAssignForward",
+         "JModelAssignMethods",
+         "JModelAssignArrayWrite",
+         "JModelAssignArraySnapshot",
+         "JModelAssignArrayKeys",
+         "JModelAssignArrayShape",
+         "JModelAssignArrayFrame",
+         "JModelAssignArrayRefusal",
+         "JModelAssignArrayIndex",
+         "JModelAssignArrayRange",
+         "JModelAssignArrayInputs",
+         "JModelAssignArrayInvoke",
+         "JModelAssignArrayObserve",
+         "JModelAssignArraySetup",
+         "JModelAssignArrayCommand",
+         "JModelAssignArrayWindow",
+         "JModelAssignArrayFile",
+         "JModelIteratorInputsStart",
+         "JModelIteratorInputsReceive",
+         "JModelIteratorInputsGetter",
+         "JModelIteratorInputsForward",
+         "JModelIteratorInputsInvoke",
+         "JModelIteratorInputsObserve",
+         "JModelIteratorInputsTrace",
+         "JModelIteratorInputsFile",
+         "JModelImmutableUint8Gate",
+         "JModelImmutableUint8File",
+         "JModelImmutableConversionRow",
+         "JModelImmutableConversionMove",
+         "JModelImmutableConversionPair",
+         "JModelImmutableConversionSlice",
+         "JModelImmutableConversionFile",
+         "JModelUint8Suite",
+         "JModelUint8Delivery",
+         "JModelUint8HexScan",
+         "JModelUint8SuiteFile",
+         "JModelUint8HexFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2270,6 +2319,30 @@ def mapped(r):
         return "iterator-consumer", NAMESPACE + "IteratorConsumerVM.file", (
             "fixed realm to final heap, local reference, and symbol supply through class or factory creation, method guard, reduce or map plus next, and expected consuming TypeError"), (
             "Source lexer and attempt parser. The pinned Built class branch omits heap preservation, witnessed by IteratorConsumerVM.Example.legacy and conflict. IteratorConsumerVM.replay recovers exact allocation from the executable checker.")
+    if r.judgment == "DateGetter.Pass":
+        return "clock-read", NAMESPACE + "ClockRead.file", (
+            "Read each row at its clock index, allocate its receiver, invoke the inherited getter and retain every previous date."), (
+            "Getter projections in the pinned zero-offset host with any valid clock stream.")
+    if r.judgment == "ArrayAssignments.Pass":
+        return "assign-array", NAMESPACE + "ArrayTransfer.file", (
+            "array target writes on the actual Object.assign trace, including proxy source keys, target identity, length growth, interrupted shrink and fresh RangeError"), (
+            "direct data-only arrays with numeric lengths, optional fixed-list proxy source and indexed comparisons")
+    if r.judgment == "IteratorInputs.Pass":
+        return "iterator-inputs", NAMESPACE + "IteratorInputVM.file", (
+            "shared local, symbol supply, receiver, argument evaluation, bound receiver and argument order, eager and lazy dispatch, suppressed invocation and suspended frames"), (
+            "Original receiver lookup allows successful getter calls. IteratorInputVM.replay additionally certifies static lookup with an ordered list of completions and final environment.")
+    if r.judgment == "Uint8Immutable.Pass":
+        return "immutable-uint8", NAMESPACE + "ImmutableUint8File.file", (
+            "one transferred view for both payloads, concrete lookup, immutable denial before arbitrary conversion continuations and independently loaded comparison views for each byte order"), (
+            "the immutable proposal for setFromHex and setFromBase64 with nonempty then empty arguments and the pinned helper selector")
+    if r.judgment == "BufferConversions.Pass":
+        return "immutable-conversion", NAMESPACE + "ImmutableConversionFile.file", (
+            "full source spelling, table literal and padded numeric conversions, transfers and all ordered slice boundaries with coercion traces, abrupt failures and independent byte comparisons"), (
+            "registered immutable-buffer tables with at least four rows and the supported valid and rejecting argument families")
+    if r.judgment == "Uint8Hex.Pass":
+        return "uint8-hex", NAMESPACE + "Uint8HexFile.file", (
+            "ordered observations with actual output logs, pairwise hex decoding, bytewise encoding and live prefix stores even on later syntax errors"), (
+            "registered fromHex, setFromHex and toHex clients, including retained prefix and comparison helper variants")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5621,6 +5694,12 @@ def ledgers(rows, definitions):
                        "immutable-copy": "the allocation contract constrains destination bytes only inside its live range. Each scheduled row has fresh independent buffers.",
                        "immutable-window": "the resize, detachment and custom species cases follow these scripts. Arbitrary hooks require their own conversion correspondence.",
                        "iterator-consumer": "class allocation is weak in the pinned relation, see Test262IteratorConsumerSource.lean lines 68-75 and IteratorConsumerVM.Example.conflict. Require the additional exact checker replay for allocation and static-slot guarantees.",
+                       "clock-read": "local time zones beyond the zero-offset model, additional syntax and impure host clocks",
+                       "assign-array": "array subclasses, inherited destinations and length conversion through user code",
+                       "iterator-inputs": "getter-based receiver lookup in the original relation is weaker on arbitrary heaps than the static data-property check. See Test262IteratorInputsInvoke.lean lines 25-48 and IteratorInputVM.Getter.dynamic and no_static.",
+                       "immutable-uint8": "this projection concerns the immutable-buffer proposal. Installation and whether an engine rejects the writes are separate observations.",
+                       "immutable-conversion": "this is an exact spelling judgment with a candidate table and the registered callback and numeric forms. The parser is not a general JavaScript parser.",
+                       "uint8-hex": "profiles authenticate these specific script observations. Syntax failure is an explicit codec result and can expose prior writes.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5884,7 +5963,13 @@ def verify_tables(ledger, judgments, names):
             and counts["immutable-copy"] == 1
             and counts["immutable-window"] == 2
             and counts["iterator-consumer"] == 1
-            and counts[""] == 784, "program adapters")
+            and counts["clock-read"] == 1
+            and counts["assign-array"] == 1
+            and counts["iterator-inputs"] == 1
+            and counts["immutable-uint8"] == 1
+            and counts["immutable-conversion"] == 1
+            and counts["uint8-hex"] == 2
+            and counts[""] == 777, "program adapters")
     return counts
 
 

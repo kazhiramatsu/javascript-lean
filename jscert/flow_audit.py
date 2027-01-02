@@ -50,6 +50,18 @@ def check(audit):
 
 
 TARGETS = ("FlowSpecs",
+           "Test262DateGetter",
+           "FlowClassProxyLayers",
+           "ObjectProxyAssign",
+           "ObjectAssignFrame",
+           "Test262AssignArray",
+           "Test262IteratorInputs",
+           "FlowTypedImmutablePrepare",
+           "FlowTypedImmutableConvert",
+           "Test262Uint8Immutable",
+           "Test262BufferConversions",
+           "Test262Uint8StoreSuite",
+           "Test262Uint8Hex",
            "FlowClassLinearGuard",
            "Test262NumberFormat",
            "FlowClassSeries",
