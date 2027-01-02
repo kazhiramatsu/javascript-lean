@@ -3,9 +3,65 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 33293,
-    "variants": 64477,
+    "files": 33384,
+    "variants": 64657,
     "profiles": {
+      "classicFor": {
+        "files": 21,
+        "variants": 42
+      },
+      "lexicalUpdate": {
+        "files": 3,
+        "variants": 6
+      },
+      "classicForLabel": {
+        "files": 8,
+        "variants": 16
+      },
+      "classicForTrap": {
+        "files": 6,
+        "variants": 12
+      },
+      "classicForDeep": {
+        "files": 2,
+        "variants": 4
+      },
+      "classicForDeepSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "classicForUpdate": {
+        "files": 5,
+        "variants": 10
+      },
+      "regExpItems": {
+        "files": 7,
+        "variants": 14
+      },
+      "regExpCharacterClasses": {
+        "files": 12,
+        "variants": 24
+      },
+      "regExpDelimiter": {
+        "files": 11,
+        "variants": 22
+      },
+      "typedDefineOrdinary": {
+        "files": 6,
+        "variants": 12
+      },
+      "typedDefineNumeric": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedDefineClosed": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedDefineResize": {
+        "files": 2,
+        "variants": 4
+      },
       "withScope": {
         "files": 106,
         "variants": 106

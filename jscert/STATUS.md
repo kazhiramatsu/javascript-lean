@@ -659,6 +659,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Classic loops and descriptor effects](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53243268356) | `15c71b7a` | 91 files and 180 modes across 14 profiles. Every comparison passed, including character class endpoint checks. |
+| [JSCert port with inherited lookup and call conditions](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53239578438) | `9e0eb21e` | Both replay lanes passed, including the inherited lookup paths and the BigInt call policy. |
 | [Dynamic object environments and enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53241749964) | `8ac8b834` | 148 files and 180 modes across 12 profiles, including the two enumeration continuations. All composed judgments and comparisons passed. |
 | [Lexical scope, RegExp and typed properties](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53240531886) | `47fbfc58` | 125 files and 234 modes across 15 profiles. No disagreements. |
 | [Contract refutation and hosted parallel checks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53239592311) | `9e0eb21e` | 43 Rust tests, 1,364 core kernel audit entries and 4,780 Node observations. The 60 Flow fixtures took 342 seconds on four hosted workers. |

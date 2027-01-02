@@ -263,10 +263,24 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **33,293 files** (64,477 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **33,384 files** (64,657 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `classicFor` | 21 | 42 |
+| `lexicalUpdate` | 3 | 6 |
+| `classicForLabel` | 8 | 16 |
+| `classicForTrap` | 6 | 12 |
+| `classicForDeep` | 2 | 4 |
+| `classicForDeepSloppy` | 2 | 2 |
+| `classicForUpdate` | 5 | 10 |
+| `regExpItems` | 7 | 14 |
+| `regExpCharacterClasses` | 12 | 24 |
+| `regExpDelimiter` | 11 | 22 |
+| `typedDefineOrdinary` | 6 | 12 |
+| `typedDefineNumeric` | 2 | 4 |
+| `typedDefineClosed` | 4 | 8 |
+| `typedDefineResize` | 2 | 4 |
 | `withScope` | 106 | 106 |
 | `withScopeTail` | 2 | 2 |
 | `lexicalCapture` | 3 | 6 |
