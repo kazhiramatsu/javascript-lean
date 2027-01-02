@@ -1,7 +1,9 @@
 import FlowResizeCallbackRoster
+import Test262IteratorResizeCallbackStage
 
-/-! Bind the ordered borrowed callback schedule to the same
-lexer, parser and effective source as the conformance judgment. -/
+/-! Use the split source and shared handler declaration from the
+    staged Test262 certificate. The assembled program must execute the
+    ordered borrowed callbacks on the same storage. -/
 set_option Elab.async false
 set_option autoImplicit false
 set_option backward.match.sparseCases false
@@ -21,17 +23,20 @@ def Checked (p : IteratorResizeCallback.Program) :=
 theorem checked_iff : Checked p ↔ Passed p := and_congr Iff.rfl runs_iff
 
 def Pass (strict : Bool) (effective : String) : Prop :=
-  ∃ ts p, LexedWith lexAll strict effective ts ∧ parse ts = some p ∧ Checked p
+  ∃ pre source outer items p, effective = script strict (pre ++ source) ∧
+    headerOK pre = true ∧ IteratorFragments.Spells (Staged.read outer) true items source ∧
+    Staged.assemble items = some p ∧ Checked p
 
 theorem pass_iff {strict : Bool} {effective : String} :
-    Pass strict effective ↔ IteratorResizeCallback.Pass strict effective :=
-  ⟨fun ⟨ts,p,l,r,x⟩ => ⟨ts,p,l,r,checked_iff.mp x⟩,
-    fun ⟨ts,p,l,r,x⟩ => ⟨ts,p,l,r,checked_iff.mpr x⟩⟩
+    Pass strict effective ↔ Staged.Pass strict effective :=
+  ⟨fun ⟨pre,src,h,xs,p,bind,head,spell,parse,ok⟩ =>
+    ⟨pre,src,h,xs,p,bind,head,spell,parse,checked_iff.mp ok⟩,
+    fun ⟨pre,src,h,xs,p,bind,head,spell,parse,ok⟩ =>
+    ⟨pre,src,h,xs,p,bind,head,spell,parse,checked_iff.mpr ok⟩⟩
 
-theorem passBoth {src header body : String} {ts : Tokens}
-    (bind : src = header ++ body) (comment : headerOK header = true)
-    (lex : lexAll body = .ok ts) (read : parse ts = some p)
-    (checked : p.both = true) (mode : Bool) : Pass mode (script mode src) :=
-  pass_iff.mpr (IteratorResizeCallback.passBoth bind comment lex read checked mode)
+theorem passBoth {src pre source : String} (cert : Staged.Certificate source)
+    (bind : src = pre ++ source) (comment : headerOK pre = true)
+    (strict : Bool) : Pass strict (script strict src) :=
+  pass_iff.mpr (Staged.passBoth cert bind comment strict)
 
 end JsProof.Test262.IteratorResizeCallbackComposition
