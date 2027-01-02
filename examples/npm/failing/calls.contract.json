@@ -1,0 +1,19 @@
+{
+  "schema": "js-lean.contract/1",
+  "module": "calls.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "divide",
+      "args": { "x": "bigint" },
+      "pre": ["ne","$x","0n"],
+      "post": { "return": ["truncDiv","42n","$x"] }
+    },
+    {
+      "name": "total",
+      "args": { "x": "bigint" },
+      "pre": true,
+      "post": { "return": ["add","42n",["if",["ne","$x","0n"],["truncDiv","42n","$x"],"0n"]] }
+    }
+  ]
+}

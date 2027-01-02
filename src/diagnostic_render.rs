@@ -682,7 +682,7 @@ fn expression(v: &Value, depth: u8) -> String {
     if let Some(s) = v.as_str() {
         return safe(s.strip_prefix('$').unwrap_or(s));
     }
-    if let Some(items) = v.as_array() {
+    if let Some(items) = v.as_array().map(Vec::as_slice) {
         let nested = |x: &Value| expression(x, depth + 1);
         if let [op, a, b] = items {
             let operand = match op.as_str() {

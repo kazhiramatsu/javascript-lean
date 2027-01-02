@@ -106,6 +106,8 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --jobs 1 --all-targets -- -D warnings
           cargo test --locked --jobs 1 package -- --test-threads=1
+          cargo build --locked --jobs 1
+          node tests/diagnostics.mjs
       - name: Kernel proofs, replay, negative controls and observations
         if: inputs.preview != 'package'
         env:

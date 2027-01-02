@@ -1,0 +1,56 @@
+// Exercise the installed interface on the emitted bytes. The first call
+// succeeds. Only the second call violates the nonzero requirement.
+import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
+import {mkdtempSync, readFileSync, rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+
+const source = "examples/npm/failing/calls.mjs";
+const spec = "examples/npm/failing/calls.contract.json";
+const temp = mkdtempSync(join(tmpdir(), "js-proof-diagnostic-"));
+const dir = join(temp, "evidence");
+const run = (args, status) => {
+  const result = spawnSync("target/debug/js-proof", args, {encoding: "utf8"});
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, status, result.stderr + result.stdout);
+  return result;
+};
+try {
+  const human = run(["artifact", "verify", source, spec, "--human", "--lang", "ja", "--bundle", dir], 1);
+  assert.equal(human.stdout, "");
+  console.log(human.stderr);
+  assert.ok(human.stderr.includes("divide(0n)"));
+  assert.ok(human.stderr.includes(source + ":6:23"));
+  assert.ok(human.stderr.includes(spec + ":9:"));
+  assert.ok(human.stderr.includes("x !== 0n"));
+  assert.ok(human.stderr.includes("事前条件"));
+  assert.ok(!human.stderr.includes("LinkedReplay.lean"));
+  const lines = human.stderr.split("\n");
+  const code = lines.findIndex(s => s.includes("  return divide(1n) + divide(x);"));
+  assert.ok(code > 0);
+  assert.equal(lines[code + 1].indexOf("~"), lines[code].lastIndexOf("divide"));
+  assert.equal(lines[code + 1].match(/~+/)?.[0], "~~~~~~~~~");
+
+  const replay = run(["artifact", "replay", dir, "--source", source, spec, "--json", "--lang", "en"], 1);
+  const checked = JSON.parse(replay.stdout);
+  assert.equal(checked.status, "refuted");
+  const [diagnostic] = checked.diagnostics;
+  assert.equal(diagnostic.kind, "counterexample");
+  assert.equal(diagnostic.primary.file, source);
+  assert.equal(diagnostic.primary.column, 23);
+  assert.equal(diagnostic.related.file, spec);
+  assert.ok(diagnostic.message.includes("divide(0n)"));
+  const range = (file, mark) => readFileSync(file).subarray(mark.offset, mark.endOffset).toString();
+  assert.equal(range(source, diagnostic.primary), "divide(x)");
+  assert.deepEqual(JSON.parse(range(spec, diagnostic.related)), ["ne", "$x", "0n"]);
+  assert.deepEqual(diagnostic.stack, ["calls.mjs::total"]);
+
+  const unknown = run(["artifact", "verify", source, spec, "--budget", "0", "--human", "--lang", "en"], 2);
+  console.log(unknown.stderr);
+  assert.ok(unknown.stderr.includes("budget-exhausted"));
+  assert.ok(unknown.stderr.includes("No counterexample"));
+  assert.ok(!unknown.stderr.includes("violates the argument contract"));
+} finally {
+  rmSync(temp, {recursive:true, force:true});
+}
