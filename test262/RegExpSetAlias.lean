@@ -29,6 +29,10 @@ theorem evaluated : RegExpSetAlias.check program = true := by kernel_rfl
 theorem proved : ∀ strict, RegExpSetAlias.Pass strict (script strict raw) :=
   fun strict => RegExpSetAlias.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, RegExpSetSite.SiteFlow.Aliases strict (script strict raw) :=
+  fun mode => RegExpSetSite.SiteFlow.alias_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

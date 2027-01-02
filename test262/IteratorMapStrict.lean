@@ -14,6 +14,10 @@ theorem evaluated : proposal.2.check true = true := by kernel_rfl
 theorem proved : IteratorMap.Pass true (script true raw) :=
   IteratorMap.pass bind comment lex parse evaluated
 
+theorem composed : IteratorMapComposition.Pass true (script true raw) :=
+  IteratorMapComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

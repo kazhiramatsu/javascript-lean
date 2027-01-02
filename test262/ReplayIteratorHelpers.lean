@@ -33,6 +33,9 @@ import Test262IteratorArguments
 import Test262IteratorTrace
 import Test262IteratorResume
 import Test262IteratorGuard
+import FlowArrayFromCopyFile
+import FlowArrayFromMapFile
+import FlowArrayFromBuildFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

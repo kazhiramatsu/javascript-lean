@@ -27,6 +27,10 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "tryDelete", "tryWith", "errorFamily", "errorFamilyProperty", "errorFamilyConstructor",
+  "regExpDot", "regExpPoint", "regExpCell", "regExpCodePoint", "regExpSetAlias", "regExpLink",
+  "iteratorCopy", "typedSortStable", "iteratorMap", "iteratorMapStrict", "iteratorMapSloppy",
+  "iteratorBuild", "iteratorBuildProperties",
   "tryBindings", "tryScope", "tryScopeEval", "parameterScope", "regExpStatement",
   "regExpTemplate", "trySwitch", "switchMatch", "switchScope", "switchScopeEval", "typedSort",
   "typedSortExplicit", "typedSortValues", "typedReverse", "typedReverseViews",

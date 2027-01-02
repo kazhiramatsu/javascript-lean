@@ -108,6 +108,8 @@ import FlowTrySwitchFile
 import FlowSwitchMatchFile
 import FlowSwitchScopeFile
 import FlowSwitchScopeEvalFile
+import FlowTryDeleteFile
+import FlowTryWithFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
