@@ -542,7 +542,7 @@ impl Options {
             redact(data, self);
         }
     }
-    pub(super) fn human_report(&self, report: &Report) -> String {
+    pub(crate) fn human_report(&self, report: &Report) -> String {
         let mut lines = vec![];
         if let Some(issues) = report.json["diagnostics"].as_array() {
             for d in issues {
