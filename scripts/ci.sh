@@ -261,7 +261,7 @@ check_values_and_descent() {
 
 groups_to_run=(check_driver check_bindings check_metadata_and_json check_values_and_descent)
 # Each test harness and Lean invocation stays single-threaded. The Flow
-# kernel test can feed two separate Lean processes after its shared build.
+# kernel test can feed four separate Lean processes after its shared build.
 check_hosted_group() {
   local group=$1 name
   local -a tests=() options=()

@@ -209,15 +209,16 @@ fn graph_inputs_are_explicit_siblings_and_keep_their_order() -> Result<()> {
     Ok(())
 }
 
-// Each check writes only in its own temporary directory. The two hosted
-// workers read the same sealed model and draw a fresh index for each job.
-// Keep the ordinary test invocation sequential.
+// One private job directory per check. The shared model and its audits
+// are read-only by this point. Only the hosted suite fans out.
+const HOSTED_FIXTURE_WORKERS: usize = 4;
 fn each_fixture<T: Sync>(
     items: &[T],
-    parallel: bool,
+    workers: usize,
     check: impl Fn(&T) -> Result<()> + Sync,
 ) -> Result<()> {
-    if !parallel {
+    let workers = workers.min(items.len());
+    if workers <= 1 {
         return items.iter().try_for_each(check);
     }
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -229,27 +230,29 @@ fn each_fixture<T: Sync>(
         Ok(())
     };
     std::thread::scope(|scope| {
-        let peer = scope.spawn(run);
-        let current = run();
-        let other = peer.join().expect("Flow regression worker panicked");
-        current.and(other)
+        let peers = (1..workers).map(|_| scope.spawn(run)).collect::<Vec<_>>();
+        let mut result = run();
+        for peer in peers {
+            result = result.and(peer.join().expect("Flow regression worker panicked"));
+        }
+        result
     })
 }
 
 #[test]
 fn every_fixture_is_checked_once_and_errors_propagate() -> Result<()> {
     use std::sync::atomic::{AtomicUsize, Ordering};
-    for parallel in [false, true] {
-        for count in [0, 1, 2, 17] {
+    for workers in [1, 2, HOSTED_FIXTURE_WORKERS] {
+        for count in [0, 1, 2, 3, 4, 5, 17] {
             let visits = (0..count).map(|_| AtomicUsize::new(0)).collect::<Vec<_>>();
-            each_fixture(&visits, parallel, |seen| {
+            each_fixture(&visits, workers, |seen| {
                 seen.fetch_add(1, Ordering::Relaxed);
                 Ok(())
             })?;
             assert!(visits.iter().all(|n| n.load(Ordering::Relaxed) == 1));
         }
         for failed in 0..5 {
-            let result = each_fixture(&[0, 1, 2, 3, 4], parallel, |&i| {
+            let result = each_fixture(&[0, 1, 2, 3, 4], workers, |&i| {
                 if failed == i {
                     return Err(Error::new("fixture", "expected failure"));
                 }
@@ -843,9 +846,13 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
             include_str!("../tests/FlowExecutionTests.lean"),
         ),
     ];
-    let parallel = std::env::var("JS_PROOF_PARALLEL").as_deref() == Ok("1");
+    let workers = if std::env::var("JS_PROOF_PARALLEL").as_deref() == Ok("1") {
+        HOSTED_FIXTURE_WORKERS
+    } else {
+        1
+    };
     let start = Instant::now();
-    each_fixture(&fixtures, parallel, |&(name, code)| {
+    each_fixture(&fixtures, workers, |&(name, code)| {
         let begin = Instant::now();
         let input = Snapshot {
             module: "test.mjs".into(),
@@ -862,7 +869,7 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         Ok(())
     })?;
     println!(
-        "Flow fixtures {} in {} ms, model {} ms, parallel {parallel}",
+        "Flow fixtures {} in {} ms, model {} ms, workers {workers}",
         fixtures.len(),
         start.elapsed().as_millis(),
         build.cold_ms
