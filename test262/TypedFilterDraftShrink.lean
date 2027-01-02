@@ -15,6 +15,10 @@ theorem evaluated : TypedFilterCut.verify .draftShrink proposal.2 = true := by k
 theorem proved : ∀ strict, TypedFilterCut.Pass .draftShrink strict (script strict raw) :=
   TypedFilterCut.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedFilterCutComposition.Pass .draftShrink strict (script strict raw) :=
+  fun mode => TypedFilterCutComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

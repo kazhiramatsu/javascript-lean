@@ -1,0 +1,54 @@
+import FlowTypedWithFile
+import FlowTypedWithEditFile
+import FlowTypedWithResizeFile
+
+#print axioms JsProof.Test262.TypedWithComposition.take_iff
+#print axioms JsProof.Test262.TypedWithComposition.one_iff
+#print axioms JsProof.Test262.TypedWithComposition.copy_iff
+#print axioms JsProof.Test262.TypedWithComposition.produced_iff
+#print axioms JsProof.Flow.TypedRanges.arguments_effect
+#print axioms JsProof.Flow.TypedRanges.replacement_effect
+#print axioms JsProof.Flow.TypedRanges.replacement_iff
+#print axioms JsProof.Test262.TypedWithComposition.dispatches
+#print axioms JsProof.Test262.TypedWithComposition.plan_iff
+#print axioms JsProof.Test262.TypedWithComposition.issue_iff
+#print axioms JsProof.Test262.TypedWithComposition.accepted_iff
+#print axioms JsProof.Test262.TypedWithComposition.sequence_iff
+#print axioms JsProof.Test262.TypedWithComposition.trace_append
+#print axioms JsProof.Test262.TypedWithComposition.probed_iff
+#print axioms JsProof.Test262.TypedWithComposition.run_iff
+#print axioms JsProof.Test262.TypedWithComposition.checked_iff
+#print axioms JsProof.Test262.TypedWithComposition.pass_iff
+#print axioms JsProof.Test262.TypedWithComposition.passBoth
+#print axioms JsProof.Test262.TypedReplacementComposition.raw_effect
+#print axioms JsProof.Test262.TypedReplacementComposition.models
+#print axioms JsProof.Test262.TypedWithEditComposition.update_effect
+#print axioms JsProof.Test262.TypedWithEditComposition.hook_effect
+#print axioms JsProof.Test262.TypedWithEditComposition.models
+#print axioms JsProof.Test262.TypedWithEditComposition.selection_iff
+#print axioms JsProof.Test262.TypedWithEditComposition.update_iff
+#print axioms JsProof.Test262.TypedWithEditComposition.run_iff
+#print axioms JsProof.Test262.TypedWithEditComposition.seen_iff
+#print axioms JsProof.Test262.TypedWithEditComposition.checked_iff
+#print axioms JsProof.Test262.TypedWithEditComposition.pass_iff
+#print axioms JsProof.Test262.TypedWithEditComposition.passBoth
+#print axioms JsProof.Test262.TypedWithResizeComposition.view_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.seeded_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.originated_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.changed_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.first_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.interrupted_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.stopped_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.hook_effect
+#print axioms JsProof.Test262.TypedWithResizeComposition.models
+#print axioms JsProof.Test262.TypedWithResizeComposition.port_ok
+#print axioms JsProof.Test262.TypedWithResizeComposition.check_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.selection_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.answer_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.run_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.step_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.called_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.roster_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.checked_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.pass_iff
+#print axioms JsProof.Test262.TypedWithResizeComposition.passBoth

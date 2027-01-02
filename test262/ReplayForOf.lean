@@ -24,6 +24,11 @@ import FlowForOfSuspendFile
 import FlowForOfTypedFile
 import FlowForOfResultFile
 import FlowForOfValuesFile
+import FlowForOfLiveFile
+import FlowForOfArgumentsFile
+import FlowForOfArrayFile
+import FlowForOfAssignFile
+import FlowForOfResizeFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

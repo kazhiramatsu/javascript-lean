@@ -15,6 +15,10 @@ theorem evaluated : TypedTransform.verify .compare proposal.2 = true := by kerne
 theorem proved : ∀ strict, TypedTransform.Pass .compare strict (script strict raw) :=
   TypedTransform.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedTransformComposition.Pass .compare strict (script strict raw) :=
+  fun mode => TypedTransformComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

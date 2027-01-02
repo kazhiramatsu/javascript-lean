@@ -1536,6 +1536,25 @@ test("Retain iterator producers and final done observations", () => {
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("iteration targets, RegExp construction, typed filters and replacements share Flow semantics", () => {
+  const profiles = [
+    "forOfLive", "forOfArguments", "forOfArray", "forOfAssign", "forOfResize",
+    "stringSplitProbe", "regExpKind", "regExpBirth", "regExpHierarchy", "typedTransform",
+    "typedFilterOrder", "typedTransformCompare", "typedFilterDetach", "typedFilterDraftDetach",
+    "typedFilterDraftShrink", "typedWithValues", "typedWithCalls", "typedWithEdit",
+    "typedWithResize", "typedWithExtend", "typedWithShrink", "typedWithDraftShrink",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

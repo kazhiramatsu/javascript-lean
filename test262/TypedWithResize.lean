@@ -15,6 +15,10 @@ theorem evaluated : TypedWithResize.verify .resize proposal.2 = true := by kerne
 theorem proved : ∀ strict, TypedWithResize.Pass .resize strict (script strict raw) :=
   TypedWithResize.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedWithResizeComposition.Pass .resize strict (script strict raw) :=
+  fun mode => TypedWithResizeComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

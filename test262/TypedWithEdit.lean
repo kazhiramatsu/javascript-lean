@@ -15,6 +15,10 @@ theorem evaluated : TypedWithEdit.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedWithEdit.Pass strict (script strict raw) :=
   TypedWithEdit.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedWithEditComposition.Pass strict (script strict raw) :=
+  fun mode => TypedWithEditComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

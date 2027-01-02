@@ -15,6 +15,10 @@ theorem evaluated : TypedTransform.verify .plain proposal.2 = true := by kernel_
 theorem proved : ∀ strict, TypedTransform.Pass .plain strict (script strict raw) :=
   TypedTransform.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedTransformComposition.Pass .plain strict (script strict raw) :=
+  fun mode => TypedTransformComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

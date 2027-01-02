@@ -44,6 +44,7 @@ import Test262RegExpPunctuation
 import Test262RegExpSweep
 import FlowPropertiesFile
 import FlowClassRegExpLineFile
+import FlowClassRegExpBirthFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
