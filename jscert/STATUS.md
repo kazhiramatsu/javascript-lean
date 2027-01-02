@@ -599,6 +599,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Local declarations, string callbacks and typed ranges](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53233816237) | `e4365042` | 263 files and 491 observations. No new disagreement. Includes getter dispatch and receiver-sensitive string operations on the verified profiles. |
+| [Call-depth bounds and recursion](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53230546810) | `e11ab7bb` | Driver, kernel and negative controls passed. The unwind example has exact minimum depth for every nonnegative BigInt argument. |
 | [Annex B contexts, regular expression replacement and resizable transfers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53231513500) | `0e1fe83c` | 307 files and 366 modes. Checks cover captured bindings, RegExp match collection before substitution, and reads from changing backing stores. |
 | [Annex B environments, raw strings and typed transfer inputs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53229722869) | `30d5129f` | 565 files and 642 modes. The script-only checks preserve lexical barriers, eval bindings and the non-strict precondition. String readers track getters. Typed transfers include source coercion and offsets. |
 | [DataView helpers, Unicode case conversion and typed transfers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53227534663) | `6a1f2b24` | 143 files and 286 modes. The new views include descriptor queries after detachment and byte-level outcomes of overlapping transfers. |

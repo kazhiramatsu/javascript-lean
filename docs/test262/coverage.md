@@ -263,10 +263,32 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **32,489 files** (63,078 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **32,752 files** (63,569 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `annexLocal` | 4 | 4 |
+| `annexCollision` | 1 | 1 |
+| `annexRealm` | 1 | 2 |
+| `evalErrors` | 31 | 32 |
+| `evalResult` | 25 | 50 |
+| `regExpCustom` | 12 | 24 |
+| `regExpNamed` | 15 | 30 |
+| `stringExpression` | 12 | 24 |
+| `stringAbrupt` | 12 | 24 |
+| `stringConcat` | 11 | 22 |
+| `stringBorrowed` | 3 | 6 |
+| `stringConcatEffect` | 2 | 4 |
+| `stringGetter` | 12 | 24 |
+| `typedRange` | 28 | 56 |
+| `typedRangeGate` | 24 | 48 |
+| `typedRangeFill` | 10 | 20 |
+| `typedRangeDetach` | 6 | 12 |
+| `typedRangeReturn` | 10 | 20 |
+| `typedWindow` | 16 | 32 |
+| `typedWindowGate` | 16 | 32 |
+| `typedWindowSizes` | 8 | 16 |
+| `typedWindowAlias` | 4 | 8 |
 | `annexScript` | 88 | 88 |
 | `annexGlobal` | 16 | 16 |
 | `annexProperty` | 48 | 48 |

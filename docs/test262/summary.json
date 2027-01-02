@@ -3,9 +3,97 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 32489,
-    "variants": 63078,
+    "files": 32752,
+    "variants": 63569,
     "profiles": {
+      "annexLocal": {
+        "files": 4,
+        "variants": 4
+      },
+      "annexCollision": {
+        "files": 1,
+        "variants": 1
+      },
+      "annexRealm": {
+        "files": 1,
+        "variants": 2
+      },
+      "evalErrors": {
+        "files": 31,
+        "variants": 32
+      },
+      "evalResult": {
+        "files": 25,
+        "variants": 50
+      },
+      "regExpCustom": {
+        "files": 12,
+        "variants": 24
+      },
+      "regExpNamed": {
+        "files": 15,
+        "variants": 30
+      },
+      "stringExpression": {
+        "files": 12,
+        "variants": 24
+      },
+      "stringAbrupt": {
+        "files": 12,
+        "variants": 24
+      },
+      "stringConcat": {
+        "files": 11,
+        "variants": 22
+      },
+      "stringBorrowed": {
+        "files": 3,
+        "variants": 6
+      },
+      "stringConcatEffect": {
+        "files": 2,
+        "variants": 4
+      },
+      "stringGetter": {
+        "files": 12,
+        "variants": 24
+      },
+      "typedRange": {
+        "files": 28,
+        "variants": 56
+      },
+      "typedRangeGate": {
+        "files": 24,
+        "variants": 48
+      },
+      "typedRangeFill": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedRangeDetach": {
+        "files": 6,
+        "variants": 12
+      },
+      "typedRangeReturn": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedWindow": {
+        "files": 16,
+        "variants": 32
+      },
+      "typedWindowGate": {
+        "files": 16,
+        "variants": 32
+      },
+      "typedWindowSizes": {
+        "files": 8,
+        "variants": 16
+      },
+      "typedWindowAlias": {
+        "files": 4,
+        "variants": 8
+      },
       "annexScript": {
         "files": 88,
         "variants": 88
