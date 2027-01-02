@@ -83,6 +83,17 @@ test("placement charges for proof work independently of the lane and diagnostic 
   assert.ok(batchCost({...sample,cases:sample.cases.slice(1)}) < batchCost(sample));
 });
 
+test("a single dense proof can outweigh several ordinary full batches", () => {
+  const cost = (profile, n = 1, lane = "proofs") => batchCost({
+    profile, lane, cases: Array.from({length:n}, () => ({source:"x"})),
+  });
+  assert.ok(cost("regExpFoldMatrix") > cost("regExpArray", 8));
+  assert.ok(cost("regExpDuckApply") > cost("regExpModifier", 8));
+  assert.ok(cost("temporalHalfPoint") > cost("temporalInvalid", 8));
+  assert.ok(cost("iteratorResizeCallback") > cost("iteratorResize"));
+  assert.equal(cost("regExpFoldMatrix"), cost("regExpFoldMatrix", 1, "differences"));
+});
+
 test("long operator placement uses source bytes independently of split hints or mode", () => {
   const cost = (source, lane = "review", extra = {}) =>
     batchCost({ profile: "operatorGroups", cases: [{ source, ...extra }], lane });

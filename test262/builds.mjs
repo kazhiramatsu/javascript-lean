@@ -13,22 +13,35 @@ const stripe = 3200;
 const auditImportWeight = 24;
 const rates = new Map();
 for (const [rate,profiles] of [
-  [0.25, ["blocks","control","functions","regexp","moduleErrors","unicodeSets"]],
-  [0.5, ["assignment","classErrors","iterations","names","numerics","scopes"]],
+  // Runs 53230047930 and 53238002257 expose large tables, nested
+  // callbacks and fold matrices behind very small source counts.
+  // Scale by CPU per common module in each run, subtract the two-unit
+  // batch charge, then round the per-file estimates. In particular,
+  // do not put multiple 100-second reductions on an almost-full worker.
+  [0.25, ["asiFlow", "annexMethods", "callerPolicy", "blocks","control","functions","regexp","moduleErrors","unicodeSets"]],
+  [0.5, ["mathExact", "syncEvalParams", "assignment","classErrors","iterations","names","numerics","scopes"]],
   [0.75, ["bindings","imports","properties","temporalProperty","temporalGetter",
     "stringForm","intrinsicVerify","keyedBrand"]],
-  [1, ["unicodeDeclarations","intrinsicOwn"]],
-  [1.25, ["propertyEscapes","classComputed","constructors","temporalConstructor"]],
+  [1, ["intlProperty", "unicodeDeclarations","intrinsicOwn"]],
+  [1.25, ["temporalInvalid", "propertyEscapes","classComputed","constructors","temporalConstructor"]],
   [1.5, ["arrayCallbackFrames","arraySearch","moduleAwait"]],
   [1.75, ["arrayCallback","write"]],
   [2.5, ["asyncDelegate","binary","asyncForWrite","callbackBranch","asyncGen",
     "binding","asyncBinding","asyncForBinding"]],
-  [3, ["bindingProperties","defaults","methodTraits"]],
+  [3, ["regExpArray", "temporalDelta", "bindingProperties","defaults","methodTraits"]],
   [3.25, ["arrayEdit"]], [3.5, ["argumentMapProperties"]],
-  [4, ["privateGeneratorProperties","classProperties","asyncForbidden"]],
+  [4, ["regExpModifier", "privateGeneratorProperties","classProperties","asyncForbidden"]],
   [4.5, ["asyncSpace","dataViewBytes","fieldProperties","typedArrayResize"]], [4.75, ["asyncElements"]],
-  [5, ["asyncClassAll"]], [6.5, ["withScope"]], [7, ["bigIntWidth"]],
-  [15, ["asyncYieldStar"]], [16, ["longLiteral"]], [38, ["stringCase"]],
+  [5, ["asyncClassAll", "descriptorRecoveryHelper"]], [6.5, ["withScope"]],
+  [7, ["bigIntWidth"]], [9, ["iteratorResizeCallback"]],
+  [12, ["dateAppearance","temporalConstructorInfinity"]],
+  [15, ["asyncYieldStar"]], [16, ["longLiteral"]],
+  [18, ["temporalDurationLimit"]], [20, ["temporalLunarPair"]],
+  [24, ["stringLocaleUnicode","iteratorStable","iteratorStableArray","typedRABLocate"]],
+  [36, ["iteratorLocate"]], [38, ["stringCase"]],
+  [42, ["temporalHalfPoint"]], [60, ["regExpPassage"]],
+  [72, ["regExpEscapeParts"]], [104, ["regExpSubclassCallback","mathSqrt"]],
+  [176, ["regExpDuckApply"]], [232, ["regExpFoldMatrix"]],
 ]) for (const profile of profiles) rates.set(profile,rate);
 
 // Calendar tables often fit in a single case despite dozens of
