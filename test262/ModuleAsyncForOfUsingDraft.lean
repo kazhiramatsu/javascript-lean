@@ -17,6 +17,7 @@ theorem proved : ForOf.Using.ModulePass raw :=
 theorem composed : ForOfUsingComposition.ModulePass raw :=
   ForOfUsingComposition.module_iff.mpr proved
 
-if(template==="AnnexNested"
+end Case0
+#print axioms Case0.proved
 #print axioms Case0.composed
 #eval echo Case0.raw
