@@ -57,8 +57,15 @@ def build_machine(current):
                   if re.fullmatch(r"\w+ [a-f0-9]{64}", line))
     if not {"ObjectRules", "ObjectModel"} <= pinned.keys():
         raise ValueError("missing pinned object model")
-    build.compile_all(current.resolve() / "lean", ("FlowProgress",),
-                      Path("out").resolve(), pinned)
+    src = current.resolve() / "lean"
+    roots = ("FlowProgress",)
+    full, _ = build.graph(src, roots)
+    active, _ = build.graph(src, roots, build.MACHINE_INTERFACES)
+    build.check_syntax(full, active, pinned)
+    for unit in full.keys() - active.keys() - {"Syntax"}:
+        if full[unit] != pinned.get(unit):
+            raise ValueError(f"private machine dependency differs: {unit}")
+    build.compile_all(src, roots, Path("out").resolve(), pinned, build.MACHINE_INTERFACES)
 
 
 def compare(machine, programs):

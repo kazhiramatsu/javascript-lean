@@ -345,7 +345,11 @@ TARGETS = ("FlowSpecs", "Test262NumberSurfaceRealm", "Test262SymbolIdentity", "F
            "FlowGlobalConstructorFile", "FlowClassStringGlobalFile", "FlowClassStringTrimTypesFile",
            "FlowClassStringTrimBoxFile", "FlowClassStringTrimJoinFile",
            "FlowClassStringTrimCallableFile", "FlowClassStringAtFile", "FlowTypedNaNCopyFile",
-           "FlowTypedNaNOriginFile", "FlowTypedNaNCompareFile")
+           "FlowTypedNaNOriginFile", "FlowTypedNaNCompareFile",
+           "FlowGlobalVisibilityFile", "FlowGlobalPrimitiveFile", "FlowGlobalIdentityFile",
+           "FlowClassStringVisitFile", "FlowClassMatcherFile", "FlowTypedImmutableGateFile",
+           "FlowTypedImmutableDescriptorFile", "FlowTypedImmutableDefineFile",
+           "FlowTypedImmutableCreateFile", "FlowTypedImmutableSpeciesFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.
@@ -369,7 +373,8 @@ def check_profile(current, active, pinned):
     if (name in active or pinned.get(name) != OLD or current.get(name) != WRAPPER or
             "NumberArithmetic" not in active):
         raise ValueError("unexpected profile arithmetic boundary")
-    for unit in current.keys() - active.keys() - {name}:
+    modules.check_syntax(current, active, pinned)
+    for unit in current.keys() - active.keys() - {name, "Syntax"}:
         if current[unit] != pinned.get(unit):
             raise ValueError(f"private dependency differs: {unit}")
 
@@ -382,6 +387,8 @@ def build(current):
         raise ValueError("missing pinned model dependencies")
     current_graph, _ = modules.graph(src, TARGETS)
     check_profile(current_graph, dependencies(src), pinned)
+    print("pinned-only Syntax", modules.PINNED_SYNTAX)
+    print("excluded-current-verifier Syntax", modules.VERIFIER_SYNTAX)
     print("pinned-only Test262CompoundNumbers", OLD)
     print("excluded-current-wrapper Test262CompoundNumbers", WRAPPER)
     modules.compile_all(src, TARGETS, Path("out").resolve(), pinned, INTERFACES)

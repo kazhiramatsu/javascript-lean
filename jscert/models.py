@@ -99,7 +99,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelScopedCallsAndCollections",
          "JModelParametersAndConversions",
          "JModelCallersAndSlices",
-         "JModelGlobalsAndNaN")
+         "JModelGlobalsAndNaN",
+         "JModelGlobalsAndImmutable")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -3293,6 +3294,46 @@ def mapped(r):
         return "global-numeric-file", NAMESPACE + "Files.typed_nan_compare", (
             "typed NaN comparisons"), (
             "the typed-array search operation and NaN observations")
+    if r.judgment == "GlobalVisibility.Pass":
+        return "globals-and-immutable-file", NAMESPACE + "Files.global_visibility", (
+            "global visibility"), (
+            "the requested global observations with the selected evaluation mode")
+    if r.judgment == "GlobalPrimitive.Pass":
+        return "globals-and-immutable-file", NAMESPACE + "Files.global_primitive", (
+            "global primitive bindings"), (
+            "the binding operations for each supported hook and initial prototype")
+    if r.judgment == "GlobalIdentity.Pass":
+        return "globals-and-immutable-file", NAMESPACE + "Files.global_identity", (
+            "global object identity"), (
+            "the observed intrinsic references and strictness")
+    if r.judgment == "StringVisit.Pass":
+        return "globals-and-immutable-file", NAMESPACE + "Files.string_visit", (
+            "string receiver visits"), (
+            "the ordered getter calls and receiver state")
+    if r.judgment == "StringMatcher.Pass":
+        return "globals-and-immutable-file", NAMESPACE + "Files.string_matcher", (
+            "string matcher observations"), (
+            "the matcher lookup and the expected probe results")
+    if r.judgment == "TypedImmutableGate.Pass":
+        return "globals-and-immutable-file", NAMESPACE + "Files.typed_immutable_gate", (
+            "immutable array access"), (
+            "the enabled factories and conversion visits")
+    if r.judgment == "TypedImmutableDescriptor.Pass":
+        return "globals-and-immutable-file", NAMESPACE + "Files.typed_immutable_descriptor", (
+            "immutable property descriptors"), (
+            "the indexed descriptor result and the retained elements")
+    if r.judgment == "TypedImmutableDefine.Staged.Pass":
+        return "globals-and-immutable-file", NAMESPACE + "Files.typed_immutable_define", (
+            "immutable element definitions"), (
+            "the grouped definitions and observations after each attempt")
+    if r.judgment == "TypedImmutableCreate.Staged.Pass":
+        return "globals-and-immutable-file", NAMESPACE + "Files.typed_immutable_create", (
+            "immutable array creation"), (
+            "the grouped operations and per-factory visits")
+    if r.judgment == "TypedImmutableSpecies.Pass":
+        return "globals-and-immutable-file", NAMESPACE + "Files.typed_immutable_species", (
+            "immutable species construction"), (
+            "the selected factory and observed creation effects")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -3448,6 +3489,7 @@ def ledgers(rows, definitions):
                        "parameter-conversions": "Register dynamic calls, comparator scheduling, string conversion and resized set sources.",
                        "callers-and-slices": "Expose exact string allocations, typed writes and strict caller observations.",
                        "global-numeric-file": "Reconstruct the admitted mode, global binding effects, receiver conversions and typed NaN observations from source.",
+                       "globals-and-immutable-file": "Supply the same global store, string hooks or immutable array factories to later operations.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3592,7 +3634,8 @@ def verify_tables(ledger, judgments, names):
             and counts["parameter-conversions"] == 9
             and counts["callers-and-slices"] == 12
             and counts["global-numeric-file"] == 15
-            and counts[""] == 1181, "program adapters")
+            and counts["globals-and-immutable-file"] == 15
+            and counts[""] == 1166, "program adapters")
     return counts
 
 

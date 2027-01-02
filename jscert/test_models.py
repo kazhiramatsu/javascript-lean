@@ -54,11 +54,20 @@ class ProfileBoundary(unittest.TestCase):
         self.assertFalse(interfaces - set(build.pinned_targets()))
 
     def test_reviewed_arithmetic_is_private(self):
-        old = {"Test262CompoundNumbers": flow_audit.OLD, "Private": "v1"}
+        old = {"Test262CompoundNumbers": flow_audit.OLD, "Private": "v1",
+               "Syntax": build.PINNED_SYNTAX}
         now = {"Test262CompoundNumbers": flow_audit.WRAPPER, "Private": "v1",
-               "NumberArithmetic": "current"}
+               "Syntax": build.VERIFIER_SYNTAX, "NumberArithmetic": "current"}
         active = {"NumberArithmetic": "current"}
         flow_audit.check_profile(now, active, old)
+        for full, deps, pinned in [
+            (now, {**active, "Syntax": build.VERIFIER_SYNTAX}, old),
+            (now, active, {**old, "Syntax": "changed"}),
+            ({**now, "Syntax": "changed"}, active, old),
+            ({}, {}, old),
+        ]:
+            with self.assertRaisesRegex(ValueError, "syntax boundary"):
+                build.check_syntax(full, deps, pinned)
         with self.assertRaisesRegex(ValueError, "private dependency"):
             flow_audit.check_profile({**now, "Private": "changed"}, active, old)
         for full, deps, pinned in [

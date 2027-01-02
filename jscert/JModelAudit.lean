@@ -86,6 +86,7 @@ import JModelScopedCallsAndCollections
 import JModelParametersAndConversions
 import JModelCallersAndSlices
 import JModelGlobalsAndNaN
+import JModelGlobalsAndImmutable
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -969,3 +970,13 @@ import JModelGlobalsAndNaN
 #print axioms JsProof.JSCert.Registered.Files.typed_nan_copy
 #print axioms JsProof.JSCert.Registered.Files.typed_nan_origin
 #print axioms JsProof.JSCert.Registered.Files.typed_nan_compare
+#print axioms JsProof.JSCert.Registered.Files.global_visibility
+#print axioms JsProof.JSCert.Registered.Files.global_primitive
+#print axioms JsProof.JSCert.Registered.Files.global_identity
+#print axioms JsProof.JSCert.Registered.Files.string_visit
+#print axioms JsProof.JSCert.Registered.Files.string_matcher
+#print axioms JsProof.JSCert.Registered.Files.typed_immutable_define
+#print axioms JsProof.JSCert.Registered.Files.typed_immutable_create
+#print axioms JsProof.JSCert.Registered.Files.typed_immutable_gate
+#print axioms JsProof.JSCert.Registered.Files.typed_immutable_descriptor
+#print axioms JsProof.JSCert.Registered.Files.typed_immutable_species
