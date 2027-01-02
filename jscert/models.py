@@ -76,7 +76,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelConversionSchedule",
          "JModelAnnexAndTransfers",
          "JModelScriptTransfers",
-         "JModelLocalEvaluation")
+         "JModelLocalEvaluation",
+         "JModelPatternsAndEval")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2046,6 +2047,82 @@ def mapped(r):
         return "local-evaluation", NAMESPACE + "Files.typed_window_alias", (
             "aliased typed windows"), (
             "the selected area, visible values and mutations")
+    if r.judgment == "AnnexLocal.Contrast.Diverges":
+        return "patterns-and-eval", NAMESPACE + "Files.annex_nested", (
+            "nested declaration disagreement"), (
+            "both ordinary script evaluation and the divergent binding observation")
+    if r.judgment == "EvalSyntax.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.eval_syntax", (
+            "eval parse failures"), (
+            "inner syntax, skipped effects and the final exception history")
+    if r.judgment == "EvalStrictness.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.eval_strictness", (
+            "direct and indirect eval modes"), (
+            "the selected caller modes and global binding attributes")
+    if r.judgment == "EvalScopes.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.eval_scopes", (
+            "nested eval scopes"), (
+            "the selected modes, reference resolution and restored receiver")
+    if r.judgment == "EvalPreflight.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.eval_preflight", (
+            "eval declaration checks"), (
+            "the selected modes, installation and publication boundary")
+    if r.judgment == "StringPatternSearch.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.string_pattern_search", (
+            "pattern search"), (
+            "receiver conversion and both search positions")
+    if r.judgment == "StringPatternMatch.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.string_pattern_match", (
+            "pattern match observations"), (
+            "the RegExp cut and observed result entries in the pinned profile")
+    if r.judgment == "StringPatternCursor.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.string_pattern_cursor", (
+            "pattern cursor observations"), (
+            "the RegExp cut and the observed cursor reads and writes")
+    if r.judgment == "StringPatternTemplate.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.string_pattern_template", (
+            "replacement templates"), (
+            "construction and substitutions in evaluation order")
+    if r.judgment == "StringPatternCallback.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.string_pattern_callback", (
+            "replacement callbacks"), (
+            "method lookup, callback identity and argument reads")
+    if r.judgment == "TypedJoin.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.typed_join", (
+            "typed array joins"), (
+            "separator conversion and element selection")
+    if r.judgment == "TypedJoinDetach.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.typed_join_detach", (
+            "join with detachment"), (
+            "the store after separator conversion and before visiting elements")
+    if r.judgment == "TypedJoinGrowth.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.typed_join_growth", (
+            "join with resizing"), (
+            "the changed buffer at the start of element visits")
+    if r.judgment == "TypedJoinOnce.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.typed_join_once", (
+            "single separator conversion"), (
+            "the number and timing of separator conversions")
+    if r.judgment == "TypedWindowDiff.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.typed_window_diff", (
+            "typed array display dispatch"), (
+            "join method selection and fallback conversion")
+    if r.judgment == "TypedSliceDetach.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.typed_slice_detach", (
+            "detachment during slice"), (
+            "species effects and the distinction between empty and nonempty copies")
+    if r.judgment == "TypedSubDetach.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.typed_sub_detach", (
+            "subarray detachment"), (
+            "internal view offset and public byte offset after detachment")
+    if r.judgment == "TypedSliceAlias.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.typed_slice_alias", (
+            "aliased slice"), (
+            "forward reads through the bytes written by previous steps")
+    if r.judgment == "TypedSliceCast.Pass":
+        return "patterns-and-eval", NAMESPACE + "Files.typed_slice_cast", (
+            "typed slice conversions"), (
+            "indexed conversions and readback through the destination type")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2178,6 +2255,7 @@ def ledgers(rows, definitions):
                        "annex-and-transfers": "The results cover the admitted Script scopes, string operations and transfer schedules.",
                        "script-transfers": "The observations require the admitted non-strict scopes, RegExp method schedules or resize choices.",
                        "local-evaluation": "Local binding and eval observations, selected string hooks and typed window effects within each parsed profile.",
+                       "patterns-and-eval": "Nested eval modes, pattern and cursor observations, typed joins, aliasing and species-dependent copies.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2299,7 +2377,8 @@ def verify_tables(ledger, judgments, names):
             and counts["annex-and-transfers"] == 18
             and counts["script-transfers"] == 16
             and counts["local-evaluation"] == 23
-            and counts[""] == 1566, "program adapters")
+            and counts["patterns-and-eval"] == 25
+            and counts[""] == 1541, "program adapters")
     return counts
 
 

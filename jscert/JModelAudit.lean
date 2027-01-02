@@ -63,6 +63,7 @@ import JModelConversionSchedule
 import JModelAnnexAndTransfers
 import JModelScriptTransfers
 import JModelLocalEvaluation
+import JModelPatternsAndEval
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -618,3 +619,22 @@ import JModelLocalEvaluation
 #print axioms JsProof.JSCert.Registered.Files.typed_window_gate
 #print axioms JsProof.JSCert.Registered.Files.typed_window_sizes
 #print axioms JsProof.JSCert.Registered.Files.typed_window_alias
+#print axioms JsProof.JSCert.Registered.Files.annex_nested
+#print axioms JsProof.JSCert.Registered.Files.eval_strictness
+#print axioms JsProof.JSCert.Registered.Files.eval_scopes
+#print axioms JsProof.JSCert.Registered.Files.eval_preflight
+#print axioms JsProof.JSCert.Registered.Files.string_pattern_match
+#print axioms JsProof.JSCert.Registered.Files.string_pattern_cursor
+#print axioms JsProof.JSCert.Registered.Files.string_pattern_template
+#print axioms JsProof.JSCert.Registered.Files.string_pattern_callback
+#print axioms JsProof.JSCert.Registered.Files.eval_syntax
+#print axioms JsProof.JSCert.Registered.Files.string_pattern_search
+#print axioms JsProof.JSCert.Registered.Files.typed_join
+#print axioms JsProof.JSCert.Registered.Files.typed_join_detach
+#print axioms JsProof.JSCert.Registered.Files.typed_join_growth
+#print axioms JsProof.JSCert.Registered.Files.typed_join_once
+#print axioms JsProof.JSCert.Registered.Files.typed_window_diff
+#print axioms JsProof.JSCert.Registered.Files.typed_slice_detach
+#print axioms JsProof.JSCert.Registered.Files.typed_sub_detach
+#print axioms JsProof.JSCert.Registered.Files.typed_slice_alias
+#print axioms JsProof.JSCert.Registered.Files.typed_slice_cast
