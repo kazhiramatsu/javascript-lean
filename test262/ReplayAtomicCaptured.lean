@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAtomicCapturedFile
 import Test262AtomicCaptured
 
 set_option Elab.async false

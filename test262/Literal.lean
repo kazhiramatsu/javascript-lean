@@ -13,6 +13,14 @@ theorem evaluated : LiteralScripts.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, LiteralScripts.Pass strict (script strict raw) :=
   LiteralScripts.pass bind comment lex parse (by intro e; cases e) evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w LiteralScripts.lexAll LiteralScripts.parse strict (script strict raw)
+      ArrayLiteralVM.Checked :=
+  fun strict _ w =>
+    (ArrayLiteralVM.file (sys := JsProof.Flow.Linear.machine) (first := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

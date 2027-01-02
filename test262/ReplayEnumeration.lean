@@ -1,4 +1,6 @@
 import ReplayBasis
+import JModelScriptLabelFile
+import JModelScriptBreakFile
 import Test262ExpressionEval
 import Test262StatementTrail
 import Test262VariableFrame

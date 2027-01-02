@@ -27,6 +27,12 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "arrayLiteral", "iteratorObserver", "labelAwait",
+  "labelYield", "labelBreak", "descriptorFlow",
+  "descriptorFlowHelper", "descriptorRecoveryHelper", "uriReject",
+  "atomicCellTyped", "atomicCell", "atomicReject",
+  "atomicRevalidate", "atomicPermit", "atomicCapturedDetach",
+  "atomicCaptured", "atomicViews", "atomicStoreViews",
   "arrayJoin", "operatorTables", "iteratorFrom",
   "iteratorFromArray", "computedAsync", "computedCoerce",
   "computedNumeric",

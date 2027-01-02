@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelDescriptorFile
 import Test262SearchTrace
 import Test262DescriptorFlow
 

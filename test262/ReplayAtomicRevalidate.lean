@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAtomicResizeFile
 import Test262AtomicRevalidate
 
 set_option Elab.async false

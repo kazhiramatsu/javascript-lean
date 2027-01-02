@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAtomicRejectFile
 import Test262AtomicReject
 
 set_option Elab.async false

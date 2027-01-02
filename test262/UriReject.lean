@@ -14,6 +14,11 @@ theorem evaluated : UriReject.approved proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, UriReject.Pass strict (script strict raw) :=
   UriReject.verified bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, UriFailure.Source strict (script strict raw) :=
+  fun strict => UriFailure.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

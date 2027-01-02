@@ -14,6 +14,14 @@ theorem evaluated : AtomicCell.checkAs true proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, AtomicCell.PassAs true strict (script strict raw) :=
   AtomicCell.pass_as bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w AtomicCell.lex AtomicCell.parse strict (script strict raw)
+      (fun p => p.source.sharedStorage = true ∧ ∃ n, AtomicWordFile.Evidence p n) :=
+  fun strict _ w =>
+    (AtomicWordFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

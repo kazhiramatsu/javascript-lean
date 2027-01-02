@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelUriFile
 import Test262UriReject
 
 set_option Elab.async false

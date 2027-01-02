@@ -14,6 +14,12 @@ theorem evaluated : LabelYield.check proposal.2 = true := by kernel_rfl
 theorem proved : LabelYield.Pass false (script false raw) :=
   LabelYield.pass_sloppy bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W : Type) (w : W), Accepted JsProof.Flow.Linear.machine w LabelYield.lex LabelYield.parse
+    false (script false raw) (ScriptLabel.Evidence .yielding) :=
+  fun _ w => ((ScriptLabelFile.yielding JsProof.Flow.Linear.machine w).mp proved).2
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

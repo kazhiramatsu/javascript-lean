@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAtomicStoreFile
 import Test262AtomicStoreViews
 
 set_option Elab.async false

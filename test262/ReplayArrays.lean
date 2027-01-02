@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayLiteralFile
 import Test262Array
 import Test262IsArray
 import Test262Literal

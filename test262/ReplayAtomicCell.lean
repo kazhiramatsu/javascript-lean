@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAtomicWordFile
 import Test262AtomicCell
 
 set_option Elab.async false
