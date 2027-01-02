@@ -12,6 +12,7 @@ import JModelProperties
 import JModelExpressions
 import JModelClassFiles
 import JModelReactions
+import JModelGroupedSource
 import JModelContexts
 import JModelInvocations
 import JModelElementFiles
@@ -447,6 +448,10 @@ import JModelMethodFile
 #print axioms JsProof.JSCert.Registered.Files.async_for_write
 #print axioms JsProof.JSCert.Registered.Files.async_params
 #print axioms JsProof.JSCert.Registered.Files.param_throw
+#print axioms JsProof.JSCert.Registered.Files.decoded
+#print axioms JsProof.JSCert.Registered.Files.decoder_complete
+#print axioms JsProof.JSCert.Registered.Files.fragments_iff
+#print axioms JsProof.JSCert.Registered.Files.grouped_source_iff
 #print axioms JsProof.JSCert.Registered.Files.fresh_identities
 #print axioms JsProof.JSCert.Registered.Files.factory_calls
 #print axioms JsProof.JSCert.Registered.Files.stamp_proxy
@@ -463,9 +468,6 @@ import JModelMethodFile
 #print axioms JsProof.JSCert.Registered.Files.lower_complete
 #print axioms JsProof.JSCert.Registered.Files.generator_read
 #print axioms JsProof.JSCert.Registered.Files.yield_keys
-#print axioms JsProof.JSCert.Registered.Files.decoded
-#print axioms JsProof.JSCert.Registered.Files.decoder_complete
-#print axioms JsProof.JSCert.Registered.Files.fragments_iff
 #print axioms JsProof.JSCert.Registered.Files.calendar_move
 #print axioms JsProof.JSCert.Registered.Files.constructor_return
 #print axioms JsProof.JSCert.Registered.Files.class_binding
@@ -833,7 +835,6 @@ import JModelMethodFile
 #print axioms JsProof.JSCert.Registered.Files.string_code_alias
 #print axioms JsProof.JSCert.Registered.Files.string_code_hooks
 #print axioms JsProof.JSCert.Registered.Files.string_code_getter
-#print axioms JsProof.JSCert.Registered.Files.grouped_source_iff
 #print axioms JsProof.JSCert.Registered.Files.typed_set_offset
 #print axioms JsProof.JSCert.Registered.Files.typed_set_slots
 #print axioms JsProof.JSCert.Registered.Files.typed_set_primitive

@@ -119,32 +119,6 @@ theorem string_code_getter :
   rw [← StringCodeGetter.GetterFlow.pass_iff]
   exact exists_congr (fun a => exists_congr (fun b => accepted_iff.symm))
 
-/-- Execute the same fragment decoder as the calendar program. The
-parser must group its exact output, and reassembling its source must
-reproduce the entire body after removing the authenticated header. -/
-def groupedSource {I P : Type} (sys : Flow.System W Q R) (s : W)
-    (read : String → Option I) (group : List I → Option P)
-    (mode : Bool) (src : String) (observed : P → Prop) : Prop :=
-  ∃ pre body tree, src = script mode (pre ++ body) ∧ headerGrammar pre = true ∧
-    Flow.wp sys (decodeChunks read true tree)
-      (fun result t => t = s ∧ result.2 = body ∧
-        ∃ p, group result.1 = some p ∧ observed p) s
-
-theorem grouped_source_iff {I P : Type} {read : String → Option I} {group : List I → Option P}
-    {observed : P → Prop} :
-    groupedSource sys s read group mode src observed ↔
-      ∃ pre body items p, src = script mode (pre ++ body) ∧ headerOK pre = true ∧
-        IteratorFragments.Spells read true items body ∧ group items = some p ∧ observed p := by
-  constructor
-  · rintro ⟨pre,body,tree,eq,h,⟨items,text⟩,t,ran,_,same,p,parsed,result⟩
-    change text = body at same
-    subst body
-    exact ⟨pre,text,items,p,eq,(headerOK_eq pre).trans h,(decoded ran).1,parsed,result⟩
-  · rintro ⟨pre,body,items,p,eq,h,spell,parsed,result⟩
-    obtain ⟨tree,ran⟩ := decoder_complete (sys := sys) (s := s) spell
-    exact ⟨pre,body,tree,eq,(headerOK_eq pre).symm.trans h,
-      (items,body),s,ran,rfl,rfl,p,parsed,result⟩
-
 theorem typed_set_offset :
     TypedSetOffset.Staged.Pass mode src ↔
       groupedSource sys s TypedSetOffset.read TypedSetOffset.grouped mode src

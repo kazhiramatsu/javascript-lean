@@ -1,4 +1,5 @@
 import JModelFiles
+import JModelGroupedSource
 import FlowClassFreshFile
 import FlowClassFactoryFile
 import FlowClassStampFile
@@ -170,64 +171,6 @@ theorem yield_keys :
 end
 
 open Flow IteratorFragments
-
-inductive Fragments where
-  | atom (raw : String)
-  | join (left right : Fragments)
-
-def decodeChunks {A : Type} (read : String → Option A) (initial : Bool) :
-    Fragments → Plan W Q R (List A × String)
-  | .atom raw =>
-    match read raw with
-    | some stmt => .done ([stmt],IteratorFragments.start initial raw)
-    | none => .blocked "invalid fragment"
-  | .join left right =>
-    (decodeChunks read initial left).bind fun first =>
-    (decodeChunks read false right).bind fun second =>
-    .done (first.1 ++ second.1,concat first.2 second.2)
-
-variable {A : Type} {read : String → Option A} {initial : Bool}
-  {raw : String} {xs : List A} {t : W} {tree : Fragments}
-
-theorem decoded (ran : Runs sys (decodeChunks read initial tree) s (xs,raw) t) :
-    Spells read initial xs raw ∧ t = s := by
-  induction tree generalizing s t initial xs raw with
-  | atom body =>
-    rw [decodeChunks] at ran
-    cases found : read body with
-    | none => rw [found] at ran; cases ran
-    | some stmt =>
-      rw [found] at ran
-      obtain ⟨eq,rfl⟩ := Runs.done_iff.mp ran
-      cases eq
-      exact ⟨.atom _ _ _ found,rfl⟩
-  | join left right a b =>
-    rw [decodeChunks,Runs.bind_iff] at ran
-    obtain ⟨⟨ys,first⟩,u,one,rest⟩ := ran
-    obtain ⟨⟨zs,last⟩,v,two,finish⟩ := Runs.bind_iff.mp rest
-    obtain ⟨spec,rfl⟩ := a one
-    obtain ⟨other,rfl⟩ := b two
-    obtain ⟨eq,rfl⟩ := Runs.done_iff.mp finish
-    cases eq
-    exact ⟨.pair spec other,rfl⟩
-
-theorem decoder_complete (grammar : Spells read initial xs raw) :
-    ∃ tree, Runs sys (decodeChunks read initial tree) s (xs,raw) s := by
-  induction grammar with
-  | atom _ body _ parsed =>
-    refine ⟨.atom body,?_⟩
-    rw [decodeChunks,parsed]
-    exact .done
-  | pair _ _ left right =>
-    obtain ⟨a,first⟩ := left
-    obtain ⟨b,last⟩ := right
-    refine ⟨.join a b,?_⟩
-    rw [decodeChunks]
-    exact first.bind (last.bind .done)
-
-theorem fragments_iff :
-    (∃ tree, Runs sys (decodeChunks read initial tree) s (xs,raw) s) ↔ Spells read initial xs raw :=
-  ⟨fun ⟨_,run⟩ => (decoded run).1,decoder_complete⟩
 
 theorem calendar_move :
     TemporalMove.Staged.Pass mode src ↔
