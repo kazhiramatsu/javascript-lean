@@ -3,9 +3,65 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 35482,
-    "variants": 68594,
+    "files": 35988,
+    "variants": 69603,
     "profiles": {
+      "unicodeDeclarations": {
+        "files": 112,
+        "variants": 224
+      },
+      "classSets": {
+        "files": 108,
+        "variants": 216
+      },
+      "numeral": {
+        "files": 98,
+        "variants": 196
+      },
+      "numeralSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "numeralEval": {
+        "files": 1,
+        "variants": 1
+      },
+      "iteratorTrace": {
+        "files": 51,
+        "variants": 102
+      },
+      "iteratorArguments": {
+        "files": 10,
+        "variants": 20
+      },
+      "iteratorShape": {
+        "files": 31,
+        "variants": 62
+      },
+      "iteratorNested": {
+        "files": 6,
+        "variants": 12
+      },
+      "iteratorGuard": {
+        "files": 40,
+        "variants": 80
+      },
+      "iteratorGuardArray": {
+        "files": 8,
+        "variants": 16
+      },
+      "iteratorAccess": {
+        "files": 19,
+        "variants": 38
+      },
+      "iteratorAccessArray": {
+        "files": 3,
+        "variants": 6
+      },
+      "iteratorResume": {
+        "files": 17,
+        "variants": 34
+      },
       "heritage": {
         "files": 98,
         "variants": 196

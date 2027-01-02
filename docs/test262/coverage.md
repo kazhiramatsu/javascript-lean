@@ -267,10 +267,24 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **35,482 files** (68,594 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **35,988 files** (69,603 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `unicodeDeclarations` | 112 | 224 |
+| `classSets` | 108 | 216 |
+| `numeral` | 98 | 196 |
+| `numeralSloppy` | 2 | 2 |
+| `numeralEval` | 1 | 1 |
+| `iteratorTrace` | 51 | 102 |
+| `iteratorArguments` | 10 | 20 |
+| `iteratorShape` | 31 | 62 |
+| `iteratorNested` | 6 | 12 |
+| `iteratorGuard` | 40 | 80 |
+| `iteratorGuardArray` | 8 | 16 |
+| `iteratorAccess` | 19 | 38 |
+| `iteratorAccessArray` | 3 | 6 |
+| `iteratorResume` | 17 | 34 |
 | `heritage` | 98 | 196 |
 | `iteratorPlan` | 88 | 176 |
 | `iteratorStream` | 65 | 130 |

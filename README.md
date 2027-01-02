@@ -127,7 +127,7 @@ The [full history](docs/test262/coverage.md#history) starts with the [first run]
 
 [![Lean proofs and matching engine results for each outcome](docs/test262/outcomes.svg)](docs/test262/coverage.md#expected-outcomes)
 
-How many of these files also have a [derivation on the shared Flow machine](examples/flow/README.md#test262-script-agreement)? Of the 45,996 credited files past parsing, **35,482** have one. This subset includes module resolution. Each file counts once in overall coverage. [How the overlap is counted](test262/README.md#composed-executions)
+How many of these files also have a [derivation on the shared Flow machine](examples/flow/README.md#test262-script-agreement)? Of the 45,996 credited files past parsing, **35,988** have one. This subset includes module resolution. Each file counts once in overall coverage. [How the overlap is counted](test262/README.md#composed-executions)
 
 [![Proved Test262 files with a second derivation on the Flow machine](docs/test262/composition.svg)](docs/test262/coverage.md#composed-executions)
 
