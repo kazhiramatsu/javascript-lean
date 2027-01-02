@@ -4,6 +4,9 @@
 mod render;
 #[path = "diagnostic_span.rs"]
 mod span;
+#[cfg(test)]
+#[path = "diagnostic_tests.rs"]
+mod tests;
 
 use crate::{Error, Snapshot};
 pub(crate) use render::Options;

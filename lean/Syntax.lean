@@ -25,16 +25,17 @@ def atModule (file : String) (r : Result α) : Result α :=
   | .ok a => .ok a
   | .error d => .error {d with file := some file}
 
-def Diagnostic.inFunction (d : Diagnostic) (name : String) : Diagnostic :=
-  match name.splitOn "::" with
-  | [file,_] => {d with file := some file}
-  | _ => d
-
 -- Use the byte sequence literally. Non-ASCII bytes cannot form tokens.
 def bytes (s : String) := s.toByteArray.data.toList.map (fun b => Char.ofNat b.toNat)
 
 scoped instance (priority := high) : BEq Char := ⟨fun x y => decide (x = y)⟩
 scoped instance (priority := high) : BEq String := ⟨fun x y => decide (x = y)⟩
+
+def Diagnostic.inFunction (d : Diagnostic) (name : String) : Diagnostic :=
+  let cs := bytes name
+  match cs.dropWhile (· != ':') with
+  | ':'::':'::_ => {d with file := some (String.ofList (cs.takeWhile (· != ':')))}
+  | _ => d
 
 def whitespace (c : Char) := c == ' ' || c == '\t' || c == '\n' || c == '\r'
 def digit (c : Char) := '0' ≤ c && c ≤ '9'
