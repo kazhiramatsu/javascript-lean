@@ -14,6 +14,13 @@ theorem evaluated : ArrayLocked.verify (some true) proposal.2 = true := by kerne
 theorem proved : ArrayLocked.Pass (some true) true (script true raw) :=
   ArrayLocked.passOne bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ArrayLocked.lexAll ArrayLocked.parse true (script true raw) (ArrayLockVM.Checked (some true)) :=
+  fun _ w =>
+    ((ArrayLockVM.file (sys := JsProof.Flow.Linear.machine) (s := w)).mp proved).2
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayIndexObserve
 import Test262ArrayPrototypeIndex
 
 set_option Elab.async false

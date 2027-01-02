@@ -45,8 +45,12 @@ theorem executed_iff : Executed sys s jobs v f r ↔ verify f = some r := by
     cases h
     exact ⟨of_decide_eq_true (DynamicArgument.guard_ok format),reads,ran,job,done⟩
 
+def GraphObservation (sys : System W Q R) (s : W) (jobs : System (Pool × V) A B) (v : V) (files : List Modules.File) : Prop :=
+  ∃ f r, files = [f] ∧ Executed sys s jobs v f r
+
 theorem file (sys : System W Q R) (s : W) (jobs : System (Pool × V) A B) (v : V) :
-    DynamicMeta.Pass files ↔ ∃ f r, files = [f] ∧ Executed sys s jobs v f r := by
+    DynamicMeta.Pass files ↔ GraphObservation sys s jobs v files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨f,r,eq,ok,_⟩
     exact ⟨f,r,eq,executed_iff.mpr ok⟩

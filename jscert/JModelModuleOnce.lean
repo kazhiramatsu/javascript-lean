@@ -54,15 +54,21 @@ theorem run_iff : ClientRun sys s k strict files name p w ↔ Execution k strict
     exact ⟨h.sources,h.javascript,h.same,⟨h.once,h.effects⟩,fun a b ids order =>
       OnceDone.complete h.same h.effects order⟩
 
+def ScriptObservation (sys : System W Q R) (s : W) (kind : ScriptKind) (strict : Bool) (files : List Modules.File) : Prop :=
+  ∃ name p w, ClientRun sys s kind.profile strict files name p w ∧
+    DynamicOnce.result kind p = some (.promise 6)
+
 theorem script (sys : System W Q R) (s : W) {kind : ScriptKind} :
-    DynamicOnce.Pass kind strict files ↔
-    ∃ name p w, ClientRun sys s kind.profile strict files name p w ∧
-      DynamicOnce.result kind p = some (.promise 6) := by
+    DynamicOnce.Pass kind strict files ↔ ScriptObservation sys s kind strict files := by
+  unfold ScriptObservation
   simp only [DynamicOnce.Pass,run_iff]
 
+def GraphObservation (sys : System W Q R) (s : W) (files : List Modules.File) : Prop :=
+  ∃ name p w, ClientRun sys s .moduleSelf true files name p w
+
 theorem file (sys : System W Q R) (s : W) :
-    DynamicOnce.ModulePass files ↔
-    ∃ name p w, ClientRun sys s .moduleSelf true files name p w := by
+    DynamicOnce.ModulePass files ↔ GraphObservation sys s files := by
+  unfold GraphObservation
   simp only [DynamicOnce.ModulePass,Verified,run_iff]
 
 theorem observed (h : ClientRun sys s k strict files name p w) (a b : Schedule) :

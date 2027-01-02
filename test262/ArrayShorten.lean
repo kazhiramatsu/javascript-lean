@@ -15,6 +15,13 @@ theorem evaluated : ArrayShorten.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayShorten.Pass strict (script strict raw) :=
   ArrayShorten.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ArrayShorten.lexAll ArrayShorten.parse strict (script strict raw) ShortenMove.Checked :=
+  fun strict _ w =>
+    (ShortenMove.file (sys := JsProof.Flow.Linear.machine) (s := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

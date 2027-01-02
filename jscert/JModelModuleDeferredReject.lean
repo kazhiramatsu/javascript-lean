@@ -60,9 +60,12 @@ theorem failed_iff : Failed sys strict root s v ↔ Rejected strict root s v := 
     exact ⟨first,jobs,t,trace_iff.mpr
       ⟨issued_iff.mpr ⟨h.conversion,by rw [h.specifier]; rfl⟩,ran⟩⟩
 
+def GraphObservation (sys : System Test262.Runtime.Tokens Q R) (strict : Bool) (files : List Modules.File) : Prop :=
+  ∃ root s v, files = [root] ∧ Failed sys strict root s v
+
 theorem file (sys : System Test262.Runtime.Tokens Q R) :
-    DynamicDeferredAbrupt.Pass strict files ↔
-      ∃ root s v, files = [root] ∧ Failed sys strict root s v := by
+    DynamicDeferredAbrupt.Pass strict files ↔ GraphObservation sys strict files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨root,s,v,rfl,h⟩; exact ⟨root,s,v,rfl,failed_iff.mpr h⟩
   · rintro ⟨root,s,v,rfl,h⟩; exact ⟨root,s,v,rfl,failed_iff.mp h⟩

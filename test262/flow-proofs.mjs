@@ -27,6 +27,19 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "asyncClassBare", "dynamicInvoke", "dynamicFresh",
+  "asyncDynamicReuse", "moduleAsyncReuse", "asyncDynamicOnce",
+  "moduleAsyncDynamicOnce", "asyncDynamicOnceScript", "asyncDynamicForAwait",
+  "asyncDynamicForAwaitGenerator", "asyncDynamicYieldPair", "asyncDynamicThis",
+  "moduleAsyncDynamicMeta", "asyncNativeError", "numberRadix",
+  "radixAlphabet", "radixPoison", "asyncInterleaved",
+  "asyncOptionalAwait", "arrayOf", "arrayOfHelper",
+  "arrayLocked", "arrayLockedStrict", "arrayLockedSloppy",
+  "asyncChainAwait", "asyncChainReturn", "arrayHiddenIndex",
+  "arrayPrototypeIndex", "arrayWritableProbe", "asyncPrivateCall",
+  "asyncRelationBrand", "asyncLiteralSuper", "arrayShorten",
+  "async", "dynamicDeferredLeaf", "dynamicDeferredLeafSloppy",
+  "asyncDeferredAbrupt",
   "generatorArityNames", "generatorArity", "generatorCaptured",
   "generatorClosed", "generatorFrozen", "generatorFrozenStrict",
   "generatorFormal", "generatorResource", "asyncGeneratorResource",

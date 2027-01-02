@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncBrandFile
 import Test262AsyncRelationBrand
 
 set_option Elab.async false

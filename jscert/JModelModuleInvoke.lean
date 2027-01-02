@@ -61,9 +61,12 @@ theorem client_iff : Client sys s reader strict root dep ps batch ↔
       (InvokeCall.series_iff strict).mpr ⟨rfl,h.script⟩,
       DynamicActiveComposition.prepared_iff.mpr h.effects.matchFiles⟩
 
+def GraphObservation (sys : System W Q R) (s : W) (reader : System Tokens A B) (strict : Bool) (files : List Modules.File) : Prop :=
+  ∃ root dep ps b, files = [root,dep] ∧ Client sys s reader strict root dep ps b
+
 theorem file (sys : System W Q R) (s : W) (reader : System Tokens A B) :
-    DynamicInvoke.Pass strict files ↔
-    ∃ root dep ps b, files = [root,dep] ∧ Client sys s reader strict root dep ps b := by
+    DynamicInvoke.Pass strict files ↔ GraphObservation sys s reader strict files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨root,dep,ps,b,rfl,h⟩
     exact ⟨root,dep,ps,b,rfl,client_iff.mpr h⟩

@@ -101,8 +101,11 @@ theorem client_iff : Client sys s strict caller dep p m r ↔ Ready strict calle
     rw [yes] at done
     exact ⟨h.source.read,h.request,h.resolved,loaded,first,second,done⟩
 
-theorem file (sys : System W Q R) (s : W) : DynamicThis.Pass strict files ↔
-    ∃ caller dep p m r, files = [caller,dep] ∧ Client sys s strict caller dep p m r := by
+def GraphObservation (sys : System W Q R) (s : W) (strict : Bool) (files : List Modules.File) : Prop :=
+  ∃ caller dep p m r, files = [caller,dep] ∧ Client sys s strict caller dep p m r
+
+theorem file (sys : System W Q R) (s : W) : DynamicThis.Pass strict files ↔ GraphObservation sys s strict files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨caller,dep,p,m,r,rfl,h⟩
     exact ⟨caller,dep,p,m,r,rfl,client_iff.mpr h⟩

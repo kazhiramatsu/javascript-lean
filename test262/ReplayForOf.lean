@@ -1,4 +1,6 @@
 import ReplayBasis
+import JModelAsyncMixFile
+import JModelAsyncChain
 import Test262PromiseSpecSource
 import Test262OptionalLoop
 import Test262UsingOf

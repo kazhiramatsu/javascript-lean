@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelModuleDeferredReject
 import JModelModuleLocal
 import JModelModuleFailure
 import JModelModuleMissing

@@ -27,9 +27,12 @@ theorem evidence_iff : Evidence sys s f strict root a b c p ↔ Completed f stri
     StreamObserve.profile_iff]
   exact ⟨fun ⟨src,g,vm⟩ => ⟨src,g,vm⟩,fun h => ⟨h.source,h.graph,h.observations⟩⟩
 
+def GraphObservation (sys : System W Q R) (s : W) (f : Form) (strict : Bool) (files : List File) : Prop :=
+  ∃ root a b c p, files = [root,a,b,c] ∧ Evidence sys s f strict root a b c p
+
 theorem file (sys : System W Q R) (s : W) (f : Form) (strict : Bool) (files : List File) :
-    DynamicStreams.Pass f strict files ↔
-      ∃ root a b c p, files = [root,a,b,c] ∧ Evidence sys s f strict root a b c p := by
+    DynamicStreams.Pass f strict files ↔ GraphObservation sys s f strict files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨root,a,b,c,p,eq,h⟩; exact ⟨_,_,_,_,_,eq,evidence_iff.mpr h⟩
   · rintro ⟨root,a,b,c,p,eq,h⟩; exact ⟨_,_,_,_,_,eq,evidence_iff.mp h⟩

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncPrivateFile
 import Test262AsyncPrivateCall
 
 set_option Elab.async false

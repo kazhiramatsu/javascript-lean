@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncSuperFile
 import Test262AsyncLiteralSuper
 
 set_option Elab.async false

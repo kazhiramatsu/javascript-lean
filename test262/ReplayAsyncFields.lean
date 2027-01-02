@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncBare
 import Test262AsyncClassBare
 import Test262AsyncClassAll
 import Test262AsyncElements

@@ -217,6 +217,47 @@ test("the generator and async VM receives the original source and preserves queu
   }
 });
 
+test("array constructors, radix effects, async scripts and module streams use complete observations", () => {
+  const profiles = [
+    "asyncClassBare", "dynamicInvoke", "dynamicFresh",
+    "asyncDynamicReuse", "moduleAsyncReuse", "asyncDynamicOnce",
+    "moduleAsyncDynamicOnce", "asyncDynamicOnceScript", "asyncDynamicForAwait",
+    "asyncDynamicForAwaitGenerator", "asyncDynamicYieldPair", "asyncDynamicThis",
+    "moduleAsyncDynamicMeta", "asyncNativeError", "numberRadix",
+    "radixAlphabet", "radixPoison", "asyncInterleaved",
+    "asyncOptionalAwait", "arrayOf", "arrayOfHelper",
+    "arrayLocked", "arrayLockedStrict", "arrayLockedSloppy",
+    "asyncChainAwait", "asyncChainReturn", "arrayHiddenIndex",
+    "arrayPrototypeIndex", "arrayWritableProbe", "asyncPrivateCall",
+    "asyncRelationBrand", "asyncLiteralSuper", "arrayShorten",
+    "async", "dynamicDeferredLeaf", "dynamicDeferredLeafSloppy",
+    "asyncDeferredAbrupt",
+  ];
+  const queued = new Set([
+    "asyncOptionalAwait", "asyncChainAwait", "asyncChainReturn",
+  ]);
+  for (const profile of profiles) {
+    const audit = queued.has(profile)
+      ? { ...source.audit, "Case31.queue": [], "Case31.reactions": ["propext"] }
+      : source.audit;
+    const row = { ...source, profile, audit };
+    if (queued.has(profile)) {
+      assert.equal(queueCoverage([row], []).native.files, 1);
+      for (const key of Object.keys(audit)) {
+        const incomplete = { ...audit };
+        delete incomplete[key];
+        const batch = [{ ...row, audit: incomplete }];
+        assert.throws(() => compositionCoverage(batch, []));
+        assert.throws(() => queueCoverage(batch, []));
+      }
+    }
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

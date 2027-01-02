@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayShortenFile
 import Test262ArrayShorten
 
 set_option backward.match.sparseCases false

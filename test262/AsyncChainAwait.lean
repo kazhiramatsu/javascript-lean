@@ -23,8 +23,15 @@ theorem queue : ∀ strict, PromiseSpec.Source ChainAwait.lex (ChainAwait.parse 
 theorem reactions : ∀ strict, ChainAwait.Interpreted true strict (script strict raw) :=
   fun strict => ChainAwait.interpreted_iff.mpr (proved strict)
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ChainAwait.lex (ChainAwait.parse true) strict (script strict raw) (ChainClient.chain w) :=
+  fun strict _ w =>
+    (ChainClient.awaited (sys := JsProof.Flow.Linear.machine) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #print axioms Case0.queue
 #print axioms Case0.reactions
 #eval echo Case0.raw

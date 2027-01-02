@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncChain
 import Test262ArrowEnvironment
 import Test262ArrowSuper
 import Test262PromiseSpecSource

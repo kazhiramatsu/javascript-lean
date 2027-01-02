@@ -14,6 +14,13 @@ theorem evaluated : AsyncLiteralSuper.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, AsyncLiteralSuper.Pass strict (script strict raw) :=
   AsyncLiteralSuper.pass_both bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w AsyncLiteralSuper.lex AsyncLiteralSuper.parse strict (script strict raw) (fun p => ∀ strict, SuperPrefix.Result w strict p true) :=
+  fun strict _ w =>
+    (SuperPrefix.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

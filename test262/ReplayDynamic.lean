@@ -1,4 +1,11 @@
 import ReplayBasis
+import JModelModuleInvoke
+import JModelModuleReuse
+import JModelModuleOnce
+import JModelModuleStreams
+import JModelModuleThis
+import JModelModuleMeta
+import JModelModuleDeferredLeaf
 import Test262DynamicClock
 import Test262DynamicCovered
 import Test262DynamicUnary

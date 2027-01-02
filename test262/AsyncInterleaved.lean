@@ -14,6 +14,13 @@ theorem evaluated : Interleaved.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, Interleaved.Pass strict (script strict raw) :=
   Interleaved.pass_both bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w Interleaved.lex Interleaved.parse strict (script strict raw) (MixedJobs.Result w) :=
+  fun strict _ w =>
+    (MixedJobs.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncNative
 import Test262AsyncRendering
 import Test262AsyncNative
 import Test262AsyncSourceText

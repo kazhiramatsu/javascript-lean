@@ -15,6 +15,13 @@ theorem evaluated : NumberRadix.Alphabet.check program = true := by kernel_rfl
 theorem proved : ∀ strict, NumberRadix.Alphabet.Pass strict (script strict raw) :=
   NumberRadix.Alphabet.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, RadixFile.AlphabetLoop strict (script strict raw) ∧
+    RadixFile.AlphabetLoopSource strict (script strict raw) :=
+  fun strict => ⟨RadixFile.alphabet.mp (proved strict),
+    RadixFile.alphabet_source (lexedWith _ bind comment lex strict) parse evaluated⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -67,9 +67,12 @@ theorem client_iff : Client sys s strict root dep p ↔ Obtained strict root dep
     exact ⟨source_iff.mpr h.parsed,h.reached,literal_iff.mpr h.ran,
       h.loaded.name,h.loaded.file,h.loaded.supplied,h.loaded.linked,h.assertions⟩
 
+def GraphObservation (sys : System W Q R) (s : W) (strict : Bool) (files : List Modules.File) : Prop :=
+  ∃ root dep p, files = [root,dep] ∧ Client sys s strict root dep p
+
 theorem file (sys : System W Q R) (s : W) :
-    DynamicDeferred.Pass strict files ↔
-      ∃ root dep p, files = [root,dep] ∧ Client sys s strict root dep p := by
+    DynamicDeferred.Pass strict files ↔ GraphObservation sys s strict files := by
+  unfold GraphObservation
   constructor
   · rintro ⟨root,dep,p,rfl,h⟩; exact ⟨root,dep,p,rfl,client_iff.mpr h⟩
   · rintro ⟨root,dep,p,rfl,h⟩; exact ⟨root,dep,p,rfl,client_iff.mp h⟩
