@@ -73,6 +73,7 @@ import JModelIterationTargets
 import JModelIteratorStages
 import JModelIterationAndEdits
 import JModelIterationAndHandlers
+import JModelSelection
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -770,3 +771,18 @@ import JModelIterationAndHandlers
 #print axioms JsProof.JSCert.Registered.Files.typed_change_kind
 #print axioms JsProof.JSCert.Registered.Files.typed_change_length
 #print axioms JsProof.JSCert.Registered.Files.typed_change_preserves
+#print axioms JsProof.JSCert.Registered.Files.try_scope_eval
+#print axioms JsProof.JSCert.Registered.Files.switch_scope_eval
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_statement
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_template
+#print axioms JsProof.JSCert.Registered.Files.typed_sort
+#print axioms JsProof.JSCert.Registered.Files.typed_reverse
+#print axioms JsProof.JSCert.Registered.Files.typed_in_place_length
+#print axioms JsProof.JSCert.Registered.Files.typed_in_place_surface
+#print axioms JsProof.JSCert.Registered.Files.try_bindings
+#print axioms JsProof.JSCert.Registered.Files.try_scope
+#print axioms JsProof.JSCert.Registered.Files.try_switch
+#print axioms JsProof.JSCert.Registered.Files.switch_match
+#print axioms JsProof.JSCert.Registered.Files.switch_scope
+#print axioms JsProof.JSCert.Registered.Files.parameter_scope
+#print axioms JsProof.JSCert.Registered.Files.typed_sort_gate

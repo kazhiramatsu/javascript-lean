@@ -86,7 +86,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelIterationTargets",
          "JModelIteratorStages",
          "JModelIterationAndEdits",
-         "JModelIterationAndHandlers")
+         "JModelIterationAndHandlers",
+         "JModelSelection")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2600,6 +2601,66 @@ def mapped(r):
         return "iteration-and-handlers", NAMESPACE + "Files.typed_change_invalid", (
             "invalid copy receivers"), (
             "the detached or borrowed receiver and resulting throw")
+    if r.judgment == "TryBindings.Pass":
+        return "selection-file", NAMESPACE + "Files.try_bindings", (
+            "catch binding extraction"), (
+            "the source of the thrown value and getter effects on the selected binding")
+    if r.judgment == "TryScope.Pass":
+        return "selection-file", NAMESPACE + "Files.try_scope", (
+            "catch parameters and scope"), (
+            "the binding chain and the observed values after leaving the handler")
+    if r.judgment == "TryScopeEval.Pass":
+        return "selection-file", NAMESPACE + "Files.try_scope_eval", (
+            "direct eval in a handler"), (
+            "the non-strict mode and the effects on the enclosing scope")
+    if r.judgment == "ParameterScope.Pass":
+        return "selection-file", NAMESPACE + "Files.parameter_scope", (
+            "parameter initialization"), (
+            "the retained parameter store and the observations in the function body")
+    if r.judgment == "RegExpStatement.Pass":
+        return "selection-file", NAMESPACE + "Files.reg_exp_statement", (
+            "RegExp statement allocation"), (
+            "the actual receiver and heap at each statement boundary")
+    if r.judgment == "RegExpTemplate.Pass":
+        return "selection-file", NAMESPACE + "Files.reg_exp_template", (
+            "RegExp template execution"), (
+            "the capture array and the indexed iterator trace across batches")
+    if r.judgment == "TrySwitch.Pass":
+        return "selection-file", NAMESPACE + "Files.try_switch", (
+            "exception handling in a switch"), (
+            "the selected clause and completion after the handler")
+    if r.judgment == "SwitchMatch.Pass":
+        return "selection-file", NAMESPACE + "Files.switch_match", (
+            "switch execution"), (
+            "the tested keys and the fall-through suffix")
+    if r.judgment == "SwitchScope.Pass":
+        return "selection-file", NAMESPACE + "Files.switch_scope", (
+            "switch bindings"), (
+            "the environment during each clause and on exit")
+    if r.judgment == "SwitchScopeEval.Pass":
+        return "selection-file", NAMESPACE + "Files.switch_scope_eval", (
+            "direct eval in a switch"), (
+            "the non-strict mode and the inner source and trace")
+    if r.judgment == "TypedSort.Pass":
+        return "selection-file", NAMESPACE + "Files.typed_sort", (
+            "typed array in-place sort"), (
+            "the area, return value and contents of the input after sorting")
+    if r.judgment == "TypedReverse.Pass":
+        return "selection-file", NAMESPACE + "Files.typed_reverse", (
+            "typed array reversal"), (
+            "the receiver and the updated buffer range")
+    if r.judgment == "TypedInPlaceLength.Pass":
+        return "selection-file", NAMESPACE + "Files.typed_in_place_length", (
+            "typed array length access"), (
+            "the length-read counter, descriptor frames and selected aliases")
+    if r.judgment == "TypedInPlaceSurface.Pass":
+        return "selection-file", NAMESPACE + "Files.typed_in_place_surface", (
+            "typed array property checks"), (
+            "the primitive receiver or property observation for the selected method")
+    if r.judgment == "TypedSortGate.Pass":
+        return "selection-file", NAMESPACE + "Files.typed_sort_gate", (
+            "typed array sort validation"), (
+            "the first invalid or throwing comparator and its effects")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2742,6 +2803,7 @@ def ledgers(rows, definitions):
                        "iterator-stages": "Each iterator client must preserve the selected profile, callback effects and result access order.",
                        "iteration-and-edits": "extension to unregistered iterators, built-ins and user callbacks",
                        "iteration-and-handlers": "extension to arbitrary control flow, source grammars and callback effects",
+                       "selection-file": "registered extraction, clause and indexed update cases",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2873,7 +2935,8 @@ def verify_tables(ledger, judgments, names):
             and counts["iterator-stages"] == 16
             and counts["iteration-and-edits"] == 22
             and counts["iteration-and-handlers"] == 24
-            and counts[""] == 1394, "program adapters")
+            and counts["selection-file"] == 20
+            and counts[""] == 1374, "program adapters")
     return counts
 
 
