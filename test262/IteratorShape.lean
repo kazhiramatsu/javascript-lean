@@ -15,6 +15,11 @@ theorem evaluated : proposal.2.both = true := by kernel_rfl
 theorem proved : ∀ strict, IteratorShape.Pass strict (script strict raw) :=
   IteratorShape.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, IteratorShapeScript.Script strict (script strict raw) :=
+  fun strict => IteratorShapeScript.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

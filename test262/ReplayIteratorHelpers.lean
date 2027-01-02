@@ -1,4 +1,11 @@
 import ReplayBasis
+import JModelIteratorTraceScript
+import JModelIteratorArgumentsScript
+import JModelIteratorShapeScript
+import JModelIteratorNestedScript
+import JModelIteratorGuardScript
+import JModelIteratorAccessScript
+import JModelIteratorResumeScript
 import Test262IteratorScope
 import Test262IteratorAsyncMeta
 import Test262IteratorMembers

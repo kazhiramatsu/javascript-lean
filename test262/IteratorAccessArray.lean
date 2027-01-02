@@ -15,6 +15,11 @@ theorem evaluated : proposal.2.helpers = true := by kernel_rfl
 theorem proved : ∀ strict, IteratorAccess.Pass true strict (script strict raw) :=
   IteratorAccess.passBoth (helpers := true) bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, IteratorAccessScript.Script true strict (script strict raw) :=
+  fun strict => IteratorAccessScript.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
