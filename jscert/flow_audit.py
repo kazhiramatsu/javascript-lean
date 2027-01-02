@@ -50,6 +50,10 @@ def check(audit):
 
 
 TARGETS = ("FlowSpecs",
+           "Test262ResourceStack",
+           "Test262SpeciesCapture",
+           "Test262AtomicViewsRealize",
+           "Test262AsyncAtomicBoundary",
            "FlowClassSpeciesEditStep",
            "Test262SpeciesProbe",
            "Test262AsyncAtomicFast",

@@ -801,7 +801,28 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelIteratorBoxConvert",
          "JModelIteratorBoxProbe",
          "JModelIteratorBoxFlat",
-         "JModelIteratorBoxFile")
+         "JModelIteratorBoxFile",
+         "JModelResourceArgument",
+         "JModelResourceCall",
+         "JModelResourcePhase",
+         "JModelResourceExpression",
+         "JModelResourceCommand",
+         "JModelResourceStart",
+         "JModelResourceFile",
+         "JModelArrayCaptureEntry",
+         "JModelArrayCaptureCtor",
+         "JModelArrayCaptureMethods",
+         "JModelArrayCapturePrepare",
+         "JModelArrayCaptureCall",
+         "JModelArrayCaptureArguments",
+         "JModelArrayCaptureHistory",
+         "JModelArrayCaptureFile",
+         "JModelAsyncWaitBytes",
+         "JModelAsyncWaitFields",
+         "JModelAsyncWaitIndex",
+         "JModelAsyncWaitIteration",
+         "JModelAsyncWaitProduce",
+         "JModelAsyncWaitBoundary")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1834,6 +1855,18 @@ def mapped(r):
         return "iterator-box", NAMESPACE + "IteratorBoxing.file", (
             "Accepted Script and mode preserve final heap across iterator boxing, mapper rejection, collection and getter probes."), (
             "IteratorBox initial realm, bounded helper and collection models, explicit strictness mode. The from branch parses a generator declaration never called there.")
+    if r.judgment == "ResourceStack.Pass":
+        return "resource-stack", NAMESPACE + "Disposable.file", (
+            "global declarations, method lookup, arguments, registration, move and immediate disposal with assertion effects"), (
+            "the registered two stack families and no unsupported disposal callback")
+    if r.judgment == "SpeciesCaptures.Pass":
+        return "array-species-capture", NAMESPACE + "SpeciesCaptureVM.file", (
+            "receiver and arguments allocation, outer bindings, array method invocation and matching the observed count to one recorded constructor call"), (
+            "registered zero-formal constructors, visible length and index zero, and optional distinct outer result")
+    if r.judgment == "AsyncAtomicBoundary.Pass":
+        return "atomic-boundary", NAMESPACE + "AsyncWaitBoundary.file", (
+            "expanded worker source, two index conversions per generated slot, full byte history, primitive await resumptions, joined output and a single checked completion"), (
+            "one private worker buffer at byte offset 32 with 20 elements, either byte order and an initially active mailbox without a startup counter")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5154,6 +5187,9 @@ def ledgers(rows, definitions):
                        "array-species-probe": "other intrinsic aliases, custom constructor capability tests and arbitrary species calls",
                        "atomic-reports": "assumed host progress for a concrete schedule is distinct from the existence of a finite completion. No deadline on wall-clock time and no simultaneous competing waits are inferred.",
                        "iterator-box": "constrained IteratorBox Script grammar, fixed realm and callbacks, model budgets for iteration and flattening.",
+                       "resource-stack": "live user disposal callbacks, asynchronous draining of a nonempty list and custom constructor overrides",
+                       "array-species-capture": "general arguments use, parameter aliasing, arbitrary bodies and nonstandard constructor return behavior",
+                       "atomic-boundary": "the two parties may poll at any time, but the proof supplies a finite completed trace and does not force fairness from an arbitrary host.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5386,7 +5422,10 @@ def verify_tables(ledger, judgments, names):
             and counts["array-species-probe"] == 1
             and counts["atomic-reports"] == 2
             and counts["iterator-box"] == 1
-            and counts[""] == 845, "program adapters")
+            and counts["resource-stack"] == 1
+            and counts["array-species-capture"] == 1
+            and counts["atomic-boundary"] == 1
+            and counts[""] == 842, "program adapters")
     return counts
 
 
