@@ -42,6 +42,11 @@ inductive Stage where
   | spec_call_global_eval_1
   | spec_call_global_eval_2
   | spec_call_global_eval_3
+  | spec_binding_inst_formal_params
+  | spec_binding_inst_formal_params_1
+  | spec_binding_inst_formal_params_2
+  | spec_binding_inst_formal_params_3
+  | spec_binding_inst_formal_params_4
 
 def stage : String → Stage
   | "spec_env_record_create_mutable_binding" => .spec_env_record_create_mutable_binding
@@ -74,6 +79,11 @@ def stage : String → Stage
   | "spec_call_global_eval_1" => .spec_call_global_eval_1
   | "spec_call_global_eval_2" => .spec_call_global_eval_2
   | "spec_call_global_eval_3" => .spec_call_global_eval_3
+  | "spec_binding_inst_formal_params" => .spec_binding_inst_formal_params
+  | "spec_binding_inst_formal_params_1" => .spec_binding_inst_formal_params_1
+  | "spec_binding_inst_formal_params_2" => .spec_binding_inst_formal_params_2
+  | "spec_binding_inst_formal_params_3" => .spec_binding_inst_formal_params_3
+  | "spec_binding_inst_formal_params_4" => .spec_binding_inst_formal_params_4
   | _ => .other
 
 inductive Step (cfg : Input) : Stage → Judgment → Prop where
@@ -202,6 +212,30 @@ inductive Step (cfg : Input) : Stage → Judgment → Prop where
   | red_spec_entering_eval_code_2 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_state) (v3 : E .t_ext_expr) (v4 : E .t_out) :
       Execution.Derives cfg (.expr v2 v1 v3 v4) →
       Step cfg .spec_entering_eval_code_2 (.expr v0 v1 (F.spec_entering_eval_code_2_2 (F.out_void_1 v2) v3) v4)
+  | red_spec_binding_inst_formal_params_empty (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_value)) (v3 : E .t_env_loc) (v4 : E .t_bool) :
+      Step cfg .spec_binding_inst_formal_params (.expr v0 v1 (F.spec_binding_inst_formal_params_4 v2 v3 (F.nil_0) v4) (F.out_void_1 v0))
+  | red_spec_binding_inst_formal_params_non_empty (v0 : E .t_value) (v1 : E (.seq .t_value)) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E (.seq .t_value)) (v5 : E .t_env_loc) (v6 : E .t_string) (v7 : E (.seq .t_string)) (v8 : E .t_bool) (v9 : E .t_out) (v10 : E .t_out) :
+      (((v4 = (F.nil_0)) ∧ ((v0 = (F.undef_0)) ∧ (v1 = (F.nil_0)))) ∨ (v4 = (F.sym47 v0 v1))) →
+      Execution.Derives cfg (.expr v2 v3 (F.spec_env_record_has_binding_2 v5 v6) v9) →
+      Execution.Derives cfg (.expr v2 v3 (F.spec_binding_inst_formal_params_1_7 v1 v5 v6 v7 v8 v0 v9) v10) →
+      Step cfg .spec_binding_inst_formal_params (.expr v2 v3 (F.spec_binding_inst_formal_params_4 v4 v5 (F.sym47 v6 v7) v8) v10)
+  | red_spec_binding_inst_formal_params_1_not_declared (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_value)) (v4 : E .t_env_loc) (v5 : E .t_string) (v6 : E (.seq .t_string)) (v7 : E .t_bool) (v8 : E .t_value) (v9 : E .t_out) (v10 : E .t_out) :
+      Execution.Derives cfg (.expr v1 v2 (F.spec_env_record_create_mutable_binding_3 v4 v5 (F.None_0)) v10) →
+      Execution.Derives cfg (.expr v1 v2 (F.spec_binding_inst_formal_params_2_7 v3 v4 v5 v6 v7 v8 v10) v9) →
+      Step cfg .spec_binding_inst_formal_params_1 (.expr v0 v2 (F.spec_binding_inst_formal_params_1_7 v3 v4 v5 v6 v7 v8 (F.out_ter_2 v1 (F.false_0))) v9)
+  | red_spec_binding_inst_formal_params_2 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_value)) (v4 : E .t_env_loc) (v5 : E .t_string) (v6 : E (.seq .t_string)) (v7 : E .t_bool) (v8 : E .t_value) (v9 : E .t_out) :
+      Execution.Derives cfg (.expr v1 v2 (F.spec_binding_inst_formal_params_3_6 v3 v4 v5 v6 v7 v8) v9) →
+      Step cfg .spec_binding_inst_formal_params_2 (.expr v0 v2 (F.spec_binding_inst_formal_params_2_7 v3 v4 v5 v6 v7 v8 (F.out_void_1 v1)) v9)
+  | red_spec_binding_inst_formal_params_1_declared (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_value)) (v4 : E .t_env_loc) (v5 : E .t_string) (v6 : E (.seq .t_string)) (v7 : E .t_bool) (v8 : E .t_value) (v9 : E .t_out) :
+      Execution.Derives cfg (.expr v1 v2 (F.spec_binding_inst_formal_params_3_6 v3 v4 v5 v6 v7 v8) v9) →
+      Step cfg .spec_binding_inst_formal_params_1 (.expr v0 v2 (F.spec_binding_inst_formal_params_1_7 v3 v4 v5 v6 v7 v8 (F.out_ter_2 v1 (F.true_0))) v9)
+  | red_spec_binding_inst_formal_params_3 (v0 : E .t_out) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_value)) (v4 : E .t_env_loc) (v5 : E .t_string) (v6 : E (.seq .t_string)) (v7 : E .t_bool) (v8 : E .t_value) (v9 : E .t_out) :
+      Execution.Derives cfg (.expr v1 v2 (F.spec_env_record_set_mutable_binding_4 v4 v5 v8 v7) v0) →
+      Execution.Derives cfg (.expr v1 v2 (F.spec_binding_inst_formal_params_4_5 v3 v4 v6 v7 v0) v9) →
+      Step cfg .spec_binding_inst_formal_params_3 (.expr v1 v2 (F.spec_binding_inst_formal_params_3_6 v3 v4 v5 v6 v7 v8) v9)
+  | red_spec_binding_inst_formal_params_4 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_value)) (v4 : E .t_env_loc) (v5 : E (.seq .t_string)) (v6 : E .t_bool) (v7 : E .t_out) :
+      Execution.Derives cfg (.expr v1 v2 (F.spec_binding_inst_formal_params_4 v3 v4 v5 v6) v7) →
+      Step cfg .spec_binding_inst_formal_params_4 (.expr v0 v2 (F.spec_binding_inst_formal_params_4_5 v3 v4 v5 v6 (F.out_void_1 v1)) v7)
   | red_spec_binding_inst_var_decls_1_true (v0 : E .t_env_loc) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_string) (v5 : E (.seq .t_string)) (v6 : E .t_bool) (v7 : E .t_bool) (v8 : E .t_out) :
       Execution.Derives cfg (.expr v2 v3 (F.spec_binding_inst_var_decls_4 v0 v5 v6 v7) v8) →
       Step cfg .spec_binding_inst_var_decls_1 (.expr v1 v3 (F.spec_binding_inst_var_decls_1_6 v0 v4 v5 v6 v7 (F.out_ter_2 v2 (F.true_0))) v8)
@@ -560,6 +594,59 @@ theorem family18 {cfg : Input} {g xs k args} (rule : Execution.Family18 cfg g xs
   | red_spec_entering_func_code_3  =>
     exact project (b := "spec_entering_func_code_3") [_, _, _, _, _, _] r692 rfl code .omitted
 
+theorem family19 {cfg : Input} {g xs k args} (rule : Execution.Family19 cfg g xs)
+    (children : ∀ x ∈ xs, Execution.Derives cfg x) (code : payload g = .node k args) :
+    Step cfg (stage k) g := by
+  cases rule with
+  | red_spec_entering_func_code_4  =>
+    exact project (b := "spec_entering_func_code_4") [_, _] r693 rfl code .omitted
+  | red_spec_binding_inst_formal_params_empty v0 v1 v2 v3 v4 =>
+    exact project (b := "spec_binding_inst_formal_params") [_, _, _, _] r524 rfl code (.red_spec_binding_inst_formal_params_empty v0 v1 v2 v3 v4)
+  | red_spec_binding_inst_formal_params_non_empty v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 h0 =>
+    exact project (b := "spec_binding_inst_formal_params") [_, _, _, _] r524 rfl code (.red_spec_binding_inst_formal_params_non_empty v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 h0 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_binding_inst_formal_params_1_not_declared v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 =>
+    exact project (b := "spec_binding_inst_formal_params_1") [_, _, _, _, _, _, _] r525 rfl code (.red_spec_binding_inst_formal_params_1_not_declared v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_binding_inst_formal_params_2 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 =>
+    exact project (b := "spec_binding_inst_formal_params_2") [_, _, _, _, _, _, _] r526 rfl code (.red_spec_binding_inst_formal_params_2 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 (children _ (.head _)))
+  | red_spec_binding_inst_formal_params_1_declared v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 =>
+    exact project (b := "spec_binding_inst_formal_params_1") [_, _, _, _, _, _, _] r525 rfl code (.red_spec_binding_inst_formal_params_1_declared v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 (children _ (.head _)))
+  | red_spec_binding_inst_formal_params_3 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 =>
+    exact project (b := "spec_binding_inst_formal_params_3") [_, _, _, _, _, _] r527 rfl code (.red_spec_binding_inst_formal_params_3 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_binding_inst_formal_params_4 v0 v1 v2 v3 v4 v5 v6 v7 =>
+    exact project (b := "spec_binding_inst_formal_params_4") [_, _, _, _, _] r528 rfl code (.red_spec_binding_inst_formal_params_4 v0 v1 v2 v3 v4 v5 v6 v7 (children _ (.head _)))
+  | red_spec_binding_inst_function_decls_nil  =>
+    exact project (b := "spec_binding_inst_function_decls") [_, _, _, _] r529 rfl code .omitted
+  | red_spec_binding_inst_function_decls_cons  =>
+    exact project (b := "spec_binding_inst_function_decls") [_, _, _, _] r529 rfl code .omitted
+  | red_spec_binding_inst_function_decls_1  =>
+    exact project (b := "spec_binding_inst_function_decls_1") [_, _, _, _, _, _] r530 rfl code .omitted
+  | red_spec_binding_inst_function_decls_2_false  =>
+    exact project (b := "spec_binding_inst_function_decls_2") [_, _, _, _, _, _, _] r531 rfl code .omitted
+  | red_spec_binding_inst_function_decls_2_true_global  =>
+    exact project (b := "spec_binding_inst_function_decls_2") [_, _, _, _, _, _, _] r531 rfl code .omitted
+  | red_spec_binding_inst_function_decls_3_true  =>
+    exact project (b := "spec_binding_inst_function_decls_3") [_, _, _, _, _, _] r532 rfl code .omitted
+  | red_spec_binding_inst_function_decls_4  =>
+    exact project (b := "spec_binding_inst_function_decls_4") [_, _, _, _, _, _, _] r534 rfl code .omitted
+  | red_spec_binding_inst_function_decls_3_false  =>
+    exact project (b := "spec_binding_inst_function_decls_3") [_, _, _, _, _, _] r532 rfl code .omitted
+  | red_spec_binding_inst_function_decls_3a_type_error  =>
+    exact project (b := "spec_binding_inst_function_decls_3a") [_, _, _, _, _, _] r533 rfl code .omitted
+  | red_spec_binding_inst_function_decls_3a_no_error  =>
+    exact project (b := "spec_binding_inst_function_decls_3a") [_, _, _, _, _, _] r533 rfl code .omitted
+  | red_spec_binding_inst_function_decls_2_true  =>
+    exact project (b := "spec_binding_inst_function_decls_2") [_, _, _, _, _, _, _] r531 rfl code .omitted
+  | red_spec_binding_inst_function_decls_5  =>
+    exact project (b := "spec_binding_inst_function_decls_5") [_, _, _, _, _, _] r535 rfl code .omitted
+  | red_spec_binding_inst_function_decls_6  =>
+    exact project (b := "spec_binding_inst_function_decls_6") [_, _, _, _, _] r536 rfl code .omitted
+  | red_spec_binding_inst_arg_obj  =>
+    exact project (b := "spec_binding_inst_arg_obj") [_, _, _, _, _] r521 rfl code .omitted
+  | red_spec_binding_inst_arg_obj_1_strict  =>
+    exact project (b := "spec_binding_inst_arg_obj_1") [_, _, _] r522 rfl code .omitted
+  | red_spec_binding_inst_arg_obj_2  =>
+    exact project (b := "spec_binding_inst_arg_obj_2") [_, _, _] r523 rfl code .omitted
+
 theorem family20 {cfg : Input} {g xs k args} (rule : Execution.Family20 cfg g xs)
     (children : ∀ x ∈ xs, Execution.Derives cfg x) (code : payload g = .node k args) :
     Step cfg (stage k) g := by
@@ -825,7 +912,7 @@ theorem family38 {cfg : Input} {g xs k args} (rule : Execution.Family38 cfg g xs
   | red_spec_call_array_proto_join_vtsfj_2_undef_null  =>
     exact project (b := "spec_call_array_proto_join_vtsfj_2") [_, _] r565 rfl code .omitted
 
-def covered := [5, 10, 11, 17, 18, 20, 23, 24, 37, 38]
+def covered := [5, 10, 11, 17, 18, 19, 20, 23, 24, 37, 38]
 
 theorem select {cfg g k args} (d : Execution.Derives cfg g) (code : payload g = .node k args)
     (nonempty : k ≠ "") (ok : (candidates k).all covered.contains = true)
@@ -837,12 +924,13 @@ theorem select {cfg g k args} (d : Execution.Derives cfg g) (code : payload g = 
     rw [code] at mem
     have allowed : i ∈ covered := List.contains_iff_mem.mp (List.all_eq_true.mp ok i mem)
     simp only [covered,List.mem_cons,List.not_mem_nil,or_false] at allowed
-    rcases allowed with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases allowed with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact family05 act children code quiet
     · exact family10 act children code
     · exact family11 act children code
     · exact family17 act children code
     · exact family18 act children code
+    · exact family19 act children code
     · exact family20 act children code
     · exact family23 act children code
     · exact family24 act children code

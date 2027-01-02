@@ -131,6 +131,9 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Formal parameter instantiation](source-formal.md) derives the
+  missing or first argument, creates a mutable nondeletable cell or
+  reuses an existing cell, and supplies the body with its exact store.
 * [Comparing functions with a writable parameter](source-mutable.md)
   decides return equivalence for arbitrary sequences of Boolean writes
   and reset loops. Unequal programs have a separating call with an

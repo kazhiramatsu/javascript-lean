@@ -1,0 +1,29 @@
+import JSourceFormalProgram
+
+#print axioms JsProof.JSCert.Source.Formal.none
+#print axioms JsProof.JSCert.Source.Formal.created
+#print axioms JsProof.JSCert.Source.Formal.create
+#print axioms JsProof.JSCert.Source.Formal.empty
+#print axioms JsProof.JSCert.Source.Formal.end_write
+#print axioms JsProof.JSCert.Source.Formal.Write.force
+#print axioms JsProof.JSCert.Source.Formal.Write.run
+#print axioms JsProof.JSCert.Source.Formal.Setup.resume
+#print axioms JsProof.JSCert.Source.Formal.true_bit
+#print axioms JsProof.JSCert.Source.Formal.Setup.choose
+#print axioms JsProof.JSCert.Source.Formal.Setup.run
+#print axioms JsProof.JSCert.Source.Formal.Supplies.first
+#print axioms JsProof.JSCert.Source.Formal.Setup.force
+#print axioms JsProof.JSCert.Source.Formal.Values.later
+#print axioms JsProof.JSCert.Source.Formal.Values.input
+#print axioms JsProof.JSCert.Source.Formal.actual
+#print axioms JsProof.JSCert.Source.Formal.Values.list
+#print axioms JsProof.JSCert.Source.Formal.Values.supplies
+#print axioms JsProof.JSCert.Source.Formal.Setup.bind
+#print axioms JsProof.JSCert.Source.Formal.fresh
+#print axioms JsProof.JSCert.Source.Formal.existing
+#print axioms JsProof.JSCert.Source.Formal.entry
+#print axioms JsProof.JSCert.Source.Formal.frame
+#print axioms JsProof.JSCert.Source.Formal.complete
+#print axioms JsProof.JSCert.Source.Formal.initial
+#print axioms JsProof.JSCert.Source.Formal.no_args
+#print axioms JsProof.JSCert.Source.Formal.two_numbers

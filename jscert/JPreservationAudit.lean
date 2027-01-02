@@ -2169,6 +2169,7 @@ import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family11
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family17
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family18
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family19
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family20
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family23
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family24
@@ -2205,6 +2206,11 @@ import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_global_eval_1
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_global_eval_2
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_global_eval_3
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_formal_params
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_formal_params_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_formal_params_2
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_formal_params_3
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_formal_params_4
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Response.iff
 #print axioms JsProof.JSCert.Typed.Invariant.Local.returns
 #print axioms JsProof.JSCert.Typed.Invariant.Local.test_eq

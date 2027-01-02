@@ -192,3 +192,5 @@ import source_for_input
 source_for_input.check(audit)
 import source_mutable
 source_mutable.check(audit)
+import source_formal
+source_formal.check(audit)

@@ -159,4 +159,29 @@ theorem at_spec_call_global_eval_3 {cfg g args} (d : Execution.Derives cfg g)
     (quiet : ¬ Bypass (.node "spec_call_global_eval_3" args)) : Step cfg .spec_call_global_eval_3 g :=
   select d code (by decide) (by decide +kernel) quiet
 
+theorem at_spec_binding_inst_formal_params {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_formal_params" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_formal_params" args)) : Step cfg .spec_binding_inst_formal_params g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_binding_inst_formal_params_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_formal_params_1" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_formal_params_1" args)) : Step cfg .spec_binding_inst_formal_params_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_binding_inst_formal_params_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_formal_params_2" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_formal_params_2" args)) : Step cfg .spec_binding_inst_formal_params_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_binding_inst_formal_params_3 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_formal_params_3" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_formal_params_3" args)) : Step cfg .spec_binding_inst_formal_params_3 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_binding_inst_formal_params_4 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_formal_params_4" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_formal_params_4" args)) : Step cfg .spec_binding_inst_formal_params_4 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
 end JsProof.JSCert.Typed.Invariant.Local

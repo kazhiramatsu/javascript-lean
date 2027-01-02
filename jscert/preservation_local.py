@@ -16,6 +16,9 @@ HEADS = (
     "spec_entering_eval_code", "spec_entering_eval_code_1", "spec_entering_eval_code_2",
     "spec_call_global_eval", "spec_call_global_eval_1",
     "spec_call_global_eval_2", "spec_call_global_eval_3",
+    "spec_binding_inst_formal_params", "spec_binding_inst_formal_params_1",
+    "spec_binding_inst_formal_params_2", "spec_binding_inst_formal_params_3",
+    "spec_binding_inst_formal_params_4",
 )
 
 
