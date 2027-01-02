@@ -1,0 +1,9 @@
+{
+  "name": "@example/guarded-ratio",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./share": "./src/share.mjs"
+  }
+}

@@ -16,6 +16,14 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[path = "distribution.rs"]
+mod distribution;
+pub(crate) use distribution::Format;
+
+#[cfg(test)]
+#[path = "distribution_tests.rs"]
+mod distribution_tests;
+
 #[cfg(test)]
 #[path = "linked_tests.rs"]
 mod tests;
@@ -205,21 +213,31 @@ struct Bundle {
     graph_sha256: String,
     evidence_sha256: String,
     graph: Graph,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    manifest: Option<String>,
     budget: u32,
     evidence: Evidence,
 }
 
 impl Bundle {
-    fn new(graph: Graph, budget: u32, evidence: Evidence) -> Result<Self> {
+    fn create(
+        format: Format,
+        graph: Graph,
+        manifest: Option<String>,
+        budget: u32,
+        evidence: Evidence,
+    ) -> Result<Self> {
         evidence.check_bounds(budget)?;
+        let (raw, _) = format.encode(&graph, manifest.as_deref())?;
         Ok(Self {
-            schema: SCHEMA.into(),
-            profile: PROFILE.into(),
+            schema: format.schema().into(),
+            profile: format.profile().into(),
             toolchain: lean::TOOLCHAIN.trim().into(),
-            model_sha256: model_id(),
-            graph_sha256: sha256(&graph_json(&graph)?),
+            model_sha256: format.model_id(),
+            graph_sha256: sha256(&raw),
             evidence_sha256: sha256(&serde_json::to_string(&evidence)?),
             graph,
+            manifest,
             budget,
             evidence,
         })
@@ -236,26 +254,36 @@ impl Bundle {
         Ok(text)
     }
 
-    fn read(dir: &Path, paths: Option<&[String]>) -> Result<Self> {
+    fn read_as(format: Format, dir: &Path, paths: Option<&[String]>) -> Result<Self> {
         if !dir.symlink_metadata()?.is_dir() || fs::read_dir(dir)?.count() != 1 {
-            return Err(Error::new("invalid-bundle", "expected only linked.json"));
+            return Err(Error::new(
+                "invalid-bundle",
+                format!("expected only {}", format.bundle_name()),
+            ));
         }
-        let raw = inputs::read_limited(&dir.join("linked.json"), inputs::MAX_CERT)?;
+        let raw = inputs::read_limited(&dir.join(format.bundle_name()), inputs::MAX_CERT)?;
         let given: Self = serde_json::from_str(&raw)?;
-        let checked = Self::new(given.graph, given.budget, given.evidence)?;
+        let checked = Self::create(
+            format,
+            given.graph,
+            given.manifest,
+            given.budget,
+            given.evidence,
+        )?;
         if raw != checked.encoded()? {
             return Err(Error::new(
                 "invalid-bundle",
                 "linked profile, model, digest or encoding mismatch",
             ));
         }
-        if let Some(paths) = paths
-            && checked.graph != load(paths)?
-        {
-            return Err(Error::new(
-                "input-mismatch",
-                "module name, order, source or contract changed",
-            ));
+        if let Some(paths) = paths {
+            let (graph, manifest) = format.load(paths)?;
+            if checked.graph != graph || checked.manifest != manifest {
+                return Err(Error::new(
+                    "input-mismatch",
+                    "module inventory, source, contract or manifest changed",
+                ));
+            }
         }
         Ok(checked)
     }
@@ -385,11 +413,14 @@ struct Echo {
     entry_points: Vec<String>,
     imports: Vec<Import>,
     mapping: Option<Mapping>,
+    public_api: Option<Vec<distribution::Api>>,
 }
 
 impl Echo {
     fn validate(&self, cert: &Bundle) -> Result<()> {
-        if self.input != graph_json(&cert.graph)? || self.evidence != cert.evidence {
+        let (raw, routes) = cert.input()?;
+        let linked = cert.format()? == Format::Linked;
+        if self.input != raw || self.evidence != cert.evidence {
             return Err(Error::new(
                 "input-mismatch",
                 "Lean checked different inputs or evidence",
@@ -412,7 +443,7 @@ impl Echo {
             {
                 return Err(Error::new("audit", "invalid linked declaration inventory"));
             }
-            if file == cert.graph[0].0 && f.exported {
+            if linked && file == cert.graph[0].0 && f.exported {
                 if f.pre.as_bool() != Some(true) {
                     return Err(Error::new(
                         "open-precondition",
@@ -422,7 +453,9 @@ impl Echo {
                 entries.push(f.name.clone());
             }
         }
-        if entries.is_empty() || entries != self.entry_points {
+        if !linked {
+            self.validate_api(&routes, &functions)?;
+        } else if self.public_api.is_some() || entries.is_empty() || entries != self.entry_points {
             return Err(Error::new("audit", "inconsistent external entry points"));
         }
         for import in &self.imports {
@@ -493,20 +526,27 @@ impl Echo {
     }
 }
 
-fn job(graph: &[File], budget: u32) -> Result<tempfile::TempDir> {
+fn job(raw: &str, budget: u32) -> Result<tempfile::TempDir> {
     let dir = tempfile::tempdir()?;
     fs::write(dir.path().join("lean-toolchain"), lean::TOOLCHAIN)?;
-    fs::write(dir.path().join("graph.json"), graph_json(graph)?)?;
+    fs::write(dir.path().join("graph.json"), raw)?;
     fs::write(dir.path().join("budget.txt"), budget.to_string())?;
     Ok(dir)
 }
 
-fn propose(build: &Build, graph: Graph, budget: u32) -> Result<Bundle> {
-    let dir = job(&graph, budget)?;
-    fs::write(dir.path().join("LinkedInspect.lean"), INSPECT)?;
+fn propose_for(
+    build: &Build,
+    format: Format,
+    graph: Graph,
+    manifest: Option<String>,
+    budget: u32,
+) -> Result<Bundle> {
+    let (raw, _) = format.encode(&graph, manifest.as_deref())?;
+    let dir = job(&raw, budget)?;
+    fs::write(dir.path().join("LinkedInspect.lean"), format.inspect())?;
     let out = build.lean(dir.path(), "LinkedInspect", &["./LinkedInspect.lean"])?;
     match serde_json::from_str(&out)? {
-        Proposal::Evidence(evidence) => Bundle::new(graph, budget, evidence),
+        Proposal::Evidence(evidence) => Bundle::create(format, graph, manifest, budget, evidence),
         Proposal::Error(d) => {
             let code = d["code"].as_str().unwrap_or("not-proved");
             let message = d["message"].as_str().unwrap_or("no linked proof");
@@ -525,7 +565,7 @@ fn checked(cert: &Bundle, out: &str) -> Result<(lean::Audit, Echo)> {
     let (lines, data) = out
         .split_once("\ndata ")
         .ok_or_else(|| Error::new("audit", "missing linked proof data"))?;
-    let audit = lean::audit(lines, GOALS)?;
+    let audit = lean::audit(lines, cert.format()?.goals())?;
     let echo: Echo = serde_json::from_str(data)?;
     echo.validate(cert)?;
     Ok((audit, echo))
@@ -539,12 +579,14 @@ enum Mode<'a> {
 fn verified(build: &Build, cert: &Bundle, mode: Mode<'_>) -> Result<Report> {
     let start = Instant::now();
     let text = cert.encoded()?;
-    let dir = job(&cert.graph, cert.budget)?;
+    let format = cert.format()?;
+    let (raw, _) = cert.input()?;
+    let dir = job(&raw, cert.budget)?;
     fs::write(
         dir.path().join("evidence.json"),
         serde_json::to_vec(&cert.evidence)?,
     )?;
-    fs::write(dir.path().join("LinkedReplay.lean"), REPLAY)?;
+    fs::write(dir.path().join("LinkedReplay.lean"), format.replay())?;
     let out = build.lean(dir.path(), "LinkedReplay", &["./LinkedReplay.lean"])?;
     let (proof, echo) = checked(cert, &out)?;
     let inputs = cert
@@ -583,13 +625,13 @@ fn verified(build: &Build, cert: &Bundle, mode: Mode<'_>) -> Result<Report> {
         }
     }
     let code = u8::from(!echo.all_proved);
-    let data = json!({
-        "schema":"js-lean.linked-report/1","profile":PROFILE,"mode":"strict-module",
+    let mut data = json!({
+        "schema":format.report(),"profile":format.profile(),"mode":"strict-module",
         "command":if matches!(mode, Mode::Verify(_)) { "verify" } else { "replay" },
         "inputOrigin":if matches!(mode, Mode::Replay { compare:false }) { "snapshot" } else { "current" },
         "allProved":echo.all_proved, "violationFromEntry":from_entry,
         "status":if echo.all_proved {"proved"} else {"refuted"},"ok":echo.all_proved,
-        "scope":if echo.mapping.is_some() { MAP_SCOPE } else { SCOPE }, "mapping":echo.mapping,
+        "scope":format.scope(echo.mapping.is_some()), "mapping":echo.mapping,
         "entry":cert.graph[0].0, "entryPoints":echo.entry_points, "imports":echo.imports,
         "inputs":inputs, "declarations":declarations, "claims":claims, "violation":violation,
         "graphSha256":cert.graph_sha256, "evidenceSha256":cert.evidence_sha256,
@@ -598,14 +640,28 @@ fn verified(build: &Build, cert: &Bundle, mode: Mode<'_>) -> Result<Report> {
         "run":{"threads":1,"lean":build.version,"toolchain":cert.toolchain,"budget":cert.budget,
             "coldMs":build.cold_ms,"proofMs":start.elapsed().as_millis()},
     });
+    if let Some(api) = &echo.public_api {
+        data["publicApi"] = json!(api);
+        data["coverage"] = json!({
+            "modules":cert.graph.len(),"functions":echo.declarations.len(),
+            "publicNames":api.len(),"publicFunctions":echo.entry_points.len(),
+            "resolvedImports":echo.imports.len(),
+        });
+    }
+    if let Some(manifest) = &cert.manifest {
+        if let Some(fields) = data.as_object_mut() {
+            fields.remove("entry");
+        }
+        data["manifest"] = json!({"bytes":manifest.len(),"sha256":sha256(manifest)});
+    }
     if let Mode::Verify(Some(path)) = mode {
         fs::create_dir(path)?;
-        fs::write(path.join("linked.json"), text)?;
+        fs::write(path.join(format.bundle_name()), text)?;
     }
     Ok(Report { json: data, code })
 }
 
-pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
+pub fn dispatch(format: Format, command: &str, mut args: Vec<String>) -> Result<Report> {
     if let Some(i) = args.iter().position(|s| s == "--json") {
         args.remove(i);
     }
@@ -615,9 +671,9 @@ pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
         "verify" => {
             let path = argument(&mut args, "--bundle")?;
             let budget = number(&mut args, "--budget", 128, 0, MAX_BUDGET)?;
-            let graph = load(&args)?;
-            let build = build(timeout)?;
-            let cert = propose(&build, graph, budget)?;
+            let (graph, manifest) = format.load(&args)?;
+            let build = format.build(timeout)?;
+            let cert = propose_for(&build, format, graph, manifest, budget)?;
             verified(&build, &cert, Mode::Verify(path.as_deref().map(Path::new)))
         }
         "replay" => {
@@ -631,9 +687,9 @@ pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
             if dir.starts_with("--") {
                 return Err(Error::new("usage", HELP));
             }
-            let cert = Bundle::read(Path::new(dir), paths)?;
+            let cert = Bundle::read_as(format, Path::new(dir), paths)?;
             verified(
-                &build(timeout)?,
+                &format.build(timeout)?,
                 &cert,
                 Mode::Replay {
                     compare: paths.is_some(),

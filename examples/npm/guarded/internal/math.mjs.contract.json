@@ -1,0 +1,13 @@
+{
+  "schema": "js-lean.contract/1",
+  "module": "internal/math.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "split",
+      "args": { "x": "bigint" },
+      "pre": ["ne","$x","0n"],
+      "post": { "return": ["truncDiv","42n","$x"] }
+    }
+  ]
+}

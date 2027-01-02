@@ -1,0 +1,25 @@
+{
+  "schema": "js-lean.contract/1",
+  "module": "ratio.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "split",
+      "args": { "x": "bigint" },
+      "pre": ["ne","$x","0n"],
+      "post": { "return": ["truncDiv","42n","$x"] }
+    },
+    {
+      "name": "perShare",
+      "args": { "x": "bigint" },
+      "pre": true,
+      "post": { "return": ["if",["ne","$x","0n"],["truncDiv","42n","$x"],"0n"] }
+    },
+    {
+      "name": "split2",
+      "args": { "x": "bigint" },
+      "pre": true,
+      "post": { "return": ["if",["ne","$x","0n"],["truncDiv","42n","$x"],"0n"] }
+    }
+  ]
+}

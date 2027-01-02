@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       preview:
-        description: "Milestone label, driver for core checks, screen/Name for discovery or probe/profile for focused checks"
+        description: "Milestone label, driver or package for core checks, screen/Name for discovery or probe/profile for focused checks"
         type: string
         required: false
         default: ""
@@ -23,6 +23,7 @@ concurrency:
       (inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,')) && '-engine' ||
       startsWith(inputs.preview, 'probe/Suggest,') && '-selector' ||
       startsWith(inputs.preview, 'probe/') && format('-replay-{0}', github.sha) ||
+      inputs.preview == 'package' && '-package' ||
       inputs.preview == 'driver' && '-driver' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -97,13 +98,22 @@ jobs:
         timeout-minutes: 7
       - name: Install Rust for the certificate driver
         run: rustup toolchain install 1.93.0 --profile minimal --component rustfmt --component clippy --no-self-update
+      - name: Check the package and emitted file profiles in isolation
+        if: inputs.preview == 'package'
+        env:
+          RUSTUP_TOOLCHAIN: "1.93.0"
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --jobs 1 --all-targets -- -D warnings
+          cargo test --locked --jobs 1 package -- --test-threads=1
       - name: Kernel proofs, replay, negative controls and observations
+        if: inputs.preview != 'package'
         env:
           JS_PROOF_PARALLEL: "1"
           RUSTUP_TOOLCHAIN: "1.93.0"
         run: ./scripts/ci.sh "$RUNNER_TEMP/reports"
       - name: Keep reports even on a failed check
-        if: always()
+        if: always() && inputs.preview != 'package'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: js-proof-${{ github.sha }}-${{ github.run_attempt }}
@@ -112,7 +122,7 @@ jobs:
           retention-days: 14
 
   test262-worker:
-    if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'driver' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
+    if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'driver' || inputs.preview == 'package' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Test262 worker ${{ matrix.worker }}
     strategy:
       fail-fast: false

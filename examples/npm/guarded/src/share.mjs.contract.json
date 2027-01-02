@@ -1,0 +1,13 @@
+{
+  "schema": "js-lean.contract/1",
+  "module": "src/share.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "perShare",
+      "args": { "x": "bigint" },
+      "pre": true,
+      "post": { "return": ["if",["ne","$x","0n"],["truncDiv","42n","$x"],"0n"] }
+    }
+  ]
+}

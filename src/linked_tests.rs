@@ -1,5 +1,9 @@
 use super::*;
 
+fn propose(build: &Build, graph: Graph, budget: u32) -> Result<Bundle> {
+    propose_for(build, Format::Linked, graph, None, budget)
+}
+
 fn fixture() -> Graph {
     let contract = |file: &str, name: &str, pre: Value, ret: Value| {
         json!({
@@ -54,7 +58,7 @@ fn paired_inputs_preserve_order_and_all_bytes() -> Result<()> {
     let graph = fixture();
     let args = write_files(temp.path(), &graph)?;
     assert_eq!(load(&args)?, graph);
-    let dir = job(&graph, 121)?;
+    let dir = job(&graph_json(&graph)?, 121)?;
     let raw = fs::read_to_string(dir.path().join("graph.json"))?;
     assert_eq!(raw, serde_json::to_string(&graph)?);
     assert!(raw.contains(r#";\r\nexport"#));
@@ -107,7 +111,12 @@ fn symlinks_do_not_supply_inputs_or_proofs() -> Result<()> {
     let dir = temp.path().join("proof");
     fs::create_dir(&dir)?;
     symlink(&args[0], dir.join("linked.json"))?;
-    assert_eq!(Bundle::read(&dir, None).unwrap_err().code, "unsafe-path");
+    assert_eq!(
+        Bundle::read_as(Format::Linked, &dir, None)
+            .unwrap_err()
+            .code,
+        "unsafe-path"
+    );
     Ok(())
 }
 
@@ -115,7 +124,7 @@ fn symlinks_do_not_supply_inputs_or_proofs() -> Result<()> {
 fn stale_sources_and_noncanonical_bundles_fail_closed() -> Result<()> {
     let temp = tempfile::tempdir()?;
     let root = temp.path();
-    let bundle = Bundle::new(fixture(), 128, violation())?;
+    let bundle = Bundle::create(Format::Linked, fixture(), None, 128, violation())?;
     let mut args = write_files(root, &bundle.graph)?;
     let dir = root.join("proof");
     fs::create_dir(&dir)?;
@@ -126,20 +135,32 @@ fn stale_sources_and_noncanonical_bundles_fail_closed() -> Result<()> {
         let text = fs::read_to_string(input)?;
         fs::write(input, format!("{text} "))?;
         assert_eq!(
-            Bundle::read(&dir, Some(&args)).unwrap_err().code,
+            Bundle::read_as(Format::Linked, &dir, Some(&args))
+                .unwrap_err()
+                .code,
             "input-mismatch"
         );
         fs::write(input, text)?;
     }
-    assert_eq!(Bundle::read(&dir, Some(&args))?.encoded()?, original);
-    assert_eq!(Bundle::read(&dir, None)?.encoded()?, original);
     assert_eq!(
-        Bundle::read(&dir, Some(&args[..2])).unwrap_err().code,
+        Bundle::read_as(Format::Linked, &dir, Some(&args))?.encoded()?,
+        original
+    );
+    assert_eq!(
+        Bundle::read_as(Format::Linked, &dir, None)?.encoded()?,
+        original
+    );
+    assert_eq!(
+        Bundle::read_as(Format::Linked, &dir, Some(&args[..2]))
+            .unwrap_err()
+            .code,
         "input-mismatch"
     );
     args.rotate_left(2);
     assert_eq!(
-        Bundle::read(&dir, Some(&args)).unwrap_err().code,
+        Bundle::read_as(Format::Linked, &dir, Some(&args))
+            .unwrap_err()
+            .code,
         "input-mismatch"
     );
     for altered in [
@@ -154,18 +175,23 @@ fn stale_sources_and_noncanonical_bundles_fail_closed() -> Result<()> {
         original.replacen('{', r#"{"status":"proved","#, 1),
     ] {
         fs::write(&path, altered)?;
-        assert!(Bundle::read(&dir, None).is_err());
+        assert!(Bundle::read_as(Format::Linked, &dir, None).is_err());
     }
     fs::write(&path, original)?;
     fs::write(dir.join("LinkedReplay.lean"), "")?;
-    assert_eq!(Bundle::read(&dir, None).unwrap_err().code, "invalid-bundle");
+    assert_eq!(
+        Bundle::read_as(Format::Linked, &dir, None)
+            .unwrap_err()
+            .code,
+        "invalid-bundle"
+    );
     Ok(())
 }
 
 #[test]
 fn untrusted_proposals_and_transcripts() -> Result<()> {
     let graph = fixture();
-    let cert = Bundle::new(graph.clone(), 128, violation())?;
+    let cert = Bundle::create(Format::Linked, graph.clone(), None, 128, violation())?;
     let offset = graph[0].1.find("export").unwrap();
     let data = json!({
         "input":graph_json(&graph)?, "allProved":false, "evidence":cert.evidence,
@@ -206,15 +232,42 @@ fn untrusted_proposals_and_transcripts() -> Result<()> {
     ] {
         assert!(checked(&cert, &text).is_err());
     }
-    assert!(Bundle::new(graph.clone(), 31, violation()).is_err());
-    assert!(Bundle::new(graph.clone(), MAX_BUDGET + 1, violation()).is_err());
-    assert!(Bundle::new(graph.clone(), 128, Evidence::Tickets(vec![])).is_err());
+    assert!(Bundle::create(Format::Linked, graph.clone(), None, 31, violation()).is_err());
+    assert!(
+        Bundle::create(
+            Format::Linked,
+            graph.clone(),
+            None,
+            MAX_BUDGET + 1,
+            violation()
+        )
+        .is_err()
+    );
+    assert!(
+        Bundle::create(
+            Format::Linked,
+            graph.clone(),
+            None,
+            128,
+            Evidence::Tickets(vec![])
+        )
+        .is_err()
+    );
     for wrong in [
         json!({"tickets":[{"verdict":"unknown","sample":[],"bound":10,"actual":null}]}),
         json!({"tickets":[{"verdict":"proved","sample":[],"bound":129,"actual":null}]}),
         json!({"tickets":[{"verdict":"refuted","sample":[],"bound":10,"actual":null}]}),
     ] {
-        assert!(Bundle::new(graph.clone(), 128, serde_json::from_value(wrong)?).is_err());
+        assert!(
+            Bundle::create(
+                Format::Linked,
+                graph.clone(),
+                None,
+                128,
+                serde_json::from_value(wrong)?
+            )
+            .is_err()
+        );
     }
     Ok(())
 }
@@ -303,7 +356,7 @@ fn guarded_and_unguarded_external_call() -> Result<()> {
     for goal in GOALS {
         assert!(report.json["proofAudit"][*goal].is_array());
     }
-    let saved = Bundle::read(&dir, Some(&args))?;
+    let saved = Bundle::read_as(Format::Linked, &dir, Some(&args))?;
     let replay = verified(&build, &saved, Mode::Replay { compare: true })?;
     assert!(report.same_evidence(&replay));
 
@@ -319,14 +372,14 @@ fn guarded_and_unguarded_external_call() -> Result<()> {
     assert_eq!(failed.json["violation"]["actual"], json!(["0n"]));
     assert_eq!(failed.json["violationFromEntry"], true);
     assert_eq!(failed.json["claims"], json!([]));
-    let saved = Bundle::read(&dir, None)?;
+    let saved = Bundle::read_as(Format::Linked, &dir, None)?;
     let replay = verified(&build, &saved, Mode::Replay { compare: false })?;
     assert_eq!(replay.json["inputOrigin"], "snapshot");
     assert!(failed.same_evidence(&replay));
 
     // Even with recomputed digests, the bad-call proof does not transfer
     // to code that skips the call at zero.
-    let forged = Bundle::new(fixture(), cert.budget, cert.evidence)?;
+    let forged = Bundle::create(Format::Linked, fixture(), None, cert.budget, cert.evidence)?;
     let invalid = temp.path().join("invalid");
     assert!(verified(&build, &forged, Mode::Verify(Some(&invalid))).is_err());
     assert!(!invalid.exists());
@@ -381,7 +434,7 @@ fn guarded_and_unguarded_external_call() -> Result<()> {
     assert_eq!(safe.json["declarations"][0]["domain"], json!(["bigint[]"]));
     assert_eq!(safe.json["claims"][0]["sample"], json!([["0n"]]));
     assert_eq!(safe.json["claims"].as_array().unwrap().len(), 3);
-    let saved = Bundle::read(&mapped, None)?;
+    let saved = Bundle::read_as(Format::Linked, &mapped, None)?;
     let replay = verified(&build, &saved, Mode::Replay { compare: false })?;
     assert!(safe.same_evidence(&replay));
 

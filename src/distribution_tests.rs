@@ -1,0 +1,195 @@
+use super::*;
+
+fn example(path: &str) -> String {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("examples/npm")
+        .join(path)
+        .display()
+        .to_string()
+}
+
+fn emitted() -> [String; 2] {
+    [
+        example("emitted/ratio.mjs"),
+        example("emitted/ratio.contract.json"),
+    ]
+}
+
+#[test]
+fn package_input_profiles_are_disjoint() -> Result<()> {
+    let artifact = Format::Artifact;
+    let package = Format::Package;
+    let root = [example("guarded")];
+    let (graph, manifest) = package.load(&root)?;
+    assert_eq!(graph.len(), 3);
+    assert_eq!(
+        package.encode(&graph, manifest.as_deref())?.1,
+        vec![
+            (".".into(), "index.js".into()),
+            ("./share".into(), "src/share.mjs".into())
+        ]
+    );
+    assert!(package.encode(&graph, None).is_err());
+    assert!(artifact.encode(&graph, None).is_err());
+    assert!(Format::Linked.encode(&graph, manifest.as_deref()).is_err());
+    assert!(package.load(&emitted()).is_err());
+    assert!(artifact.load(&root).is_err());
+    let (output, none) = artifact.load(&emitted())?;
+    assert!(none.is_none());
+    assert_ne!(artifact.encode(&output, None)?.0, graph_json(&output)?);
+    assert_ne!(artifact.model_id(), package.model_id());
+    Ok(())
+}
+
+// Share compiled, audited imports. Every proposal and replay still uses
+// a newly created directory and carries its own source and evidence.
+#[test]
+fn package_and_emitted_artifact_are_checked_by_the_kernel() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    let artifact = Format::Artifact;
+    let package = Format::Package;
+    let build = package.build(Duration::from_secs(90))?;
+    let (graph, _) = artifact.load(&emitted())?;
+    let cert = propose_for(&build, artifact, graph.clone(), None, 128)?;
+    let path = root.path().join("emitted");
+    let report = verified(&build, &cert, Mode::Verify(Some(&path)))?;
+    assert_eq!(report.code, 0);
+    assert_eq!(
+        report.json["coverage"],
+        json!({
+            "modules":1,"functions":3,"publicNames":2,"publicFunctions":1,"resolvedImports":0
+        })
+    );
+    assert_eq!(report.json["entryPoints"], json!(["ratio.mjs::split2"]));
+    assert_eq!(report.json["publicApi"][0]["name"], "default");
+    assert_eq!(report.json["publicApi"][1]["name"], "ratio");
+    assert_eq!(
+        report.json["declarations"][0]["offset"],
+        graph[0].1.find("function").unwrap()
+    );
+    let saved = Bundle::read_as(artifact, &path, Some(&emitted()))?;
+    assert!(Bundle::read_as(package, &path, None).is_err());
+    let replay = verified(&build, &saved, Mode::Replay { compare: true })?;
+    assert_eq!(
+        replay.json["certificateSha256"],
+        report.json["certificateSha256"]
+    );
+
+    let mut bad = graph.clone();
+    bad[0].1 = bad[0].1.replace("x && split(x)", "split(x)");
+    let failed = propose_for(&build, artifact, bad.clone(), None, 128)?;
+    let detail = verified(&build, &failed, Mode::Verify(None))?;
+    assert_eq!(detail.code, 1);
+    assert_eq!(detail.json["violation"]["function"], "ratio.mjs::perShare");
+    assert_eq!(detail.json["violation"]["target"], "ratio.mjs::split");
+    assert_eq!(detail.json["violation"]["actual"], json!(["0n"]));
+    assert_eq!(detail.json["violationFromEntry"], false);
+    // Recompute all checksums for the altered file but keep the original proof.
+    let forged = Bundle::create(artifact, bad, None, cert.budget, cert.evidence)?;
+    assert!(verified(&build, &forged, Mode::Verify(None)).is_err());
+
+    for (old, new) in [
+        ("split2 as ratio", "missing as ratio"),
+        ("split2 as ratio", "split2 as default"),
+        ("split2 as ratio", "split as ratio"),
+        (
+            "function split(x)",
+            "import { fn } from './external.js'; function split(x)",
+        ),
+        ("function split(x)", "effect(); function split(x)"),
+        ("return 42n", "return\n42n"),
+        (
+            "// examples/npm/guarded/index.js",
+            "// before\u{2028}effect();",
+        ),
+        (
+            "split2 as ratio",
+            "split2 as ratio }; extra(); export { split2 as other",
+        ),
+        ("return perShare(x);", "return unknown(x);"),
+    ] {
+        let mut changed = graph.clone();
+        changed[0].1 = changed[0].1.replace(old, new);
+        assert_ne!(changed, graph);
+        assert!(
+            propose_for(&build, artifact, changed, None, 128).is_err(),
+            "{new}"
+        );
+    }
+    let mut missing = graph.clone();
+    let mut spec: Value = serde_json::from_str(&missing[0].2)?;
+    spec["functions"].as_array_mut().unwrap().remove(0);
+    missing[0].2 = spec.to_string();
+    assert!(propose_for(&build, artifact, missing, None, 128).is_err());
+
+    let paths = [example("guarded")];
+    let (files, manifest) = package.load(&paths)?;
+    let package_cert = propose_for(&build, package, files.clone(), manifest.clone(), 128)?;
+    let folder = root.path().join("tree");
+    let success = verified(&build, &package_cert, Mode::Verify(Some(&folder)))?;
+    assert_eq!(success.code, 0);
+    assert_eq!(
+        success.json["coverage"],
+        json!({
+            "modules":3,"functions":3,"publicNames":3,"publicFunctions":2,"resolvedImports":2
+        })
+    );
+    assert_eq!(success.json["publicApi"][2]["subpath"], "./share");
+    assert_eq!(
+        success.json["publicApi"][2]["target"],
+        "src/share.mjs::perShare"
+    );
+    let replay = Bundle::read_as(package, &folder, Some(&paths))?;
+    assert_eq!(
+        verified(&build, &replay, Mode::Replay { compare: true })?.code,
+        0
+    );
+
+    // Whitespace belongs to the manifest identity even if it changes no route.
+    let edited = format!("{}\n", manifest.as_deref().unwrap());
+    let altered = Bundle::create(
+        package,
+        files.clone(),
+        Some(edited),
+        replay.budget,
+        replay.evidence,
+    )?;
+    fs::write(folder.join(package.bundle_name()), altered.encoded()?)?;
+    assert_eq!(
+        Bundle::read_as(package, &folder, Some(&paths))
+            .unwrap_err()
+            .code,
+        "input-mismatch"
+    );
+    let mut extra = files.clone();
+    let unit = &graph[0];
+    extra.push((
+        "unused.mjs".into(),
+        unit.1.clone(),
+        unit.2.replace("ratio.mjs", "unused.mjs"),
+    ));
+    extra.sort();
+    assert_eq!(
+        propose_for(&build, package, extra, manifest.clone(), 128)
+            .unwrap_err()
+            .code,
+        "unused-module"
+    );
+    let mut changed = files.clone();
+    changed[0].1 = changed[0].1.replace("./src/share.mjs", "./src/absent.mjs");
+    assert_eq!(
+        propose_for(&build, package, changed, manifest.clone(), 128)
+            .unwrap_err()
+            .code,
+        "missing-module"
+    );
+    let mut hidden = files;
+    hidden[0].1 = hidden[0].1.replace("perShare }", "other as perShare }");
+    assert_eq!(
+        propose_for(&build, package, hidden, manifest, 128)
+            .unwrap_err()
+            .code,
+        "missing-export"
+    );
+    Ok(())
+}

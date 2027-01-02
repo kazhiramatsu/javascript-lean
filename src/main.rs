@@ -6,6 +6,7 @@ mod inputs;
 mod lean;
 mod linked;
 mod modules;
+mod package_manifest;
 mod profile;
 mod report;
 mod suite;
@@ -41,6 +42,13 @@ js-proof linked replay DIR [--source ENTRY CONTRACT [MODULE CONTRACT ...]]
 The linked profile checks exported entry calls at their declared arities and kinds.
 A map contract requires a standard dense array, original map and default species.
 Direct third-party calls into dependencies are outside this guarantee.
+js-proof artifact verify OUTPUT CONTRACT [--bundle DIR] [--budget STEPS]
+js-proof artifact replay DIR [--source OUTPUT CONTRACT]
+Verify the exact .js or .mjs emitted as a single self-contained ES module.
+js-proof package verify ROOT [--bundle DIR] [--budget STEPS]
+js-proof package replay DIR [--source ROOT]
+Verify all public paths of a dependency-free ESM directory and every internal function.
+Each .js or .mjs file needs an adjacent <filename>.contract.json.
 js-proof modules verify ENTRY [DEPENDENCY ...] [--bundle DIR]
 js-proof modules replay DIR [--source ENTRY [DEPENDENCY ...]]
 The modules profile checks a closed synchronous graph with Test262 assertions.
@@ -206,7 +214,10 @@ fn dispatch(profile: Profile, command: &str, mut args: Vec<String>) -> Result<Re
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
     let first = args.next().unwrap_or_default();
-    if matches!(first.as_str(), "modules" | "linked" | "flow") {
+    if matches!(
+        first.as_str(),
+        "modules" | "linked" | "flow" | "artifact" | "package"
+    ) {
         let cmd = args.next().unwrap_or_default();
         if matches!(cmd.as_str(), "help" | "--help" | "-h") {
             println!("{HELP}");
@@ -215,10 +226,16 @@ fn main() -> ExitCode {
         if first == "flow" {
             return print_report(flow::PROFILE, flow::dispatch(&cmd, args.collect()));
         }
-        if first == "linked" {
-            return print_report(linked::PROFILE, linked::dispatch(&cmd, args.collect()));
-        }
-        return print_report(modules::PROFILE, modules::dispatch(&cmd, args.collect()));
+        let format = match first.as_str() {
+            "artifact" => linked::Format::Artifact,
+            "package" => linked::Format::Package,
+            "linked" => linked::Format::Linked,
+            _ => return print_report(modules::PROFILE, modules::dispatch(&cmd, args.collect())),
+        };
+        return print_report(
+            format.profile(),
+            linked::dispatch(format, &cmd, args.collect()),
+        );
     }
     let (profile, cmd) = match first.as_str() {
         "values" => (Profile::Values, args.next().unwrap_or_default()),
