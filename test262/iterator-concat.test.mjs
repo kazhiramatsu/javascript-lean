@@ -21,9 +21,13 @@ function fixture() {
 test("Iterator.concat requires its registered feature, path and both modes", () => {
   const {row,profile} = fixture();
   const inventory = {files:new Map([[row.path,row]]),helpers:2,fixtures:0};
-  const proof = {path:row.path,profile,sha256:row.sha256,modes:row.modes};
+  const base = {path:row.path,profile,sha256:row.sha256,modes:row.modes};
   route(row,profile);
+  const onlySource = {...base,audit:{"Case1.proved":[]}};
+  assert.throws(() => coverage(inventory,[onlySource]), assert.AssertionError);
+  const proof = {...base,audit:{"Case1.proved":[],"Case1.composed":["propext"]}};
   const {summary} = coverage(inventory,[proof]);
+  assert.deepEqual(summary.composition.profiles[profile],{files:1,variants:2});
   assert.deepEqual(summary.iteratorConcat,{node:temporalNode,files:1,observations:2});
   assert.equal(summary.temporal.files + summary.upsert.files,0);
   for (const p of ["iteratorPlan","keyedInsert","temporalGetter","constructor","__proto__"]) {
