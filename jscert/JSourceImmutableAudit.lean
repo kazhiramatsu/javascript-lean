@@ -1,0 +1,29 @@
+import JSourceImmutableProgram
+
+#print axioms JsProof.JSCert.Source.Immutable.before
+#print axioms JsProof.JSCert.Source.Immutable.after
+#print axioms JsProof.JSCert.Source.Immutable.waiting_ok
+#print axioms JsProof.JSCert.Source.Immutable.fixed_ok
+#print axioms JsProof.JSCert.Source.Immutable.waiting_typed
+#print axioms JsProof.JSCert.Source.Immutable.fixed_typed
+#print axioms JsProof.JSCert.Source.Immutable.initial
+#print axioms JsProof.JSCert.Source.Immutable.final
+#print axioms JsProof.JSCert.Source.Immutable.require
+#print axioms JsProof.JSCert.Source.Immutable.create
+#print axioms JsProof.JSCert.Source.Immutable.force
+#print axioms JsProof.JSCert.Source.Immutable.init
+#print axioms JsProof.JSCert.Source.Immutable.once
+#print axioms JsProof.JSCert.Source.Immutable.no_create
+#print axioms JsProof.JSCert.Source.Immutable.retained
+#print axioms JsProof.JSCert.Source.Immutable.collapse
+#print axioms JsProof.JSCert.Source.Immutable.initialize
+#print axioms JsProof.JSCert.Source.Immutable.new_arguments
+#print axioms JsProof.JSCert.Source.Immutable.store_arguments
+#print axioms JsProof.JSCert.Source.Immutable.returned
+#print axioms JsProof.JSCert.Source.Immutable.strict_arguments
+#print axioms JsProof.JSCert.Source.Immutable.Factory.bind
+#print axioms JsProof.JSCert.Source.Immutable.distinct
+#print axioms JsProof.JSCert.Source.Immutable.absent
+#print axioms JsProof.JSCert.Source.Immutable.Keeps.cell
+#print axioms JsProof.JSCert.Source.Immutable.Factory.enter
+#print axioms JsProof.JSCert.Source.Immutable.program

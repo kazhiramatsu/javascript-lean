@@ -19,6 +19,9 @@ HEADS = (
     "spec_binding_inst_formal_params", "spec_binding_inst_formal_params_1",
     "spec_binding_inst_formal_params_2", "spec_binding_inst_formal_params_3",
     "spec_binding_inst_formal_params_4",
+    "spec_env_record_create_immutable_binding",
+    "spec_env_record_initialize_immutable_binding", "spec_binding_inst_arg_obj",
+    "spec_binding_inst_arg_obj_1", "spec_binding_inst_arg_obj_2", "spec_binding_inst_7",
 )
 
 

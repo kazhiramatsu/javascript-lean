@@ -47,6 +47,12 @@ inductive Stage where
   | spec_binding_inst_formal_params_2
   | spec_binding_inst_formal_params_3
   | spec_binding_inst_formal_params_4
+  | spec_env_record_create_immutable_binding
+  | spec_env_record_initialize_immutable_binding
+  | spec_binding_inst_arg_obj
+  | spec_binding_inst_arg_obj_1
+  | spec_binding_inst_arg_obj_2
+  | spec_binding_inst_7
 
 def stage : String → Stage
   | "spec_env_record_create_mutable_binding" => .spec_env_record_create_mutable_binding
@@ -84,6 +90,12 @@ def stage : String → Stage
   | "spec_binding_inst_formal_params_2" => .spec_binding_inst_formal_params_2
   | "spec_binding_inst_formal_params_3" => .spec_binding_inst_formal_params_3
   | "spec_binding_inst_formal_params_4" => .spec_binding_inst_formal_params_4
+  | "spec_env_record_create_immutable_binding" => .spec_env_record_create_immutable_binding
+  | "spec_env_record_initialize_immutable_binding" => .spec_env_record_initialize_immutable_binding
+  | "spec_binding_inst_arg_obj" => .spec_binding_inst_arg_obj
+  | "spec_binding_inst_arg_obj_1" => .spec_binding_inst_arg_obj_1
+  | "spec_binding_inst_arg_obj_2" => .spec_binding_inst_arg_obj_2
+  | "spec_binding_inst_7" => .spec_binding_inst_7
   | _ => .other
 
 inductive Step (cfg : Input) : Stage → Judgment → Prop where
@@ -191,6 +203,16 @@ inductive Step (cfg : Input) : Stage → Judgment → Prop where
       Execution.Derives cfg (.expr v1 v2 (F.spec_object_has_prop_2 v6 v4) v0) →
       Execution.Derives cfg (.expr v1 v2 (F.spec_env_record_get_binding_value_2_4 v4 v5 v6 v0) v8) →
       Step cfg .spec_env_record_get_binding_value_1 (.expr v1 v2 (F.spec_env_record_get_binding_value_1_4 v3 v4 v5 (F.env_record_object_2 v6 v7)) v8)
+  | red_spec_env_record_create_immutable_binding (v0 : E .t_decl_env_record) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_env_loc) (v4 : E .t_string) (v5 : E .t_state) :
+      (holds (F.env_record_binds_3 v1 v3 (F.env_record_decl_1 v0))) →
+      (¬ (holds (F.decl_env_record_indom_2 v0 v4))) →
+      (v5 = (F.env_record_write_decl_env_5 v1 v3 v4 (F.mutability_uninitialized_immutable_0) (F.undef_0))) →
+      Step cfg .spec_env_record_create_immutable_binding (.expr v1 v2 (F.spec_env_record_create_immutable_binding_2 v3 v4) (F.out_void_1 v5))
+  | red_spec_env_record_initialize_immutable_binding (v0 : E .t_decl_env_record) (v1 : E .t_value) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_env_loc) (v5 : E .t_string) (v6 : E .t_value) (v7 : E .t_state) :
+      (holds (F.env_record_binds_3 v2 v4 (F.env_record_decl_1 v0))) →
+      (holds (F.decl_env_record_binds_4 v0 v5 (F.mutability_uninitialized_immutable_0) v1)) →
+      (v7 = (F.env_record_write_decl_env_5 v2 v4 v5 (F.mutability_immutable_0) v6)) →
+      Step cfg .spec_env_record_initialize_immutable_binding (.expr v2 v3 (F.spec_env_record_initialize_immutable_binding_3 v4 v5 v6) (F.out_void_1 v7))
   | red_spec_env_record_create_set_mutable_binding (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_env_loc) (v3 : E .t_string) (v4 : E (.opt .t_bool)) (v5 : E .t_value) (v6 : E .t_bool) (v7 : E .t_out) (v8 : E .t_out) :
       Execution.Derives cfg (.expr v0 v1 (F.spec_env_record_create_mutable_binding_3 v2 v3 v4) v8) →
       Execution.Derives cfg (.expr v0 v1 (F.spec_env_record_create_set_mutable_binding_1_5 v8 v2 v3 v5 v6) v7) →
@@ -236,6 +258,20 @@ inductive Step (cfg : Input) : Stage → Judgment → Prop where
   | red_spec_binding_inst_formal_params_4 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E (.seq .t_value)) (v4 : E .t_env_loc) (v5 : E (.seq .t_string)) (v6 : E .t_bool) (v7 : E .t_out) :
       Execution.Derives cfg (.expr v1 v2 (F.spec_binding_inst_formal_params_4 v3 v4 v5 v6) v7) →
       Step cfg .spec_binding_inst_formal_params_4 (.expr v0 v2 (F.spec_binding_inst_formal_params_4_5 v3 v4 v5 v6 (F.out_void_1 v1)) v7)
+  | red_spec_binding_inst_arg_obj (v0 : E .t_bool) (v1 : E .t_out) (v2 : E .t_env_loc) (v3 : E .t_state) (v4 : E .t_execution_ctx) (v5 : E .t_object_loc) (v6 : E (.seq .t_string)) (v7 : E (.seq .t_value)) (v8 : E .t_out) :
+      Execution.Derives cfg (.expr v3 v4 (F.spec_create_arguments_object_5 v5 v6 v7 (F.execution_ctx_variable_env_1 v4) v0) v1) →
+      Execution.Derives cfg (.expr v3 v4 (F.spec_binding_inst_arg_obj_1_3 v2 v0 v1) v8) →
+      Step cfg .spec_binding_inst_arg_obj (.expr v3 v4 (F.spec_binding_inst_arg_obj_5 v5 v6 v7 v2 v0) v8)
+  | red_spec_binding_inst_arg_obj_1_strict (v0 : E .t_out) (v1 : E .t_env_loc) (v2 : E .t_state) (v3 : E .t_state) (v4 : E .t_execution_ctx) (v5 : E .t_object_loc) (v6 : E .t_out) :
+      Execution.Derives cfg (.expr v3 v4 (F.spec_env_record_create_immutable_binding_2 v1 (F.lit19)) v0) →
+      Execution.Derives cfg (.expr v3 v4 (F.spec_binding_inst_arg_obj_2_3 v1 v5 v0) v6) →
+      Step cfg .spec_binding_inst_arg_obj_1 (.expr v2 v4 (F.spec_binding_inst_arg_obj_1_3 v1 (F.true_0) (F.out_ter_2 v3 v5)) v6)
+  | red_spec_binding_inst_arg_obj_2 (v0 : E .t_env_loc) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_object_loc) (v5 : E .t_out) :
+      Execution.Derives cfg (.expr v2 v3 (F.spec_env_record_initialize_immutable_binding_3 v0 (F.lit19) (F.value_object_1 v4)) v5) →
+      Step cfg .spec_binding_inst_arg_obj_2 (.expr v1 v3 (F.spec_binding_inst_arg_obj_2_3 v0 v4 (F.out_void_1 v2)) v5)
+  | red_spec_binding_inst_arg_obj_1_not_strict (v0 : E .t_env_loc) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_object_loc) (v5 : E .t_out) :
+      Execution.Derives cfg (.expr v2 v3 (F.spec_env_record_create_set_mutable_binding_5 v0 (F.lit19) (F.None_0) v4 (F.false_0)) v5) →
+      Step cfg .spec_binding_inst_arg_obj_1 (.expr v1 v3 (F.spec_binding_inst_arg_obj_1_3 v0 (F.false_0) (F.out_ter_2 v2 v4)) v5)
   | red_spec_binding_inst_var_decls_1_true (v0 : E .t_env_loc) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E .t_string) (v5 : E (.seq .t_string)) (v6 : E .t_bool) (v7 : E .t_bool) (v8 : E .t_out) :
       Execution.Derives cfg (.expr v2 v3 (F.spec_binding_inst_var_decls_4 v0 v5 v6 v7) v8) →
       Step cfg .spec_binding_inst_var_decls_1 (.expr v1 v3 (F.spec_binding_inst_var_decls_1_6 v0 v4 v5 v6 v7 (F.out_ter_2 v2 (F.true_0))) v8)
@@ -246,6 +282,9 @@ inductive Step (cfg : Input) : Stage → Judgment → Prop where
   | red_spec_binding_inst_var_decls_2 (v0 : E .t_env_loc) (v1 : E .t_state) (v2 : E .t_state) (v3 : E .t_execution_ctx) (v4 : E (.seq .t_string)) (v5 : E .t_bool) (v6 : E .t_bool) (v7 : E .t_out) :
       Execution.Derives cfg (.expr v2 v3 (F.spec_binding_inst_var_decls_4 v0 v4 v5 v6) v7) →
       Step cfg .spec_binding_inst_var_decls_2 (.expr v1 v3 (F.spec_binding_inst_var_decls_2_5 v0 v4 v5 v6 (F.out_void_1 v2)) v7)
+  | red_spec_binding_inst_7 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_prog) (v4 : E .t_bool) (v5 : E .t_env_loc) (v6 : E .t_out) :
+      Execution.Derives cfg (.expr v1 v2 (F.spec_binding_inst_8_3 v3 v4 v5) v6) →
+      Step cfg .spec_binding_inst_7 (.expr v0 v2 (F.spec_binding_inst_7_4 v3 v4 v5 (F.out_void_1 v1)) v6)
   | red_spec_call_global_eval (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_bool) (v3 : E (.seq .t_value)) (v4 : E .t_value) (v5 : E .t_out) :
       (holds (F.arguments_from_2 v3 (F.sym47 v4 (F.nil_0)))) →
       Execution.Derives cfg (.expr v0 v1 (F.spec_call_global_eval_1_2 v2 v4) v5) →
@@ -565,10 +604,10 @@ theorem family18 {cfg : Input} {g xs k args} (rule : Execution.Family18 cfg g xs
     exact project (b := "spec_env_record_implicit_this_value_1") [_, _] r709 rfl code .omitted
   | red_spec_env_record_implicit_this_value_1_object  =>
     exact project (b := "spec_env_record_implicit_this_value_1") [_, _] r709 rfl code .omitted
-  | red_spec_env_record_create_immutable_binding  =>
-    exact project (b := "spec_env_record_create_immutable_binding") [_, _] r694 rfl code .omitted
-  | red_spec_env_record_initialize_immutable_binding  =>
-    exact project (b := "spec_env_record_initialize_immutable_binding") [_, _, _] r710 rfl code .omitted
+  | red_spec_env_record_create_immutable_binding v0 v1 v2 v3 v4 v5 h0 h1 h2 =>
+    exact project (b := "spec_env_record_create_immutable_binding") [_, _] r694 rfl code (.red_spec_env_record_create_immutable_binding v0 v1 v2 v3 v4 v5 h0 h1 h2)
+  | red_spec_env_record_initialize_immutable_binding v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 h2 =>
+    exact project (b := "spec_env_record_initialize_immutable_binding") [_, _, _] r710 rfl code (.red_spec_env_record_initialize_immutable_binding v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 h2)
   | red_spec_env_record_create_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
     exact project (b := "spec_env_record_create_set_mutable_binding") [_, _, _, _, _] r699 rfl code (.red_spec_env_record_create_set_mutable_binding v0 v1 v2 v3 v4 v5 v6 v7 v8 (children _ (.head _)) (children _ (.tail _ (.head _))))
   | red_spec_env_record_create_set_mutable_binding_1 v0 v1 v2 v3 v4 v5 v6 v7 =>
@@ -640,19 +679,19 @@ theorem family19 {cfg : Input} {g xs k args} (rule : Execution.Family19 cfg g xs
     exact project (b := "spec_binding_inst_function_decls_5") [_, _, _, _, _, _] r535 rfl code .omitted
   | red_spec_binding_inst_function_decls_6  =>
     exact project (b := "spec_binding_inst_function_decls_6") [_, _, _, _, _] r536 rfl code .omitted
-  | red_spec_binding_inst_arg_obj  =>
-    exact project (b := "spec_binding_inst_arg_obj") [_, _, _, _, _] r521 rfl code .omitted
-  | red_spec_binding_inst_arg_obj_1_strict  =>
-    exact project (b := "spec_binding_inst_arg_obj_1") [_, _, _] r522 rfl code .omitted
-  | red_spec_binding_inst_arg_obj_2  =>
-    exact project (b := "spec_binding_inst_arg_obj_2") [_, _, _] r523 rfl code .omitted
+  | red_spec_binding_inst_arg_obj v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+    exact project (b := "spec_binding_inst_arg_obj") [_, _, _, _, _] r521 rfl code (.red_spec_binding_inst_arg_obj v0 v1 v2 v3 v4 v5 v6 v7 v8 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_binding_inst_arg_obj_1_strict v0 v1 v2 v3 v4 v5 v6 =>
+    exact project (b := "spec_binding_inst_arg_obj_1") [_, _, _] r522 rfl code (.red_spec_binding_inst_arg_obj_1_strict v0 v1 v2 v3 v4 v5 v6 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_binding_inst_arg_obj_2 v0 v1 v2 v3 v4 v5 =>
+    exact project (b := "spec_binding_inst_arg_obj_2") [_, _, _] r523 rfl code (.red_spec_binding_inst_arg_obj_2 v0 v1 v2 v3 v4 v5 (children _ (.head _)))
 
 theorem family20 {cfg : Input} {g xs k args} (rule : Execution.Family20 cfg g xs)
     (children : ∀ x ∈ xs, Execution.Derives cfg x) (code : payload g = .node k args) :
     Step cfg (stage k) g := by
   cases rule with
-  | red_spec_binding_inst_arg_obj_1_not_strict  =>
-    exact project (b := "spec_binding_inst_arg_obj_1") [_, _, _] r522 rfl code .omitted
+  | red_spec_binding_inst_arg_obj_1_not_strict v0 v1 v2 v3 v4 v5 =>
+    exact project (b := "spec_binding_inst_arg_obj_1") [_, _, _] r522 rfl code (.red_spec_binding_inst_arg_obj_1_not_strict v0 v1 v2 v3 v4 v5 (children _ (.head _)))
   | red_spec_binding_inst_var_decls_nil  =>
     exact project (b := "spec_binding_inst_var_decls") [_, _, _, _] r537 rfl code .omitted
   | red_spec_binding_inst_var_decls_cons  =>
@@ -679,8 +718,8 @@ theorem family20 {cfg : Input} {g xs k args} (rule : Execution.Family20 cfg g xs
     exact project (b := "spec_binding_inst_5") [_, _, _, _, _, _, _] r517 rfl code .omitted
   | red_spec_binding_inst_6_arguments  =>
     exact project (b := "spec_binding_inst_6") [_, _, _, _, _, _, _, _] r518 rfl code .omitted
-  | red_spec_binding_inst_7  =>
-    exact project (b := "spec_binding_inst_7") [_, _, _, _] r519 rfl code .omitted
+  | red_spec_binding_inst_7 v0 v1 v2 v3 v4 v5 v6 =>
+    exact project (b := "spec_binding_inst_7") [_, _, _, _] r519 rfl code (.red_spec_binding_inst_7 v0 v1 v2 v3 v4 v5 v6 (children _ (.head _)))
   | red_spec_binding_inst_6_no_arguments  =>
     exact project (b := "spec_binding_inst_6") [_, _, _, _, _, _, _, _] r518 rfl code .omitted
   | red_spec_binding_inst_8  =>

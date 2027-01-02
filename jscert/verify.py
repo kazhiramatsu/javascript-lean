@@ -194,3 +194,5 @@ import source_mutable
 source_mutable.check(audit)
 import source_formal
 source_formal.check(audit)
+import source_immutable
+source_immutable.check(audit)

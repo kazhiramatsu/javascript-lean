@@ -131,6 +131,9 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Strict arguments installation](source-immutable.md) proves creation
+  and one-time initialization, the exact final store and preservation
+  of the mutable parameter. Object construction has a separate premise.
 * [Formal parameter instantiation](source-formal.md) derives the
   missing or first argument, creates a mutable nondeletable cell or
   reuses an existing cell, and supplies the body with its exact store.

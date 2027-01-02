@@ -184,4 +184,34 @@ theorem at_spec_binding_inst_formal_params_4 {cfg g args} (d : Execution.Derives
     (quiet : ¬ Bypass (.node "spec_binding_inst_formal_params_4" args)) : Step cfg .spec_binding_inst_formal_params_4 g :=
   select d code (by decide) (by decide +kernel) quiet
 
+theorem at_spec_env_record_create_immutable_binding {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_env_record_create_immutable_binding" args)
+    (quiet : ¬ Bypass (.node "spec_env_record_create_immutable_binding" args)) : Step cfg .spec_env_record_create_immutable_binding g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_env_record_initialize_immutable_binding {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_env_record_initialize_immutable_binding" args)
+    (quiet : ¬ Bypass (.node "spec_env_record_initialize_immutable_binding" args)) : Step cfg .spec_env_record_initialize_immutable_binding g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_binding_inst_arg_obj {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_arg_obj" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_arg_obj" args)) : Step cfg .spec_binding_inst_arg_obj g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_binding_inst_arg_obj_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_arg_obj_1" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_arg_obj_1" args)) : Step cfg .spec_binding_inst_arg_obj_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_binding_inst_arg_obj_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_arg_obj_2" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_arg_obj_2" args)) : Step cfg .spec_binding_inst_arg_obj_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_binding_inst_7 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_binding_inst_7" args)
+    (quiet : ¬ Bypass (.node "spec_binding_inst_7" args)) : Step cfg .spec_binding_inst_7 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
 end JsProof.JSCert.Typed.Invariant.Local

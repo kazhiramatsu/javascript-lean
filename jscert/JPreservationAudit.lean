@@ -2211,6 +2211,12 @@ import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_formal_params_2
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_formal_params_3
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_formal_params_4
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_env_record_create_immutable_binding
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_env_record_initialize_immutable_binding
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_arg_obj
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_arg_obj_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_arg_obj_2
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_7
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Response.iff
 #print axioms JsProof.JSCert.Typed.Invariant.Local.returns
 #print axioms JsProof.JSCert.Typed.Invariant.Local.test_eq
