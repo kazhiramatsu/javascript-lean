@@ -26,6 +26,12 @@ theorem proved : ∀ strict, required.includes strict = true →
     DescriptorView.Pass HELPERS strict (script strict raw) :=
   DescriptorView.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, required.includes strict = true →
+    DescriptorScript.View HELPERS strict (script strict raw) :=
+  fun strict requiredMode => DescriptorScript.file.mp (proved strict requiredMode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

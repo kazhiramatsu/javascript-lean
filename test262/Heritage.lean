@@ -14,6 +14,11 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, Heritage.Pass strict (script strict raw) :=
   Heritage.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, HeritageScript.Script strict (script strict raw) :=
+  fun strict => HeritageScript.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

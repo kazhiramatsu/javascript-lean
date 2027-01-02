@@ -27,6 +27,8 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "heritage", "iteratorPlan", "iteratorStream",
+  "iteratorStreamArray", "descriptorView", "descriptorViewHelper",
   "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",
   "arrayFlatSpecies", "arrayFlatSpeciesCompare", "arrayFlatSpeciesProperties",
   "arrayFlatProxy", "arrayFlatLike", "arrayFlatLikeCompare",

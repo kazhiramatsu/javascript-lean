@@ -22,6 +22,11 @@ theorem evaluated : proposal.2.helpers = true :=
 theorem proved : ∀ strict, IteratorStream.Pass true strict (script strict raw) :=
   IteratorStream.passBoth (helpers := true) bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, IteratorStreamScript.Script true strict (script strict raw) :=
+  fun strict => IteratorStreamScript.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

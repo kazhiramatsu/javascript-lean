@@ -49,6 +49,20 @@ test("both kernel judgments refer to the same source in every required mode", ()
   assert.deepEqual(extraTheorems("asyncHead", false), ["queue", "reactions"]);
 });
 
+test("class, iterator and descriptor scripts preserve statement boundaries", () => {
+  const profiles = [
+    "heritage", "iteratorPlan", "iteratorStream",
+    "iteratorStreamArray", "descriptorView", "descriptorViewHelper",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",
