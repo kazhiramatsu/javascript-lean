@@ -267,10 +267,29 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **34,422 files** (66,702 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **34,514 files** (66,886 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `jumpGroup` | 2 | 4 |
+| `blockBindings` | 17 | 34 |
+| `blockLeave` | 14 | 28 |
+| `blockMissing` | 1 | 2 |
+| `blockRedeclare` | 6 | 12 |
+| `regExpUnicodeLoop` | 3 | 6 |
+| `regExpLegacyMatch` | 6 | 12 |
+| `regExpLegacyParts` | 4 | 8 |
+| `regExpThrow` | 5 | 10 |
+| `regExpMatchReject` | 3 | 6 |
+| `iteratorSearch` | 5 | 10 |
+| `typedRABWindow` | 2 | 4 |
+| `typedRABLength` | 7 | 14 |
+| `typedRABTracking` | 3 | 6 |
+| `typedRABProbe` | 5 | 10 |
+| `typedRABProbeDirect` | 2 | 4 |
+| `typedRABProbeHelpers` | 2 | 4 |
+| `iteratorFloat` | 2 | 4 |
+| `typedRABFloat` | 3 | 6 |
 | `typedSortResize` | 2 | 4 |
 | `typedRABViews` | 3 | 6 |
 | `iteratorStable` | 6 | 12 |

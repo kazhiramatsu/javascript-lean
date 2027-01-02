@@ -767,6 +767,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Block transfers, regular expression guards and buffer histories](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53266158902) | `af87146b` | 92 files and 184 mode observations agreed. Four expected block diagnostics were checked separately. |
+| [Split resize preludes](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53266214825) | `3703e03b` | 120 files and 240 mode observations passed in the five isolated families, including the six iterator cases that exceeded the memory limit on the preceding full run. |
 | [JSCert replay on main](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53263683968) | `7504e13b` | Rules, program dependencies and their combined audit passed, including all 34 reviewed repairs and 914 registered projections. |
 | [Historical Coq on main](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53263683975) | `7504e13b` | Both pinned Coq builds passed. |
 | [JSCert rule replay and program audit](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53261762834) | `3d32dedb` | Both clean builds and the combined audit passed after repairing the source comments and constructor projections. |

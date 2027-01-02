@@ -3,9 +3,85 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34422,
-    "variants": 66702,
+    "files": 34514,
+    "variants": 66886,
     "profiles": {
+      "jumpGroup": {
+        "files": 2,
+        "variants": 4
+      },
+      "blockBindings": {
+        "files": 17,
+        "variants": 34
+      },
+      "blockLeave": {
+        "files": 14,
+        "variants": 28
+      },
+      "blockMissing": {
+        "files": 1,
+        "variants": 2
+      },
+      "blockRedeclare": {
+        "files": 6,
+        "variants": 12
+      },
+      "regExpUnicodeLoop": {
+        "files": 3,
+        "variants": 6
+      },
+      "regExpLegacyMatch": {
+        "files": 6,
+        "variants": 12
+      },
+      "regExpLegacyParts": {
+        "files": 4,
+        "variants": 8
+      },
+      "regExpThrow": {
+        "files": 5,
+        "variants": 10
+      },
+      "regExpMatchReject": {
+        "files": 3,
+        "variants": 6
+      },
+      "iteratorSearch": {
+        "files": 5,
+        "variants": 10
+      },
+      "typedRABWindow": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABLength": {
+        "files": 7,
+        "variants": 14
+      },
+      "typedRABTracking": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedRABProbe": {
+        "files": 5,
+        "variants": 10
+      },
+      "typedRABProbeDirect": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABProbeHelpers": {
+        "files": 2,
+        "variants": 4
+      },
+      "iteratorFloat": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABFloat": {
+        "files": 3,
+        "variants": 6
+      },
       "typedSortResize": {
         "files": 2,
         "variants": 4
