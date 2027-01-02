@@ -1,4 +1,10 @@
 import ReplayBasis
+import JModelIteratorConcatFile
+import JModelIteratorConcatOpenFile
+import JModelIteratorConcatMetaFile
+import JModelIteratorArrayMeta
+import JModelIteratorMemberFile
+import JModelIteratorAsyncMeta
 import JModelIteratorPropsFile
 import JModelIteratorTraceScript
 import JModelIteratorArgumentsScript

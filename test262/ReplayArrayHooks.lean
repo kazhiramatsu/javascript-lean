@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayCoercionFile
 import Test262ArrayCoercionStage
 import Test262ReplayFragments
 set_option Elab.async false

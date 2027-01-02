@@ -15,6 +15,14 @@ theorem evaluated : proposal.2.helpers = true := by kernel_rfl
 theorem proved : ∀ strict, IteratorAsyncMeta.Pass true strict (script strict raw) :=
   IteratorAsyncMeta.passBoth (helpers := true) bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W) (now : JsProof.Values.Number) (n : Nat),
+    Accepted JsProof.Flow.Linear.machine w IteratorAsyncMeta.lexAll IteratorAsyncMeta.parse strict (script strict raw)
+      (AsyncIteratorClient.Tested true now n) :=
+  fun strict _ w now n =>
+    (AsyncIteratorClient.file (sys := JsProof.Flow.Linear.machine) (w := w) (now := now) (n := n)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

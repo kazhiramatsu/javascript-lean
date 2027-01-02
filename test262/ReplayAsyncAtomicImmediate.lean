@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncWaitImmediate
 import Test262AsyncAtomicImmediate
 
 set_option Elab.async false

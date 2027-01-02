@@ -15,6 +15,14 @@ theorem evaluated : proposal.2.both = true := by kernel_rfl
 theorem proved : ∀ strict, IteratorConcat.Pass strict (script strict raw) :=
   IteratorConcat.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w IteratorConcat.lexAll IteratorConcat.parse strict (script strict raw)
+      ConcatClient.Complete :=
+  fun strict _ w =>
+    (ConcatClient.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

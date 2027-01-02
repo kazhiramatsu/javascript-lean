@@ -11,6 +11,14 @@ theorem comment : headerOK header = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayCoercion.Staged.Pass strict (script strict raw) :=
   ArrayCoercion.Staged.passBoth proposal bind comment
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Files.groupedSource JsProof.Flow.Linear.machine w ArrayCoercion.readPiece ArrayCoercion.grouped
+      strict (script strict raw) ArrayConversionVM.Checked :=
+  fun strict _ w =>
+    (ArrayConversionVM.file (sys := JsProof.Flow.Linear.machine) (s := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

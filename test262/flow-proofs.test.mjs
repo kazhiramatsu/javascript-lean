@@ -311,6 +311,25 @@ test("Statements, calls, iterators, imports and updates replay the same bytes on
   }
 });
 
+test("Accessor, Date, source import, array, wait and iterator clients bind the exact file", () => {
+  const profiles = [
+    "legacyAccessors", "legacyAccessorsHelper", "dateBrand",
+    "iteratorConcat", "iteratorConcatOpen", "iteratorConcatShape",
+    "iteratorConcatMeta", "iteratorArrayMeta", "iteratorArrayCtor",
+    "iteratorMembers", "iteratorMembersProperties", "iteratorAsyncMeta",
+    "iteratorAsyncCtor", "atomicImmediate", "asyncAtomicImmediate",
+    "arrayCoercion", "arraySigned", "asyncSourceIndirect",
+    "asyncSourceRefusal", "asyncSourceAwait",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

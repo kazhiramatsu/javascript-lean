@@ -1,4 +1,7 @@
 import ReplayBasis
+import JModelModuleSourceIndirect
+import JModelModuleSourceRefusal
+import JModelModuleSourceAwait
 import JModelModuleDeferredReject
 import JModelModuleLocal
 import JModelModuleFailure

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelLegacyFile
 import JModelRadixFile
 import Test262StringExotic
 import Test262RadixPoisonRead

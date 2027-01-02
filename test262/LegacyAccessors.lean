@@ -15,6 +15,11 @@ theorem evaluated : proposal.2.check helper = true := by kernel_rfl
 theorem proved : ∀ strict, LegacyAccessors.Pass helper strict (script strict raw) :=
   LegacyAccessors.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, Accessors.Source helper strict (script strict raw) :=
+  fun strict => Accessors.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
