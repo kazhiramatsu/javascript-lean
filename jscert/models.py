@@ -450,7 +450,41 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelModuleStreamLoop",
          "JModelModuleStreamProduce",
          "JModelModuleStreamObserve",
-         "JModelModuleStreams")
+         "JModelModuleStreams",
+         "JModelThisEntry",
+         "JModelThisClient",
+         "JModelThisPath",
+         "JModelThisNest",
+         "JModelArraySequenceMath",
+         "JModelArraySequenceCounter",
+         "JModelArraySequencePowers",
+         "JModelArraySequenceConstruct",
+         "JModelArraySequenceItems",
+         "JModelArraySequenceFile",
+         "JModelArrayPrimitiveCall",
+         "JModelArrayPrimitiveProgram",
+         "JModelArrayPrimitiveOrder",
+         "JModelArrayPrimitiveFile",
+         "JModelModuleIntrinsicHeap",
+         "JModelModuleIntrinsicCreate",
+         "JModelModuleIntrinsicChecks",
+         "JModelModuleIntrinsic",
+         "JModelModuleAbruptBoundary",
+         "JModelModuleAbruptCatch",
+         "JModelModuleAbruptArgument",
+         "JModelModuleDelegatedPull",
+         "JModelModuleDelegatedDrive",
+         "JModelModuleDelegatedRun",
+         "JModelModuleDelegated",
+         "JModelAsyncMaskAccess",
+         "JModelAsyncMaskBody",
+         "JModelAsyncMaskQueue",
+         "JModelAsyncMaskFile",
+         "JModelAsyncHelperLaunch",
+         "JModelAsyncHelperProbes",
+         "JModelAsyncHelperLoop",
+         "JModelAsyncHelperDispatch",
+         "JModelAsyncHelperFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1227,6 +1261,42 @@ def mapped(r):
         return "module-streams", NAMESPACE + "StreamFile.file", (
             "lexed Script and three parsed dependency files, four eager requests or three generator requests, FIFO replies, unpulled suffix at rejection, exact completion and notification"), (
             "array for-await, single generator or direct and explicit yield pair, over the loader and consumer clocks admitted by DynamicStreams")
+    if r.judgment == "ThisForward.Pass":
+        return "this-frames", NAMESPACE + "ThisClient.file", (
+            "caller, supplied argument, callee binding, return and observation with ordinary, call, apply and bound dispatch"), (
+            "one realm, zero actual parameters, data-only intrinsic metadata and the registered comparisons")
+    if r.judgment == "ThisNest.Pass":
+        return "this-frames", NAMESPACE + "ThisPath.file", (
+            "receiver traces at every prefix, strictness inheritance, short-circuiting and exact assertion counts"), (
+            "arbitrary finite closure paths, with the registered one- and two-level clients at the source boundary")
+    if r.judgment == "ArraySequence.Pass":
+        return "array-sequence", NAMESPACE + "ArraySequenceVM.file", (
+            "indexed constructor comparisons and sparse writes/readback with the same global counter, exact doubles and final slots"), (
+            "registered constructor and counted-loop scripts with fresh counter and bounded array indices")
+    if r.judgment == "ArrayPrimitive.Pass":
+        return "array-primitive", NAMESPACE + "ArrayPrimitiveVM.file", (
+            "ordered key and length conversion calls, lookup or write after coercion, exact abrupt heaps and fresh per-trial arrays"), (
+            "registered closed methods, numeric and string codecs, own data observations and same-realm errors")
+    if r.judgment == "DynamicIntrinsic.Pass":
+        return "module-requests", NAMESPACE + "IntrinsicFile.file", (
+            "saved global binding, ordinary replacement write, intrinsic allocation, eight prototype and method assertions, namespace load and quiescent fulfillment"), (
+            "one Script and passive dependency, fixed realm with a user constructor throwing the supplied string")
+    if r.judgment == "DynamicArgumentAbrupt.Pass":
+        return "module-requests", NAMESPACE + "AbruptFile.file", (
+            "lexical initialization, throwing getter once, unbound reference, separate catches on the updated heap, host store preserved from every starting value"), (
+            "available missing identifier distinct from the getter base and the two specified constructors")
+    if r.judgment == "DynamicYieldStar.Pass":
+        return "module-requests", NAMESPACE + "DelegatedFile.file", (
+            "lexed generator declaration, array tail and full source consumption, dormant iterator, mode-specific completion with every host state unchanged"), (
+            "declaration only, subsequent invocation and iterator pulls are separate extensions")
+    if r.judgment == "AsyncWithMask.Pass":
+        return "async-observer", NAMESPACE + "Masked.file", (
+            "lexical and global reads under the mask, six ordered writes, scope restoration and timing of the settlement notification"), (
+            "sloppy Script with the admitted nested or flat body, an own unscopables mask and the supplied async flag")
+    if r.judgment == "AsyncFromHelpers.Pass":
+        return "async-observer", NAMESPACE + "Helper.file", (
+            "opening counter before dequeue, subscriber identities, ordered reactions, requests and checks, fulfilled main, one empty report and drained queue"), (
+            "accepted helper grammar and realm constructors, native or plain payloads, fresh tasks with a deterministic FIFO")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -4505,6 +4575,11 @@ def ledgers(rows, definitions):
                        "number-radix": "other receiver shapes, arbitrary arguments and method overrides outside the registered radix clients",
                        "script-async-vm": "lexical forms outside the closed reader, user thenables and mutable promise prototypes, class and conversion inputs beyond these clients",
                        "module-streams": "other array or generator bodies, graph structures and host timing models",
+                       "this-frames": "methods with other arguments, accessors, cross-realm construction and declarations outside the parsed scripts",
+                       "array-sequence": "other loops, indexed prototypes and constructors outside the registered ArraySequence scripts",
+                       "array-primitive": "other computed keys, conversion methods and trial worlds outside ArrayPrimitive",
+                       "module-requests": "other mutable globals, import argument and delegation bodies or out-of-model host states",
+                       "async-observer": "other scope builders, helper programs, user thenables and ambient task interleavings remain outside these clients.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -4695,7 +4770,12 @@ def verify_tables(ledger, judgments, names):
             and counts["number-radix"] == 3
             and counts["script-async-vm"] == 3
             and counts["module-streams"] == 3
-            and counts[""] == 929, "program adapters")
+            and counts["this-frames"] == 4
+            and counts["array-sequence"] == 2
+            and counts["array-primitive"] == 1
+            and counts["module-requests"] == 3
+            and counts["async-observer"] == 3
+            and counts[""] == 916, "program adapters")
     return counts
 
 
