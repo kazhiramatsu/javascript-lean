@@ -14,6 +14,11 @@ theorem evaluated : StatementPairEval.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, StatementPairEval.Pass strict (script strict raw) :=
   StatementPairEval.pass_both bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, PairEval.Source strict (script strict raw) :=
+  fun strict => PairEval.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

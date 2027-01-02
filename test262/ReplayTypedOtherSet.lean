@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTypedOtherFile
 import Test262TypedOtherSet
 
 set_option backward.match.sparseCases false

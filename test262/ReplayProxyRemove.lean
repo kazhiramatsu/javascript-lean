@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelProxyRemoveFile
 import Test262ProxyRemove
 
 set_option backward.match.sparseCases false

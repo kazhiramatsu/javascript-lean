@@ -15,6 +15,13 @@ theorem evaluated : ProxyInspect.verify .compare proposal.2 = true := by kernel_
 theorem proved : ∀ strict, ProxyInspect.Pass .compare strict (script strict raw) :=
   ProxyInspect.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ProxyInspect.lexAll ProxyInspect.parse
+      strict (script strict raw) (InspectTarget.Checked .compare) :=
+  fun strict _ w => (InspectTarget.file (sys := JsProof.Flow.Linear.machine) (first := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

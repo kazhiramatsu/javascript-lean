@@ -27,6 +27,11 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "proxyUpdate", "proxyUpdateArray", "proxyRemove",
+  "proxyRemoveSloppy", "proxyRemoveStrict", "proxyInspect",
+  "proxyInspectHelper", "proxyInspectArray", "statementPair",
+  "statementPairEval", "iteratorRelease", "iteratorBinding",
+  "typedOtherSet", "typedMixedSet",
   "typedArrayDirectWrite", "proxyQuery", "proxyQueryArray",
   "typedPredicateDetach", "dynamicFunction", "iteratorLimits",
   "uint8Options", "uint8Factory", "uint8Limit",

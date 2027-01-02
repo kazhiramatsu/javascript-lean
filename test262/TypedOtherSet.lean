@@ -14,6 +14,12 @@ theorem evaluated : TypedOtherSet.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedOtherSet.Pass strict (script strict raw) :=
   TypedOtherSet.passBoth (x := proposal.1) bind comment bound parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    TypedOtherFile.Source JsProof.Flow.Linear.machine w strict (script strict raw) :=
+  fun strict _ w => (TypedOtherFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

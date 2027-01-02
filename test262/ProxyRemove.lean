@@ -15,6 +15,13 @@ theorem evaluated : ProxyRemove.both proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ProxyRemove.Pass strict (script strict raw) :=
   ProxyRemove.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ProxyRemove.lexAll ProxyRemove.parse
+      strict (script strict raw) (ProxyDelete.Checked strict) :=
+  fun strict _ w => (ProxyDelete.file (sys := JsProof.Flow.Linear.machine) (first := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -502,6 +502,23 @@ test("connect generated functions, iterator limits, proxy queries and byte windo
   }
 });
 
+test("preserve Script completions, direct eval, proxy effects, iterator finalization and typed array transfers", () => {
+  const profiles = [
+    "proxyUpdate", "proxyUpdateArray", "proxyRemove",
+    "proxyRemoveSloppy", "proxyRemoveStrict", "proxyInspect",
+    "proxyInspectHelper", "proxyInspectArray", "statementPair",
+    "statementPairEval", "iteratorRelease", "iteratorBinding",
+    "typedOtherSet", "typedMixedSet",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

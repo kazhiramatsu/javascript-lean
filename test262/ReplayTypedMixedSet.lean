@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTypedMixFile
 import Test262TypedMixedSetStage
 import Test262ReplayFragments
 set_option Elab.async false

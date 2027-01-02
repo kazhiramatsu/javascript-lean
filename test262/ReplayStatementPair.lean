@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelStmtFile
 import Test262StatementPair
 
 set_option Elab.async false
