@@ -14,6 +14,14 @@ theorem evaluated : AtomicLockFree.checkAs .big proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, AtomicLockFree.PassAs .big strict (script strict raw) :=
   AtomicLockFree.pass_as bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w AtomicLockFree.lex AtomicLockFree.parse strict (script strict raw)
+      (fun p => p.profile = .big ∧ ∃ n, AtomicLockFile.Evidence p n) :=
+  fun strict _ w =>
+    (AtomicLockFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

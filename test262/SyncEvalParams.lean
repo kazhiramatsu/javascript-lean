@@ -15,6 +15,15 @@ theorem evaluated : SyncEvalParams.check required proposal.2 = true := by kernel
 theorem proved : ∀ strict, required.includes strict = true → SyncEvalParams.Pass strict (script strict raw) :=
   SyncEvalParams.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, required.includes strict = true →
+    ParamEval.Source strict (script strict raw) ∧
+    ∀ mode src, ParamEval.Source mode src → ParamEval.InOrder strict (script strict raw) mode src :=
+  fun strict enabled =>
+    let run := ParamEval.file.mp (proved strict enabled)
+    ⟨run,fun _ _ next => ParamEval.in_order run next⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

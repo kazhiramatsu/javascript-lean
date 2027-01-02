@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAtomicPauseFile
 import Test262AtomicPause
 
 set_option Elab.async false

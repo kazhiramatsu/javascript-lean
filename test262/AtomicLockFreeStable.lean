@@ -14,6 +14,14 @@ theorem evaluated : AtomicLockFree.checkAs .stable proposal.2 = true := by kerne
 theorem proved : ∀ strict, AtomicLockFree.PassAs .stable strict (script strict raw) :=
   AtomicLockFree.pass_as bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w AtomicLockFree.lex AtomicLockFree.parse strict (script strict raw)
+      (fun p => p.profile = .stable ∧ ∃ n, AtomicLockFile.Evidence p n) :=
+  fun strict _ w =>
+    (AtomicLockFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
