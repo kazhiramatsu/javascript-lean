@@ -263,10 +263,25 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **31,385 files** (61,606 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **31,474 files** (61,784 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `keyedValid` | 2 | 4 |
+| `keyedValidNaN` | 2 | 4 |
+| `keyedExtras` | 3 | 6 |
+| `keyedExtrasArray` | 1 | 2 |
+| `keyedExtrasDynamic` | 2 | 4 |
+| `regExpCoercion` | 10 | 20 |
+| `regExpBuilt` | 16 | 32 |
+| `regExpIdentity` | 10 | 20 |
+| `regExpCopy` | 5 | 10 |
+| `typedFromDetach` | 3 | 6 |
+| `typedFromShrink` | 3 | 6 |
+| `typedOfEdit` | 1 | 2 |
+| `typedFromTruncate` | 1 | 2 |
+| `typedSetGate` | 22 | 44 |
+| `typedSetDetach` | 8 | 16 |
 | `keyedEffects` | 2 | 4 |
 | `keyedEffectsArray` | 14 | 28 |
 | `keyedGroup` | 18 | 36 |

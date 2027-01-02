@@ -3,9 +3,69 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 31385,
-    "variants": 61606,
+    "files": 31474,
+    "variants": 61784,
     "profiles": {
+      "keyedValid": {
+        "files": 2,
+        "variants": 4
+      },
+      "keyedValidNaN": {
+        "files": 2,
+        "variants": 4
+      },
+      "keyedExtras": {
+        "files": 3,
+        "variants": 6
+      },
+      "keyedExtrasArray": {
+        "files": 1,
+        "variants": 2
+      },
+      "keyedExtrasDynamic": {
+        "files": 2,
+        "variants": 4
+      },
+      "regExpCoercion": {
+        "files": 10,
+        "variants": 20
+      },
+      "regExpBuilt": {
+        "files": 16,
+        "variants": 32
+      },
+      "regExpIdentity": {
+        "files": 10,
+        "variants": 20
+      },
+      "regExpCopy": {
+        "files": 5,
+        "variants": 10
+      },
+      "typedFromDetach": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedFromShrink": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedOfEdit": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedFromTruncate": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedSetGate": {
+        "files": 22,
+        "variants": 44
+      },
+      "typedSetDetach": {
+        "files": 8,
+        "variants": 16
+      },
       "keyedEffects": {
         "files": 2,
         "variants": 4
