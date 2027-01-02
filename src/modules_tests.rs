@@ -98,6 +98,11 @@ fn untrusted_bundles_are_data_only() -> Result<()> {
     bundle.model_sha256 = old.into();
     fs::write(&path, bundle.encoded()?)?;
     assert_eq!(Bundle::read(dir, None).unwrap_err().code, "invalid-bundle");
+    // Even a change to the diagnostic fields in the shared Lean syntax
+    // changes the pinned model. Never reuse a pre-change receipt.
+    bundle.model_sha256 = "d6156a10d2099e887e7af362ef9a5f597fe6318603edb80c570189f2c4ffa944".into();
+    fs::write(&path, bundle.encoded()?)?;
+    assert_eq!(Bundle::read(dir, None).unwrap_err().code, "invalid-bundle");
     bundle.model_sha256 = "wrong model".into();
     fs::write(&path, bundle.encoded()?)?;
     assert_eq!(Bundle::read(dir, None).unwrap_err().code, "invalid-bundle");
@@ -263,7 +268,7 @@ fn kernel_checks_inputs_results_and_order() -> Result<()> {
     assert_eq!(bundle.profile, Profile::Live);
     assert_eq!(
         bundle.model_sha256,
-        "d6156a10d2099e887e7af362ef9a5f597fe6318603edb80c570189f2c4ffa944"
+        "fece0d597f6898b6dc27f2fe4e9c5234a3a80225b6b3c9322b2a84317f3ea2f2"
     );
     assert!(
         !build

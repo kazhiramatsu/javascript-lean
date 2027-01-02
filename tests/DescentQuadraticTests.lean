@@ -68,7 +68,7 @@ example : checkQuadratic productText ⟨0,0,0,0⟩ = .ok .unsupported := by rfl
 example : checkQuadratic differenceText wrongLinear = .ok .unsupported := by rfl
 
 example : checkQuadratic "function f(x){ return x; }" standard =
-    .error ⟨"unsupported-descent", "expected a single descending BigInt function", none⟩ := by rfl
+    .error ⟨"unsupported-descent", "expected a single descending BigInt function", none, none⟩ := by rfl
 
 end JsProof.Descent.QuadraticTests
 
