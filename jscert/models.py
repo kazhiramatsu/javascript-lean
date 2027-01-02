@@ -95,7 +95,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelBlockAndView",
          "JModelEvalAndTrace",
          "JModelCallsAndCopies",
-         "JModelResolutionAndIterations")
+         "JModelResolutionAndIterations",
+         "JModelScopedCallsAndCollections")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -3145,6 +3146,38 @@ def mapped(r):
         return "resolution-and-iterations", NAMESPACE + "Files.resize_edit", (
             "resizing during value iteration"), (
             "the ordered edits, each value and the terminal observation")
+    if r.judgment == "WithEval.Pass":
+        return "scoped-calls-and-collections", NAMESPACE + "Files.with_eval", (
+            "unscopable properties during eval"), (
+            "the saved reference and eventual assignment outcome")
+    if r.judgment == "WithCapture.Pass":
+        return "scoped-calls-and-collections", NAMESPACE + "Files.with_capture", (
+            "closures over with environments in scripts and eval"), (
+            "the chosen mode, closure environment and updates on both normal and abrupt paths")
+    if r.judgment == "CallWith.Pass":
+        return "scoped-calls-and-collections", NAMESPACE + "Files.call_with", (
+            "ordinary calls through a with environment"), (
+            "the callee, retained lexical bindings and returned or thrown value")
+    if r.judgment == "RegExpCollect.Pass":
+        return "scoped-calls-and-collections", NAMESPACE + "Files.regexp_collect", (
+            "collecting regular expression matches"), (
+            "the progress bound, normalized lengths and every pushed result")
+    if r.judgment == "StringMethod.Pass":
+        return "scoped-calls-and-collections", NAMESPACE + "Files.string_method", (
+            "string method script execution"), (
+            "the method selection, completion and updated heap")
+    if r.judgment == "StringMethodRealm.Pass":
+        return "scoped-calls-and-collections", NAMESPACE + "Files.string_method_realm", (
+            "string method realm execution"), (
+            "the selected realm and lookup observations")
+    if r.judgment == "TypedRABBatch.Staged.Pass":
+        return "scoped-calls-and-collections", NAMESPACE + "Files.resize_batch", (
+            "a batch of view mutations"), (
+            "the order of conversion, reads, writes and caught errors")
+    if r.judgment == "TypedRABOrigin.Staged.Pass":
+        return "scoped-calls-and-collections", NAMESPACE + "Files.resize_origin", (
+            "typed array sources and origins"), (
+            "the ordered alias and conversion probes")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -3296,6 +3329,7 @@ def ledgers(rows, definitions):
                        "eval-and-trace": "Supply the program state and a continuation for the observed results, errors and object identities.",
                        "calls-and-copies": "Check the call mode, alias lifetimes, heap changes and selected edition before resuming the consumer.",
                        "resolution-and-iterations": "Invocation mode and argument changes, match effects and iterator updates after resizing.",
+                       "scoped-calls-and-collections": "Scope-sensitive calls, match collection progress, string method lookup and typed array mutation order.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3436,7 +3470,8 @@ def verify_tables(ledger, judgments, names):
             and counts["eval-and-trace"] == 22
             and counts["calls-and-copies"] == 16
             and counts["resolution-and-iterations"] == 13
-            and counts[""] == 1226, "program adapters")
+            and counts["scoped-calls-and-collections"] == 9
+            and counts[""] == 1217, "program adapters")
     return counts
 
 
