@@ -330,6 +330,23 @@ test("Accessor, Date, source import, array, wait and iterator clients bind the e
   }
 });
 
+test("Exact numeric scans, property writes, iterator steps and notify clients preserve the original judgment", () => {
+  const profiles = [
+    "arraySpeciesProperty", "arraySpeciesEditProperty", "memberIdentifier",
+    "iteratorConcatSequence", "iteratorConcatArray", "iteratorConcatSteps",
+    "numericPrefix", "atomicNotify", "atomicNotifyNaN",
+    "asyncAtomicNotify", "asyncAtomicDeadline", "atomicAgent",
+    "asyncAtomicAgent", "arrayIntrinsic",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

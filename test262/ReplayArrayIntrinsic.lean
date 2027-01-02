@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayIntrinsicFile
 import Test262ArrayIntrinsicStage
 import Test262ReplayFragments
 set_option Elab.async false

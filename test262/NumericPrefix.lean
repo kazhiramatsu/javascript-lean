@@ -14,6 +14,11 @@ theorem evaluated : NumericPrefix.approved proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, NumericPrefix.Pass strict (script strict raw) :=
   NumericPrefix.verified bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, NumberPrefix.Source strict (script strict raw) :=
+  fun strict => NumberPrefix.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

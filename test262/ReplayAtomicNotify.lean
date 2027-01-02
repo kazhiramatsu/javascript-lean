@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncWaitOrigin
 import Test262AtomicNotify
 
 set_option Elab.async false

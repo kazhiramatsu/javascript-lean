@@ -14,6 +14,14 @@ theorem evaluated : AtomicNotify.checkAs true proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, AtomicNotify.PassAs true strict (script strict raw) :=
   AtomicNotify.pass_as bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w AtomicNotify.lex AtomicNotify.parse strict (script strict raw)
+      (AsyncWaitNotifyEmpty.Evidence AsyncWaitOrigin.caller AsyncWaitOrigin.key AsyncWaitOrigin.initial true) :=
+  fun strict _ w =>
+    (AsyncWaitOrigin.boundary (sys := JsProof.Flow.Linear.machine) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

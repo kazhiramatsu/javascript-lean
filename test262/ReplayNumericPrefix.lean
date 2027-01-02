@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelPrefixFile
 import Test262NumericPrefix
 
 set_option Elab.async false

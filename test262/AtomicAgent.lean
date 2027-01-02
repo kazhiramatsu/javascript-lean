@@ -14,6 +14,14 @@ theorem evaluated : AtomicAgent.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, AtomicAgent.Pass strict (script strict raw) :=
   AtomicAgent.pass_both bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w AtomicAgent.lex AtomicAgent.parse strict (script strict raw)
+      AsyncWaitAgent.Evidence :=
+  fun strict _ w =>
+    (AsyncWaitAgent.file (sys := JsProof.Flow.Linear.machine) (s := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

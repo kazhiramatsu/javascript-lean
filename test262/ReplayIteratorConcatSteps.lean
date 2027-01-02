@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelIteratorConcatStepsFile
 import Test262IteratorConcatSteps
 
 set_option Elab.async false

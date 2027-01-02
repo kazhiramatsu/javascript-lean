@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelMemberFile
 import JModelUpdateFile
 import Test262AssignmentPattern
 import Test262AssignmentOrder

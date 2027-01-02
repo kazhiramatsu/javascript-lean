@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArraySpeciesFile
 import Test262SpeciesCapture
 import Test262SpeciesProbe
 import Test262SpeciesEditProperty
