@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelRelationFile
 import Test262RelationOrder
 
 set_option Elab.async false

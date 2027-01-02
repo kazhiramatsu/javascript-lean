@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONProxyFile
 import Test262JSONStringProxy
 
 set_option Elab.async false

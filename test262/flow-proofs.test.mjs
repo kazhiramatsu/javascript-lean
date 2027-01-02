@@ -617,6 +617,26 @@ test("Receiver checks, Proxy order, template calls and JSON context retain both 
   }
 });
 
+test("Relational order, own keys, iterator forwarding and JSON generation carry both file proofs", () => {
+  const profiles = [
+    "primitiveProto", "primitiveDescriptor", "freshSeal",
+    "freshSealDynamic", "relationOrder", "relationOrderSloppy",
+    "keyIteration", "keyOperand", "iteratorProxyValue",
+    "iteratorRelay", "iteratorRelayNested", "jsonStringify",
+    "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes",
+    "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback",
+    "jsonBigInt", "jsonBigIntRealm", "jsonRaw",
+    "jsonRawBrand", "jsonRawShape",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

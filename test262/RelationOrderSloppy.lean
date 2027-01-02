@@ -14,6 +14,14 @@ theorem evaluated : RelationOrder.succeeds true proposal.2 = true := by kernel_r
 theorem proved : RelationOrder.Pass false (script false raw) :=
   RelationOrder.pass_sloppy bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      RelationOrder.lex RelationOrder.parse false (script false raw)
+      (OperandOrder.Finished false) :=
+  fun _ w => (OperandOrder.file JsProof.Flow.Linear.machine w).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

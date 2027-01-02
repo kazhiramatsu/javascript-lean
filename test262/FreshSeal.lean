@@ -13,6 +13,14 @@ theorem accepted : FreshSeal.check SEAL_DYNAMIC proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, FreshSeal.Pass SEAL_DYNAMIC strict (script strict raw) :=
   FreshSeal.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      FreshSeal.lexAll FreshSeal.parse strict (script strict raw)
+      (SealedFresh.Checked SEAL_DYNAMIC) :=
+  fun strict _ w => (SealedFresh.file (sys := JsProof.Flow.Linear.machine) (start := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

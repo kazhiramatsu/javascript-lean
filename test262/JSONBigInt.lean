@@ -13,6 +13,14 @@ theorem accepted : JSONBigInt.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, JSONBigInt.Pass strict (script strict raw) :=
   JSONBigInt.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      JSONBigInt.lexAll JSONBigInt.parse strict (script strict raw)
+      JSONBigFile.Evidence :=
+  fun strict _ w => (JSONBigFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

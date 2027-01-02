@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONRawBrandFile
 import Test262JSONRawBrand
 
 set_option Elab.async false

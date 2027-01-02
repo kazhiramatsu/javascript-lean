@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelKeyIterationFile
 import Test262KeyIteration
 
 set_option Elab.async false

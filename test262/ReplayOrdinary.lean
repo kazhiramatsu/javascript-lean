@@ -1,4 +1,6 @@
 import ReplayBasis
+import JModelPrimitiveParentFile
+import JModelPrimitiveOwnFile
 import JModelLegacyFile
 import JModelRadixFile
 import Test262StringExotic

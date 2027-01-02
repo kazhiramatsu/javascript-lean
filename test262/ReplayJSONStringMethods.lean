@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONStringMethodsFile
 import Test262JSONStringMethods
 
 set_option Elab.async false

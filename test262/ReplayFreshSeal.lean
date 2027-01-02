@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelFreshSealFile
 import Test262FreshSeal
 
 set_option Elab.async false

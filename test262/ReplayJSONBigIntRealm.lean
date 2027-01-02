@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONBigFile
 import Test262JSONBigIntRealm
 
 set_option Elab.async false

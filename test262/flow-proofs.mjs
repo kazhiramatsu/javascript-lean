@@ -27,6 +27,14 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "primitiveProto", "primitiveDescriptor", "freshSeal",
+  "freshSealDynamic", "relationOrder", "relationOrderSloppy",
+  "keyIteration", "keyOperand", "iteratorProxyValue",
+  "iteratorRelay", "iteratorRelayNested", "jsonStringify",
+  "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes",
+  "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback",
+  "jsonBigInt", "jsonBigIntRealm", "jsonRaw",
+  "jsonRawBrand", "jsonRawShape",
   "temporalSurface", "intlSurface", "intlGetter",
   "intlBrand", "templateFlow", "templateTailStrict",
   "accessorSurface", "proxyKeyOrder", "iteratorTrap",

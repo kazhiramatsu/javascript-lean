@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONEscapesFile
 import Test262JSONStringEscapes
 
 set_option Elab.async false

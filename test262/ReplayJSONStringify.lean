@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONStringifyFile
 import Test262JSONStringify
 
 set_option Elab.async false

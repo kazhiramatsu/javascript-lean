@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONNumberFile
 import Test262JSONStringNumber
 
 set_option Elab.async false

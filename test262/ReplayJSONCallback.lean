@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONCallbackFile
 import Test262JSONCallback
 
 set_option Elab.async false

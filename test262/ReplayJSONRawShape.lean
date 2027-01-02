@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONRawShapeFile
 import Test262JSONRawShape
 
 set_option Elab.async false

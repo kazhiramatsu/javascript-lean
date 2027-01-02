@@ -29,6 +29,14 @@ theorem evaluated : PrimitiveProto.check program = true := by kernel_rfl
 theorem proved : ∀ strict, PrimitiveProto.Pass strict (script strict raw) :=
   PrimitiveProto.pass_cut bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    ∃ a b, Accepted JsProof.Flow.Linear.machine w
+      (DataViewNumericScan.lexCut a b) PrimitiveProto.parse strict (script strict raw)
+      PrimitiveParent.Checked :=
+  fun strict _ w => (PrimitiveParent.file (sys := JsProof.Flow.Linear.machine) (start := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

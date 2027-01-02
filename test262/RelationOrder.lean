@@ -14,6 +14,14 @@ theorem evaluated : RelationOrder.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, RelationOrder.Pass strict (script strict raw) :=
   RelationOrder.pass_both bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      RelationOrder.lex RelationOrder.parse strict (script strict raw)
+      (OperandOrder.Finished strict) :=
+  fun strict _ w => (OperandOrder.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
