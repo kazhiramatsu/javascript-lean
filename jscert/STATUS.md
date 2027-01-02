@@ -131,6 +131,9 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [A guard read from an argument](source-for-input.md) selects between
+  immediate completion and an infinite trace. The parsed call and the
+  typed loop agree on both outcomes and at every completed turn.
 * [For loops from source text](source-for-flow.md) recognize two loop
   bodies after module parsing, invoke the exported function in Flow and
   pair a nonempty machine trace with each typed JSCert iteration.

@@ -1,0 +1,32 @@
+import JSourceForInputPrograms
+
+#print axioms JsProof.JSCert.Source.GuardInput.name
+#print axioms JsProof.JSCert.Source.GuardInput.bind
+#print axioms JsProof.JSCert.Source.GuardInput.available
+#print axioms JsProof.JSCert.Source.GuardInput.truth
+#print axioms JsProof.JSCert.Source.GuardInput.read
+#print axioms JsProof.JSCert.Source.GuardInput.finite
+#print axioms JsProof.JSCert.Source.GuardInput.turn
+#print axioms JsProof.JSCert.Source.GuardInput.statement_iff
+#print axioms JsProof.JSCert.Source.GuardInput.loops_iff
+#print axioms JsProof.JSCert.Source.GuardInput.source_term
+#print axioms JsProof.JSCert.Source.GuardInput.parsed
+#print axioms JsProof.JSCert.Source.GuardInput.advance
+#print axioms JsProof.JSCert.Source.GuardInput.reaches
+#print axioms JsProof.JSCert.Source.GuardInput.test_step
+#print axioms JsProof.JSCert.Source.GuardInput.back
+#print axioms JsProof.JSCert.Source.GuardInput.returned
+#print axioms JsProof.JSCert.Source.GuardInput.spinning
+#print axioms JsProof.JSCert.Source.GuardInput.runs_iff
+#print axioms JsProof.JSCert.Source.GuardInput.spins_iff
+#print axioms JsProof.JSCert.Source.GuardInput.evaluate
+#print axioms JsProof.JSCert.Source.GuardInput.agree_result
+#print axioms JsProof.JSCert.Source.GuardInput.agree_infinite
+#print axioms JsProof.JSCert.Source.GuardInput.visits
+#print axioms JsProof.JSCert.Source.GuardInput.recognize_iff
+#print axioms JsProof.JSCert.Source.GuardInput.accept_iff
+#print axioms JsProof.JSCert.Source.GuardInput.lowered
+#print axioms JsProof.JSCert.Source.GuardInput.sound
+#print axioms JsProof.JSCert.Source.GuardInput.initial
+#print axioms JsProof.JSCert.Source.GuardInput.omitted
+#print axioms JsProof.JSCert.Source.GuardInput.numeric
