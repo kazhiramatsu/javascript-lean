@@ -57,8 +57,9 @@ test("length tracking replays do not load unrelated resize and callback proofs",
   assert.notEqual(name, basisFor("IteratorResize"));
   assert.notEqual(name, basisFor("TypedRABWindow"));
   const code = readFileSync(new URL("./" + name + ".lean", import.meta.url), "utf8");
-  assert.match(code, /^import Test262TypedRABLength$/m);
-  assert.doesNotMatch(code, /^import (FlowIterator|FlowResize|Test262Iterator)/m);
+  assert.deepEqual(code.match(/^import .+$/gm), [
+    "import ReplayBasis", "import Test262TypedRABLength", "import FlowResizeLengthFile",
+  ]);
 });
 
 test("resizable callbacks, edits, searches, saved views and copies use separate Lean imports", () => {
