@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,346 local projections, 883 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,366 local projections, 863 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -241,12 +241,12 @@ pinned numeric implementation. The pinned machine also uses its original
 diagnostics, which are outside the frozen claims. Both the [machine
 build](source_for_flow.py) and the [program build](flow_audit.py)
 check the two reviewed syntax digests and reject any direct import
-outside the [reviewed interfaces](build.py). All 24 interface sources
+outside the [reviewed interfaces](build.py). All 25 interface sources
 are byte-identical in both trees. The audit checks every remaining
 private dependency against the pinned tree and rejects unreviewed
 changes. Each profile still has its own property hook assumptions.
 
-The 1,346 registry projections include 19 isolated parse violations and 1,327
+The 1,366 registry projections include 19 isolated parse violations and 1,347
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -438,6 +438,22 @@ and [suspended assignments](JModelYieldAssignmentFile.lean) carry state
 across requests. [Indirect imports](JModelModuleIndirect.lean) and
 [cyclic evaluation](JModelModuleCycle.lean) distinguish repeated loads
 and the stored root's redirect conditions.
+
+[Legacy accessor dispatch](JModelLegacyDispatch.lean) first coerces the
+receiver, then checks the accessor and converts the key. The
+[prototype walk](JModelLegacyWalk.lean) reuses each step of the bounded
+profile. Its unbounded form covers arbitrary finite lookups. A missing
+getter in an own descriptor [masks inherited values](JModelLegacyStops.lean).
+[Date method calls](JModelDateFile.lean) on invalid receivers preserve an
+empty conversion counter for every replacement body. Each call allocates
+an exception even when the method body never starts.
+
+[Source imports](JModelModuleSourceRefusal.lean) expose the host's phase
+decisions. [Immediate waits](JModelAsyncWaitImmediate.lean) record their
+reports and queue state. [Iterator concatenation](JModelIteratorConcatFile.lean)
+and [array conversion](JModelArrayCoercionFile.lean) retain the heap
+across callbacks. The [signed length](JModelArraySignedFile.lean) profile
+covers boxed aliases and the original signed zero.
 
 [Property and bound-function adapters](JModelProperties.lean) cover three
 descriptor tables, two descriptor-script registrations and seven bound

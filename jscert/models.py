@@ -628,7 +628,85 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelIteratorPropsReject",
          "JModelIteratorPropsConvert",
          "JModelIteratorPropsWrite",
-         "JModelIteratorPropsFile")
+         "JModelIteratorPropsFile",
+         "JModelLegacyParts",
+         "JModelLegacyLookup",
+         "JModelLegacyWalk",
+         "JModelLegacyStops",
+         "JModelLegacyDispatch",
+         "JModelLegacyInputs",
+         "JModelLegacyTerms",
+         "JModelLegacyCommands",
+         "JModelLegacyScript",
+         "JModelLegacyMetadata",
+         "JModelLegacyFile",
+         "JModelModuleSourceQueue",
+         "JModelModuleSourceInspect",
+         "JModelModuleSourceWake",
+         "JModelModuleSourceAwait",
+         "JModelModuleSourceTransfer",
+         "JModelModuleSourceThrows",
+         "JModelModuleSourcePaths",
+         "JModelModuleSourceIndirect",
+         "JModelModuleSourceGuard",
+         "JModelModuleSourceLoad",
+         "JModelModuleSourceTrap",
+         "JModelModuleSourceDenials",
+         "JModelModuleSourceRefusal",
+         "JModelIteratorMetaTrial",
+         "JModelIteratorArrayMeta",
+         "JModelIteratorAsyncMeta",
+         "JModelIteratorMemberAccess",
+         "JModelIteratorMemberSpecies",
+         "JModelIteratorMemberLength",
+         "JModelIteratorMemberFile",
+         "JModelArrayCoercionStore",
+         "JModelArrayCoercionSetup",
+         "JModelArrayCoercionInvoke",
+         "JModelArrayCoercionMethods",
+         "JModelArrayCoercionCall",
+         "JModelArrayCoercionReport",
+         "JModelArrayCoercionScript",
+         "JModelArrayCoercionFile",
+         "JModelArraySignedWrapper",
+         "JModelArraySignedRead",
+         "JModelArraySignedTrial",
+         "JModelArraySignedWitness",
+         "JModelArraySignedFile",
+         "JModelDateGate",
+         "JModelDateSetup",
+         "JModelDateReceiver",
+         "JModelDateAttempt",
+         "JModelDateSeries",
+         "JModelDateAllocations",
+         "JModelDateProgram",
+         "JModelDateFile",
+         "JModelIteratorConcatCapture",
+         "JModelIteratorConcatOpen",
+         "JModelIteratorConcatScan",
+         "JModelIteratorConcatControl",
+         "JModelIteratorConcatResume",
+         "JModelIteratorConcatSession",
+         "JModelIteratorConcatCommands",
+         "JModelIteratorConcatExecute",
+         "JModelIteratorConcatFile",
+         "JModelIteratorConcatBatch",
+         "JModelIteratorConcatReject",
+         "JModelIteratorConcatBox",
+         "JModelIteratorConcatOpenFile",
+         "JModelIteratorConcatMetadata",
+         "JModelIteratorConcatInspect",
+         "JModelIteratorConcatPrototype",
+         "JModelIteratorConcatMetaFile",
+         "JModelAsyncWaitInput",
+         "JModelAsyncWaitChecks",
+         "JModelAsyncWaitDirect",
+         "JModelAsyncWaitElements",
+         "JModelAsyncWaitFeed",
+         "JModelAsyncWaitDrain",
+         "JModelAsyncWaitClaims",
+         "JModelAsyncWaitReport",
+         "JModelAsyncWaitImmediate")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1537,6 +1615,66 @@ def mapped(r):
         return "iterator-props", NAMESPACE + "IteratorClients.file", (
             "Two prototype reads, descriptor trials and restoration, identity checks, freeze and setter attempts, or disposal including return lookup, callback writes and argument count."), (
             "Same Script, profile edition, helper flag and parser. Each selected branch starts with its specified iterator realm.")
+    if r.judgment == "LegacyAccessors.Pass":
+        return "legacy-accessors", NAMESPACE + "Accessors.file", (
+            "descriptor trials and method calls share a final store across expansions, with abrupt traps and prototype walks"), (
+            "the accessor profile uses the heap length for its lookup budget, with unbounded walk soundness as a separate theorem")
+    if r.judgment == "ModuleSourceIndirect.Pass":
+        return "module-source-client", NAMESPACE + "SourceIndirect.file", (
+            "caller and wrapper reads, leaf syntax and request closure, distinct early source and static binding rejections, handled jobs and one report"), (
+            "one JavaScript leaf without a source object, direct import.source and one forwarding module, either native helper timing")
+    if r.judgment == "ModuleSourceRefusal.Pass":
+        return "module-source-client", NAMESPACE + "SourceRefusal.file", (
+            "diagnostic template scanner, gate with missing export, ordered and deduplicated phase requests, rejection before linking and three catch and resume jobs"), (
+            "host accepts gate and refuses the designated specifier, jointly feasible for the ordinary path exactly when the gate spelling differs from that specifier")
+    if r.judgment == "ModuleSourceAwait.Pass":
+        return "module-source-client", NAMESPACE + "SourceAwait.file", (
+            "supplied source preserves arbitrary host state, ordinary prototype lookup and two parent edges, three promise identities and empty queues in either timing"), (
+            "the reserved inert source object and its supplied source realm, one await with asyncTest notification")
+    if r.judgment == "IteratorArrayMeta.Pass":
+        return "iterator-members", NAMESPACE + "ArrayIteratorClient.file", (
+            "Values method and symbol alias identity, property helper mutations, reflective newTarget test and direct new ending in TypeError."), (
+            "Same helper flag, parsed Script and array realm. The constructor check is parametric in now and the initial allocation counter.")
+    if r.judgment == "IteratorAsyncMeta.Pass":
+        return "iterator-members", NAMESPACE + "AsyncIteratorClient.file", (
+            "Resolve Array.fromAsync including its callable role, descriptor mutations or constructor rejection before invoking its body."), (
+            "Same ES2026 realm, parser and helper, with arbitrary now and initial allocation counter.")
+    if r.judgment == "IteratorMembers.Pass":
+        return "iterator-members", NAMESPACE + "IteratorMembersClient.file", (
+            "Descriptor allocation, receiver-preserving species getter, rejected write and deletion, length growth, readback and restoration on the same heap."), (
+            "Same effective Script, helper selection, member site and parsed observations in the ES2025 realm.")
+    if r.judgment == "ArrayCoercion.Staged.Pass":
+        return "array-coercion", NAMESPACE + "ArrayConversionVM.file", (
+            "one heap through installation, input construction, repeated conversion calls, catch allocation and exact receiver logs"), (
+            "registered staged scripts for array join, toString and length coercions with the specified intrinsic dispatch")
+    if r.judgment == "ArraySigned.Staged.Pass":
+        return "array-signed", NAMESPACE + "SignedLengthVM.file", (
+            "one heap through Number wrapper allocation, length assignment, borrowed calls, strict and reciprocal comparisons and alias checks"), (
+            "registered staged scripts for signed length observations with distinct executable work bounds")
+    if r.judgment == "DateBrand.Pass":
+        return "date-brand", NAMESPACE + "DateGate.file", (
+            "arbitrary method bodies are bypassed on invalid receivers, preserving argument effects and the exact count of allocated objects"), (
+            "a live Date method and initial counter of zero for each supplied realm and symbol seed")
+    if r.judgment == "IteratorConcat.Pass":
+        return "iterator-concat", NAMESPACE + "ConcatClient.file", (
+            "Source-bound statement traces expose the post-state of every command, ordered method capture, lazy input opening, iterator steps, return and thrown completions."), (
+            "Use the concat script parser and its single-session initial state. Re-entrant and completed requests use the original helper phase.")
+    if r.judgment == "IteratorConcatOpen.Pass":
+        return "iterator-concat-inspect", NAMESPACE + "ConcatOpening.file", (
+            "VM captures and getter effects distinguish prepare-time rejection from opening-time TypeError. Boxed arguments install descriptors and share the post-boxing heap."), (
+            "Use the parsed arguments, expected errors and getter counts. Only the boxed case starts from the extended wrapper realm.")
+    if r.judgment == "IteratorConcatMeta.Pass":
+        return "iterator-concat-inspect", NAMESPACE + "ConcatMetadata.file", (
+            "VM metadata probes, constructor status, parent lookup and ordered instance and helper checks agree with the complete script judgment."), (
+            "The helper flag must match. The comparison prototype comes from a map helper. Tag retrieval uses ordinary getter dispatch.")
+    if r.judgment == "AtomicImmediate.Pass":
+        return "atomic-immediate", NAMESPACE + "AsyncWaitDirect.file", (
+            "probe conversion order, serialized cell reads, response flags, status and exact assertion count"), (
+            "immediate responses at the selected shared zero cell, with no waiter registration")
+    if r.judgment == "AsyncAtomicImmediate.Pass":
+        return "atomic-immediate", NAMESPACE + "AsyncWaitImmediate.file", (
+            "direct probes, left-to-right stores and immediate reads, ordered array reactions, indexed SameValue checks, one completion report and no pending jobs or unhandled rejections"), (
+            "primitive Promise.all inputs with a shared word, both byte orders and no external agents or timers")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -4837,6 +4975,15 @@ def ledgers(rows, definitions):
                        "expression-update": "the supported update targets, own mutable slots, numeric conversions and assertion syntax",
                        "module-live-reentry": "other host globals, concurrent writes, unbounded module topologies, alternative scheduling policies and general edition agreement",
                        "iterator-props": "restricted scripts over the profile's ordinary and disposal realms. Probe observations retain the local heap, including accessor or callback effects, without modeling other host resources.",
+                       "legacy-accessors": "the legacy method realm, evaluated call operands and modeled traps in the Script grammar",
+                       "module-source-client": "other host source representations, additional module and callback topologies, general embedder policies and arbitrary diagnostic templates",
+                       "iterator-members": "array iterator and Array.fromAsync metadata refer to separate intrinsic realms. The constructor probes do not execute an async operation. The array length trial uses a positive value in the legal range.",
+                       "array-coercion": "other conversion hooks, prototype overrides and receiver types",
+                       "array-signed": "other wrappers, length tests and prototype overrides",
+                       "date-brand": "the supported Date realm, live method, empty initial counter and the profile's receiver expressions",
+                       "iterator-concat": "the script grammar uses literal request arguments, one active helper and receiver-indexed callback bodies. Its realm checks each expected result and exception.",
+                       "iterator-concat-inspect": "limited to the parsed constructor, prototype, boxed argument and helper inspections. Diagnostic metadata probes use an isolated copy of the initial heap.",
+                       "atomic-immediate": "general agent schedules, blocking waits and delayed wakeups are outside the immediate-response projections.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5049,7 +5196,16 @@ def verify_tables(ledger, judgments, names):
             and counts["expression-update"] == 1
             and counts["module-live-reentry"] == 2
             and counts["iterator-props"] == 4
-            and counts[""] == 883, "program adapters")
+            and counts["legacy-accessors"] == 2
+            and counts["module-source-client"] == 3
+            and counts["iterator-members"] == 6
+            and counts["array-coercion"] == 1
+            and counts["array-signed"] == 1
+            and counts["date-brand"] == 1
+            and counts["iterator-concat"] == 1
+            and counts["iterator-concat-inspect"] == 3
+            and counts["atomic-immediate"] == 2
+            and counts[""] == 863, "program adapters")
     return counts
 
 
