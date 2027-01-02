@@ -94,7 +94,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelResizeCommands",
          "JModelBlockAndView",
          "JModelEvalAndTrace",
-         "JModelCallsAndCopies")
+         "JModelCallsAndCopies",
+         "JModelResolutionAndIterations")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -3100,6 +3101,50 @@ def mapped(r):
         return "calls-and-copies", NAMESPACE + "Files.typed_rab_fill_one", (
             "single range writes after resizing"), (
             "the stored value, unchanged bytes outside the range and other memory")
+    if r.judgment == "FunctionResolution.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.function_resolution", (
+            "name lookup from ordinary calls"), (
+            "the order of lookup, lexical state and mode")
+    if r.judgment == "FunctionCompute.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.function_compute", (
+            "recursive calls and writes through aliases"), (
+            "the chosen recursion bound, argument modes and observable frame")
+    if r.judgment == "CallArguments.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.call_arguments", (
+            "ordinary arguments and parameter writes"), (
+            "the mapped indices, references and call results")
+    if r.judgment == "RegExpMatchOrder.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.regexp_match_order", (
+            "regular expression observation order"), (
+            "the sequence of logged match events")
+    if r.judgment == "RegExpZero.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.regexp_zero", (
+            "empty matches and lastIndex"), (
+            "the initial position, progress and final result")
+    if r.judgment == "RegExpCount.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.regexp_count", (
+            "counted regular expression observations"), (
+            "the counter changes and match result")
+    if r.judgment == "RegExpSeries.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.regexp_series", (
+            "successive regular expression callbacks"), (
+            "the retained result, selected branch and updated flags")
+    if r.judgment == "TypedRABBound.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.resize_bound", (
+            "resized buffer view limits"), (
+            "the backing store extent and view projection")
+    if r.judgment == "TypedRABZero.Staged.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.resize_zero", (
+            "zero length views after resizing"), (
+            "the command grouping, byte range and returned length")
+    if r.judgment == "TypedCopyOffset.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.typed_copy_offset", (
+            "overlapping offset copies"), (
+            "the observed view and untouched leading elements")
+    if r.judgment == "IteratorResizeEdit.Staged.Pass":
+        return "resolution-and-iterations", NAMESPACE + "Files.resize_edit", (
+            "resizing during value iteration"), (
+            "the ordered edits, each value and the terminal observation")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -3250,6 +3295,7 @@ def ledgers(rows, definitions):
                        "blocks-and-views": "Check lexical exits, regexp call frames and resized view histories for each admitted file.",
                        "eval-and-trace": "Supply the program state and a continuation for the observed results, errors and object identities.",
                        "calls-and-copies": "Check the call mode, alias lifetimes, heap changes and selected edition before resuming the consumer.",
+                       "resolution-and-iterations": "Invocation mode and argument changes, match effects and iterator updates after resizing.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3389,7 +3435,8 @@ def verify_tables(ledger, judgments, names):
             and counts["blocks-and-views"] == 19
             and counts["eval-and-trace"] == 22
             and counts["calls-and-copies"] == 16
-            and counts[""] == 1239, "program adapters")
+            and counts["resolution-and-iterations"] == 13
+            and counts[""] == 1226, "program adapters")
     return counts
 
 

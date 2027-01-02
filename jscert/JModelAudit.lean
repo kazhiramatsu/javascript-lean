@@ -81,6 +81,7 @@ import JModelResizeCommands
 import JModelBlockAndView
 import JModelEvalAndTrace
 import JModelCallsAndCopies
+import JModelResolutionAndIterations
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -916,3 +917,14 @@ import JModelCallsAndCopies
 #print axioms JsProof.JSCert.Registered.Files.typed_rab_fill
 #print axioms JsProof.JSCert.Registered.Files.function_new
 #print axioms JsProof.JSCert.Registered.Files.typed_rab_fill_one
+#print axioms JsProof.JSCert.Registered.Files.function_resolution
+#print axioms JsProof.JSCert.Registered.Files.call_arguments
+#print axioms JsProof.JSCert.Registered.Files.regexp_match_order
+#print axioms JsProof.JSCert.Registered.Files.regexp_zero
+#print axioms JsProof.JSCert.Registered.Files.regexp_count
+#print axioms JsProof.JSCert.Registered.Files.regexp_series
+#print axioms JsProof.JSCert.Registered.Files.resize_zero
+#print axioms JsProof.JSCert.Registered.Files.resize_edit
+#print axioms JsProof.JSCert.Registered.Files.function_compute
+#print axioms JsProof.JSCert.Registered.Files.resize_bound
+#print axioms JsProof.JSCert.Registered.Files.typed_copy_offset
