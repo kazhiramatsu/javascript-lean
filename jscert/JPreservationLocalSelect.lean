@@ -364,4 +364,64 @@ theorem at_spec_creating_function_object_proto_2 {cfg g args} (d : Execution.Der
     (quiet : ¬ Bypass (.node "spec_creating_function_object_proto_2" args)) : Step cfg .spec_creating_function_object_proto_2 g :=
   select d code (by decide) (by decide +kernel) quiet
 
+theorem at_expr_function {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "expr_function" args)
+    (quiet : ¬ Bypass (.node "expr_function" args)) : Step cfg .expr_function g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_expr_call {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "expr_call" args)
+    (quiet : ¬ Bypass (.node "expr_call" args)) : Step cfg .expr_call g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_expr_call_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "expr_call_1" args)
+    (quiet : ¬ Bypass (.node "expr_call_1" args)) : Step cfg .expr_call_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_expr_call_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "expr_call_2" args)
+    (quiet : ¬ Bypass (.node "expr_call_2" args)) : Step cfg .expr_call_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_expr_call_3 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "expr_call_3" args)
+    (quiet : ¬ Bypass (.node "expr_call_3" args)) : Step cfg .expr_call_3 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_expr_call_4 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "expr_call_4" args)
+    (quiet : ¬ Bypass (.node "expr_call_4" args)) : Step cfg .expr_call_4 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_expr_call_5 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "expr_call_5" args)
+    (quiet : ¬ Bypass (.node "expr_call_5" args)) : Step cfg .expr_call_5 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_list_expr {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_list_expr" args)
+    (quiet : ¬ Bypass (.node "spec_list_expr" args)) : Step cfg .spec_list_expr g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_list_expr_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_list_expr_1" args)
+    (quiet : ¬ Bypass (.node "spec_list_expr_1" args)) : Step cfg .spec_list_expr_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_list_expr_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_list_expr_2" args)
+    (quiet : ¬ Bypass (.node "spec_list_expr_2" args)) : Step cfg .spec_list_expr_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_expr_get_value {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_expr_get_value" args)
+    (quiet : ¬ Bypass (.node "spec_expr_get_value" args)) : Step cfg .spec_expr_get_value g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_expr_get_value_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_expr_get_value_1" args)
+    (quiet : ¬ Bypass (.node "spec_expr_get_value_1" args)) : Step cfg .spec_expr_get_value_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
 end JsProof.JSCert.Typed.Invariant.Local

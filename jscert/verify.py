@@ -204,3 +204,7 @@ import source_entering
 source_entering.check(audit)
 import source_default_call
 source_default_call.check(audit)
+import source_creation
+source_creation.check(audit)
+import source_pipe
+source_pipe.check(audit)

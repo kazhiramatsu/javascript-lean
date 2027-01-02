@@ -131,6 +131,11 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Passing results between functions](source-pipe.md) executes a sequence
+  of accepted sources in one heap. Each stage receives the actual result
+  of its predecessor. Both ordinary and guarded Flow executions agree.
+* [Strict closure construction](source-creation.md) creates the function
+  and its prototype, then calls the resulting reference.
 * [Ordinary calls](source-default-call.md) run a parsed strict function
   any finite number of times. The final state, results and allocation
   cursor are unique. Flow agrees on the results with the same receiver.
