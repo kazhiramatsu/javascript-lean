@@ -84,7 +84,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelIterationEvidence",
          "JModelResizeIteration",
          "JModelIterationTargets",
-         "JModelIteratorStages")
+         "JModelIteratorStages",
+         "JModelIterationAndEdits")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2450,6 +2451,66 @@ def mapped(r):
         return "iterator-stages", NAMESPACE + "Files.typed_answer_bool", (
             "boolean callback results"), (
             "the argument and property accesses in each trial")
+    if r.judgment == "ForOf.Live.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.for_of_live", (
+            "live collection iteration"), (
+            "the visited elements and final cursor after all edits")
+    if r.judgment == "ForOf.Arguments.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.for_of_arguments", (
+            "iteration over arguments"), (
+            "the sloppy arguments aliases and final frame")
+    if r.judgment == "ForOf.Sparse.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.for_of_array", (
+            "iteration over sparse arrays"), (
+            "the observed element stream, including holes")
+    if r.judgment == "ForOf.Target.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.for_of_target", (
+            "assignment in iteration heads"), (
+            "the assignment effects and iterator completion")
+    if r.judgment == "ForOf.Resize.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.for_of_resize", (
+            "resizing during iteration"), (
+            "the individual visits and their storage changes")
+    if r.judgment == "RegExpKind.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.reg_exp_kind", (
+            "RegExp classification"), (
+            "the brand and match property observations")
+    if r.judgment == "RegExpHierarchy.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.reg_exp_hierarchy", (
+            "RegExp prototype paths"), (
+            "the prototype chain, receiver identities and brand checks")
+    if r.judgment == "RegExpBirth.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.reg_exp_birth", (
+            "RegExp construction"), (
+            "the constructor path and resulting object observations")
+    if r.judgment == "StringSplitProbe.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.string_split_probe", (
+            "split probes"), (
+            "the separator observations in evaluation order")
+    if r.judgment == "TypedTransform.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.typed_transform", (
+            "typed array transformations"), (
+            "the selected transformation and observed callback effects")
+    if r.judgment == "TypedFilterOrder.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.typed_filter_order", (
+            "typed array filter ordering"), (
+            "the ordered callbacks and construction result")
+    if r.judgment == "TypedFilterCut.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.typed_filter_cut", (
+            "typed array filter changes"), (
+            "the selected buffer cut and callback observations")
+    if r.judgment == "TypedWith.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.typed_with", (
+            "typed array replacements"), (
+            "the conversion calls and replacement elements")
+    if r.judgment == "TypedWithEdit.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.typed_with_edit", (
+            "typed array replacement effects"), (
+            "the edit and resulting element sequence")
+    if r.judgment == "TypedWithResize.Pass":
+        return "iteration-and-edits", NAMESPACE + "Files.typed_with_resize", (
+            "replacement during resizing"), (
+            "the length checks, resize and resulting completion")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2590,6 +2651,7 @@ def ledgers(rows, definitions):
                        "iteration-hooks": "Connect the verified setup and actual call effects to a shared program state.",
                        "iteration-target-file": "Loop and callback projections bind the selected mode and source to an ordered execution.",
                        "iterator-stages": "Each iterator client must preserve the selected profile, callback effects and result access order.",
+                       "iteration-and-edits": "extension to unregistered iterators, built-ins and user callbacks",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2719,7 +2781,8 @@ def verify_tables(ledger, judgments, names):
             and counts["iteration-hooks"] == 14
             and counts["iteration-target-file"] == 11
             and counts["iterator-stages"] == 16
-            and counts[""] == 1440, "program adapters")
+            and counts["iteration-and-edits"] == 22
+            and counts[""] == 1418, "program adapters")
     return counts
 
 

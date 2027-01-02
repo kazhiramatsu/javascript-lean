@@ -71,6 +71,7 @@ import JModelIterationEvidence
 import JModelResizeIteration
 import JModelIterationTargets
 import JModelIteratorStages
+import JModelIterationAndEdits
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -731,3 +732,18 @@ import JModelIteratorStages
 #print axioms JsProof.JSCert.Registered.Files.typed_answer
 #print axioms JsProof.JSCert.Registered.Files.typed_answer_any
 #print axioms JsProof.JSCert.Registered.Files.typed_answer_bool
+#print axioms JsProof.JSCert.Registered.Files.for_of_live
+#print axioms JsProof.JSCert.Registered.Files.for_of_arguments
+#print axioms JsProof.JSCert.Registered.Files.string_split_probe
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_kind
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_birth
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_hierarchy
+#print axioms JsProof.JSCert.Registered.Files.for_of_array
+#print axioms JsProof.JSCert.Registered.Files.for_of_target
+#print axioms JsProof.JSCert.Registered.Files.for_of_resize
+#print axioms JsProof.JSCert.Registered.Files.typed_transform
+#print axioms JsProof.JSCert.Registered.Files.typed_filter_cut
+#print axioms JsProof.JSCert.Registered.Files.typed_with
+#print axioms JsProof.JSCert.Registered.Files.typed_with_resize
+#print axioms JsProof.JSCert.Registered.Files.typed_filter_order
+#print axioms JsProof.JSCert.Registered.Files.typed_with_edit
