@@ -267,10 +267,28 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **34,061 files** (65,986 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **34,202 files** (66,262 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `tryDelete` | 1 | 1 |
+| `tryWith` | 1 | 1 |
+| `errorFamily` | 47 | 94 |
+| `errorFamilyProperty` | 35 | 70 |
+| `errorFamilyConstructor` | 7 | 14 |
+| `regExpDot` | 4 | 8 |
+| `regExpPoint` | 3 | 6 |
+| `regExpCell` | 3 | 6 |
+| `regExpCodePoint` | 6 | 12 |
+| `regExpSetAlias` | 3 | 6 |
+| `regExpLink` | 2 | 4 |
+| `iteratorCopy` | 12 | 24 |
+| `typedSortStable` | 1 | 2 |
+| `iteratorMap` | 6 | 12 |
+| `iteratorMapStrict` | 2 | 2 |
+| `iteratorMapSloppy` | 2 | 2 |
+| `iteratorBuild` | 4 | 8 |
+| `iteratorBuildProperties` | 2 | 4 |
 | `tryBindings` | 4 | 8 |
 | `tryScope` | 5 | 10 |
 | `tryScopeEval` | 1 | 1 |

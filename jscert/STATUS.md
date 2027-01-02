@@ -719,6 +719,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Array.from callbacks, stable sorting, error families and Unicode patterns](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53257023830) | `c185c5a7` | 141 files and 276 mode observations with matching outcomes across all 18 profiles. |
+| [Recheck of the original rules](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53257461208) | `d192b6db` | Both Coq builds passed. The discarded-completion counterexample and its seven repairs concern the separate Lean execution relation. |
 | [Catch and switch scopes, typed writes and pattern calls](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53255462879) | `e0975c8c` | 108 files and 213 modes including six previously registered lexical switches. All observations matched. |
 | [Resizable array searches](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53254518375) | `f379405a` | 4 files and 8 observations with the isolated prelude. Includes the lastIndexOf case that reached the Lean memory limit on the previous full replay. |
 | [Setter dispatch and assignment](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53251121115) | `7c2da38a` | Both rebuilt groups and the combined audit passed. |

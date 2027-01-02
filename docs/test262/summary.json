@@ -3,9 +3,81 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34061,
-    "variants": 65986,
+    "files": 34202,
+    "variants": 66262,
     "profiles": {
+      "tryDelete": {
+        "files": 1,
+        "variants": 1
+      },
+      "tryWith": {
+        "files": 1,
+        "variants": 1
+      },
+      "errorFamily": {
+        "files": 47,
+        "variants": 94
+      },
+      "errorFamilyProperty": {
+        "files": 35,
+        "variants": 70
+      },
+      "errorFamilyConstructor": {
+        "files": 7,
+        "variants": 14
+      },
+      "regExpDot": {
+        "files": 4,
+        "variants": 8
+      },
+      "regExpPoint": {
+        "files": 3,
+        "variants": 6
+      },
+      "regExpCell": {
+        "files": 3,
+        "variants": 6
+      },
+      "regExpCodePoint": {
+        "files": 6,
+        "variants": 12
+      },
+      "regExpSetAlias": {
+        "files": 3,
+        "variants": 6
+      },
+      "regExpLink": {
+        "files": 2,
+        "variants": 4
+      },
+      "iteratorCopy": {
+        "files": 12,
+        "variants": 24
+      },
+      "typedSortStable": {
+        "files": 1,
+        "variants": 2
+      },
+      "iteratorMap": {
+        "files": 6,
+        "variants": 12
+      },
+      "iteratorMapStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "iteratorMapSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "iteratorBuild": {
+        "files": 4,
+        "variants": 8
+      },
+      "iteratorBuildProperties": {
+        "files": 2,
+        "variants": 4
+      },
       "tryBindings": {
         "files": 4,
         "variants": 8
