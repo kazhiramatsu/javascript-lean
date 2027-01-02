@@ -91,7 +91,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelArraySources",
          "JModelErrorEffects",
          "JModelConstructionOrder",
-         "JModelResizeCommands")
+         "JModelResizeCommands",
+         "JModelBlockAndView")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2905,6 +2906,74 @@ def mapped(r):
         return "resize-commands", NAMESPACE + "Files.jump_block", (
             "block jumps"), (
             "the active labels, transfers and block completion value")
+    if r.judgment == "JumpGroup.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.jump_group", (
+            "grouped iteration and control transfers"), (
+            "the active labels, enumeration order and each iterator step")
+    if r.judgment == "BlockBindings.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.block_bindings", (
+            "block declarations and captured bindings"), (
+            "the closure environment and any outer Annex B assignment")
+    if r.judgment == "BlockLeave.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.block_leave", (
+            "leaving block scopes"), (
+            "the bindings and completions preserved through catches and finalizers")
+    if r.judgment == "BlockMissing.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.block_missing", (
+            "missing block declarations"), (
+            "the source mode and execution up to the first unbound access")
+    if r.judgment == "BlockRedeclare.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.block_redeclare", (
+            "block redeclaration"), (
+            "the script state, enclosing binding and selected switch case")
+    if r.judgment == "RegExpUnicodeLoop.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.regexp_unicode_loop", (
+            "Unicode regexp guard loops"), (
+            "the parsed bounds and the state threaded between guard checks")
+    if r.judgment == "RegExpLegacyMatch.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.regexp_legacy_match", (
+            "legacy regexp matches"), (
+            "the hoisted declarations, updates and result array on the same heap")
+    if r.judgment == "RegExpLegacyParts.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.regexp_legacy_parts", (
+            "legacy regexp fragments"), (
+            "the source fragments and both intermediate checkpoints of the same match")
+    if r.judgment == "RegExpThrow.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.regexp_throw", (
+            "regexp conversion failures"), (
+            "the first thrown value, preceding conversions and any lastIndex update")
+    if r.judgment == "RegExpMatchReject.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.regexp_match_reject", (
+            "rejecting regexp match requests"), (
+            "the shared holder and the exact point of a constructor failure")
+    if r.judgment == "IteratorSearch.Staged.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.iterator_search", (
+            "iterator search windows"), (
+            "all query fragments, saved length, intermediate resizes and observed bytes")
+    if r.judgment == "TypedRABWindow.Staged.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.typed_rab_window", (
+            "resized views and copies"), (
+            "the incoming bytes, retained copies and subsequent reads through shared views")
+    if r.judgment == "TypedRABLength.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.typed_rab_length", (
+            "fixed and tracking lengths"), (
+            "the element width, floor calculation and length getters after each resize")
+    if r.judgment == "TypedRABProbe.Staged.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.typed_rab_probe", (
+            "paired search probes"), (
+            "the ordered query list and the heap passed to the second search")
+    if r.judgment == "TypedRABProbe.Single.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.typed_rab_probe_single", (
+            "single search probes"), (
+            "the captured length and each missing value after a shrink to zero")
+    if r.judgment == "IteratorFloat.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.iterator_float", (
+            "floating point writes through an iterator"), (
+            "the view, resize order and reads for every permitted NaN representation")
+    if r.judgment == "TypedRABFloat.Pass":
+        return "blocks-and-views", NAMESPACE + "Files.typed_rab_float", (
+            "floating point writes through typed views"), (
+            "the backing bytes and subsequent reads across allowed NaN encodings")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -3052,6 +3121,7 @@ def ledgers(rows, definitions):
                        "error-effects": "Full call behavior outside the source profiles and the selected host branch.",
                        "construction-order": "General iterable and callback bodies beyond the profiled constructors and transfers.",
                        "resize-commands": "Compare the decoded commands, intermediate states, completion and accepted source.",
+                       "blocks-and-views": "Check lexical exits, regexp call frames and resized view histories for each admitted file.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3188,7 +3258,8 @@ def verify_tables(ledger, judgments, names):
             and counts["error-effects"] == 19
             and counts["construction-order"] == 22
             and counts["resize-commands"] == 19
-            and counts[""] == 1296, "program adapters")
+            and counts["blocks-and-views"] == 19
+            and counts[""] == 1277, "program adapters")
     return counts
 
 

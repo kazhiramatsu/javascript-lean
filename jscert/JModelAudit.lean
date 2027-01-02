@@ -78,6 +78,7 @@ import JModelArraySources
 import JModelErrorEffects
 import JModelConstructionOrder
 import JModelResizeCommands
+import JModelBlockAndView
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -861,3 +862,20 @@ import JModelResizeCommands
 #print axioms JsProof.JSCert.Registered.Files.jump_eval
 #print axioms JsProof.JSCert.Registered.Files.jump_let
 #print axioms JsProof.JSCert.Registered.Files.jump_block
+#print axioms JsProof.JSCert.Registered.Files.regexp_unicode_loop
+#print axioms JsProof.JSCert.Registered.Files.regexp_legacy_match
+#print axioms JsProof.JSCert.Registered.Files.regexp_legacy_parts
+#print axioms JsProof.JSCert.Registered.Files.regexp_throw
+#print axioms JsProof.JSCert.Registered.Files.regexp_match_reject
+#print axioms JsProof.JSCert.Registered.Files.iterator_search
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_window
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_probe
+#print axioms JsProof.JSCert.Registered.Files.jump_group
+#print axioms JsProof.JSCert.Registered.Files.block_bindings
+#print axioms JsProof.JSCert.Registered.Files.block_leave
+#print axioms JsProof.JSCert.Registered.Files.block_missing
+#print axioms JsProof.JSCert.Registered.Files.block_redeclare
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_length
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_probe_single
+#print axioms JsProof.JSCert.Registered.Files.iterator_float
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_float

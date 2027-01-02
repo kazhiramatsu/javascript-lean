@@ -29,7 +29,7 @@ ROOTS = (
 PINNED_INTERFACES = (
     "Test262CompoundArithmetic", "Test262StringExoticKey",
     "Test262IteratorLocateScalars", "Test262IteratorStableCall", "Test262TypedSortResizeNumbers",
-    "Test262TypedRelativeState", "Test262TypedSortStableGrade", "Test262ThrowValueExpr",
+    "Test262TypedRABLengthSyntax", "Test262TypedRelativeState", "Test262TypedSortStableGrade", "Test262ThrowValueExpr",
 )
 
 
