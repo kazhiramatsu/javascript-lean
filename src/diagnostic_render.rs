@@ -274,10 +274,6 @@ impl Options {
                 "Flow reached the parser limit",
                 "Check a smaller module. No counterexample was established.",
             ),
-            "flow-link" => (
-                "Flow could not link the supplied modules",
-                "Check each named export and include the required sibling modules with --with.",
-            ),
             "flow-syntax" if msg == "unterminated block" && issue["primary"].is_object() => (
                 "A block is still open at the end of the file",
                 "Check for a missing closing brace (}).",
