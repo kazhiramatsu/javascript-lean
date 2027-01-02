@@ -3,9 +3,113 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34276,
-    "variants": 66410,
+    "files": 34348,
+    "variants": 66554,
     "profiles": {
+      "errorCause": {
+        "files": 3,
+        "variants": 6
+      },
+      "errorCauseNative": {
+        "files": 2,
+        "variants": 4
+      },
+      "errorSequence": {
+        "files": 3,
+        "variants": 6
+      },
+      "errorSequenceArray": {
+        "files": 1,
+        "variants": 2
+      },
+      "errorReceiverBag": {
+        "files": 1,
+        "variants": 2
+      },
+      "errorCreateCopy": {
+        "files": 2,
+        "variants": 4
+      },
+      "aggregateFields": {
+        "files": 2,
+        "variants": 4
+      },
+      "aggregateFieldsProperty": {
+        "files": 4,
+        "variants": 8
+      },
+      "aggregateTarget": {
+        "files": 3,
+        "variants": 6
+      },
+      "aggregateTargetEval": {
+        "files": 1,
+        "variants": 2
+      },
+      "aggregateIter": {
+        "files": 1,
+        "variants": 2
+      },
+      "aggregateIterArray": {
+        "files": 1,
+        "variants": 2
+      },
+      "aggregateIterOrder": {
+        "files": 1,
+        "variants": 2
+      },
+      "stringRawTag": {
+        "files": 4,
+        "variants": 8
+      },
+      "stringCast": {
+        "files": 6,
+        "variants": 12
+      },
+      "stringCallback": {
+        "files": 3,
+        "variants": 6
+      },
+      "stringLocaleUnicode": {
+        "files": 6,
+        "variants": 12
+      },
+      "stringCaseChecks": {
+        "files": 4,
+        "variants": 8
+      },
+      "stringLocaleFields": {
+        "files": 6,
+        "variants": 12
+      },
+      "stringCaseProjection": {
+        "files": 2,
+        "variants": 4
+      },
+      "stringCaseFallback": {
+        "files": 4,
+        "variants": 8
+      },
+      "stringLocaleFallback": {
+        "files": 4,
+        "variants": 8
+      },
+      "tryCompletion": {
+        "files": 1,
+        "variants": 2
+      },
+      "tryInteger": {
+        "files": 1,
+        "variants": 2
+      },
+      "jumpCatch": {
+        "files": 4,
+        "variants": 8
+      },
+      "jumpLine": {
+        "files": 2,
+        "variants": 4
+      },
       "tryErrors": {
         "files": 2,
         "variants": 4

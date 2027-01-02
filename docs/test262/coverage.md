@@ -267,10 +267,36 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **34,276 files** (66,410 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **34,348 files** (66,554 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `errorCause` | 3 | 6 |
+| `errorCauseNative` | 2 | 4 |
+| `errorSequence` | 3 | 6 |
+| `errorSequenceArray` | 1 | 2 |
+| `errorReceiverBag` | 1 | 2 |
+| `errorCreateCopy` | 2 | 4 |
+| `aggregateFields` | 2 | 4 |
+| `aggregateFieldsProperty` | 4 | 8 |
+| `aggregateTarget` | 3 | 6 |
+| `aggregateTargetEval` | 1 | 2 |
+| `aggregateIter` | 1 | 2 |
+| `aggregateIterArray` | 1 | 2 |
+| `aggregateIterOrder` | 1 | 2 |
+| `stringRawTag` | 4 | 8 |
+| `stringCast` | 6 | 12 |
+| `stringCallback` | 3 | 6 |
+| `stringLocaleUnicode` | 6 | 12 |
+| `stringCaseChecks` | 4 | 8 |
+| `stringLocaleFields` | 6 | 12 |
+| `stringCaseProjection` | 2 | 4 |
+| `stringCaseFallback` | 4 | 8 |
+| `stringLocaleFallback` | 4 | 8 |
+| `tryCompletion` | 1 | 2 |
+| `tryInteger` | 1 | 2 |
+| `jumpCatch` | 4 | 8 |
+| `jumpLine` | 2 | 4 |
 | `tryErrors` | 2 | 4 |
 | `errorRender` | 11 | 22 |
 | `errorAbrupt` | 9 | 18 |

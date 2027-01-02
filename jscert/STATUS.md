@@ -738,6 +738,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Error causes, aggregate iteration, string conversions and jumps](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53260423792) | `176d2cc0` | 72 files and 144 mode observations. All outcomes agreed. |
+| [CLI and numeric audit](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53260327800) | `68309a0d` | All driver controls and observations passed after adding the sum theorem to the integer inventory. |
 | [RegExp recompilation, IsHTMLDDA and error observations](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53258891760) | `a121526f` | 74 files and 148 modes across 19 profiles. All observations matched, including the IsHTMLDDA cases. |
 | [Array.from callbacks, stable sorting, error families and Unicode patterns](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53257023830) | `c185c5a7` | 141 files and 276 mode observations with matching outcomes across all 18 profiles. |
 | [Recheck of the original rules](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53257461208) | `d192b6db` | Both Coq builds passed. The discarded-completion counterexample and its seven repairs concern the separate Lean execution relation. |
