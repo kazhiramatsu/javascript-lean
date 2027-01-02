@@ -3,9 +3,85 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34202,
-    "variants": 66262,
+    "files": 34276,
+    "variants": 66410,
     "profiles": {
+      "tryErrors": {
+        "files": 2,
+        "variants": 4
+      },
+      "errorRender": {
+        "files": 11,
+        "variants": 22
+      },
+      "errorAbrupt": {
+        "files": 9,
+        "variants": 18
+      },
+      "errorIntegrity": {
+        "files": 1,
+        "variants": 2
+      },
+      "errorIdentity": {
+        "files": 8,
+        "variants": 16
+      },
+      "errorIdentityConstructor": {
+        "files": 1,
+        "variants": 2
+      },
+      "errorIdentityCross": {
+        "files": 1,
+        "variants": 2
+      },
+      "errorIdentityDynamic": {
+        "files": 1,
+        "variants": 2
+      },
+      "errorPrototype": {
+        "files": 6,
+        "variants": 12
+      },
+      "errorPrototypeProperty": {
+        "files": 2,
+        "variants": 4
+      },
+      "regExpRecompile": {
+        "files": 7,
+        "variants": 14
+      },
+      "regExpCompileAlias": {
+        "files": 4,
+        "variants": 8
+      },
+      "regExpCompileGuard": {
+        "files": 3,
+        "variants": 6
+      },
+      "regExpCompileCoercion": {
+        "files": 2,
+        "variants": 4
+      },
+      "iteratorCells": {
+        "files": 7,
+        "variants": 14
+      },
+      "iteratorCellsArray": {
+        "files": 1,
+        "variants": 2
+      },
+      "iteratorMutate": {
+        "files": 6,
+        "variants": 12
+      },
+      "htmlDDAFrom": {
+        "files": 1,
+        "variants": 2
+      },
+      "htmlDDATypedFrom": {
+        "files": 1,
+        "variants": 2
+      },
       "tryDelete": {
         "files": 1,
         "variants": 1

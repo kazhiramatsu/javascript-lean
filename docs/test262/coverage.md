@@ -267,10 +267,29 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **34,202 files** (66,262 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **34,276 files** (66,410 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `tryErrors` | 2 | 4 |
+| `errorRender` | 11 | 22 |
+| `errorAbrupt` | 9 | 18 |
+| `errorIntegrity` | 1 | 2 |
+| `errorIdentity` | 8 | 16 |
+| `errorIdentityConstructor` | 1 | 2 |
+| `errorIdentityCross` | 1 | 2 |
+| `errorIdentityDynamic` | 1 | 2 |
+| `errorPrototype` | 6 | 12 |
+| `errorPrototypeProperty` | 2 | 4 |
+| `regExpRecompile` | 7 | 14 |
+| `regExpCompileAlias` | 4 | 8 |
+| `regExpCompileGuard` | 3 | 6 |
+| `regExpCompileCoercion` | 2 | 4 |
+| `iteratorCells` | 7 | 14 |
+| `iteratorCellsArray` | 1 | 2 |
+| `iteratorMutate` | 6 | 12 |
+| `htmlDDAFrom` | 1 | 2 |
+| `htmlDDATypedFrom` | 1 | 2 |
 | `tryDelete` | 1 | 1 |
 | `tryWith` | 1 | 1 |
 | `errorFamily` | 47 | 94 |

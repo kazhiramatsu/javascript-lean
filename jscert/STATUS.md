@@ -731,6 +731,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [RegExp recompilation, IsHTMLDDA and error observations](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53258891760) | `a121526f` | 74 files and 148 modes across 19 profiles. All observations matched, including the IsHTMLDDA cases. |
 | [Array.from callbacks, stable sorting, error families and Unicode patterns](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53257023830) | `c185c5a7` | 141 files and 276 mode observations with matching outcomes across all 18 profiles. |
 | [Recheck of the original rules](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53257461208) | `d192b6db` | Both Coq builds passed. The discarded-completion counterexample and its seven repairs concern the separate Lean execution relation. |
 | [Catch and switch scopes, typed writes and pattern calls](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53255462879) | `e0975c8c` | 108 files and 213 modes including six previously registered lexical switches. All observations matched. |
