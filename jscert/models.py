@@ -775,7 +775,33 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelAsyncWaitWorker",
          "JModelAsyncWaitSession",
          "JModelAsyncWaitAgent",
-         "JModelAsyncWaitMessages")
+         "JModelAsyncWaitMessages",
+         "JModelArrayProbeQuery",
+         "JModelArrayProbeInstall",
+         "JModelArrayProbeDispatch",
+         "JModelArrayProbeFile",
+         "JModelArrayProbeReject",
+         "JModelAsyncWaitReports",
+         "JModelAsyncWaitSend",
+         "JModelAsyncWaitBatch",
+         "JModelAsyncWaitFast",
+         "JModelAsyncWaitTimer",
+         "JModelAsyncWaitTimeout",
+         "JModelAsyncWaitExpiry",
+         "JModelIteratorFromOpen",
+         "JModelIteratorFromRecord",
+         "JModelIteratorFromHandle",
+         "JModelIteratorGateConvert",
+         "JModelIteratorGateEnter",
+         "JModelIteratorEagerCallback",
+         "JModelIteratorEagerRun",
+         "JModelIteratorBoxStart",
+         "JModelIteratorBoxInstall",
+         "JModelIteratorBoxReceiver",
+         "JModelIteratorBoxConvert",
+         "JModelIteratorBoxProbe",
+         "JModelIteratorBoxFlat",
+         "JModelIteratorBoxFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1792,6 +1818,22 @@ def mapped(r):
         return "atomic-agent-mail", NAMESPACE + "AsyncWaitMessages.file", (
             "expanded async worker, two nonempty FIFO reports, readiness from polls, data and counter access order, one report and clean job completion"), (
             "same isolated worker and fresh key, terminating traces and the two-report await protocol")
+    if r.judgment == "SpeciesProbes.Pass":
+        return "array-species-probe", NAMESPACE + "ArrayProbeVM.file", (
+            "global or Number member lookup, isConstructor, installation, invocation and caught completion with the subsequent assertion"), (
+            "registered native parseInt and parseFloat species probes on mapping, filtering and editing methods")
+    if r.judgment == "AsyncAtomicFast.Pass":
+        return "atomic-reports", NAMESPACE + "AsyncWaitFast.file", (
+            "worker expansion, numeric conversion logs, zero-cell immediate replies, direct versus awaited sends, mailbox readiness and parent completion"), (
+            "immediate zero-delay actions, terminating worker and parent traces with a final empty-key notification")
+    if r.judgment == "AsyncAtomicExpiry.Pass":
+        return "atomic-reports", NAMESPACE + "AsyncWaitExpiry.file", (
+            "worker expansion, live coercion hooks, result object allocation, timer IDs, fresh resolve events, drained worker and parent ledgers and final notification"), (
+            "one active waiter per round on a fresh key, finite expiry and mailbox traces without a real-time bound")
+    if r.judgment == "IteratorBox.Pass":
+        return "iterator-box", NAMESPACE + "IteratorBoxing.file", (
+            "Accepted Script and mode preserve final heap across iterator boxing, mapper rejection, collection and getter probes."), (
+            "IteratorBox initial realm, bounded helper and collection models, explicit strictness mode. The from branch parses a generator declaration never called there.")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5109,6 +5151,9 @@ def ledgers(rows, definitions):
                        "member-identifier": "the member assignment grammar, ordinary calls and supported receiver setup",
                        "array-species-property": "general constructor bodies, custom accessor callbacks, and descriptor programs beyond the modeled verification helper",
                        "atomic-agent-mail": "progress constructs a finite completing extension of any finite legal prefix. It does not force host scheduling, elapsed time or eventual delivery under every infinite interleaving.",
+                       "array-species-probe": "other intrinsic aliases, custom constructor capability tests and arbitrary species calls",
+                       "atomic-reports": "assumed host progress for a concrete schedule is distinct from the existence of a finite completion. No deadline on wall-clock time and no simultaneous competing waits are inferred.",
+                       "iterator-box": "constrained IteratorBox Script grammar, fixed realm and callbacks, model budgets for iteration and flattening.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5338,7 +5383,10 @@ def verify_tables(ledger, judgments, names):
             and counts["member-identifier"] == 1
             and counts["array-species-property"] == 2
             and counts["atomic-agent-mail"] == 2
-            and counts[""] == 849, "program adapters")
+            and counts["array-species-probe"] == 1
+            and counts["atomic-reports"] == 2
+            and counts["iterator-box"] == 1
+            and counts[""] == 845, "program adapters")
     return counts
 
 

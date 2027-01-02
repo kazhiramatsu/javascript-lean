@@ -50,6 +50,15 @@ def check(audit):
 
 
 TARGETS = ("FlowSpecs",
+           "FlowClassSpeciesEditStep",
+           "Test262SpeciesProbe",
+           "Test262AsyncAtomicFast",
+           "Test262AsyncAtomicExpiry",
+           "ObjectIteratorFrom",
+           "ObjectIteratorGate",
+           "ObjectIteratorEagerLaws",
+           "Test262IteratorCounterMethods",
+           "Test262IteratorBox",
            "FlowClassStringConvert",
            "Test262GeneratorMetaSyntax",
            "Test262NumericPrefix",
