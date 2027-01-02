@@ -28,4 +28,10 @@ internal stores have different representations.
   construction. The proof does not model a general module loader or the
   evaluation of arbitrary function declarations.
 
-The [audit](JSourceDefaultCallAudit.lean) covers 81 declarations in 16 modules.
+[DefaultCall.correct](JSourceDefaultCallDecision.lean) connects the
+source comparison to every finite sequence of calls. A negative answer
+produces an input whose observed return the other function cannot produce.
+The [examples](JSourceDefaultCallExamples.lean) include an omitted argument
+after a reset. The first call's parameter does not escape into the next one.
+
+The [audit](JSourceDefaultCallAudit.lean) covers 97 declarations in 19 modules.

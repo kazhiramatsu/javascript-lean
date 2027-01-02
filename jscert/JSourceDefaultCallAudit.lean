@@ -1,4 +1,4 @@
-import JSourceDefaultCallSeries
+import JSourceDefaultCallExamples
 
 #print axioms JsProof.JSCert.Source.DefaultCall.Exit.before
 #print axioms JsProof.JSCert.Source.DefaultCall.Exit.value
@@ -81,3 +81,19 @@ import JSourceDefaultCallSeries
 #print axioms JsProof.JSCert.Source.DefaultCall.series_iff
 #print axioms JsProof.JSCert.Source.DefaultCall.compare
 #print axioms JsProof.JSCert.Source.DefaultCall.from_source
+#print axioms JsProof.JSCert.Source.DefaultCall.observed_iff
+#print axioms JsProof.JSCert.Source.DefaultCall.rejected
+#print axioms JsProof.JSCert.Source.DefaultCall.probe
+#print axioms JsProof.JSCert.Source.DefaultCall.plain_ok
+#print axioms JsProof.JSCert.Source.DefaultCall.same_iff
+#print axioms JsProof.JSCert.Source.DefaultCall.same_flow
+#print axioms JsProof.JSCert.Source.DefaultCall.equivalent_iff
+#print axioms JsProof.JSCert.Source.DefaultCall.Different.refutes
+#print axioms JsProof.JSCert.Source.DefaultCall.separate
+#print axioms JsProof.JSCert.Source.DefaultCall.correct
+#print axioms JsProof.JSCert.Source.DefaultCall.loop_invariant
+#print axioms JsProof.JSCert.Source.DefaultCall.missing
+#print axioms JsProof.JSCert.Source.DefaultCall.truthy
+#print axioms JsProof.JSCert.Source.DefaultCall.reset_then_omit
+#print axioms JsProof.JSCert.Source.DefaultCall.no_leak
+#print axioms JsProof.JSCert.Source.DefaultCall.spin_rejected

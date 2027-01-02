@@ -16,6 +16,8 @@ MODULES = (
     "JSourceDefaultCallFrame", "JSourceDefaultCallCommands",
     "JSourceDefaultCallFootprint", "JSourceDefaultCallReuse",
     "JSourceDefaultCallReceiver", "JSourceDefaultCallChain", "JSourceDefaultCallSeries",
+    "JSourceDefaultCallObserve", "JSourceDefaultCallDecision",
+    "JSourceDefaultCallExamples",
 )
 AUDIT = "JSourceDefaultCallAudit"
 NS = "JsProof.JSCert.Source."
@@ -48,7 +50,12 @@ REQUIRED = (
     "DefaultCall.Called.receiver", "DefaultCall.Calls.cons_iff",
     "DefaultCall.Calls.append", "DefaultCall.Supported.tail", "DefaultCall.chain",
     "DefaultCall.series_run", "DefaultCall.series_iff", "DefaultCall.compare",
-    "DefaultCall.from_source",
+    "DefaultCall.from_source", "DefaultCall.observed_iff", "DefaultCall.rejected",
+    "DefaultCall.probe", "DefaultCall.plain_ok", "DefaultCall.same_iff",
+    "DefaultCall.same_flow", "DefaultCall.equivalent_iff",
+    "DefaultCall.Different.refutes", "DefaultCall.separate", "DefaultCall.correct",
+    "DefaultCall.loop_invariant", "DefaultCall.missing", "DefaultCall.truthy",
+    "DefaultCall.reset_then_omit", "DefaultCall.no_leak", "DefaultCall.spin_rejected",
 )
 
 
@@ -57,7 +64,7 @@ def inventory(write=False):
     erase_rules.require(len(names) == len(set(names)), "duplicate default_call theorem names")
     for name in REQUIRED:
         erase_rules.require(NS + name in names, "missing default_call theorem: " + name)
-    source = "import JSourceDefaultCallSeries\n\n" + "".join(
+    source = "import JSourceDefaultCallExamples\n\n" + "".join(
         "#print axioms " + name + "\n" for name in names)
     if write:
         (erase_rules.HERE / (AUDIT + ".lean")).write_bytes(source.encode())
