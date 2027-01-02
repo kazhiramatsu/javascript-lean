@@ -143,6 +143,10 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/lean
         timeout-minutes: 7
+      - name: Check reader documentation, proof history and benchmark numbers
+        run: |
+          python3 -B scripts/model-progress.py
+          node scripts/readme.mjs
       - name: Install Rust for the certificate driver
         run: rustup toolchain install 1.93.0 --profile minimal --component rustfmt --component clippy --no-self-update
       - name: Check the package and emitted file profiles in isolation

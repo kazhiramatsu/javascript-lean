@@ -1,0 +1,1240 @@
+{
+  "schema": "js-lean.readme-performance/1",
+  "baseline": {
+    "runId": 53302675736,
+    "attempt": 1,
+    "runner": "ubuntu-24.04",
+    "rust": "1.93.0",
+    "build": "release",
+    "reports": [
+      {
+        "certificateSha256": "ed42741a02b2ab8ccccf2ef75a0529f183178b94768cfa77a5850b5e9d2bdd19",
+        "claims": [
+          {
+            "caseId": "guarded.mjs",
+            "checks": {
+              "callsRespect": true,
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "domain": [
+              "bigint"
+            ],
+            "evidence": "lean-full-source",
+            "exported": false,
+            "functionId": "guarded.mjs:quotient@0",
+            "name": "quotient",
+            "offset": 0,
+            "params": [
+              "x"
+            ],
+            "post": {
+              "return": [
+                "truncDiv",
+                "42n",
+                "$x"
+              ]
+            },
+            "pre": [
+              "ne",
+              "$x",
+              "0n"
+            ],
+            "preWitness": [
+              "1n"
+            ],
+            "stepBound": 5,
+            "theorem": "Checked.module_claims",
+            "verdict": "proved"
+          },
+          {
+            "caseId": "guarded.mjs",
+            "checks": {
+              "callsRespect": true,
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "domain": [
+              "bigint"
+            ],
+            "evidence": "lean-full-source",
+            "exported": true,
+            "functionId": "guarded.mjs:guarded@44",
+            "name": "guarded",
+            "offset": 44,
+            "params": [
+              "x"
+            ],
+            "post": {
+              "return": [
+                "if",
+                [
+                  "ne",
+                  "$x",
+                  "0n"
+                ],
+                [
+                  "truncDiv",
+                  "42n",
+                  "$x"
+                ],
+                "0n"
+              ]
+            },
+            "pre": true,
+            "preWitness": [
+              "0n"
+            ],
+            "stepBound": 12,
+            "theorem": "Checked.module_claims",
+            "verdict": "proved"
+          },
+          {
+            "caseId": "guarded.mjs",
+            "checks": {
+              "callsRespect": true,
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "domain": [
+              "bigint"
+            ],
+            "evidence": "lean-full-source",
+            "expected": {
+              "return": "0n"
+            },
+            "exported": true,
+            "functionId": "guarded.mjs:eager@103",
+            "name": "eager",
+            "offset": 103,
+            "params": [
+              "x"
+            ],
+            "post": {
+              "return": [
+                "if",
+                [
+                  "ne",
+                  "$x",
+                  "0n"
+                ],
+                [
+                  "truncDiv",
+                  "42n",
+                  "$x"
+                ],
+                "0n"
+              ]
+            },
+            "pre": true,
+            "preWitness": [
+              "0n"
+            ],
+            "stepBound": 5,
+            "theorem": "Checked.module_claims",
+            "verdict": "refuted",
+            "witness": {
+              "args": [
+                "0n"
+              ],
+              "completion": {
+                "throw": "RangeError"
+              }
+            }
+          }
+        ],
+        "coldMs": 5069,
+        "failures": 0,
+        "inputs": [
+          {
+            "declarations": 3,
+            "mode": "strict-module",
+            "module": "guarded.mjs",
+            "source": {
+              "bytes": 150,
+              "sha256": "56db026a10f3b847abdaaafac528557b3e0d2a9f4007d043a642231b8a5189e3"
+            },
+            "spec": {
+              "bytes": 767,
+              "sha256": "8ef10e63a9fe26f7fd58dfd08aab64268aaca82c0689ffb671cfc304911d89c0"
+            }
+          }
+        ],
+        "ok": true,
+        "peakBytes": null,
+        "run": {
+          "caseId": "guarded.mjs",
+          "commit": "24d612afdb2bdb297ebc8c3d6b303e69a1ce640d",
+          "cpu": "x86_64",
+          "driver": "0.1.0",
+          "lean": "Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "model": "1cca62e381c1328b3cb17d4cec955c23ce9fd83500eaa93506a1accb734ef43c",
+          "os": "linux",
+          "seed": null,
+          "threads": 1,
+          "toolchain": "leanprover/lean4:v4.37.1"
+        },
+        "samples": [
+          {
+            "iteration": 1,
+            "replayMs": 1319,
+            "verifyMs": 1736
+          },
+          {
+            "iteration": 2,
+            "replayMs": 1315,
+            "verifyMs": 1840
+          },
+          {
+            "iteration": 3,
+            "replayMs": 1344,
+            "verifyMs": 1745
+          },
+          {
+            "iteration": 4,
+            "replayMs": 1299,
+            "verifyMs": 1720
+          },
+          {
+            "iteration": 5,
+            "replayMs": 1314,
+            "verifyMs": 1709
+          },
+          {
+            "iteration": 6,
+            "replayMs": 1339,
+            "verifyMs": 1740
+          },
+          {
+            "iteration": 7,
+            "replayMs": 1334,
+            "verifyMs": 1730
+          },
+          {
+            "iteration": 8,
+            "replayMs": 1328,
+            "verifyMs": 1720
+          },
+          {
+            "iteration": 9,
+            "replayMs": 1344,
+            "verifyMs": 1719
+          },
+          {
+            "iteration": 10,
+            "replayMs": 1336,
+            "verifyMs": 1756
+          },
+          {
+            "iteration": 11,
+            "replayMs": 1336,
+            "verifyMs": 1726
+          },
+          {
+            "iteration": 12,
+            "replayMs": 1324,
+            "verifyMs": 1714
+          },
+          {
+            "iteration": 13,
+            "replayMs": 1349,
+            "verifyMs": 1735
+          },
+          {
+            "iteration": 14,
+            "replayMs": 1330,
+            "verifyMs": 1725
+          },
+          {
+            "iteration": 15,
+            "replayMs": 1309,
+            "verifyMs": 1710
+          },
+          {
+            "iteration": 16,
+            "replayMs": 1400,
+            "verifyMs": 1730
+          },
+          {
+            "iteration": 17,
+            "replayMs": 1345,
+            "verifyMs": 1840
+          },
+          {
+            "iteration": 18,
+            "replayMs": 1335,
+            "verifyMs": 1767
+          },
+          {
+            "iteration": 19,
+            "replayMs": 1346,
+            "verifyMs": 1798
+          },
+          {
+            "iteration": 20,
+            "replayMs": 1401,
+            "verifyMs": 1802
+          }
+        ],
+        "schema": "js-lean.baseline/1",
+        "summary": {
+          "fewerThan20Samples": false,
+          "replay": {
+            "p50Ms": 1335,
+            "p95Ms": 1400
+          },
+          "verify": {
+            "p50Ms": 1730,
+            "p95Ms": 1840
+          }
+        },
+        "warmups": 1
+      },
+      {
+        "certificateSha256": "9e855d775bd0ebb42993d698a7472ba126bcb6c01d7045c3947fd25905bb7587",
+        "claims": [
+          {
+            "bound": 4,
+            "caseId": "values.mjs",
+            "checks": {
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "evidence": "lean-full-source",
+            "exported": false,
+            "functionId": "values.mjs:fallback@0",
+            "name": "fallback",
+            "offset": 0,
+            "param": "x",
+            "preWitness": [
+              "undefined"
+            ],
+            "stepBound": 4,
+            "theorem": "CheckedValues.module_claims",
+            "verdict": "proved"
+          },
+          {
+            "bound": 4,
+            "caseId": "values.mjs",
+            "checks": {
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "evidence": "lean-full-source",
+            "exported": true,
+            "functionId": "values.mjs:truthFallback@51",
+            "name": "truthFallback",
+            "offset": 51,
+            "param": "x",
+            "preWitness": [
+              {
+                "utf16": []
+              }
+            ],
+            "stepBound": 4,
+            "theorem": "CheckedValues.module_claims",
+            "verdict": "refuted",
+            "witness": {
+              "args": [
+                {
+                  "utf16": []
+                }
+              ],
+              "completion": {
+                "return": {
+                  "utf16": [
+                    109,
+                    105,
+                    115,
+                    115,
+                    105,
+                    110,
+                    103
+                  ]
+                }
+              },
+              "expected": {
+                "return": {
+                  "utf16": []
+                }
+              }
+            }
+          },
+          {
+            "bound": 5,
+            "caseId": "values.mjs",
+            "checks": {
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "evidence": "lean-full-source",
+            "exported": true,
+            "functionId": "values.mjs:firstUnit@114",
+            "name": "firstUnit",
+            "offset": 114,
+            "param": "s",
+            "preWitness": [
+              {
+                "utf16": []
+              }
+            ],
+            "stepBound": 4,
+            "theorem": "CheckedValues.module_claims",
+            "verdict": "proved"
+          },
+          {
+            "bound": 5,
+            "caseId": "values.mjs",
+            "checks": {
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "evidence": "lean-full-source",
+            "exported": true,
+            "functionId": "values.mjs:signed@190",
+            "name": "signed",
+            "offset": 190,
+            "param": "x",
+            "preWitness": [
+              {
+                "bits": "8000000000000000"
+              }
+            ],
+            "stepBound": 4,
+            "theorem": "CheckedValues.module_claims",
+            "verdict": "refuted",
+            "witness": {
+              "args": [
+                {
+                  "bits": "8000000000000000"
+                }
+              ],
+              "completion": {
+                "return": {
+                  "bits": "0000000000000000"
+                }
+              },
+              "expected": {
+                "return": {
+                  "bits": "8000000000000000"
+                }
+              }
+            }
+          },
+          {
+            "bound": 5,
+            "caseId": "values.mjs",
+            "checks": {
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "evidence": "lean-full-source",
+            "exported": true,
+            "functionId": "values.mjs:keepZero@247",
+            "name": "keepZero",
+            "offset": 247,
+            "param": "x",
+            "preWitness": [
+              {
+                "bits": "7ff8000000000000"
+              }
+            ],
+            "stepBound": 4,
+            "theorem": "CheckedValues.module_claims",
+            "verdict": "proved"
+          },
+          {
+            "bound": 5,
+            "caseId": "values.mjs",
+            "checks": {
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "evidence": "lean-full-source",
+            "exported": true,
+            "functionId": "values.mjs:emoji@316",
+            "name": "emoji",
+            "offset": 316,
+            "param": "x",
+            "preWitness": [
+              false
+            ],
+            "stepBound": 4,
+            "theorem": "CheckedValues.module_claims",
+            "verdict": "proved"
+          },
+          {
+            "bound": 5,
+            "caseId": "values.mjs",
+            "checks": {
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "evidence": "lean-full-source",
+            "exported": true,
+            "functionId": "values.mjs:rounded@378",
+            "name": "rounded",
+            "offset": 378,
+            "param": "x",
+            "preWitness": [
+              false
+            ],
+            "stepBound": 4,
+            "theorem": "CheckedValues.module_claims",
+            "verdict": "proved"
+          }
+        ],
+        "coldMs": 17536,
+        "failures": 0,
+        "inputs": [
+          {
+            "declarations": 7,
+            "mode": "strict-module",
+            "module": "values.mjs",
+            "source": {
+              "bytes": 445,
+              "sha256": "0d85679bdc73cefb9c94b2351d7113a6c722ec89d947bc42e950f48a99e834b6"
+            },
+            "spec": {
+              "bytes": 2040,
+              "sha256": "60051e4f9377d02655bc91d7025d412ae77fdbfb8a20b5e284455e2d4bab8adf"
+            }
+          }
+        ],
+        "ok": true,
+        "peakBytes": null,
+        "run": {
+          "caseId": "values.mjs",
+          "commit": "24d612afdb2bdb297ebc8c3d6b303e69a1ce640d",
+          "cpu": "x86_64",
+          "driver": "0.1.0",
+          "lean": "Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "model": "7066cc1e2992a559230b94ee2bb261ff178f9d9714f15cdacbf3a870aaa40231",
+          "os": "linux",
+          "seed": null,
+          "threads": 1,
+          "toolchain": "leanprover/lean4:v4.37.1"
+        },
+        "samples": [
+          {
+            "iteration": 1,
+            "replayMs": 1730,
+            "verifyMs": 2040
+          },
+          {
+            "iteration": 2,
+            "replayMs": 1745,
+            "verifyMs": 2034
+          },
+          {
+            "iteration": 3,
+            "replayMs": 1734,
+            "verifyMs": 1973
+          },
+          {
+            "iteration": 4,
+            "replayMs": 1805,
+            "verifyMs": 2020
+          },
+          {
+            "iteration": 5,
+            "replayMs": 1755,
+            "verifyMs": 2029
+          },
+          {
+            "iteration": 6,
+            "replayMs": 1821,
+            "verifyMs": 2100
+          },
+          {
+            "iteration": 7,
+            "replayMs": 1855,
+            "verifyMs": 2148
+          },
+          {
+            "iteration": 8,
+            "replayMs": 1768,
+            "verifyMs": 1973
+          },
+          {
+            "iteration": 9,
+            "replayMs": 1826,
+            "verifyMs": 2005
+          },
+          {
+            "iteration": 10,
+            "replayMs": 1836,
+            "verifyMs": 2105
+          },
+          {
+            "iteration": 11,
+            "replayMs": 2002,
+            "verifyMs": 1996
+          },
+          {
+            "iteration": 12,
+            "replayMs": 1860,
+            "verifyMs": 1985
+          },
+          {
+            "iteration": 13,
+            "replayMs": 1790,
+            "verifyMs": 1955
+          },
+          {
+            "iteration": 14,
+            "replayMs": 1775,
+            "verifyMs": 2059
+          },
+          {
+            "iteration": 15,
+            "replayMs": 1750,
+            "verifyMs": 2040
+          },
+          {
+            "iteration": 16,
+            "replayMs": 1698,
+            "verifyMs": 2096
+          },
+          {
+            "iteration": 17,
+            "replayMs": 1913,
+            "verifyMs": 2182
+          },
+          {
+            "iteration": 18,
+            "replayMs": 1911,
+            "verifyMs": 2213
+          },
+          {
+            "iteration": 19,
+            "replayMs": 1953,
+            "verifyMs": 2135
+          },
+          {
+            "iteration": 20,
+            "replayMs": 1937,
+            "verifyMs": 2198
+          }
+        ],
+        "schema": "js-lean.baseline/1",
+        "summary": {
+          "fewerThan20Samples": false,
+          "replay": {
+            "p50Ms": 1805,
+            "p95Ms": 1953
+          },
+          "verify": {
+            "p50Ms": 2040,
+            "p95Ms": 2198
+          }
+        },
+        "warmups": 1
+      },
+      {
+        "certificateSha256": "91b5f1ec46ca125d56d13053d497fe722d18b21a528b78687b7235331fe4a15d",
+        "claims": [
+          {
+            "base": "2n",
+            "caseId": "stride.mjs",
+            "checks": {
+              "callsRespect": true,
+              "isolated": true,
+              "nonempty": true,
+              "terminates": true,
+              "total": true,
+              "unique": true
+            },
+            "evidence": "lean-full-source",
+            "exported": true,
+            "functionId": "stride.mjs:stride@0",
+            "name": "stride",
+            "offset": 0,
+            "op": "+",
+            "param": "x",
+            "post": {
+              "constant": "20n",
+              "linear": "3n",
+              "scale": "6n",
+              "square": "1n"
+            },
+            "pre": {
+              "base": "2n",
+              "stride": "3n"
+            },
+            "preWitness": [
+              "2n"
+            ],
+            "seed": "5n",
+            "stepBound": {
+              "constant": 8,
+              "perCall": 18
+            },
+            "stride": "3n",
+            "theorem": "CheckedDescent.module_claims",
+            "verdict": "proved"
+          }
+        ],
+        "coldMs": 4240,
+        "failures": 0,
+        "inputs": [
+          {
+            "declarations": 1,
+            "mode": "strict-module",
+            "module": "stride.mjs",
+            "source": {
+              "bytes": 75,
+              "sha256": "85de2f175fb1f529d11932ea3fa7296cabb54a7df3fb82ff9ea6ada7886a5fff"
+            },
+            "spec": {
+              "bytes": 384,
+              "sha256": "aefee366c18f1cacfa311560fe2beb5b9c22600c454fffb854505f639096072a"
+            }
+          }
+        ],
+        "ok": true,
+        "peakBytes": null,
+        "run": {
+          "caseId": "stride.mjs",
+          "commit": "24d612afdb2bdb297ebc8c3d6b303e69a1ce640d",
+          "cpu": "x86_64",
+          "driver": "0.1.0",
+          "lean": "Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "model": "5bfdd185ec743c110520a18fa9d0e43a695cdcc88b215b599ec98b96146d8aa6",
+          "os": "linux",
+          "seed": null,
+          "threads": 1,
+          "toolchain": "leanprover/lean4:v4.37.1"
+        },
+        "samples": [
+          {
+            "iteration": 1,
+            "replayMs": 583,
+            "verifyMs": 817
+          },
+          {
+            "iteration": 2,
+            "replayMs": 598,
+            "verifyMs": 834
+          },
+          {
+            "iteration": 3,
+            "replayMs": 617,
+            "verifyMs": 818
+          },
+          {
+            "iteration": 4,
+            "replayMs": 588,
+            "verifyMs": 823
+          },
+          {
+            "iteration": 5,
+            "replayMs": 590,
+            "verifyMs": 869
+          },
+          {
+            "iteration": 6,
+            "replayMs": 594,
+            "verifyMs": 822
+          },
+          {
+            "iteration": 7,
+            "replayMs": 588,
+            "verifyMs": 830
+          },
+          {
+            "iteration": 8,
+            "replayMs": 594,
+            "verifyMs": 832
+          },
+          {
+            "iteration": 9,
+            "replayMs": 615,
+            "verifyMs": 828
+          },
+          {
+            "iteration": 10,
+            "replayMs": 593,
+            "verifyMs": 812
+          },
+          {
+            "iteration": 11,
+            "replayMs": 594,
+            "verifyMs": 843
+          },
+          {
+            "iteration": 12,
+            "replayMs": 603,
+            "verifyMs": 843
+          },
+          {
+            "iteration": 13,
+            "replayMs": 594,
+            "verifyMs": 829
+          },
+          {
+            "iteration": 14,
+            "replayMs": 619,
+            "verifyMs": 868
+          },
+          {
+            "iteration": 15,
+            "replayMs": 610,
+            "verifyMs": 863
+          },
+          {
+            "iteration": 16,
+            "replayMs": 640,
+            "verifyMs": 885
+          },
+          {
+            "iteration": 17,
+            "replayMs": 664,
+            "verifyMs": 849
+          },
+          {
+            "iteration": 18,
+            "replayMs": 646,
+            "verifyMs": 898
+          },
+          {
+            "iteration": 19,
+            "replayMs": 614,
+            "verifyMs": 833
+          },
+          {
+            "iteration": 20,
+            "replayMs": 634,
+            "verifyMs": 854
+          }
+        ],
+        "schema": "js-lean.baseline/1",
+        "summary": {
+          "fewerThan20Samples": false,
+          "replay": {
+            "p50Ms": 598,
+            "p95Ms": 646
+          },
+          "verify": {
+            "p50Ms": 833,
+            "p95Ms": 885
+          }
+        },
+        "warmups": 1
+      }
+    ]
+  },
+  "flow": {
+    "runId": 53301706265,
+    "attempt": 1,
+    "runner": "ubuntu-24.04",
+    "commit": "e55e8da78e6412556126e95053356c79c0b6b647",
+    "rust": "1.93.0",
+    "build": "debug",
+    "report": {
+      "schema": "js-lean.flow-batch/1",
+      "profile": "flow-v1",
+      "mode": "strict-module",
+      "modelSha256": "397a67c8f4e7cbea36279e27b1419449b61444321e31b39382982f4df234b4f0",
+      "command": "batch",
+      "ok": true,
+      "status": "proved",
+      "run": {
+        "coldMs": 291224,
+        "elapsedMs": 331722,
+        "lean": "Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+        "leanMemoryLimitMiB": 1024,
+        "threads": 1,
+        "timeoutMs": 90000,
+        "toolchain": "leanprover/lean4:v4.37.1"
+      },
+      "summary": {
+        "proved": 35,
+        "total": 35,
+        "unknown": 0
+      },
+      "cases": [
+        {
+          "module": "identity.mjs",
+          "proofFile": "examples/flow/Identity.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 285,
+          "proofMs": 418,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "conditions.mjs",
+          "proofFile": "examples/flow/Conditions.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 514,
+          "proofMs": 3496,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "quotient.mjs",
+          "proofFile": "examples/flow/Quotient.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 574,
+          "proofMs": 1096,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "replace.mjs",
+          "proofFile": "examples/flow/Replace.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 340,
+          "proofMs": 468,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "count.mjs",
+          "proofFile": "examples/flow/Count.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 388,
+          "proofMs": 524,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "accessors.mjs",
+          "proofFile": "examples/flow/Accessors.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 444,
+          "proofMs": 537,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "bump.mjs",
+          "proofFile": "examples/flow/Bump.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 379,
+          "proofMs": 607,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "assign.mjs",
+          "proofFile": "examples/flow/Assign.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 370,
+          "proofMs": 615,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "install.mjs",
+          "proofFile": "examples/flow/Install.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 477,
+          "proofMs": 588,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "map.mjs",
+          "proofFile": "examples/flow/Map.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 361,
+          "proofMs": 783,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "parity.mjs",
+          "proofFile": "examples/flow/Parity.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 426,
+          "proofMs": 531,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "unwind.mjs",
+          "proofFile": "examples/flow/Unwind.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 341,
+          "proofMs": 692,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "counter.mjs",
+          "proofFile": "examples/flow/Counter.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 301,
+          "proofMs": 562,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "sum.mjs",
+          "proofFile": "examples/flow/Sum.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 506,
+          "proofMs": 671,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "receiver.mjs",
+          "proofFile": "examples/flow/Receiver.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 399,
+          "proofMs": 532,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "forward.mjs",
+          "proofFile": "examples/flow/Forward.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 536,
+          "proofMs": 633,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "bound.mjs",
+          "proofFile": "examples/flow/Bound.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 428,
+          "proofMs": 564,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "construct.mjs",
+          "proofFile": "examples/flow/Construct.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 408,
+          "proofMs": 593,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "inherited.mjs",
+          "proofFile": "examples/flow/Inherited.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 490,
+          "proofMs": 614,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "privateitem.mjs",
+          "proofFile": "examples/flow/PrivateItem.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 557,
+          "proofMs": 586,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "relay.mjs",
+          "proofFile": "examples/flow/Relay.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 839,
+          "proofMs": 640,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "dispatch.mjs",
+          "proofFile": "examples/flow/Dispatch.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 813,
+          "proofMs": 661,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "inheritedtraps.mjs",
+          "proofFile": "examples/flow/InheritedTraps.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 936,
+          "proofMs": 663,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "throughbound.mjs",
+          "proofFile": "examples/flow/ThroughBound.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 535,
+          "proofMs": 582,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "wrapfailure.mjs",
+          "proofFile": "examples/flow/WrapFailure.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 630,
+          "proofMs": 573,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "keyedinput.mjs",
+          "proofFile": "examples/flow/KeyedInput.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 552,
+          "proofMs": 559,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "roundedkey.mjs",
+          "proofFile": "examples/flow/RoundedKey.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 772,
+          "proofMs": 538,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "present.mjs",
+          "proofFile": "examples/flow/Present.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 316,
+          "proofMs": 445,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "exact.mjs",
+          "proofFile": "examples/flow/Exact.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 365,
+          "proofMs": 511,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "detached.mjs",
+          "proofFile": "examples/flow/Detached.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 413,
+          "proofMs": 520,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "fallback.mjs",
+          "proofFile": "examples/flow/Fallback.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 493,
+          "proofMs": 538,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "maybe.mjs",
+          "proofFile": "examples/flow/Maybe.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 332,
+          "proofMs": 532,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "power.mjs",
+          "proofFile": "examples/flow/Power.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 366,
+          "proofMs": 488,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "bits.mjs",
+          "proofFile": "examples/flow/Bits.lean",
+          "goal": "CheckedFlow.module_result",
+          "status": "proved",
+          "inputMs": 417,
+          "proofMs": 504,
+          "initMs": null,
+          "modules": 1
+        },
+        {
+          "module": "linked.mjs",
+          "proofFile": "examples/flow/Linked.lean",
+          "goal": "CheckedFlow.graph_result",
+          "status": "proved",
+          "inputMs": 624,
+          "proofMs": 593,
+          "initMs": null,
+          "modules": 3
+        }
+      ]
+    }
+  }
+}

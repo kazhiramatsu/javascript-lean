@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="355" viewBox="0 0 848 355" role="img" aria-labelledby="title desc">
+<title id="title">JSCert model integration over time</title>
+<desc id="desc">All 89 ledger revisions from 2027-01-01 to 2027-01-02 JST. 1,063 of 2,229 registrations have a local proof. These cover 802 of 1,710 distinct judgments. Counts are independent of Test262 file totals.</desc>
+<style>
+    svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
+    @media(prefers-color-scheme:dark) {
+      svg { --bg:#0d1117; --ink:#ecf2f8; --muted:#a9b9ca; --line:#354151; --green:#64d8ad; --blue:#8fc6ff }
+    }
+    text { fill:var(--ink); font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums }
+    .heading { font-size:18px; font-weight:600 }
+    .number { font-size:28px; font-weight:600 }
+    .label { fill:var(--muted); font-size:14px }
+    .green { fill:var(--green) }
+    .blue { fill:var(--blue) }
+    .grid { stroke:var(--line) }
+    .end { font-weight:600 }
+    </style>
+<rect width="100%" height="100%" fill="var(--bg)"/>
+<text x="25" y="31" class="heading">JSCert · Local proofs for registered models</text>
+<text x="822" y="31" class="label" text-anchor="end">2027-01-01 to 2027-01-02 JST</text>
+<text x="25" y="73" class="number green">1,063 / 2,229</text>
+<text x="25" y="96" class="label">registrations with a proof</text>
+<text x="312" y="73" class="number blue">802 / 1,710</text>
+<text x="312" y="96" class="label">distinct judgments covered</text>
+<text x="618" y="73" class="number ">1,166</text>
+<text x="618" y="96" class="label">registrations remaining</text>
+<path d="M76 282.0H753" class="grid"/>
+<text x="63" y="287.0" class="label" text-anchor="end">0</text>
+<path d="M76 243.75H753" class="grid"/>
+<text x="63" y="248.75" class="label" text-anchor="end">300</text>
+<path d="M76 205.5H753" class="grid"/>
+<text x="63" y="210.5" class="label" text-anchor="end">600</text>
+<path d="M76 167.25H753" class="grid"/>
+<text x="63" y="172.25" class="label" text-anchor="end">900</text>
+<path d="M76 129.0H753" class="grid"/>
+<text x="63" y="134.0" class="label" text-anchor="end">1,200</text>
+<polyline points="76.00,279.32 83.69,278.94 91.39,277.67 99.08,277.28 106.77,276.90 114.47,276.13 122.16,276.01 129.85,274.61 137.55,274.35 145.24,272.82 152.93,270.52 160.62,269.00 168.32,266.95 176.01,264.15 183.70,262.49 191.40,260.20 199.09,257.01 206.78,253.44 214.48,250.25 222.17,250.25 229.86,247.19 237.56,244.13 245.25,242.86 252.94,241.58 260.64,240.44 268.33,239.54 276.02,238.65 283.72,238.27 291.41,237.63 299.10,236.99 306.80,236.48 314.49,235.59 322.18,234.70 329.88,234.19 337.57,232.91 345.26,231.89 352.95,230.87 360.65,229.98 368.34,229.09 376.03,228.70 383.73,228.32 391.42,227.69 399.11,226.66 406.81,225.65 414.50,224.88 422.19,223.86 429.89,223.22 437.58,222.71 445.27,221.95 452.97,221.06 460.66,220.29 468.35,219.91 476.05,218.50 483.74,217.74 491.43,216.72 499.12,215.57 506.82,214.04 514.51,212.51 522.20,210.86 529.90,208.94 537.59,207.03 545.28,204.74 552.98,202.44 560.67,200.40 568.36,197.47 576.06,194.28 583.75,191.47 591.44,189.82 599.14,188.29 606.83,186.63 614.52,184.84 622.22,183.44 629.91,181.40 637.60,178.60 645.30,175.54 652.99,172.99 660.68,170.69 668.38,168.27 676.07,165.47 683.76,163.04 691.45,160.62 699.15,157.81 706.84,155.78 714.53,154.12 722.23,152.97 729.92,151.82 737.61,150.29 745.31,148.38 753.00,146.47" fill="none" stroke="var(--green)" stroke-width="3" stroke-linejoin="round"><title>Registrations</title></polyline>
+<circle cx="753" cy="146.47" r="4" class="green"/>
+<text x="766" y="151.47" class="end green">1,063</text>
+<polyline points="76.00,279.32 83.69,279.07 91.39,278.43 99.08,278.30 106.77,278.18 114.47,277.92 122.16,277.79 129.85,277.03 137.55,276.90 145.24,275.88 152.93,274.48 160.62,273.07 168.32,271.42 176.01,269.63 183.70,268.10 191.40,266.70 199.09,264.79 206.78,262.62 214.48,260.71 222.17,260.71 229.86,258.80 237.56,256.75 245.25,255.86 252.94,254.97 260.64,254.20 268.33,253.69 276.02,253.06 283.72,252.68 291.41,252.16 299.10,251.66 306.80,251.27 314.49,250.76 322.18,250.12 329.88,249.87 337.57,248.85 345.26,248.21 352.95,247.57 360.65,246.94 368.34,246.05 376.03,245.79 383.73,245.41 391.42,244.90 399.11,244.13 406.81,243.11 414.50,242.60 422.19,242.09 429.89,241.71 437.58,241.33 445.27,240.69 452.97,239.93 460.66,239.29 468.35,238.91 476.05,238.01 483.74,237.25 491.43,236.23 499.12,235.34 506.82,234.31 514.51,233.04 522.20,231.89 529.90,230.36 537.59,228.83 545.28,227.05 552.98,224.75 560.67,222.71 568.36,220.03 576.06,217.61 583.75,215.70 591.44,214.17 599.14,213.02 606.83,211.75 614.52,210.09 622.22,208.94 629.91,207.41 637.60,205.50 645.30,202.69 652.99,200.78 660.68,199.12 668.38,197.47 676.07,195.30 683.76,193.13 691.45,190.97 699.15,188.67 706.84,187.01 714.53,185.61 722.23,184.59 729.92,183.70 737.61,182.55 745.31,181.02 753.00,179.75" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 4"><title>Judgments</title></polyline>
+<circle cx="753" cy="179.75" r="4" class="blue"/>
+<text x="766" y="184.75" class="end blue">802</text>
+<text class="label" text-anchor="middle" x="76.00" y="305">1</text>
+<text class="label" text-anchor="middle" x="245.25" y="305">23</text>
+<text class="label" text-anchor="middle" x="414.50" y="305">45</text>
+<text class="label" text-anchor="middle" x="583.75" y="305">67</text>
+<text class="label" text-anchor="middle" x="753.00" y="305">89</text>
+<text x="25" y="337" class="label">All 89 ledger revisions · equally spaced in commit order</text>
+<path d="M505 332h22" stroke="var(--green)" stroke-width="3"/>
+<text x="536" y="337" class="label">Registrations</text>
+<path d="M671 332h22" stroke="var(--blue)" stroke-width="3" stroke-dasharray="6 3"/>
+<text x="702" y="337" class="label">Judgments</text>
+</svg>
