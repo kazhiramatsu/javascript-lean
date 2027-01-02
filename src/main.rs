@@ -55,6 +55,8 @@ js-proof modules verify ENTRY [DEPENDENCY ...] [--bundle DIR]
 js-proof modules replay DIR [--source ENTRY [DEPENDENCY ...]]
 The modules profile checks a closed synchronous graph with Test262 assertions.
 ENTRY is .js or .mjs. A .json dependency requires an explicit JSON import attribute.
+js-proof flow parse MODULE [--with SIBLING ...] [--timeout-ms N] [--json]
+Parse strict Flow source and resolve explicit siblings without running a proof or the JavaScript.
 js-proof flow infer MODULE [--timeout-ms N] [--json]
 js-proof flow init MODULE [--with SIBLING ...] --out FILE.lean [--timeout-ms N] [--json]
 js-proof flow check [--integers] MODULE [--with SIBLING ...] --trusted-proof FILE.lean [--timeout-ms N] [--json]
@@ -75,7 +77,7 @@ Options: --timeout-ms N (each child, default 90000)
 Use --human for source excerpts with underlines or --json for machine-readable output.
 Interactive terminals use --human by default. Redirection defaults to --json.
 Diagnostics use English regardless of locale. --lean-details includes internal proof diagnostics.
-Exit: 0 requested obligation proved or initialized, 1 checked counterexample, 2 unsupported, unknown or error";
+Exit: 0 requested check, parse or initialization succeeded, 1 checked counterexample, 2 unsupported, unknown or error";
 
 fn sha256(text: &str) -> String {
     format!("{:x}", Sha256::digest(text.as_bytes()))

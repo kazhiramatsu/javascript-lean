@@ -241,8 +241,20 @@ impl Options {
                 "Close the comment with */.",
             ),
             "flow-private" => (
-                "Expected a private name after #",
+                "Invalid private name or class element",
                 "Check the name and the class that declares it.",
+            ),
+            "flow-link" => (
+                "A sibling module or a named export is missing",
+                "List each sibling with --with and check its exported names.",
+            ),
+            "flow-free" => (
+                "Flow could not resolve a name in this module",
+                "Check the declaration and any imported binding used by this function.",
+            ),
+            "flow-tdz" => (
+                "A binding is used before initialization",
+                "Move the use after the declaration and its initializer.",
             ),
             "flow-string" => (
                 "Flow could not read this string literal",
@@ -396,7 +408,8 @@ impl Options {
             && !msg.is_empty()
             && (!internal(code) || self.details)
             && code != "usage"
-            && !code.starts_with("flow-")
+            && (!code.starts_with("flow-")
+                || matches!(code, "flow-free" | "flow-tdz" | "flow-private"))
         {
             notes.push(safe(msg));
         }
@@ -404,6 +417,9 @@ impl Options {
             && let Some(details) = issue["leanDetails"].as_str()
         {
             notes.push(safe(details));
+        }
+        if !label.is_empty() && !issue["primary"].is_object() {
+            notes.push(safe(label));
         }
         (safe(title), safe(label), notes, help.into())
     }
@@ -601,6 +617,8 @@ impl Options {
                 "Verification is incomplete"
             } else if report.json["status"] == "partial-correctness" {
                 "Partial correctness proved. Termination remains open."
+            } else if report.json["command"] == "parse" {
+                "Parsed the strict module input. No behavior was proved."
             } else if report.json["command"] == "init" {
                 "Created the proof template. Verification is still required."
             } else {

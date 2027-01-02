@@ -14,6 +14,9 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[path = "flow_parse.rs"]
+mod parse;
+
 #[cfg(test)]
 #[path = "flow_tests.rs"]
 mod tests;
@@ -744,22 +747,7 @@ fn read(path: &Path, limit: u64) -> Result<String> {
         .map_err(|e| Error::new(&e.code, format!("{}: {}", path.display(), e.message)))
 }
 
-fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
-    let purpose = match command {
-        "init" => Purpose::Initialize,
-        "check" => Purpose::Total,
-        "partial" => Purpose::Partial,
-        "refute" => Purpose::Refute,
-        _ => return Err(Error::new("usage", HELP)),
-    };
-    let flag = if purpose == Purpose::Initialize {
-        "--out"
-    } else {
-        "--trusted-proof"
-    };
-    let path = argument(&mut args, flag)?
-        .map(PathBuf::from)
-        .ok_or_else(|| Error::new("usage", format!("flow {command} requires {flag} FILE.lean")))?;
+fn source_inputs(mut args: Vec<String>) -> Result<(Duration, Snapshot, Vec<Snapshot>)> {
     let timeout =
         Duration::from_millis(number(&mut args, "--timeout-ms", 90000, 1, 300000)? as u64);
     if let Some(i) = args.iter().position(|s| s == "--json") {
@@ -771,12 +759,6 @@ fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
     }
     let src = single_path(&args)?;
     let module = module_name(src)?;
-    if path.extension().is_none_or(|s| s != "lean") {
-        return Err(Error::new(
-            "unsupported-extension",
-            format!("{flag} requires a .lean file"),
-        ));
-    }
     let input = Snapshot {
         module: module.to_owned(),
         source: read(src, inputs::MAX_INPUT)?,
@@ -809,6 +791,32 @@ fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
             });
         }
     }
+    Ok((timeout, input, dependencies))
+}
+
+fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
+    let purpose = match command {
+        "init" => Purpose::Initialize,
+        "check" => Purpose::Total,
+        "partial" => Purpose::Partial,
+        "refute" => Purpose::Refute,
+        _ => return Err(Error::new("usage", HELP)),
+    };
+    let flag = if purpose == Purpose::Initialize {
+        "--out"
+    } else {
+        "--trusted-proof"
+    };
+    let path = argument(&mut args, flag)?
+        .map(PathBuf::from)
+        .ok_or_else(|| Error::new("usage", format!("flow {command} requires {flag} FILE.lean")))?;
+    if path.extension().is_none_or(|s| s != "lean") {
+        return Err(Error::new(
+            "unsupported-extension",
+            format!("{flag} requires a .lean file"),
+        ));
+    }
+    let (timeout, input, dependencies) = source_inputs(args)?;
     let trusted_proof = if purpose != Purpose::Initialize {
         Some(read(&path, inputs::MAX_CERT)?)
     } else {
@@ -885,28 +893,15 @@ fn compile(build: &Build, cwd: &Path, name: &str, text: &str) -> Result<()> {
     Ok(())
 }
 
-// On an input failure, ask the same reader for a source location. The
-// embedded projection runs before any trusted proof can be imported.
-// A failed or missing projection cannot change a verification outcome.
-fn parse_site(build: &Build, cwd: &Path, includes: &str) -> Result<String> {
-    let reader = if includes.is_empty() {
+fn reader_call(includes: &str) -> String {
+    if includes.is_empty() {
         r#"single (include_str "source.mjs")"#.to_owned()
     } else {
         format!(r#"graph [⟨include_str "module.txt", include_str "source.mjs"⟩{includes}]"#)
-    };
-    let driver = format!(
-        "import Lean.Elab.Term\n{PARSE_SITE}\nopen JsProof.Flow.ParseSite\n#eval IO.println (render ({reader}))\n"
-    );
-    fs::write(cwd.join("FlowParseDiagnostic.lean"), driver)?;
-    build.lean(cwd, "FlowParseDiagnostic", &["./FlowParseDiagnostic.lean"])
+    }
 }
 
-fn bind_sources(
-    build: &Build,
-    cwd: &Path,
-    input: &Snapshot,
-    dependencies: &[Snapshot],
-) -> Result<()> {
+fn write_dependencies(cwd: &Path, dependencies: &[Snapshot]) -> Result<String> {
     // Only indices from this loop enter the Lean template. Names and sources
     // are read from the snapshots by include_str, never interpolated as code.
     let mut includes = String::new();
@@ -917,6 +912,16 @@ fn bind_sources(
             r#",⟨include_str "name{i}.txt", include_str "file{i}.mjs"⟩"#
         ));
     }
+    Ok(includes)
+}
+
+fn bind_sources(
+    build: &Build,
+    cwd: &Path,
+    input: &Snapshot,
+    dependencies: &[Snapshot],
+) -> Result<()> {
+    let includes = write_dependencies(cwd, dependencies)?;
     let graph;
     let template = if dependencies.is_empty() {
         INPUT
@@ -929,8 +934,7 @@ fn bind_sources(
     };
     compile(build, cwd, "FlowInput", template).map_err(|mut e| {
         if e.code == "tool-failure"
-            && let Ok(receipt) = parse_site(build, cwd, &includes)
-            && let Some(mut error) = crate::diagnostics::flow_parse(input, dependencies, &receipt)
+            && let Some(mut error) = parse::explain(build, cwd, input, dependencies, &includes)
         {
             error.lean_details = Some(e.message);
             return error;
@@ -1030,7 +1034,11 @@ fn refutation_site(build: &Build, req: &Request, entry: u32, reason: &str) -> Re
 }
 
 fn sources(req: &Request) -> Vec<serde_json::Value> {
-    std::iter::once(&req.input).chain(&req.dependencies)
+    source_info(&req.input, &req.dependencies)
+}
+
+fn source_info(input: &Snapshot, dependencies: &[Snapshot]) -> Vec<serde_json::Value> {
+    std::iter::once(input).chain(dependencies)
         .map(|file| json!({
             "module":file.module, "sourceBytes":file.source.len(), "sourceSha256":sha256(&file.source),
         })).collect()
@@ -1354,6 +1362,9 @@ fn infer(build: &Build, input: &Snapshot, start: Instant) -> Result<Report> {
 
 pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
     let start = Instant::now();
+    if command == "parse" {
+        return Ok(parse::dispatch(args));
+    }
     if command == "infer" {
         let (timeout, input) = infer_request(args)?;
         let build = flow_build(timeout, true)?;

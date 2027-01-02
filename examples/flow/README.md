@@ -13,6 +13,23 @@ still say very little about the result.
 
 ## Find an input error
 
+Start with the same reader used for proof checking. This command builds
+the parser and linker without the full execution model. It accepts
+JavaScript files only and never loads a supplied Lean proof.
+
+```sh
+./js-proof flow parse examples/flow/quotient.mjs --human
+./js-proof flow parse examples/flow/linked.mjs \
+  --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs --json
+```
+
+A `parsed` report counts all top-level functions including private
+helpers. For a group of files, the [reader theorem](../../lean/FlowParseReport.lean)
+relates acceptance to the linked graph. Exit 0 means that this reader
+accepted the sources. Whether the functions meet their contracts is a
+separate question. A `rejected` report can describe valid JavaScript
+outside the supported subset.
+
 Use `--human` to see an English diagnostic on the JavaScript source.
 For example, a missing initializer can produce this excerpt.
 

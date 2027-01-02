@@ -148,7 +148,15 @@ export function sync(write = false) {
   const both = embedded.replace(region,
     "const INTEGER_MODEL: &[Module] = inference_modules! {\n    lean [\n" + group(shared)
       + "    ]\n    jscert [\n" + group(proofs) + "    ]\n};");
-  for (const [path, next] of [[file, both], ["lean/FlowAudit.lean", audit],
+  // Keep the syntax-only command on the transitive imports of the same
+  // parser. It never consumes a user proof or an integer model.
+  const readerFile = "src/flow_parse.rs";
+  const reader = read(readerFile);
+  assert.match(reader, block);
+  const readerUnits = inventory(["FlowParseReport"]);
+  const parsed = reader.replace(block,
+    "const MODEL: &[Module] = embedded!(\n    " + readerUnits.join(",\n    ") + ",\n);");
+  for (const [path, next] of [[file, both], [readerFile, parsed], ["lean/FlowAudit.lean", audit],
     ["lean/FlowIntegerAudit.lean", integerAudit]]) {
     if (write) writeFileSync(join(root, path), next);
     else assert.equal(read(path), next, path + " is stale. Run node scripts/flow-model.mjs --write");

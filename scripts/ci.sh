@@ -129,6 +129,7 @@ check_flow_cli() {
 }
 
 check_bindings() {
+  node tests/flow-parse.mjs
   ./js-proof suite --manifest examples/cases.json --json > "$artifacts/m1.json"
   jq -e '
     .schema == "js-lean.suite-report/1" and .suite == "pure-bigint-v1.1" and .ok
