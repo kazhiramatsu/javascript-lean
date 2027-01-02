@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelYieldDelegateFile
 import JModelAsyncFactoryFile
 import JModelAsyncConstructor
 import Test262AsyncIntrinsic

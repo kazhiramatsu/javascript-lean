@@ -15,6 +15,14 @@ theorem evaluated : proposal.2.both = true := by kernel_rfl
 theorem proved : ∀ strict, IteratorProps.Pass false false strict (script strict raw) :=
   IteratorProps.passBoth (draft := false) (helpers := false) bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w IteratorProps.lexAll IteratorProps.parse strict (script strict raw)
+      (IteratorClients.Completed false false) :=
+  fun strict _ w =>
+    (IteratorClients.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

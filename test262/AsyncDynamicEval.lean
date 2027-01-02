@@ -5,6 +5,13 @@ def graph : List Modules.File := [GRAPH]
 theorem proved : ∀ strict, DynamicEval.Pass strict graph :=
   DynamicEval.sound (by kernel_rfl)
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    EvalFile.Observation JsProof.Flow.Linear.machine w strict graph :=
+  fun strict _ w =>
+    (EvalFile.file JsProof.Flow.Linear.machine w strict graph).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echoGraph Case0.graph

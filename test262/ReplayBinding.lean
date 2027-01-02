@@ -1,4 +1,6 @@
 import ReplayBasis
+import FlowLinear
+import JModelYieldAssignmentFile
 import FlowBindingFile
 import FlowWriteFile
 import Test262YieldCorrect

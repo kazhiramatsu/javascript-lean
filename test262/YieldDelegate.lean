@@ -14,6 +14,14 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, YieldDelegate.Pass strict (script strict raw) :=
   YieldDelegate.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w YieldDelegate.lexAll YieldDelegate.parse strict (script strict raw)
+      Delegation.AcceptedScript :=
+  fun strict _ w =>
+    (Delegation.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

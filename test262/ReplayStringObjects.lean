@@ -1,4 +1,6 @@
 import ReplayBasis
+import JModelArrayIteratorTag
+import JModelArrayIteratorProperty
 import Test262ArrayIteratorProperty
 import Test262ArrayIteratorTag
 import Test262IteratorLineage

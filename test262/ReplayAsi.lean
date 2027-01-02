@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsiFile
 import Test262AsiReport
 
 set_option Elab.async false

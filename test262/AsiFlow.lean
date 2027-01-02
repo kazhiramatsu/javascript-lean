@@ -14,6 +14,13 @@ theorem measured : Asi.matchesReport report proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, Asi.Reported report strict (script strict raw) :=
   Asi.reports bind comment lex parse measured
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, AsiMachine.Script report strict (script strict raw) ∧
+    AsiMachine.Checked report strict (script strict raw) :=
+  fun strict => ⟨AsiMachine.file.mp (proved strict),
+    AsiMachine.checked (lexedWith _ bind comment lex strict) parse measured⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

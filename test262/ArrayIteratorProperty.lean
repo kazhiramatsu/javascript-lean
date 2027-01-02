@@ -29,6 +29,14 @@ theorem evaluated : ArrayIteratorProperty.check program = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayIteratorProperty.Pass strict (script strict raw) :=
   fun strict => ArrayIteratorProperty.pass_cut (strict := strict) bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    ∃ a b, Accepted JsProof.Flow.Linear.machine w (StringRegExpScan.lexCut a b)
+      ArrayIteratorProperty.parse strict (script strict raw) ArrayIteratorVM.Checked :=
+  fun strict _ w =>
+    (ArrayIteratorVM.property_file (sys := JsProof.Flow.Linear.machine) (s := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

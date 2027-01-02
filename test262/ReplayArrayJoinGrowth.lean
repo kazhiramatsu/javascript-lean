@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayJoinGrowthFile
 import Test262ArrayJoinGrowth
 
 set_option backward.match.sparseCases false

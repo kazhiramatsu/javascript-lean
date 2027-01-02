@@ -1,4 +1,8 @@
 import ReplayBasis
+import JModelModuleIndirect
+import JModelModuleEval
+import JModelModuleUpdate
+import JModelModuleCycle
 import JModelModuleErrored
 import JModelModuleCoerce
 import JModelModuleAbruptArgument

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelIteratorPropsFile
 import JModelIteratorTraceScript
 import JModelIteratorArgumentsScript
 import JModelIteratorShapeScript

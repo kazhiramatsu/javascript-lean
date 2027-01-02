@@ -292,6 +292,25 @@ test("Atomic gates, boundary writes, failed imports and suspended yields keep th
   }
 });
 
+test("Statements, calls, iterators, imports and updates replay the same bytes on Flow", () => {
+  const profiles = [
+    "iteratorDraftMethods", "iteratorJoinConstructor", "asiCall",
+    "asiFlow", "yieldAssignment", "yieldDelegate",
+    "update", "asyncDynamicIndirect", "asyncDynamicEval",
+    "asyncDynamicUpdate", "asyncDynamicCycle", "arrayIteratorTag",
+    "arrayIteratorProperty", "iteratorProps", "iteratorMetadata",
+    "iteratorDispose", "iteratorDisposeMetadata", "arrayJoinGrowth",
+    "arrayBare",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

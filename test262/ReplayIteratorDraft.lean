@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelIteratorDraftFile
 import Test262IteratorDraft
 
 set_option backward.match.sparseCases false

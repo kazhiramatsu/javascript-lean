@@ -13,6 +13,14 @@ theorem evaluated : proposal.2.all = true := by kernel_rfl
 theorem proved : ∀ strict, Destructuring.Yielding.Pass strict (script strict raw) :=
   Destructuring.Yielding.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w Destructuring.Write.lexAll Destructuring.Yielding.parse strict (script strict raw)
+      (fun p => ∃ t, YieldAssignment.Trace strict p t) :=
+  fun strict _ w =>
+    (YieldAssignment.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
