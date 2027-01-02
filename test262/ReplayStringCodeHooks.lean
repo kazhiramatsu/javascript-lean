@@ -1,5 +1,6 @@
 import ReplayBasis
 import Test262StringCodeHooks
+import FlowClassStringCodeHooksFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

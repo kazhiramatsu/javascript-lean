@@ -18,6 +18,7 @@ import FlowTypedCtorPopFile
 import FlowTypedFromEditFile
 import FlowTypedOfEditFile
 import FlowTypedFromTruncateFile
+import FlowTypedSetCoerceFile
 
 set_option backward.match.sparseCases false
 set_option Elab.async false

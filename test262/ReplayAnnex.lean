@@ -10,6 +10,9 @@ import Test262AnnexEval
 import Test262AnnexLabel
 import Test262AnnexForIn
 import Test262AnnexCatch
+import FlowAnnexEvalFile
+import FlowAnnexConflictFile
+import FlowAnnexBindingFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

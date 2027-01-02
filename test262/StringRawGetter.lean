@@ -29,6 +29,10 @@ theorem evaluated : StringRawGetter.check program = true := by kernel_rfl
 theorem proved : ∀ strict, StringRawGetter.Pass strict (script strict raw) :=
   fun strict => StringRawGetter.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, StringRawGetter.GetterFlow.Pass strict (script strict raw) :=
+  fun mode => StringRawGetter.GetterFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

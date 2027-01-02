@@ -15,6 +15,10 @@ theorem evaluated : TypedSetPrimitive.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedSetPrimitive.Pass strict (script strict raw) :=
   TypedSetPrimitive.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedSetPrimitiveComposition.Pass strict (script strict raw) :=
+  fun mode => TypedSetPrimitiveComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

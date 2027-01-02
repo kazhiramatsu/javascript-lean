@@ -1,0 +1,112 @@
+import FlowClassStringRawFile
+import FlowClassStringRawGetterFile
+import FlowClassStringRawAssignFile
+import FlowClassStringCodesFile
+import FlowClassStringCodeUnitsFile
+import FlowClassStringCodeZeroFile
+import FlowClassStringCodeAliasFile
+import FlowClassStringCodeHooksFile
+import FlowClassStringCodeGetterFile
+
+#print axioms JsProof.Test262.StringCodes.CodesFlow.reference_iff
+#print axioms JsProof.Test262.StringCodes.CodesFlow.inputs_iff
+#print axioms JsProof.Test262.StringCodes.CodesFlow.inspect_iff
+#print axioms JsProof.Flow.RawSchedule.prepare_iff
+#print axioms JsProof.Flow.RawSchedule.append_iff
+#print axioms JsProof.Flow.RawSchedule.piece_iff
+#print axioms JsProof.Flow.RawSchedule.gap_iff
+#print axioms JsProof.Flow.RawSchedule.advance_iff
+#print axioms JsProof.Flow.RawSchedule.scan_iff
+#print axioms JsProof.Flow.RawSchedule.trace_iff
+#print axioms JsProof.Flow.RawSchedule.stop
+#print axioms JsProof.Flow.RawSchedule.invoke_iff
+#print axioms JsProof.Flow.RawSchedule.executed
+#print axioms JsProof.Test262.StringRaw.RawFlow.put_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.fields_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.create_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.evaluate_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.models
+#print axioms JsProof.Test262.StringRaw.RawFlow.resolve_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.call_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.store_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.saved_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.command_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.program_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.complete_iff
+#print axioms JsProof.Test262.StringRaw.RawFlow.pass_iff
+#print axioms JsProof.Test262.StringRawAssign.AssignFlow.fires
+#print axioms JsProof.Test262.StringRawAssign.AssignFlow.actual
+#print axioms JsProof.Test262.StringRawAssign.AssignFlow.write_iff
+#print axioms JsProof.Test262.StringRawAssign.AssignFlow.change_iff
+#print axioms JsProof.Test262.StringRawAssign.AssignFlow.location_iff
+#print axioms JsProof.Test262.StringRawAssign.AssignFlow.command_iff
+#print axioms JsProof.Test262.StringRawAssign.AssignFlow.program_iff
+#print axioms JsProof.Test262.StringRawAssign.AssignFlow.complete_iff
+#print axioms JsProof.Test262.StringRawAssign.AssignFlow.pass_iff
+#print axioms JsProof.Test262.StringRegExp.DescriptorFlow.attributes_effect
+#print axioms JsProof.Test262.StringRegExp.DescriptorFlow.define_iff
+#print axioms JsProof.Test262.StringRegExp.DescriptorFlow.installed_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.nested_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.target_iff
+#print axioms JsProof.Flow.RawSchedule.before_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.reach_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.accessor
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.present_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.access_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.trigger_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.raw_throws
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.attributes_result
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.write_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.setup_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.call_fires
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.observed_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.assertion_iff
+#print axioms JsProof.Test262.StringCodes.CodesFlow.convert_effect
+#print axioms JsProof.Test262.StringCodes.CodesFlow.walk_runs
+#print axioms JsProof.Test262.StringCodes.CodesFlow.interrupted
+#print axioms JsProof.Test262.StringCodes.CodesFlow.apply_iff
+#print axioms JsProof.Test262.StringCodes.CodesFlow.resolve_iff
+#print axioms JsProof.Test262.StringCodes.CodesFlow.call_iff
+#print axioms JsProof.Test262.StringCodes.CodesFlow.program_iff
+#print axioms JsProof.Test262.StringCodes.CodesFlow.complete_iff
+#print axioms JsProof.Test262.StringCodes.CodesFlow.pass_iff
+#print axioms JsProof.Test262.StringCodeAlias.AliasFlow.erase_iff
+#print axioms JsProof.Test262.StringCodeAlias.AliasFlow.capture_runs
+#print axioms JsProof.Test262.StringCodeAlias.AliasFlow.capture_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.repair_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.command_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.program_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.complete_iff
+#print axioms JsProof.Test262.StringRawGetter.GetterFlow.pass_iff
+#print axioms JsProof.Test262.StringCodeUnits.UnitsFlow.project_iff
+#print axioms JsProof.Test262.StringCodeUnits.UnitsFlow.program_iff
+#print axioms JsProof.Test262.StringCodeUnits.UnitsFlow.complete_iff
+#print axioms JsProof.Test262.StringCodeUnits.UnitsFlow.pass_iff
+#print axioms JsProof.Test262.StringCodeZero.ZeroFlow.resolve_iff
+#print axioms JsProof.Test262.StringCodeZero.ZeroFlow.unit_iff
+#print axioms JsProof.Test262.StringCodeZero.ZeroFlow.reciprocal_iff
+#print axioms JsProof.Test262.StringCodeZero.ZeroFlow.compare_iff
+#print axioms JsProof.Test262.StringCodeZero.ZeroFlow.command_iff
+#print axioms JsProof.Test262.StringCodeZero.ZeroFlow.complete_iff
+#print axioms JsProof.Test262.StringCodeZero.ZeroFlow.pass_iff
+#print axioms JsProof.Test262.StringCodeAlias.AliasFlow.measured_runs
+#print axioms JsProof.Test262.StringCodeAlias.AliasFlow.traits_iff
+#print axioms JsProof.Test262.MethodFacts.HandlerFlow.inspect_effect
+#print axioms JsProof.Test262.MethodFacts.HandlerFlow.catches_iff
+#print axioms JsProof.Test262.StringCodeAlias.AliasFlow.invoke_iff
+#print axioms JsProof.Test262.StringCodeAlias.AliasFlow.construct_iff
+#print axioms JsProof.Test262.StringCodeAlias.AliasFlow.complete_iff
+#print axioms JsProof.Test262.StringCodeAlias.AliasFlow.pass_iff
+#print axioms JsProof.Test262.StringCodeHooks.HookFlow.projection_iff
+#print axioms JsProof.Test262.StringCodeHooks.HookFlow.caught_iff
+#print axioms JsProof.Test262.StringCodeHooks.HookFlow.shifted_iff
+#print axioms JsProof.Test262.StringCodeHooks.HookFlow.perform_iff
+#print axioms JsProof.Test262.StringCodeHooks.HookFlow.command_iff
+#print axioms JsProof.Test262.StringCodeHooks.HookFlow.program_iff
+#print axioms JsProof.Test262.StringCodeHooks.HookFlow.complete_iff
+#print axioms JsProof.Test262.StringCodeHooks.HookFlow.pass_iff
+#print axioms JsProof.Test262.StringCodeGetter.GetterFlow.declared_run
+#print axioms JsProof.Test262.StringCodeGetter.GetterFlow.install_iff
+#print axioms JsProof.Test262.StringCodeGetter.GetterFlow.witness_iff
+#print axioms JsProof.Test262.StringCodeGetter.GetterFlow.complete_iff
+#print axioms JsProof.Test262.StringCodeGetter.GetterFlow.pass_iff

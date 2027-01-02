@@ -14,6 +14,10 @@ theorem evaluated : AnnexBarrier.check proposal.2 = true := by kernel_rfl
 theorem proved : AnnexBarrier.Pass false (script false raw) :=
   AnnexBarrier.pass_sloppy bind comment lex parse evaluated
 
+theorem composed : AnnexBarrierComposition.Pass false (script false raw) :=
+  AnnexBarrierComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
