@@ -38,6 +38,14 @@ theorem evaluated : JoinScripts.check program = true :=
 theorem proved : ∀ strict, JoinScripts.Pass strict (script strict raw) :=
   JoinScripts.pass_cut bind comment lex parse (by intro e; cases e) evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    ∃ a b, Accepted JsProof.Flow.Linear.machine w (ArrayLines.lexCut a b)
+      JoinScripts.parse strict (script strict raw) ArrayJoinVM.Checked :=
+  fun strict _ w =>
+    (ArrayJoinVM.file (sys := JsProof.Flow.Linear.machine) (s := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

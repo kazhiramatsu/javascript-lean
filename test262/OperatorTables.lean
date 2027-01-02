@@ -15,6 +15,13 @@ theorem checked : OperatorTable.check program = true := by kernel_rfl
 theorem proved : ∀ strict, OperatorTable.Pass strict (script strict raw) :=
   OperatorTable.pass bind comment lex parse checked
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, PowerTable.Source strict (script strict raw) ∧
+    PowerTable.Concrete strict (script strict raw) :=
+  fun strict => ⟨PowerTable.file.mp (proved strict),
+    PowerTable.concrete bind comment lex parse checked strict⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

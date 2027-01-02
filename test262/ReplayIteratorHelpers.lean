@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelIteratorFromFile
 import JModelIteratorBoxFile
 import JModelIteratorConcatArraysFile
 import JModelIteratorConcatFile

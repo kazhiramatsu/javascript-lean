@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelPowerTableFile
 import Test262LongLiteral
 import Test262OperatorTables
 import Test262Binary

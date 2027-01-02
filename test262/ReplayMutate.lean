@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayJoinFile
 import Test262ConcatSplit
 import Test262EditSplit
 import Test262RangeSplit

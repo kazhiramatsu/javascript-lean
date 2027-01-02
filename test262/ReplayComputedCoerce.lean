@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelComputedCoerceFile
 import Test262ComputedCoerce
 
 set_option Elab.async false
