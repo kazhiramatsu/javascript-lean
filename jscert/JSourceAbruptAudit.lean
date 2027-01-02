@@ -1,0 +1,37 @@
+import JSourceAbruptAgreement
+
+#print axioms JsProof.JSCert.Source.Receiver.Jump.operand
+#print axioms JsProof.JSCert.Source.Receiver.Jump.get
+#print axioms JsProof.JSCert.Source.Stops.of_expression
+#print axioms JsProof.JSCert.Source.Stops.of_getter
+#print axioms JsProof.JSCert.Source.Stops.statement
+#print axioms JsProof.JSCert.Source.Stops.no_value
+#print axioms JsProof.JSCert.Source.Stops.skip_put
+#print axioms JsProof.JSCert.Source.Stops.after
+#print axioms JsProof.JSCert.Source.Stops.before
+#print axioms JsProof.JSCert.Source.Stops.assignment
+#print axioms JsProof.JSCert.Source.Stops.assign_clean
+#print axioms JsProof.JSCert.Source.Stops.assign
+#print axioms JsProof.JSCert.Source.Stops.enclose
+#print axioms JsProof.JSCert.Source.Stops.expression
+#print axioms JsProof.JSCert.Source.Stops.program
+#print axioms JsProof.JSCert.Source.Stops.receiver_targets
+#print axioms JsProof.JSCert.Source.Stops.chain_eq
+#print axioms JsProof.JSCert.Source.Stops.chain
+#print axioms JsProof.JSCert.Source.Stops.chain_run
+#print axioms JsProof.JSCert.Source.Setter.Example.stops
+#print axioms JsProof.JSCert.Source.Setter.Example.stopped_chain
+#print axioms JsProof.JSCert.Source.Setter.Example.thrown
+#print axioms JsProof.JSCert.Source.Accessor.stops
+#print axioms JsProof.JSCert.Source.Accessor.stopped_chain
+#print axioms JsProof.JSCert.Source.Accessor.thrown
+#print axioms JsProof.JSCert.Source.Stops.failed
+#print axioms JsProof.JSCert.Source.Stops.thrown_value
+#print axioms JsProof.JSCert.Source.Stops.pending
+#print axioms JsProof.JSCert.Source.Setter.Example.inner
+#print axioms JsProof.JSCert.Source.Setter.Example.no_outer_call
+#print axioms JsProof.JSCert.Source.Setter.Example.log_on_failure
+#print axioms JsProof.JSCert.Source.Accessor.no_outer_call
+#print axioms JsProof.JSCert.Source.Accessor.only_read
+#print axioms JsProof.JSCert.Source.Setter.Example.failure_agreement
+#print axioms JsProof.JSCert.Source.Accessor.failure_agreement

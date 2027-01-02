@@ -108,6 +108,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   `Object.preventExtensions` on the assigned object. The child can still
   invoke the inherited setter after extensions are disabled. Both models
   inspect the parent and the child with `isExtensible`.
+* [Abrupt operands](source-abrupt.md) preserve all effects of resolving
+  assignment targets. After a failure, every outer write is skipped.
+  The examples distinguish a throwing getter, a throwing setter and
+  a missing setter in strict code by their argument lists.
 
 ## JavaScript programs and Test262
 

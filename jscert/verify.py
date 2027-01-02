@@ -168,5 +168,7 @@ import source_setter
 source_setter.check(audit)
 import source_prevent
 source_prevent.check(audit)
+import source_abrupt
+source_abrupt.check(audit)
 import source_named
 source_named.check(audit)
