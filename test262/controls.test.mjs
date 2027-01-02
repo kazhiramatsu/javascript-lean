@@ -315,7 +315,8 @@ function file(body = "assert(true);", yaml = "") {
 }
 const { row, source } = file();
 const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
-const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
+const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes,
+  audit: { "Case0.proved": [], "Case0.composed": ["propext"] } };
 test("Temporal requires its own Script lane and the pinned helper in both modes", () => {
   for (const [profile,helper] of [["temporalProperty","propertyHelper.js"],["temporalConstructor","isConstructor.js"]]) {
     const testFile = file("assert(true);", "features: [Temporal]\rincludes: ["+helper+"]");
@@ -2208,14 +2209,18 @@ test("queue and callback evidence belongs to the same source as the primary verd
 });
 
 test("only exact Lean responses and source echoes pass the gate", () => {
-  const accept = lines => receipts([file()], [["Case0.proved"]], lines);
-  const ok = "'Case0.proved' depends on axioms: [propext]";
+  const names = ["Case0.proved", "Case0.composed"];
+  const accept = lines => receipts([file()], [names], lines);
+  const [ok, run] = names.map(name => "'" + name + "' depends on axioms: [propext]");
   const echo = "source " + JSON.stringify(source);
-  assert.equal(accept([ok, echo]).length, 1);
-  for (const lines of [[ok], [ok, echo, echo], [ok, echo.replace("true", "false")],
-    [ok.replace("Case0", "Case1"), echo], [ok.replace("propext", "sorryAx"), echo],
-    [ok.replace("propext", "Classical.choice"), echo]]) {
-    assert.throws(() => accept(lines));
+  assert.equal(accept([ok, run, echo]).length, 1);
+  assert.throws(() => receipts([file()], [[names[0]]], [ok, echo]));
+  for (const lines of [[ok, echo], [run, echo], [run, ok, echo], [ok, run], [ok, run, echo, echo],
+    [ok, run, echo.replace("true", "false")]]) assert.throws(() => accept(lines));
+  for (const change of [s => s.replace("Case0", "Case1"), s => s.replace("propext", "sorryAx"),
+    s => s.replace("propext", "Classical.choice")]) {
+    assert.throws(() => accept([change(ok), run, echo]));
+    assert.throws(() => accept([ok, change(run), echo]));
   }
 });
 
