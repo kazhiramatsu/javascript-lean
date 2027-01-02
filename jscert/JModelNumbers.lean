@@ -35,6 +35,23 @@ theorem binary (x y : Number) (op : Objects.Compound.Binary) :
 theorem sum (x y : Number) :
     BinaryArithmetic.sum x y = ArithmeticNumber.sum x y := rfl
 
+/-- Array.includes traps and exact Math terms call these helpers directly.
+    Their proofs include the partial results of both operations. -/
+theorem product (x y : Number) :
+    BinaryArithmetic.product x y = ArithmeticNumber.product x y := rfl
+
+theorem quotient (x y : Number) :
+    BinaryArithmetic.quotient x y = ArithmeticNumber.quotient x y := rfl
+
+theorem truncate (x : Number) :
+    BinaryArithmetic.truncate x = ArithmeticNumber.truncate x := rfl
+
+theorem unsigned (x : Number) :
+    BinaryArithmetic.unsigned x = ArithmeticNumber.unsigned x := rfl
+
+theorem signed (n : Nat) :
+    BinaryArithmetic.signed n = ArithmeticNumber.signed n := rfl
+
 theorem add (x y : Number) :
     Flow.Numeric.arithmetic .add x y = ArithmeticNumber.run x y .add := rfl
 

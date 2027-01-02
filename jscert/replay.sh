@@ -29,6 +29,7 @@ for f in JModelAudit.lean JModelRejects.lean models.csv model-judgments.csv; do
 done
 python3 test_models.py
 python3 verify_sources.py
+python3 flow_audit.py preflight ../.. "$repo"
 python3 build.py "$repo" >dependencies.log
 if [[ $part == programs ]]; then
   python3 flow_audit.py

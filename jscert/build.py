@@ -35,7 +35,9 @@ PINNED_INTERFACES = (
     "Test262TypedImmutableDescriptorCells", "Test262TypedImmutableDefineJSON",
     "Test262CompoundArithmetic", "Test262StringExoticKey", "Test262CallOrderRead",
     "Test262IteratorLocateScalars", "Test262IteratorStableCall", "Test262TypedSortResizeNumbers",
-    "Test262TypedRABLengthSyntax", "Test262TypedRelativeState", "Test262TypedSortStableGrade", "Test262ThrowValueExpr",
+    "Test262TypedRABLengthSyntax", "Test262TypedRelativeState", "Test262TypedSortStableGrade",
+    "Test262ThrowValueExpr", "Test262ArrayIncludesSyntax", "Test262ArraySortPairCompare",
+    "Test262ArrayRatingsBlocks", "Test262MathExactArguments",
 )
 
 

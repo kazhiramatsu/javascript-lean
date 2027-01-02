@@ -520,16 +520,32 @@ def dependencies(src):
     return modules.graph(src, TARGETS, INTERFACES)[0]
 
 
-def check_profile(current, active, pinned):
+def check_profile(current, active, pinned, edges=None):
     # Inspect even private imports to reject any unreviewed drift.
     name = "Test262CompoundNumbers"
-    if (name in active or pinned.get(name) != OLD or current.get(name) != WRAPPER or
+    if name in active:
+        consumers = sorted(unit for unit, deps in (edges or {}).items() if name in deps)
+        via = ", ".join(consumers) if consumers else name
+        raise ValueError(f"unexpected profile arithmetic boundary imported by {via}")
+    if (pinned.get(name) != OLD or current.get(name) != WRAPPER or
             "NumberArithmetic" not in active):
         raise ValueError("unexpected profile arithmetic boundary")
     modules.check_syntax(current, active, pinned)
     for unit in current.keys() - active.keys() - {name, "Syntax"}:
         if current[unit] != pinned.get(unit):
             raise ValueError(f"private dependency differs: {unit}")
+
+
+def preflight(current, historical):
+    """Identify a new private import before either job starts compiling Lean."""
+    src = current.resolve() / "lean"
+    pinned, _ = modules.graph(historical.resolve() / "lean", modules.pinned_targets())
+    full, _ = modules.graph(src, TARGETS)
+    active, edges = modules.graph(src, TARGETS, INTERFACES)
+    check_profile(full, active, pinned, edges)
+    for unit in INTERFACES:
+        if unit not in active or active[unit] != pinned.get(unit):
+            raise ValueError(f"unmatched pinned interface: {unit}")
 
 
 def build(current):
@@ -553,7 +569,9 @@ if __name__ == "__main__":
         print("flow bridge audits", len(names()))
     elif sys.argv[1:] == ["modules"]:
         print(*UNITS, AUDIT, sep="\n")
+    elif len(sys.argv) == 4 and sys.argv[1] == "preflight":
+        preflight(Path(sys.argv[2]), Path(sys.argv[3]))
     elif len(sys.argv) == 3 and sys.argv[1] == "build":
         build(Path(sys.argv[2]))
     else:
-        raise ValueError("expected modules or build PATH")
+        raise ValueError("expected modules, preflight CURRENT PINNED or build PATH")

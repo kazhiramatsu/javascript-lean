@@ -223,9 +223,14 @@ and the arithmetic used by [string keys](../lean/Test262StringExoticKey.lean),
 [resizing during sorting](../lean/Test262TypedSortResizeNumbers.lean),
 [length tracking](../lean/Test262TypedRABLengthSyntax.lean),
 [evaluation of call operands](../lean/Test262CallOrderRead.lean) and
-[throw operands](../lean/Test262ThrowValueExpr.lean)
-share their original numeric implementation. The `binary` and `sum`
-lemmas check operator dispatch and raw addition respectively.
+[throw operands](../lean/Test262ThrowValueExpr.lean) share their original
+numeric implementation. The same boundary covers [membership traps](../lean/Test262ArrayIncludesSyntax.lean),
+[two-value comparisons](../lean/Test262ArraySortPairCompare.lean),
+[rating blocks](../lean/Test262ArrayRatingsBlocks.lean) and
+[Math arguments](../lean/Test262MathExactArguments.lean).
+[Arithmetic agreement](JModelNumbers.lean) checks operator dispatch,
+raw sums, products and quotients, integer truncation and signed and
+unsigned conversions.
 [The resize adapters](JModelResizeCommands.lean) also compare raw products,
 quotients and remainders. The current program verifier
 imports [NumberArithmetic](../lean/NumberArithmetic.lean). The dependency
@@ -236,7 +241,7 @@ pinned numeric implementation. The pinned machine also uses its original
 diagnostics, which are outside the frozen claims. Both the [machine
 build](source_for_flow.py) and the [program build](flow_audit.py)
 check the two reviewed syntax digests and reject any direct import
-outside the [reviewed interfaces](build.py). All 18 interface sources
+outside the [reviewed interfaces](build.py). All 22 interface sources
 are byte-identical in both trees. The audit checks every remaining
 private dependency against the pinned tree and rejects unreviewed
 changes. Each profile still has its own property hook assumptions.

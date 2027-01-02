@@ -51,7 +51,15 @@ class ProfileBoundary(unittest.TestCase):
     def test_reviewed_interfaces_are_pinned(self):
         interfaces = set(flow_audit.INTERFACES)
         self.assertTrue({"Test262TypedRelativeState", "Test262TypedSortStableGrade"} <= interfaces)
+        self.assertTrue({"Test262ArrayIncludesSyntax", "Test262ArraySortPairCompare",
+                         "Test262ArrayRatingsBlocks", "Test262MathExactArguments"} <= interfaces)
         self.assertFalse(interfaces - set(build.pinned_targets()))
+
+    def test_arithmetic_leak_names_only_direct_consumers(self):
+        edges = {"Test262CompoundNumbers": set(), "Client": {"Unexpected"},
+                 "Unexpected": {"Test262CompoundNumbers"}}
+        with self.assertRaisesRegex(ValueError, "arithmetic boundary imported by Unexpected$"):
+            flow_audit.check_profile({}, edges, {}, edges)
 
     def test_reviewed_arithmetic_is_private(self):
         old = {"Test262CompoundNumbers": flow_audit.OLD, "Private": "v1",
