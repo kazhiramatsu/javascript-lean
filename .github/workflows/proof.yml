@@ -84,9 +84,8 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || !(startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Proof and differential
     runs-on: ubuntu-24.04
-    # The four single-threaded groups include all source-bound clients
-    # and all negative controls. Individual Lean calls keep their own limits.
-    timeout-minutes: 22
+    # Core examples, including emitted-file comparisons and CLI diagnostics.
+    timeout-minutes: 30
     env:
       LEAN_NUM_THREADS: "1"
       RUST_TEST_THREADS: "1"
@@ -112,6 +111,7 @@ jobs:
         if: inputs.preview != 'package'
         env:
           JS_PROOF_PARALLEL: "1"
+          JS_PROOF_SUITE: core
           RUSTUP_TOOLCHAIN: "1.93.0"
         run: ./scripts/ci.sh "$RUNNER_TEMP/reports"
       - name: Keep reports even on a failed check
@@ -119,6 +119,38 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: js-proof-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reports/
+          if-no-files-found: error
+          retention-days: 14
+
+  flow:
+    if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'package' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
+    name: Flow proofs and negative controls
+    runs-on: ubuntu-24.04
+    # Give the cold Flow model, 63 fixtures and command-line replay a dedicated runner.
+    timeout-minutes: 30
+    env:
+      LEAN_NUM_THREADS: "1"
+      RUST_TEST_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lean
+        timeout-minutes: 7
+      - name: Install Rust for the certificate driver
+        run: rustup toolchain install 1.93.0 --profile minimal --no-self-update
+      - name: Check the Flow kernel suite and the standalone driver
+        env:
+          JS_PROOF_PARALLEL: "1"
+          JS_PROOF_SUITE: flow
+          RUSTUP_TOOLCHAIN: "1.93.0"
+        run: ./scripts/ci.sh "$RUNNER_TEMP/reports"
+      - name: Save Flow results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: js-proof-flow-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/reports/
           if-no-files-found: error
           retention-days: 14

@@ -5,26 +5,34 @@ cd "$(dirname "$0")/.."
 export LEAN_NUM_THREADS=1 RUST_TEST_THREADS=1 CARGO_BUILD_JOBS=1
 artifacts=${1:-artifacts}
 mkdir -p "$artifacts"
-cmp lean-toolchain seed/lean-toolchain
-node test262/property-cross-check.mjs
+suite=${JS_PROOF_SUITE:-all}
+case "$suite" in
+  all) ;;
+  core|flow) [[ ${JS_PROOF_PARALLEL:-0} == 1 ]] || exit 2 ;;
+  *) echo "Unknown proof suite: $suite" >&2; exit 2 ;;
+esac
 
-node --test --test-concurrency=1 seed/measure.test.mjs
-node seed/check.mjs > "$artifacts/m0.json"
-jq -e '
-  .schema == "js-lean.seed/1" and .profile == "bigint-expression-ast"
-  and .ok and .threads == 1 and .node == "v25.2.1" and .axioms == ["propext"]
-  and (.theorems | unique | length) == 8
-  and ([.claims[] | [.id,.verdict]] == [["guarded","proved"],["eager","refuted"]])
-  and .claims[1].witness == {"input":"0n","outcome":"throw:RangeError","theorem":"Gates.eager_at_zero"}
-  and .differential == {"total":35,"matches":35,"differences":[]}
-' "$artifacts/m0.json"
+if [[ "$suite" != flow ]]; then
+  cmp lean-toolchain seed/lean-toolchain
+  node test262/property-cross-check.mjs
 
-cargo fmt --check
-cargo clippy --locked --jobs 1 --all-targets -- -D warnings
+  node --test --test-concurrency=1 seed/measure.test.mjs
+  node seed/check.mjs > "$artifacts/m0.json"
+  jq -e '
+    .schema == "js-lean.seed/1" and .profile == "bigint-expression-ast"
+    and .ok and .threads == 1 and .node == "v25.2.1" and .axioms == ["propext"]
+    and (.theorems | unique | length) == 8
+    and ([.claims[] | [.id,.verdict]] == [["guarded","proved"],["eager","refuted"]])
+    and .claims[1].witness == {"input":"0n","outcome":"throw:RangeError","theorem":"Gates.eager_at_zero"}
+    and .differential == {"total":35,"matches":35,"differences":[]}
+  ' "$artifacts/m0.json"
 
-# Run each example with the actual Node ESM loader. Lean uses an
-# explicit source graph and has no dependency on the Node loader.
-node --input-type=module <<'JS'
+  cargo fmt --check
+  cargo clippy --locked --jobs 1 --all-targets -- -D warnings
+
+  # Run each example with the actual Node ESM loader. Lean uses an
+  # explicit source graph and has no dependency on the Node loader.
+  node --input-type=module <<'JS'
 import { strictEqual, notStrictEqual, throws } from "node:assert/strict";
 let seen = 0;
 globalThis.assert = Object.assign(function (result) { strictEqual(result, true); seen++; }, {
@@ -53,8 +61,10 @@ for (const xs of [[], [0n], [1n,0n,-5n,10n ** 100n]]) {
 }
 throws(() => unsafeMap([0n]),RangeError);
 JS
-graph_root=$(mktemp -d)
-trap 'rm -rf "$graph_root"' EXIT
+  graph_root=$(mktemp -d)
+  trap 'rm -rf "$graph_root"' EXIT
+fi
+
 check_module_graph() {
   local label=$1 profile=$2 assertions=$3 order=$4 model=$5
   shift 5
@@ -72,7 +82,7 @@ check_module_graph() {
   ' "$artifacts/$label.json" "$artifacts/$label-replay.json"
 }
 
-check_driver() {
+check_flow_cli() {
   ./js-proof flow check examples/flow/quotient.mjs \
     --trusted-proof examples/flow/Quotient.lean --json > "$artifacts/flow.json" \
     || { cat "$artifacts/flow.json"; return 1; }
@@ -259,14 +269,22 @@ check_values_and_descent() {
   ' "$artifacts/descent-model.json"
 }
 
-groups_to_run=(check_driver check_bindings check_metadata_and_json check_values_and_descent)
+check_diagnostics() {
+  node tests/diagnostics.mjs
+}
+
+core_groups=(check_diagnostics check_bindings check_metadata_and_json check_values_and_descent)
+groups_to_run=("${core_groups[@]}" check_flow_cli)
+# Both jobs partition the exact same inventory. Renaming the isolated test
+# without updating its selector must fail, even in the core job.
+kernel_test=flow::tests::kernel_accepts_only_bound_files_with_all_contracts
 # Each test harness and Lean invocation stays single-threaded. The Flow
 # kernel test can feed four separate Lean processes after its shared build.
 check_hosted_group() {
   local group=$1 name
   local -a tests=() options=()
   local start=$SECONDS
-  if [[ "$group" == check_bindings ]]; then
+  if [[ "$group" == flow_kernel ]]; then
     options+=(--show-output)
   fi
   while IFS= read -r name; do
@@ -276,7 +294,9 @@ check_hosted_group() {
     cargo test --locked --jobs 1 -- --test-threads=1 "${options[@]}" --exact "${tests[@]}" \
       | tee "$artifacts/$group.log"
   fi
-  "$group"
+  if [[ "$group" != flow_kernel ]]; then
+    "$group"
+  fi
   echo "$group completed in $((SECONDS - start))s"
 }
 
@@ -284,6 +304,17 @@ if [[ ${JS_PROOF_PARALLEL:-0} == 1 ]]; then
   cargo build --locked --jobs 1
   cargo test --locked --jobs 1 -- --list | sed -n 's/: test$//p' | sort > "$artifacts/all.tests"
   test -s "$artifacts/all.tests"
+  test "$(grep -Fxc "$kernel_test" "$artifacts/all.tests")" = 1
+  case "$suite" in
+    core) groups_to_run=("${core_groups[@]}") ;;
+    flow) groups_to_run=(flow_kernel check_flow_cli) ;;
+    all) groups_to_run+=(flow_kernel) ;;
+  esac
+  case "$suite" in
+    core) grep -Fxv "$kernel_test" "$artifacts/all.tests" > "$artifacts/assigned.tests" ;;
+    flow) echo "$kernel_test" > "$artifacts/assigned.tests" ;;
+    all) cp "$artifacts/all.tests" "$artifacts/assigned.tests" ;;
+  esac
   for group in "${groups_to_run[@]}"; do
     : > "$artifacts/$group.tests"
     : > "$artifacts/$group.log"
@@ -292,13 +323,14 @@ if [[ ${JS_PROOF_PARALLEL:-0} == 1 ]]; then
     case "$name" in
       # Keep the large kernel build isolated. The other Flow tests and
       # linked-file cases still run exactly once in shorter groups.
-      flow::tests::kernel_accepts_only_bound_files_with_all_contracts) group=check_bindings ;;
+      "$kernel_test") group=flow_kernel ;;
       flow::tests::*|modules::tests::*) group=check_metadata_and_json ;;
       linked::*|value_tests::*|descent_tests::*) group=check_values_and_descent ;;
-      *) group=check_driver ;;
+      *) group=check_diagnostics ;;
     esac
     echo "$name" >> "$artifacts/$group.tests"
-  done < "$artifacts/all.tests"
+  done < "$artifacts/assigned.tests"
+  test -s "$artifacts/assigned.tests"
   pids=()
   for group in "${groups_to_run[@]}"; do
     check_hosted_group "$group" &
@@ -316,11 +348,12 @@ if [[ ${JS_PROOF_PARALLEL:-0} == 1 ]]; then
   for group in "${groups_to_run[@]}"; do
     sed -n 's/^test \(.*\) \.\.\. ok$/\1/p' "$artifacts/$group.log"
   done | sort > "$artifacts/passed.tests"
-  diff -u "$artifacts/all.tests" "$artifacts/passed.tests"
-  echo "Rust tests passed exactly once: $(wc -l < "$artifacts/passed.tests")"
+  diff -u "$artifacts/assigned.tests" "$artifacts/passed.tests"
+  echo "Rust tests passed exactly once ($suite): $(wc -l < "$artifacts/passed.tests")"
   exit 0
 fi
 cargo test --locked --jobs 1 -- --test-threads=1
+cargo build --locked --jobs 1
 for group in "${groups_to_run[@]}"; do
   "$group"
 done
