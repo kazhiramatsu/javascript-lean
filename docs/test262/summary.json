@@ -3,9 +3,765 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 35988,
-    "variants": 69603,
+    "files": 37213,
+    "variants": 71753,
     "profiles": {
+      "dynamicArgumentAbrupt": {
+        "files": 1,
+        "variants": 2
+      },
+      "dynamicIntrinsic": {
+        "files": 1,
+        "variants": 2
+      },
+      "dynamicYieldStar": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncFromHelpers": {
+        "files": 17,
+        "variants": 34
+      },
+      "withMaskSloppy": {
+        "files": 10,
+        "variants": 10
+      },
+      "asyncWithMaskSloppy": {
+        "files": 14,
+        "variants": 14
+      },
+      "arrayPrimitive": {
+        "files": 2,
+        "variants": 4
+      },
+      "arraySequence": {
+        "files": 3,
+        "variants": 6
+      },
+      "arraySequenceConstructor": {
+        "files": 1,
+        "variants": 2
+      },
+      "thisForward": {
+        "files": 30,
+        "variants": 60
+      },
+      "thisForwardSloppy": {
+        "files": 34,
+        "variants": 34
+      },
+      "thisNestSloppy": {
+        "files": 42,
+        "variants": 42
+      },
+      "thisNestStrict": {
+        "files": 24,
+        "variants": 24
+      },
+      "asyncClassBare": {
+        "files": 16,
+        "variants": 32
+      },
+      "dynamicInvoke": {
+        "files": 2,
+        "variants": 4
+      },
+      "dynamicFresh": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncDynamicReuse": {
+        "files": 2,
+        "variants": 4
+      },
+      "moduleAsyncReuse": {
+        "files": 1,
+        "variants": 1
+      },
+      "asyncDynamicOnce": {
+        "files": 1,
+        "variants": 2
+      },
+      "moduleAsyncDynamicOnce": {
+        "files": 1,
+        "variants": 1
+      },
+      "asyncDynamicOnceScript": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncDynamicForAwait": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncDynamicForAwaitGenerator": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncDynamicYieldPair": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncDynamicThis": {
+        "files": 1,
+        "variants": 2
+      },
+      "moduleAsyncDynamicMeta": {
+        "files": 1,
+        "variants": 1
+      },
+      "asyncNativeError": {
+        "files": 5,
+        "variants": 10
+      },
+      "numberRadix": {
+        "files": 79,
+        "variants": 158
+      },
+      "radixAlphabet": {
+        "files": 1,
+        "variants": 2
+      },
+      "radixPoison": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncInterleaved": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncOptionalAwait": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayOf": {
+        "files": 10,
+        "variants": 20
+      },
+      "arrayOfHelper": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayLocked": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayLockedStrict": {
+        "files": 1,
+        "variants": 1
+      },
+      "arrayLockedSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "asyncChainAwait": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncChainReturn": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayHiddenIndex": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayPrototypeIndex": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayWritableProbe": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncPrivateCall": {
+        "files": 8,
+        "variants": 16
+      },
+      "asyncRelationBrand": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncLiteralSuper": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayShorten": {
+        "files": 2,
+        "variants": 4
+      },
+      "async": {
+        "files": 42,
+        "variants": 84
+      },
+      "dynamicDeferredLeaf": {
+        "files": 0,
+        "variants": 0
+      },
+      "dynamicDeferredLeafSloppy": {
+        "files": 0,
+        "variants": 0
+      },
+      "asyncDeferredAbrupt": {
+        "files": 0,
+        "variants": 0
+      },
+      "generatorArityNames": {
+        "files": 3,
+        "variants": 6
+      },
+      "generatorArity": {
+        "files": 11,
+        "variants": 22
+      },
+      "generatorCaptured": {
+        "files": 6,
+        "variants": 6
+      },
+      "generatorClosed": {
+        "files": 2,
+        "variants": 4
+      },
+      "generatorFrozen": {
+        "files": 2,
+        "variants": 2
+      },
+      "generatorFrozenStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "generatorFormal": {
+        "files": 3,
+        "variants": 6
+      },
+      "generatorResource": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncGeneratorResource": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncDisposeSurface": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncDisposeDescriptor": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncDisposeReturn": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncClose": {
+        "files": 4,
+        "variants": 8
+      },
+      "asyncForYield": {
+        "files": 14,
+        "variants": 28
+      },
+      "asyncTicks": {
+        "files": 4,
+        "variants": 8
+      },
+      "asyncHead": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncNull": {
+        "files": 1,
+        "variants": 2
+      },
+      "generatorConstructRealm": {
+        "files": 1,
+        "variants": 2
+      },
+      "generatorConstructRealms": {
+        "files": 1,
+        "variants": 2
+      },
+      "generatorAsyncFactoryDynamic": {
+        "files": 2,
+        "variants": 4
+      },
+      "generatorAsyncFactory": {
+        "files": 8,
+        "variants": 16
+      },
+      "generatorAsyncFactoryProperty": {
+        "files": 6,
+        "variants": 12
+      },
+      "generatorAsyncFactoryIntrinsic": {
+        "files": 1,
+        "variants": 2
+      },
+      "generatorAsyncFactoryStar": {
+        "files": 1,
+        "variants": 2
+      },
+      "generatorAsyncFactoryRealm": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncNamedScopeSloppy": {
+        "files": 6,
+        "variants": 6
+      },
+      "asyncNamedScopeStrict": {
+        "files": 6,
+        "variants": 6
+      },
+      "namedScopeSloppy": {
+        "files": 6,
+        "variants": 6
+      },
+      "namedScopeStrict": {
+        "files": 6,
+        "variants": 6
+      },
+      "asyncYieldFlow": {
+        "files": 7,
+        "variants": 14
+      },
+      "asyncYieldFlowConstructor": {
+        "files": 2,
+        "variants": 4
+      },
+      "yieldIdentifierSloppy": {
+        "files": 8,
+        "variants": 8
+      },
+      "asyncYieldIdentifierSloppy": {
+        "files": 8,
+        "variants": 8
+      },
+      "asyncYieldTicks": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncYieldMethod": {
+        "files": 8,
+        "variants": 16
+      },
+      "activationImmediate": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncActivation": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncActivationSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "asyncActivationHelper": {
+        "files": 1,
+        "variants": 1
+      },
+      "generatorFallback": {
+        "files": 1,
+        "variants": 2
+      },
+      "generatorRealm": {
+        "files": 1,
+        "variants": 2
+      },
+      "generatorInit": {
+        "files": 4,
+        "variants": 8
+      },
+      "moduleLocal": {
+        "files": 4,
+        "variants": 4
+      },
+      "moduleAsyncOrder": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleDeferredReject": {
+        "files": 2,
+        "variants": 2
+      },
+      "moduleDeferredThrow": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleDeferredMissing": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleDeferredJSON": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleDeferredExotic": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleDeferredTag": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleDeferredIdentity": {
+        "files": 0,
+        "variants": 0
+      },
+      "moduleDeferredCoordination": {
+        "files": 2,
+        "variants": 2
+      },
+      "moduleDeferredComponent": {
+        "files": 0,
+        "variants": 0
+      },
+      "moduleDeferredDelivery": {
+        "files": 0,
+        "variants": 0
+      },
+      "moduleText": {
+        "files": 5,
+        "variants": 5
+      },
+      "moduleBytes": {
+        "files": 5,
+        "variants": 5
+      },
+      "moduleSchedule": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleScheduleCycle": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleCache": {
+        "files": 3,
+        "variants": 3
+      },
+      "moduleAwaitExports": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleThenExports": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleImportFailure": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleImportCatch": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleDfs": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleOverlap": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleResourceScope": {
+        "files": 5,
+        "variants": 5
+      },
+      "moduleResourceHook": {
+        "files": 3,
+        "variants": 3
+      },
+      "moduleObject": {
+        "files": 3,
+        "variants": 3
+      },
+      "moduleShadow": {
+        "files": 4,
+        "variants": 4
+      },
+      "moduleHelper": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleNoDone": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleDeclaration": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleCatch": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleChain": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleDeferredCycle": {
+        "files": 4,
+        "variants": 4
+      },
+      "moduleDeferredCycleAsync": {
+        "files": 1,
+        "variants": 1
+      },
+      "moduleSourceExport": {
+        "files": 2,
+        "variants": 2
+      },
+      "moduleSourceRealm": {
+        "files": 3,
+        "variants": 3
+      },
+      "moduleSourceRealmHelper": {
+        "files": 5,
+        "variants": 5
+      },
+      "moduleJSON": {
+        "files": 6,
+        "variants": 6
+      },
+      "moduleJSONProperty": {
+        "files": 3,
+        "variants": 3
+      },
+      "moduleAsyncJSON": {
+        "files": 1,
+        "variants": 1
+      },
+      "arraySize": {
+        "files": 2,
+        "variants": 4
+      },
+      "arraySizeRealm": {
+        "files": 1,
+        "variants": 2
+      },
+      "arraySizeOrder": {
+        "files": 1,
+        "variants": 2
+      },
+      "arraySizeOrderHints": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayLengthRestore": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayConfigGuard": {
+        "files": 1,
+        "variants": 2
+      },
+      "generatorAwait": {
+        "files": 8,
+        "variants": 16
+      },
+      "generatorYieldGlobal": {
+        "files": 1,
+        "variants": 1
+      },
+      "generatorGoal": {
+        "files": 5,
+        "variants": 10
+      },
+      "generatorGoalIntrinsic": {
+        "files": 1,
+        "variants": 2
+      },
+      "enumerate": {
+        "files": 55,
+        "variants": 110
+      },
+      "enumerateCompare": {
+        "files": 21,
+        "variants": 42
+      },
+      "literalMethod": {
+        "files": 14,
+        "variants": 28
+      },
+      "literalMethodSloppy": {
+        "files": 11,
+        "variants": 11
+      },
+      "arrayThis": {
+        "files": 6,
+        "variants": 12
+      },
+      "arrayThisSloppy": {
+        "files": 15,
+        "variants": 15
+      },
+      "arrayPrepare": {
+        "files": 14,
+        "variants": 28
+      },
+      "arrayEffects": {
+        "files": 21,
+        "variants": 42
+      },
+      "arrayInherited": {
+        "files": 14,
+        "variants": 28
+      },
+      "arrayZero": {
+        "files": 11,
+        "variants": 22
+      },
+      "arraySparse": {
+        "files": 9,
+        "variants": 18
+      },
+      "arrayOrder": {
+        "files": 8,
+        "variants": 16
+      },
+      "arrayBarrierSloppy": {
+        "files": 9,
+        "variants": 9
+      },
+      "arrayDelete": {
+        "files": 14,
+        "variants": 28
+      },
+      "arrayHolder": {
+        "files": 5,
+        "variants": 10
+      },
+      "arrayFormals": {
+        "files": 4,
+        "variants": 8
+      },
+      "arrayCreated": {
+        "files": 10,
+        "variants": 20
+      },
+      "arrayLive": {
+        "files": 7,
+        "variants": 14
+      },
+      "arrayBrands": {
+        "files": 4,
+        "variants": 8
+      },
+      "arrayEdge": {
+        "files": 3,
+        "variants": 6
+      },
+      "arrayEdgeCompare": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayHost": {
+        "files": 16,
+        "variants": 32
+      },
+      "arrayNeedle": {
+        "files": 8,
+        "variants": 16
+      },
+      "arrayOffset": {
+        "files": 8,
+        "variants": 16
+      },
+      "arrayProbesSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "arrayIncludes": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayIncludesCompare": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayAt": {
+        "files": 4,
+        "variants": 8
+      },
+      "arrayCopy": {
+        "files": 9,
+        "variants": 18
+      },
+      "arrayCopyCompare": {
+        "files": 4,
+        "variants": 8
+      },
+      "arrayCopyOrder": {
+        "files": 7,
+        "variants": 14
+      },
+      "arrayBorrow": {
+        "files": 5,
+        "variants": 10
+      },
+      "arrayBorrowCompare": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayHook": {
+        "files": 8,
+        "variants": 16
+      },
+      "arrayRangeAbrupt": {
+        "files": 7,
+        "variants": 14
+      },
+      "arrayCut": {
+        "files": 4,
+        "variants": 8
+      },
+      "arrayAlphabet": {
+        "files": 8,
+        "variants": 16
+      },
+      "arrayRatings": {
+        "files": 4,
+        "variants": 8
+      },
+      "arraySortInvalid": {
+        "files": 2,
+        "variants": 4
+      },
+      "arraySortHooks": {
+        "files": 1,
+        "variants": 2
+      },
+      "arraySortResize": {
+        "files": 2,
+        "variants": 4
+      },
+      "arraySortPairSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "arraySpliceWrites": {
+        "files": 1,
+        "variants": 2
+      },
+      "arraySpliceWritesLog": {
+        "files": 1,
+        "variants": 2
+      },
+      "mathExact": {
+        "files": 103,
+        "variants": 206
+      },
+      "methodTraits": {
+        "files": 100,
+        "variants": 200
+      },
+      "methodReadonly": {
+        "files": 21,
+        "variants": 42
+      },
       "unicodeDeclarations": {
         "files": 112,
         "variants": 224
