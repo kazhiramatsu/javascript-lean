@@ -66,6 +66,10 @@ import JFlowUpdateExamples
 import JFlowGuardedWrites
 import JFlowBlockExamples
 import JFlowActionExamples
+import JFlowCallPolicy
+import JFlowChallenges
+import JFlowBigIntGate
+import JFlowDispute
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -410,3 +414,20 @@ import JFlowActionExamples
 #print axioms JsProof.JSCert.FlowBridge.ActionExamples.ordered_difference
 #print axioms JsProof.JSCert.FlowBridge.ActionExamples.branch
 #print axioms JsProof.JSCert.FlowBridge.ActionExamples.locked
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.locate
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.entered
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.entered_iff
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.unrestricted
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.checked_iff
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.visited_iff
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.denied_iff
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.violation_iff
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.inspection_iff
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.denied_call
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.wrong_answer
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.Unary.test_iff
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.Unary.gate_live
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.Unary.complete
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.valid
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.challenge
+#print axioms JsProof.JSCert.FlowBridge.CallPolicy.Unary.dispute

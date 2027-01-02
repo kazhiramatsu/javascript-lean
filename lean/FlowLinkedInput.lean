@@ -1,5 +1,5 @@
 import FlowInput
-import JFlowObligations
+import JFlowDispute
 
 /-! Certify every body, including private helpers, against the source
 bound by FlowInput. The search only diagnoses failures. The equality

@@ -331,6 +331,46 @@ fn inference_binds_the_full_source_and_model() -> Result<()> {
     Ok(())
 }
 
+fn check_argument_contracts(build: &Build) -> Result<()> {
+    let mut positive = request(
+        "check",
+        args(&[
+            "examples/flow/guarded-arguments.mjs",
+            "--trusted-proof",
+            "examples/flow/GuardedArguments.lean",
+        ]),
+    )?;
+    assert_eq!(one(build, &positive)?["goal"], GOAL);
+    positive.input.source = positive.input.source.replace("x ||= 1n", "x &&= 1n");
+    assert!(one(build, &positive).is_err());
+    for (proof, reason) in [
+        ("examples/flow/DeniedArgument.lean", "precondition"),
+        ("examples/flow/WrongAnswer.lean", "postcondition"),
+    ] {
+        let mut req = request(
+            "refute",
+            args(&[
+                "examples/flow/unsafe-arguments.mjs",
+                "--trusted-proof",
+                proof,
+            ]),
+        )?;
+        let evidence = single_report(build, Instant::now(), "refute", &req)?;
+        assert_eq!(evidence.code, 1);
+        assert_eq!(evidence.json["goal"], REFUTE_GOAL);
+        assert_eq!(
+            evidence.json["counterexample"],
+            json!({"entry":1, "reason":reason})
+        );
+        // A successful base-model inference does not authorize a
+        // counterexample once the actual argument has been corrected.
+        req.input.source = req.input.source.replace("x &&= 1n", "x ||= 1n");
+        assert!(infer(build, &req.input, Instant::now()).is_ok());
+        assert!(one(build, &req).is_err());
+    }
+    Ok(())
+}
+
 fn check_inference(build: &mut Build) -> Result<()> {
     let mut req = request(
         "check",
@@ -464,6 +504,7 @@ fn check_inference(build: &mut Build) -> Result<()> {
         assert_eq!(report.json["inference"]["functions"][0]["body"], first);
     }
 
+    check_argument_contracts(build)?;
     let (_, effects) = infer_request(args(&["examples/flow/action-values.mjs"]))?;
     let report = infer(build, &effects, Instant::now())?;
     let functions = &report.json["inference"]["functions"];
@@ -840,6 +881,10 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         (
             "FlowObjectTests",
             include_str!("../tests/FlowObjectTests.lean"),
+        ),
+        (
+            "FlowPolicyTests",
+            include_str!("../tests/FlowPolicyTests.lean"),
         ),
         (
             "FlowExecutionTests",

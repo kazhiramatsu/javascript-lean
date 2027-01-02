@@ -392,6 +392,22 @@ program for all inputs. Its second example has the exact public result
 for every input but fails the whole-module specification at zero because
 an internal call violates a private helper's precondition.
 
+[CallPolicy](JFlowCallPolicy.lean) equates a compiled row with permission
+at every reached call, assuming a permitted entry. For decidable gates,
+[Challenges](JFlowChallenges.lean) proves that a failed row corresponds
+to a real denial. A mistaken return contract can instead be challenged
+using the predicted completion. [Dispute](JFlowDispute.lean) checks the
+export and input against the full contract list and produces a
+source-checkable counterexample. [BigIntGate](JFlowBigIntGate.lean)
+supplies a unary interface with a live argument for every declaration.
+
+[PolicyDecision](../lean/FlowPolicyDecision.lean) also works outside
+arithmetic inference. Any reachable denied request implies a unique
+first denial, even if an earlier one masks the reported site.
+[PolicyTests](../tests/FlowPolicyTests.lean) verifies the selected site
+for two calls followed by a nonterminating loop. The unguarded machine
+has a separate infinite trace.
+
 [JFlowPrograms](JFlowPrograms.lean) verifies a complete three-function
 source string against named contracts. `divide` covers every BigInt,
 including the exceptional result at zero. `twice` cancels two complements

@@ -1351,6 +1351,14 @@ import FlowSpecs
 #print axioms JsProof.Flow.Conditions.Gate.accepts_iff
 #print axioms JsProof.Flow.Conditions.Gate.agrees
 #print axioms JsProof.Flow.Conditions.Gate.denied_call
+#print axioms JsProof.Flow.Conditions.Policy.permission
+#print axioms JsProof.Flow.Conditions.Policy.enforce_or_deny
+#print axioms JsProof.Flow.Conditions.Policy.visit_denied
+#print axioms JsProof.Flow.Conditions.Policy.denied_iff
+#print axioms JsProof.Flow.Conditions.Policy.refused_iff
+#print axioms JsProof.Flow.Conditions.Policy.first
+#print axioms JsProof.Flow.Conditions.Policy.unique
+#print axioms JsProof.Flow.Conditions.Policy.violated_iff
 #print axioms JsProof.Flow.single_live
 #print axioms JsProof.Flow.bigint_live
 #print axioms JsProof.Flow.single_body

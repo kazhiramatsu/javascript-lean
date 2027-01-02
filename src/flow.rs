@@ -493,6 +493,7 @@ const MODEL: &[Module] = embedded!(
     FlowInspect,
     FlowRefutation,
     FlowGate,
+    FlowPolicyDecision,
     FlowSpecs,
     Test262Reflexivity,
 );
@@ -638,6 +639,10 @@ const INTEGER_MODEL: &[Module] = inference_modules! {
         JFlowLinkCalls,
         JFlowAssembly,
         JFlowObligations,
+        JFlowCallPolicy,
+        JFlowChallenges,
+        JFlowBigIntGate,
+        JFlowDispute,
     ]
 };
 const INTEGER_AUDIT: &str = include_str!("../lean/FlowIntegerAudit.lean");

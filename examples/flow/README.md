@@ -142,6 +142,47 @@ A translation budget of 256 limits expression depth and statement traversal. The
 constrain input values or count execution steps. Use the ordinary Flow
 rules for effects outside direct local bindings or for other input domains.
 
+### Check a call inside a changing expression
+
+[GuardedArguments.lean](GuardedArguments.lean) specifies all five functions
+in [guarded-arguments.mjs](guarded-arguments.mjs). The public input may be
+any BigInt. The helper `divide` requires a nonzero BigInt.
+
+```sh
+./js-proof flow check examples/flow/guarded-arguments.mjs --integers \
+  --trusted-proof examples/flow/GuardedArguments.lean
+```
+
+The value of `x ||= 1n` is always nonzero. A skipped assignment to the
+constant `y` never evaluates its right operand. If the first argument
+throws, the proof verifies that execution stops before the second one.
+
+Changing `||=` to `&&=` in the two-function
+[unsafe example](unsafe-arguments.mjs) makes zero reach the helper. Two
+different sets of specifications expose two different failures on the
+same input. Both commands produce a checked refutation and exit with 1.
+
+```sh
+./js-proof flow refute examples/flow/unsafe-arguments.mjs --integers \
+  --trusted-proof examples/flow/DeniedArgument.lean
+./js-proof flow refute examples/flow/unsafe-arguments.mjs --integers \
+  --trusted-proof examples/flow/WrongAnswer.lean
+```
+
+* [DeniedArgument](DeniedArgument.lean) allows the public RangeError but
+  requires a nonzero divisor. The call violates that precondition.
+* [WrongAnswer](WrongAnswer.lean) permits a zero divisor and specifies the
+  helper's error. The caller incorrectly promises success.
+
+`CallPolicy.Unary.dispute` takes a declaration index starting at zero, an
+input and a proof of the failed condition. The external entry slot is the
+index plus one. Each specification includes a live input. The theorem
+derives a counterexample from the compiled row, without an inspection
+depth. Choosing the candidate input is still the proof author's job.
+The [general interface](../../jscert/JFlowChallenges.lean) also accepts
+custom heaps, receivers, argument lists and logical conditions with a
+proved Boolean decision procedure.
+
 ## Start with one function
 
 Run these commands from the repository root using the pinned Lean toolchain.
