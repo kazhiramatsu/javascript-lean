@@ -9727,7 +9727,7 @@ const checks = [
   "FlowIterationTargetsAudit", "FlowMatchGuardsAudit", "FlowResizeCallbackAudit",
   "FlowIteratorStagesAudit", "FlowStringAccessSitesAudit", "FlowResizeAttemptsAudit",
   "FlowIteratorProducerAudit",
-  "FlowIterationBindingsAudit", "FlowStringBirthAudit", "FlowTypedFiltersAudit",
+  "FlowIterationTargetsAudit", "FlowStringBirthAudit", "FlowTypedFiltersAudit",
   "FlowTypedReplacementsAudit",
   "FlowEarlyAudit", "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
