@@ -1,5 +1,5 @@
 import ReplayBasis
-import JModelIteratorInputsObserve
+import JModelIteratorInputsFile
 import Test262IteratorInputs
 
 set_option Elab.async false
