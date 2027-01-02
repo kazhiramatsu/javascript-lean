@@ -131,6 +131,9 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [The first rejected request](source-call-order.md) has an index
+  in the VM request log and a path to the call, even when two
+  arguments have identical source and input values.
 * [Checking a request policy](source-call-visit.md) finds a forbidden
   call or loop test even when its enclosing argument is discarded.
 * [Reading nested call expressions](source-call-reader.md) checks a

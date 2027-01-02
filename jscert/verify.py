@@ -220,3 +220,5 @@ import source_call_reader
 source_call_reader.check(audit)
 import source_call_visit
 source_call_visit.check(audit)
+import source_call_order
+source_call_order.check(audit)
