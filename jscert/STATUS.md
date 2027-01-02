@@ -127,6 +127,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   call for an ordinary receiver with a read-only numeric length. At
   positive zero it agrees on the exception and property observations
   with both frozen and length-locked arrays in the pinned Edit profile.
+* [An exception during for initialization](source-for-init.md) gives two
+  complete derivations of one statement in the original typed relation.
+  The corrected rules preserve the throw through the entire declaration
+  list. Its result agrees with the Test262 getter in both modes.
 * [Abrupt operands](source-abrupt.md) preserve all effects of resolving
   assignment targets. After a failure, every outer write is skipped.
   The examples distinguish a throwing getter, a throwing setter and

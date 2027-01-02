@@ -180,3 +180,5 @@ import source_push_getter
 source_push_getter.check(audit)
 import source_named
 source_named.check(audit)
+import source_for_init
+source_for_init.check(audit)
