@@ -14,6 +14,10 @@ theorem evaluated : CallerPolicy.approved .generated proposal.2 = true := by ker
 theorem proved : CallerPolicy.Pass .generated (script false raw) :=
   CallerPolicy.verified bind comment lex parse evaluated
 
+theorem composed : CallerPolicyComposition.Pass .generated (script false raw) :=
+  CallerPolicyComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

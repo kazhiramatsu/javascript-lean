@@ -14,6 +14,10 @@ theorem evaluated : CallerPolicy.approved .direct proposal.2 = true := by kernel
 theorem proved : CallerPolicy.Pass .direct (script false raw) :=
   CallerPolicy.verified bind comment lex parse evaluated
 
+theorem composed : CallerPolicyComposition.Pass .direct (script false raw) :=
+  CallerPolicyComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

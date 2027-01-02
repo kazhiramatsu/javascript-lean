@@ -10023,6 +10023,10 @@ const modules = [
   "FlowResizeBorrowedSliceInvoke", "FlowResizeBorrowedSliceOrder", "FlowResizeBorrowedSlicePath",
   "FlowResizeBorrowedSliceFile", "FlowResizeSavedSliceObserve", "FlowResizeSavedSliceEdge",
   "FlowResizeSavedSlicePath", "FlowResizeSavedSliceSteps", "FlowResizeSavedSliceFile",
+  "FlowFunctionAccessThrow", "FlowStrictCallerHook", "FlowStrictCallerAccess",
+  "FlowStrictCallerRoute", "FlowStrictCallerRun", "FlowCallerPolicyStack", "FlowCallerPolicyGet",
+  "FlowCallerPolicyRead", "FlowCallerPolicyForward", "FlowCallerPolicyRoute",
+  "FlowCallerPolicyRun", "FlowCallerPolicyFile",
   "FlowIterationData", "FlowIterationReceive", "FlowIterationObserver", "FlowIterationFile",
 ];
 const checks = [
@@ -10157,6 +10161,7 @@ const checks = [
   "FlowDynamicParameterCallsAudit", "FlowClassStringConversionAudit",
   "FlowResizeSourceCollectionAudit",
   "FlowClosureAndAccessAudit", "FlowClassStringMethodsAudit", "FlowResizeTargetSlicesAudit",
+  "FlowCallerPoliciesAudit",
   "FlowEarlyAudit", "FlowCallbackAudit", "FlowCompletionAudit", "FlowBindingAudit", "FlowBindingAsyncAudit",
   "FlowIterationAudit", "FlowWriteAudit", "FlowMetadataAudit", "FlowDeletionAudit", "FlowForwardAudit", "FlowVectorAudit",
   "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",

@@ -14,6 +14,10 @@ theorem evaluated : CallerPolicy.approved .legacy proposal.2 = true := by kernel
 theorem proved : CallerPolicy.Pass .legacy (script false raw) :=
   CallerPolicy.verified bind comment lex parse evaluated
 
+theorem composed : CallerPolicyComposition.Pass .legacy (script false raw) :=
+  CallerPolicyComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

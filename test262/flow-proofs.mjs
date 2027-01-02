@@ -27,6 +27,8 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "callerPolicy", "callerPolicyDynamic", "callerPolicyStrict", "callerLegacy",
+  "callerLegacyDynamic",
   "ordinarySine", "functionAccess", "functionAccessStrict", "functionAccessSloppy",
   "strictCaller", "strictCallerEval", "legacyCaller", "stringOverride", "stringCustom",
   "typedRABSetTarget", "iteratorResizeSlice", "iteratorSavedSlice",
