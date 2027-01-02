@@ -8,6 +8,21 @@ The typed frame requires neither the modern `Setup.Stored` nor the modern
 heap. The parser, assertion language, profile name restrictions,
 subscript conversions and host assumptions remain shared.
 
+## Complete property descriptors
+
+[FullDefine.ordinary](JSourceDefineOrdinary.lean) proves the result of
+defining a missing own key on an extensible ordinary receiver. The input
+can be any complete data or accessor descriptor. [The conversion
+lemma](JSourceDefineCommit.lean) checks the branch taken by the original
+rules and recovers all the attributes, including absent getters and
+setters. The `FreshDefine` theorems specialize this result to writable,
+enumerable and configurable data properties.
+
+[Frame.descriptor](JPreservationPropertyFrame.lean) uses the liveness
+of the descriptor's references to preserve the state invariant. Every
+other own key, the environment heap, allocation counter, object slots
+and unrelated objects retain their previous observations.
+
 ## The computation
 
 1. `StringDefine.Frame` invokes the preallocated String builtin and

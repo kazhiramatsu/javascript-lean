@@ -37,6 +37,11 @@ MODULES = (
 AUDIT = "JSourceDefineAudit"
 NS = "JsProof.JSCert.Source."
 REQUIRED = [
+    "FullDefine." + name for name in (
+        "choose_full", "commit", "commit_of_missing", "missing_iff",
+        "default_steps", "dispatch", "when_absent", "ordinary",
+    )
+] + [
     "FreshDefine." + name for name in (
         "commit", "extension", "commit_of_missing", "missing_iff",
         "default_steps", "dispatch", "when_absent", "ordinary_query",

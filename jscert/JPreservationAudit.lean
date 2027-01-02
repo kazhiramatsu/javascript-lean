@@ -2171,6 +2171,8 @@ import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family18
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family19
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family20
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family21
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family22
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family23
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family24
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family37
@@ -2217,6 +2219,16 @@ import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_arg_obj_1
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_arg_obj_2
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_7
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_create_arguments_object
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_create_arguments_object_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_create_arguments_object_2
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_create_arguments_object_3
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_create_arguments_object_4
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_arguments_object_map
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_arguments_object_map_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_arguments_object_map_2
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_arguments_object_map_3
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_arguments_object_map_8
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Response.iff
 #print axioms JsProof.JSCert.Typed.Invariant.Local.returns
 #print axioms JsProof.JSCert.Typed.Invariant.Local.test_eq
@@ -2649,6 +2661,7 @@ import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.Typed.Invariant.Property.put_iff
 #print axioms JsProof.JSCert.Typed.Invariant.Property.Frame.refl
 #print axioms JsProof.JSCert.Typed.Invariant.Property.Frame.trans
+#print axioms JsProof.JSCert.Typed.Invariant.Property.Frame.descriptor
 #print axioms JsProof.JSCert.Typed.Invariant.Property.Frame.data
 #print axioms JsProof.JSCert.Typed.Invariant.Property.edit_frame
 #print axioms JsProof.JSCert.Typed.Invariant.Property.edit_read

@@ -214,4 +214,54 @@ theorem at_spec_binding_inst_7 {cfg g args} (d : Execution.Derives cfg g)
     (quiet : ¬ Bypass (.node "spec_binding_inst_7" args)) : Step cfg .spec_binding_inst_7 g :=
   select d code (by decide) (by decide +kernel) quiet
 
+theorem at_spec_create_arguments_object {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_create_arguments_object" args)
+    (quiet : ¬ Bypass (.node "spec_create_arguments_object" args)) : Step cfg .spec_create_arguments_object g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_create_arguments_object_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_create_arguments_object_1" args)
+    (quiet : ¬ Bypass (.node "spec_create_arguments_object_1" args)) : Step cfg .spec_create_arguments_object_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_create_arguments_object_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_create_arguments_object_2" args)
+    (quiet : ¬ Bypass (.node "spec_create_arguments_object_2" args)) : Step cfg .spec_create_arguments_object_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_create_arguments_object_3 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_create_arguments_object_3" args)
+    (quiet : ¬ Bypass (.node "spec_create_arguments_object_3" args)) : Step cfg .spec_create_arguments_object_3 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_create_arguments_object_4 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_create_arguments_object_4" args)
+    (quiet : ¬ Bypass (.node "spec_create_arguments_object_4" args)) : Step cfg .spec_create_arguments_object_4 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_arguments_object_map {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_arguments_object_map" args)
+    (quiet : ¬ Bypass (.node "spec_arguments_object_map" args)) : Step cfg .spec_arguments_object_map g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_arguments_object_map_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_arguments_object_map_1" args)
+    (quiet : ¬ Bypass (.node "spec_arguments_object_map_1" args)) : Step cfg .spec_arguments_object_map_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_arguments_object_map_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_arguments_object_map_2" args)
+    (quiet : ¬ Bypass (.node "spec_arguments_object_map_2" args)) : Step cfg .spec_arguments_object_map_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_arguments_object_map_3 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_arguments_object_map_3" args)
+    (quiet : ¬ Bypass (.node "spec_arguments_object_map_3" args)) : Step cfg .spec_arguments_object_map_3 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_arguments_object_map_8 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_arguments_object_map_8" args)
+    (quiet : ¬ Bypass (.node "spec_arguments_object_map_8" args)) : Step cfg .spec_arguments_object_map_8 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
 end JsProof.JSCert.Typed.Invariant.Local

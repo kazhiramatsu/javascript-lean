@@ -59,11 +59,10 @@ theorem Frame.trans {last : St} (f : Frame st post addr word) (g : Frame post la
     fun l ne => (g.elsewhere l ne).trans (f.elsewhere l ne),
     fun q ne => (g.others q ne).trans (f.others q ne)⟩
 
-theorem Frame.data (heap : HeapReplay.Ready st addr obj c m) (valid : Values.Text.Valid word)
-    (state : StateOK st.val) (value : Value st.val (.val item)) :
-    Frame st (heap.put valid (.data item w enum conf)) addr word := by
-  let desc := Descriptor.data item w enum conf
-  have hold := state.put_data heap.found value word w enum conf
+theorem Frame.descriptor {desc : Descriptor} (heap : HeapReplay.Ready st addr obj c m) (valid : Values.Text.Valid word)
+    (state : StateOK st.val) (safe : LiveDescriptor st.val desc) :
+    Frame st (heap.put valid desc) addr word := by
+  have hold := state.put_descriptor heap.found safe word
   have hit := (heap.afterPut valid desc).found
   obtain ⟨n,a⟩ := state.allocation
   refine ⟨hold.1,hold.2,?_,?_,?_,?_,?_⟩
@@ -88,6 +87,11 @@ theorem Frame.data (heap : HeapReplay.Ready st addr obj c m) (valid : Values.Tex
     unfold readOwn
     rw [hit,heap.found]
     exact obj.own_put_other ne _
+
+theorem Frame.data (heap : HeapReplay.Ready st addr obj c m) (valid : Values.Text.Valid word)
+    (state : StateOK st.val) (value : Value st.val (.val item)) :
+    Frame st (heap.put valid (.data item w enum conf)) addr word :=
+  Frame.descriptor heap valid state value.linked
 
 theorem edit_frame (heap : HeapReplay.Ready st addr obj c m)
     (valid : Values.Text.Valid word) (state : StateOK st.val) (value : Value st.val (.val item)) :

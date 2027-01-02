@@ -22,6 +22,11 @@ HEADS = (
     "spec_env_record_create_immutable_binding",
     "spec_env_record_initialize_immutable_binding", "spec_binding_inst_arg_obj",
     "spec_binding_inst_arg_obj_1", "spec_binding_inst_arg_obj_2", "spec_binding_inst_7",
+    "spec_create_arguments_object", "spec_create_arguments_object_1",
+    "spec_create_arguments_object_2", "spec_create_arguments_object_3",
+    "spec_create_arguments_object_4", "spec_arguments_object_map",
+    "spec_arguments_object_map_1", "spec_arguments_object_map_2",
+    "spec_arguments_object_map_3", "spec_arguments_object_map_8",
 )
 
 

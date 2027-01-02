@@ -27,7 +27,7 @@ variable {cfg : Input} {st : E .t_state} {cx : E .t_execution_ctx}
 open Typed.Invariant.Script.DefineSteps
 
 variable {expr : E .t_ext_expr} {strict : E .t_bool}
-
+variable {entry : Descriptor}
 
 theorem FreshDefine.extension (heap : HeapReplay.Ready st l o c m)
     (openObj : o.extensible = true) {answer : E .t_bool}
@@ -38,12 +38,12 @@ theorem FreshDefine.extension (heap : HeapReplay.Ready st l o c m)
   rw [HeapReplay.holds_iff r337 step,heap.found,T.beq_iff] at h
   exact h.2.symm.trans (congrArg flag openObj)
 
-theorem FreshDefine.commit_of_missing (heap : HeapReplay.Ready st l o c m)
+theorem FullDefine.commit_of_missing (heap : HeapReplay.Ready st l o c m)
     (openObj : o.extensible = true) (valid : Text.Valid word)
     (run : Execution.Derives cfg (.expr st cx expr out))
     (code : expr.val = .node "spec_object_define_own_prop_2"
-      [l.val,units word,(HeapReplay.fields (.fresh v)).val,t,getter st.val]) :
-    out = F.out_ter_2 (heap.put valid (.fresh v)) F.true_0 := by
+      [l.val,units word,(HeapReplay.fields entry).val,t,getter st.val]) :
+    out = F.out_ter_2 (heap.put valid entry) F.true_0 := by
   cases at_spec_object_define_own_prop_2 run code (quiet rfl) with
   | red_spec_object_define_own_prop_2 _ post _ ptr k desc strict prev ext _ check next =>
     have h := (unwrap r790 code).2
@@ -52,7 +52,7 @@ theorem FreshDefine.commit_of_missing (heap : HeapReplay.Ready st l o c m)
     have ret := read_ret (x:=post.val) (y:=prev.val) h.2.2.2.2.1
     have hs : post = st := Subtype.ext ret.1
     subst ptr post
-    apply FreshDefine.commit (v:=v) (t:=strict.val) heap valid next
+    apply FullDefine.commit (entry:=entry) (t:=strict.val) heap valid next
     change op {} "spec_object_define_own_prop_3"
       [l.val,k.val,desc.val,strict.val,prev.val,ext.val] = _
     rw [h.2.1,h.2.2.1,ret.2,FreshDefine.extension heap openObj check]
@@ -62,20 +62,20 @@ theorem FreshDefine.commit_of_missing (heap : HeapReplay.Ready st l o c m)
     change [l.val,units word,T.fields _,strict.val,missing,yes].all T.ok = true
     simp [heap.pointer,text_clean,clean.2.2.2.1,missing_clean,yes,flag,T.ok]
 
-def FreshDefine.next (l : E .t_object_loc) (key : E .t_string)
-    (v : Objects.Value) (strict : E .t_bool) (st : E .t_state) :=
-  F.spec_object_define_own_prop_2_5 l key (HeapReplay.fields (.fresh v))
+def FullDefine.next (l : E .t_object_loc) (key : E .t_string)
+    (entry : Descriptor) (strict : E .t_bool) (st : E .t_state) :=
+  F.spec_object_define_own_prop_2_5 l key (HeapReplay.fields entry)
     strict (F.ret_2 st F.full_descriptor_undef_0)
 
-theorem FreshDefine.missing_iff (heap : HeapReplay.Ready st l o c m)
+theorem FullDefine.missing_iff (heap : HeapReplay.Ready st l o c m)
     (openObj : o.extensible = true) (valid : Text.Valid word)
     (clean : strict.val.ok = true) :
     Execution.Derives cfg (.expr st cx
-      (FreshDefine.next l (HeapReplay.key valid) v strict st) out) ↔
-    out = F.out_ter_2 (heap.put valid (.fresh v)) F.true_0 := by
+      (FullDefine.next l (HeapReplay.key valid) entry strict st) out) ↔
+    out = F.out_ter_2 (heap.put valid entry) F.true_0 := by
   constructor
   · intro run
-    apply FreshDefine.commit_of_missing (t:=strict.val) heap openObj valid run
+    apply FullDefine.commit_of_missing (t:=strict.val) heap openObj valid run
     have reply : op {} "ret" [st.val,F.full_descriptor_undef_0.val] = getter st.val := by
       rw [missing_node]
       exact compute_eq r486 (both_ok heap.state missing_clean) rfl
@@ -87,13 +87,36 @@ theorem FreshDefine.missing_iff (heap : HeapReplay.Ready st l o c m)
     simp [HeapReplay.fields,heap.pointer,text_clean,clean,ready,T.ok]
   · rintro rfl
     exact Execution.Derives.red_spec_object_define_own_prop_2 st st cx l (HeapReplay.key valid)
-      (HeapReplay.fields (.fresh v)) strict F.full_descriptor_undef_0 F.true_0 _
+      (HeapReplay.fields entry) strict F.full_descriptor_undef_0 F.true_0 _
       (heap.extensible openObj)
       (.red_spec_object_define_own_prop_3_undef_true st cx l _ _ _ _ _
-        (HeapReplay.data v) ((heap.set_iff valid (.fresh v) _).mpr rfl))
+        (FullDefine.choose_full entry) ((heap.set_iff valid entry _).mpr rfl))
+
+def FreshDefine.next (l : E .t_object_loc) (key : E .t_string)
+    (v : Objects.Value) (strict : E .t_bool) (st : E .t_state) :=
+  F.spec_object_define_own_prop_2_5 l key (HeapReplay.fields (.fresh v))
+    strict (F.ret_2 st F.full_descriptor_undef_0)
+
+theorem FreshDefine.commit_of_missing (heap : HeapReplay.Ready st l o c m)
+    (openObj : o.extensible = true) (valid : Text.Valid word)
+    (run : Execution.Derives cfg (.expr st cx expr out))
+    (code : expr.val = .node "spec_object_define_own_prop_2"
+      [l.val,units word,(HeapReplay.fields (.fresh v)).val,t,getter st.val]) :
+    out = F.out_ter_2 (heap.put valid (.fresh v)) F.true_0 :=
+  FullDefine.commit_of_missing (entry:=.fresh v) heap openObj valid run code
+
+theorem FreshDefine.missing_iff (heap : HeapReplay.Ready st l o c m)
+    (openObj : o.extensible = true) (valid : Text.Valid word)
+    (clean : strict.val.ok = true) :
+    Execution.Derives cfg (.expr st cx
+      (FreshDefine.next l (HeapReplay.key valid) v strict st) out) ↔
+    out = F.out_ter_2 (heap.put valid (.fresh v)) F.true_0 :=
+  FullDefine.missing_iff (entry:=.fresh v) heap openObj valid clean
 
 end JsProof.JSCert.Source
 
 #print axioms JsProof.JSCert.Source.FreshDefine.extension
+#print axioms JsProof.JSCert.Source.FullDefine.commit_of_missing
+#print axioms JsProof.JSCert.Source.FullDefine.missing_iff
 #print axioms JsProof.JSCert.Source.FreshDefine.commit_of_missing
 #print axioms JsProof.JSCert.Source.FreshDefine.missing_iff
