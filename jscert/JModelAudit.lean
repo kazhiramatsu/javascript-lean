@@ -70,6 +70,7 @@ import JModelDynamicEnvironments
 import JModelIterationEvidence
 import JModelResizeIteration
 import JModelIterationTargets
+import JModelIteratorStages
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -129,9 +130,12 @@ import JModelIterationTargets
 #print axioms JsProof.JSCert.Registered.Files.accessors
 #print axioms JsProof.JSCert.Registered.Files.completions
 #print axioms JsProof.JSCert.Registered.Strings.file
+#print axioms JsProof.JSCert.Registered.Strings.same_program
+#print axioms JsProof.JSCert.Registered.Strings.execution
 #print axioms JsProof.JSCert.Registered.Strings.paired
 #print axioms JsProof.JSCert.Registered.Numbers.bitwise
 #print axioms JsProof.JSCert.Registered.Numbers.binary
+#print axioms JsProof.JSCert.Registered.Numbers.sum
 #print axioms JsProof.JSCert.Registered.Numbers.add
 #print axioms JsProof.JSCert.Registered.Numbers.subtract
 #print axioms JsProof.JSCert.Registered.Numbers.multiply
@@ -714,3 +718,16 @@ import JModelIterationTargets
 #print axioms JsProof.JSCert.Registered.Files.classic_for_count
 #print axioms JsProof.JSCert.Registered.Files.classic_for_continue
 #print axioms JsProof.JSCert.Registered.Files.typed_rab_callback
+#print axioms JsProof.JSCert.Registered.Files.for_of
+#print axioms JsProof.JSCert.Registered.Files.for_of_result
+#print axioms JsProof.JSCert.Registered.Files.string_hook
+#print axioms JsProof.JSCert.Registered.Files.string_mutation
+#print axioms JsProof.JSCert.Registered.Files.string_annex_substr
+#print axioms JsProof.JSCert.Registered.Files.string_surface
+#print axioms JsProof.JSCert.Registered.Files.string_surface_helper
+#print axioms JsProof.JSCert.Registered.Files.layout_iff
+#print axioms JsProof.JSCert.Registered.Files.iterator_attempt
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_attempt
+#print axioms JsProof.JSCert.Registered.Files.typed_answer
+#print axioms JsProof.JSCert.Registered.Files.typed_answer_any
+#print axioms JsProof.JSCert.Registered.Files.typed_answer_bool

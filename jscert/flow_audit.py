@@ -262,13 +262,21 @@ TARGETS = ("FlowSpecs", "Test262NumberSurfaceRealm", "Test262SymbolIdentity", "F
            "FlowClassicForCountFile", "FlowClassicForContinueFile", "FlowClassicForLetFile",
            "FlowForOfScopeFile", "FlowClassRegExpSplitSpeciesFile", "FlowClassStringFlagsFile",
            "FlowClassStringPoisonFile", "FlowIteratorResizeCallbackFile",
-           "FlowTypedRABCallbackFile")
+           "FlowTypedRABCallbackFile",
+           "FlowForOfAbruptFile", "FlowForOfCloseFile", "FlowForOfSuspendFile",
+           "FlowForOfTypedFile", "FlowForOfResultFile", "FlowClassStringHookFile",
+           "FlowClassStringMutationFile", "FlowClassStringSurfaceFile", "FlowClassStringExoticFile",
+           "FlowClassStringAnnexSubstrFile", "FlowIteratorAttemptFile", "FlowTypedRABAttemptFile",
+           "FlowTypedAnswerFile", "FlowTypedAnswerAnyFile", "FlowTypedAnswerBoolFile",
+           "FlowForOfValuesFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.
 # The current module verifier imports BinaryArithmetic, compared in
-# JModelNumbers. Never pass the old implementation off as the new wrapper.
-INTERFACES = ("Test262CompoundArithmetic",)
+# JModelNumbers. The two pinned interfaces use the same source on both
+# sides of this boundary. The raw sum used by StringExoticKey and the
+# dispatch in CompoundArithmetic have separate Lean equality proofs.
+INTERFACES = ("Test262CompoundArithmetic", "Test262StringExoticKey")
 OLD = "545398d05b5b2b7d24865cd9e5f4882333fddfd5bda66a941726e19e91e92754"
 WRAPPER = "23043beebbf849dd12b3ab8b5b37c69cd7967aed70c19be289333a044ee8c13b"
 

@@ -1,5 +1,6 @@
 import JModelPipeline
 import JSourceReplay
+import FlowClassStringExoticFile
 
 /-!
 All string profile acceptances have a source and descriptor observation
@@ -25,6 +26,19 @@ theorem file :
   · rintro ⟨a,b,run⟩
     obtain ⟨ts,p,lex,read,uses,ran⟩ := accepted_iff.mp run
     exact ⟨a,b,ts,p,lex,read,uses,ByteIndex.verified_iff.mp ran⟩
+
+/-- Keep the parse fixed while moving between the string index model
+    and the executable Flow program. Both use the same helper mode and
+    determine powers from the program's actual subscripts. -/
+theorem same_program {p : StringExotic.Program} :
+    StringExotic.ExoticFlow.Complete helpers p ↔ ByteIndex.Verified helpers p :=
+  StringExotic.ExoticFlow.complete_iff.trans ByteIndex.verified_iff.symm
+
+theorem execution :
+    StringExotic.ExoticFlow.Pass helpers powers mode src ↔
+      ∃ a b, Accepted sys s (lexCut a b) StringExotic.parse mode src
+        (fun p => StringExotic.operands p = powers ∧ ByteIndex.Verified helpers p) :=
+  StringExotic.ExoticFlow.pass_iff.trans file
 
 theorem paired :
     StringReplay.Pass helpers powers mode src ↔

@@ -83,7 +83,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelDynamicEnvironments",
          "JModelIterationEvidence",
          "JModelResizeIteration",
-         "JModelIterationTargets")
+         "JModelIterationTargets",
+         "JModelIteratorStages")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2401,6 +2402,54 @@ def mapped(r):
         return "iteration-target-file", NAMESPACE + "Files.typed_rab_callback", (
             "typed callbacks on resizable buffers"), (
             "the visited elements and buffer at each invocation")
+    if r.judgment == "ForOf.Pass":
+        return "iterator-stages", NAMESPACE + "Files.for_of", (
+            "iterator evaluation and observation"), (
+            "the registered iterator profile with its exact exit and client observation")
+    if r.judgment == "ForOf.ResultAccess.Pass":
+        return "iterator-stages", NAMESPACE + "Files.for_of_result", (
+            "iterator result access"), (
+            "the cached next method, done checks and conditional value loads")
+    if r.judgment == "StringHook.Pass":
+        return "iterator-stages", NAMESPACE + "Files.string_hook", (
+            "string hook lookup"), (
+            "the selected call, argument reads and abrupt outcomes")
+    if r.judgment == "StringMutation.Pass":
+        return "iterator-stages", NAMESPACE + "Files.string_mutation", (
+            "string prototype mutation"), (
+            "the sequence of writes, deletes and subsequent observations")
+    if r.judgment == "StringSurface.Pass":
+        return "iterator-stages", NAMESPACE + "Files.string_surface", (
+            "string descriptor behavior"), (
+            "the plain source and resulting property probes")
+    if r.judgment == "StringSurfaceHelper.Pass":
+        return "iterator-stages", NAMESPACE + "Files.string_surface_helper", (
+            "string descriptor checks"), (
+            "the required helper calls and their ordered effects")
+    if r.judgment == "StringAnnexSubstr.Pass":
+        return "iterator-stages", NAMESPACE + "Files.string_annex_substr", (
+            "Annex B substring queries"), (
+            "the legacy method, argument conversions and result")
+    if r.judgment == "IteratorAttempt.Staged.Pass":
+        return "iterator-stages", NAMESPACE + "Files.iterator_attempt", (
+            "borrowed iterator methods with resized buffers"), (
+            "the layout throughout both attempts and the shared state")
+    if r.judgment == "TypedRABAttempt.Staged.Pass":
+        return "iterator-stages", NAMESPACE + "Files.typed_rab_attempt", (
+            "typed methods with resized buffers"), (
+            "the staged layout and storage across both calls")
+    if r.judgment == "TypedAnswer.Pass":
+        return "iterator-stages", NAMESPACE + "Files.typed_answer", (
+            "typed callback results"), (
+            "the visited indices and callback result trace")
+    if r.judgment == "TypedAnswerAny.Pass":
+        return "iterator-stages", NAMESPACE + "Files.typed_answer_any", (
+            "typed callback observations"), (
+            "the view, visited elements and short-circuit result")
+    if r.judgment == "TypedAnswerBool.Pass":
+        return "iterator-stages", NAMESPACE + "Files.typed_answer_bool", (
+            "boolean callback results"), (
+            "the argument and property accesses in each trial")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2540,6 +2589,7 @@ def ledgers(rows, definitions):
                        "iteration-evidence": "Supply the actual environment, body and continuation of the enclosing program.",
                        "iteration-hooks": "Connect the verified setup and actual call effects to a shared program state.",
                        "iteration-target-file": "Loop and callback projections bind the selected mode and source to an ordered execution.",
+                       "iterator-stages": "Each iterator client must preserve the selected profile, callback effects and result access order.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2668,7 +2718,8 @@ def verify_tables(ledger, judgments, names):
             and counts["iteration-evidence"] == 13
             and counts["iteration-hooks"] == 14
             and counts["iteration-target-file"] == 11
-            and counts[""] == 1456, "program adapters")
+            and counts["iterator-stages"] == 16
+            and counts[""] == 1440, "program adapters")
     return counts
 
 

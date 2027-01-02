@@ -30,6 +30,11 @@ theorem binary (x y : Number) (op : Objects.Compound.Binary) :
     | rfl
   | _ => rfl
 
+/-- Power-derived string keys subtract an integer through the raw
+    addition helper, before any compound-operator dispatch. -/
+theorem sum (x y : Number) :
+    BinaryArithmetic.sum x y = ArithmeticNumber.sum x y := rfl
+
 theorem add (x y : Number) :
     Flow.Numeric.arithmetic .add x y = ArithmeticNumber.run x y .add := rfl
 
