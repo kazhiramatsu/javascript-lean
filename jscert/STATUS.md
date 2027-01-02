@@ -131,6 +131,11 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Reading nested call expressions](source-call-reader.md) checks a
+  complete JavaScript expression against a restricted grammar and links
+  it to the JSCert expression judgment and Flow.
+* [Argument trees](source-tree.md) cover omitted and extra arguments,
+  left-to-right effects, indexed records and substitution in a larger call.
 * [Nested immediate calls](source-nested.md) preserve earlier objects
   and pass values through actual call expressions. Private closure
   slots retain differences in source spelling.

@@ -58,7 +58,7 @@ def build_machine(current):
     if not {"ObjectRules", "ObjectModel"} <= pinned.keys():
         raise ValueError("missing pinned object model")
     src = current.resolve() / "lean"
-    roots = ("FlowProgress",)
+    roots = ("FlowProgress", "FlowVisitSequence")
     full, _ = build.graph(src, roots)
     active, _ = build.graph(src, roots, build.MACHINE_INTERFACES)
     build.check_syntax(full, active, pinned)
@@ -76,7 +76,7 @@ def compare(machine, programs):
         if not match or row not in checked or match[1] in modules:
             raise ValueError(f"unexpected machine import: {row}")
         modules.add(match[1])
-    if not {"FlowProgress", "FlowSource", "FlowMachine", "FlowExecute"} <= modules:
+    if not {"FlowProgress", "FlowSource", "FlowMachine", "FlowExecute", "FlowVisitSequence"} <= modules:
         raise ValueError("missing loop machine prerequisites")
     print("verified shared parser and machine dependencies", len(modules))
 

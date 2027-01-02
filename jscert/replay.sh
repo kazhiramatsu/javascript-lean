@@ -111,6 +111,8 @@ python3 source_pipe.py --write
 python3 source_pipeline.py --write
 python3 source_invoke.py --write
 python3 source_nested.py --write
+python3 source_tree.py --write
+python3 source_call_reader.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"
 python3 flow_audit.py
