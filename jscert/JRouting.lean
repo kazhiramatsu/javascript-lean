@@ -12,6 +12,12 @@ def canPropagate (p : E .t_ext_stat) : Prop :=
   ¬ ((p.val.tag = "stat_try_1" ∧ (p.val.atN 0).tag = "out_ter") ∨
      (p.val.tag = "stat_for_5" ∧ (p.val.atN 3).tag = "out_ter"))
 
+/-- For a continuation that discards the preceding result, keep only
+the normal branch. The generic abort rule handles the other completions.
+This is the complement of Sequence.Abrupt on the actual result slot. -/
+def normalCompletion (r : E .t_res) : Prop :=
+  (r.val.atN 0).tag = "restype_normal"
+
 /-- The interpreter builds a fresh String wrapper (JsInterpreter.v 1055–1064).
 The five projections in the source rule do not characterize the entire object.
 In particular they cannot exclude an arbitrary prior property or internal slot. -/

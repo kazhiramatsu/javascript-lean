@@ -95,6 +95,15 @@ class Sites(unittest.TestCase):
             with self.assertRaises(ValueError):
                 calls.scan(self.source.replace(rule, check.replace("v6 v7", wrong) + rule))
 
+    def test_completion_guard(self):
+        rule = "      Family32 cfg (.expr v0 v2 (F.spec_call_array_proto_push_6_2"
+        self.assertEqual(self.source.count(rule), 1)
+        check = "      (normalCompletion v4) →\n"
+        self.assertEqual(calls.scan(self.source.replace(rule, check + rule)), self.rows)
+        for wrong in ("v0", "v3", "v4 v4", "(F.res_empty_0)", "(F.res_normal_1 v3)"):
+            with self.assertRaises(ValueError):
+                calls.scan(self.source.replace(rule, check.replace("v4", wrong) + rule))
+
     def test_checked_accessors(self):
         intro = "      (v3 = (F.descriptor_intro_6 (F.None_0) (F.None_0) "
         loc = "      (∃ i, v6.val = Concrete.loc i) →\n"

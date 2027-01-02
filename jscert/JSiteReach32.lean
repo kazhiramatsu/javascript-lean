@@ -26,7 +26,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Entry base (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_4_4 v3 v4 v5 v7) v6) := ⟨z3, (.inl ((node (k:="spec_call_array_proto_pop_3_nonempty_4") (xs:=[v3.val,(@F.value_prim_1 (@F.prim_string_1 v4)).val,v5.val,v7.val]) r575 marker575 p2.1.2.2).mpr ⟨fun _ => d1, trivial⟩))⟩
     have d2 : Return base (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_4_4 v3 v4 v5 v7) v6) := p2.2.2 h2
     exact ⟨d2, twoMore h1 h2⟩)
-  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 entry _result origin prior => by
+  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _gextra1 entry _result origin prior => by
     have i3 : (@F.spec_call_array_proto_pop_3_nonempty_4_4 v3 v4 v5 (@F.out_ter_2 v1 v8)).val.ok = true := entry.2.2
     have z3 : Retains base v1.val := (Reach.outState v1 v8 (Site.first (Site.rest (Site.rest (Site.rest (Site.inputs "spec_call_array_proto_pop_3_nonempty_4" [v3.val,v4.val,v5.val,(@F.out_ter_2 v1 v8).val] i3)))))).mp (availableSlot ((readNode (k:="spec_call_array_proto_pop_3_nonempty_4") (xs:=[v3.val,v4.val,v5.val,(@F.out_ter_2 v1 v8).val]) r575 marker575 i3) origin.2).1 (Site.first (Site.rest (Site.rest (Site.rest (Site.inputs "spec_call_array_proto_pop_3_nonempty_4" [v3.val,v4.val,v5.val,(@F.out_ter_2 v1 v8).val] i3))))))
     have p1 : Post base (.expr v1 v2 (F.spec_object_put_4 v3 (F.lit27) v4 (F.throw_true_0)) v7) := firstChild prior
@@ -36,7 +36,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Entry base (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v5 v7) v6) := ⟨z3, (.inl ((node (k:="spec_call_array_proto_pop_3_nonempty_5") (xs:=[v5.val,v7.val]) r576 marker576 p2.1.2.2).mpr ⟨fun _ => d1, trivial⟩))⟩
     have d2 : Return base (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v5 v7) v6) := p2.2.2 h2
     exact ⟨d2, twoMore h1 h2⟩)
-  (fun _v0 v1 _v2 v3 v4 entry result origin _prior => by
+  (fun _v0 v1 _v2 v3 v4 _gextra1 entry result origin _prior => by
     have i3 : (@F.spec_call_array_proto_pop_3_nonempty_5_2 v3 (@F.out_ter_2 v1 v4)).val.ok = true := entry.2.2
     have z3 : Retains base v1.val := (Reach.outState v1 v4 (Site.first (Site.rest (Site.inputs "spec_call_array_proto_pop_3_nonempty_5" [v3.val,(@F.out_ter_2 v1 v4).val] i3)))).mp (availableSlot ((readNode (k:="spec_call_array_proto_pop_3_nonempty_5") (xs:=[v3.val,(@F.out_ter_2 v1 v4).val]) r576 marker576 i3) origin.2).1 (Site.first (Site.rest (Site.inputs "spec_call_array_proto_pop_3_nonempty_5" [v3.val,(@F.out_ter_2 v1 v4).val] i3))))
     exact ⟨((Reach.outState v1 (@F.res_normal_1 (@F.resvalue_value_1 v3)) result).mpr z3), noMore⟩)
@@ -103,7 +103,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Entry base (.expr v1 v2 (F.spec_call_array_proto_push_4_nonempty_3_5 v3 v6 v7 v5 v9) v8) := ⟨z3, (.inl ((node (k:="spec_call_array_proto_push_4_nonempty_3") (xs:=[v3.val,v6.val,v7.val,v5.val,v9.val]) r583 marker583 p2.1.2.2).mpr ⟨fun _ => d1, trivial⟩))⟩
     have d2 : Return base (.expr v1 v2 (F.spec_call_array_proto_push_4_nonempty_3_5 v3 v6 v7 v5 v9) v8) := p2.2.2 h2
     exact ⟨d2, twoMore h1 h2⟩)
-  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 entry _result origin prior => by
+  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _gextra1 entry _result origin prior => by
     have i3 : (@F.spec_call_array_proto_push_4_nonempty_3_5 v3 v5 v6 v4 (@F.out_ter_2 v1 v8)).val.ok = true := entry.2.2
     have z3 : Retains base v1.val := (Reach.outState v1 v8 (Site.first (Site.rest (Site.rest (Site.rest (Site.rest (Site.inputs "spec_call_array_proto_push_4_nonempty_3" [v3.val,v5.val,v6.val,v4.val,(@F.out_ter_2 v1 v8).val] i3))))))).mp (availableSlot ((readNode (k:="spec_call_array_proto_push_4_nonempty_3") (xs:=[v3.val,v5.val,v6.val,v4.val,(@F.out_ter_2 v1 v8).val]) r583 marker583 i3) origin.2).1 (Site.first (Site.rest (Site.rest (Site.rest (Site.rest (Site.inputs "spec_call_array_proto_push_4_nonempty_3" [v3.val,v5.val,v6.val,v4.val,(@F.out_ter_2 v1 v8).val] i3)))))))
     have p1 : Post base (.expr v1 v2 (F.spec_call_array_proto_push_4_3 v3 v5 (F.sym40 v6 (F.sym45))) v7) := firstChild prior
@@ -118,7 +118,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Entry base (.expr v0 v1 (F.spec_call_array_proto_push_6_2 v3 v5) v4) := ⟨origin.1, (.inl ((node (k:="spec_call_array_proto_push_6") (xs:=[v3.val,v5.val]) r585 marker585 p2.1.2.2).mpr ⟨fun _ => d1, trivial⟩))⟩
     have d2 : Return base (.expr v0 v1 (F.spec_call_array_proto_push_6_2 v3 v5) v4) := p2.2.2 h2
     exact ⟨d2, twoMore h1 h2⟩)
-  (fun _v0 v1 _v2 v3 v4 entry result origin _prior => by
+  (fun _v0 v1 _v2 v3 v4 _gextra1 entry result origin _prior => by
     have i3 : (@F.spec_call_array_proto_push_6_2 v3 (@F.out_ter_2 v1 v4)).val.ok = true := entry.2.2
     have z3 : Retains base v1.val := (Reach.outState v1 v4 (Site.first (Site.rest (Site.inputs "spec_call_array_proto_push_6" [v3.val,(@F.out_ter_2 v1 v4).val] i3)))).mp (availableSlot ((readNode (k:="spec_call_array_proto_push_6") (xs:=[v3.val,(@F.out_ter_2 v1 v4).val]) r585 marker585 i3) origin.2).1 (Site.first (Site.rest (Site.inputs "spec_call_array_proto_push_6" [v3.val,(@F.out_ter_2 v1 v4).val] i3))))
     exact ⟨((Reach.outState v1 (@F.res_normal_1 (@F.resvalue_value_1 v3)) result).mpr z3), noMore⟩)

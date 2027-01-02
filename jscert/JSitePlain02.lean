@@ -226,7 +226,7 @@ theorem transferFamily02 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have d2 : v7.val.ok = true := (later prior h2).1
     have z11 : Free v7.val := (later prior h2).2
     exact ⟨⟨d2, z11⟩, twoMore h1 h2⟩)
-  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 entry before prior => by
+  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _gextra1 entry before prior => by
     have i2 : v2.val.ok = true := entry.2.1
     have i3 : (@F.stat_for_var_1_5 (@F.out_ter_2 v1 v3) v4 v5 v6 v7).val.ok = true := entry.2.2
     have z3 : FreeList [(@F.out_ter_2 v1 v3).val,v4.val,v5.val,v6.val,v7.val] := projected (k:="stat_for_var_1") (xs:=[(@F.out_ter_2 v1 v3).val,v4.val,v5.val,v6.val,v7.val]) r931 i3 before.2.2

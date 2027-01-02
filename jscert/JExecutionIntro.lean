@@ -285,9 +285,9 @@ theorem red_stat_for_var (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.s
     Derives cfg (.stat v0 v1 (F.stat_for_var_5 v2 v3 v4 v5 v6) v7) :=
   two (Applies.useFamily02 (Family02.red_stat_for_var v0 v1 v2 v3 v4 v5 v6 v7 v8)) d0 d1
 theorem red_stat_for_var_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E (.seq .t_label)) (v5 : E (.opt .t_expr)) (v6 : E (.opt .t_expr)) (v7 : E .t_stat) (v8 : E .t_out)
-    (d0 : Derives cfg (.stat v1 v2 (F.stat_for_2_5 v4 (F.resvalue_empty_0) v5 v6 v7) v8)) :
+    (h0 : (normalCompletion v3)) (d0 : Derives cfg (.stat v1 v2 (F.stat_for_2_5 v4 (F.resvalue_empty_0) v5 v6 v7) v8)) :
     Derives cfg (.stat v0 v2 (F.stat_for_var_1_5 (F.out_ter_2 v1 v3) v4 v5 v6 v7) v8) :=
-  one (Applies.useFamily02 (Family02.red_stat_for_var_1 v0 v1 v2 v3 v4 v5 v6 v7 v8)) d0
+  one (Applies.useFamily02 (Family02.red_stat_for_var_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 h0)) d0
 theorem red_stat_continue (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_label)
      :
     Derives cfg (.stat v0 v1 (F.stat_continue_1 v2) (F.out_ter_2 v0 (F.res_continue_1 v2))) :=
@@ -613,9 +613,9 @@ theorem red_expr_array_add_length_3 (v0 : E .t_state) (v1 : E .t_state) (v2 : E 
     Derives cfg (.expr v1 v2 (F.expr_array_add_length_3_2 v3 (F.ret_2 v0 v4)) v5) :=
   two (Applies.useFamily06 (Family06.red_expr_array_add_length_3 v0 v1 v2 v3 v4 v5 v6)) d0 d1
 theorem red_expr_array_add_length_4 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_res)
-     :
+    (h0 : (normalCompletion v4)) :
     Derives cfg (.expr v0 v2 (F.expr_array_add_length_4_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) :=
-  leaf (Applies.useFamily06 (Family06.red_expr_array_add_length_4 v0 v1 v2 v3 v4))
+  leaf (Applies.useFamily06 (Family06.red_expr_array_add_length_4 v0 v1 v2 v3 v4 h0))
 theorem red_expr_object (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq (.pair .t_propname .t_propbody))) (v3 : E .t_out) (v4 : E .t_out)
     (d0 : Derives cfg (.expr v0 v1 (F.spec_construct_prealloc_2 (F.prealloc_object_0) (F.nil_0)) v3)) (d1 : Derives cfg (.expr v0 v1 (F.expr_object_0_2 v3 v2) v4)) :
     Derives cfg (.expr v0 v1 (F.expr_object_1 v2) v4) :=
@@ -3069,9 +3069,9 @@ theorem red_spec_call_array_proto_pop_3_empty_1 (v0 : E .t_state) (v1 : E .t_exe
     Derives cfg (.expr v0 v1 (F.spec_call_array_proto_pop_3_empty_1_1 v2) v3) :=
   two (Applies.useFamily31 (Family31.red_spec_call_array_proto_pop_3_empty_1 v0 v1 v2 v3 v4)) d0 d1
 theorem red_spec_call_array_proto_pop_3_empty_2 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res)
-     :
+    (h0 : (normalCompletion v3)) :
     Derives cfg (.expr v0 v2 (F.spec_call_array_proto_pop_3_empty_2_1 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 (F.undef_0))) :=
-  leaf (Applies.useFamily31 (Family31.red_spec_call_array_proto_pop_3_empty_2 v0 v1 v2 v3))
+  leaf (Applies.useFamily31 (Family31.red_spec_call_array_proto_pop_3_empty_2 v0 v1 v2 v3 h0))
 theorem red_spec_call_array_proto_pop_3_nonempty (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_int) (v5 : E .t_out)
     (h0 : (v4 ≠ (F.sym44))) (d0 : Derives cfg (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_1_2 v3 v4) v5)) :
     Derives cfg (.expr v0 v2 (F.spec_call_array_proto_pop_3_2 v3 (F.ret_2 v1 v4)) v5) :=
@@ -3089,13 +3089,13 @@ theorem red_spec_call_array_proto_pop_3_nonempty_3 (v0 : E .t_state) (v1 : E .t_
     Derives cfg (.expr v0 v2 (F.spec_call_array_proto_pop_3_nonempty_3_3 v3 v4 (F.out_ter_2 v1 v5)) v6) :=
   two (Applies.useFamily32 (Family32.red_spec_call_array_proto_pop_3_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7)) d0 d1
 theorem red_spec_call_array_proto_pop_3_nonempty_4 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_value) (v5 : E .t_value) (v6 : E .t_out) (v7 : E .t_out) (v8 : E .t_res)
-    (d0 : Derives cfg (.expr v1 v2 (F.spec_object_put_4 v3 (F.lit27) v4 (F.throw_true_0)) v7)) (d1 : Derives cfg (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v5 v7) v6)) :
+    (h0 : (normalCompletion v8)) (d0 : Derives cfg (.expr v1 v2 (F.spec_object_put_4 v3 (F.lit27) v4 (F.throw_true_0)) v7)) (d1 : Derives cfg (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v5 v7) v6)) :
     Derives cfg (.expr v0 v2 (F.spec_call_array_proto_pop_3_nonempty_4_4 v3 v4 v5 (F.out_ter_2 v1 v8)) v6) :=
-  two (Applies.useFamily32 (Family32.red_spec_call_array_proto_pop_3_nonempty_4 v0 v1 v2 v3 v4 v5 v6 v7 v8)) d0 d1
+  two (Applies.useFamily32 (Family32.red_spec_call_array_proto_pop_3_nonempty_4 v0 v1 v2 v3 v4 v5 v6 v7 v8 h0)) d0 d1
 theorem red_spec_call_array_proto_pop_3_nonempty_5 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) (v4 : E .t_res)
-     :
+    (h0 : (normalCompletion v4)) :
     Derives cfg (.expr v0 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) :=
-  leaf (Applies.useFamily32 (Family32.red_spec_call_array_proto_pop_3_nonempty_5 v0 v1 v2 v3 v4))
+  leaf (Applies.useFamily32 (Family32.red_spec_call_array_proto_pop_3_nonempty_5 v0 v1 v2 v3 v4 h0))
 theorem red_spec_call_array_proto_push (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E (.seq .t_value)) (v4 : E .t_out) (v5 : E .t_out)
     (d0 : Derives cfg (.expr v0 v1 (F.spec_to_object_1 v2) v5)) (d1 : Derives cfg (.expr v0 v1 (F.spec_call_array_proto_push_1_2 v5 v3) v4)) :
     Derives cfg (.expr v0 v1 (F.spec_call_prealloc_3 (F.prealloc_array_proto_push_0) v2 v3) v4) :=
@@ -3129,17 +3129,17 @@ theorem red_spec_call_array_proto_push_4_nonempty_2 (v0 : E .t_state) (v1 : E .t
     Derives cfg (.expr v0 v2 (F.spec_call_array_proto_push_4_nonempty_2_5 v3 v6 v7 v5 (F.out_ter_2 v1 v4)) v8) :=
   two (Applies.useFamily32 (Family32.red_spec_call_array_proto_push_4_nonempty_2 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9)) d0 d1
 theorem red_spec_call_array_proto_push_4_nonempty_3 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_value) (v5 : E (.seq .t_value)) (v6 : E .t_int) (v7 : E .t_out) (v8 : E .t_res)
-    (d0 : Derives cfg (.expr v1 v2 (F.spec_call_array_proto_push_4_3 v3 v5 (F.sym40 v6 (F.sym45))) v7)) :
+    (h0 : (normalCompletion v8)) (d0 : Derives cfg (.expr v1 v2 (F.spec_call_array_proto_push_4_3 v3 v5 (F.sym40 v6 (F.sym45))) v7)) :
     Derives cfg (.expr v0 v2 (F.spec_call_array_proto_push_4_nonempty_3_5 v3 v5 v6 v4 (F.out_ter_2 v1 v8)) v7) :=
-  one (Applies.useFamily32 (Family32.red_spec_call_array_proto_push_4_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7 v8)) d0
+  one (Applies.useFamily32 (Family32.red_spec_call_array_proto_push_4_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7 v8 h0)) d0
 theorem red_spec_call_array_proto_push_5 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_object_loc) (v3 : E .t_value) (v4 : E .t_out) (v5 : E .t_out)
     (d0 : Derives cfg (.expr v0 v1 (F.spec_object_put_4 v2 (F.lit27) v3 (F.throw_true_0)) v5)) (d1 : Derives cfg (.expr v0 v1 (F.spec_call_array_proto_push_6_2 v3 v5) v4)) :
     Derives cfg (.expr v0 v1 (F.spec_call_array_proto_push_5_2 v2 v3) v4) :=
   two (Applies.useFamily32 (Family32.red_spec_call_array_proto_push_5 v0 v1 v2 v3 v4 v5)) d0 d1
 theorem red_spec_call_array_proto_push_6 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) (v4 : E .t_res)
-     :
+    (h0 : (normalCompletion v4)) :
     Derives cfg (.expr v0 v2 (F.spec_call_array_proto_push_6_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) :=
-  leaf (Applies.useFamily32 (Family32.red_spec_call_array_proto_push_6 v0 v1 v2 v3 v4))
+  leaf (Applies.useFamily32 (Family32.red_spec_call_array_proto_push_6 v0 v1 v2 v3 v4 h0))
 theorem red_spec_call_string_non_empty (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_value)) (v3 : E .t_out) (v4 : E .t_out) (v5 : E .t_value) (v6 : E .t_value)
     (h0 : (holds (F.arguments_from_2 v2 (F.sym47 v5 (F.nil_0))))) (d0 : Derives cfg (.expr v0 v1 (F.spec_to_string_1 v5) v4)) (d1 : Derives cfg (.expr v0 v1 (F.spec_call_string_non_empty_1 v4) v3)) :
     Derives cfg (.expr v0 v1 (F.spec_call_prealloc_3 (F.prealloc_string_0) v6 v2) v3) :=

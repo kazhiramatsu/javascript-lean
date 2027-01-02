@@ -581,7 +581,7 @@ theorem transferFamily31 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Inputs (.expr v0 v1 (F.spec_call_array_proto_pop_3_empty_2_1 v4) v3) := ⟨i1, i2, (@total_spec_call_array_proto_pop_3_empty_2_1 v4 d1).2⟩
     have d2 : v3.val.ok = true := second prior h2
     exact ⟨d2, twoReady h1 h2⟩)
-  (fun _v0 v1 _v2 v3 _scope entry _prior => by
+  (fun _v0 v1 _v2 v3 _gextra1 _scope entry _prior => by
     have i3 : (@F.spec_call_array_proto_pop_3_empty_2_1 (@F.out_ter_2 v1 v3)).val.ok = true := entry.2.2
     exact ⟨(@total_out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.undef_0)))) (first (inputs "out_ter" [v1.val,v3.val] (first (inputs "spec_call_array_proto_pop_3_empty_2" [(@F.out_ter_2 v1 v3).val] i3)))) (@total_res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.undef_0))) (@total_resvalue_value_1 (@F.value_prim_1 (@F.undef_0)) (@total_value_prim_1 (@F.undef_0) (@total_undef_0).2).2).2).2).2, noneReady⟩)
   (fun _v0 v1 v2 v3 v4 v5 _g1 _scope entry prior => by

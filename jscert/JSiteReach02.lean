@@ -129,7 +129,7 @@ theorem transferFamily02 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Entry base (.stat v0 v1 (F.stat_for_var_1_5 v8 v2 v4 v5 v6) v7) := ⟨origin.1, (.inl ((node (k:="stat_for_var_1") (xs:=[v8.val,v2.val,v4.val,v5.val,v6.val]) r931 marker931 p2.1.2.2).mpr ⟨fun _ => d1, trivial⟩))⟩
     have d2 : Return base (.stat v0 v1 (F.stat_for_var_1_5 v8 v2 v4 v5 v6) v7) := p2.2.2 h2
     exact ⟨d2, twoMore h1 h2⟩)
-  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 entry _result origin prior => by
+  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _gextra1 entry _result origin prior => by
     have i3 : (@F.stat_for_var_1_5 (@F.out_ter_2 v1 v3) v4 v5 v6 v7).val.ok = true := entry.2.2
     have z3 : Retains base v1.val := (Reach.outState v1 v3 (Site.first (Site.inputs "stat_for_var_1" [(@F.out_ter_2 v1 v3).val,v4.val,v5.val,v6.val,v7.val] i3))).mp (availableSlot ((readNode (k:="stat_for_var_1") (xs:=[(@F.out_ter_2 v1 v3).val,v4.val,v5.val,v6.val,v7.val]) r931 marker931 i3) origin.2).1 (Site.first (Site.inputs "stat_for_var_1" [(@F.out_ter_2 v1 v3).val,v4.val,v5.val,v6.val,v7.val] i3)))
     have p1 : Post base (.stat v1 v2 (F.stat_for_2_5 v4 (F.resvalue_empty_0) v5 v6 v7) v8) := firstChild prior

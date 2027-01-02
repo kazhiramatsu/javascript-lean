@@ -106,7 +106,7 @@ theorem family31 {cfg : Input} {g xs}
     exact .inl (.useFamily31 (Typed.Family31.red_spec_call_array_proto_pop_3_empty v0 v1 v2 v3 v4))
   | red_spec_call_array_proto_pop_3_empty_1 v0 v1 v2 v3 v4 =>
     exact .inl (.useFamily31 (Typed.Family31.red_spec_call_array_proto_pop_3_empty_1 v0 v1 v2 v3 v4))
-  | red_spec_call_array_proto_pop_3_empty_2 v0 v1 v2 v3 =>
+  | red_spec_call_array_proto_pop_3_empty_2 v0 v1 v2 v3 _ =>
     exact .inl (.useFamily31 (Typed.Family31.red_spec_call_array_proto_pop_3_empty_2 v0 v1 v2 v3))
   | red_spec_call_array_proto_pop_3_nonempty v0 v1 v2 v3 v4 v5 h0 =>
     exact .inl (.useFamily31 (Typed.Family31.red_spec_call_array_proto_pop_3_nonempty v0 v1 v2 v3 v4 v5 h0))
@@ -120,9 +120,9 @@ theorem family32 {cfg : Input} {g xs}
   cases r with
   | red_spec_call_array_proto_pop_3_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7 =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_array_proto_pop_3_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7))
-  | red_spec_call_array_proto_pop_3_nonempty_4 v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+  | red_spec_call_array_proto_pop_3_nonempty_4 v0 v1 v2 v3 v4 v5 v6 v7 v8 _ =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_array_proto_pop_3_nonempty_4 v0 v1 v2 v3 v4 v5 v6 v7 v8))
-  | red_spec_call_array_proto_pop_3_nonempty_5 v0 v1 v2 v3 v4 =>
+  | red_spec_call_array_proto_pop_3_nonempty_5 v0 v1 v2 v3 v4 _ =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_array_proto_pop_3_nonempty_5 v0 v1 v2 v3 v4))
   | red_spec_call_array_proto_push v0 v1 v2 v3 v4 v5 =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_array_proto_push v0 v1 v2 v3 v4 v5))
@@ -140,11 +140,11 @@ theorem family32 {cfg : Input} {g xs}
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_array_proto_push_4_nonempty_1 v0 v1 v2 v3 v4 v5 v6 v7))
   | red_spec_call_array_proto_push_4_nonempty_2 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_array_proto_push_4_nonempty_2 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9))
-  | red_spec_call_array_proto_push_4_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+  | red_spec_call_array_proto_push_4_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7 v8 _ =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_array_proto_push_4_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7 v8))
   | red_spec_call_array_proto_push_5 v0 v1 v2 v3 v4 v5 =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_array_proto_push_5 v0 v1 v2 v3 v4 v5))
-  | red_spec_call_array_proto_push_6 v0 v1 v2 v3 v4 =>
+  | red_spec_call_array_proto_push_6 v0 v1 v2 v3 v4 _ =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_array_proto_push_6 v0 v1 v2 v3 v4))
   | red_spec_call_string_non_empty v0 v1 v2 v3 v4 v5 v6 h0 =>
     exact .inl (.useFamily32 (Typed.Family32.red_spec_call_string_non_empty v0 v1 v2 v3 v4 v5 v6 h0))

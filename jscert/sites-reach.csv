@@ -67,7 +67,7 @@ Family02,red_stat_for_8_none,stat,d1,forward,1,input1=origin;answer=d1,,JsProof.
 Family02,red_stat_for_8_some,spec;stat,d1;d2,forward,2,input1=origin;input2=before2+d1+origin;answer=d2,,JsProof.JSCert.Typed.Reach.transferFamily02
 Family02,red_stat_for_9,stat,d1,forward,1,input1=entry+origin;answer=d1,vret_2,JsProof.JSCert.Typed.Reach.transferFamily02
 Family02,red_stat_for_var,stat;stat,d1;d2,forward,2,input1=origin;input2=before2+d1+origin;answer=d2,,JsProof.JSCert.Typed.Reach.transferFamily02
-Family02,red_stat_for_var_1,stat,d1,forward,1,input1=entry+origin;answer=d1,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily02
+Family02,red_stat_for_var_1,stat,gextra1;d1,forward,1,input1=entry+origin;answer=d1,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily02
 Family02,red_stat_continue,,,return,0,answer=origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily02
 Family02,red_stat_break,,,return,0,answer=origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily02
 Family02,red_stat_return_none,,,return,0,answer=origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily02
@@ -149,7 +149,7 @@ Family06,red_expr_array_add_length_0,expr;expr,d1;d2,forward,2,input1=origin;inp
 Family06,red_expr_array_add_length_1,spec;expr,d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily06
 Family06,red_expr_array_add_length_2,spec;expr,d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,ret_2,JsProof.JSCert.Typed.Reach.transferFamily06
 Family06,red_expr_array_add_length_3,expr;expr,d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,ret_2,JsProof.JSCert.Typed.Reach.transferFamily06
-Family06,red_expr_array_add_length_4,,,return,0,answer=entry+origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily06
+Family06,red_expr_array_add_length_4,,gextra1,return,0,answer=entry+origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily06
 Family06,red_expr_object,expr;expr,d1;d2,forward,2,input1=origin;input2=before2+d1+origin;answer=d2,,JsProof.JSCert.Typed.Reach.transferFamily06
 Family06,red_expr_object_0,expr,d1,forward,1,input1=entry+origin;answer=d1,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily06
 Family06,red_expr_object_1_nil,,,return,0,answer=origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily06
@@ -763,13 +763,13 @@ Family31,red_spec_call_array_proto_pop_1,expr;expr,d1;d2,forward,2,input1=entry+
 Family31,red_spec_call_array_proto_pop_2,spec;expr,d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily31
 Family31,red_spec_call_array_proto_pop_3_empty,expr,d1,forward,1,input1=entry+origin;answer=d1,ret_2,JsProof.JSCert.Typed.Reach.transferFamily31
 Family31,red_spec_call_array_proto_pop_3_empty_1,expr;expr,d1;d2,forward,2,input1=origin;input2=before2+d1+origin;answer=d2,,JsProof.JSCert.Typed.Reach.transferFamily31
-Family31,red_spec_call_array_proto_pop_3_empty_2,,,return,0,answer=entry+origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily31
+Family31,red_spec_call_array_proto_pop_3_empty_2,,gextra1,return,0,answer=entry+origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily31
 Family31,red_spec_call_array_proto_pop_3_nonempty,guard;expr,g1;d2,forward,1,input2=entry+origin;answer=d2,ret_2,JsProof.JSCert.Typed.Reach.transferFamily31
 Family31,red_spec_call_array_proto_pop_3_nonempty_1,expr;expr,d1;d2,forward,2,input1=origin;input2=before2+d1+origin;answer=d2,,JsProof.JSCert.Typed.Reach.transferFamily31
 Family31,red_spec_call_array_proto_pop_3_nonempty_2,expr;expr,d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily31
 Family32,red_spec_call_array_proto_pop_3_nonempty_3,expr;expr,d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
-Family32,red_spec_call_array_proto_pop_3_nonempty_4,expr;expr,d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
-Family32,red_spec_call_array_proto_pop_3_nonempty_5,,,return,0,answer=entry+origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
+Family32,red_spec_call_array_proto_pop_3_nonempty_4,expr;expr,gextra1;d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
+Family32,red_spec_call_array_proto_pop_3_nonempty_5,,gextra1,return,0,answer=entry+origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
 Family32,red_spec_call_array_proto_push,expr;expr,d1;d2,forward,2,input1=origin;input2=before2+d1+origin;answer=d2,,JsProof.JSCert.Typed.Reach.transferFamily32
 Family32,red_spec_call_array_proto_push_1,expr;expr,d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
 Family32,red_spec_call_array_proto_push_2,spec;expr,d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
@@ -778,9 +778,9 @@ Family32,red_spec_call_array_proto_push_4_empty,expr,d1,forward,1,input1=origin;
 Family32,red_spec_call_array_proto_push_4_nonempty,expr,d1,forward,1,input1=origin;answer=d1,,JsProof.JSCert.Typed.Reach.transferFamily32
 Family32,red_spec_call_array_proto_push_4_nonempty_1,expr;expr,d1;d2,forward,2,input1=origin;input2=before2+d1+origin;answer=d2,,JsProof.JSCert.Typed.Reach.transferFamily32
 Family32,red_spec_call_array_proto_push_4_nonempty_2,expr;expr,d1;d2,forward,2,input1=entry+origin;input2=before2+d1+entry+origin;answer=d2,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
-Family32,red_spec_call_array_proto_push_4_nonempty_3,expr,d1,forward,1,input1=entry+origin;answer=d1,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
+Family32,red_spec_call_array_proto_push_4_nonempty_3,expr,gextra1;d1,forward,1,input1=entry+origin;answer=d1,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
 Family32,red_spec_call_array_proto_push_5,expr;expr,d1;d2,forward,2,input1=origin;input2=before2+d1+origin;answer=d2,,JsProof.JSCert.Typed.Reach.transferFamily32
-Family32,red_spec_call_array_proto_push_6,,,return,0,answer=entry+origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
+Family32,red_spec_call_array_proto_push_6,,gextra1,return,0,answer=entry+origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
 Family32,red_spec_call_string_non_empty,guard;expr;expr,g1;d2;d3,forward,2,input2=origin;input3=before3+d2+origin;answer=d3,,JsProof.JSCert.Typed.Reach.transferFamily32
 Family32,red_spec_call_string_non_empty_1,,,return,0,answer=entry+origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32
 Family32,red_spec_call_string_empty,,,return,0,answer=origin+result,out_ter_2,JsProof.JSCert.Typed.Reach.transferFamily32

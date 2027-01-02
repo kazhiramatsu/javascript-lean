@@ -89,6 +89,7 @@ python3 source_access.py --write
 python3 source_setter.py --write
 python3 source_prevent.py --write
 python3 source_abrupt.py --write
+python3 source_discard.py --write
 python3 source_named.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"

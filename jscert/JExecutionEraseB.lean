@@ -76,7 +76,7 @@ theorem family06 {cfg : Input} {g xs}
     exact .inl (.useFamily06 (Typed.Family06.red_expr_array_add_length_2 v0 v1 v2 v3 v4 v5 v6 v7))
   | red_expr_array_add_length_3 v0 v1 v2 v3 v4 v5 v6 =>
     exact .inl (.useFamily06 (Typed.Family06.red_expr_array_add_length_3 v0 v1 v2 v3 v4 v5 v6))
-  | red_expr_array_add_length_4 v0 v1 v2 v3 v4 =>
+  | red_expr_array_add_length_4 v0 v1 v2 v3 v4 _ =>
     exact .inl (.useFamily06 (Typed.Family06.red_expr_array_add_length_4 v0 v1 v2 v3 v4))
   | red_expr_object v0 v1 v2 v3 v4 =>
     exact .inl (.useFamily06 (Typed.Family06.red_expr_object v0 v1 v2 v3 v4))

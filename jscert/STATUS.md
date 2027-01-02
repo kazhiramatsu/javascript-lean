@@ -11,7 +11,7 @@ repaired rules.
 | Stage | Scope and evidence | Remaining work |
 |---|---|---|
 | 0. Reproduction | The original replay passed from fresh pinned sources. The [Lean job](../.github/workflows/jscert.yml) regenerates and byte-compares sources, proof inventories and CSV files. | Replay every change on GitHub. Keep the separately pinned dependency tree. |
-| 1. Rule review | [938 constructors](audit-rules.csv) in five judgments, 1,635 ordered premises including 1,020 child judgments and 615 guards. [27 changed rows](repairs.csv) in `Execution`. | Explain or discharge remaining representation and operation assumptions. The repaired relation deliberately differs from the imported one. |
+| 1. Rule review | [938 constructors](audit-rules.csv) in five judgments, 1,635 ordered premises including 1,020 child judgments and 615 guards. [34 changed rows](repairs.csv) in `Execution`. | Explain or discharge remaining representation and operation assumptions. The repaired relation deliberately differs from the imported one. |
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
@@ -55,8 +55,15 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
 
 ## Correspondence and counterexamples
 
+* [Discarded completion values](source-discard.md) exposes two distinct
+  typed derivations at the last push stage and proves a unique abrupt
+  outcome at seven repaired continuations. The proof includes a whole
+  for statement given an exact abrupt initializer and a separate normal
+  initialization proof. The [audit](JSourceDiscardAudit.lean) has 25 entries.
+
 * [Erasure](erase-rules.csv) splits into 866 direct and 72 supplemental
-  cases. [Repaired execution](erase-execution.csv) has its own table.
+  cases. [Repaired execution](erase-execution.csv) has 904 unchanged cases,
+  32 repaired projections and two signed-zero alternatives.
   `Erasure.Repaired.referenceOrZero` preserves the alternative of a path to
   a signed-zero discrepancy. [Restoration](JRestore.lean) requires an
   invariant closed under the selected rule evidence.

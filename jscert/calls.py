@@ -361,6 +361,8 @@ class Resolve:
             types, args, result = [], [], "Prop"
         elif isinstance(op, str) and op in self.predicates:
             require(all(isinstance(arg, str) and arg in env for arg in args), x)
+            if op == "normalCompletion":
+                require([env[a] for a in args] == [".t_res"], x)
             if op == "canonicalStringBox":
                 require([env[a] for a in args] == [".t_string", ".t_object"], x)
             if op == "validEvalFlag":
@@ -559,7 +561,7 @@ def entry_id(row):
 
 # Opaque rule guards. Their definitions are proved separately. No calls
 # nested in the argument list may escape the occurrence inventory.
-EXECUTION_PREDICATES = ("canPropagate", "validEvalFlag", "canonicalStringBox")
+EXECUTION_PREDICATES = ("canPropagate", "validEvalFlag", "canonicalStringBox", "normalCompletion")
 
 
 def scan(source, *, rules=None, revised=True, predicates=EXECUTION_PREDICATES, snapshot=None):

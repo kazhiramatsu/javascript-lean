@@ -8,6 +8,7 @@ import unittest
 from audit_risks import _clause, _check_intro
 import audit_decls
 import audit_rules
+import repair
 
 
 def positions(lines, form):
@@ -62,7 +63,25 @@ class Controls(unittest.TestCase):
         diff = {k for k in old if _clause(original, old[k], k, "cfg")
                 != _clause(execution, new[k], k, "cfg")}
         self.assertEqual(diff, audit_rules.table("repairs.csv").keys())
-        self.assertEqual(len(diff), 27)
+        self.assertEqual(len(diff), 34)
+
+    def test_normal_continuations(self):
+        source = Path("JTyped.lean").read_text()
+        slots = {428: "v3", 880: "v4", 4341: "v3", 4364: "v8",
+                 4369: "v4", 4413: "v8", 4422: "v4"}
+        names = {k: slots[int(r["coq_line"])] for k, r in audit_rules.table("rules.csv").items()
+                 if int(r["coq_line"]) in slots}
+        self.assertEqual(len(names), 7)
+        self.assertEqual(repair.DISCARD, names)
+        for name, slot in names.items():
+            start = "  | " + name + " "
+            clause = start + source.split(start, 1)[1].split("\n  | ", 1)[0].split("\n\n", 1)[0]
+            needle = f"(F.out_ter_2 v1 {slot})"
+            self.assertEqual(clause.count(needle), 1)
+            self.assertEqual(repair.fix(name, clause).splitlines()[-2].strip(),
+                             f"(normalCompletion {slot}) →")
+            with self.assertRaisesRegex(ValueError, "result binder"):
+                repair.fix(name, clause.replace(needle, f"(F.out_ter_2 v0 {slot})"))
 
     def test_missing_proof_or_wrong_name(self):
         names = audit_decls.manual()

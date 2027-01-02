@@ -44,8 +44,8 @@ columns of the original-rule audit.
 | `risk_status` | `defect` identifies a rule implicated in a demonstrated guard or result defect. `empty` denotes an intentionally empty predicate. `review` records a manual check with conditions. `screened` means that the syntactic pass has no further case note. |
 | `risk_evidence` | Declaration lines in JIntro and JTIntro, implicated variables or guard numbers and a case link. |
 
-The 938 rows comprise 893 screened rows, 27 defect cases, 16 reviewed
-cases and two intentionally empty predicates. Each of the 27 defect cases has a
+The 938 rows comprise 886 screened rows, 34 defect cases, 16 reviewed
+cases and two intentionally empty predicates. Each of the 34 defect cases has a
 separate execution repair. R695 is a correct competing rule under
 review. The 938 conclusions are conditional introductions. The scan sees **no**
 literal child equal to its parent judgment, directly opposed guards, or
@@ -183,6 +183,31 @@ in T and the next stage produces `""` in T. The repair starts the
 conversion and its continuation in S. The continuation's request still
 carries the conversion result, including its post-state. No conversion
 is skipped at length zero. See I2839–2851 and C5639–5646.
+
+### discarded-completion
+
+**R428, R880, R4341, R4364, R4369, R4413 and R4422.** Each input
+contains `out_ter S R` for an unrestricted result R. Finite termination
+can carry a throw. For example, apply `push` with no arguments to an
+object with a non-writable length of zero. When the strict length
+write throws, R4422 can return zero in the post-write state. The
+expression abort rule can also return the exception. The same omission
+can start the next iteration after a failed element write (R4413),
+return a value after a failed length write (R4341 and R4369), perform a
+length write after failed deletion (R4364) or return the literal after
+a failed length adjustment (R880). The last example describes a
+continuation input. Reachability from ordinary array syntax requires
+a separate argument.
+
+JSRef tests for throws at I1844, I2432, I2436, I2859 and I2864–2865.
+Its `if_not_throw` in `JsInterpreterMonads.v` L235–240 forwards throws
+and otherwise assumes the child can only finish normally. R428 has a
+second source of evidence. A throwing variable initializer must skip
+the entire loop. I2277 uses `if_ter`, which also accepts a throw
+(`JsInterpreterMonads.v` L199–204). The execution rules require
+`normalCompletion` at all seven continuations. This rules out all
+abrupt result tags, including invalid inputs to the internal stages.
+The statement and expression abort routes retain the child state.
 
 ### switch
 
@@ -354,6 +379,11 @@ a boolean getter and setter. They concern the unchecked helper at its
 declared input type. They do not contradict the equalities of R3060.
 
 ## Lean evidence
+
+[Discard.reference and Discard.type_error](JSourceDiscardWitness.lean)
+exhibit two competing answers at R4422. The [seven continuation
+proofs](source-discard.md) cover R428, R880, R4341, R4364, R4369,
+R4413 and R4422 and preserve the complete abrupt receipt.
 
 The following are declarations in `JsProof.JSCert.Typed.Execution.GuardTests`.
 The comparisons refer to the pinned rule and the corresponding execution

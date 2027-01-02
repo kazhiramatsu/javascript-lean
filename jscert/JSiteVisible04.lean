@@ -371,7 +371,7 @@ theorem transferFamily06 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Inputs (.expr v0 v2 (F.expr_array_add_length_4_2 v3 v6) v5) := ⟨(first (inputs "ret" [v0.val,v4.val] (first (rest (inputs "expr_array_add_length_3" [v3.val,(@F.ret_2 .t_int v0 v4).val] i3))))), i2, (@total_expr_array_add_length_4_2 v3 v6 (Witness.total v3 rfl) d1).2⟩
     have d2 : v5.val.ok = true := second prior h2
     exact ⟨d2, twoReady h1 h2⟩)
-  (fun _v0 v1 _v2 v3 v4 _scope entry _prior => by
+  (fun _v0 v1 _v2 v3 v4 _gextra1 _scope entry _prior => by
     have i3 : (@F.expr_array_add_length_4_2 v3 (@F.out_ter_2 v1 v4)).val.ok = true := entry.2.2
     exact ⟨(@total_out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v3))) (first (inputs "out_ter" [v1.val,v4.val] (first (rest (inputs "expr_array_add_length_4" [v3.val,(@F.out_ter_2 v1 v4).val] i3))))) (@total_res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v3)) (@total_resvalue_value_1 (@F.value_object_1 v3) (@total_value_object_1 v3 (Witness.total v3 rfl)).2).2).2).2, noneReady⟩)
   (fun v0 v1 v2 v3 v4 _scope entry prior => by

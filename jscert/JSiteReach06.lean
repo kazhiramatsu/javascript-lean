@@ -68,7 +68,7 @@ theorem transferFamily06 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Entry base (.expr v0 v2 (F.expr_array_add_length_4_2 v3 v6) v5) := ⟨z3, (.inl ((node (k:="expr_array_add_length_4") (xs:=[v3.val,v6.val]) r214 marker214 p2.1.2.2).mpr ⟨fun _ => d1, trivial⟩))⟩
     have d2 : Return base (.expr v0 v2 (F.expr_array_add_length_4_2 v3 v6) v5) := p2.2.2 h2
     exact ⟨d2, twoMore h1 h2⟩)
-  (fun _v0 v1 _v2 v3 v4 entry result origin _prior => by
+  (fun _v0 v1 _v2 v3 v4 _gextra1 entry result origin _prior => by
     have i3 : (@F.expr_array_add_length_4_2 v3 (@F.out_ter_2 v1 v4)).val.ok = true := entry.2.2
     have z3 : Retains base v1.val := (Reach.outState v1 v4 (Site.first (Site.rest (Site.inputs "expr_array_add_length_4" [v3.val,(@F.out_ter_2 v1 v4).val] i3)))).mp (availableSlot ((readNode (k:="expr_array_add_length_4") (xs:=[v3.val,(@F.out_ter_2 v1 v4).val]) r214 marker214 i3) origin.2).1 (Site.first (Site.rest (Site.inputs "expr_array_add_length_4" [v3.val,(@F.out_ter_2 v1 v4).val] i3))))
     exact ⟨((Reach.outState v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_object_1 v3))) result).mpr z3), noMore⟩)

@@ -3,9 +3,9 @@ import JPreservationLocalDeclLaws
 
 /-!
 Both ways to initialize a for statement begin the test with an empty
-completion slot in the state produced by initialization. The declaration
-case relies on the successful terminal result of the entire list, so the
-unconditional red_stat_for_var_1 clause cannot be misapplied to a throw.
+completion slot in the state produced by initialization. For variable
+declarations the empty normal result discharges the explicit condition
+on the loop continuation.
 -/
 namespace JsProof.JSCert.Typed.Invariant.ForLoop
 open Concrete Total Window Control
@@ -69,14 +69,19 @@ theorem declarations_tail (hl : labs.val.ok = true) (hg : guard.val.ok = true)
     Exact cfg st cx (F.stat_for_var_1_5 (ending next) labs guard change p) o := by
   have ready : Switch.Report next (ending next) (result "normal" emptyRV) :=
     ⟨hs,.normal .empty,ending_eq hs⟩
+  have normal : Execution.normalCompletion F.res_empty_0 := by
+    have empty : F.res_empty_0.val = result "normal" emptyRV := compute_eq r469 rfl rfl
+    unfold Execution.normalCompletion
+    rw [empty]
+    rfl
   refine Switch.rule (node_eq r931 (Catch.five_ok ready.clean hl hg hc hp))
     (by decide) (i := .stat_for_var_1) rfl
-    (.red_stat_for_var_1 _ _ _ _ _ _ _ _ _ step.run) ?_ ?_
+    (.red_stat_for_var_1 _ _ _ _ _ _ _ _ _ normal step.run) ?_ ?_
   · intro term out code byp
     exact False.elim (Sequence.cannot_skip byp (by rw [code,ready.actual]; rfl) hs .empty)
   intro term out code rule
   cases rule with
-  | red_stat_for_var_1 _ s _ res _ _ _ _ _ child =>
+  | red_stat_for_var_1 _ s _ res _ _ _ _ _ _ child =>
     obtain ⟨receipt,rfl,rfl,rfl,rfl⟩ := fields5 (unwrap r931 code).2
     cases (ready.read (s := s) (res := res) receipt).1
     exact step.unique child

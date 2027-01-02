@@ -370,6 +370,7 @@ inductive Layer (child : Judgment → Prop) :
       child (.stat v0 v1 (F.stat_for_var_1_5 v8 v2 v4 v5 v6) v7) →
       Layer child .stat_for_var v0 v1 (F.stat_for_var_5 v2 v3 v4 v5 v6) v7
   | red_stat_for_var_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E (.seq .t_label)) (v5 : E (.opt .t_expr)) (v6 : E (.opt .t_expr)) (v7 : E .t_stat) (v8 : E .t_out) :
+      (Execution.normalCompletion v3) →
       child (.stat v1 v2 (F.stat_for_2_5 v4 (F.resvalue_empty_0) v5 v6 v7) v8) →
       Layer child .stat_for_var_1 v0 v2 (F.stat_for_var_1_5 (F.out_ter_2 v1 v3) v4 v5 v6 v7) v8
   | red_stat_with (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_stat) (v4 : E (.reply .t_value)) (v5 : E .t_out) :
@@ -723,8 +724,8 @@ private theorem family02 (h : Execution.Family02 cfg (.stat s c e o) xs)
     exact listed (k := "stat_for_9") [v3.val, v4.val, v6.val, v7.val, (F.vret_2 v1 v5).val, v8.val] r929 rfl (.red_stat_for_9 s v1 c v3 v4 v5 v6 v7 v8 o (first children))
   | red_stat_for_var v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
     exact listed (k := "stat_for_var") [v2.val, v3.val, v4.val, v5.val, v6.val] r930 rfl (.red_stat_for_var s c v2 v3 v4 v5 v6 o v8 (first children) (second children))
-  | red_stat_for_var_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_for_var_1") [(F.out_ter_2 v1 v3).val, v4.val, v5.val, v6.val, v7.val] r931 rfl (.red_stat_for_var_1 s v1 c v3 v4 v5 v6 v7 o (first children))
+  | red_stat_for_var_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 =>
+    exact listed (k := "stat_for_var_1") [(F.out_ter_2 v1 v3).val, v4.val, v5.val, v6.val, v7.val] r931 rfl (.red_stat_for_var_1 s v1 c v3 v4 v5 v6 v7 o h0 (first children))
   | red_stat_continue v0 v1 v2 =>
     exact listed (k := "stat_continue") [v2.val] r908 rfl .untracked
   | red_stat_break v0 v1 v2 =>

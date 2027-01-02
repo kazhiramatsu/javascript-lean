@@ -156,7 +156,7 @@ theorem family02 {cfg : Input} {g xs}
     exact .inl (.useFamily02 (Typed.Family02.red_stat_for_9 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9))
   | red_stat_for_var v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
     exact .inl (.useFamily02 (Typed.Family02.red_stat_for_var v0 v1 v2 v3 v4 v5 v6 v7 v8))
-  | red_stat_for_var_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
+  | red_stat_for_var_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 _ =>
     exact .inl (.useFamily02 (Typed.Family02.red_stat_for_var_1 v0 v1 v2 v3 v4 v5 v6 v7 v8))
   | red_stat_continue v0 v1 v2 =>
     exact .inl (.useFamily02 (Typed.Family02.red_stat_continue v0 v1 v2))

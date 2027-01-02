@@ -18,7 +18,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Inputs (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_4_4 v3 v4 v5 v7) v6) := ⟨(first (inputs "out_ter" [v1.val,(@F.res_normal_1 (@F.resvalue_value_1 v5)).val] (first (rest (rest (inputs "spec_call_array_proto_pop_3_nonempty_3" [v3.val,(@F.value_prim_1 (@F.prim_string_1 v4)).val,(@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v5))).val] i3)))))), i2, (@total_spec_call_array_proto_pop_3_nonempty_4_4 v3 (@F.value_prim_1 (@F.prim_string_1 v4)) v5 v7 (Witness.total v3 rfl) (first (rest (inputs "spec_call_array_proto_pop_3_nonempty_3" [v3.val,(@F.value_prim_1 (@F.prim_string_1 v4)).val,(@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v5))).val] i3))) (first (inputs "resvalue_value" [v5.val] (first (inputs "res_normal" [(@F.resvalue_value_1 v5).val] (first (rest (inputs "out_ter" [v1.val,(@F.res_normal_1 (@F.resvalue_value_1 v5)).val] (first (rest (rest (inputs "spec_call_array_proto_pop_3_nonempty_3" [v3.val,(@F.value_prim_1 (@F.prim_string_1 v4)).val,(@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v5))).val] i3))))))))))) d1).2⟩
     have d2 : v6.val.ok = true := second prior h2
     exact ⟨d2, twoReady h1 h2⟩)
-  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _scope entry prior => by
+  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _gextra1 _scope entry prior => by
     have i2 : v2.val.ok = true := entry.2.1
     have i3 : (@F.spec_call_array_proto_pop_3_nonempty_4_4 v3 v4 v5 (@F.out_ter_2 v1 v8)).val.ok = true := entry.2.2
     have h1 : Inputs (.expr v1 v2 (F.spec_object_put_4 v3 (F.lit27) v4 (F.throw_true_0)) v7) := ⟨(first (inputs "out_ter" [v1.val,v8.val] (first (rest (rest (rest (inputs "spec_call_array_proto_pop_3_nonempty_4" [v3.val,v4.val,v5.val,(@F.out_ter_2 v1 v8).val] i3))))))), i2, (@total_spec_object_put_4 v3 (@F.lit27) v4 (@F.throw_true_0) (Witness.total v3 rfl) (@total_lit27).2 (first (rest (inputs "spec_call_array_proto_pop_3_nonempty_4" [v3.val,v4.val,v5.val,(@F.out_ter_2 v1 v8).val] i3))) (@total_throw_true_0).2).2⟩
@@ -26,7 +26,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Inputs (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v5 v7) v6) := ⟨(first (inputs "out_ter" [v1.val,v8.val] (first (rest (rest (rest (inputs "spec_call_array_proto_pop_3_nonempty_4" [v3.val,v4.val,v5.val,(@F.out_ter_2 v1 v8).val] i3))))))), i2, (@total_spec_call_array_proto_pop_3_nonempty_5_2 v5 v7 (first (rest (rest (inputs "spec_call_array_proto_pop_3_nonempty_4" [v3.val,v4.val,v5.val,(@F.out_ter_2 v1 v8).val] i3)))) d1).2⟩
     have d2 : v6.val.ok = true := second prior h2
     exact ⟨d2, twoReady h1 h2⟩)
-  (fun _v0 v1 _v2 v3 v4 _scope entry _prior => by
+  (fun _v0 v1 _v2 v3 v4 _gextra1 _scope entry _prior => by
     have i3 : (@F.spec_call_array_proto_pop_3_nonempty_5_2 v3 (@F.out_ter_2 v1 v4)).val.ok = true := entry.2.2
     exact ⟨(@total_out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v3)) (first (inputs "out_ter" [v1.val,v4.val] (first (rest (inputs "spec_call_array_proto_pop_3_nonempty_5" [v3.val,(@F.out_ter_2 v1 v4).val] i3))))) (@total_res_normal_1 (@F.resvalue_value_1 v3) (@total_resvalue_value_1 v3 (first (inputs "spec_call_array_proto_pop_3_nonempty_5" [v3.val,(@F.out_ter_2 v1 v4).val] i3))).2).2).2, noneReady⟩)
   (fun v0 v1 v2 v3 v4 v5 _scope entry prior => by
@@ -91,7 +91,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Inputs (.expr v1 v2 (F.spec_call_array_proto_push_4_nonempty_3_5 v3 v6 v7 v5 v9) v8) := ⟨(first (inputs "out_ter" [v1.val,(@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4)))).val] (first (rest (rest (rest (rest (inputs "spec_call_array_proto_push_4_nonempty_2" [v3.val,v6.val,v7.val,v5.val,(@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4))))).val] i3)))))))), i2, (@total_spec_call_array_proto_push_4_nonempty_3_5 v3 v6 v7 v5 v9 (Witness.total v3 rfl) (first (rest (inputs "spec_call_array_proto_push_4_nonempty_2" [v3.val,v6.val,v7.val,v5.val,(@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4))))).val] i3))) (first (rest (rest (inputs "spec_call_array_proto_push_4_nonempty_2" [v3.val,v6.val,v7.val,v5.val,(@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4))))).val] i3)))) (first (rest (rest (rest (inputs "spec_call_array_proto_push_4_nonempty_2" [v3.val,v6.val,v7.val,v5.val,(@F.out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.prim_string_1 v4))))).val] i3))))) d1).2⟩
     have d2 : v8.val.ok = true := second prior h2
     exact ⟨d2, twoReady h1 h2⟩)
-  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _scope entry prior => by
+  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _gextra1 _scope entry prior => by
     have i2 : v2.val.ok = true := entry.2.1
     have i3 : (@F.spec_call_array_proto_push_4_nonempty_3_5 v3 v5 v6 v4 (@F.out_ter_2 v1 v8)).val.ok = true := entry.2.2
     have h1 : Inputs (.expr v1 v2 (F.spec_call_array_proto_push_4_3 v3 v5 (F.sym40 v6 (F.sym45))) v7) := ⟨(first (inputs "out_ter" [v1.val,v8.val] (first (rest (rest (rest (rest (inputs "spec_call_array_proto_push_4_nonempty_3" [v3.val,v5.val,v6.val,v4.val,(@F.out_ter_2 v1 v8).val] i3)))))))), i2, (@total_spec_call_array_proto_push_4_3 v3 v5 (@F.sym40 v6 (@F.sym45)) (Witness.total v3 rfl) (first (rest (inputs "spec_call_array_proto_push_4_nonempty_3" [v3.val,v5.val,v6.val,v4.val,(@F.out_ter_2 v1 v8).val] i3))) (SiteModel.Rep.clean (plusRep v6 (@F.sym45) (Stored.integerFits v6 (first (rest (rest (inputs "spec_call_array_proto_push_4_nonempty_3" [v3.val,v5.val,v6.val,v4.val,(@F.out_ter_2 v1 v8).val] i3))))) (oneRep)))).2⟩
@@ -106,7 +106,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Inputs (.expr v0 v1 (F.spec_call_array_proto_push_6_2 v3 v5) v4) := ⟨i1, i2, (@total_spec_call_array_proto_push_6_2 v3 v5 (first (rest (inputs "spec_call_array_proto_push_5" [v2.val,v3.val] i3))) d1).2⟩
     have d2 : v4.val.ok = true := second prior h2
     exact ⟨d2, twoReady h1 h2⟩)
-  (fun _v0 v1 _v2 v3 v4 _scope entry _prior => by
+  (fun _v0 v1 _v2 v3 v4 _gextra1 _scope entry _prior => by
     have i3 : (@F.spec_call_array_proto_push_6_2 v3 (@F.out_ter_2 v1 v4)).val.ok = true := entry.2.2
     exact ⟨(@total_out_ter_2 v1 (@F.res_normal_1 (@F.resvalue_value_1 v3)) (first (inputs "out_ter" [v1.val,v4.val] (first (rest (inputs "spec_call_array_proto_push_6" [v3.val,(@F.out_ter_2 v1 v4).val] i3))))) (@total_res_normal_1 (@F.resvalue_value_1 v3) (@total_resvalue_value_1 v3 (first (inputs "spec_call_array_proto_push_6" [v3.val,(@F.out_ter_2 v1 v4).val] i3))).2).2).2, noneReady⟩)
   (fun v0 v1 v2 v3 v4 v5 _v6 g1 _scope entry prior => by

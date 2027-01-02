@@ -279,9 +279,9 @@ theorem red_stat_for_var (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.s
     Inspection.Open cfg need (.stat v0 v1 (F.stat_for_var_5 v2 v3 v4 v5 v6) v7) :=
   two definedHere (Execution.Applies.useFamily02 (Execution.Family02.red_stat_for_var v0 v1 v2 v3 v4 v5 v6 v7 v8)) d0 d1
 theorem red_stat_for_var_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E (.seq .t_label)) (v5 : E (.opt .t_expr)) (v6 : E (.opt .t_expr)) (v7 : E .t_stat) (v8 : E .t_out)
-    (definedHere : defined (.stat v0 v2 (F.stat_for_var_1_5 (F.out_ter_2 v1 v3) v4 v5 v6 v7) v8) = true) (d0 : Inspection.Open cfg need (.stat v1 v2 (F.stat_for_2_5 v4 (F.resvalue_empty_0) v5 v6 v7) v8)) :
+    (h0 : (normalCompletion v3)) (definedHere : defined (.stat v0 v2 (F.stat_for_var_1_5 (F.out_ter_2 v1 v3) v4 v5 v6 v7) v8) = true) (d0 : Inspection.Open cfg need (.stat v1 v2 (F.stat_for_2_5 v4 (F.resvalue_empty_0) v5 v6 v7) v8)) :
     Inspection.Open cfg need (.stat v0 v2 (F.stat_for_var_1_5 (F.out_ter_2 v1 v3) v4 v5 v6 v7) v8) :=
-  one definedHere (Execution.Applies.useFamily02 (Execution.Family02.red_stat_for_var_1 v0 v1 v2 v3 v4 v5 v6 v7 v8)) d0
+  one definedHere (Execution.Applies.useFamily02 (Execution.Family02.red_stat_for_var_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 h0)) d0
 theorem red_stat_continue (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_label)
     (definedHere : defined (.stat v0 v1 (F.stat_continue_1 v2) (F.out_ter_2 v0 (F.res_continue_1 v2))) = true) :
     Inspection.Open cfg need (.stat v0 v1 (F.stat_continue_1 v2) (F.out_ter_2 v0 (F.res_continue_1 v2))) :=
@@ -607,9 +607,9 @@ theorem red_expr_array_add_length_3 (v0 : E .t_state) (v1 : E .t_state) (v2 : E 
     Inspection.Open cfg need (.expr v1 v2 (F.expr_array_add_length_3_2 v3 (F.ret_2 v0 v4)) v5) :=
   two definedHere (Execution.Applies.useFamily06 (Execution.Family06.red_expr_array_add_length_3 v0 v1 v2 v3 v4 v5 v6)) d0 d1
 theorem red_expr_array_add_length_4 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_res)
-    (definedHere : defined (.expr v0 v2 (F.expr_array_add_length_4_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) = true) :
+    (h0 : (normalCompletion v4)) (definedHere : defined (.expr v0 v2 (F.expr_array_add_length_4_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) = true) :
     Inspection.Open cfg need (.expr v0 v2 (F.expr_array_add_length_4_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) :=
-  leaf definedHere (Execution.Applies.useFamily06 (Execution.Family06.red_expr_array_add_length_4 v0 v1 v2 v3 v4))
+  leaf definedHere (Execution.Applies.useFamily06 (Execution.Family06.red_expr_array_add_length_4 v0 v1 v2 v3 v4 h0))
 theorem red_expr_object (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq (.pair .t_propname .t_propbody))) (v3 : E .t_out) (v4 : E .t_out)
     (definedHere : defined (.expr v0 v1 (F.expr_object_1 v2) v4) = true) (d0 : Inspection.Open cfg need (.expr v0 v1 (F.spec_construct_prealloc_2 (F.prealloc_object_0) (F.nil_0)) v3)) (d1 : Inspection.Open cfg need (.expr v0 v1 (F.expr_object_0_2 v3 v2) v4)) :
     Inspection.Open cfg need (.expr v0 v1 (F.expr_object_1 v2) v4) :=
@@ -3063,9 +3063,9 @@ theorem red_spec_call_array_proto_pop_3_empty_1 (v0 : E .t_state) (v1 : E .t_exe
     Inspection.Open cfg need (.expr v0 v1 (F.spec_call_array_proto_pop_3_empty_1_1 v2) v3) :=
   two definedHere (Execution.Applies.useFamily31 (Execution.Family31.red_spec_call_array_proto_pop_3_empty_1 v0 v1 v2 v3 v4)) d0 d1
 theorem red_spec_call_array_proto_pop_3_empty_2 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res)
-    (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_pop_3_empty_2_1 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 (F.undef_0))) = true) :
+    (h0 : (normalCompletion v3)) (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_pop_3_empty_2_1 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 (F.undef_0))) = true) :
     Inspection.Open cfg need (.expr v0 v2 (F.spec_call_array_proto_pop_3_empty_2_1 (F.out_ter_2 v1 v3)) (F.out_ter_2 v1 (F.undef_0))) :=
-  leaf definedHere (Execution.Applies.useFamily31 (Execution.Family31.red_spec_call_array_proto_pop_3_empty_2 v0 v1 v2 v3))
+  leaf definedHere (Execution.Applies.useFamily31 (Execution.Family31.red_spec_call_array_proto_pop_3_empty_2 v0 v1 v2 v3 h0))
 theorem red_spec_call_array_proto_pop_3_nonempty (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_int) (v5 : E .t_out)
     (h0 : (v4 ≠ (F.sym44))) (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_pop_3_2 v3 (F.ret_2 v1 v4)) v5) = true) (d0 : Inspection.Open cfg need (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_1_2 v3 v4) v5)) :
     Inspection.Open cfg need (.expr v0 v2 (F.spec_call_array_proto_pop_3_2 v3 (F.ret_2 v1 v4)) v5) :=
@@ -3083,13 +3083,13 @@ theorem red_spec_call_array_proto_pop_3_nonempty_3 (v0 : E .t_state) (v1 : E .t_
     Inspection.Open cfg need (.expr v0 v2 (F.spec_call_array_proto_pop_3_nonempty_3_3 v3 v4 (F.out_ter_2 v1 v5)) v6) :=
   two definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_pop_3_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7)) d0 d1
 theorem red_spec_call_array_proto_pop_3_nonempty_4 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_value) (v5 : E .t_value) (v6 : E .t_out) (v7 : E .t_out) (v8 : E .t_res)
-    (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_pop_3_nonempty_4_4 v3 v4 v5 (F.out_ter_2 v1 v8)) v6) = true) (d0 : Inspection.Open cfg need (.expr v1 v2 (F.spec_object_put_4 v3 (F.lit27) v4 (F.throw_true_0)) v7)) (d1 : Inspection.Open cfg need (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v5 v7) v6)) :
+    (h0 : (normalCompletion v8)) (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_pop_3_nonempty_4_4 v3 v4 v5 (F.out_ter_2 v1 v8)) v6) = true) (d0 : Inspection.Open cfg need (.expr v1 v2 (F.spec_object_put_4 v3 (F.lit27) v4 (F.throw_true_0)) v7)) (d1 : Inspection.Open cfg need (.expr v1 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v5 v7) v6)) :
     Inspection.Open cfg need (.expr v0 v2 (F.spec_call_array_proto_pop_3_nonempty_4_4 v3 v4 v5 (F.out_ter_2 v1 v8)) v6) :=
-  two definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_pop_3_nonempty_4 v0 v1 v2 v3 v4 v5 v6 v7 v8)) d0 d1
+  two definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_pop_3_nonempty_4 v0 v1 v2 v3 v4 v5 v6 v7 v8 h0)) d0 d1
 theorem red_spec_call_array_proto_pop_3_nonempty_5 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) (v4 : E .t_res)
-    (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) = true) :
+    (h0 : (normalCompletion v4)) (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) = true) :
     Inspection.Open cfg need (.expr v0 v2 (F.spec_call_array_proto_pop_3_nonempty_5_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) :=
-  leaf definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_pop_3_nonempty_5 v0 v1 v2 v3 v4))
+  leaf definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_pop_3_nonempty_5 v0 v1 v2 v3 v4 h0))
 theorem red_spec_call_array_proto_push (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E (.seq .t_value)) (v4 : E .t_out) (v5 : E .t_out)
     (definedHere : defined (.expr v0 v1 (F.spec_call_prealloc_3 (F.prealloc_array_proto_push_0) v2 v3) v4) = true) (d0 : Inspection.Open cfg need (.expr v0 v1 (F.spec_to_object_1 v2) v5)) (d1 : Inspection.Open cfg need (.expr v0 v1 (F.spec_call_array_proto_push_1_2 v5 v3) v4)) :
     Inspection.Open cfg need (.expr v0 v1 (F.spec_call_prealloc_3 (F.prealloc_array_proto_push_0) v2 v3) v4) :=
@@ -3123,17 +3123,17 @@ theorem red_spec_call_array_proto_push_4_nonempty_2 (v0 : E .t_state) (v1 : E .t
     Inspection.Open cfg need (.expr v0 v2 (F.spec_call_array_proto_push_4_nonempty_2_5 v3 v6 v7 v5 (F.out_ter_2 v1 v4)) v8) :=
   two definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_push_4_nonempty_2 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9)) d0 d1
 theorem red_spec_call_array_proto_push_4_nonempty_3 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_value) (v5 : E (.seq .t_value)) (v6 : E .t_int) (v7 : E .t_out) (v8 : E .t_res)
-    (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_push_4_nonempty_3_5 v3 v5 v6 v4 (F.out_ter_2 v1 v8)) v7) = true) (d0 : Inspection.Open cfg need (.expr v1 v2 (F.spec_call_array_proto_push_4_3 v3 v5 (F.sym40 v6 (F.sym45))) v7)) :
+    (h0 : (normalCompletion v8)) (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_push_4_nonempty_3_5 v3 v5 v6 v4 (F.out_ter_2 v1 v8)) v7) = true) (d0 : Inspection.Open cfg need (.expr v1 v2 (F.spec_call_array_proto_push_4_3 v3 v5 (F.sym40 v6 (F.sym45))) v7)) :
     Inspection.Open cfg need (.expr v0 v2 (F.spec_call_array_proto_push_4_nonempty_3_5 v3 v5 v6 v4 (F.out_ter_2 v1 v8)) v7) :=
-  one definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_push_4_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7 v8)) d0
+  one definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_push_4_nonempty_3 v0 v1 v2 v3 v4 v5 v6 v7 v8 h0)) d0
 theorem red_spec_call_array_proto_push_5 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_object_loc) (v3 : E .t_value) (v4 : E .t_out) (v5 : E .t_out)
     (definedHere : defined (.expr v0 v1 (F.spec_call_array_proto_push_5_2 v2 v3) v4) = true) (d0 : Inspection.Open cfg need (.expr v0 v1 (F.spec_object_put_4 v2 (F.lit27) v3 (F.throw_true_0)) v5)) (d1 : Inspection.Open cfg need (.expr v0 v1 (F.spec_call_array_proto_push_6_2 v3 v5) v4)) :
     Inspection.Open cfg need (.expr v0 v1 (F.spec_call_array_proto_push_5_2 v2 v3) v4) :=
   two definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_push_5 v0 v1 v2 v3 v4 v5)) d0 d1
 theorem red_spec_call_array_proto_push_6 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) (v4 : E .t_res)
-    (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_push_6_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) = true) :
+    (h0 : (normalCompletion v4)) (definedHere : defined (.expr v0 v2 (F.spec_call_array_proto_push_6_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) = true) :
     Inspection.Open cfg need (.expr v0 v2 (F.spec_call_array_proto_push_6_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3)) :=
-  leaf definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_push_6 v0 v1 v2 v3 v4))
+  leaf definedHere (Execution.Applies.useFamily32 (Execution.Family32.red_spec_call_array_proto_push_6 v0 v1 v2 v3 v4 h0))
 theorem red_spec_call_string_non_empty (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_value)) (v3 : E .t_out) (v4 : E .t_out) (v5 : E .t_value) (v6 : E .t_value)
     (h0 : (holds (F.arguments_from_2 v2 (F.sym47 v5 (F.nil_0))))) (definedHere : defined (.expr v0 v1 (F.spec_call_prealloc_3 (F.prealloc_string_0) v6 v2) v3) = true) (d0 : Inspection.Open cfg need (.expr v0 v1 (F.spec_to_string_1 v5) v4)) (d1 : Inspection.Open cfg need (.expr v0 v1 (F.spec_call_string_non_empty_1 v4) v3)) :
     Inspection.Open cfg need (.expr v0 v1 (F.spec_call_prealloc_3 (F.prealloc_string_0) v6 v2) v3) :=

@@ -67,7 +67,7 @@ Family02,red_stat_for_8_none,stat,d1,1,1.1=i1;1.2=i2;1.3=i3,return_child,d1,,JsP
 Family02,red_stat_for_8_some,spec;stat,d1;d2,2,1.1=i1;1.2=i2;1.3=i3;2.1=i1;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily02
 Family02,red_stat_for_9,stat,d1,1,1.1=i3;1.2=i2;1.3=i3,return_child,d1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily02
 Family02,red_stat_for_var,stat;stat,d1;d2,2,1.1=i1;1.2=i2;1.3=i3;2.1=i1;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily02
-Family02,red_stat_for_var_1,stat,d1,1,1.1=i3;1.2=i2;1.3=i3,return_child,d1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily02
+Family02,red_stat_for_var_1,stat,gextra1;d1,1,1.1=i3;1.2=i2;1.3=i3,return_child,d1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily02
 Family02,red_stat_continue,,,0,,construct,i1;i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily02
 Family02,red_stat_break,,,0,,construct,i1;i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily02
 Family02,red_stat_return_none,,,0,,construct,i1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily02
@@ -149,7 +149,7 @@ Family06,red_expr_array_add_length_0,expr;expr,d1;d2,2,1.1=i1;1.2=i2;1.3=;2.1=i1
 Family06,red_expr_array_add_length_1,spec;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=i3;2.1=i3;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily06
 Family06,red_expr_array_add_length_2,spec;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=i3;2.1=i3;2.2=i2;2.3=d1,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily06
 Family06,red_expr_array_add_length_3,expr;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=i3;2.1=i3;2.2=i2;2.3=d1,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily06
-Family06,red_expr_array_add_length_4,,,0,,construct,i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily06
+Family06,red_expr_array_add_length_4,,gextra1,0,,construct,i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily06
 Family06,red_expr_object,expr;expr,d1;d2,2,1.1=i1;1.2=i2;1.3=;2.1=i1;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily06
 Family06,red_expr_object_0,expr,d1,1,1.1=i3;1.2=i2;1.3=i3,return_child,d1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily06
 Family06,red_expr_object_1_nil,,,0,,construct,i1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily06
@@ -763,13 +763,13 @@ Family31,red_spec_call_array_proto_pop_1,expr;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=;2.
 Family31,red_spec_call_array_proto_pop_2,spec;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=i3;2.1=i3;2.2=i2;2.3=d1,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily31
 Family31,red_spec_call_array_proto_pop_3_empty,expr,d1,1,1.1=i3;1.2=i2;1.3=,return_child,d1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily31
 Family31,red_spec_call_array_proto_pop_3_empty_1,expr;expr,d1;d2,2,1.1=i1;1.2=i2;1.3=;2.1=i1;2.2=i2;2.3=d1,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily31
-Family31,red_spec_call_array_proto_pop_3_empty_2,,,0,,construct,i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily31
+Family31,red_spec_call_array_proto_pop_3_empty_2,,gextra1,0,,construct,i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily31
 Family31,red_spec_call_array_proto_pop_3_nonempty,guard;expr,g1;d2,1,2.1=i3;2.2=i2;2.3=i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily31
 Family31,red_spec_call_array_proto_pop_3_nonempty_1,expr;expr,d1;d2,2,1.1=i1;1.2=i2;1.3=i3;2.1=i1;2.2=i2;2.3=d1,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily31
 Family31,red_spec_call_array_proto_pop_3_nonempty_2,expr;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=i3;2.1=i3;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily31
 Family32,red_spec_call_array_proto_pop_3_nonempty_3,expr;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=i3;2.1=i3;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
-Family32,red_spec_call_array_proto_pop_3_nonempty_4,expr;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=i3;2.1=i3;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
-Family32,red_spec_call_array_proto_pop_3_nonempty_5,,,0,,construct,i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
+Family32,red_spec_call_array_proto_pop_3_nonempty_4,expr;expr,gextra1;d1;d2,2,1.1=i3;1.2=i2;1.3=i3;2.1=i3;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
+Family32,red_spec_call_array_proto_pop_3_nonempty_5,,gextra1,0,,construct,i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_array_proto_push,expr;expr,d1;d2,2,1.1=i1;1.2=i2;1.3=i3;2.1=i1;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_array_proto_push_1,expr;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=;2.1=i3;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_array_proto_push_2,spec;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=i3;2.1=i3;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
@@ -778,9 +778,9 @@ Family32,red_spec_call_array_proto_push_4_empty,expr,d1,1,1.1=i1;1.2=i2;1.3=i3,r
 Family32,red_spec_call_array_proto_push_4_nonempty,expr,d1,1,1.1=i1;1.2=i2;1.3=i3,return_child,d1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_array_proto_push_4_nonempty_1,expr;expr,d1;d2,2,1.1=i1;1.2=i2;1.3=i3;2.1=i1;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_array_proto_push_4_nonempty_2,expr;expr,d1;d2,2,1.1=i3;1.2=i2;1.3=i3;2.1=i3;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
-Family32,red_spec_call_array_proto_push_4_nonempty_3,expr,d1,1,1.1=i3;1.2=i2;1.3=i3,return_child,d1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
+Family32,red_spec_call_array_proto_push_4_nonempty_3,expr,gextra1;d1,1,1.1=i3;1.2=i2;1.3=i3,return_child,d1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_array_proto_push_5,expr;expr,d1;d2,2,1.1=i1;1.2=i2;1.3=i3;2.1=i1;2.2=i2;2.3=d1+i3,return_child,d2,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
-Family32,red_spec_call_array_proto_push_6,,,0,,construct,i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
+Family32,red_spec_call_array_proto_push_6,,gextra1,0,,construct,i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_string_non_empty,guard;expr;expr,g1;d2;d3,2,2.1=i1;2.2=i2;2.3=g1;3.1=i1;3.2=i2;3.3=d2,return_child,d3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_string_non_empty_1,,,0,,construct,i3,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32
 Family32,red_spec_call_string_empty,,,0,,construct,i1,,JsProof.JSCert.Typed.Total.Site.Visible.transferFamily32

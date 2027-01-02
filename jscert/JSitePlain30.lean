@@ -577,7 +577,7 @@ theorem transferFamily31 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have d2 : v3.val.ok = true := (later prior h2).1
     have z15 : Free v3.val := (later prior h2).2
     exact ⟨⟨d2, z15⟩, twoMore h1 h2⟩)
-  (fun _v0 v1 _v2 v3 entry before _prior => by
+  (fun _v0 v1 _v2 v3 _gextra1 entry before _prior => by
     have i3 : (@F.spec_call_array_proto_pop_3_empty_2_1 (@F.out_ter_2 v1 v3)).val.ok = true := entry.2.2
     have z3 : FreeList [(@F.out_ter_2 v1 v3).val] := projected (k:="spec_call_array_proto_pop_3_empty_2") (xs:=[(@F.out_ter_2 v1 v3).val]) r571 i3 before.2.2
     have z4 : FreeList [v1.val,v3.val] := @expose_out_ter_2 v1 v3 (first (inputs "spec_call_array_proto_pop_3_empty_2" [(@F.out_ter_2 v1 v3).val] i3)) z3.1

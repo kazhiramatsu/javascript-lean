@@ -59,6 +59,7 @@ def artifacts():
                 heads[head] = True
                 premises = "".join("      child " + calls.show(child)
                                    + " →\n" for child in children)
+                binders = binders.replace("(normalCompletion ", "(Execution.normalCompletion ")
                 selected[name] = (f"  | {name}{binders}{premises}"
                                   f"      Layer child .{head} {target}")
                 forwarded = "".join(" (" + ("first" if j == 0 else "second") + " children)"

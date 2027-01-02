@@ -435,7 +435,7 @@ theorem transferFamily02 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Inputs (.stat v0 v1 (F.stat_for_var_1_5 v8 v2 v4 v5 v6) v7) := ⟨i1, i2, (@total_stat_for_var_1_5 v8 v2 v4 v5 v6 d1 (first (inputs "stat_for_var" [v2.val,v3.val,v4.val,v5.val,v6.val] i3)) (first (rest (rest (inputs "stat_for_var" [v2.val,v3.val,v4.val,v5.val,v6.val] i3)))) (first (rest (rest (rest (inputs "stat_for_var" [v2.val,v3.val,v4.val,v5.val,v6.val] i3))))) (first (rest (rest (rest (rest (inputs "stat_for_var" [v2.val,v3.val,v4.val,v5.val,v6.val] i3))))))).2⟩
     have d2 : v7.val.ok = true := second prior h2
     exact ⟨d2, twoReady h1 h2⟩)
-  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _scope entry prior => by
+  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _gextra1 _scope entry prior => by
     have i2 : v2.val.ok = true := entry.2.1
     have i3 : (@F.stat_for_var_1_5 (@F.out_ter_2 v1 v3) v4 v5 v6 v7).val.ok = true := entry.2.2
     have h1 : Inputs (.stat v1 v2 (F.stat_for_2_5 v4 (F.resvalue_empty_0) v5 v6 v7) v8) := ⟨(first (inputs "out_ter" [v1.val,v3.val] (first (inputs "stat_for_var_1" [(@F.out_ter_2 v1 v3).val,v4.val,v5.val,v6.val,v7.val] i3)))), i2, (@total_stat_for_2_5 v4 (@F.resvalue_empty_0) v5 v6 v7 (first (rest (inputs "stat_for_var_1" [(@F.out_ter_2 v1 v3).val,v4.val,v5.val,v6.val,v7.val] i3))) (@total_resvalue_empty_0).2 (first (rest (rest (inputs "stat_for_var_1" [(@F.out_ter_2 v1 v3).val,v4.val,v5.val,v6.val,v7.val] i3)))) (first (rest (rest (rest (inputs "stat_for_var_1" [(@F.out_ter_2 v1 v3).val,v4.val,v5.val,v6.val,v7.val] i3))))) (first (rest (rest (rest (rest (inputs "stat_for_var_1" [(@F.out_ter_2 v1 v3).val,v4.val,v5.val,v6.val,v7.val] i3))))))).2⟩

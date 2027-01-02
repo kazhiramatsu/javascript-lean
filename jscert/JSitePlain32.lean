@@ -30,7 +30,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have d2 : v6.val.ok = true := (later prior h2).1
     have z18 : Free v6.val := (later prior h2).2
     exact ⟨⟨d2, z18⟩, twoMore h1 h2⟩)
-  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 entry before prior => by
+  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _gextra1 entry before prior => by
     have i2 : v2.val.ok = true := entry.2.1
     have i3 : (@F.spec_call_array_proto_pop_3_nonempty_4_4 v3 v4 v5 (@F.out_ter_2 v1 v8)).val.ok = true := entry.2.2
     have z3 : FreeList [v3.val,v4.val,v5.val,(@F.out_ter_2 v1 v8).val] := projected (k:="spec_call_array_proto_pop_3_nonempty_4") (xs:=[v3.val,v4.val,v5.val,(@F.out_ter_2 v1 v8).val]) r575 i3 before.2.2
@@ -46,7 +46,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have d2 : v6.val.ok = true := (later prior h2).1
     have z14 : Free v6.val := (later prior h2).2
     exact ⟨⟨d2, z14⟩, twoMore h1 h2⟩)
-  (fun _v0 v1 _v2 v3 v4 entry before _prior => by
+  (fun _v0 v1 _v2 v3 v4 _gextra1 entry before _prior => by
     have i3 : (@F.spec_call_array_proto_pop_3_nonempty_5_2 v3 (@F.out_ter_2 v1 v4)).val.ok = true := entry.2.2
     have z3 : FreeList [v3.val,(@F.out_ter_2 v1 v4).val] := projected (k:="spec_call_array_proto_pop_3_nonempty_5") (xs:=[v3.val,(@F.out_ter_2 v1 v4).val]) r576 i3 before.2.2
     have z4 : FreeList [v1.val,v4.val] := @expose_out_ter_2 v1 v4 (first (rest (inputs "spec_call_array_proto_pop_3_nonempty_5" [v3.val,(@F.out_ter_2 v1 v4).val] i3))) z3.2.1
@@ -168,7 +168,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have d2 : v8.val.ok = true := (later prior h2).1
     have z17 : Free v8.val := (later prior h2).2
     exact ⟨⟨d2, z17⟩, twoMore h1 h2⟩)
-  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 entry before prior => by
+  (fun _v0 v1 v2 v3 v4 v5 v6 v7 v8 _gextra1 entry before prior => by
     have i2 : v2.val.ok = true := entry.2.1
     have i3 : (@F.spec_call_array_proto_push_4_nonempty_3_5 v3 v5 v6 v4 (@F.out_ter_2 v1 v8)).val.ok = true := entry.2.2
     have z3 : FreeList [v3.val,v5.val,v6.val,v4.val,(@F.out_ter_2 v1 v8).val] := projected (k:="spec_call_array_proto_push_4_nonempty_3") (xs:=[v3.val,v5.val,v6.val,v4.val,(@F.out_ter_2 v1 v8).val]) r583 i3 before.2.2
@@ -195,7 +195,7 @@ theorem transferFamily32 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have d2 : v4.val.ok = true := (later prior h2).1
     have z13 : Free v4.val := (later prior h2).2
     exact ⟨⟨d2, z13⟩, twoMore h1 h2⟩)
-  (fun _v0 v1 _v2 v3 v4 entry before _prior => by
+  (fun _v0 v1 _v2 v3 v4 _gextra1 entry before _prior => by
     have i3 : (@F.spec_call_array_proto_push_6_2 v3 (@F.out_ter_2 v1 v4)).val.ok = true := entry.2.2
     have z3 : FreeList [v3.val,(@F.out_ter_2 v1 v4).val] := projected (k:="spec_call_array_proto_push_6") (xs:=[v3.val,(@F.out_ter_2 v1 v4).val]) r585 i3 before.2.2
     have z4 : FreeList [v1.val,v4.val] := @expose_out_ter_2 v1 v4 (first (rest (inputs "spec_call_array_proto_push_6" [v3.val,(@F.out_ter_2 v1 v4).val] i3))) z3.2.1

@@ -14,7 +14,19 @@ NAMESPACE = "JsProof.JSCert.Typed.Execution"
 STRING_BOUNDS = {"red_spec_object_get_own_prop_string_6_" + direction
                  for direction in ("inbounds", "outofbounds")}
 ACCESSORS = {"red_expr_object_3_get", "red_expr_object_3_set"}
+# In these seven source clauses R has type res, so out_ter S R can
+# represent a throw. The corresponding JSRef tests stop before resuming.
+DISCARD = {
+    "red_stat_for_var_1": "v3",
+    "red_expr_array_add_length_4": "v4",
+    "red_spec_call_array_proto_pop_3_empty_2": "v3",
+    "red_spec_call_array_proto_pop_3_nonempty_4": "v8",
+    "red_spec_call_array_proto_pop_3_nonempty_5": "v4",
+    "red_spec_call_array_proto_push_4_nonempty_3": "v8",
+    "red_spec_call_array_proto_push_6": "v4",
+}
 NOTES = {
+    **{name: "resume only after a normal completion" for name in DISCARD},
     **{name: "require the freshly constructed accessor to be an object" for name in ACCESSORS},
     "red_spec_equal_1_diff_type": "exclude peers already handled by same-type equality",
     **{name: "reject wrapped negative indices and false string lengths" for name in STRING_BOUNDS},
@@ -27,6 +39,7 @@ NOTES = {
     "red_spec_call_array_is_array_3": "exclude the Array class",
 }
 GATES = {
+    **{name: f"(normalCompletion {slot})" for name, slot in DISCARD.items()},
     **{name: "(∃ i, v6.val = Concrete.loc i)" for name in ACCESSORS},
     "red_spec_equal_1_diff_type": "(v4 ≠ v5)",
     **{name: "(Guard.stringWindow v2.val v3.val v4.val = true)" for name in STRING_BOUNDS},
@@ -51,6 +64,10 @@ def fix(name, s):
         header, rest = s.split("\n", 1)
         return header + "\n      " + GATES[name] + " →\n" + rest
     if name in GATES:
+        if name in DISCARD:
+            slot = DISCARD[name]
+            if f"({slot} : E .t_res)" not in s or f"(F.out_ter_2 v1 {slot})" not in s:
+                raise ValueError(f"{name}: result binder no longer occupies the expected slot")
         start, conclusion = s.rsplit("\n", 1)
         return start + "\n      " + GATES[name] + " →\n" + conclusion
     if name == "red_spec_call_bool_proto_to_string_bool":

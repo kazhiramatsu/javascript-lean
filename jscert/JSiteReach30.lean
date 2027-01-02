@@ -298,7 +298,7 @@ theorem transferFamily31 {cfg : Input} {g : Judgment} {xs : List Judgment}
     have h2 : Entry base (.expr v0 v1 (F.spec_call_array_proto_pop_3_empty_2_1 v4) v3) := ⟨origin.1, (.inl ((node (k:="spec_call_array_proto_pop_3_empty_2") (xs:=[v4.val]) r571 marker571 p2.1.2.2).mpr ⟨fun _ => d1, trivial⟩))⟩
     have d2 : Return base (.expr v0 v1 (F.spec_call_array_proto_pop_3_empty_2_1 v4) v3) := p2.2.2 h2
     exact ⟨d2, twoMore h1 h2⟩)
-  (fun _v0 v1 _v2 v3 entry result origin _prior => by
+  (fun _v0 v1 _v2 v3 _gextra1 entry result origin _prior => by
     have i3 : (@F.spec_call_array_proto_pop_3_empty_2_1 (@F.out_ter_2 v1 v3)).val.ok = true := entry.2.2
     have z3 : Retains base v1.val := (Reach.outState v1 v3 (Site.first (Site.inputs "spec_call_array_proto_pop_3_empty_2" [(@F.out_ter_2 v1 v3).val] i3))).mp (availableSlot ((readNode (k:="spec_call_array_proto_pop_3_empty_2") (xs:=[(@F.out_ter_2 v1 v3).val]) r571 marker571 i3) origin.2).1 (Site.first (Site.inputs "spec_call_array_proto_pop_3_empty_2" [(@F.out_ter_2 v1 v3).val] i3)))
     exact ⟨((Reach.outState v1 (@F.res_normal_1 (@F.resvalue_value_1 (@F.value_prim_1 (@F.undef_0)))) result).mpr z3), noMore⟩)
