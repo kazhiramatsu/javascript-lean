@@ -28,6 +28,7 @@ ROOTS = (
 # builds each one with its original transitive dependencies.
 PINNED_INTERFACES = (
     "Test262CompoundArithmetic", "Test262StringExoticKey",
+    "Test262IteratorLocateScalars", "Test262IteratorStableCall", "Test262TypedSortResizeNumbers",
     "Test262TypedRelativeState", "Test262TypedSortStableGrade", "Test262ThrowValueExpr",
 )
 

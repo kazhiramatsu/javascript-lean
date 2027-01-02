@@ -77,6 +77,7 @@ import JModelSelection
 import JModelArraySources
 import JModelErrorEffects
 import JModelConstructionOrder
+import JModelResizeCommands
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -838,3 +839,25 @@ import JModelConstructionOrder
 #print axioms JsProof.JSCert.Registered.Files.try_integer
 #print axioms JsProof.JSCert.Registered.Files.jump_catch
 #print axioms JsProof.JSCert.Registered.Files.jump_line
+#print axioms JsProof.JSCert.Registered.Files.resize_product
+#print axioms JsProof.JSCert.Registered.Files.resize_quotient
+#print axioms JsProof.JSCert.Registered.Files.resize_remainder
+#print axioms JsProof.JSCert.Registered.Files.linked_source_iff
+#print axioms JsProof.JSCert.Registered.Files.typed_sort_resize
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_views
+#print axioms JsProof.JSCert.Registered.Files.iterator_stable
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_stable
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_result
+#print axioms JsProof.JSCert.Registered.Files.iterator_at
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_at
+#print axioms JsProof.JSCert.Registered.Files.iterator_locate
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_locate
+#print axioms JsProof.JSCert.Registered.Files.regexp_unicode_match
+#print axioms JsProof.JSCert.Registered.Files.string_index_loop
+#print axioms JsProof.JSCert.Registered.Files.string_char_loop
+#print axioms JsProof.JSCert.Registered.Files.regexp_unicode_exec
+#print axioms JsProof.JSCert.Registered.Files.regexp_unicode_rows
+#print axioms JsProof.JSCert.Registered.Files.jump_sum
+#print axioms JsProof.JSCert.Registered.Files.jump_eval
+#print axioms JsProof.JSCert.Registered.Files.jump_let
+#print axioms JsProof.JSCert.Registered.Files.jump_block

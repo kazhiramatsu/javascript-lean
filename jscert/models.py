@@ -90,7 +90,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelSelection",
          "JModelArraySources",
          "JModelErrorEffects",
-         "JModelConstructionOrder")
+         "JModelConstructionOrder",
+         "JModelResizeCommands")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2836,6 +2837,74 @@ def mapped(r):
         return "construction-order", NAMESPACE + "Files.jump_line", (
             "line breaks after control keywords"), (
             "the chosen transfer and observed statement result")
+    if r.judgment == "TypedSortResize.Staged.Pass":
+        return "resize-commands", NAMESPACE + "Files.typed_sort_resize", (
+            "resizing a typed array during sorting"), (
+            "the original sort range, each comparison and writes on the resized view")
+    if r.judgment == "TypedRABViews.Staged.Pass":
+        return "resize-commands", NAMESPACE + "Files.typed_rab_views", (
+            "view queries on a resized buffer"), (
+            "the ordered resizes and the addressable elements of every fixed and tracking view")
+    if r.judgment == "IteratorStable.Staged.Pass":
+        return "resize-commands", NAMESPACE + "Files.iterator_stable", (
+            "stable iterator callbacks"), (
+            "the iterator helper mode and the sequence of settled callbacks on each view")
+    if r.judgment == "TypedRABStable.Staged.Pass":
+        return "resize-commands", NAMESPACE + "Files.typed_rab_stable", (
+            "stable typed array callbacks"), (
+            "the helper mode and the target view after every mutation")
+    if r.judgment == "TypedRABResult.Staged.Pass":
+        return "resize-commands", NAMESPACE + "Files.typed_rab_result", (
+            "typed array results across resizes"), (
+            "the intermediate buffer state and each returned result for every element kind")
+    if r.judgment == "IteratorAt.Staged.Pass":
+        return "resize-commands", NAMESPACE + "Files.iterator_at", (
+            "indexed iterator reads under resize"), (
+            "the index conversion, its effects and the resulting view bounds")
+    if r.judgment == "TypedRABAt.Staged.Pass":
+        return "resize-commands", NAMESPACE + "Files.typed_rab_at", (
+            "typed array at under resize"), (
+            "the saved length and the validity of the index after coercion")
+    if r.judgment == "IteratorLocate.Staged.Pass":
+        return "resize-commands", NAMESPACE + "Files.iterator_locate", (
+            "iterator searches under resize"), (
+            "the decoded search requests and the effect of each callback on later reads")
+    if r.judgment == "TypedRABLocate.Staged.Pass":
+        return "resize-commands", NAMESPACE + "Files.typed_rab_locate", (
+            "typed array searches under resize"), (
+            "the exact query list and the buffer state passed between searches")
+    if r.judgment == "RegExpUnicodeMatch.Pass":
+        return "resize-commands", NAMESPACE + "Files.regexp_unicode_match", (
+            "Unicode regexp matches"), (
+            "the pattern and input source windows and the complete match observation")
+    if r.judgment == "StringIndexLoop.Pass":
+        return "resize-commands", NAMESPACE + "Files.string_index_loop", (
+            "string index loops"), (
+            "the literal window and every indexed code unit read by the loop")
+    if r.judgment == "StringCharLoop.Pass":
+        return "resize-commands", NAMESPACE + "Files.string_char_loop", (
+            "string character loops"), (
+            "the decoded literal window and the results of the character reads")
+    if r.judgment == "RegExpUnicodeExec.Pass":
+        return "resize-commands", NAMESPACE + "Files.regexp_unicode_exec", (
+            "Unicode regexp execution"), (
+            "the source window and every regexp result and final index")
+    if r.judgment == "JumpSum.Pass":
+        return "resize-commands", NAMESPACE + "Files.jump_sum", (
+            "loop accumulation with jumps"), (
+            "the running total and each normal or abrupt transfer")
+    if r.judgment == "JumpEval.Pass":
+        return "resize-commands", NAMESPACE + "Files.jump_eval", (
+            "direct eval with jumps"), (
+            "the evaluation environment, completion and resumed control target")
+    if r.judgment == "JumpLet.Pass":
+        return "resize-commands", NAMESPACE + "Files.jump_let", (
+            "lexical bindings across jumps"), (
+            "the scope and binding observed on each loop transfer")
+    if r.judgment == "JumpBlock.Pass":
+        return "resize-commands", NAMESPACE + "Files.jump_block", (
+            "block jumps"), (
+            "the active labels, transfers and block completion value")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2982,6 +3051,7 @@ def ledgers(rows, definitions):
                        "constructor-effects": "error, Unicode and array construction scripts",
                        "error-effects": "Full call behavior outside the source profiles and the selected host branch.",
                        "construction-order": "General iterable and callback bodies beyond the profiled constructors and transfers.",
+                       "resize-commands": "Compare the decoded commands, intermediate states, completion and accepted source.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3117,7 +3187,8 @@ def verify_tables(ledger, judgments, names):
             and counts["constructor-effects"] == 18
             and counts["error-effects"] == 19
             and counts["construction-order"] == 22
-            and counts[""] == 1315, "program adapters")
+            and counts["resize-commands"] == 19
+            and counts[""] == 1296, "program adapters")
     return counts
 
 
