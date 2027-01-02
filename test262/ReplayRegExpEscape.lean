@@ -1,6 +1,8 @@
 import ReplayBasis
 import Test262RegExpEscape
 import Test262RegExpEscapeJoin
+import FlowClassRegExpEscapeFile
+import FlowClassRegExpEscapeParts
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

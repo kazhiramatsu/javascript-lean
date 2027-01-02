@@ -14,6 +14,10 @@ theorem evaluated : TryReceiver.check proposal.2 = true := by kernel_rfl
 theorem proved : TryReceiver.Pass false (script false raw) :=
   TryReceiver.pass_sloppy bind comment lex parse evaluated
 
+theorem composed : TryReceiverComposition.Pass false (script false raw) :=
+  TryReceiverComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

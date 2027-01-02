@@ -22,6 +22,7 @@ import FlowTypedSetCoerceFile
 import FlowTypedSetCastResizeFile
 import FlowTypedSetRetryFile
 import FlowTypedSliceAliasFile
+import FlowTypedChangeInvalidFile
 
 set_option backward.match.sparseCases false
 set_option Elab.async false

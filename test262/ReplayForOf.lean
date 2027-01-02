@@ -29,6 +29,7 @@ import FlowForOfArgumentsFile
 import FlowForOfArrayFile
 import FlowForOfAssignFile
 import FlowForOfResizeFile
+import FlowForOfUsingFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

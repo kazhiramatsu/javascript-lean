@@ -273,6 +273,10 @@ theorem parsed : RegExpEscapeParts.Parsed RegExpEscapeParts.beginScope pieces :=
 theorem proved : ∀ strict, RegExpEscapeParts.Pass strict (script strict raw) :=
   fun strict => RegExpEscapeParts.pass_join (strict := strict) bind comment wholeText chain parsed
 
+theorem composed : ∀ strict, RegExpEscape.EscapeFlow.PartsPass strict (script strict raw) :=
+  fun mode => RegExpEscape.EscapeFlow.parts_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

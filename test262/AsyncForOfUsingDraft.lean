@@ -14,6 +14,10 @@ theorem evaluated : ForOf.Using.check .asyncScript proposal.2 = true := by kerne
 theorem proved : ∀ strict, ForOf.Using.Pass .asyncScript strict (script strict raw) :=
   ForOf.Using.pass_both (g := .asyncScript) (by decide) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ForOfUsingComposition.Pass .asyncScript strict (script strict raw) :=
+  fun mode => ForOfUsingComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

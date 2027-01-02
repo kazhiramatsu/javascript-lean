@@ -95,6 +95,12 @@ import FlowClassicForInEvalFile
 import FlowClassicForCountFile
 import FlowClassicForContinueFile
 import FlowClassicForLetFile
+import FlowIfChoiceFile
+import FlowIfChoiceEvalFile
+import FlowTryFinallyFile
+import FlowTryForInFile
+import FlowTryCatchFile
+import FlowTryReceiverFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

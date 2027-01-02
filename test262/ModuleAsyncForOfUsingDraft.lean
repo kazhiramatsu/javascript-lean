@@ -14,6 +14,9 @@ theorem evaluated : ForOf.Using.check .asyncModule proposal.2 = true := by kerne
 theorem proved : ForOf.Using.ModulePass raw :=
   ForOf.Using.pass_module bind comment lex parse evaluated
 
-end Case0
-#print axioms Case0.proved
+theorem composed : ForOfUsingComposition.ModulePass raw :=
+  ForOfUsingComposition.module_iff.mpr proved
+
+if(template==="AnnexNested"
+#print axioms Case0.composed
 #eval echo Case0.raw

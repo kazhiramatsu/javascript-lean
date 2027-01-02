@@ -14,6 +14,10 @@ theorem evaluated : ForOf.Using.check .ordinary proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, ForOf.Using.Pass .ordinary strict (script strict raw) :=
   ForOf.Using.pass_both (g := .ordinary) (by decide) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ForOfUsingComposition.Pass .ordinary strict (script strict raw) :=
+  fun mode => ForOfUsingComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

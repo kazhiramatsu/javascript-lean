@@ -14,6 +14,10 @@ theorem evaluated : IfChoice.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, IfChoice.Pass strict (script strict raw) :=
   IfChoice.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, IfChoiceComposition.Pass strict (script strict raw) :=
+  fun mode => IfChoiceComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
