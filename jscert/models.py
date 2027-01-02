@@ -80,7 +80,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelPatternsAndEval",
          "JModelBoundEval",
          "JModelLexicalCases",
-         "JModelDynamicEnvironments")
+         "JModelDynamicEnvironments",
+         "JModelIterationEvidence")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2270,6 +2271,46 @@ def mapped(r):
         return "with-lexical-steps", NAMESPACE + "Files.typed_own_infinity", (
             "typed own infinity property"), (
             "the sloppy script restriction and visibility of the outer binding")
+    if r.judgment == "ClassicFor.Pass":
+        return "iteration-evidence", NAMESPACE + "Files.classic_for", (
+            "classic loop execution"), (
+            "the wrapper world and exact finite loop exit")
+    if r.judgment == "ClassicForLabel.Pass":
+        return "iteration-evidence", NAMESPACE + "Files.classic_for_label", (
+            "nested labelled execution"), (
+            "both the action trace and sound resolution of each jump")
+    if r.judgment == "ClassicForTrap.Pass":
+        return "iteration-evidence", NAMESPACE + "Files.classic_for_trap", (
+            "abrupt loop control"), (
+            "catch input, test count and the final slots")
+    if r.judgment == "ClassicForDeep.Pass":
+        return "iteration-evidence", NAMESPACE + "Files.classic_for_deep", (
+            "nested loop output"), (
+            "the mode, bound names and exact lines, digits and newlines")
+    if r.judgment == "ClassicForUpdate.Pass":
+        return "iteration-evidence", NAMESPACE + "Files.classic_for_update", (
+            "loop update order"), (
+            "the admissible prelude and assignment history")
+    if r.judgment == "LexicalUpdate.Pass":
+        return "iteration-evidence", NAMESPACE + "Files.lexical_update", (
+            "lexical iterator updates"), (
+            "the head values, lexical effects and completion")
+    if r.judgment == "RegExpItems.Pass":
+        return "iteration-evidence", NAMESPACE + "Files.reg_exp_items", (
+            "capture item observations"), (
+            "the prepared receiver and heap produced by the matching call")
+    if r.judgment == "RegExpDelimiter.Pass":
+        return "iteration-evidence", NAMESPACE + "Files.reg_exp_delimiter", (
+            "literal delimiters"), (
+            "reconstruction of the spelling before the match")
+    if r.judgment == "TypedDefine.Pass":
+        return "iteration-evidence", NAMESPACE + "Files.typed_define", (
+            "typed property definitions"), (
+            "the descriptor area, write effects and resulting observations")
+    if r.judgment == "TypedDefineResize.Pass":
+        return "iteration-evidence", NAMESPACE + "Files.typed_define_resize", (
+            "typed property definitions after resize"), (
+            "the buffer limits and property effects at the relevant view length")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2406,6 +2447,7 @@ def ledgers(rows, definitions):
                        "eval-pattern-locale": "the selected eval environment, string processing or locale method profile",
                        "lexical-typed-entries": "the selected lexical binding, split or typed property execution",
                        "with-lexical-steps": "the projected ordinary environments, schedules or per-index property effects",
+                       "iteration-evidence": "Supply the actual environment, body and continuation of the enclosing program.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2531,7 +2573,8 @@ def verify_tables(ledger, judgments, names):
             and counts["eval-pattern-locale"] == 22
             and counts["lexical-typed-entries"] == 13
             and counts["with-lexical-steps"] == 12
-            and counts[""] == 1494, "program adapters")
+            and counts["iteration-evidence"] == 13
+            and counts[""] == 1481, "program adapters")
     return counts
 
 
