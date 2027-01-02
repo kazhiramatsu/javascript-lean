@@ -27,6 +27,8 @@ import FlowClassRegExpNamedFile
 import FlowClassRegExpItemsFile
 import FlowClassRegExpAttributesFile
 import FlowClassRegExpAbruptFile
+import FlowClassZeroFile
+import FlowClassCountFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

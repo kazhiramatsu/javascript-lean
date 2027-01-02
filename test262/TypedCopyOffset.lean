@@ -15,6 +15,10 @@ theorem evaluated : TypedCopyOffset.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedCopyOffset.Pass strict (script strict raw) :=
   TypedCopyOffset.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedCopyOffsetComposition.Pass strict (script strict raw) :=
+  fun mode => TypedCopyOffsetComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

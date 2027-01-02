@@ -14,6 +14,10 @@ theorem evaluated : CallArguments.check proposal.2 = true := by kernel_rfl
 theorem proved : CallArguments.Pass .sloppy false (script false raw) :=
   CallArguments.pass bind comment lex parse evaluated rfl
 
+theorem composed : CallArgumentsComposition.Pass .sloppy false (script false raw) :=
+  CallArgumentsComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

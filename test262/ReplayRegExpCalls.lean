@@ -22,6 +22,7 @@ import FlowClassRegExpWordIteratorFile
 import FlowClassRegExpWordFallbackFile
 import FlowClassMatchPoisonFile
 import FlowClassMatchSnapshotFile
+import FlowClassMatchLogFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -27,6 +27,9 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "ordinaryResolution", "ordinaryResolutionSloppy", "ordinaryCompute", "ordinaryArguments",
+  "ordinaryArgumentsSloppy", "regExpMatchOrder", "regExpZero", "regExpCount", "regExpSeries",
+  "typedRABBound", "typedRABZero", "typedCopyOffset", "iteratorResizeEdit",
   "ordinaryNew", "ordinaryNewProperty", "ordinaryReturn", "ordinaryReturnSloppy",
   "ordinaryAlias", "ordinaryAliasSloppy", "regExpWordIterator", "regExpWordFallback",
   "regExpMatchPoison", "regExpMatchSnapshot", "typedRABSlice", "typedRABSpecies",

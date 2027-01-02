@@ -1,0 +1,51 @@
+import FlowResizeBoundFile
+import FlowResizeZeroFile
+import FlowTypedCopyOffsetFile
+
+#print axioms JsProof.Test262.ResizeBound.natural_iff
+#print axioms JsProof.Test262.ResizeBound.test_iff
+#print axioms JsProof.Test262.ResizeBound.checked_iff
+#print axioms JsProof.Test262.ResizeBound.applies_iff
+#print axioms JsProof.Test262.ResizeBound.count_iff
+#print axioms JsProof.Test262.ResizeBound.fault
+#print axioms JsProof.Test262.ResizeBound.attempt_iff
+#print axioms JsProof.Test262.ResizeBound.batch_iff
+#print axioms JsProof.Test262.ResizeBound.run_iff
+#print axioms JsProof.Test262.ResizeBound.passed_iff
+#print axioms JsProof.Test262.ResizeBound.pass_iff
+#print axioms JsProof.Test262.ResizeBound.passBoth
+#print axioms JsProof.Test262.ResizeZero.fill_iff
+#print axioms JsProof.Test262.ResizeZero.written_iff
+#print axioms JsProof.Test262.ResizeZero.instance_eq
+#print axioms JsProof.Test262.ResizeZero.instance_iff
+#print axioms JsProof.Test262.ResizeZero.applied_iff
+#print axioms JsProof.Test262.ResizeZero.no_transfer_iff
+#print axioms JsProof.Test262.ResizeZero.allocated_iff
+#print axioms JsProof.Test262.ResizeZero.equal_iff
+#print axioms JsProof.Test262.ResizeZero.invoked_iff
+#print axioms JsProof.Test262.ResizeZero.liftCall
+#print axioms JsProof.Test262.ResizeZero.step_iff
+#print axioms JsProof.Test262.ResizeZero.walk_iff
+#print axioms JsProof.Test262.ResizeZero.issued
+#print axioms JsProof.Test262.ResizeZero.history
+#print axioms JsProof.Test262.ResizeZero.finish
+#print axioms JsProof.Test262.ResizeZero.final_state
+#print axioms JsProof.Test262.ResizeZero.auto_iff
+#print axioms JsProof.Test262.ResizeZero.loop_iff
+#print axioms JsProof.Test262.ResizeZero.roster
+#print axioms JsProof.Test262.ResizeZero.passed_iff
+#print axioms JsProof.Test262.ResizeZero.pass_iff
+#print axioms JsProof.Test262.ResizeZero.passBoth
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.view_iff
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.created_iff
+#print axioms JsProof.Test262.ResizeRanges.both_iff
+#print axioms JsProof.Test262.ResizeRanges.Both.changed
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.shifted
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.leading
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.observed_iff
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.resolved_iff
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.executed_iff
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.selected_iff
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.checked_iff
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.pass_iff
+#print axioms JsProof.Test262.TypedCopyOffsetComposition.passBoth
