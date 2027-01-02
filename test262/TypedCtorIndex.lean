@@ -15,6 +15,10 @@ theorem evaluated : TypedCtorIndex.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedCtorIndex.Pass strict (script strict raw) :=
   TypedCtorIndex.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedCtorIndexComposition.Pass strict (script strict raw) :=
+  fun mode => TypedCtorIndexComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

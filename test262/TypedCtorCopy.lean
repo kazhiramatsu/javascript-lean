@@ -15,6 +15,10 @@ theorem evaluated : TypedCtorCopy.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedCtorCopy.Pass strict (script strict raw) :=
   TypedCtorCopy.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedCtorCopyComposition.Pass strict (script strict raw) :=
+  fun mode => TypedCtorCopyComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

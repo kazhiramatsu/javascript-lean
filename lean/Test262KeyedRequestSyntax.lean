@@ -1,6 +1,6 @@
 import Test262KeyedInsert
 import Test262RealmNames
-import Test262CompoundNumbers
+import NumberArithmetic
 
 /-!
 Source terms for ECMA-262 2026 Map and WeakMap insertion methods.

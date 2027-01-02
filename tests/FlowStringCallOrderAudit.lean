@@ -1,0 +1,53 @@
+import FlowClassStringChainFile
+import FlowClassRegExpLiteralFile
+import FlowClassRegExpCursorFile
+
+#print axioms JsProof.Test262.StringCalls.CallFlow.fetch_effect
+#print axioms JsProof.Test262.StringCalls.CallFlow.lookup_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.transfer_effect
+#print axioms JsProof.Test262.StringCalls.CallFlow.borrow_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.models
+#print axioms JsProof.Test262.StringCalls.CallFlow.room_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.arguments_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.link_effect
+#print axioms JsProof.Test262.StringCalls.CallFlow.applied_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.link_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.links_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.links_append
+#print axioms JsProof.Test262.StringCalls.CallFlow.chain_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.concat_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.test_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.checkObservation_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.command_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.append
+#print axioms JsProof.Test262.StringCalls.CallFlow.trace_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.complete_iff
+#print axioms JsProof.Test262.StringCalls.CallFlow.pass_iff
+#print axioms JsProof.Flow.PatternProtocol.accept_iff
+#print axioms JsProof.Flow.PatternProtocol.dispatch_iff
+#print axioms JsProof.Flow.PatternProtocol.run_iff
+#print axioms JsProof.Flow.PatternProtocol.executes
+#print axioms JsProof.Flow.PatternProtocol.test_iff
+#print axioms JsProof.Flow.PatternProtocol.bySlot_iff
+#print axioms JsProof.Flow.PatternProtocol.invoke_iff
+#print axioms JsProof.Flow.PatternProtocol.installed
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.body_iff
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.member_effect
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.member_iff
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.fresh
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.launched
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.literal
+#print axioms JsProof.Test262.RegExpLiteral.LiteralFlow.readResult_iff
+#print axioms JsProof.Test262.RegExpLiteral.LiteralFlow.complete_iff
+#print axioms JsProof.Test262.RegExpLiteral.LiteralFlow.pass_iff
+#print axioms JsProof.Test262.StringFlags.FlagFlow.response_effect
+#print axioms JsProof.Test262.StringFlags.FlagFlow.handles
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.record_effect
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.protect_effect
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.locked_iff
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.setup_iff
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.examine_effect
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.observed_iff
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.line_iff
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.complete_iff
+#print axioms JsProof.Test262.RegExpCursor.CursorFlow.pass_iff

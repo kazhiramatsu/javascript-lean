@@ -80,7 +80,7 @@ def changed (s : State) (w : Write) (e : End) : Option Response := do
 
 def countThrow (s : State) (x : String) (delta : Number) : Option Response := do
   let .primitive (.number n) ← ObjectBox.lookup s.data.heap x | none
-  let result ← Compound.ArithmeticNumber.sum n delta
+  let result ← Compound.BinaryArithmetic.sum n delta
   return raise (← update s x (.primitive (.number result)))
 
 def probe (s : State) (self : V) (args : List V) (a count : Datum) (value : Leaf) :

@@ -38,7 +38,7 @@ theorem mutates_before_throw {value : V} (ok : mutate s w = some (.normal value,
 
 theorem counter (ok : countThrow s x d = some (r,t)) :
     ∃ n a u, ObjectBox.lookup s.data.heap x = some (.primitive (.number n)) ∧
-      Compound.ArithmeticNumber.sum n d = some a ∧ update s x (.primitive (.number a)) = some u ∧
+      Compound.BinaryArithmetic.sum n d = some a ∧ update s x (.primitive (.number a)) = some u ∧
       raise u = (r,t) := by
   obtain ⟨v,read,more⟩ := unpack ok
   cases v <;> try cases more

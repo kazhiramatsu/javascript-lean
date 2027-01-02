@@ -13,6 +13,7 @@ import Test262RegExpPairEdition
 import FlowClassRegExpContextFile
 import FlowClassRegExpModeErrorFile
 import FlowClassRegExpInvalidFile
+import FlowClassRegExpLiteralFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
