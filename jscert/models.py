@@ -962,7 +962,47 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelAtomicRetryIdle",
          "JModelAtomicRetryPair",
          "JModelAtomicRetryProgress",
-         "JModelAtomicRetryFile")
+         "JModelAtomicRetryFile",
+         "JModelRealmTarget",
+         "JModelRealmCompare",
+         "JModelEventSeries",
+         "JModelRealmRun",
+         "JModelRealmHistory",
+         "JModelRealmFile",
+         "JModelIteratorSuspendClose",
+         "JModelIteratorSuspendResult",
+         "JModelIteratorSuspendResume",
+         "JModelIteratorLazyRecord",
+         "JModelIteratorLazyCallback",
+         "JModelIteratorLazyStep",
+         "JModelIteratorLazyDrive",
+         "JModelIteratorFrameReturn",
+         "JModelIteratorActionsRequest",
+         "JModelIteratorActionsEager",
+         "JModelIteratorActionsFilter",
+         "JModelIteratorActionsObserve",
+         "JModelIteratorActionsLoad",
+         "JModelIteratorActionsReduce",
+         "JModelIteratorActionsFile",
+         "JModelIteratorLimitEnter",
+         "JModelIteratorLimitCheck",
+         "JModelIteratorLimitClass",
+         "JModelIteratorLimitWatch",
+         "JModelIteratorLimitFile",
+         "JModelIteratorInnerOpen",
+         "JModelIteratorInnerLayer",
+         "JModelIteratorInnerFile",
+         "JModelImmutableAtomicGate",
+         "JModelImmutableAtomicFile",
+         "JModelImmutableMachine",
+         "JModelImmutableBrand",
+         "JModelImmutableBrandFile",
+         "JModelImmutableSurfaceProbe",
+         "JModelImmutableSurfaceMethod",
+         "JModelImmutableSurfaceFile",
+         "JModelImmutableTransfer",
+         "JModelImmutableProtectStep",
+         "JModelImmutableProtectFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2123,6 +2163,38 @@ def mapped(r):
         return "atomic-retry", NAMESPACE + "AtomicRetryFile.file", (
             "source-bound workers, all finite notify schedules and their actual wake queues, interleaved byte records and exact count and report consumption"), (
             "idle or two-worker clients, completion on fair progress only, no deadline guarantee")
+    if r.judgment == "ProtoRealm.Pass":
+        return "realm-target", NAMESPACE + "RealmConstructor.file", (
+            "Parse the realm script, run the newTarget descriptor operations and attribute each parent to an ordered construction event."), (
+            "One fresh realm with the supported actor, argument and observation forms.")
+    if r.judgment == "IteratorCounter.Pass":
+        return "iterator-cursors", NAMESPACE + "IteratorActions.file", (
+            "Filter, forEach and reduce with captured callback, mutable counters, ordered visits, final array, accumulator and terminal next checks."), (
+            "Helper flag must equal the parsed program selection. Bounded VM execution from IteratorFrom.initial returns the exact complete heap.")
+    if r.judgment == "IteratorLimit.Pass":
+        return "iterator-cursors", NAMESPACE + "IteratorLimits.file", (
+            "Guard conversion, one or two helper allocations, resume, drop/take blocks and class trials with separate getter logs and an unchanged method identity."), (
+            "Both harnesses carry their parsed selection. The fixed-edition guard and original conversion actions run from IteratorLimit.initial.")
+    if r.judgment == "IteratorInner.Pass":
+        return "iterator-inner", NAMESPACE + "IteratorFlat.file", (
+            "Allocate mapper and sentinel objects in order, then compare the flattened result and reread the source array or observe the specific TypeError from next."), (
+            "The repeated, identity and fallback programs start at IteratorFrom.initial. Each fallback uses its predecessor heap.")
+    if r.judgment == "TypedImmutableAtomic.Pass":
+        return "atomic-immutable", NAMESPACE + "ImmutableAtomicFile.file", (
+            "typed view transfer, validation on each enrolled constructor, blocked writes before every continuation, index and count logs then a zero notify receipt"), (
+            "immutable transfer proposal on private eight-element views, selected helper roster and feature settings")
+    if r.judgment == "BufferBrand.Verified":
+        return "immutable-surface", NAMESPACE + "ImmutableBrandFile.file", (
+            "method extraction, ordered receiver and argument records and brand denial before arbitrary conversion programs with unchanged state"), (
+            "immutable ArrayBuffer proposal, getter and method receiver families and exact helper selection")
+    if r.judgment == "BufferSurface.Verified":
+        return "immutable-surface", NAMESPACE + "ImmutableSurfaceFile.file", (
+            "accessor and method probes with actual lookup, reversible writes, deletion and retained heaps, fresh constructor target refusal and raised error"), (
+            "immutable ArrayBuffer proposal, descriptor helper separately from constructor helper")
+    if r.judgment == "BufferProtect.Verified":
+        return "immutable-protect", NAMESPACE + "ImmutableProtectFile.file", (
+            "stateful length conversion on the transfer source before commit, detached and frozen reads, resize denial and error transcripts under reentrant detachment"), (
+            "immutable proposal, bounded lengths, fixed resize rejection, separate underlying buffers in the three reentry checks")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5462,6 +5534,12 @@ def ledgers(rows, definitions):
                        "atomic-capability": "the stability profile and optional hardware callback remain explicit. Neither timing nor host availability is inferred.",
                        "iterator-origins": "primitive, boxed String and projected regular expression iterators. Retains the helper heap and realm slots. No arbitrary generator body or cross-realm installation.",
                        "atomic-retry": "the host supplies a working wait primitive and scheduling. Successful finite executions and possible extensions do not imply fair progress.",
+                       "realm-target": "arbitrary prototype traps, constructor bodies and host realms",
+                       "iterator-cursors": "covers bounded eager and lazy helper demands, the registered observer actions and the fixed limit edition. The script-specific hooks are supplied as in the Test262 realms. No result is inferred after budget exhaustion.",
+                       "iterator-inner": "single-level flatMap for the supplied sentinels, generator, mapper, fallback and literal forms, using the registered hooks. No unbounded iterator claim.",
+                       "atomic-immutable": "immutable buffers are a proposal. This evidence is for the modeled private transfer and its helper selection, with no worker or engine availability claim.",
+                       "immutable-surface": "only the supported helper and intrinsic shapes are represented. Host support for the immutable proposal remains separate.",
+                       "immutable-protect": "only the registered transfer and resize requests are represented. The host supplies the detachment facility. A successful transfer needs an available destination.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5713,7 +5791,13 @@ def verify_tables(ledger, judgments, names):
             and counts["atomic-capability"] == 5
             and counts["iterator-origins"] == 3
             and counts["atomic-retry"] == 1
-            and counts[""] == 806, "program adapters")
+            and counts["realm-target"] == 1
+            and counts["iterator-cursors"] == 4
+            and counts["iterator-inner"] == 1
+            and counts["atomic-immutable"] == 1
+            and counts["immutable-surface"] == 4
+            and counts["immutable-protect"] == 3
+            and counts[""] == 792, "program adapters")
     return counts
 
 
