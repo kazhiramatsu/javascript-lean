@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,140 local projections, 1,089 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,184 local projections, 1,045 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -241,7 +241,7 @@ are byte-identical in both trees. The audit checks every remaining
 private dependency against the pinned tree and rejects unreviewed
 changes. Each profile still has its own property hook assumptions.
 
-The 1,140 registry projections include 19 isolated parse violations and 1,121
+The 1,184 registry projections include 19 isolated parse violations and 1,165
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -293,6 +293,25 @@ are outside those four profiles.
 [resource cleanup](JModelModuleResource.lean) and the error class visible
 across a ShadowRealm boundary. The cleanup count is a property of hook
 traces. Entering a scope alone does not determine it.
+
+[Statement execution](JModelCommands.lean) uses one Flow action per command.
+A proof of the one-step correspondence gives a VM trace equivalent to the
+relational path, a split at any statement, and a unique continuation state.
+A failed step rules out every suffix. [File execution](JModelCommandFile.lean)
+reads the body, computes the entry state and returns the same AST in the final
+world. [Inheritance](JModelHeritageScript.lean) preserves the constructor's
+fresh object, prototype paths, and the effects preceding a throw.
+[Iterator commands](JModelIteratorPlanScript.lean),
+[stream comparisons](JModelIteratorStreamScript.lean) and
+[descriptor checks](JModelDescriptorScript.lean) use the same rule.
+
+[Async name resolution](JModelAsyncNameOrder.lean) fixes the FIFO job order
+and settled result. The driver for async function and generator clients
+keeps the caller while performing the launch, handler and terminal steps.
+[Array methods](JModelArrayMethods.lean) retain callback order and the
+precise failing access. [Searches](JModelArraySearchWalk.lean) include every
+miss before a hit or early exit. [Module payloads](JModelModulePayload.lean)
+and source imports retain the import phase, realm and concrete observations.
 
 [Property and bound-function adapters](JModelProperties.lean) cover three
 descriptor tables, two descriptor-script registrations and seven bound

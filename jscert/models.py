@@ -166,7 +166,49 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelModuleResourceQueue",
          "JModelModuleResourceScope",
          "JModelModuleResourceHooks",
-         "JModelModuleResource")
+         "JModelModuleResource",
+         "JModelAsyncFifo",
+         "JModelAsyncNameJobs",
+         "JModelAsyncNameCall",
+         "JModelAsyncNameStart",
+         "JModelAsyncNameFile",
+         "JModelAsyncNameOrder",
+         "JModelAsyncDriver",
+         "JModelAsyncArgumentWrites",
+         "JModelAsyncActivation",
+         "JModelAsyncActivationFile",
+         "JModelAsyncForAwait",
+         "JModelAsyncYield",
+         "JModelAsyncYieldIdentifier",
+         "JModelCallbackGap",
+         "JModelCallbackBarrier",
+         "JModelCallbackThis",
+         "JModelCallbackPrepare",
+         "JModelCallbackBrands",
+         "JModelArrayMethods",
+         "JModelCallbackEdgeEdit",
+         "JModelCallbackEdge",
+         "JModelModuleLocalStep",
+         "JModelModuleLocal",
+         "JModelModuleSourceSlot",
+         "JModelModuleSourceRealm",
+         "JModelModuleSourceExport",
+         "JModelModulePayloadRead",
+         "JModelModulePayload",
+         "JModelArraySearchWalk",
+         "JModelArraySearchTrace",
+         "JModelArraySearchInputs",
+         "JModelArraySearchOffset",
+         "JModelArraySearchBarrier",
+         "JModelArraySearchReads",
+         "JModelArraySearchIncludes",
+         "JModelArraySearchAt",
+         "JModelCommands",
+         "JModelCommandFile",
+         "JModelHeritageScript",
+         "JModelIteratorPlanScript",
+         "JModelIteratorStreamScript",
+         "JModelDescriptorScript")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -491,6 +533,122 @@ def mapped(r):
         return "module-clients", NAMESPACE + "ResourceFiles.file", (
             "binding restoration, disposer selection, method resumes, exported live cells and exactly one hook on either path"), (
             "standalone scope or local or imported hook, explicit resource management grammar and primitive await operands")
+    if r.judgment == "AsyncNamedScope.Pass":
+        return "async-name-cell", NAMESPACE + "AsyncName.file", (
+            "lexical assignment report, synchronous check or full FIFO history through helper settlement and final events"), (
+            "checked Script mode, direct eval permission, fixed async harness and native promises with pristine prototypes")
+    if r.judgment == "AsyncActivation.Pass":
+        return "async-client-driver", NAMESPACE + "Activation.file", (
+            "call prefix, mapped argument writes or receiver and initializer checks, returned promise and exact callback history"), (
+            "checked profile and strictness, pristine promise instances and the single-formal frame grammar")
+    if r.judgment == "AsyncHead.Pass":
+        return "async-client-driver", NAMESPACE + "ForAwaitClients.head", (
+            "ordered loop head writes, final slot, reaction schedule, terminal notification and minimum budget"), (
+            "parser-established safe values, prescribed iterator and completion helper")
+    if r.judgment == "AsyncNull.Pass":
+        return "async-client-driver", NAMESPACE + "ForAwaitClients.absent", (
+            "return getter count, absent method, break after one iteration, call arguments and both FIFO jobs"), (
+            "safe inputs from the reader and the registered asyncTest helper")
+    if r.judgment == "AsyncYieldTicks.Pass":
+        return "async-client-driver", NAMESPACE + "YieldClients.ticks", (
+            "reaction tags, tick labels, terminal data and exact minimum budget"), (
+            "registered generator timing client and fresh native task store")
+    if r.judgment == "AsyncYieldMethod.Pass":
+        return "async-client-driver", NAMESPACE + "YieldClients.method", (
+            "method getter observations, job history, end state and minimum budget"), (
+            "registered method and symbol descriptor grammar on pristine prototypes")
+    if r.judgment == "AsyncYieldFlow.Pass":
+        return "async-client-driver", NAMESPACE + "YieldClients.requests", (
+            "exact queue length and order, delivered and observed replies, suspension flag and completion signal"), (
+            "constructor helper selection and the registered request and client forms")
+    if r.judgment == "AsyncYieldIdentifier.Pass":
+        return "async-client-driver", NAMESPACE + "YieldName.file", (
+            "direct requests or asynchronous launch and FIFO, exact call count, cursor, emitted replies and observations"), (
+            "sloppy Script mode, nested ordinary bindings and the checked synchronous or async client")
+    if r.judgment == "ArraySparse.Pass":
+        return "callback-visits", NAMESPACE + "CallbackGap.Sparse.file", (
+            "complete event history, exact work threshold and final sparse-array observations"), (
+            "prepared sparse input and available callback method")
+    if r.judgment == "ArrayInherited.Pass":
+        return "callback-visits", NAMESPACE + "CallbackGap.Inherited.file", (
+            "live indexed value, actual argument order, original receiver and return heap at each call"), (
+            "resolved method and supported direct or inherited setup")
+    if r.judgment == "ArrayBarrier.Pass":
+        return "callback-visits", NAMESPACE + "CallbackBarrier.file", (
+            "shared initial heap, strict failure at the last probe and partial length effects"), (
+            "sloppy script and paired strict control with the fixed accessor")
+    if r.judgment == "ArrayThis.Pass":
+        return "callback-visits", NAMESPACE + "CallbackThis.file", (
+            "single dispatch at its actual heap, receiver binding and post-call observation in each admitted mode"), (
+            "parsed callback form, matching mode and available method")
+    if r.judgment == "ArrayPrepare.Pass":
+        return "callback-visits", NAMESPACE + "CallbackPrepare.file", (
+            "callee resolution before the argument error or bounded execution with no visits on an invalid callback"), (
+            "profile realm, registered receiver setup and eight-probe limit for ordinary calls")
+    if r.judgment == "ArrayBrands.Pass":
+        return "callback-visits", NAMESPACE + "CallbackBrands.file", (
+            "ordered brand or digit probes, indexed arguments and exact heap transfer between calls"), (
+            "supported branded receivers, tag lookup or single ASCII digit and captured numeric length")
+    if r.judgment == "ArrayEdge.Pass":
+        return "callback-visits", NAMESPACE + "CallbackEdge.file", (
+            "fresh pair pushed before the final throw or range and edit schedules retaining committed writes"), (
+            "matching helper, supported edge operations and bounded work")
+    if r.judgment == "ModuleLocal.Pass":
+        return "module-data", NAMESPACE + "ModuleLocals.file", (
+            "declaration reservation, ordered assignments and identity checks with preservation of the global target"), (
+            "module header grammar without an inserted directive, supported local declarations and exports")
+    if r.judgment == "ModuleSourceRealm.Pass":
+        return "module-data", NAMESPACE + "SourceRealm.file", (
+            "host hook lookup, descriptor probes with deletion and restoration, or an abstract constructor throwing for all targets and arguments"), (
+            "one original module, matching helper set and a pristine realm")
+    if r.judgment == "ModuleSourceBinding.Pass":
+        return "module-data", NAMESPACE + "SourceExport.file", (
+            "single or double forwarders, unique resolution, import cell initialization and namespace reads preserving source identity"), (
+            "supplied file order, closed graph and a host source object at the reserved name")
+    if r.judgment == "ModulePayload.Pass":
+        return "module-data", NAMESPACE + "Payload.file", (
+            "typed data import with distinct module identities, decoded text or ordered resize and transfer rejection on immutable bytes"), (
+            "exact source and payload files, reserved synthetic owner and complete checks for the selected kind")
+    if r.judgment == "ArrayHost.Pass":
+        return "search-walk", NAMESPACE + "SearchInputs.Hosted.file", (
+            "member needle read before the ordered search, heap transfer and selected comparison"), (
+            "resolved direct or borrowed method and supported ordinary sparse receiver")
+    if r.judgment == "ArrayNeedle.Pass":
+        return "search-walk", NAMESPACE + "SearchInputs.Identity.file", (
+            "operand resolution, search trail and result observation including the sign of index zero"), (
+            "initialized locals, available method and successful sparse plan")
+    if r.judgment == "ArrayOffset.Pass":
+        return "search-walk", NAMESPACE + "SearchOffset.file", (
+            "length coercion before offset selection, indexed probes, saved writes and final flags"), (
+            "supported argument and receiver alternatives with successful sparse search")
+    if r.judgment == "ArrayProbes.Pass":
+        return "search-walk", NAMESPACE + "SearchBarrier.file", (
+            "paired search prefixes, normal match and strict trigger with their partial length effects"), (
+            "fixed accessor setup and the sloppy script with a strict control")
+    if r.judgment == "ArrayIncludes.Pass":
+        return "search-walk", NAMESPACE + "SearchIncludes.file", (
+            "length and indexed Gets, trap pushes and target checks or fresh getter effects"), (
+            "matching helper and supported nullish, proxy or getter trials within the key limit")
+    if r.judgment == "ArrayAt.Pass":
+        return "search-walk", NAMESPACE + "SearchAt.file", (
+            "captured length, separate numeric conversions, relative lookup and callback count"), (
+            "script setup, literal array size bound and admitted offset forms")
+    if r.judgment == "Heritage.Pass":
+        return "statement-clients", NAMESPACE + "HeritageScript.file", (
+            "constructor allocation and reachability, instanceof, caught exceptions and the next world"), (
+            "parsed builtin parent, assertion requirement and supported construction language")
+    if r.judgment == "IteratorPlan.Pass":
+        return "statement-clients", NAMESPACE + "IteratorPlanScript.file", (
+            "iterator setup, user counters, observed results and errors in program order"), (
+            "registered command grammar with a parsed observation and the initial iterator realm")
+    if r.judgment == "IteratorStream.Pass":
+        return "statement-clients", NAMESPACE + "IteratorStreamScript.file", (
+            "per-mode initialization, assignments, callback comparisons and final store"), (
+            "registered helper choice, command vocabulary and synchronous stream semantics")
+    if r.judgment == "DescriptorView.Pass":
+        return "statement-clients", NAMESPACE + "DescriptorScript.file", (
+            "all statement stores, caught TypeError with mutation and the subsequent descriptor probes"), (
+            "required script mode, isolated descriptor scope and helper availability")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -3732,6 +3890,12 @@ def ledgers(rows, definitions):
                        "callback-traces": "arbitrary callback bodies and receiver setup beyond the registered array profiles",
                        "generator-capture": "other binding layouts, closures with arbitrary effects and generator requests after the initial resume",
                        "module-clients": "general disposal effects and callable trap or realm transfers beyond the admitted module clients",
+                       "async-name-cell": "other captured environments and eval programs, thenable assimilation and host jobs outside the registered clients",
+                       "async-client-driver": "arbitrary closure bodies and parameter lists, external thenables and jobs outside the supported client and reaction grammars",
+                       "callback-visits": "other sparse loop algorithms, callback grammars and general effectful receivers",
+                       "module-data": "other import types, noncanonical source objects and unrestricted host module namespaces",
+                       "search-walk": "general search receivers and argument evaluation outside the registered forms",
+                       "statement-clients": "unsupported statement forms and calls into external JavaScript beyond each profile's entry realm",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3885,7 +4049,13 @@ def verify_tables(ledger, judgments, names):
             and counts["callback-traces"] == 8
             and counts["generator-capture"] == 4
             and counts["module-clients"] == 5
-            and counts[""] == 1089, "program adapters")
+            and counts["async-name-cell"] == 4
+            and counts["async-client-driver"] == 12
+            and counts["callback-visits"] == 9
+            and counts["module-data"] == 6
+            and counts["search-walk"] == 7
+            and counts["statement-clients"] == 6
+            and counts[""] == 1045, "program adapters")
     return counts
 
 
