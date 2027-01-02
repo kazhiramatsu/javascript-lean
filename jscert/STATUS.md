@@ -773,6 +773,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Cross-realm eval and regular expression traces](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53267934574) | `05ae0101` | 45 files and 87 mode observations agreed. The known eval spread case is tracked separately in both modes. |
 | [Block transfers, regular expression guards and buffer histories](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53266158902) | `af87146b` | 92 files and 184 mode observations agreed. Four expected block diagnostics were checked separately. |
 | [Split resize preludes](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53266214825) | `3703e03b` | 120 files and 240 mode observations passed in the five isolated families, including the six iterator cases that exceeded the memory limit on the preceding full run. |
 | [JSCert replay on main](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53263683968) | `7504e13b` | Rules, program dependencies and their combined audit passed, including all 34 reviewed repairs and 914 registered projections. |

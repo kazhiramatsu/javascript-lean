@@ -267,10 +267,32 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **34,514 files** (66,886 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **34,559 files** (66,973 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `blockAbrupt` | 2 | 4 |
+| `blockKeys` | 3 | 6 |
+| `evalSpread` | 0 | 0 |
+| `evalArguments` | 6 | 12 |
+| `evalOtherRealm` | 1 | 2 |
+| `evalSpacing` | 2 | 4 |
+| `evalBuiltin` | 5 | 10 |
+| `evalBuiltinPrivate` | 1 | 2 |
+| `evalBuiltinProperty` | 1 | 2 |
+| `evalForeignSloppy` | 1 | 1 |
+| `evalInheritedSloppy` | 1 | 1 |
+| `evalInheritedStrict` | 1 | 1 |
+| `regExpMatchIterator` | 5 | 10 |
+| `regExpExecError` | 5 | 10 |
+| `regExpExecArguments` | 1 | 2 |
+| `regExpExecReuse` | 1 | 2 |
+| `typedRABBackward` | 1 | 2 |
+| `typedRABRestored` | 2 | 4 |
+| `typedRABPrototype` | 1 | 2 |
+| `typedRABExhausted` | 2 | 4 |
+| `typedRABSpan` | 2 | 4 |
+| `typedRABOffset` | 1 | 2 |
 | `jumpGroup` | 2 | 4 |
 | `blockBindings` | 17 | 34 |
 | `blockLeave` | 14 | 28 |

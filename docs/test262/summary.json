@@ -3,9 +3,97 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34514,
-    "variants": 66886,
+    "files": 34559,
+    "variants": 66973,
     "profiles": {
+      "blockAbrupt": {
+        "files": 2,
+        "variants": 4
+      },
+      "blockKeys": {
+        "files": 3,
+        "variants": 6
+      },
+      "evalSpread": {
+        "files": 0,
+        "variants": 0
+      },
+      "evalArguments": {
+        "files": 6,
+        "variants": 12
+      },
+      "evalOtherRealm": {
+        "files": 1,
+        "variants": 2
+      },
+      "evalSpacing": {
+        "files": 2,
+        "variants": 4
+      },
+      "evalBuiltin": {
+        "files": 5,
+        "variants": 10
+      },
+      "evalBuiltinPrivate": {
+        "files": 1,
+        "variants": 2
+      },
+      "evalBuiltinProperty": {
+        "files": 1,
+        "variants": 2
+      },
+      "evalForeignSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "evalInheritedSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "evalInheritedStrict": {
+        "files": 1,
+        "variants": 1
+      },
+      "regExpMatchIterator": {
+        "files": 5,
+        "variants": 10
+      },
+      "regExpExecError": {
+        "files": 5,
+        "variants": 10
+      },
+      "regExpExecArguments": {
+        "files": 1,
+        "variants": 2
+      },
+      "regExpExecReuse": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedRABBackward": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedRABRestored": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABPrototype": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedRABExhausted": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABSpan": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABOffset": {
+        "files": 1,
+        "variants": 2
+      },
       "jumpGroup": {
         "files": 2,
         "variants": 4
