@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,529 local projections, 700 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,554 local projections, 675 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -241,12 +241,12 @@ pinned numeric implementation. The pinned machine also uses its original
 diagnostics, which are outside the frozen claims. Both the [machine
 build](source_for_flow.py) and the [program build](flow_audit.py)
 check the two reviewed syntax digests and reject any direct import
-outside the [reviewed interfaces](build.py). All 28 interface sources
+outside the [reviewed interfaces](build.py). All 29 interface sources
 are byte-identical in both trees. The audit checks every remaining
 private dependency against the pinned tree and rejects unreviewed
 changes. Each profile still has its own property hook assumptions.
 
-The 1,529 registry projections include 19 isolated parse violations and 1,510
+The 1,554 registry projections include 19 isolated parse violations and 1,535
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -505,6 +505,20 @@ The pinned [iterator consumer relation](../lean/Test262IteratorConsumerSource.le
 [Unicode bindings](JModelUnicodeFile.lean) check the exact source spelling before parsing, instantiate all declarations, then execute the body in every admissible environment. [HTML string methods](JModelHtmlFile.lean) trace receiver and argument conversions up to the first exception. [Constant descriptors](JModelConstantFile.lean) execute the write trial, readback and deletion on arbitrary matching heaps. [Proxy key enumeration](JModelProxyNamesFile.lean) and [forwarded calls](JModelProxyActiveFile.lean) retain the receiver and the argument arrays. The iterator adapter, live replacement and borrowed-method projections require separate checker replays to constrain property access. The live case distinguishes the saved next method from the return method read at close. For-in plans retain the cursor, binding creation, updates and exit values. Template substitutions use the checked sum and quotient interfaces for increments and division in the source evaluator.
 
 The [forwarded receiver](JModelReceiverFile.lean) replay shares a parsed call and a final heap between the pinned evaluator and a plan that always allocates a surrounding constructor result. [An overlapping subject and constructor](JModelReceiverSetup.lean) can lose the outer binding in the historical setup. The replay proves that the two setup cases are disjoint on the actual inputs. The [proxy delegate](JModelProxyDelegateFile.lean) uses a separate check of the inherited isBar getter on the second constructed object, including the branches where the pinned evaluator returns after reading the field. A [local counterexample](JModelProxyDelegateSeparation.lean) shows why the lookup cannot be inferred from an arbitrary heap. Neither counterexample establishes a failing corpus file. [Revocation](JModelProxyRevokeFile.lean) and [prototype walks](JModelProxyLineageFile.lean) preserve their individual observable transitions. The [iterator throw](JModelIteratorThrownFile.lean) replay fixes the helper allocation before tracing the callback and cleanup. Tagged templates cover caching by site and realm, receiver binding, and writes to the frozen arrays in both modes.
+
+[Data properties](JModelDataSlotTemporal.lean) and
+[accessor descriptors](JModelAccessorEdgeFile.lean) use the heap left by
+the preceding operation. [Intl getters](JModelIntlGetterFile.lean)
+distinguish a global var, a lexical const and an absent descriptor.
+[Invalid receivers](JModelIntlBrandFile.lean) must reach the brand
+check after reading the callee and evaluating its arguments. The
+for-of variant has a single final iterator step.
+[Proxy key order](JModelProxyKeyReplay.lean) and
+[iterator traps](JModelIteratorTrapFile.lean) preserve observable order.
+[Tagged templates](JModelTemplateTailFile.lean) include tail transfers.
+[JSON revivers](JModelJSONReviverFile.lean) pass each intermediate heap
+to the next visit. [Source context](JModelJSONSourceRun.lean) is tied
+to the captured parse tree.
 
 [Property and bound-function adapters](JModelProperties.lean) cover three
 descriptor tables, two descriptor-script registrations and seven bound

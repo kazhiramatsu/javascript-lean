@@ -1387,7 +1387,78 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelTemplateTagApply",
          "JModelTemplateTagReceiver",
          "JModelTemplateTagFile",
-         "JModelTemplateFrozenFile")
+         "JModelTemplateFrozenFile",
+         "JModelDataSlotProbe",
+         "JModelDataSlotIntl",
+         "JModelDataSlotTemporal",
+         "JModelIntlGetterBinding",
+         "JModelIntlGetterProbe",
+         "JModelIntlGetterFile",
+         "JModelIntlBrandReads",
+         "JModelIntlBrandCall",
+         "JModelIntlBrandLoop",
+         "JModelIntlBrandResolve",
+         "JModelIntlBrandFile",
+         "JModelProxyKeyOrdinary",
+         "JModelProxyKeyGate",
+         "JModelProxyKeyMethods",
+         "JModelProxyKeyLog",
+         "JModelProxyKeyHandler",
+         "JModelProxyKeySetup",
+         "JModelProxyKeyMissing",
+         "JModelProxyKeyCollect",
+         "JModelProxyKeyVisit",
+         "JModelProxyKeyOperation",
+         "JModelProxyKeyFile",
+         "JModelProxyKeyReplay",
+         "JModelIteratorLogAppend",
+         "JModelIteratorLogArray",
+         "JModelIteratorLogRecord",
+         "JModelIteratorProxyGuard",
+         "JModelIteratorProxyValidation",
+         "JModelIteratorTrapRead",
+         "JModelIteratorTrapRealm",
+         "JModelIteratorTrapFactory",
+         "JModelIteratorTrapCapture",
+         "JModelIteratorTrapSelected",
+         "JModelIteratorTrapReflect",
+         "JModelIteratorTrapOccurrence",
+         "JModelIteratorTrapInvocation",
+         "JModelIteratorTrapOrder",
+         "JModelIteratorTrapPlan",
+         "JModelIteratorTrapFile",
+         "JModelTemplateStream",
+         "JModelTemplateConstruct",
+         "JModelTemplateStreamFile",
+         "JModelTemplateTailStack",
+         "JModelTemplateTailPath",
+         "JModelTemplateTailFile",
+         "JModelJSONShift",
+         "JModelJSONParsed",
+         "JModelJSONCall",
+         "JModelJSONDirectFile",
+         "JModelJSONControlFile",
+         "JModelJSONMemberFile",
+         "JModelJSONCoercionFile",
+         "JModelJSONEffect",
+         "JModelJSONChildren",
+         "JModelJSONRevive",
+         "JModelJSONReadRun",
+         "JModelJSONReviverFile",
+         "JModelJSONHookFile",
+         "JModelJSONPrototypeFile",
+         "JModelJSONSeries",
+         "JModelJSONVisibilityFile",
+         "JModelAccessorEdgeCapture",
+         "JModelAccessorEdgeProbe",
+         "JModelAccessorEdgeGetter",
+         "JModelAccessorEdgeInspect",
+         "JModelAccessorEdgeFile",
+         "JModelJSONSourceRun",
+         "JModelJSONSourceScalarFile",
+         "JModelJSONSourceContainerFile",
+         "JModelJSONForwardAppendFile",
+         "JModelJSONForwardReplaceFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2844,6 +2915,102 @@ def mapped(r):
         return "template-call", NAMESPACE + "TemplateFrozenFile.file", (
             "registry allocation, lookup of raw and ordered descriptor probes or rejected extensions"), (
             "the selected mode and the actual pair of frozen arrays")
+    if r.judgment == "IntlSurface.Pass":
+        return "intrinsic-slot", NAMESPACE + "SlotTest.International.file", (
+            "Resolve the Intl path and probe the own descriptor in the resulting heap."), (
+            "the registered Intl data property tables and deletion checks")
+    if r.judgment == "TemporalSurface.Pass":
+        return "intrinsic-slot", NAMESPACE + "SlotTest.Temporal.file", (
+            "Read Temporal values along the selected path and verify the descriptor."), (
+            "the registered Temporal surfaces and frozen values")
+    if r.judgment == "IntlGetter.Pass":
+        return "intl-getter", NAMESPACE + "GetterMetadata.file", (
+            "Read the descriptor, establish the requested binding, and replay the metadata probe."), (
+            "the registered Intl accessors, var or lexical binding, and the absent branch")
+    if r.judgment == "IntlBrand.Pass":
+        return "intl-receiver", NAMESPACE + "InvalidReceiver.file", (
+            "Resolve the method, evaluate each receiver and its arguments in order, and isolate the receiver rejection."), (
+            "the specified list and for-of loop under every compatible assignment of internal slots")
+    if r.judgment == "ProxyKeyOrder.Pass":
+        return "proxy-key-order", NAMESPACE + "ProxyKeySequence.file", (
+            "ordered initial puts, integrity and proxy dispatch with post-trap validation, distinction between an absent result and a failed read, and every key in the descriptor-bearing callback log"), (
+            "seal and freeze, both checks and two descriptor collectors over the restricted handlers")
+    if r.judgment == "IteratorTrap.Pass":
+        return "iterator-trap", NAMESPACE + "IteratorTrapVM.file", (
+            "The two proxy layers allocate fresh trap closures, append the observed keys before forwarding reads and validate the post-trap target. A primitive callback triggers the method and return accesses in sequence."), (
+            "Fresh script observer and target. The stricter constructor plan fixes the entry heap extension. Array observations use the source reader limit of forty entries.")
+    if r.judgment == "TemplateFlow.Pass":
+        return "template-transfer", NAMESPACE + "TemplateStreamFile.file", (
+            "tag pointer stream with body transitions, invocation count, cache tests or two constructor calls"), (
+            "admitted interpreter, stream and constructor fragments")
+    if r.judgment == "TemplateTail.Pass":
+        return "template-transfer", NAMESPACE + "TemplateTailFile.file", (
+            "stack schedule, successive activations, helper and driver result under any suffix continuation"), (
+            "strict only, fixed 100000 transfers plus one terminal activation with a safe counter up to 2^53")
+    if r.judgment == "JSONDirect.Pass":
+        return "json-parse", NAMESPACE + "JSONDirectFile.file", (
+            "ordered symbol binding, scalar conversion and grammar token path with interpretation or rejection"), (
+            "closed operands and the existing decimal rounding relation")
+    if r.judgment == "JSONControlLoop.Pass":
+        return "json-parse", NAMESPACE + "JSONControlFile.file", (
+            "dense array enumeration, per-cell concatenation and failure of every complete grammar path"), (
+            "configured inputs and assembled lengths bounded by the original Script")
+    if r.judgment == "JSONMember.Pass":
+        return "json-parse", NAMESPACE + "JSONMemberFile.file", (
+            "parsed root object and exact heap, own data Get for every dispatcher, independent prototype access"), (
+            "nonempty claims over the captured JSON heap")
+    if r.judgment == "JSONCoercion.Pass":
+        return "json-parse", NAMESPACE + "JSONCoercionFile.file", (
+            "fresh receiver installation and string-hint coercion, normal parse or abrupt result with callback state"), (
+            "nonempty queries in isolated heaps")
+    if r.judgment == "JSONReviver.Pass":
+        return "json-revive", NAMESPACE + "JSONReviverFile.reviver", (
+            "root creation, get, key snapshot, recursive visits, mutations, callback result and key order or thrown identity"), (
+            "recording or throwing profile with the original helper bit")
+    if r.judgment == "JSONLocked.Pass":
+        return "json-revive", NAMESPACE + "JSONReviverFile.locked", (
+            "literal and reviver execution, declined update, final locked descriptor and claims"), (
+            "one captured reply and the recorded refusal")
+    if r.judgment == "JSONInherited.Pass":
+        return "json-live", NAMESPACE + "JSONPrototypeFile.inherited", (
+            "inherited value at the exact intermediate image, traversal, cleanup and reads"), (
+            "object and array prototype sites with captured receiver")
+    if r.judgment == "JSONGetter.Pass":
+        return "json-live", NAMESPACE + "JSONHookFile.getter", (
+            "fresh thrown identity and heap after deleting an earlier key and installing a getter"), (
+            "captured throwing accessor")
+    if r.judgment == "JSONTrap.Pass":
+        return "json-live", NAMESPACE + "JSONHookFile.trap", (
+            "built target, failing trap cause, optional count, write record and final descriptor"), (
+            "configured proxy and receiver")
+    if r.judgment == "JSONVisibility.Pass":
+        return "json-live", NAMESPACE + "JSONVisibilityFile.file", (
+            "sequential revivers with fresh logs, proxy attachment and carried object graph"), (
+            "prepared live heap with visited key tests")
+    if r.judgment == "JSONWrapper.Pass":
+        return "json-live", NAMESPACE + "JSONPrototypeFile.wrapper", (
+            "prototype setter and own empty-key wrapper with descriptor inspection and frame"), (
+            "installed parent and exact assigned wrapper")
+    if r.judgment == "AccessorSurface.Pass":
+        return "accessor-surface", NAMESPACE + "AccessorEdge.file", (
+            "descriptor VM allocation and ordered fields, retained holder and getter identities, method retrieval and metadata probes for every callback, receiver-preserving species reads around the refused assignment, non-enumeration and deletion"), (
+            "the declared built-in getter and symbol slots with their actual initial holder and helper operations")
+    if r.judgment == "JSONSourceScalar.Pass":
+        return "json-origin", NAMESPACE + "JSONSourceScalarFile.file", (
+            "matched scalar spelling and result, one wrapper and callback source for every child table"), (
+            "scalar rows with trimmed suffixes")
+    if r.judgment == "JSONSourceContainer.Pass":
+        return "json-origin", NAMESPACE + "JSONSourceContainerFile.file", (
+            "source capture and linked table, post-reviver path reads for all dispatchers, sequenced heaps"), (
+            "container queries and post-call claims")
+    if r.judgment == "JSONForwardAppend.Pass":
+        return "json-origin", NAMESPACE + "JSONForwardAppendFile.file", (
+            "source-sensitive reviver, mutation and reread constraints, observed log and next heap"), (
+            "forward append handlers and their original nested stringify obligations")
+    if r.judgment == "JSONForwardReplace.Pass":
+        return "json-origin", NAMESPACE + "JSONForwardReplaceFile.file", (
+            "per-branch queue, linked source trace, callback observations and preservation of every prior node"), (
+            "all replacement choices in configured blocks")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -6241,6 +6408,17 @@ def ledgers(rows, definitions):
                        "iterator-thrown": "require IteratorThrown.replay to fix the exact outer allocation. IteratorThrown.missing_constraint and IteratorTrial.Example.conflict witness the wider relation at Test262IteratorLazyClass.lean lines 36–40.",
                        "template-cache": "the registry and eval engines only model the supplied realm and compilation configurations.",
                        "template-call": "the callback and receiver behavior is limited to the represented tags and frozen descriptor probes.",
+                       "intrinsic-slot": "the listed Intl and Temporal constructors and prototype slots. Operation bodies are outside these metadata checks.",
+                       "intl-getter": "listed Intl getters and conditional descriptor probes. General accessor bodies and other globals are outside this client.",
+                       "intl-receiver": "the listed built-ins with an immediate receiver check. These traces do not run successful internationalization operations.",
+                       "proxy-key-order": "other proxy traps and callbacks, or arbitrary descriptor bags",
+                       "iterator-trap": "require IteratorTrapVM.replay to rule out unrelated prior writes permitted by Test262IteratorLazyClass.lean lines 36–40. IteratorTrapVM.Prior.conflict supplies a no-field witness.",
+                       "template-transfer": "no host stack observation or successful native execution follows from the modeled strict tail transfer.",
+                       "json-parse": "only the registered parser and closed observations are modeled. A recognition budget running out is inconclusive.",
+                       "json-revive": "the checked runs have depth 64. Both editions are required, with all record maps for the 2026 variant.",
+                       "json-live": "observes the registered prototype, proxy and accessor configurations at the inherited reviver depth 64.",
+                       "accessor-surface": "parsed observation counts and order for interchangeable getter and setter assertions, full intrinsic realm execution",
+                       "json-origin": "only the source-record edition and configured callbacks are modeled. The depth bound for these traces is 64.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -6550,7 +6728,18 @@ def verify_tables(ledger, judgments, names):
             and counts["iterator-thrown"] == 1
             and counts["template-cache"] == 5
             and counts["template-call"] == 6
-            and counts[""] == 700, "program adapters")
+            and counts["intrinsic-slot"] == 2
+            and counts["intl-getter"] == 1
+            and counts["intl-receiver"] == 1
+            and counts["proxy-key-order"] == 1
+            and counts["iterator-trap"] == 1
+            and counts["template-transfer"] == 2
+            and counts["json-parse"] == 4
+            and counts["json-revive"] == 3
+            and counts["json-live"] == 5
+            and counts["accessor-surface"] == 1
+            and counts["json-origin"] == 4
+            and counts[""] == 675, "program adapters")
     return counts
 
 

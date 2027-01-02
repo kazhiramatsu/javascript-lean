@@ -36,7 +36,7 @@ PINNED_INTERFACES = (
     "Test262CompoundArithmetic", "Test262StringExoticKey", "Test262CallOrderRead",
     "Test262IteratorLocateScalars", "Test262IteratorStableCall", "Test262TypedSortResizeNumbers",
     "Test262TypedRABLengthSyntax", "Test262TypedRelativeState", "Test262TypedSortStableGrade",
-    "Test262ArrowTemplateDisplay", "Test262IteratorEagerCalls", "Test262AtomicViewsIndices",
+    "Test262TemplateTailNumber", "Test262ArrowTemplateDisplay", "Test262IteratorEagerCalls", "Test262AtomicViewsIndices",
     "Test262ArraySignedRead", "Test262AsiExpr", "Test262ThrowValueExpr", "Test262ArrayIncludesSyntax", "Test262ArraySortPairCompare",
     "Test262ArrayRatingsBlocks", "Test262MathExactArguments", "Test262ArraySizeOrderSyntax",
 )
