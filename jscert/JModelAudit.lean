@@ -85,6 +85,7 @@ import JModelResolutionAndIterations
 import JModelScopedCallsAndCollections
 import JModelParametersAndConversions
 import JModelCallersAndSlices
+import JModelGlobalsAndNaN
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -955,3 +956,16 @@ import JModelCallersAndSlices
 #print axioms JsProof.JSCert.Registered.Files.retained_slice
 #print axioms JsProof.JSCert.Registered.Files.sine_closure
 #print axioms JsProof.JSCert.Registered.Files.legacy_caller
+#print axioms JsProof.JSCert.Registered.Files.variable_hoist
+#print axioms JsProof.JSCert.Registered.Files.variable_global
+#print axioms JsProof.JSCert.Registered.Files.string_global
+#print axioms JsProof.JSCert.Registered.Files.string_trim_types
+#print axioms JsProof.JSCert.Registered.Files.string_trim_box
+#print axioms JsProof.JSCert.Registered.Files.string_trim_join
+#print axioms JsProof.JSCert.Registered.Files.string_trim_callable
+#print axioms JsProof.JSCert.Registered.Files.string_at_primitive
+#print axioms JsProof.JSCert.Registered.Files.variable_frame
+#print axioms JsProof.JSCert.Registered.Files.global_constructor
+#print axioms JsProof.JSCert.Registered.Files.typed_nan_copy
+#print axioms JsProof.JSCert.Registered.Files.typed_nan_origin
+#print axioms JsProof.JSCert.Registered.Files.typed_nan_compare

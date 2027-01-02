@@ -98,7 +98,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelResolutionAndIterations",
          "JModelScopedCallsAndCollections",
          "JModelParametersAndConversions",
-         "JModelCallersAndSlices")
+         "JModelCallersAndSlices",
+         "JModelGlobalsAndNaN")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -3244,6 +3245,54 @@ def mapped(r):
         return "callers-and-slices", NAMESPACE + "Files.retained_slice", (
             "reusing the slice result"), (
             "the retained result identity and later observations")
+    if r.judgment == "VariableHoist.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.variable_hoist", (
+            "variable hoisting"), (
+            "the admitted mode and binding values after hoisting")
+    if r.judgment == "VariableGlobal.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.variable_global", (
+            "global variable declarations"), (
+            "global properties and assignments at the selected strictness")
+    if r.judgment == "VariableFrame.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.variable_frame", (
+            "function-level binding observations"), (
+            "frame-local choices and assignment order")
+    if r.judgment == "GlobalConstructor.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.global_constructor", (
+            "global constructors"), (
+            "the selected helper, argument evaluation and resulting constructor state")
+    if r.judgment == "StringGlobal.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.string_global", (
+            "global String conversion"), (
+            "primitive conversion and observable receiver effects")
+    if r.judgment == "StringTrimTypes.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.string_trim_types", (
+            "primitive trimming"), (
+            "the primitive input and returned text")
+    if r.judgment == "StringTrimBox.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.string_trim_box", (
+            "boxed trimming"), (
+            "the receiver conversion and resulting text")
+    if r.judgment == "StringTrimJoin.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.string_trim_join", (
+            "joined trim inputs"), (
+            "evaluation order and resulting text")
+    if r.judgment == "StringTrimCallable.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.string_trim_callable", (
+            "callable trim receivers"), (
+            "conversion effects before trimming")
+    if r.judgment == "TypedNaNCopy.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.typed_nan_copy", (
+            "copying typed NaNs"), (
+            "the original storage and resulting encodings")
+    if r.judgment == "TypedNaNOrigin.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.typed_nan_origin", (
+            "typed NaN sources"), (
+            "the stored representation and observed value")
+    if r.judgment == "TypedNaNCompare.Pass":
+        return "global-numeric-file", NAMESPACE + "Files.typed_nan_compare", (
+            "typed NaN comparisons"), (
+            "the typed-array search operation and NaN observations")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -3398,6 +3447,7 @@ def ledgers(rows, definitions):
                        "scoped-calls-and-collections": "Scope-sensitive calls, match collection progress, string method lookup and typed array mutation order.",
                        "parameter-conversions": "Register dynamic calls, comparator scheduling, string conversion and resized set sources.",
                        "callers-and-slices": "Expose exact string allocations, typed writes and strict caller observations.",
+                       "global-numeric-file": "Reconstruct the admitted mode, global binding effects, receiver conversions and typed NaN observations from source.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3541,7 +3591,8 @@ def verify_tables(ledger, judgments, names):
             and counts["scoped-calls-and-collections"] == 9
             and counts["parameter-conversions"] == 9
             and counts["callers-and-slices"] == 12
-            and counts[""] == 1196, "program adapters")
+            and counts["global-numeric-file"] == 15
+            and counts[""] == 1181, "program adapters")
     return counts
 
 
