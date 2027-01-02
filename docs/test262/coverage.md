@@ -263,10 +263,25 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **31,254 files** (61,346 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **31,385 files** (61,606 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `keyedEffects` | 2 | 4 |
+| `keyedEffectsArray` | 14 | 28 |
+| `keyedGroup` | 18 | 36 |
+| `keyedGroupArray` | 10 | 20 |
+| `keyedGroupStrict` | 2 | 2 |
+| `regExpFold` | 15 | 30 |
+| `regExpLine` | 17 | 34 |
+| `stringSplitOrder` | 6 | 12 |
+| `typedStaticCustom` | 8 | 16 |
+| `typedStaticAbrupt` | 4 | 8 |
+| `typedInput` | 10 | 20 |
+| `typedInputCells` | 6 | 12 |
+| `typedInputHooks` | 10 | 20 |
+| `typedInputBig` | 7 | 14 |
+| `typedInputWidth` | 2 | 4 |
 | `keyedConstructor` | 22 | 44 |
 | `keyedAdder` | 21 | 42 |
 | `keyedAdderArray` | 2 | 4 |

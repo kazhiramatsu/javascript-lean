@@ -3,9 +3,69 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 31254,
-    "variants": 61346,
+    "files": 31385,
+    "variants": 61606,
     "profiles": {
+      "keyedEffects": {
+        "files": 2,
+        "variants": 4
+      },
+      "keyedEffectsArray": {
+        "files": 14,
+        "variants": 28
+      },
+      "keyedGroup": {
+        "files": 18,
+        "variants": 36
+      },
+      "keyedGroupArray": {
+        "files": 10,
+        "variants": 20
+      },
+      "keyedGroupStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "regExpFold": {
+        "files": 15,
+        "variants": 30
+      },
+      "regExpLine": {
+        "files": 17,
+        "variants": 34
+      },
+      "stringSplitOrder": {
+        "files": 6,
+        "variants": 12
+      },
+      "typedStaticCustom": {
+        "files": 8,
+        "variants": 16
+      },
+      "typedStaticAbrupt": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedInput": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedInputCells": {
+        "files": 6,
+        "variants": 12
+      },
+      "typedInputHooks": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedInputBig": {
+        "files": 7,
+        "variants": 14
+      },
+      "typedInputWidth": {
+        "files": 2,
+        "variants": 4
+      },
       "keyedConstructor": {
         "files": 22,
         "variants": 44
