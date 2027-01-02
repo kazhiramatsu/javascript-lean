@@ -3,9 +3,45 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34704,
-    "variants": 67241,
+    "files": 34759,
+    "variants": 67312,
     "profiles": {
+      "withEval": {
+        "files": 12,
+        "variants": 12
+      },
+      "withCapture": {
+        "files": 14,
+        "variants": 14
+      },
+      "withCaptureEval": {
+        "files": 1,
+        "variants": 1
+      },
+      "ordinaryWithSloppy": {
+        "files": 12,
+        "variants": 12
+      },
+      "regExpCollect": {
+        "files": 4,
+        "variants": 8
+      },
+      "stringMethod": {
+        "files": 6,
+        "variants": 12
+      },
+      "stringMethodRealm": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABBatch": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedRABOrigin": {
+        "files": 1,
+        "variants": 2
+      },
       "ordinaryResolution": {
         "files": 21,
         "variants": 42

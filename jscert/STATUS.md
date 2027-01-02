@@ -801,6 +801,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Captured scopes and collected matches](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53284252547) | `8366b8b2` | 55 files and 71 mode observations, including the documented Node.js discrepancy for `binding-resolution.js`. |
 | [Binding resolution and repeated iteration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53282595132) | `7a896b57` | 80 files and 141 mode observations agreed. |
 | [Ordinary call frames, match identities and resize copies](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53269318954) | `bafde003` | 65 files and 127 observations across both modes agreed with no differences. |
 | [A repeating inherited push getter](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53266751374) | `344548c0` | Both JSCert builds and their combined audit passed, including the first write and the recurring store transition. |
