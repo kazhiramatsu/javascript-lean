@@ -81,7 +81,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelBoundEval",
          "JModelLexicalCases",
          "JModelDynamicEnvironments",
-         "JModelIterationEvidence")
+         "JModelIterationEvidence",
+         "JModelResizeIteration")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2311,6 +2312,58 @@ def mapped(r):
         return "iteration-evidence", NAMESPACE + "Files.typed_define_resize", (
             "typed property definitions after resize"), (
             "the buffer limits and property effects at the relevant view length")
+    if r.judgment == "ClassicForEmpty.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.classic_for_empty", (
+            "empty iteration completions"), (
+            "the optional nested source text, mode and completion value")
+    if r.judgment == "ClassicForCells.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.classic_for_cells", (
+            "per-iteration closures"), (
+            "the retained addresses and the final values read by the functions")
+    if r.judgment == "ClassicForCellsEval.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.classic_for_cells_eval", (
+            "eval loop cells"), (
+            "the sloppy mode, history and observed array descriptors")
+    if r.judgment == "ClassicForInEval.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.classic_for_in_eval", (
+            "eval membership"), (
+            "the source and caller environments in both modes")
+    if r.judgment == "RegExpCallback.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.reg_exp_callback", (
+            "pattern callbacks"), (
+            "the selected method, argument list and final observations")
+    if r.judgment == "RegExpAttributes.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.reg_exp_attributes", (
+            "regexp accessor attributes"), (
+            "the installed getter and setter code and their called states")
+    if r.judgment == "RegExpReplaceState.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.reg_exp_replace_state", (
+            "replace state"), (
+            "the receiver heap and lastIndex after the replacement")
+    if r.judgment == "RegExpMatchError.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.reg_exp_match_error", (
+            "matchAll failures"), (
+            "the completed setup and correct failing stage")
+    if r.judgment == "TypedFreeze.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.typed_freeze", (
+            "view freeze failure"), (
+            "the first refusal and all preceding mutations")
+    if r.judgment == "TypedViewLength.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.typed_view_length", (
+            "view length processing"), (
+            "the trace, allocation schedule and safety of every branch")
+    if r.judgment == "TypedDefineSeries.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.typed_define_series", (
+            "grouped view commands"), (
+            "the exact spelling and store transitions between commands")
+    if r.judgment == "IteratorResize.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.iterator_resize", (
+            "resized iterator requests"), (
+            "the backing bytes and live cursor at each request")
+    if r.judgment == "TypedRABIterator.Pass":
+        return "iteration-hooks", NAMESPACE + "Files.typed_rab_iterator", (
+            "resizable typed array iteration"), (
+            "all selected element kinds, cursor updates and returned objects")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2448,6 +2501,7 @@ def ledgers(rows, definitions):
                        "lexical-typed-entries": "the selected lexical binding, split or typed property execution",
                        "with-lexical-steps": "the projected ordinary environments, schedules or per-index property effects",
                        "iteration-evidence": "Supply the actual environment, body and continuation of the enclosing program.",
+                       "iteration-hooks": "Connect the verified setup and actual call effects to a shared program state.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2574,7 +2628,8 @@ def verify_tables(ledger, judgments, names):
             and counts["lexical-typed-entries"] == 13
             and counts["with-lexical-steps"] == 12
             and counts["iteration-evidence"] == 13
-            and counts[""] == 1481, "program adapters")
+            and counts["iteration-hooks"] == 14
+            and counts[""] == 1467, "program adapters")
     return counts
 
 

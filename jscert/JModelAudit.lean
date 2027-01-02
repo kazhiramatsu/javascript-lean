@@ -68,6 +68,7 @@ import JModelBoundEval
 import JModelLexicalCases
 import JModelDynamicEnvironments
 import JModelIterationEvidence
+import JModelResizeIteration
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -689,3 +690,17 @@ import JModelIterationEvidence
 #print axioms JsProof.JSCert.Registered.Files.classic_for_update
 #print axioms JsProof.JSCert.Registered.Files.typed_define
 #print axioms JsProof.JSCert.Registered.Files.typed_define_resize
+#print axioms JsProof.JSCert.Registered.Files.retained_iff
+#print axioms JsProof.JSCert.Registered.Files.classic_for_empty
+#print axioms JsProof.JSCert.Registered.Files.classic_for_in_eval
+#print axioms JsProof.JSCert.Registered.Files.classic_for_cells_eval
+#print axioms JsProof.JSCert.Registered.Files.typed_define_series
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_callback
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_attributes
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_replace_state
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_match_error
+#print axioms JsProof.JSCert.Registered.Files.classic_for_cells
+#print axioms JsProof.JSCert.Registered.Files.typed_freeze
+#print axioms JsProof.JSCert.Registered.Files.typed_view_length
+#print axioms JsProof.JSCert.Registered.Files.iterator_resize
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_iterator
