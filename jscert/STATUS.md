@@ -84,6 +84,12 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   different answers in the repaired relation. It retains existence alone
   for the original typed relation. A case manifest by itself certifies no
   execution.
+* [Inherited reads](source-inherited.md) cover finite prototype walks to a
+  data property or null. The corrected string wrapper supports every valid
+  name in its fixed realm. Agreement with the signed rule and the smaller
+  Test262 realm has separate necessary and sufficient conditions.
+  Dependent read continuations compare the visited keys and values even
+  when a later computation discards them.
 
 ## JavaScript programs and Test262
 
@@ -715,7 +721,7 @@ dependencies and compare names and multiplicities. Negative controls
 mutate guard order, delete rows and change declarations.
 
 The next concrete obligations include lifting domain preservation to all
-visited states, carrying the [read criterion](source-get-only.md)
-through inherited properties and closing the gap at the signed index without hiding the older result.
+visited states and extending [inherited reads](source-inherited.md) to
+accessor calls that can mutate the receiver and the rest of the heap.
 For each added profile, preserve a caller-visible state and prove a
 continuation theorem before increasing the integration count.

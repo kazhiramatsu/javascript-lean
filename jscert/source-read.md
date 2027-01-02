@@ -42,6 +42,10 @@ arbitrary programs, or equivalence to the Coq interpreter.
   need not have identical object IDs or physical property tables. This
   result does not cover monkey-patched prototypes or accessor properties.
 
+[Inherited reads](source-inherited.md) also cover keys outside this profile.
+They compare method identities and characterize discrepancies in the
+smaller Test262 realm.
+
 ## Reproduction and boundaries
 
 Use `ByteIndex.checkCut helpers powers a b` to run a snippet with the

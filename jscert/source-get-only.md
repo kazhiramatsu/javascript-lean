@@ -48,7 +48,10 @@ to perform those updates.
   passes. The [separate corrected lookup](source-own.md) and the pinned
   string-index limit of 4294967295 remain unchanged.
 
+[Inherited reads](source-inherited.md) extend the final inversion with a
+resolved descriptor that can come from a nonempty prototype chain.
+
 After the forward read, `python3 source_get_only.py modules` lists the
 module order. `python3 source_get_only.py --check` verifies generated
 selector sources and the theorem inventory. The final module prints the
-dependencies of all 55 declarations for comparison with the kernel log.
+dependencies of all 58 declarations for comparison with the kernel log.

@@ -144,6 +144,8 @@ import source_get_only
 source_get_only.check(audit)
 import source_read
 source_read.check(audit)
+import source_inherited
+source_inherited.check(audit)
 import source_define
 source_define.check(audit)
 import source_reject

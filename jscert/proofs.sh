@@ -29,4 +29,4 @@ case "${1:-all}" in
   *) echo "Unknown proof group: $1" >&2; exit 2 ;;
 esac
 python3 build_extensions.py audit_decls erase_audit erase_execution restore_rules restore_strings \
-  "${program_families[@]}" preservation_audit sites_proofs source_projection source_bits source_fields source_global source_coercion source_string source_replay source_numeric source_index source_blocked source_own source_box source_copy source_get source_get_only source_read source_define source_reject source_put source_add source_write source_ref source_access source_named
+  "${program_families[@]}" preservation_audit sites_proofs source_projection source_bits source_fields source_global source_coercion source_string source_replay source_numeric source_index source_blocked source_own source_box source_copy source_get source_get_only source_read source_inherited source_define source_reject source_put source_add source_write source_ref source_access source_named

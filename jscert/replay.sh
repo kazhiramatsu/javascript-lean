@@ -76,6 +76,7 @@ python3 source_copy.py --write
 python3 source_get.py --write
 python3 source_get_only.py --write
 python3 source_read.py --write
+python3 source_inherited.py --write
 python3 source_define.py --write
 python3 source_reject.py --write
 python3 source_put.py --write

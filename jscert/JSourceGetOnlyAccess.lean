@@ -25,7 +25,24 @@ variable {cfg : Input} {st : E .t_state} {cx : E .t_execution_ctx}
   {q : GetRequest} {r : Getter} {p : Expression} {out : E .t_out}
   {d : Option Descriptor}
 
-theorem UniqueGet.access (known : UniqueGet.Known st addr word d)
+/-- The descriptor handed to Get may have been found on an ancestor.
+Only the receiver's method and the complete GetProperty result are
+needed to invert the remaining steps. -/
+structure UniqueGet.Resolved (st : E .t_state) (addr : T) (word : Text)
+    (d : Option Descriptor) : Prop where
+  safe : st.val.ok = true
+  valid : addr.ok = true
+  get : slot (getObj st.val addr) "object_get_" = atom "builtin_get_default"
+  property : ∀ {cfg : Input} {cx : E .t_execution_ctx} {q : GetRequest} {r : Getter},
+    Execution.Derives cfg (.spec st cx q r) →
+    q.val = .node "spec_object_get_prop" [addr,units word] →
+    r.val = answer st.val (readDescriptor d)
+
+theorem UniqueGet.Known.resolved (known : UniqueGet.Known st addr word d) :
+    UniqueGet.Resolved st addr word d :=
+  ⟨known.safe,known.valid,known.get,fun run code => UniqueGet.property known run code⟩
+
+theorem UniqueGet.via_property (known : UniqueGet.Resolved st addr word d)
     (yields : UniqueGet.Yields d v)
     (run : Execution.Derives cfg (.expr st cx p out))
     (code : p.val = .node "spec_object_get_1" [atom "builtin_get_default",x,addr,units word]) :
@@ -33,7 +50,7 @@ theorem UniqueGet.access (known : UniqueGet.Known st addr word d)
   cases at_spec_object_get_1 run code (quiet rfl) with
   | red_spec_object_get_1_default _ _ receiver ptr k reply _ first next =>
     obtain ⟨receiverEq,locEq,keyEq⟩ := triple (List.cons.inj (unwrap r829 code).2).2
-    have got := UniqueGet.property known first (by
+    have got := known.property first (by
       change op {} "spec_object_get_prop" [ptr.val,k.val] = _
       rw [locEq,keyEq]
       exact node_eq r835 (both_ok known.valid (text_clean _)))
@@ -53,7 +70,7 @@ theorem UniqueGet.access (known : UniqueGet.Known st addr word d)
     exact False.elim ((by decide : ("builtin_get_function" : String) ≠ "builtin_get_default")
       (unwrap r130 eq).1)
 
-theorem UniqueGet.request (known : UniqueGet.Known st addr word d)
+theorem UniqueGet.via_receiver (known : UniqueGet.Resolved st addr word d)
     (yields : UniqueGet.Yields d v)
     (run : Execution.Derives cfg (.expr st cx p out))
     (code : p.val = .node "spec_object_get" [addr,units word]) :
@@ -65,13 +82,27 @@ theorem UniqueGet.request (known : UniqueGet.Known st addr word d)
     have tag : F.object_get__0.val = atom "object_get_" := node_eq (xs:=[]) r342 rfl
     rw [locEq,tag] at g
     have selected := ((method _ _ _ _).mp g).2.trans known.get
-    apply UniqueGet.access (x:=Concrete.asVal addr) known yields next
+    apply UniqueGet.via_property (x:=Concrete.asVal addr) known yields next
     change op {} "spec_object_get_1" [impl.val,op {} "value_object" [ptr.val],ptr.val,k.val] = _
     rw [selected,locEq,keyEq,ptr_node known.valid]
     have safe : (Concrete.asVal addr).ok = true := by
       have h := known.valid
       cases addr <;> first | exact h | simp [Concrete.asVal,T.ok,num]
     exact node_eq r829 (by simp [atom_clean,safe,known.valid,text_clean])
+
+theorem UniqueGet.access (known : UniqueGet.Known st addr word d)
+    (yields : UniqueGet.Yields d v)
+    (run : Execution.Derives cfg (.expr st cx p out))
+    (code : p.val = .node "spec_object_get_1" [atom "builtin_get_default",x,addr,units word]) :
+    out.val = normalOut st.val (.val v) :=
+  UniqueGet.via_property known.resolved yields run code
+
+theorem UniqueGet.request (known : UniqueGet.Known st addr word d)
+    (yields : UniqueGet.Yields d v)
+    (run : Execution.Derives cfg (.expr st cx p out))
+    (code : p.val = .node "spec_object_get" [addr,units word]) :
+    out.val = normalOut st.val (.val v) :=
+  UniqueGet.via_receiver known.resolved yields run code
 
 structure UniqueGet.Exact (cfg : Input) (st : E .t_state) (cx : E .t_execution_ctx)
     (l : E .t_object_loc) (word : Text) (d : Option Descriptor) (v : Objects.Value) : Prop where
@@ -100,6 +131,9 @@ theorem UniqueGet.exact (known : UniqueGet.Known st l.val word d)
 
 end JsProof.JSCert.Source
 
+#print axioms JsProof.JSCert.Source.UniqueGet.Known.resolved
+#print axioms JsProof.JSCert.Source.UniqueGet.via_property
+#print axioms JsProof.JSCert.Source.UniqueGet.via_receiver
 #print axioms JsProof.JSCert.Source.UniqueGet.access
 #print axioms JsProof.JSCert.Source.UniqueGet.request
 #print axioms JsProof.JSCert.Source.UniqueGet.exact
