@@ -138,43 +138,74 @@ theorem strict_eager {op : Binary} (hit : strict op = true) (v : Val) :
     shortCircuit op v = none := by
   cases op <;> first | rfl | cases hit
 
-def logical {rights : Bindings.Rights} {ss : List Stmt}
-    (tail : Blocks.Program m keys ss rights) (bound : name ∈ keys)
+def logical (rights : Bindings.Rights) (bound : name ∈ keys)
     {rhs : Flow.Expr} (x : Calculation m keys rhs) :
-    (op : Binary) → Option (Blocks.Program m keys (.expr (.modify op (.ident name) rhs) :: ss) rights)
-  | .andOp => some (LogicalWrites.choose (op := .andOp) (value := fun v => Flow.truth (big v)) bound (fun _ => rfl) x tail)
-  | .orOp => some (LogicalWrites.choose (op := .orOp) (value := fun v => !Flow.truth (big v)) bound (fun _ => rfl) x tail)
-  | .coalesce => some (LogicalWrites.choose (op := .coalesce) (value := fun _ => false) bound (fun _ => rfl) x tail)
+    (op : Binary) → Option (Pieces.Piece m keys rights (.expr (.modify op (.ident name) rhs)))
+  | .andOp => some (LogicalWrites.choose (op := .andOp) (value := fun v => Flow.truth (big v)) bound (fun _ => rfl) x)
+  | .orOp => some (LogicalWrites.choose (op := .orOp) (value := fun v => !Flow.truth (big v)) bound (fun _ => rfl) x)
+  | .coalesce => some (LogicalWrites.choose (op := .coalesce) (value := fun _ => false) bound (fun _ => rfl) x)
   | _ => none
 
 def modify (depth : Nat) (table : Table m) (context : Flow.Decl)
-    {rights : Bindings.Rights} {ss : List Stmt} (tail : Blocks.Program m context.params ss rights)
+    (rights : Bindings.Rights)
     (bound : name ∈ context.params) (rhs : Flow.Expr) (op : Binary) :
-    Option (Blocks.Program m context.params (.expr (.modify op (.ident name) rhs) :: ss) rights) :=
+    Option (Pieces.Piece m context.params rights (.expr (.modify op (.ident name) rhs))) :=
   if eager : strict op then do
     let expr ← expression table context depth (.binary op (.ident name) rhs)
-    return Modify.eager bound (strict_eager eager) expr tail
+    return Modify.eager bound (strict_eager eager) expr
   else do
     let x ← expression table context depth rhs
-    logical tail bound x op
+    logical rights bound x op
 
 def effect (depth : Nat) (table : Table m) (context : Flow.Decl)
-    {rights : Bindings.Rights} {ss : List Stmt} (tail : Blocks.Program m context.params ss rights) :
-    (e : Flow.Expr) → Option (Blocks.Program m context.params (.expr e :: ss) rights)
+    (rights : Bindings.Rights) :
+    (e : Flow.Expr) → Option (Pieces.Piece m context.params rights (.expr e))
   | .assign (.ident key) rhs => do
     if bound : context.params.any (fun x => x == key) then
-      return Writes.assign (Arguments.present bound) (← expression table context depth rhs) tail
+      return Writes.assign (Arguments.present bound) (← expression table context depth rhs)
     else none
   | .modify op (.ident key) rhs => do
     if bound : context.params.any (fun x => x == key) then
-      modify depth table context tail (Arguments.present bound) rhs op
+      modify depth table context rights (Arguments.present bound) rhs op
     else none
   | .update inc post (.ident key) => do
     if bound : context.params.any (fun x => x == key) then
       let binary ← expression table context depth (.binary (Updates.op inc) (.ident key) (.lit (big 1)))
-      return Updates.step (post := post) (Arguments.present bound) binary tail
+      return Updates.step (post := post) (Arguments.present bound) binary
     else none
-  | e => do return ExpressionStmt.discard (← (readers table context depth).2 e) tail
+  | e => do return ExpressionStmt.discard (← (readers table context depth).2 e)
+
+mutual
+  /-- Inside a lexical scope the end of a statement list is a normal
+  completion. Only surrounding code can use that completion. -/
+  def inner (depth : Nat) (table : Table m) (context : Flow.Decl) (rights : Bindings.Rights) :
+      Nat → (ss : List Stmt) → Option (Pieces.Body m context.params rights ss)
+    | 0, _ => none
+    | _+1, [] => some Pieces.empty
+    | n+1, .declare w name rhs :: rest => do
+      let value ← expression table context depth rhs
+      let next := {context with params := name :: context.params}
+      let tail ← inner depth table next (Bindings.shadow rights name w) n rest
+      return Lexical.declare w name value tail
+    | n+1, first :: rest => do
+      let head ← piece depth table context rights n first
+      let tail ← inner depth table context rights n rest
+      return Pieces.cons head tail
+
+  def piece (depth : Nat) (table : Table m) (context : Flow.Decl) (rights : Bindings.Rights) :
+      Nat → (stmt : Stmt) → Option (Pieces.Piece m context.params rights stmt)
+    | 0, _ => none
+    | _+1, .expr e => effect depth table context rights e
+    | _+1, .skip => some NestedControl.skip
+    | _+1, .ret e => do return NestedControl.returned (← expression table context depth e)
+    | n+1, .block ss => do return Lexical.block (← inner depth table context rights n ss)
+    | n+1, .branch e a b => do
+      let test ← (readers table context depth).2 e
+      let yes ← piece depth table context rights n a
+      let no ← piece depth table context rights n b
+      return NestedControl.branch test yes no
+    | _, _ => none
+end
 
 mutual
   /-- The suffix is compiled once and shared by both arms. A returning
@@ -189,9 +220,13 @@ mutual
       let more ← sequence depth table next (Bindings.shadow rights name w) n rest
       return Blocks.declare w name init more
     | n+1, .expr e :: rest => do
-      effect depth table context (← sequence depth table context rights n rest) e
+      return Pieces.before (← effect depth table context rights e)
+        (← sequence depth table context rights n rest)
     | n+1, .skip :: rest => do return Control.skip (← sequence depth table context rights n rest)
     | n+1, [.block ss] => do return Control.block (← sequence depth table context rights n ss) []
+    | n+1, .block ss :: rest => do
+      let head ← inner depth table context rights n ss
+      return Pieces.before (Lexical.block head) (← sequence depth table context rights n rest)
     | n+1, .branch e a b :: rest => do
       let test ← (readers table context depth).2 e
       let next := sequence depth table context rights n rest
@@ -204,10 +239,16 @@ mutual
       Nat → (rest : List Flow.Stmt) → Option (Blocks.Program m context.params rest rights) →
         (stmt : Flow.Stmt) → Option (Blocks.Program m context.params (stmt :: rest) rights)
     | 0, _, _, _ => none
-    | _+1, _, next, .expr e => do effect depth table context (← next) e
+    | _+1, _, next, .expr e => do
+      return Pieces.before (← effect depth table context rights e) (← next)
     | _+1, _, next, .skip => do return Control.skip (← next)
     | _+1, rest, _, .ret e => do return Blocks.returned (← expression table context depth e) rest
-    | n+1, rest, _, .block ss => do return Control.block (← sequence depth table context rights n ss) rest
+    | n+1, rest, none, .block ss => do
+      return Control.block (← sequence depth table context rights n ss) rest
+    | n+1, rest, some next, .block ss =>
+      match sequence depth table context rights n ss with
+      | some terminated => some (Control.block terminated rest)
+      | none => do return Pieces.before (Lexical.block (← inner depth table context rights n ss)) next
     | n+1, rest, next, .branch e a b => do
       let test ← (readers table context depth).2 e
       let yes ← arm depth table context rights n rest next a

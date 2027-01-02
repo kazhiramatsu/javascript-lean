@@ -223,6 +223,17 @@ import JFlowObligations
 #print axioms JsProof.JSCert.FlowBridge.Branches.pick_big
 #print axioms JsProof.JSCert.FlowBridge.Branches.skip_both
 #print axioms JsProof.JSCert.FlowBridge.Control.layered
+#print axioms JsProof.JSCert.FlowBridge.Journal.append
+#print axioms JsProof.JSCert.FlowBridge.Journal.Valid.append
+#print axioms JsProof.JSCert.FlowBridge.Journal.Valid.hide
+#print axioms JsProof.JSCert.FlowBridge.Journal.restored
+#print axioms JsProof.JSCert.FlowBridge.Journal.empty
+#print axioms JsProof.JSCert.FlowBridge.Journal.same
+#print axioms JsProof.JSCert.FlowBridge.Journal.other
+#print axioms JsProof.JSCert.FlowBridge.Journal.projection
+#print axioms JsProof.JSCert.FlowBridge.Pieces.advance
+#print axioms JsProof.JSCert.FlowBridge.Lexical.close
+#print axioms JsProof.JSCert.FlowBridge.NestedControl.branch_iff
 #print axioms JsProof.JSCert.FlowBridge.Writes.assign_iff
 #print axioms JsProof.JSCert.FlowBridge.Writes.written
 #print axioms JsProof.JSCert.FlowBridge.Writes.denied

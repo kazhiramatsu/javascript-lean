@@ -46,9 +46,8 @@ theorem discarded (scope : Scope m s keys f rights) (bound : key ∈ keys) :
 
 def step (bound : key ∈ keys)
     (rhs : Calculation m keys (.binary (op inc) (.ident key) (.lit (big 1))))
-    (tail : Blocks.Program m keys ss rights) :
-    Blocks.Program m keys (.expr (.update inc post (.ident key)) :: ss) rights := by
+    : Pieces.Piece m keys rights (.expr (.update inc post (.ident key))) := by
   have strict : ∀ v, shortCircuit (op inc) v = none := by intro _; cases inc <;> rfl
-  exact reuse (eager bound strict rhs tail) fun scope => discarded scope bound
+  exact NestedControl.reuse (eager bound strict rhs) fun scope => discarded scope bound
 
 end JsProof.JSCert.FlowBridge.Updates

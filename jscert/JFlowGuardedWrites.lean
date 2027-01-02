@@ -47,29 +47,39 @@ theorem goals : Obligations.All contracts file contracts := by
   refine .cons ?_ (.cons ?_ (.cons ?_ .nil))
   · apply Obligations.unary (x := "x") (witness := 0) rfl rfl trivial
     · intro heap x _
+      refine ⟨fun _ => trivial,Frames.after_iff.mpr ?_⟩
+      intro log hit
+      change (if !Flow.truth (big x) then .ok [("x",1)] else .ok [] : Pieces.Outcome) = .ok log at hit
       by_cases eq : x = 0
       · subst x
-        refine ⟨trivial,Frames.after_iff.mpr ?_⟩
-        intro v same _
-        cases same
+        cases hit
         exact ⟨⟨trivial,trivial⟩,⟨rfl,1,rfl,by decide +kernel⟩,trivial⟩
-      · change if !Flow.truth (big x) then _ else _
-        have yes : Flow.truth (big x) = true := (Comma.truth (big x)).trans (decide_eq_true eq)
-        rw [yes]
+      · have yes : Flow.truth (big x) = true := (Comma.truth (big x)).trans (decide_eq_true eq)
+        rw [yes,ite_eq_right (by decide)] at hit
+        cases hit
         exact ⟨⟨trivial,trivial⟩,⟨rfl,x,rfl,eq⟩,trivial⟩
     · intro x _
-      change Exponent.result (if !Flow.truth (big x) then Integers.calculate 12 1 .div
-        else Integers.calculate 12 x .div) = .ok (big (safe x))
+      change Exponent.result (Pieces.boundary
+        (if !Flow.truth (big x) then .ok [("x",1)] else .ok []) (fun _ => x)
+        (fun f => Integers.calculate 12 (f "x") .div)) = .ok (big (safe x))
       by_cases eq : x = 0
       · subst x; rfl
       · have yes : Flow.truth (big x) = true := (Comma.truth (big x)).trans (decide_eq_true eq)
-        rw [yes,ite_eq_right (by decide),Integers.calculate,ite_eq_right eq,safe,ite_eq_right eq]
+        rw [yes,ite_eq_right (by decide)]
+        change Exponent.result (Integers.calculate 12 x .div) = .ok (big (safe x))
+        rw [Integers.calculate,ite_eq_right eq,safe,ite_eq_right eq]
         rfl
   · apply Obligations.unary (x := "x") (witness := 0) rfl rfl trivial
     · intro heap x _
       refine ⟨trivial,Frames.after_iff.mpr ?_⟩
       intro y same
       cases same
+      refine ⟨(fun eq => by cases eq),Frames.after_iff.mpr ?_⟩
+      intro first hit
+      cases hit
+      refine ⟨(fun eq => by cases eq),Frames.after_iff.mpr ?_⟩
+      intro second step
+      cases step
       trivial
     · intro x _; rfl
   · apply Obligations.unary (x := "d") (witness := 1) rfl rfl (by decide +kernel)

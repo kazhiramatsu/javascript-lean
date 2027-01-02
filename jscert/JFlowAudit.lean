@@ -30,6 +30,10 @@ import JFlowCallLift
 import JFlowCondition
 import JFlowBranches
 import JFlowControl
+import JFlowJournal
+import JFlowPieces
+import JFlowLexical
+import JFlowNestedControl
 import JFlowWrites
 import JFlowModify
 import JFlowUpdates
@@ -45,6 +49,7 @@ import JFlowGuardedLocals
 import JFlowWriteExamples
 import JFlowUpdateExamples
 import JFlowGuardedWrites
+import JFlowBlockExamples
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -262,6 +267,17 @@ import JFlowGuardedWrites
 #print axioms JsProof.JSCert.FlowBridge.Branches.pick_big
 #print axioms JsProof.JSCert.FlowBridge.Branches.skip_both
 #print axioms JsProof.JSCert.FlowBridge.Control.layered
+#print axioms JsProof.JSCert.FlowBridge.Journal.append
+#print axioms JsProof.JSCert.FlowBridge.Journal.Valid.append
+#print axioms JsProof.JSCert.FlowBridge.Journal.Valid.hide
+#print axioms JsProof.JSCert.FlowBridge.Journal.restored
+#print axioms JsProof.JSCert.FlowBridge.Journal.empty
+#print axioms JsProof.JSCert.FlowBridge.Journal.same
+#print axioms JsProof.JSCert.FlowBridge.Journal.other
+#print axioms JsProof.JSCert.FlowBridge.Journal.projection
+#print axioms JsProof.JSCert.FlowBridge.Pieces.advance
+#print axioms JsProof.JSCert.FlowBridge.Lexical.close
+#print axioms JsProof.JSCert.FlowBridge.NestedControl.branch_iff
 #print axioms JsProof.JSCert.FlowBridge.Writes.assign_iff
 #print axioms JsProof.JSCert.FlowBridge.Writes.written
 #print axioms JsProof.JSCert.FlowBridge.Writes.denied
@@ -345,3 +361,10 @@ import JFlowGuardedWrites
 #print axioms JsProof.JSCert.FlowBridge.GuardedWrites.supported
 #print axioms JsProof.JSCert.FlowBridge.GuardedWrites.goals
 #print axioms JsProof.JSCert.FlowBridge.GuardedWrites.checked
+#print axioms JsProof.JSCert.FlowBridge.BlockExamples.supported
+#print axioms JsProof.JSCert.FlowBridge.BlockExamples.checked
+#print axioms JsProof.JSCert.FlowBridge.BlockExamples.nested
+#print axioms JsProof.JSCert.FlowBridge.BlockExamples.continued
+#print axioms JsProof.JSCert.FlowBridge.BlockExamples.failed
+#print axioms JsProof.JSCert.FlowBridge.BlockExamples.adjusted
+#print axioms JsProof.JSCert.FlowBridge.BlockExamples.reserved

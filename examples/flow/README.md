@@ -22,6 +22,7 @@ Lean code. The report lists every declaration, including the local helper.
 ./js-proof flow infer examples/flow/guarded-locals.mjs --json
 ./js-proof flow infer examples/flow/writes.mjs --json
 ./js-proof flow infer examples/flow/updates.mjs --json
+./js-proof flow infer examples/flow/blocks.mjs --json
 ```
 
 The goal `InferredFlow.module_result` binds the whole source to an inferred
@@ -100,8 +101,12 @@ Each proof uses a fresh source binding. Graph inputs with `--with` and
 ordinary Flow checks use the standard model without this extension.
 
 All paths must return a BigInt or throw. Inference handles initialized
-`const` and `let` bindings, early returns and returning blocks in `if` and
-`else` arms. The tests can compare BigInts and combine predicates with
+`const` and `let` bindings, early returns and nested blocks in `if` and
+`else` arms. A block that finishes normally passes outer writes to the
+following statement. In [blocks.mjs](blocks.mjs), the inner `y` shadows
+the outer one. The update to `z` survives the inner block, so `nested(x)`
+returns `x + 7n`. [The proofs](../../jscert/JFlowBlockExamples.lean)
+also cover a return inside a conditional and a write to an inner constant. The tests can compare BigInts and combine predicates with
 `!`, `&&` and `||`. Supported expressions include parameter and local
 references, BigInt literals, unary `+`, `-` and `~`, binary arithmetic,
 bitwise operations, short-circuiting, comma and conditional expressions.

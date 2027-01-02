@@ -110,6 +110,8 @@ export function sync(write = false) {
   for (const leaf of ["Analyze.automatic", "Require.checked", "Require.necessary",
     "Assembly.automatic", "Assembly.execution", "CallArguments.Procedure.called",
     "Frames.Calculation.iff", "Blocks.finish", "Locals.lookup", "Control.layered",
+    "Journal.projection", "Journal.restored", "Journal.empty", "Pieces.advance",
+    "Lexical.close", "NestedControl.branch_iff",
     "Bindings.assignment", "Bindings.stored", "Writes.assign_iff", "Modify.eager_iff",
     "Updates.update_iff", "Updates.discarded", "LogicalWrites.taken", "LogicalWrites.skipped",
     "ExpressionStmt.normal", "LinkCalls.strict_eager",

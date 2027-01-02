@@ -65,8 +65,9 @@ def finish (x : Int) : Reply :=
 theorem discarded (x : Int) (s : World) (r : Val) :
     Runs (system (declarations src)) (.send (.invoke 4 r [big x])) s (finish x) s := by
   apply Assembly.execution (i := 3) (vs := [big x]) (input := fun _ => x) supported _ s r []
-  change some ([big x],Exponent.result (Branches.discarded
-    (Condition.use (Integers.calculate 12 x .div) (fun v => .ok (big v))) (.ok 5))) =
+  change some ([big x],Exponent.result (Pieces.boundary
+    (ExpressionStmt.completion (Condition.use (Integers.calculate 12 x .div) (fun v => .ok (big v))))
+    (fun _ => x) (fun _ => .ok 5))) =
     some ([big x],finish x)
   rw [finish,Integers.calculate]
   split <;> rfl

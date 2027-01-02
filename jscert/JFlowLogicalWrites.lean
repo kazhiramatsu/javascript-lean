@@ -21,11 +21,8 @@ def stmt (op : Binary) (key : String) (e : Flow.Expr) :=
 
 theorem taken (scope : Scope m s keys f rights) (bound : key ∈ keys)
     (hit : shortCircuit op (big (f key)) = some true) :
-    Runs sys (execList m (stmt op key e :: ss)) s out t ↔
-      Runs sys (execList m (Writes.statement key e :: ss)) s out t := by
-  rw [execList,execList]
-  apply through
-  intro a u
+    Runs sys (exec m (stmt op key e)) s out t ↔
+      Runs sys (exec m (Writes.statement key e)) s out t := by
   rw [stmt,Writes.statement,exec,exec,Act.discard,Act.discard]
   apply through
   intro b v
@@ -34,37 +31,28 @@ theorem taken (scope : Scope m s keys f rights) (bound : key ∈ keys)
 
 theorem skipped (scope : Scope m s keys f rights) (bound : key ∈ keys)
     (hit : shortCircuit op (big (f key)) = some false) :
-    Runs sys (execList m (stmt op key e :: ss)) s out t ↔ Runs sys (execList m ss) s out t := by
-  rw [execList]
-  have idle : Runs sys (exec m (stmt op key e)) s (.ok ()) s := by
-    rw [stmt,exec,Act.discard,through (fun {_ _} => read_iff scope bound),Flow.replaceValue,hit]
-    exact .done
-  exact Application.next_iff idle
+    Runs sys (exec m (stmt op key e)) s (.ok ()) s := by
+  rw [stmt,exec,Act.discard,through (fun {_ _} => read_iff scope bound),Flow.replaceValue,hit]
+  exact .done
 
 def choose (bound : key ∈ keys) (rule : ∀ i, shortCircuit op (big i) = some (value i))
-    (rhs : Calculation m keys e) (tail : Blocks.Program m keys ss rights) :
-    Blocks.Program m keys (stmt op key e :: ss) rights where
-  compute f := if value (f key) then (Writes.assign bound rhs tail).compute f else tail.compute f
-  needs cs h f := if value (f key) then (Writes.assign bound rhs tail).needs cs h f
-    else tail.needs cs h f
+    (rhs : Calculation m keys e) : Pieces.Piece m keys rights (stmt op key e) where
+  compute f := if value (f key) then Writes.commit (rights key) key (rhs.compute f) else .ok []
+  needs cs h f := value (f key) = true → rhs.needs cs h f
   covered := by
-    intro cs ok h f
-    split
-    · exact (Writes.assign bound rhs tail).covered ok _ _
-    · exact tail.covered ok _ _
+    intro cs ok h f _
+    exact rhs.covered ok _ _
   runs := by
     intro cs s f gate scope
     have hit := rule (f key)
-    cases run : value (f key) <;> rw [run] at hit gate
-    · obtain ⟨t,ran,apart⟩ := tail.runs gate scope
-      exact ⟨t,(skipped scope bound hit).mpr ran,apart⟩
-    · obtain ⟨t,ran,apart⟩ := (Writes.assign bound rhs tail).runs gate scope
+    cases run : value (f key) <;> rw [run] at hit
+    · exact ⟨s,skipped scope bound hit,rfl,rfl,Journal.Valid.nil,rfl⟩
+    · obtain ⟨t,ran,apart⟩ := (Writes.assign bound rhs).runs (gate run) scope
       exact ⟨t,(taken scope bound hit).mpr ran,apart⟩
   required := by
-    intro cs s f out t scope run
+    intro cs s f out t scope run selected
     have hit := rule (f key)
-    cases flag : value (f key) <;> rw [flag] at hit
-    · exact tail.required scope ((skipped scope bound hit).mp run)
-    · exact (Writes.assign bound rhs tail).required scope ((taken scope bound hit).mp run)
+    rw [selected] at hit
+    exact (Writes.assign bound rhs).required scope ((taken scope bound hit).mp run)
 
 end JsProof.JSCert.FlowBridge.LogicalWrites

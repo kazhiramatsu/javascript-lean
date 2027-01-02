@@ -413,6 +413,10 @@ fn check_inference(build: &mut Build) -> Result<()> {
 
     for (file, first) in [
         (
+            "examples/flow/blocks.mjs",
+            "let y = x; { let z = 2n; y += z; { let y = z; y += 3n; z = y; } y += z; } return y;",
+        ),
+        (
             "examples/flow/writes.mjs",
             "let y = x; y = twice(y); if ((x < 0n)) y = (-y); return y;",
         ),
@@ -440,6 +444,8 @@ fn check_inference(build: &mut Build) -> Result<()> {
         "function f(x) { return x; } function unused(x) { y = 0n; return x; }",
         "function f(x) { x += unknown(x); return x; }",
         "function f(x) { ++y; return x; }",
+        "function f(x) { { x++; let x = 2n; } return x; }",
+        "function f(x) { { let y = x; } return y; }",
         "function f(x) { x *= 1; return x; }",
     ] {
         req.input.source = source.into();

@@ -349,6 +349,14 @@ preserves abrupt exits even when a statement discards its result.
 and [GuardedWrites](JFlowGuardedWrites.lean) give source-level statements for
 mutable locals, an early division error and a guarded private helper.
 
+[Journal](JFlowJournal.lean) proves how writes project onto the outer
+frames when declarations shadow earlier names. [Pieces](JFlowPieces.lean)
+links normal and abrupt statement completions to a continuation.
+[Lexical](JFlowLexical.lean) and [NestedControl](JFlowNestedControl.lean)
+use that result for blocks with local declarations, branches and early
+returns. [BlockExamples](JFlowBlockExamples.lean) proves how an update
+of an intermediate binding survives the innermost block.
+
 [FlowAdequacy](../lean/FlowAdequacy.lean) proves that `ModuleResult` is
 equivalent to source binding and `Verified` for any Flow program. The
 reverse implication recovers guarded executions using the permissions

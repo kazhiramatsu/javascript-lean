@@ -66,8 +66,9 @@ def error (x : Int) : Reply :=
 theorem rejected (x : Int) (s : World) (r : Val) :
     Runs (system (declarations src)) (.send (.invoke 2 r [big x])) s (error x) s := by
   apply Assembly.execution (i := 1) (vs := [big x]) (input := fun _ => x) supported _ s r []
-  change some ([big x],Exponent.result (Integers.step (Integers.calculate 12 x .div)
-    (fun _ => .error .typeError))) = some ([big x],error x)
+  change some ([big x],Exponent.result (Pieces.boundary
+    (Writes.commit false "y" (Integers.calculate 12 x .div)) (Frames.put "y" 0 (fun _ => x))
+    (fun f => .ok (f "y")))) = some ([big x],error x)
   rw [Integers.calculate,error]
   split <;> rfl
 

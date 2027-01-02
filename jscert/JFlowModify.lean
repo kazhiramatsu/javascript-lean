@@ -47,26 +47,6 @@ theorem assoc {A B C : Type} {p : Action A} {k : A → Action B} {g : B → Acti
       obtain ⟨_,_,mid,last⟩ := Runs.bind_iff.mp rest
       exact ⟨_,_,step.bind mid,last⟩
 
-def reuse {a b : Stmt} (proof : Blocks.Program m keys (a :: ss) rights)
-    (same : ∀ {cs s f out t}, Scope m s keys f rights →
-      (Runs (guarded m cs) (exec m b) s out t ↔ Runs (guarded m cs) (exec m a) s out t)) :
-    Blocks.Program m keys (b :: ss) rights where
-  compute := proof.compute
-  needs := proof.needs
-  covered := proof.covered
-  runs := by
-    intro cs s f gate frame
-    obtain ⟨u,ran,apart⟩ := proof.runs gate frame
-    refine ⟨u,?_,apart⟩
-    rw [execList] at ran ⊢
-    exact (through (fun {_ _} => same frame)).mpr ran
-  required := by
-    intro cs s f out t frame run
-    rw [execList] at run
-    apply proof.required (out := out) (t := t) frame
-    rw [execList]
-    exact (through (fun {_ _} => same frame)).mp run
-
 theorem read_iff (scope : Scope m s keys f rights) (bound : key ∈ keys) :
     Runs sys (eval m (.modify op (.ident key) e)) s r t ↔
       Runs sys (Flow.replaceValue m (.localVar key) op (big (f key)) (eval m e)) s r t := by
@@ -94,10 +74,9 @@ theorem eager_iff (scope : Scope m s keys f rights) (bound : key ∈ keys)
   rfl
 
 def eager (bound : key ∈ keys) (strict : ∀ v, shortCircuit op v = none)
-    (rhs : Calculation m keys (.binary op (.ident key) e))
-    (tail : Blocks.Program m keys ss rights) :
-    Blocks.Program m keys (.expr (.modify op (.ident key) e) :: ss) rights := by
-  apply reuse (Writes.assign bound rhs tail)
+    (rhs : Calculation m keys (.binary op (.ident key) e)) :
+    Pieces.Piece m keys rights (.expr (.modify op (.ident key) e)) := by
+  apply NestedControl.reuse (Writes.assign bound rhs)
   intro cs s f out t frame
   rw [Writes.statement,exec,exec,Act.discard,Act.discard]
   exact through (fun {_ _} => eager_iff frame bound strict)
