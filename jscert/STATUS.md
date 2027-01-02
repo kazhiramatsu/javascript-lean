@@ -706,6 +706,9 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Catch and switch scopes, typed writes and pattern calls](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53255462879) | `e0975c8c` | 108 files and 213 modes including six previously registered lexical switches. All observations matched. |
+| [Resizable array searches](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53254518375) | `f379405a` | 4 files and 8 observations with the isolated prelude. Includes the lastIndexOf case that reached the Lean memory limit on the previous full replay. |
+| [Setter dispatch and assignment](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53251121115) | `7c2da38a` | Both rebuilt groups and the combined audit passed. |
 | [Cleanup, exception scopes and typed copies](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53252354532) | `1e798033` | 119 files and 233 modes across 24 profiles. All observations matched. |
 | [Iteration bindings, patterns and typed replacements](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53250639857) | `df0d861a` | 109 files and 212 matching modes over 22 profiles. The three registered typedWithResize differences reproduced in six additional modes and remain excluded. |
 | [Getter dispatch and heap agreement](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53247275487) | `52644bbd` | Both pinned source checks and the aggregate audit passed. |

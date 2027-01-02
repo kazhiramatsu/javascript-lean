@@ -3,9 +3,89 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 33959,
-    "variants": 65785,
+    "files": 34061,
+    "variants": 65986,
     "profiles": {
+      "tryBindings": {
+        "files": 4,
+        "variants": 8
+      },
+      "tryScope": {
+        "files": 5,
+        "variants": 10
+      },
+      "tryScopeEval": {
+        "files": 1,
+        "variants": 1
+      },
+      "parameterScope": {
+        "files": 40,
+        "variants": 80
+      },
+      "regExpStatement": {
+        "files": 8,
+        "variants": 16
+      },
+      "regExpTemplate": {
+        "files": 7,
+        "variants": 14
+      },
+      "trySwitch": {
+        "files": 2,
+        "variants": 4
+      },
+      "switchMatch": {
+        "files": 5,
+        "variants": 10
+      },
+      "switchScope": {
+        "files": 5,
+        "variants": 10
+      },
+      "switchScopeEval": {
+        "files": 2,
+        "variants": 2
+      },
+      "typedSort": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedSortExplicit": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedSortValues": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedReverse": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedReverseViews": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedReverseLength": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedSortLength": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedReverseProps": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedSortPrimitive": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedSortGate": {
+        "files": 4,
+        "variants": 8
+      },
       "forOfUsingDraft": {
         "files": 2,
         "variants": 4

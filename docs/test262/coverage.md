@@ -267,10 +267,30 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **33,959 files** (65,785 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **34,061 files** (65,986 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `tryBindings` | 4 | 8 |
+| `tryScope` | 5 | 10 |
+| `tryScopeEval` | 1 | 1 |
+| `parameterScope` | 40 | 80 |
+| `regExpStatement` | 8 | 16 |
+| `regExpTemplate` | 7 | 14 |
+| `trySwitch` | 2 | 4 |
+| `switchMatch` | 5 | 10 |
+| `switchScope` | 5 | 10 |
+| `switchScopeEval` | 2 | 2 |
+| `typedSort` | 3 | 6 |
+| `typedSortExplicit` | 2 | 4 |
+| `typedSortValues` | 2 | 4 |
+| `typedReverse` | 2 | 4 |
+| `typedReverseViews` | 2 | 4 |
+| `typedReverseLength` | 2 | 4 |
+| `typedSortLength` | 2 | 4 |
+| `typedReverseProps` | 2 | 4 |
+| `typedSortPrimitive` | 2 | 4 |
+| `typedSortGate` | 4 | 8 |
 | `forOfUsingDraft` | 2 | 4 |
 | `asyncForOfUsingDraft` | 1 | 2 |
 | `moduleAsyncForOfUsingDraft` | 1 | 1 |
