@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelImmutableConversionFile
 import Test262BufferConversions
 
 set_option Elab.async false

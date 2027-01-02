@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelImmutableUint8File
 import Test262Uint8Immutable
 
 set_option Elab.async false

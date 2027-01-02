@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelUint8HexFile
 import Test262Uint8Hex
 
 set_option Elab.async false

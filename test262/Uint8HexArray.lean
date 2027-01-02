@@ -14,6 +14,14 @@ theorem evaluated : Uint8Hex.approved true proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, Uint8Hex.Pass true strict (script strict raw) :=
   Uint8Hex.verified bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w Uint8Hex.lex Uint8Hex.parse strict (script strict raw)
+      (Uint8SuiteFile.Evidence Uint8HexFile.program true) :=
+  fun strict _ w =>
+    (Uint8HexFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

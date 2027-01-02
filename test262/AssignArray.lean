@@ -24,6 +24,14 @@ theorem evaluated : ArrayAssignments.check program = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayAssignments.Pass strict (script strict raw) :=
   ArrayAssignments.pass bind comment lex parse (by intro e; cases e) evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ArrayAssignments.lexAll ArrayAssignments.parse strict (script strict raw)
+      ArrayTransfer.Checked :=
+  fun strict _ w =>
+    (ArrayTransfer.file (sys := JsProof.Flow.Linear.machine) (first := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
