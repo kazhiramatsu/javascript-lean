@@ -131,6 +131,9 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Comparing call chains](source-pipeline.md) decides equivalence for
+  every admissible input and every client that chooses its next request
+  from previous replies. The theorem keeps earlier objects observable.
 * [Passing results between functions](source-pipe.md) executes a sequence
   of accepted sources in one heap. Each stage receives the actual result
   of its predecessor. Both ordinary and guarded Flow executions agree.

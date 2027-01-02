@@ -208,3 +208,5 @@ import source_creation
 source_creation.check(audit)
 import source_pipe
 source_pipe.check(audit)
+import source_pipeline
+source_pipeline.check(audit)
