@@ -64,6 +64,7 @@ import JModelAnnexAndTransfers
 import JModelScriptTransfers
 import JModelLocalEvaluation
 import JModelPatternsAndEval
+import JModelBoundEval
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -638,3 +639,18 @@ import JModelPatternsAndEval
 #print axioms JsProof.JSCert.Registered.Files.typed_sub_detach
 #print axioms JsProof.JSCert.Registered.Files.typed_slice_alias
 #print axioms JsProof.JSCert.Registered.Files.typed_slice_cast
+#print axioms JsProof.JSCert.Registered.Files.eval_global
+#print axioms JsProof.JSCert.Registered.Files.eval_visibility
+#print axioms JsProof.JSCert.Registered.Files.eval_cells
+#print axioms JsProof.JSCert.Registered.Files.string_pattern_object
+#print axioms JsProof.JSCert.Registered.Files.string_replace
+#print axioms JsProof.JSCert.Registered.Files.string_pattern_borrow
+#print axioms JsProof.JSCert.Registered.Files.string_pattern_order
+#print axioms JsProof.JSCert.Registered.Files.eval_meta
+#print axioms JsProof.JSCert.Registered.Files.typed_internal
+#print axioms JsProof.JSCert.Registered.Files.typed_locale
+#print axioms JsProof.JSCert.Registered.Files.typed_locale_format
+#print axioms JsProof.JSCert.Registered.Files.typed_locale_tag
+#print axioms JsProof.JSCert.Registered.Files.typed_locale_capture
+#print axioms JsProof.JSCert.Registered.Files.array_locale_args
+#print axioms JsProof.JSCert.Registered.Files.object_locale

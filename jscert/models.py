@@ -77,7 +77,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelAnnexAndTransfers",
          "JModelScriptTransfers",
          "JModelLocalEvaluation",
-         "JModelPatternsAndEval")
+         "JModelPatternsAndEval",
+         "JModelBoundEval")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2123,6 +2124,66 @@ def mapped(r):
         return "patterns-and-eval", NAMESPACE + "Files.typed_slice_cast", (
             "typed slice conversions"), (
             "indexed conversions and readback through the destination type")
+    if r.judgment == "EvalGlobal.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.eval_global", (
+            "global eval declarations"), (
+            "helper availability and the caller mode before binding creation")
+    if r.judgment == "EvalCells.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.eval_cells", (
+            "eval with mutable locals"), (
+            "the sloppy entry gate and the final store and error history")
+    if r.judgment == "EvalVisibility.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.eval_visibility", (
+            "visibility across eval"), (
+            "the selected modes and bindings exposed after the call")
+    if r.judgment == "EvalMeta.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.eval_meta", (
+            "eval in constructors"), (
+            "new.target and super with the post-call heap or a caught syntax error")
+    if r.judgment == "StringPatternObject.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.string_pattern_object", (
+            "object patterns"), (
+            "property reads and the observed pattern invocation")
+    if r.judgment == "StringReplace.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.string_replace", (
+            "string replacement"), (
+            "the pinned scanner cut and replacement observations")
+    if r.judgment == "StringPatternBorrow.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.string_pattern_borrow", (
+            "borrowed pattern methods"), (
+            "receiver identity and method lookup across calls")
+    if r.judgment == "StringPatternOrder.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.string_pattern_order", (
+            "pattern conversion order"), (
+            "the order of method selection and argument conversion")
+    if r.judgment == "TypedInternal.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.typed_internal", (
+            "typed array internal reads"), (
+            "the internal view length and observable element sequence")
+    if r.judgment == "TypedLocale.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.typed_locale", (
+            "typed array locale conversion"), (
+            "method selection and the order of element conversion")
+    if r.judgment == "TypedLocaleFormat.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.typed_locale_format", (
+            "formatting typed arrays"), (
+            "the rendered elements and separators")
+    if r.judgment == "TypedLocaleTag.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.typed_locale_tag", (
+            "locale tags"), (
+            "the observable element formatting calls")
+    if r.judgment == "TypedLocaleCapture.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.typed_locale_capture", (
+            "captured locale methods"), (
+            "the selected callable and the receiver passed to it")
+    if r.judgment == "ArrayLocaleElements.Args.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.array_locale_args", (
+            "array locale arguments"), (
+            "the arguments forwarded to each element conversion")
+    if r.judgment == "ObjectLocale.Pass":
+        return "eval-pattern-locale", NAMESPACE + "Files.object_locale", (
+            "object locale calls"), (
+            "the helper flag and mode, receiver, method lookup and completion")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2256,6 +2317,7 @@ def ledgers(rows, definitions):
                        "script-transfers": "The observations require the admitted non-strict scopes, RegExp method schedules or resize choices.",
                        "local-evaluation": "Local binding and eval observations, selected string hooks and typed window effects within each parsed profile.",
                        "patterns-and-eval": "Nested eval modes, pattern and cursor observations, typed joins, aliasing and species-dependent copies.",
+                       "eval-pattern-locale": "the selected eval environment, string processing or locale method profile",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2378,7 +2440,8 @@ def verify_tables(ledger, judgments, names):
             and counts["script-transfers"] == 16
             and counts["local-evaluation"] == 23
             and counts["patterns-and-eval"] == 25
-            and counts[""] == 1541, "program adapters")
+            and counts["eval-pattern-locale"] == 22
+            and counts[""] == 1519, "program adapters")
     return counts
 
 
