@@ -61,6 +61,7 @@ import JModelLiveCollections
 import JModelKeyedValidation
 import JModelConversionSchedule
 import JModelAnnexAndTransfers
+import JModelScriptTransfers
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -579,3 +580,19 @@ import JModelAnnexAndTransfers
 #print axioms JsProof.JSCert.Registered.Files.typed_set_width
 #print axioms JsProof.JSCert.Registered.Files.typed_set_content
 #print axioms JsProof.JSCert.Registered.Files.typed_set_coerce
+#print axioms JsProof.JSCert.Registered.Files.annex_script
+#print axioms JsProof.JSCert.Registered.Files.annex_global
+#print axioms JsProof.JSCert.Registered.Files.annex_property
+#print axioms JsProof.JSCert.Registered.Files.annex_parameter
+#print axioms JsProof.JSCert.Registered.Files.annex_closure
+#print axioms JsProof.JSCert.Registered.Files.annex_overwrite
+#print axioms JsProof.JSCert.Registered.Files.annex_capture
+#print axioms JsProof.JSCert.Registered.Files.string_reg_exp
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_substitution
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_result
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_query
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_matches
+#print axioms JsProof.JSCert.Registered.Files.typed_set_resize
+#print axioms JsProof.JSCert.Registered.Files.typed_set_cast_resize
+#print axioms JsProof.JSCert.Registered.Files.typed_set_retry
+#print axioms JsProof.JSCert.Registered.Files.typed_set_same_resize

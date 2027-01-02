@@ -74,7 +74,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelLiveCollections",
          "JModelKeyedValidation",
          "JModelConversionSchedule",
-         "JModelAnnexAndTransfers")
+         "JModelAnnexAndTransfers",
+         "JModelScriptTransfers")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1896,6 +1897,70 @@ def mapped(r):
         return "annex-and-transfers", NAMESPACE + "Files.typed_set_coerce", (
             "typed offset conversion"), (
             "the coercion and validation order")
+    if r.judgment == "AnnexScript.Pass":
+        return "script-transfers", NAMESPACE + "Files.annex_script", (
+            "Annex B top-level declarations"), (
+            "declaration placement, evaluation and the Script completion")
+    if r.judgment == "AnnexGlobal.Pass":
+        return "script-transfers", NAMESPACE + "Files.annex_global", (
+            "Annex B global declarations"), (
+            "the initial property, writes and global completion")
+    if r.judgment == "AnnexProperty.Pass":
+        return "script-transfers", NAMESPACE + "Files.annex_property", (
+            "Annex B property checks"), (
+            "descriptor probes, deletion and receiver-preserving writes")
+    if r.judgment == "AnnexParameter.Pass":
+        return "script-transfers", NAMESPACE + "Files.annex_parameter", (
+            "Annex B parameter bindings"), (
+            "default parameter scopes, updates and recovery of the caller")
+    if r.judgment == "AnnexClosure.Pass":
+        return "script-transfers", NAMESPACE + "Files.annex_closure", (
+            "Annex B lexical closures"), (
+            "each captured address, call and return")
+    if r.judgment == "AnnexOverwrite.Pass":
+        return "script-transfers", NAMESPACE + "Files.annex_overwrite", (
+            "Annex B overwrite cases"), (
+            "the initial declaration and all visible replacement effects")
+    if r.judgment == "AnnexCapture.Pass":
+        return "script-transfers", NAMESPACE + "Files.annex_capture", (
+            "Annex B captured declarations"), (
+            "reassignment and subsequent calls through the saved reference")
+    if r.judgment == "StringRegExp.Pass":
+        return "script-transfers", NAMESPACE + "Files.string_reg_exp", (
+            "string RegExp guards"), (
+            "the getter path and completion after checking internal slots")
+    if r.judgment == "RegExpSubstitution.Pass":
+        return "script-transfers", NAMESPACE + "Files.reg_exp_substitution", (
+            "RegExp substitutions"), (
+            "each match, replacement and capture substitution")
+    if r.judgment == "RegExpResult.Pass":
+        return "script-transfers", NAMESPACE + "Files.reg_exp_result", (
+            "RegExp result objects"), (
+            "the final heap and the exact match object")
+    if r.judgment == "RegExpQuery.Pass":
+        return "script-transfers", NAMESPACE + "Files.reg_exp_query", (
+            "RegExp searches"), (
+            "observable lastIndex operations and the result of exec")
+    if r.judgment == "RegExpMatches.Pass":
+        return "script-transfers", NAMESPACE + "Files.reg_exp_matches", (
+            "RegExp matches"), (
+            "global collection and advancement after empty matches")
+    if r.judgment == "TypedSetResize.Staged.Pass":
+        return "script-transfers", NAMESPACE + "Files.typed_set_resize", (
+            "typed transfer after resizing"), (
+            "the grouped fragments, byte layout and all view outcomes")
+    if r.judgment == "TypedSetCastResize.Pass":
+        return "script-transfers", NAMESPACE + "Files.typed_set_cast_resize", (
+            "coercion while resizing"), (
+            "the hook order, adjusted backing store and copied bytes")
+    if r.judgment == "TypedSetRetry.Pass":
+        return "script-transfers", NAMESPACE + "Files.typed_set_retry", (
+            "typed transfer retry"), (
+            "each permitted resize outcome and the resulting control flow")
+    if r.judgment == "TypedSetSameResize.Pass":
+        return "script-transfers", NAMESPACE + "Files.typed_set_same_resize", (
+            "self transfer after resizing"), (
+            "the diagnostic flag, copy direction and byte preservation")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2026,6 +2091,7 @@ def ledgers(rows, definitions):
                        "key-validation": "Key validation, RegExp identity and typed transfer",
                        "conversion-schedule": "Conversions, accessor effects and ordered transfers",
                        "annex-and-transfers": "The results cover the admitted Script scopes, string operations and transfer schedules.",
+                       "script-transfers": "The observations require the admitted non-strict scopes, RegExp method schedules or resize choices.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2145,7 +2211,8 @@ def verify_tables(ledger, judgments, names):
             and counts["key-validation"] == 15
             and counts["conversion-schedule"] == 18
             and counts["annex-and-transfers"] == 18
-            and counts[""] == 1605, "program adapters")
+            and counts["script-transfers"] == 16
+            and counts[""] == 1589, "program adapters")
     return counts
 
 
