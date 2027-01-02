@@ -14,6 +14,10 @@ theorem evaluated : EvalVisibility.check proposal.2 = true := by kernel_rfl
 theorem proved : EvalVisibility.Pass .strict true (script true raw) :=
   EvalVisibility.pass bind comment lex parse evaluated rfl
 
+theorem composed : EvalVisibilityComposition.Pass .strict true (script true raw) :=
+  EvalVisibilityComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,5 +1,6 @@
 import ReplayBasis
 import Test262StringPatternBorrow
+import FlowClassStringPatternBorrowFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

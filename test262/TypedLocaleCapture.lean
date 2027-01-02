@@ -15,6 +15,10 @@ theorem evaluated : TypedLocaleCapture.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedLocaleCapture.Pass strict (script strict raw) :=
   TypedLocaleCapture.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedLocaleCaptureComposition.Pass strict (script strict raw) :=
+  fun mode => TypedLocaleCaptureComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

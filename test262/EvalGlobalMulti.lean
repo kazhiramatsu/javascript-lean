@@ -14,6 +14,10 @@ theorem evaluated : EvalGlobal.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, EvalGlobal.Pass false .both strict (script strict raw) :=
   EvalGlobal.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, EvalGlobalComposition.Pass false .both strict (script strict raw) :=
+  fun mode => EvalGlobalComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
