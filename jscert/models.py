@@ -66,7 +66,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelBufferWindow",
          "JModelBufferViews",
          "JModelKeyedState",
-         "JModelStringIndices")
+         "JModelStringIndices",
+         "JModelKeyedRequests")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1528,6 +1529,34 @@ def mapped(r):
         return "string-indices", NAMESPACE + "Files.string_split", (
             "split dispatch and the resulting array contents"), (
             "an observed result for every segment")
+    if r.judgment == "KeyedCombine.Pass":
+        return "keyed-callbacks", NAMESPACE + "Files.keyed_combine", (
+            "set operations on an observed set-like record"), (
+            "a complete trace with the selected helper")
+    if r.judgment == "KeyedRequest.Pass":
+        return "keyed-callbacks", NAMESPACE + "Files.keyed_request", (
+            "map insertion and its callback"), (
+            "the required source mode and final state")
+    if r.judgment == "StringCalls.Pass":
+        return "keyed-callbacks", NAMESPACE + "Files.string_calls", (
+            "string calls through an intermediate receiver"), (
+            "all arguments and observable calls")
+    if r.judgment == "RegExpLiteral.Pass":
+        return "keyed-callbacks", NAMESPACE + "Files.reg_exp_literal", (
+            "regular expression literals and getters"), (
+            "observed execution with the actual receiver")
+    if r.judgment == "RegExpCursor.Pass":
+        return "keyed-callbacks", NAMESPACE + "Files.reg_exp_cursor", (
+            "cursor conversion on the receiver"), (
+            "all observable writes and descriptor reads")
+    if r.judgment == "TypedCtorCopy.Pass":
+        return "keyed-callbacks", NAMESPACE + "Files.typed_ctor_copy", (
+            "typed copying through an actual donor"), (
+            "content and prototype checks")
+    if r.judgment == "TypedCtorIndex.Pass":
+        return "keyed-callbacks", NAMESPACE + "Files.typed_ctor_index", (
+            "typed index conversion"), (
+            "all offset and length paths")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1650,6 +1679,7 @@ def ledgers(rows, definitions):
                        "typed-view-inputs": "Typed array constructors, buffer views and regular expression errors",
                        "keyed-observations": "Keyed state, byte conversions and modifier scope",
                        "string-indices": "String observations, record access and constructor realms",
+                       "keyed-callbacks": "Keyed callbacks and string and typed array observations",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1761,7 +1791,8 @@ def verify_tables(ledger, judgments, names):
             and counts["typed-view-inputs"] == 11
             and counts["keyed-observations"] == 6
             and counts["string-indices"] == 8
-            and counts[""] == 1717, "program adapters")
+            and counts["keyed-callbacks"] == 9
+            and counts[""] == 1708, "program adapters")
     return counts
 
 

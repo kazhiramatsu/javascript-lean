@@ -53,6 +53,7 @@ import JModelBufferWindow
 import JModelBufferViews
 import JModelKeyedState
 import JModelStringIndices
+import JModelKeyedRequests
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -476,3 +477,10 @@ import JModelStringIndices
 #print axioms JsProof.JSCert.Registered.Files.typed_ctor_proto
 #print axioms JsProof.JSCert.Registered.Files.typed_ctor_new
 #print axioms JsProof.JSCert.Registered.Files.keyed_record
+#print axioms JsProof.JSCert.Registered.Files.keyed_request
+#print axioms JsProof.JSCert.Registered.Files.string_calls
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_literal
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_cursor
+#print axioms JsProof.JSCert.Registered.Files.keyed_combine
+#print axioms JsProof.JSCert.Registered.Files.typed_ctor_copy
+#print axioms JsProof.JSCert.Registered.Files.typed_ctor_index
