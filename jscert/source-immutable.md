@@ -32,7 +32,8 @@ a live returned object. [Immutable.Keeps](JSourceImmutableFrame.lean)
 requires a valid post-state, preservation of existing references and
 an unchanged environment heap. These premises separate the object's
 construction from its installation. They cannot be discharged just by
-exhibiting a live address.
+exhibiting a live address. [Strict construction](source-arguments.md)
+now derives both premises from the typed initial state.
 
 The final theorem records the resulting immutable pointer, the still
 writable parameter and the only possible completion of the parsed body.

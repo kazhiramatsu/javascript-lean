@@ -131,6 +131,9 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Strict arguments construction](source-arguments.md) covers allocation,
+  length, the full descending index loop and both restricted accessors.
+  It derives the constructor premise for a parsed one-parameter function.
 * [Strict arguments installation](source-immutable.md) proves creation
   and one-time initialization, the exact final store and preservation
   of the mutable parameter. Object construction has a separate premise.

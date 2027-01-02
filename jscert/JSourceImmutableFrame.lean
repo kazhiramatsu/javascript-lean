@@ -66,7 +66,7 @@ theorem Immutable.Factory.enter (make : Immutable.Factory cfg st cx fn names arg
     ∃ ready : E .t_state, Response cfg st cx
         (.node "spec_binding_inst_arg_obj" [fn.val,names.val,args.val,l,yes])
         (normalOut ready.val emptyRV) ∧
-      Param.Slot ready cx v ∧
+      Param.Slot ready cx v ∧ ready.val.atN 0 = post.val.atN 0 ∧
       getKey ((getKey (ready.val.atN 1) l).atN 0) (units arguments) =
         pair Immutable.fixed (Typed.Total.Heap.address n) := by
   have carried := keep.cell cell
@@ -76,7 +76,8 @@ theorem Immutable.Factory.enter (make : Immutable.Factory cfg st cx fn names arg
   have retained := (Immutable.retained carried arguments_name Immutable.distinct make.object).2
   have hit := (Immutable.final recd arguments_name make.object).hit
   refine ⟨Immutable.frozen recd arguments_name make.object,make.bind recd fresh,
-    ⟨(context.later keep.later).later growth,strict,_,_,_,first,retained⟩,?_⟩
+    ⟨(context.later keep.later).later growth,strict,_,_,_,first,retained⟩,
+    (recd.edited (units arguments) Immutable.fixed (Typed.Total.Heap.address n)).objects,?_⟩
   rw [hit]
   exact getKey_put _ _ _ _
 
