@@ -693,6 +693,75 @@ import JModelAsyncWaitDrain
 import JModelAsyncWaitClaims
 import JModelAsyncWaitReport
 import JModelAsyncWaitImmediate
+import JModelPrefixParser
+import JModelPrefixInvocation
+import JModelPrefixFrame
+import JModelPrefixCompare
+import JModelPrefixSequence
+import JModelPrefixFile
+import JModelArrayIntrinsicRead
+import JModelArrayIntrinsicRealm
+import JModelArrayIntrinsicRevoke
+import JModelArrayIntrinsicProxy
+import JModelArrayIntrinsicDispatch
+import JModelArrayIntrinsicReceiver
+import JModelArrayIntrinsicHandle
+import JModelArrayIntrinsicOrigin
+import JModelArrayIntrinsicIncident
+import JModelArrayIntrinsicCommands
+import JModelArrayIntrinsicFile
+import JModelIteratorConcatFailure
+import JModelIteratorConcatCounters
+import JModelIteratorConcatAbsent
+import JModelIteratorConcatStepsFile
+import JModelIteratorCollect
+import JModelIteratorCollectOpen
+import JModelIteratorCollectStore
+import JModelIteratorConcatSpread
+import JModelIteratorConcatDone
+import JModelIteratorConcatSource
+import JModelIteratorConcatCompare
+import JModelIteratorConcatLoop
+import JModelIteratorConcatCounts
+import JModelIteratorConcatOrder
+import JModelIteratorConcatArraysFile
+import JModelAsyncWaitPending
+import JModelAsyncWaitEnroll
+import JModelAsyncWaitWake
+import JModelAsyncWaitExposed
+import JModelAsyncWaitResolve
+import JModelAsyncWaitDelivery
+import JModelAsyncWaitNotify
+import JModelAsyncWaitSchedule
+import JModelAsyncWaitLaunch
+import JModelAsyncWaitDeadline
+import JModelAsyncWaitCount
+import JModelAsyncWaitVacant
+import JModelAsyncWaitNotifyEmpty
+import JModelAsyncWaitOrigin
+import JModelMemberProperty
+import JModelMemberObservation
+import JModelMemberFrame
+import JModelMemberFile
+import JModelArraySpeciesFrame
+import JModelArraySpeciesCtor
+import JModelArraySpeciesMethods
+import JModelArraySpeciesSetup
+import JModelArraySpeciesPrepare
+import JModelArraySpeciesCallback
+import JModelArraySpeciesEdit
+import JModelArraySpeciesRun
+import JModelArraySpeciesFinish
+import JModelArraySpeciesFile
+import JModelAsyncWaitMail
+import JModelAsyncWaitExchange
+import JModelAsyncWaitCatch
+import JModelAsyncWaitCell
+import JModelAsyncWaitData
+import JModelAsyncWaitWorker
+import JModelAsyncWaitSession
+import JModelAsyncWaitAgent
+import JModelAsyncWaitMessages
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.consequence
@@ -4442,3 +4511,277 @@ import JModelAsyncWaitImmediate
 #print axioms JsProof.JSCert.Registered.AsyncWaitImmediate.result_iff
 #print axioms JsProof.JSCert.Registered.AsyncWaitImmediate.snapshot
 #print axioms JsProof.JSCert.Registered.AsyncWaitImmediate.file
+#print axioms JsProof.JSCert.Registered.NumberPrefix.input
+#print axioms JsProof.JSCert.Registered.NumberPrefix.invoke
+#print axioms JsProof.JSCert.Registered.NumberPrefix.expected
+#print axioms JsProof.JSCert.Registered.NumberPrefix.row
+#print axioms JsProof.JSCert.Registered.NumberPrefix.rows
+#print axioms JsProof.JSCert.Registered.NumberPrefix.parsed
+#print axioms JsProof.JSCert.Registered.NumberPrefix.result_iff
+#print axioms JsProof.JSCert.Registered.NumberPrefix.resumed
+#print axioms JsProof.JSCert.Registered.NumberPrefix.implements
+#print axioms JsProof.JSCert.Registered.NumberPrefix.executed
+#print axioms JsProof.JSCert.Registered.NumberPrefix.independent
+#print axioms JsProof.JSCert.Registered.NumberPrefix.rebase
+#print axioms JsProof.JSCert.Registered.NumberPrefix.call_iff
+#print axioms JsProof.JSCert.Registered.NumberPrefix.expected_iff
+#print axioms JsProof.JSCert.Registered.NumberPrefix.compare_iff
+#print axioms JsProof.JSCert.Registered.NumberPrefix.universal
+#print axioms JsProof.JSCert.Registered.NumberPrefix.all_iff
+#print axioms JsProof.JSCert.Registered.NumberPrefix.Answers.every
+#print axioms JsProof.JSCert.Registered.NumberPrefix.Answers.at
+#print axioms JsProof.JSCert.Registered.NumberPrefix.collect
+#print axioms JsProof.JSCert.Registered.NumberPrefix.resume_after
+#print axioms JsProof.JSCert.Registered.NumberPrefix.file
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.boxed_log
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.invoked_log
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.frame
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.unchanged
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.probe_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.reserved
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.removal
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.erase_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.initialized
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.resolved
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.revoke_effect
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.during_effect
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.enter_effect
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.enter_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.revocation
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.run_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.forward_effect
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.forwarded
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.dispatch
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.reads
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.access_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.trapped
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.display_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.reason_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.reason
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.phases
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.fallback_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.revoked
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.property_effect
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.receiver_effect
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.receiver_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.managed
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.after_write
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.selected
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.proxy_handle
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.make_effect
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.setup_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.lookup_frame
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.validated
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.origin
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.marker
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.triggered
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.incident
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.confirm_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.invoked
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.invoke_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.command_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.failure
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.cons
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.sequence_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.stages
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.unique
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.position
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.managed_failure
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.checked_iff
+#print axioms JsProof.JSCert.Registered.ArrayIntrinsicVM.file
+#print axioms JsProof.JSCert.Registered.ConcatSteps.thrown_eq
+#print axioms JsProof.JSCert.Registered.ConcatSteps.thrown_iff
+#print axioms JsProof.JSCert.Registered.ConcatSteps.counted_eq
+#print axioms JsProof.JSCert.Registered.ConcatSteps.pair_eq
+#print axioms JsProof.JSCert.Registered.ConcatSteps.tracked_eq
+#print axioms JsProof.JSCert.Registered.ConcatSteps.no_restart
+#print axioms JsProof.JSCert.Registered.ConcatSteps.exercise_eq
+#print axioms JsProof.JSCert.Registered.ConcatSteps.no_forwarding
+#print axioms JsProof.JSCert.Registered.ConcatSteps.without_eq
+#print axioms JsProof.JSCert.Registered.ConcatSteps.code_eq
+#print axioms JsProof.JSCert.Registered.ConcatSteps.completed_iff
+#print axioms JsProof.JSCert.Registered.ConcatSteps.accepted
+#print axioms JsProof.JSCert.Registered.ConcatSteps.file
+#print axioms JsProof.JSCert.Registered.IteratorCollect.put_eq
+#print axioms JsProof.JSCert.Registered.IteratorCollect.written
+#print axioms JsProof.JSCert.Registered.IteratorCollect.finish_eq
+#print axioms JsProof.JSCert.Registered.IteratorCollect.fill_eq
+#print axioms JsProof.JSCert.Registered.IteratorCollect.fill_iff
+#print axioms JsProof.JSCert.Registered.IteratorCollect.method_eq
+#print axioms JsProof.JSCert.Registered.IteratorCollect.open_eq
+#print axioms JsProof.JSCert.Registered.IteratorCollect.collect_eq
+#print axioms JsProof.JSCert.Registered.IteratorCollect.observe_eq
+#print axioms JsProof.JSCert.Registered.IteratorCollect.compare_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.forward_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.forwarded
+#print axioms JsProof.JSCert.Registered.ConcatArrays.spread_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.exhausted
+#print axioms JsProof.JSCert.Registered.ConcatArrays.skip_value
+#print axioms JsProof.JSCert.Registered.ConcatArrays.arrayFrom_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.done_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.observed
+#print axioms JsProof.JSCert.Registered.ConcatArrays.array_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.many_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.source_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.concatenate_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.setup_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.setup_iff
+#print axioms JsProof.JSCert.Registered.ConcatArrays.read_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.store_read_next
+#print axioms JsProof.JSCert.Registered.ConcatArrays.loop_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.check_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.setup_counts
+#print axioms JsProof.JSCert.Registered.ConcatArrays.compared_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.counted_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.observation_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.recorded
+#print axioms JsProof.JSCert.Registered.ConcatArrays.ordered_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.code_eq
+#print axioms JsProof.JSCert.Registered.ConcatArrays.trace_iff
+#print axioms JsProof.JSCert.Registered.ConcatArrays.complete_iff
+#print axioms JsProof.JSCert.Registered.ConcatArrays.accepted
+#print axioms JsProof.JSCert.Registered.ConcatArrays.file
+#print axioms JsProof.JSCert.Registered.AsyncWaitPending.suspend_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitPending.pending_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitPending.exclusive
+#print axioms JsProof.JSCert.Registered.AsyncWaitEnroll.step_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitEnroll.created
+#print axioms JsProof.JSCert.Registered.AsyncWaitEnroll.listen_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitEnroll.all_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitEnroll.armed_state
+#print axioms JsProof.JSCert.Registered.AsyncWaitWake.dispatch_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitWake.selected
+#print axioms JsProof.JSCert.Registered.AsyncWaitWake.enrolled
+#print axioms JsProof.JSCert.Registered.AsyncWaitWake.all_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitWake.released
+#print axioms JsProof.JSCert.Registered.AsyncWaitExposed.fresh_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitExposed.build_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitExposed.installed
+#print axioms JsProof.JSCert.Registered.AsyncWaitExposed.addresses
+#print axioms JsProof.JSCert.Registered.AsyncWaitResolve.route_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitResolve.inspect_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitDelivery.collect_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitDelivery.direct_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitDelivery.many_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitDelivery.resume_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitNotify.provenance
+#print axioms JsProof.JSCert.Registered.AsyncWaitNotify.snapshot
+#print axioms JsProof.JSCert.Registered.AsyncWaitNotify.result_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitNotify.file
+#print axioms JsProof.JSCert.Registered.AsyncWaitSchedule.signal_eq
+#print axioms JsProof.JSCert.Registered.AsyncWaitSchedule.check_eq
+#print axioms JsProof.JSCert.Registered.AsyncWaitSchedule.step
+#print axioms JsProof.JSCert.Registered.AsyncWaitSchedule.script_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitSchedule.silent
+#print axioms JsProof.JSCert.Registered.AsyncWaitLaunch.limits_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitLaunch.started_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitDeadline.trace
+#print axioms JsProof.JSCert.Registered.AsyncWaitDeadline.reordered
+#print axioms JsProof.JSCert.Registered.AsyncWaitDeadline.result_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitDeadline.file
+#print axioms JsProof.JSCert.Registered.AsyncWaitCount.location
+#print axioms JsProof.JSCert.Registered.AsyncWaitCount.primitive_eq
+#print axioms JsProof.JSCert.Registered.AsyncWaitCount.conversion
+#print axioms JsProof.JSCert.Registered.AsyncWaitCount.argument_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitCount.fallback_log
+#print axioms JsProof.JSCert.Registered.AsyncWaitVacant.probe_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitVacant.loop_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitVacant.checks
+#print axioms JsProof.JSCert.Registered.AsyncWaitVacant.retained
+#print axioms JsProof.JSCert.Registered.AsyncWaitVacant.frame
+#print axioms JsProof.JSCert.Registered.AsyncWaitNotifyEmpty.result_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitNotifyEmpty.file
+#print axioms JsProof.JSCert.Registered.AsyncWaitOrigin.vacant
+#print axioms JsProof.JSCert.Registered.AsyncWaitOrigin.order
+#print axioms JsProof.JSCert.Registered.AsyncWaitOrigin.boundary
+#print axioms JsProof.JSCert.Registered.AsyncWaitOrigin.notify
+#print axioms JsProof.JSCert.Registered.AsyncWaitOrigin.deadline
+#print axioms JsProof.JSCert.Registered.MemberWrite.invoked
+#print axioms JsProof.JSCert.Registered.MemberWrite.write_iff
+#print axioms JsProof.JSCert.Registered.MemberWrite.read_iff
+#print axioms JsProof.JSCert.Registered.MemberWrite.unchanged
+#print axioms JsProof.JSCert.Registered.MemberWrite.observed
+#print axioms JsProof.JSCert.Registered.MemberWrite.inspected
+#print axioms JsProof.JSCert.Registered.MemberWrite.statement_iff
+#print axioms JsProof.JSCert.Registered.MemberWrite.stored
+#print axioms JsProof.JSCert.Registered.MemberWrite.called
+#print axioms JsProof.JSCert.Registered.MemberWrite.executed
+#print axioms JsProof.JSCert.Registered.MemberWrite.file
+#print axioms JsProof.JSCert.Registered.MemberWrite.resume
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.frame_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.define_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.probe_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.observed
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.prototype_read
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.recipient_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.construct_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.construct_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.alternate
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.models
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.allocate_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.enters
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.closure_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.then_store
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.prior_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.choose_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.setup_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.handler_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.prepare_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.prepare_copy_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.dispatch_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.callback_models
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.flat_ok
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.iteration_ok
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.iteration_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.cutter_ok
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.appenders_ok
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.copy_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.editing_effect
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.editing_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.completed_cut
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.retain_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.run_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.prefix_unique
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.call_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.edit_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.expectation_free
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.inspect_iff
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.stages
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.same_post
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.recheck
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.callback_check
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.edit_check
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.callback_file
+#print axioms JsProof.JSCert.Registered.SpeciesPropertyVM.edit_file
+#print axioms JsProof.JSCert.Registered.AsyncWaitMail.ready
+#print axioms JsProof.JSCert.Registered.AsyncWaitMail.step_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitMail.walk_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitExchange.finish_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitExchange.received
+#print axioms JsProof.JSCert.Registered.AsyncWaitExchange.extend
+#print axioms JsProof.JSCert.Registered.AsyncWaitExchange.complete_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitExchange.ending_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitExchange.notice
+#print axioms JsProof.JSCert.Registered.AsyncWaitCatch.caught_eq
+#print axioms JsProof.JSCert.Registered.AsyncWaitCatch.mapped
+#print axioms JsProof.JSCert.Registered.AsyncWaitCatch.caught_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitCatch.effects
+#print axioms JsProof.JSCert.Registered.AsyncWaitCell.call_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitCell.exec_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitCell.recovered
+#print axioms JsProof.JSCert.Registered.AsyncWaitData.unique
+#print axioms JsProof.JSCert.Registered.AsyncWaitData.inspected_word
+#print axioms JsProof.JSCert.Registered.AsyncWaitData.stored
+#print axioms JsProof.JSCert.Registered.AsyncWaitData.decimal
+#print axioms JsProof.JSCert.Registered.AsyncWaitWorker.work_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitWorker.serial
+#print axioms JsProof.JSCert.Registered.AsyncWaitSession.seen_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitSession.resume
+#print axioms JsProof.JSCert.Registered.AsyncWaitSession.joined
+#print axioms JsProof.JSCert.Registered.AsyncWaitAgent.result_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitAgent.file
+#print axioms JsProof.JSCert.Registered.AsyncWaitAgent.spawned
+#print axioms JsProof.JSCert.Registered.AsyncWaitMessages.result_iff
+#print axioms JsProof.JSCert.Registered.AsyncWaitMessages.observed
+#print axioms JsProof.JSCert.Registered.AsyncWaitMessages.file
+#print axioms JsProof.JSCert.Registered.AsyncWaitMessages.spawned

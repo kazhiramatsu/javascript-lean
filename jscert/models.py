@@ -706,7 +706,76 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelAsyncWaitDrain",
          "JModelAsyncWaitClaims",
          "JModelAsyncWaitReport",
-         "JModelAsyncWaitImmediate")
+         "JModelAsyncWaitImmediate",
+         "JModelPrefixParser",
+         "JModelPrefixInvocation",
+         "JModelPrefixFrame",
+         "JModelPrefixCompare",
+         "JModelPrefixSequence",
+         "JModelPrefixFile",
+         "JModelArrayIntrinsicRead",
+         "JModelArrayIntrinsicRealm",
+         "JModelArrayIntrinsicRevoke",
+         "JModelArrayIntrinsicProxy",
+         "JModelArrayIntrinsicDispatch",
+         "JModelArrayIntrinsicReceiver",
+         "JModelArrayIntrinsicHandle",
+         "JModelArrayIntrinsicOrigin",
+         "JModelArrayIntrinsicIncident",
+         "JModelArrayIntrinsicCommands",
+         "JModelArrayIntrinsicFile",
+         "JModelIteratorConcatFailure",
+         "JModelIteratorConcatCounters",
+         "JModelIteratorConcatAbsent",
+         "JModelIteratorConcatStepsFile",
+         "JModelIteratorCollect",
+         "JModelIteratorCollectOpen",
+         "JModelIteratorCollectStore",
+         "JModelIteratorConcatSpread",
+         "JModelIteratorConcatDone",
+         "JModelIteratorConcatSource",
+         "JModelIteratorConcatCompare",
+         "JModelIteratorConcatLoop",
+         "JModelIteratorConcatCounts",
+         "JModelIteratorConcatOrder",
+         "JModelIteratorConcatArraysFile",
+         "JModelAsyncWaitPending",
+         "JModelAsyncWaitEnroll",
+         "JModelAsyncWaitWake",
+         "JModelAsyncWaitExposed",
+         "JModelAsyncWaitResolve",
+         "JModelAsyncWaitDelivery",
+         "JModelAsyncWaitNotify",
+         "JModelAsyncWaitSchedule",
+         "JModelAsyncWaitLaunch",
+         "JModelAsyncWaitDeadline",
+         "JModelAsyncWaitCount",
+         "JModelAsyncWaitVacant",
+         "JModelAsyncWaitNotifyEmpty",
+         "JModelAsyncWaitOrigin",
+         "JModelMemberProperty",
+         "JModelMemberObservation",
+         "JModelMemberFrame",
+         "JModelMemberFile",
+         "JModelArraySpeciesFrame",
+         "JModelArraySpeciesCtor",
+         "JModelArraySpeciesMethods",
+         "JModelArraySpeciesSetup",
+         "JModelArraySpeciesPrepare",
+         "JModelArraySpeciesCallback",
+         "JModelArraySpeciesEdit",
+         "JModelArraySpeciesRun",
+         "JModelArraySpeciesFinish",
+         "JModelArraySpeciesFile",
+         "JModelAsyncWaitMail",
+         "JModelAsyncWaitExchange",
+         "JModelAsyncWaitCatch",
+         "JModelAsyncWaitCell",
+         "JModelAsyncWaitData",
+         "JModelAsyncWaitWorker",
+         "JModelAsyncWaitSession",
+         "JModelAsyncWaitAgent",
+         "JModelAsyncWaitMessages")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1675,6 +1744,54 @@ def mapped(r):
         return "atomic-immediate", NAMESPACE + "AsyncWaitImmediate.file", (
             "direct probes, left-to-right stores and immediate reads, ordered array reactions, indexed SameValue checks, one completion report and no pending jobs or unhandled rejections"), (
             "primitive Promise.all inputs with a shared word, both byte orders and no external agents or timers")
+    if r.judgment == "NumericPrefix.Pass":
+        return "numeric-prefix", NAMESPACE + "NumberPrefix.file", (
+            "all policies and heaps share one ordered answer list, including signed zeros, with the original state returned to the caller"), (
+            "literal arguments from the parseInt and parseFloat profiles and matching primitive codecs")
+    if r.judgment == "ArrayIntrinsic.Staged.Pass":
+        return "array-intrinsic", NAMESPACE + "ArrayIntrinsicVM.file", (
+            "saved stringifier, prototype edits, revocable proxy setup, live trap forwarding and classification on the heap after join lookup"), (
+            "registered staged fallback invocations with the modeled intrinsic, callable, switch and handler tables")
+    if r.judgment == "IteratorConcatSteps.Pass":
+        return "iterator-concat-array", NAMESPACE + "ConcatSteps.file", (
+            "Each trial starts in its predecessor’s exact heap. VM requests distinguish failure, checked done results, missing return methods and counter stability."), (
+            "Use the counted, tracked or shared-method environment selected by the parsed source.")
+    if r.judgment == "IteratorConcatArrays.Pass":
+        return "iterator-concat-array", NAMESPACE + "ConcatArrays.file", (
+            "VM compares every yielded value to independent array concat or inspects getter counters, append logs and done-value access during Array.from."), (
+            "The array realm, helper flag and spread, comparison and collection budgets are those of the parsed test model.")
+    if r.judgment == "AsyncAtomicNotify.Pass":
+        return "atomic-notify-jobs", NAMESPACE + "AsyncWaitOrigin.notify", (
+            "waiter eligibility, distinct result and promise allocations, FIFO removal count, emitted effects routed into scalar or aggregate reactions and one clean report"), (
+            "isolated zero cell with an initially empty selected key, matching values and infinite delays, no competing agents")
+    if r.judgment == "AsyncAtomicDeadline.Pass":
+        return "atomic-notify-jobs", NAMESPACE + "AsyncWaitOrigin.deadline", (
+            "listener registration, serialized read and increment, notification and reaction schedule, one zero-argument report and invariance under cancelled timer tasks"), (
+            "initially empty key, supported positive delay and count, finite schedules after the initiating job with check then completion as their visible actions")
+    if r.judgment == "AtomicNotify.PassAs":
+        return "atomic-notify-count", NAMESPACE + "AsyncWaitOrigin.boundary", (
+            "typed-array and index validation, conversion and fallback log, FIFO dispatch with zero removals, SameValue result and preservation of event history and all queues"), (
+            "isolated zero-index Int32 view and an empty selected key, explicit boundary probes or the authenticated nine-entry NaN helper")
+    if r.judgment == "MemberIdentifier.Pass":
+        return "member-identifier", NAMESPACE + "MemberWrite.file", (
+            "the original receiver survives key and right hand evaluation, with a direct read of the resulting own descriptor"), (
+            "a plain or call-returned ordinary receiver in the member-identifier profile")
+    if r.judgment == "SpeciesProperties.Pass":
+        return "array-species-property", NAMESPACE + "SpeciesPropertyVM.callback_file", (
+            "constructor and array setup, species lookup, descriptor writes, mapping or flattening and verification on the resulting heap"), (
+            "registered map, filter, flat and flatMap calls with modeled property constructors and verifyProperty observations")
+    if r.judgment == "SpeciesEditProperties.Pass":
+        return "array-species-property", NAMESPACE + "SpeciesPropertyVM.edit_file", (
+            "constructor setup, argument effects, slice, splice or concat, species allocation and descriptor probes on the bound result"), (
+            "registered slice, splice and concat calls with modeled property constructors and verifyProperty observations")
+    if r.judgment == "AtomicAgent.Pass":
+        return "atomic-agent-mail", NAMESPACE + "AsyncWaitAgent.file", (
+            "expanded worker syntax, converted operands, ordered read and write effects, caught history, complete mailbox trace and final notification"), (
+            "one isolated worker, finite traces with departure and empty buffer, any initial polling prefix has a finishing extension")
+    if r.judgment == "AsyncAtomicAgent.Pass":
+        return "atomic-agent-mail", NAMESPACE + "AsyncWaitMessages.file", (
+            "expanded async worker, two nonempty FIFO reports, readiness from polls, data and counter access order, one report and clean job completion"), (
+            "same isolated worker and fresh key, terminating traces and the two-report await protocol")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -4984,6 +5101,14 @@ def ledgers(rows, definitions):
                        "iterator-concat": "the script grammar uses literal request arguments, one active helper and receiver-indexed callback bodies. Its realm checks each expected result and exception.",
                        "iterator-concat-inspect": "limited to the parsed constructor, prototype, boxed argument and helper inspections. Diagnostic metadata probes use an isolated copy of the initial heap.",
                        "atomic-immediate": "general agent schedules, blocking waits and delayed wakeups are outside the immediate-response projections.",
+                       "numeric-prefix": "the exact numeric prefix language, its primitive codec and policies compatible with the admitted exact answers",
+                       "array-intrinsic": "other handlers, traps over proxy targets and calls through an overriding join",
+                       "iterator-concat-array": "array comparison uses the parsed helper mode, the source fixture callbacks and the model bounds of 32 for spread and array concat, 33 loop inspections and 24 Array.from steps. Positive collector paths exclude abrupt moves.",
+                       "atomic-notify-jobs": "no elapsed-time guarantee, competing waiter proof or fairness claim for concurrent hosts.",
+                       "atomic-notify-count": "no interfering agent inserts waiters into the selected queue between probes.",
+                       "member-identifier": "the member assignment grammar, ordinary calls and supported receiver setup",
+                       "array-species-property": "general constructor bodies, custom accessor callbacks, and descriptor programs beyond the modeled verification helper",
+                       "atomic-agent-mail": "progress constructs a finite completing extension of any finite legal prefix. It does not force host scheduling, elapsed time or eventual delivery under every infinite interleaving.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5205,7 +5330,15 @@ def verify_tables(ledger, judgments, names):
             and counts["iterator-concat"] == 1
             and counts["iterator-concat-inspect"] == 3
             and counts["atomic-immediate"] == 2
-            and counts[""] == 863, "program adapters")
+            and counts["numeric-prefix"] == 1
+            and counts["array-intrinsic"] == 1
+            and counts["iterator-concat-array"] == 3
+            and counts["atomic-notify-jobs"] == 2
+            and counts["atomic-notify-count"] == 2
+            and counts["member-identifier"] == 1
+            and counts["array-species-property"] == 2
+            and counts["atomic-agent-mail"] == 2
+            and counts[""] == 849, "program adapters")
     return counts
 
 
