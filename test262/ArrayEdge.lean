@@ -14,6 +14,14 @@ theorem evaluated : ArrayEdge.verify false proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayEdge.Pass false strict (script strict raw) :=
   ArrayEdge.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArrayEdge.lexAll ArrayEdge.parse strict (script strict raw)
+      (fun p => false = p.helper ∧ CallbackEdge.Seen p) :=
+  fun strict _ _ _ sys s =>
+    (CallbackEdge.file (sys := sys) (s := s)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -14,6 +14,15 @@ theorem evaluated : ArrayProbes.verify (some false) proposal.2 = true := by kern
 theorem proved : ArrayProbes.Pass (some false) false (script false raw) :=
   ArrayProbes.passOne bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArrayProbes.lexAll ArrayProbes.parse false (script false raw)
+      (fun p => ∃ a b, SearchBarrier.Seen p a b) :=
+  fun _ _ _ sys s =>
+    Accepted.consequence (((SearchBarrier.file (sys := sys) (s := s)).mp proved).2.2)
+      (fun _ ok => ok.2)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

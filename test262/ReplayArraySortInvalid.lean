@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArraySortInvalid
 import Test262ArraySortInvalid
 
 set_option Elab.async false

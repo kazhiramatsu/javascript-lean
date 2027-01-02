@@ -63,6 +63,14 @@ theorem accepted_iff :
     exact ⟨h,b,eq,(headerOK_eq h).symm.trans header,p,s,decode_iff.mpr
       ⟨ts,read,parsed,rfl⟩,rfl,fact⟩
 
+/-- Specialize the observable result without changing the parsed source
+or the caller's store. The witness is the very same run of the decoder. -/
+theorem Accepted.consequence {post : P → Prop}
+    (ok : Accepted sys s lexer parser strict src evidence)
+    (keep : ∀ p, evidence p → post p) : Accepted sys s lexer parser strict src post := by
+  obtain ⟨header,body,same,grammar,p,t,run,unchanged,seen⟩ := ok
+  exact ⟨header,body,same,grammar,p,t,run,unchanged,keep p seen⟩
+
 /-- Every continuation starts in the untouched world, with the very
 AST to which the profile-specific semantic observation applies. -/
 theorem Accepted.bind {next : P → Plan W Q R A} {post : Flow.Post W A}

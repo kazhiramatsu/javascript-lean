@@ -6,6 +6,7 @@ import JModelArrayClient
 
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
+#print axioms JsProof.JSCert.Registered.Accepted.consequence
 #print axioms JsProof.JSCert.Registered.Accepted.bind
 #print axioms JsProof.JSCert.Registered.ArraySegment.split
 #print axioms JsProof.JSCert.Registered.ArraySegment.trace_iff

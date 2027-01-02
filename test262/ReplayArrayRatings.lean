@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArraySortRatings
 import Test262ArrayRatings
 
 set_option Elab.async false

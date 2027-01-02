@@ -27,6 +27,20 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "arrayThis", "arrayThisSloppy", "arrayPrepare",
+  "arrayEffects", "arrayInherited", "arrayZero",
+  "arraySparse", "arrayOrder", "arrayBarrierSloppy",
+  "arrayDelete", "arrayHolder", "arrayFormals",
+  "arrayCreated", "arrayLive", "arrayBrands",
+  "arrayEdge", "arrayEdgeCompare", "arrayHost",
+  "arrayNeedle", "arrayOffset", "arrayProbesSloppy",
+  "arrayIncludes", "arrayIncludesCompare", "arrayAt",
+  "arrayCopy", "arrayCopyCompare", "arrayCopyOrder",
+  "arrayBorrow", "arrayBorrowCompare", "arrayHook",
+  "arrayRangeAbrupt", "arrayCut", "arrayAlphabet",
+  "arrayRatings", "arraySortInvalid", "arraySortHooks",
+  "arraySortResize", "arraySortPairSloppy", "arraySpliceWrites",
+  "arraySpliceWritesLog",
   "mathExact", "methodTraits", "methodReadonly",
   "unicodeDeclarations", "classSets", "numeral",
   "numeralSloppy", "numeralEval",

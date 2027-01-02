@@ -14,6 +14,14 @@ theorem evaluated : ArrayCopy.verify true proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayCopy.Pass true strict (script strict raw) :=
   ArrayCopy.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArrayCopy.lexAll ArrayCopy.parse strict (script strict raw)
+      (fun p => p.helper = true ∧ CopyTrace.Seen p) :=
+  fun strict _ _ _ sys s =>
+    (CopyTrace.file (sys := sys) (s := s)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

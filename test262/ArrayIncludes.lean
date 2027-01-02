@@ -14,6 +14,14 @@ theorem evaluated : ArrayIncludes.verify false proposal.2 = true := by kernel_rf
 theorem proved : ∀ strict, ArrayIncludes.Pass false strict (script strict raw) :=
   ArrayIncludes.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArrayIncludes.lexAll ArrayIncludes.parse strict (script strict raw)
+      (fun p => false = p.helper ∧ ∃ z, SearchIncludes.Seen p z) :=
+  fun strict _ _ _ sys s =>
+    (SearchIncludes.file (sys := sys) (s := s)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

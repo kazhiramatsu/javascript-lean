@@ -1,4 +1,11 @@
 import ReplayBasis
+import JModelCallbackBrands
+import JModelCallbackEdge
+import JModelArraySearchInputs
+import JModelArraySearchOffset
+import JModelArraySearchBarrier
+import JModelArraySearchIncludes
+import JModelArraySearchAt
 import Test262ArrayAt
 import Test262ArrayIncludes
 import Test262ArrayHas

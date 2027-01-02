@@ -15,6 +15,14 @@ theorem evaluated : ArraySortPair.verify false proposal.2 = true := by kernel_rf
 theorem proved : ArraySortPair.Pass false false (script false raw) :=
   ArraySortPair.passOne bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArraySortPair.lexAll ArraySortPair.parse false (script false raw)
+      (SortQueries.Seen false) :=
+  fun _ _ _ sys s =>
+    ((SortQueries.file (sys := sys) (world := s)).mp proved).2
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

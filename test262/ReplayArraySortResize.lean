@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArraySortResize
 import Test262ArraySortResizeStage
 import Test262ReplayFragments
 set_option Elab.async false

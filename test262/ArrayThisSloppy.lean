@@ -14,6 +14,15 @@ theorem evaluated : ArrayThis.verify (some false) proposal.2 = true := by kernel
 theorem proved : ArrayThis.Pass (some false) false (script false raw) :=
   ArrayThis.passOne bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArrayThis.lexAll ArrayThis.parse false (script false raw)
+      (fun p => p.form.mode = some false ∧ ∃ z, CallbackThis.Seen p false z) :=
+  fun _ _ _ sys s =>
+    Accepted.consequence (((CallbackThis.file (sys := sys) (s := s)).mp proved).2)
+      (fun _ ok => ⟨ok.1.symm,ok.2 false (.inr rfl)⟩)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

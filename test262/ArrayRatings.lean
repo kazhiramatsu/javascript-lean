@@ -13,6 +13,15 @@ theorem evaluated : ArrayRatings.verify proposal.1.blocks proposal.2.2 = true :=
 theorem proved : ∀ strict, ArrayRatings.Pass strict (script strict raw) :=
   ArrayRatings.passBoth (s := proposal.1) comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    ∃ header, ∃ source : ArrayRatings.Source, (script strict raw) = script strict (header ++ source.body) ∧
+      headerGrammar header = true ∧
+      JsProof.Flow.wp sys (decode ArrayRatings.lexAll ArrayRatings.parse source.tail) (fun c t => t = s ∧ SortRatings.Seen source.blocks c) s :=
+  fun strict _ _ _ sys s =>
+    (SortRatings.file (sys := sys) (s := s)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

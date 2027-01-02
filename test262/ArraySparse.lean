@@ -14,6 +14,15 @@ theorem evaluated : ArraySparse.verify false proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArraySparse.Pass false strict (script strict raw) :=
   ArraySparse.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArraySparse.lexAll ArraySparse.parse strict (script strict raw)
+      (fun p => ∃ z, CallbackGap.Sparse.Seen p z) :=
+  fun strict _ _ _ sys s =>
+    Accepted.consequence ((CallbackGap.Sparse.file (sys := sys) (s := s)).mp (proved strict))
+      (fun _ ok => ok.2)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

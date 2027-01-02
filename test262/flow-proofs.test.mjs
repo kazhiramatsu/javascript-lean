@@ -105,6 +105,32 @@ test("arithmetic scripts and intrinsic method actions require replay on the same
   }
 });
 
+test("array callbacks, searches, edits and sort retain their source and heap observations", () => {
+  const profiles = [
+    "arrayThis", "arrayThisSloppy", "arrayPrepare",
+    "arrayEffects", "arrayInherited", "arrayZero",
+    "arraySparse", "arrayOrder", "arrayBarrierSloppy",
+    "arrayDelete", "arrayHolder", "arrayFormals",
+    "arrayCreated", "arrayLive", "arrayBrands",
+    "arrayEdge", "arrayEdgeCompare", "arrayHost",
+    "arrayNeedle", "arrayOffset", "arrayProbesSloppy",
+    "arrayIncludes", "arrayIncludesCompare", "arrayAt",
+    "arrayCopy", "arrayCopyCompare", "arrayCopyOrder",
+    "arrayBorrow", "arrayBorrowCompare", "arrayHook",
+    "arrayRangeAbrupt", "arrayCut", "arrayAlphabet",
+    "arrayRatings", "arraySortInvalid", "arraySortHooks",
+    "arraySortResize", "arraySortPairSloppy", "arraySpliceWrites",
+    "arraySpliceWritesLog",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

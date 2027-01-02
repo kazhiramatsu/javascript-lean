@@ -14,6 +14,15 @@ theorem evaluated : ArrayCreated.verify false proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayCreated.Pass false strict (script strict raw) :=
   ArrayCreated.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArrayCreated.lexAll ArrayCreated.parse strict (script strict raw)
+      (fun p => ∃ tr z, CallbackResult.Created.Seen p tr z) :=
+  fun strict _ _ _ sys s =>
+    Accepted.consequence ((CallbackResult.Created.file (sys := sys) (s := s)).mp (proved strict))
+      (fun _ ok => ok.2)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

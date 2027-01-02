@@ -14,6 +14,14 @@ theorem evaluated : ArrayCut.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayCut.Pass strict (script strict raw) :=
   ArrayCut.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArrayCut.lexAll ArrayCut.parse strict (script strict raw)
+      CutOrder.Seen :=
+  fun strict _ _ _ sys s =>
+    (CutOrder.file (sys := sys) (s := s)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

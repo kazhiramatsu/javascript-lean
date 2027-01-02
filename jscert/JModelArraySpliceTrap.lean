@@ -62,7 +62,18 @@ theorem forwarded {A : Type} {m : Method} {s : Values.Text} {x : A}
             exact ⟨i,u,⟨head,link,read,get,push,⟨v,UpdateTrace.run_iff.mpr ⟨n,exec,limit⟩⟩,valid⟩,ok⟩
           | some fn =>
             unfold observe at read
-            split at read <;> cases read
+            generalize Objects.Proxies.get innerHooks IteratorCells.invoke h inner (.string s)
+                (.object inner) = lookup at read
+            cases lookup with
+            | none => cases read
+            | some out =>
+              obtain ⟨status,_⟩ := out
+              cases status with
+              | normal v =>
+                cases v with
+                | primitive d => cases d <;> cases read
+                | _ => cases read
+              | _ => cases read
         | _ => cases ok
 
 theorem defined {fields : Objects.Properties.Fields}
@@ -106,12 +117,20 @@ theorem written (ok : Objects.Arrays.Forward.set branded api h outer k value = s
     change Objects.Arrays.Forward.finish branded api outer k value (o.own k) b = _ at final
     have output := final
     unfold Objects.Arrays.Forward.finish at output
-    split at output
-    · obtain ⟨l,c,hit,last⟩ := defined output
+    generalize o.own k = descriptor at output
+    cases descriptor with
+    | none =>
+      obtain ⟨l,c,hit,last⟩ := defined output
       exact ⟨i,a,j,o,b,l,c,_,event,run,inspect,node,final,hit,.inl rfl,last⟩
-    · obtain ⟨l,c,hit,last⟩ := defined output
-      exact ⟨i,a,j,o,b,l,c,_,event,run,inspect,node,final,hit,.inr rfl,last⟩
-    · cases output
+    | some actual =>
+      cases actual with
+      | accessor => cases output
+      | data _ writable _ _ =>
+        cases writable with
+        | false => cases output
+        | true =>
+          obtain ⟨l,c,hit,last⟩ := defined output
+          exact ⟨i,a,j,o,b,l,c,_,event,run,inspect,node,final,hit,.inr rfl,last⟩
   | _ => cases final
 
 end JsProof.JSCert.Registered.SpliceTrap

@@ -36,23 +36,45 @@ theorem answer {fn : Objects.ArrayCallback.Invocation} {pred : Predicate} {resul
   unfold invoke at run
   obtain ⟨_,check,rest⟩ := unpack run
   refine ⟨of_decide_eq_true (GeneratorMeta.guarded check),?_⟩
-  split at rest
-  next v idx id args =>
-    obtain ⟨_,check,post⟩ := unpack rest
-    cases of_decide_eq_true (GeneratorMeta.guarded check)
-    refine ⟨v,idx,args,?_⟩
-    cases pred with
-    | tag => exact tag_uses_symbol post
-    | digit k =>
-      obtain ⟨n,got,done⟩ := unpack post
-      cases done
-      unfold asDigit at got
-      split at got
-      next u =>
-        obtain ⟨d,small,same,rfl⟩ := digit_iff.mp (show asDigit (.primitive (.text [u])) = some n from got)
-        exact ⟨d,small,congrArg (fun j => Objects.Value.primitive (.text [j])) same,rfl,rfl⟩
-      next => cases got
-  next => cases rest
+  cases args : fn.args with
+  | nil => rw [args] at rest; cases rest
+  | cons v more =>
+    cases more with
+    | nil => rw [args] at rest; cases rest
+    | cons idx tail =>
+      cases tail with
+      | nil => rw [args] at rest; cases rest
+      | cons target last =>
+        cases target with
+        | primitive | symbol => rw [args] at rest; cases rest
+        | object id =>
+          cases last with
+          | cons => rw [args] at rest; cases rest
+          | nil =>
+            rw [args] at rest
+            obtain ⟨_,check,post⟩ := unpack rest
+            cases of_decide_eq_true (GeneratorMeta.guarded check)
+            refine ⟨v,idx,rfl,?_⟩
+            cases pred with
+            | tag => exact tag_uses_symbol post
+            | digit k =>
+              obtain ⟨n,got,done⟩ := unpack post
+              cases done
+              cases v with
+              | object | symbol => cases got
+              | primitive datum =>
+                cases datum with
+                | text units =>
+                  cases units with
+                  | nil => cases got
+                  | cons u tail =>
+                    cases tail with
+                    | cons => cases got
+                    | nil =>
+                      obtain ⟨d,small,same,rfl⟩ := digit_iff.mp got
+                      exact ⟨d,small,congrArg (fun j => Objects.Value.primitive (.text [j])) same,
+                        rfl,rfl⟩
+                | _ => cases got
 
 def Visit (p : ArrayBrands.Program) (i : Objects.ObjectId) (b : Probe)
     (h : Memory) (tr : Trail IteratorCells.State) :=

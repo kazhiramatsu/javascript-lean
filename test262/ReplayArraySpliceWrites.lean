@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArraySpliceWrites
 import Test262ArraySpliceWrites
 
 set_option backward.match.sparseCases false

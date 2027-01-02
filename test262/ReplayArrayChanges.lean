@@ -1,4 +1,10 @@
 import ReplayBasis
+import JModelArrayCopy
+import JModelArrayCopyOrder
+import JModelArrayBorrow
+import JModelArrayHook
+import JModelArrayRangeAbrupt
+import JModelArrayCut
 import Test262ArrayCut
 import Test262ArrayRangeAbrupt
 import Test262ArrayHook

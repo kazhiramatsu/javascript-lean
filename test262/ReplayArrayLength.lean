@@ -1,4 +1,12 @@
 import ReplayBasis
+import JModelCallbackThis
+import JModelCallbackPrepare
+import JModelCallbackEffects
+import JModelCallbackGap
+import JModelCallbackInspect
+import JModelCallbackBarrier
+import JModelCallbackRemoval
+import JModelCallbackResult
 import Test262ArrayLive
 import Test262ArrayCreated
 import Test262ArrayFormals

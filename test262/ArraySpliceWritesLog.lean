@@ -15,6 +15,14 @@ theorem evaluated : ArraySpliceWrites.verify true proposal.2 = true := by kernel
 theorem proved : ∀ strict, ArraySpliceWrites.Pass true strict (script strict raw) :=
   ArraySpliceWrites.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArraySpliceWrites.lexAll ArraySpliceWrites.parse strict (script strict raw)
+      (SpliceWrites.Seen true) :=
+  fun strict _ _ _ sys s =>
+    (SpliceWrites.file (sys := sys) (s := s)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
