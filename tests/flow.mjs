@@ -11,6 +11,7 @@ import { ratios } from "../examples/flow/map.mjs";
 import { copy } from "../examples/flow/assign.mjs";
 import { replace } from "../examples/flow/replace.mjs";
 import { even, odd } from "../examples/flow/parity.mjs";
+import { unwind } from "../examples/flow/unwind.mjs";
 import { bump, read, write } from "../examples/flow/bump.mjs";
 import { makeCounter } from "../examples/flow/counter.mjs";
 import { makeSum, sumTo } from "../examples/flow/sum.mjs";
@@ -62,7 +63,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Conditions", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "KeyedInput", "RoundedKey", "Present", "Exact", "Detached", "Fallback", "Maybe", "Power", "Bits", "Linked"];
+const fixtures = ["Identity", "Conditions", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Unwind", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "KeyedInput", "RoundedKey", "Present", "Exact", "Detached", "Fallback", "Maybe", "Power", "Bits", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -259,6 +260,7 @@ for (const box of children) {
 }
 const totals = [0n, 1n, 10n, 1234n];
 for (const n of totals) assert.equal(count(n), n);
+for (const n of [0n, 1n, 2n, 7n, 100n]) assert.equal(unwind(n), n);
 const inputs = [0n, -1n, 1n, -5n, 7n, 121n, 10n ** 200n, -(10n ** 200n)];
 for (const x of inputs) {
   const expected = x === 0n ? 0n : 120n / x;

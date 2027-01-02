@@ -800,6 +800,19 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         assert!(check(&build, bad.path(), spec).is_err());
     }
 
+    // Returning the input directly preserves the value, but loses every
+    // recursive request and hence the certified lower bound on depth.
+    let recursive = include_str!("../examples/flow/unwind.mjs");
+    let precise = include_str!("../examples/flow/Unwind.lean");
+    for altered in [
+        recursive.replace("1n + unwind(n - 1n)", "n"),
+        recursive.replace("n - 1n", "n"),
+    ] {
+        assert_ne!(altered, recursive);
+        let bad = setup(&altered)?;
+        assert!(check(&build, bad.path(), precise).is_err());
+    }
+
     // A proof of the same contract for a different file is insufficient.
     let wrong = setup("export function id(x) { return false; }")?;
     assert!(check(&build, wrong.path(), id).is_err());

@@ -88,6 +88,7 @@ check_driver() {
     examples/flow/install.mjs --trusted-proof examples/flow/Install.lean \
     examples/flow/map.mjs --trusted-proof examples/flow/Map.lean \
     examples/flow/parity.mjs --trusted-proof examples/flow/Parity.lean \
+    examples/flow/unwind.mjs --trusted-proof examples/flow/Unwind.lean \
     examples/flow/counter.mjs --trusted-proof examples/flow/Counter.lean \
     examples/flow/sum.mjs --trusted-proof examples/flow/Sum.lean \
     examples/flow/receiver.mjs --trusted-proof examples/flow/Receiver.lean \

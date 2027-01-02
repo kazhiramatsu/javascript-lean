@@ -190,6 +190,27 @@ the preconditions of all reached calls and constructions. The theorem
 ranges over finite executions in this model. The user supplies contracts
 and proofs, including any invariants needed to establish termination.
 
+### How much expansion is enough?
+
+```sh
+./js-proof flow check examples/flow/unwind.mjs \
+  --trusted-proof examples/flow/Unwind.lean
+```
+
+[Unwind.lean](Unwind.lean) proves that `unwind(n)` returns the input and
+preserves its caller's heap for every nonnegative BigInt. The body needs
+exactly `n` nested requests. The proof starts at zero and uses one extra
+request each time the input increases by one. A single fixed depth would
+fail on a larger input. Replacing the recursive expression with `n`
+preserves the answer but invalidates the depth theorem.
+
+[`Conditions.Depth`](../../lean/FlowDepth.lean) characterizes the least
+sufficient budget of any finite Flow execution, for every postcondition.
+Sequencing takes the maximum of the two budgets because the first action
+returns before the next starts. Entering a request adds one to the budget
+of the callee. This measures model requests, including loop iterations.
+It does not estimate a JavaScript engine's stack capacity or runtime.
+
 ## Examples
 
 | Source | Proof | All-input claim |
@@ -214,6 +235,7 @@ and proofs, including any invariants needed to establish termination.
 | [privateitem](privateitem.mjs) | [PrivateItem](PrivateItem.lean) | A setter, a brand check, a private method and a getter preserve the first argument in the initial realm. The receiver has no public `"#item"` key. |
 | [relay](relay.mjs) | [Relay](Relay.lean) | A revocable proxy forwards a value through both traps and preserves the receiver on each operation. |
 | [parity](parity.mjs) | [Parity](Parity.lean) | `even` and `odd` call one another. Both terminate for every nonnegative BigInt and classify the input by the remainder modulo two. |
+| [unwind](unwind.mjs) | [Unwind](Unwind.lean) | The exact depth depends on the input. Recursive calls restore the calling context before addition. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
 declaration, `quotient`. It deliberately requires a nonzero argument.

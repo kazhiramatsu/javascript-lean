@@ -47,6 +47,8 @@ Use [Flow](examples/flow/README.md) to prove a contract for every function in
 one source file. Its [verification conditions](examples/flow/README.md#derive-conditions-from-the-parsed-program)
 can expand a call or reuse a proved contract. The [exception example](examples/flow/Conditions.lean)
 tracks an allocation through `finally` for every input value.
+The [recursive example](examples/flow/Unwind.lean) proves both the
+result and the exact request depth for every nonnegative BigInt.
 
 The [example proof](examples/flow/Quotient.lean) establishes
 a nonzero divisor across an indirect call for every BigInt input.
