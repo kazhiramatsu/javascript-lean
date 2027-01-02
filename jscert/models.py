@@ -70,7 +70,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelKeyedRequests",
          "JModelPropertyChecks",
          "JModelCollectionVisits",
-         "JModelCollectionConstruction")
+         "JModelCollectionConstruction",
+         "JModelLiveCollections")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1668,6 +1669,54 @@ def mapped(r):
         return "keyed-construction", NAMESPACE + "Files.typed_static_map", (
             "mapping a typed static input"), (
             "the actual mapper arguments and writes")
+    if r.judgment == "KeyedEffects.Pass":
+        return "live-collections", NAMESPACE + "Files.keyed_effects", (
+            "side effects of set-like getters and iteration"), (
+            "all callbacks and the live table after each change")
+    if r.judgment == "KeyedGroup.Pass":
+        return "live-collections", NAMESPACE + "Files.keyed_group", (
+            "object and map grouping"), (
+            "key conversion, callbacks and ordered groups")
+    if r.judgment == "RegExpFold.Pass":
+        return "live-collections", NAMESPACE + "Files.reg_exp_fold", (
+            "case-folded regular expression observations"), (
+            "the compiled rule and all matches")
+    if r.judgment == "RegExpLine.Pass":
+        return "live-collections", NAMESPACE + "Files.reg_exp_line", (
+            "line terminators during regular expression evaluation"), (
+            "the resulting completion and error observations")
+    if r.judgment == "StringSplitOrder.Pass":
+        return "live-collections", NAMESPACE + "Files.string_split_order", (
+            "split method installation and invocation"), (
+            "the resulting array and exceptions")
+    if r.judgment == "TypedStaticCustom.Pass":
+        return "live-collections", NAMESPACE + "Files.typed_static_custom", (
+            "custom typed array factories"), (
+            "the writes and preserved bytes")
+    if r.judgment == "TypedStaticAbrupt.Pass":
+        return "live-collections", NAMESPACE + "Files.typed_static_abrupt", (
+            "abrupt completion in typed creation"), (
+            "the exact conversion prefix and heap")
+    if r.judgment == "TypedInput.Pass":
+        return "live-collections", NAMESPACE + "Files.typed_input", (
+            "generator input for typed arrays"), (
+            "the yielded values and resumption state")
+    if r.judgment == "TypedInputCells.Pass":
+        return "live-collections", NAMESPACE + "Files.typed_input_cells", (
+            "typed input cell conversion"), (
+            "all reads and stored cells")
+    if r.judgment == "TypedInputHooks.Pass":
+        return "live-collections", NAMESPACE + "Files.typed_input_hooks", (
+            "observed conversion hooks in typed array inputs"), (
+            "the precise stopping point")
+    if r.judgment == "TypedInputBig.Pass":
+        return "live-collections", NAMESPACE + "Files.typed_input_big", (
+            "BigInt element conversion"), (
+            "the distinction between syntax and type errors")
+    if r.judgment == "TypedInputWidth.Pass":
+        return "live-collections", NAMESPACE + "Files.typed_input_width", (
+            "numeric width conversion"), (
+            "the exact element and resulting heap")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1794,6 +1843,7 @@ def ledgers(rows, definitions):
                        "property-checks": "Keyed and regular expression properties and typed iteration",
                        "collection-visits": "Collection traversal and construction observations",
                        "keyed-construction": "Keyed construction, pattern observations and typed factory values",
+                       "live-collections": "Grouping, pattern evaluation and typed inputs",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1909,7 +1959,8 @@ def verify_tables(ledger, judgments, names):
             and counts["property-checks"] == 12
             and counts["collection-visits"] == 12
             and counts["keyed-construction"] == 13
-            and counts[""] == 1671, "program adapters")
+            and counts["live-collections"] == 15
+            and counts[""] == 1656, "program adapters")
     return counts
 
 

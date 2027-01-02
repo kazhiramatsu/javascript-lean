@@ -57,6 +57,7 @@ import JModelKeyedRequests
 import JModelPropertyChecks
 import JModelCollectionVisits
 import JModelCollectionConstruction
+import JModelLiveCollections
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -514,3 +515,15 @@ import JModelCollectionConstruction
 #print axioms JsProof.JSCert.Registered.Files.string_units
 #print axioms JsProof.JSCert.Registered.Files.typed_static_values
 #print axioms JsProof.JSCert.Registered.Files.typed_static_map
+#print axioms JsProof.JSCert.Registered.Files.keyed_group
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_fold
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_line
+#print axioms JsProof.JSCert.Registered.Files.string_split_order
+#print axioms JsProof.JSCert.Registered.Files.keyed_effects
+#print axioms JsProof.JSCert.Registered.Files.typed_static_custom
+#print axioms JsProof.JSCert.Registered.Files.typed_static_abrupt
+#print axioms JsProof.JSCert.Registered.Files.typed_input
+#print axioms JsProof.JSCert.Registered.Files.typed_input_cells
+#print axioms JsProof.JSCert.Registered.Files.typed_input_hooks
+#print axioms JsProof.JSCert.Registered.Files.typed_input_big
+#print axioms JsProof.JSCert.Registered.Files.typed_input_width
