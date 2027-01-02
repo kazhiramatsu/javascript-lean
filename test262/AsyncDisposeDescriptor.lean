@@ -15,6 +15,16 @@ theorem evaluated : AsyncDispose.verify .descriptor proposal.2 = true := by kern
 theorem proved : ∀ strict, AsyncDispose.Pass .descriptor strict (script strict raw) :=
   AsyncDispose.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w AsyncDispose.lexAll AsyncDispose.parse strict (script strict raw)
+      (fun p => p.profile = .descriptor ∧
+        AsyncMachine.Ends (JsProof.Flow.Linear.Cell.right.embed Disposal.locate) (w,AsyncDispose.realm true) () (w,AsyncDispose.realm true) ∧
+        Disposal.Seen w p) :=
+  fun strict _ _ _ sys w =>
+    (Disposal.file (sys := sys) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

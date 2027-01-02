@@ -15,6 +15,14 @@ theorem evaluated : GeneratorCapture.both proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, GeneratorCapture.Pass .closed strict (script strict raw) :=
   GeneratorCapture.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w GeneratorCapture.lexAll GeneratorCapture.parse strict (script strict raw)
+      (fun p => p.group = .closed ∧ GeneratorCaptureFile.executes w strict p) :=
+  fun strict _ _ _ sys w =>
+    (GeneratorCaptureFile.file (sys := sys) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

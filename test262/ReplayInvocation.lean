@@ -1,4 +1,9 @@
 import ReplayBasis
+import JModelAsyncNameFile
+import JModelAsyncYield
+import JModelAsyncYieldIdentifier
+import JModelAsyncActivationFile
+import JModelAsyncEntryFile
 import FlowCompletionFile
 import Test262PromiseSpecSource
 import Test262UsingDraft

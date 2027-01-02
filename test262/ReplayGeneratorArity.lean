@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelGeneratorArityFile
 import Test262GeneratorArity
 
 set_option backward.match.sparseCases false

@@ -13,6 +13,15 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, AsyncClose.Pass strict (script strict raw) :=
   AsyncClose.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w AsyncClose.lexAll AsyncClose.parse strict (script strict raw)
+      (fun q => ∃ first log last, CloseClient.Runs w q first log last ∧
+        AsyncClose.Frame q first last ∧ last.host.reports.length = 1) :=
+  fun strict _ _ _ sys w =>
+    (CloseClient.file (sys := sys) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

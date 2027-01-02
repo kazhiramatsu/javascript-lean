@@ -14,6 +14,15 @@ theorem evaluated : AsyncActivation.check .helper false proposal.2 = true := by 
 theorem proved : AsyncActivation.Pass .helper false (script false raw) :=
   AsyncActivation.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w AsyncActivation.lexAll AsyncActivation.parse false (script false raw)
+      (fun p => p.profile = .helper ∧ (.helper : AsyncActivation.Profile).admits false = true ∧
+        Activation.executes w false p) :=
+  fun _ _ _ sys w =>
+    (Activation.file (sys := sys) (w := w)).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

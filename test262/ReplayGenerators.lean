@@ -1,4 +1,6 @@
 import ReplayBasis
+import JModelAsyncFactoryFile
+import JModelAsyncConstructor
 import Test262AsyncIntrinsic
 import Test262AsyncFactory
 import Test262AsyncMeta

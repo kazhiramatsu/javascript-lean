@@ -24,8 +24,16 @@ theorem queue : ∀ strict, PromiseSpec.Source AsyncYieldFlow.lexAll AsyncYieldF
 theorem reactions : ∀ strict, AsyncYieldFlow.Interpreted true strict (script strict raw) :=
   fun strict => AsyncYieldFlow.interpreted_iff.mpr (proved strict)
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w AsyncYieldFlow.lexAll AsyncYieldFlow.parse strict (script strict raw)
+      (fun p => AsyncYieldFlow.helper p.body = true ∧ YieldClients.flowResult w p) :=
+  fun strict _ _ _ sys w =>
+    (YieldClients.requests (sys := sys) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #print axioms Case0.queue
 #print axioms Case0.reactions
 #eval echo Case0.raw

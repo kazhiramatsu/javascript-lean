@@ -1,4 +1,9 @@
 import ReplayBasis
+import JModelAsyncClose
+import JModelAsyncForYield
+import JModelAsyncTicks
+import JModelAsyncForAwait
+import JModelAsyncCounterFile
 import Test262PromiseSpecSource
 import Test262AsyncConstructRules
 import Test262AsyncConstructRealmScript

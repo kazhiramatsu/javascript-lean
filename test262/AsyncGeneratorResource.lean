@@ -15,6 +15,14 @@ theorem evaluated : GeneratorResource.verify true proposal.2 = true := by kernel
 theorem proved : ∀ strict, GeneratorResource.Pass true strict (script strict raw) :=
   GeneratorResource.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w GeneratorResource.lexAll GeneratorResource.parse strict (script strict raw)
+      (fun p => p.asynchronous = true ∧ ∃ m, p.mode = some m ∧ GeneratorRelease.Seen w p m) :=
+  fun strict _ _ _ sys w =>
+    (GeneratorRelease.file (sys := sys) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

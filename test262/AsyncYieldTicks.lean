@@ -23,8 +23,16 @@ theorem queue : ∀ strict, PromiseSpec.Source AsyncYieldTicks.lexAll AsyncYield
 theorem reactions : ∀ strict, AsyncYieldTicks.Interpreted strict (script strict raw) :=
   fun strict => AsyncYieldTicks.interpreted_iff.mpr (proved strict)
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w AsyncYieldTicks.lexAll AsyncYieldTicks.parse strict (script strict raw)
+      (YieldClients.tickResult w) :=
+  fun strict _ _ _ sys w =>
+    (YieldClients.ticks (sys := sys) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #print axioms Case0.queue
 #print axioms Case0.reactions
 #eval echo Case0.raw

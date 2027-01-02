@@ -46,7 +46,7 @@ test("both kernel judgments refer to the same source in every required mode", ()
   assert.equal(totals.files, 4);
   assert.equal(totals.variants, 7);
   assert.deepEqual(totals.profiles.callbackBranch, { files: 1, variants: 1 });
-  assert.deepEqual(extraTheorems("asyncHead", false), ["queue", "reactions"]);
+  assert.deepEqual(extraTheorems("asyncHead", false), ["composed", "queue", "reactions"]);
 });
 
 test("class, iterator and descriptor scripts preserve statement boundaries", () => {
@@ -167,6 +167,49 @@ test("module receipts bind the same file graph, import order and final observati
   ];
   for (const profile of profiles) {
     const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
+test("the generator and async VM receives the original source and preserves queue evidence", () => {
+  const profiles = [
+    "generatorArityNames", "generatorArity", "generatorCaptured",
+    "generatorClosed", "generatorFrozen", "generatorFrozenStrict",
+    "generatorFormal", "generatorResource", "asyncGeneratorResource",
+    "asyncDisposeSurface", "asyncDisposeDescriptor", "asyncDisposeReturn",
+    "asyncClose", "asyncForYield", "asyncTicks",
+    "asyncHead", "asyncNull", "generatorConstructRealm",
+    "generatorConstructRealms", "generatorAsyncFactoryDynamic", "generatorAsyncFactory",
+    "generatorAsyncFactoryProperty", "generatorAsyncFactoryIntrinsic", "generatorAsyncFactoryStar",
+    "generatorAsyncFactoryRealm", "asyncNamedScopeSloppy", "asyncNamedScopeStrict",
+    "namedScopeSloppy", "namedScopeStrict", "asyncYieldFlow",
+    "asyncYieldFlowConstructor", "yieldIdentifierSloppy", "asyncYieldIdentifierSloppy",
+    "asyncYieldTicks", "asyncYieldMethod", "activationImmediate",
+    "asyncActivation", "asyncActivationSloppy", "asyncActivationHelper",
+    "generatorFallback", "generatorRealm", "generatorInit",
+  ];
+  const queued = new Set([
+    "asyncHead", "asyncNull", "asyncYieldFlow", "asyncYieldFlowConstructor",
+    "asyncYieldIdentifierSloppy", "asyncYieldTicks", "asyncYieldMethod",
+  ]);
+  for (const profile of profiles) {
+    const audit = queued.has(profile)
+      ? { ...source.audit, "Case31.queue": [], "Case31.reactions": ["propext"] }
+      : source.audit;
+    const row = { ...source, profile, audit };
+    if (queued.has(profile)) {
+      assert.equal(queueCoverage([row], []).native.files, 1);
+      for (const key of Object.keys(audit)) {
+        const incomplete = { ...audit };
+        delete incomplete[key];
+        const batch = [{ ...row, audit: incomplete }];
+        assert.throws(() => compositionCoverage(batch, []));
+        assert.throws(() => queueCoverage(batch, []));
+      }
+    }
     assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
     assert.throws(() => extraTheorems(profile, true));
     assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);

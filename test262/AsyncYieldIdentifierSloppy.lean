@@ -23,8 +23,16 @@ theorem queue : PromiseSpec.Source AsyncYieldIdentifier.lexAll AsyncYieldIdentif
 theorem reactions : AsyncYieldIdentifier.Interpreted true (script false raw) :=
   AsyncYieldIdentifier.interpreted_iff.mpr proved
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w AsyncYieldIdentifier.lexAll AsyncYieldIdentifier.parse false (script false raw)
+      (fun p => p.asynchronous = true ∧ YieldName.asynchronous w p) :=
+  fun _ _ _ sys w =>
+    (YieldName.file (sys := sys) (w := w)).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #print axioms Case0.queue
 #print axioms Case0.reactions
 #eval echo Case0.raw

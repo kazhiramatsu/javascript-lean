@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncDisposeFile
 import Test262AsyncDispose
 
 set_option backward.match.sparseCases false

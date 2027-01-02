@@ -14,6 +14,16 @@ theorem evaluated : AsyncNamedScope.check true false SCOPE_EVAL proposal.2 = tru
 theorem proved : AsyncNamedScope.Pass true false SCOPE_EVAL (script false raw) :=
   AsyncNamedScope.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w AsyncNamedScope.lexAll AsyncNamedScope.parse false (script false raw)
+      (fun p => p.asynchronous = true ∧ (p.site = .directEval ↔ SCOPE_EVAL = true) ∧
+        p.catchError = false ∧
+        AsyncName.executes w false p (AsyncNamedScope.expectedEvents true p.generator false)) :=
+  fun _ _ _ sys w =>
+    (AsyncName.file (sys := sys) (w := w)).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

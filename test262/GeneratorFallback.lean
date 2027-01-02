@@ -14,6 +14,15 @@ theorem evaluated : AsyncGenEnter.check .localFallback proposal.2 = true := by k
 theorem proved : ∀ strict, AsyncGenEnter.Pass .localFallback strict (script strict raw) :=
   AsyncGenEnter.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w AsyncGenEnter.lexAll AsyncGenEnter.parse strict (script strict raw)
+      (fun p => p.profile = .localFallback ∧
+        ∃ xs t, AsyncMachine.Ends (JsProof.Flow.Linear.Cell.right.embed (GeneratorEntry.plan p)) (w,p.fn.create) xs (w,t)) :=
+  fun strict _ _ _ sys w =>
+    (GeneratorEntry.file (sys := sys) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

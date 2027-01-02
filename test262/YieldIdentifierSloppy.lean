@@ -14,6 +14,14 @@ theorem evaluated : AsyncYieldIdentifier.check false proposal.2 = true := by ker
 theorem proved : AsyncYieldIdentifier.Pass false (script false raw) :=
   AsyncYieldIdentifier.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w AsyncYieldIdentifier.lexAll AsyncYieldIdentifier.parse false (script false raw)
+      (fun p => p.asynchronous = false ∧ YieldName.immediate w p) :=
+  fun _ _ _ sys w =>
+    (YieldName.file (sys := sys) (w := w)).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

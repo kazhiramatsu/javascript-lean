@@ -14,6 +14,16 @@ theorem evaluated : AsyncActivation.checkBoth .reaction proposal.2 = true := by 
 theorem proved : ∀ strict, AsyncActivation.Pass .reaction strict (script strict raw) :=
   AsyncActivation.both bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w AsyncActivation.lexAll AsyncActivation.parse strict (script strict raw)
+      (fun p => p.profile = .reaction ∧
+        (.reaction : AsyncActivation.Profile).admits strict = true ∧
+        Activation.executes w strict p) :=
+  fun strict _ _ _ sys w =>
+    (Activation.file (sys := sys) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

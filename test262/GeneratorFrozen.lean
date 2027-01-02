@@ -15,6 +15,14 @@ theorem evaluated : GeneratorCapture.verify .setters false proposal.2 = true := 
 theorem proved : GeneratorCapture.Pass .setters false (script false raw) :=
   GeneratorCapture.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W Q R : Type) (sys : JsProof.Flow.System W Q R) (w : W),
+    Accepted sys w GeneratorCapture.lexAll GeneratorCapture.parse false (script false raw)
+      (fun p => p.group = .setters ∧ GeneratorCaptureFile.executes w false p) :=
+  fun _ _ _ sys w =>
+    (GeneratorCaptureFile.file (sys := sys) (w := w)).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
