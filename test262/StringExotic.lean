@@ -30,6 +30,10 @@ theorem evaluated : StringExotic.check EXPECT_HELPER program = true := by kernel
 theorem proved : ∀ strict, StringExotic.Pass EXPECT_HELPER EXPECT_POWER strict (script strict raw) :=
   StringExotic.pass_cut bind comment lex parse uses evaluated
 
+theorem composed : ∀ strict, StringExotic.ExoticFlow.Pass EXPECT_HELPER EXPECT_POWER strict (script strict raw) :=
+  fun mode => StringExotic.ExoticFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

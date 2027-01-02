@@ -14,6 +14,10 @@ theorem evaluated : ForOf.ResultAccess.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ForOf.ResultAccess.Pass strict (script strict raw) :=
   ForOf.ResultAccess.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ForOfResultComposition.Pass strict (script strict raw) :=
+  fun mode => ForOfResultComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

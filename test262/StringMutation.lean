@@ -29,6 +29,10 @@ theorem evaluated : StringMutation.check program = true := by kernel_rfl
 theorem proved : ∀ strict, StringMutation.Pass strict (script strict raw) :=
   fun strict => StringMutation.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, StringMutation.MutationFlow.Pass strict (script strict raw) :=
+  fun mode => StringMutation.MutationFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

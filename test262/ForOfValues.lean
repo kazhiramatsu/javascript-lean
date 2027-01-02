@@ -14,6 +14,10 @@ theorem evaluated : ForOf.Sequence.profile.check proposal.2 = true := by kernel_
 theorem proved : ∀ strict, ForOf.Pass ForOf.Sequence.profile strict (script strict raw) :=
   ForOf.pass_both (d := ForOf.Sequence.profile) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ForOfComposition.Pass ForOfValuesComposition.profile strict (script strict raw) :=
+  ForOfComposition.pass_both (d := ForOfValuesComposition.profile) bind comment lex parse evaluated
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

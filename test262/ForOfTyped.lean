@@ -14,6 +14,10 @@ theorem evaluated : ForOf.Typed.profile.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ForOf.Pass ForOf.Typed.profile strict (script strict raw) :=
   ForOf.pass_both (d := ForOf.Typed.profile) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ForOfComposition.Pass ForOfTypedComposition.profile strict (script strict raw) :=
+  ForOfComposition.pass_both (d := ForOfTypedComposition.profile) bind comment lex parse evaluated
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

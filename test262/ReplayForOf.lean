@@ -18,6 +18,12 @@ import Test262ForOfResult
 import Test262ForOfClose
 import Test262ForOfRead
 import FlowForOfScopeFile
+import FlowForOfAbruptFile
+import FlowForOfCloseFile
+import FlowForOfSuspendFile
+import FlowForOfTypedFile
+import FlowForOfResultFile
+import FlowForOfValuesFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

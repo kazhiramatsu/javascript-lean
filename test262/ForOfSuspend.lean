@@ -14,6 +14,10 @@ theorem evaluated : ForOf.Suspend.profile.check proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, ForOf.Pass ForOf.Suspend.profile strict (script strict raw) :=
   ForOf.pass_both (d := ForOf.Suspend.profile) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ForOfComposition.Pass ForOfSuspendComposition.profile strict (script strict raw) :=
+  ForOfComposition.pass_both (d := ForOfSuspendComposition.profile) bind comment lex parse evaluated
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

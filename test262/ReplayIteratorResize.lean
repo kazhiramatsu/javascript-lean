@@ -29,6 +29,8 @@ import Test262IteratorStableStage
 import Test262IteratorLocateStage
 import FlowIteratorResizeFile
 import FlowIteratorResizeCallbackFile
+import FlowIteratorAttemptFile
+import FlowTypedRABAttemptFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -29,6 +29,10 @@ theorem evaluated : StringSurfaceHelper.check program = true := by kernel_rfl
 theorem proved : ∀ strict, StringSurfaceHelper.Pass strict (script strict raw) :=
   fun strict => StringSurfaceHelper.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, StringSurface.SurfaceFlow.Pass true strict (script strict raw) :=
+  fun mode => StringSurface.SurfaceFlow.helper_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -27,6 +27,11 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "forOfValues",
+  "forOfAbrupt", "forOfClose", "forOfSuspend", "forOfTyped", "forOfResult", "stringHook",
+  "stringMutation", "stringSurface", "stringSurfaceHelper", "stringExotic", "stringExoticPower",
+  "stringExoticProperties", "stringAnnexSubstr", "iteratorAttempt", "typedAttempt",
+  "typedAnswer", "typedAnswerAny", "typedAnswerBool",
   "classicForCount", "classicForContinue", "classicForLet", "forOfScope", "forOfScopeSloppy",
   "forOfScopeEval", "regExpSplitSpecies", "stringFlags", "stringPoison",
   "iteratorResizeCallback", "typedRABCallback",

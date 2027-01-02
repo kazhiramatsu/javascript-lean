@@ -25,6 +25,8 @@ import Test262StringSurface
 import Test262StringMutation
 import Test262StringCreation
 import FlowClassStringCreationFile
+import FlowClassStringMutationFile
+import FlowClassStringSurfaceFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
