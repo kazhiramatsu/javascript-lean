@@ -21,14 +21,61 @@ pub(crate) use span::Span;
 
 type File = (String, String, String);
 
-pub(crate) fn emitted(error: &mut Error, module: &str, source: &str, at: usize, id: Option<&str>) {
-    let mut pos = id
-        .and_then(|f| span::declaration(module, source, at, local(f)))
-        .or_else(|| span::token(module, source, at));
-    if let Some(mark) = pos.as_mut() {
-        mark.origin = "emitted".into();
+// The alignment proof compares two independently parsed modules. Source
+// and output offsets are never interchangeable, even for identical names.
+fn difference_span(
+    module: &str,
+    source: &str,
+    at: usize,
+    id: Option<&str>,
+    token: Option<usize>,
+    use_return: bool,
+) -> Option<Span> {
+    let decl = id.and_then(|name| span::declaration(module, source, at, local(name)));
+    if let Some(pos) = token.filter(|&pos| pos >= at && pos < source.len())
+        && decl.is_some()
+        && let Some(place) = span::token(module, source, pos)
+    {
+        return Some(place);
     }
-    error.location = pos.map(Box::new);
+    if use_return
+        && let Some(name) = id
+        && let Some(r) = returned::expression(source, at, local(name))
+    {
+        return span::range(module, "source", source, r.start, r.end);
+    }
+    decl.or_else(|| span::token(module, source, at))
+}
+
+pub(crate) fn emitted(error: &mut Error, module: &str, source: &str, graph: &[File], data: &Value) {
+    let Some(at) = offset(data) else { return };
+    let hint = &data["comparison"];
+    let use_return = hint["useReturn"] == true;
+    if let Some(mut mark) = difference_span(
+        module,
+        source,
+        at,
+        data["function"].as_str(),
+        position(hint, "outputToken"),
+        use_return,
+    ) {
+        mark.origin = "emitted".into();
+        error.location = Some(Box::new(mark));
+    }
+    if let Some(id) = hint["source"].as_str()
+        && let Some(file) = row(graph, id)
+        && let Some(decl) = position(hint, "declaration")
+    {
+        error.related = difference_span(
+            &file.0,
+            &file.1,
+            decl,
+            Some(id),
+            position(hint, "sourceToken"),
+            use_return,
+        )
+        .map(Box::new);
+    }
 }
 
 fn row<'a>(files: &'a [File], id: &str) -> Option<&'a File> {

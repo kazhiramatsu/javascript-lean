@@ -10,7 +10,7 @@ namespace JsProof.Package
 open Lean (Json toJson)
 
 namespace Mismatch
-open PackageRename (Table sameExpr sameFunction)
+open PackageRename (Table freshLocal sameExprAt sameFunction)
 
 private def report (file : String) (d : Diagnostic) (fn : Option String := none) : Json :=
   Json.mkObj [("code",.str d.code), ("message",.str d.message), ("module",.str file),
@@ -38,19 +38,50 @@ private def parts (names : Table) : Expr → String × List Expr
   | .bind x _ a b => ("local " ++ x, [a,b])
   | .call x _ args => ("call to " ++ (names.lookup x).getD x, args)
 
--- The comparison ignores offsets. Describe the first differing node in
--- the same structural order, translating calls through the proposed table.
-private def difference (names : Table) : Nat → Expr → Expr → String
-  | 0, _, _ => "different nested expressions"
-  | n+1, a, b =>
+-- Identifiers and calls carry their own source offsets. When a literal
+-- or operator differs, use the surrounding return expression or, in an
+-- initializer, the local binding that owns it.
+private structure Change where
+  why : String
+  left : Option Nat := none
+  right : Option Nat := none
+  returned : Bool := true
+
+private def point : Expr → Option Nat
+  | .var _ i | .call _ i _ | .bind _ i _ _ => some i
+  | _ => none
+
+private def nameFor (locals : Table) (x : String) : String :=
+  match locals.lookup x with
+  | some y => "variable " ++ y ++ (if x == y then "" else " (source " ++ x ++ ")")
+  | none => "a binding for " ++ x
+
+-- Follow the same lexical scopes as sameBody. A declaration is not
+-- visible in its own initializer, even if the emitted spelling changes.
+private def difference (names : Table) : Nat → Table → Expr → Expr → Change
+  | 0, _, _, _ => { why := "different nested expressions", returned := false }
+  | n+1, locals, .bind x i a b, .bind y j c d =>
+    if !freshLocal locals x y then
+      { why := "the local binding " ++ y ++ " would capture an earlier binding",
+        left := some i, right := some j }
+    else if !sameExprAt names locals a c then
+      let diff := difference names n locals a c
+      { diff with left := some (diff.left.getD i), right := some (diff.right.getD j) }
+    else difference names n ((x,y) :: locals) b d
+  | _+1, locals, .var x i, .var y j =>
+    { why := "expected " ++ nameFor locals x ++ ", found variable " ++ y,
+      left := some i, right := some j }
+  | n+1, locals, a, b =>
     let (x,xs) := parts names a
     let (y,ys) := parts [] b
-    if x != y then "expected " ++ x ++ ", found " ++ y
+    if x != y then
+      { why := "expected " ++ x ++ ", found " ++ y, left := point a, right := point b }
     else if xs.length != ys.length then
-      x ++ " expected " ++ toString xs.length ++ " arguments, found " ++ toString ys.length
-    else match (xs.zip ys).find? (fun (l,r) => !sameExpr names l r) with
-      | some (l,r) => difference names n l r
-      | none => "different expressions"
+      { why := x ++ " expected " ++ toString xs.length ++ " arguments, found " ++ toString ys.length,
+        left := point a, right := point b }
+    else match (xs.zip ys).find? (fun (l,r) => !sameExprAt names locals l r) with
+      | some (l,r) => difference names n locals l r
+      | none => { why := "different expressions", returned := false }
 
 private def outcome : Completion → String
   | .ret x => "returns " ++ value x
@@ -79,17 +110,21 @@ private def body (d : Diagnostic) (file : String) (p q : Program) (names : Table
   names.findSome? fun (x,y) => do
     let f ← lookup p x
     let g ← lookup q y
-    let reason ←
-      if f.params != g.params then
-        some ("expected parameters (" ++ String.intercalate ", " f.params ++
-          "), found (" ++ String.intercalate ", " g.params ++ ")")
+    let diff : Change ←
+      if f.params.length != g.params.length then
+        some { why := "expected " ++ toString f.params.length ++ " parameters, found " ++
+          toString g.params.length, returned := false }
       else if !sameFunction names f g then
-        some (difference names 256 f.body g.body ++ (if runnable then exampleOf p q f g else ""))
-      else if !Bridge.sameSpec f g then some "different contracts"
+        some (difference names 256 (f.params.zip g.params) f.body g.body)
+      else if !Bridge.sameSpec f g then some { why := "different contracts", returned := false }
       else none
-    let summary := "Comparing " ++ x ++ " with " ++ y ++ ", " ++ reason
+    let detail := if runnable then exampleOf p q f g else ""
+    let summary := "Comparing " ++ x ++ " with " ++ y ++ ", " ++ diff.why ++ detail
     let message := if runnable then summary else d.message ++ ". " ++ summary
-    return report file {d with message, offset := some g.offset} (some y)
+    let hints := Json.mkObj [
+      ("source",.str x), ("declaration",toJson f.offset), ("useReturn",.bool diff.returned),
+      ("sourceToken",toJson diff.left), ("outputToken",toJson diff.right)]
+    return (report file {d with message, offset := some g.offset} (some y)).setObjVal! "comparison" hints
 
 private def named (o : Output) (ds : List Decl) (d : Diagnostic)
     (name msg : String) : Json :=

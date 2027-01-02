@@ -602,7 +602,7 @@ fn verified(build: &Build, cert: &Bundle, mode: Mode<'_>) -> Result<Report> {
         .map_err(|failure| {
             if failure.code == "tool-failure"
                 && let Some(output) = &cert.emitted
-                && let Ok(Some(detail)) = output.diagnose(build, dir.path())
+                && let Ok(Some(detail)) = output.diagnose(build, dir.path(), &cert.graph)
             {
                 return detail;
             }

@@ -91,6 +91,17 @@ try {
   assert.ok(mapped.stderr.includes("math.spec.json:9:14"));
   assert.ok(mapped.stderr.includes("~".repeat("xs.map(quotient)".length)));
 
+  const changed = join(temp, "quote-renamed.mjs");
+  writeFileSync(changed, readFileSync("examples/npm/emitted/quote-renamed.mjs", "utf8")
+    .replace("return s - 4n", "return o - 4n"));
+  const mismatch = run(["package", "verify", "examples/npm/quote", "--emitted", changed, "--human"], 2);
+  console.log(mismatch.stderr);
+  assert.ok(mismatch.stderr.includes("not proved[program-mismatch]"));
+  assert.ok(mismatch.stderr.includes(changed + ":7:10"));
+  assert.ok(mismatch.stderr.includes("examples/npm/quote/index.js:5:10"));
+  assert.ok(mismatch.stderr.includes("source gross"));
+  assert.ok(!mismatch.stderr.includes("LinkedReplay.lean"));
+
   const big = run(["verify", "examples/guarded.mjs", "--spec", "examples/guarded.spec.json", "--human"], 1);
   console.log(big.stderr);
   assert.ok(big.stderr.includes("eager(0n) does not meet its result contract"));

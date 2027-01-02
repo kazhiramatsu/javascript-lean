@@ -120,8 +120,22 @@ The JSON report records `emitted.bindings`, `emitted.equivalent` and
 `emitted.contractsProved` separately.
 
 The comparison requires a one-to-one correspondence for **all** functions,
-including private helpers. A tool that inlines or drops a function, changes
-parameters or rewrites an expression may leave this comparison unproved.
+including private helpers. Parameters and local constants may be renamed.
+The [binding proof](../../lean/PackageRenameSyntax.lean) checks every read
+against the matching declaration, including references in previously
+suspended calls. It rejects a substitution that captures a variable or
+changes which parameter supplies its value.
+
+```sh
+./js-proof package verify examples/npm/quote --emitted examples/npm/emitted/quote-renamed.mjs
+```
+
+Here `unit`, `count` and `gross` become `t`, `o` and `s` respectively.
+Replacing `return s - 4n + 2n` with `return o - 4n + 2n` would use the
+quantity instead of the subtotal. The diagnostic points to `o` in the
+output and to `gross` in the package. An inlined or dropped function,
+a change to the argument order or a rewritten expression may leave
+this comparison unproved.
 A failed alignment does not establish different behavior. You can still
 check the output independently with `artifact verify`.
 
@@ -173,5 +187,7 @@ npx --yes esbuild@0.28.2 examples/npm/guarded/index.js \
 ./js-proof package verify examples/npm/guarded --emitted "$work/ratio.mjs"
 ```
 
-Use the same flags with `examples/npm/quote/index.js` and
+Adding `--minify-identifiers` to the two JavaScript builds produces
+the `ratio-renamed.mjs` and `quote-renamed.mjs` examples. Use the same
+unminified flags with `examples/npm/quote/index.js` and
 `examples/npm/typescript/share.ts` for `quote.mjs` and `share.mjs`.

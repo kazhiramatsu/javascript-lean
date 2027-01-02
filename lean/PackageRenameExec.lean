@@ -80,7 +80,7 @@ private theorem record_step (link : Links names p q) (aligned : States names s t
   cases move <;> try exact prior
   · rename_i x f ρ i k tr found
     cases aligned with
-    | eval expr _ =>
+    | eval expr _ _ =>
       cases expr with
       | call row _ =>
         obtain ⟨_, _, left, _, fn⟩ := link row
@@ -91,7 +91,7 @@ private theorem record_step (link : Links names p q) (aligned : States names s t
       cases stack with
       | cons frame _ =>
         cases frame with
-        | arg fn _ => exact addCall fn _ prior
+        | arg fn _ _ => exact addCall fn _ prior
 
 theorem record_path (link : Links names p q) (aligned : States names s t)
     (prior : Calls names s.history t.history) (moves : Path p s s') :

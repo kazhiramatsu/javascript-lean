@@ -38,6 +38,15 @@ const REPLAY: &str = concat!(
     include_str!("../lean/PackageMatched.lean")
 );
 const GATES: &[&str] = &[
+    "JsProof.PackageRename.sameLocal_iff",
+    "JsProof.PackageRename.freshLocal_iff",
+    "JsProof.PackageRename.Environments.extend",
+    "JsProof.PackageRename.Environments.parameters",
+    "JsProof.PackageRename.expression",
+    "JsProof.PackageRename.function",
+    "JsProof.PackageRename.ticks",
+    "JsProof.PackageRename.step",
+    "JsProof.PackageRename.step_back",
     "JsProof.PackageRename.checked",
     "JsProof.PackageRename.execution_iff",
     "JsProof.PackageRename.run_eq",
@@ -114,7 +123,12 @@ impl Output {
         }))
     }
 
-    pub(super) fn diagnose(&self, build: &Build, dir: &Path) -> Result<Option<Error>> {
+    pub(super) fn diagnose(
+        &self,
+        build: &Build,
+        dir: &Path,
+        graph: &super::Graph,
+    ) -> Result<Option<Error>> {
         std::fs::write(dir.join("PackageDiagnose.lean"), DIAGNOSE)?;
         let report = build.lean(dir, "PackageDiagnose", &["./PackageDiagnose.lean"])?;
         let value: Value = serde_json::from_str(&report)?;
@@ -127,18 +141,7 @@ impl Output {
                 .as_str()
                 .unwrap_or("output comparison failed"),
         );
-        if let Some(at) = value["offset"]
-            .as_u64()
-            .and_then(|n| usize::try_from(n).ok())
-        {
-            crate::diagnostics::emitted(
-                &mut err,
-                &self.file,
-                &self.source,
-                at,
-                value["function"].as_str(),
-            );
-        }
+        crate::diagnostics::emitted(&mut err, &self.file, &self.source, graph, &value);
         Ok(Some(err))
     }
 

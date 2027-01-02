@@ -391,8 +391,11 @@ impl Options {
             for e in errors {
                 let code = text(e, "code");
                 let mut d = json!({"code":code,"kind":category(code),"primary":e.get("location")});
+                if e["related"].is_object() {
+                    d["related"] = e["related"].clone();
+                }
                 if code == "call-precondition" && e["target"].is_string() && e["site"].is_object() {
-                    for k in ["related", "target", "stack", "condition"] {
+                    for k in ["target", "stack", "condition"] {
                         d[k] = e[k].clone();
                     }
                 }
@@ -445,6 +448,9 @@ impl Options {
                     let what = match (text(d, "code"), text(related, "origin")) {
                         ("call-precondition", "contract") => "required by this precondition",
                         ("postcondition", _) => "expected by this contract",
+                        (_, "source") if d["primary"]["origin"] == "emitted" => {
+                            "corresponding code in the package"
+                        }
                         _ => "declared here",
                     };
                     snippet(&mut lines, related, what);

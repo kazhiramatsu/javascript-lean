@@ -9,7 +9,7 @@ set_option maxRecDepth 24000
 set_option maxHeartbeats 9000000
 
 namespace JsProof.Package.Pairing
-open PackageRename (Table sameExpr)
+open PackageRename (Table sameBody)
 
 -- Static call sites in execution order within each expression, including
 -- both conditional arms and every argument before its enclosing call.
@@ -66,11 +66,11 @@ private def guess (left right : List Node) (known : Table) : Result (String × S
     reject "unpaired-output" "no remaining source function"
   let candidates := right.filter fun b =>
     a.incoming == b.incoming && a.sites.length == b.sites.length &&
-      decide (a.decl.params = b.decl.params)
+      decide (a.decl.params.length = b.decl.params.length)
   let exact := candidates.filter fun b =>
     let rows := known ++ a.sites.zip b.sites
-    sameExpr rows a.decl.body b.decl.body &&
-      sameExpr (rows.map Prod.swap) b.decl.body a.decl.body
+    sameBody rows a.decl.params b.decl.params a.decl.body b.decl.body &&
+      sameBody (rows.map Prod.swap) b.decl.params a.decl.params b.decl.body a.decl.body
   let choices := if exact.isEmpty then candidates else exact
   let some b := (choices.find? (·.spelling == a.spelling)).orElse (fun _ => choices.head?) |
     reject "unpaired-function" a.decl.name
