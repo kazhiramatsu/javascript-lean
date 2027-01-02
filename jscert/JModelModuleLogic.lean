@@ -1,4 +1,4 @@
-import JModelPipeline
+import FlowPlan
 
 /-!
 Local congruence rules for module observations and the option-valued
