@@ -15,6 +15,10 @@ theorem evaluated : TypedImmutableSpecies.verify proposal.2 = true := by kernel_
 theorem proved : ∀ strict, TypedImmutableSpecies.Pass strict (script strict raw) :=
   TypedImmutableSpecies.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ImmutableSpeciesFlow.Pass strict (script strict raw) :=
+  fun mode => ImmutableSpeciesFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

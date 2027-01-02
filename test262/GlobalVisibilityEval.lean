@@ -14,6 +14,10 @@ theorem evaluated : GlobalVisibility.approved true proposal.2 = true := by kerne
 theorem proved : ∀ strict, GlobalVisibility.Pass true strict (script strict raw) :=
   GlobalVisibility.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, GlobalVisibilityComposition.Pass true strict (script strict raw) :=
+  fun mode => GlobalVisibilityComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -14,6 +14,10 @@ theorem evaluated : GlobalPrimitive.approved .strict proposal.2 = true := by ker
 theorem proved : GlobalPrimitive.Pass .strict true (script true raw) :=
   GlobalPrimitive.verified bind comment lex parse evaluated true rfl
 
+theorem composed : GlobalPrimitiveComposition.Pass .strict true (script true raw) :=
+  GlobalPrimitiveComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

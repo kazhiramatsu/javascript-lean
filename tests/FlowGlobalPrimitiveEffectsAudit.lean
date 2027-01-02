@@ -1,0 +1,37 @@
+import FlowGlobalPrimitiveFile
+
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.created
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.set_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.finish_keeps
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.assign_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.rejected
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.committed
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.load
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.guard_ok
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.finish_ok
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.typeOf_eq
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.refused_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.removed_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.missing_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.chain_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.alias_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.infinity_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.direct_eq
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.evaluated_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.materialized
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.probe_eq
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.fields_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.enumerate_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.hidden_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.independent
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.committed_same
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.pinned
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.run_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.Runs.checks
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.runs_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.approved_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.pass_iff
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.verified
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.Pass.replay
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.Pass.strict_refusal
+#print axioms JsProof.Test262.GlobalPrimitiveComposition.Pass.direct_value

@@ -61,6 +61,7 @@ import FlowClassStringCharLoopFile
 import FlowClassHomeScript
 import FlowClassHomeRealm
 import FlowClassStringFactoryFile
+import FlowClassStringVisitFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

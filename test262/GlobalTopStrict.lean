@@ -14,6 +14,10 @@ theorem evaluated : GlobalTop.approved (some true) proposal.2 = true := by kerne
 theorem proved : GlobalTop.Pass (some true) true (script true raw) :=
   GlobalTop.verified bind comment lex parse evaluated true (.inr rfl)
 
+theorem composed : GlobalTopComposition.Pass (some true) true (script true raw) :=
+  GlobalTopComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

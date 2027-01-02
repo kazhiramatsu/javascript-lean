@@ -14,6 +14,10 @@ theorem evaluated : GlobalLayer.approved none proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, GlobalLayer.Pass none strict (script strict raw) :=
   fun strict => GlobalLayer.verified bind comment lex parse evaluated strict (.inl rfl)
 
+theorem composed : ∀ strict, GlobalLayerComposition.Pass none strict (script strict raw) :=
+  fun mode => GlobalLayerComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

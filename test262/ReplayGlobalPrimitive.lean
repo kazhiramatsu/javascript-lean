@@ -1,5 +1,6 @@
 import ReplayBasis
 import Test262GlobalPrimitive
+import FlowGlobalPrimitiveFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

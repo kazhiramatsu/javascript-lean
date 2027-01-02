@@ -15,6 +15,10 @@ theorem evaluated : TypedImmutableDescriptor.verify proposal.2 = true := by kern
 theorem proved : ∀ strict, TypedImmutableDescriptor.Pass strict (script strict raw) :=
   TypedImmutableDescriptor.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ImmutableProbe.Pass strict (script strict raw) :=
+  fun mode => ImmutableProbe.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

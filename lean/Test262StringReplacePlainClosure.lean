@@ -23,14 +23,19 @@ def allocate (h : World) (name : String) : ObjectId × World :=
   let i := h.nodes.length
   (i,((h.allocate (node name i)).2.allocate (parent i)).2)
 
-def Allocated (h : World) (name : String) (i : ObjectId) (t : World) :=
+def Slots (h : World) (name : String) (i : ObjectId) (t : World) :=
   h.node i = none ∧ t.node i = some (node name i) ∧ t.node (i+1) = some (parent i)
+
+-- The two observed cells alone do not protect unrelated wrappers or
+-- the rest of the heap across function instantiation.
+def Allocated (h : World) (name : String) (i : ObjectId) (t : World) :=
+  allocate h name = (i,t) ∧ Slots h name i t
 
 theorem allocated (h : World) (name : String) :
     Allocated h name (allocate h name).1 (allocate h name).2 := by
   let fn := node name h.nodes.length
   let obj := parent h.nodes.length
-  refine ⟨h.allocate_fresh fn,Heap.allocate_preserves (h.node_allocate fn) obj,?_⟩
+  refine ⟨rfl,h.allocate_fresh fn,Heap.allocate_preserves (h.node_allocate fn) obj,?_⟩
   change ((h.allocate fn).2.allocate obj).2.node (h.nodes.length+1) = _
   have size : (h.allocate fn).2.nodes.length = h.nodes.length + 1 := by
     simp only [Heap.allocate,List.length_append,List.length_cons,List.length_nil]

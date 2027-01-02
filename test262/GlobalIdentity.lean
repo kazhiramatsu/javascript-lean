@@ -14,6 +14,10 @@ theorem evaluated : GlobalIdentity.approved false proposal.2 = true := by kernel
 theorem proved : ∀ strict, GlobalIdentity.Pass false strict (script strict raw) :=
   fun strict => GlobalIdentity.verified bind comment lex parse evaluated strict (by intro h; cases h)
 
+theorem composed : ∀ strict, GlobalIdentityComposition.Pass false strict (script strict raw) :=
+  fun mode => GlobalIdentityComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

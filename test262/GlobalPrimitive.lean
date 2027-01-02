@@ -14,6 +14,10 @@ theorem evaluated : GlobalPrimitive.approved .both proposal.2 = true := by kerne
 theorem proved : ∀ strict, GlobalPrimitive.Pass .both strict (script strict raw) :=
   fun strict => GlobalPrimitive.verified bind comment lex parse evaluated strict rfl
 
+theorem composed : ∀ strict, GlobalPrimitiveComposition.Pass .both strict (script strict raw) :=
+  fun mode => GlobalPrimitiveComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

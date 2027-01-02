@@ -48,13 +48,18 @@ def body (d : Datum) : StringScripts.Body := ⟨none,.give (.atom (.datum d))⟩
 def immediate (h : World) (d : Datum) : Objects.Value × World := (.primitive d,
   (h.allocate StringPatternPair.closure).2)
 
-def Immediate (h : World) (d : Datum) (v : Objects.Value) (t : World) :=
+def ReturnedSlot (h : World) (d : Datum) (v : Objects.Value) (t : World) :=
   ∃ i, h.node i = none ∧ t.node i = some StringPatternPair.closure ∧
     StringScripts.invoke (body d) t = some (.normal v,t)
 
+-- Preserve the complete state produced by allocating the invoked
+-- function, including each receiver's internal primitive value.
+def Immediate (h : World) (d : Datum) (v : Objects.Value) (t : World) :=
+  immediate h d = (v,t) ∧ ReturnedSlot h d v t
+
 theorem returned (h : World) (d : Datum) :
     Immediate h d (immediate h d).1 (immediate h d).2 :=
-  ⟨_,h.allocate_fresh StringPatternPair.closure,h.node_allocate StringPatternPair.closure,rfl⟩
+  ⟨rfl,_,h.allocate_fresh StringPatternPair.closure,h.node_allocate StringPatternPair.closure,rfl⟩
 
 def receive (h : World) : Subject → Option (Frame × World)
   | .literal s => some (receiver (.primitive (.text s)),h)

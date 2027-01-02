@@ -27,6 +27,12 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "globalVisibility", "globalVisibilityEval", "globalPrimitive", "globalPrimitiveSloppy",
+  "globalPrimitiveStrict", "globalPrimitiveEval", "globalIdentity", "globalIdentityStrict",
+  "globalTop", "globalTopSloppy", "globalTopStrict", "globalLayer", "globalLayerSloppy",
+  "stringVisit", "regExpCaptureReset", "stringMatcher", "stringReplacePlain",
+  "typedImmutableGate", "typedImmutableDescriptor", "typedImmutableDefine",
+  "typedImmutableCreate", "typedImmutableSpecies",
   "variableHoist", "variableHoistEval", "variableGlobal", "variableGlobalSloppy",
   "variableFrame", "globalConstructor", "globalDynamicConstructor", "stringGlobal",
   "stringTrimTypes", "stringTrimBox", "stringTrimJoin", "stringTrimCallable",

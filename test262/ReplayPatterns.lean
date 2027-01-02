@@ -45,6 +45,7 @@ import FlowClassStringHookFile
 import FlowClassStringSplitProbeFile
 import FlowClassStringCastFile
 import FlowClassStringCallbackFile
+import FlowClassMatcherFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -14,6 +14,10 @@ theorem evaluated : GlobalLayer.approved (some false) proposal.2 = true := by ke
 theorem proved : GlobalLayer.Pass (some false) false (script false raw) :=
   GlobalLayer.verified bind comment lex parse evaluated false (.inr rfl)
 
+theorem composed : GlobalLayerComposition.Pass (some false) false (script false raw) :=
+  GlobalLayerComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
