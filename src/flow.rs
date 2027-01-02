@@ -494,6 +494,14 @@ const MODEL: &[Module] = embedded!(
     FlowRefutation,
     FlowGate,
     FlowPolicyDecision,
+    FlowRequestInvariant,
+    FlowPartial,
+    FlowPartialSequence,
+    FlowPartialMachine,
+    FlowPartialFile,
+    FlowPartialCalls,
+    FlowPartialRules,
+    FlowPartialGraph,
     FlowSpecs,
     Test262Reflexivity,
 );
@@ -502,6 +510,12 @@ const INPUT: &str = include_str!("../lean/FlowInput.lean");
 const INIT: &str = include_str!("../lean/FlowInit.lean");
 const CHECK: &str = include_str!("../lean/FlowCheck.lean");
 const GOAL: &str = "CheckedFlow.module_result";
+const PARTIAL_CHECK: &str = include_str!("../lean/FlowPartialCheck.lean");
+const PARTIAL_GOAL: &str = "CheckedFlow.module_partial";
+const GRAPH_PARTIAL_CHECK: &str = include_str!("../lean/FlowGraphPartialCheck.lean");
+const GRAPH_PARTIAL_GOAL: &str = "CheckedFlow.graph_partial";
+const PARTIAL_GOALS: &[&str] = &["FlowInput.binding", PARTIAL_GOAL];
+const GRAPH_PARTIAL_GOALS: &[&str] = &["FlowInput.binding", GRAPH_PARTIAL_GOAL];
 const ISSUE: &str = include_str!("../lean/FlowIssue.lean");
 const REFUTE: &str = include_str!("../lean/FlowRefute.lean");
 const GRAPH_REFUTE: &str = include_str!("../lean/FlowGraphRefute.lean");
@@ -660,6 +674,8 @@ fn model_id(integers: bool) -> String {
         ("FlowInput", INPUT),
         ("FlowInit", INIT),
         ("FlowCheck", CHECK),
+        ("FlowPartialCheck", PARTIAL_CHECK),
+        ("FlowGraphPartialCheck", GRAPH_PARTIAL_CHECK),
         ("FlowIssue", ISSUE),
         ("FlowRefute", REFUTE),
         ("FlowGraphRefute", GRAPH_REFUTE),
@@ -704,12 +720,20 @@ fn gates(source: &str) -> Result<Vec<&str>> {
     Ok(names)
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Purpose {
+    Initialize,
+    Total,
+    Partial,
+    Refute,
+}
+
 struct Request {
     input: Snapshot,
     dependencies: Vec<Snapshot>,
     path: PathBuf,
     trusted_proof: Option<String>,
-    refute: bool,
+    purpose: Purpose,
     timeout: Duration,
 }
 
@@ -719,10 +743,17 @@ fn read(path: &Path, limit: u64) -> Result<String> {
 }
 
 fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
-    let flag = match command {
-        "init" => "--out",
-        "check" | "refute" => "--trusted-proof",
+    let purpose = match command {
+        "init" => Purpose::Initialize,
+        "check" => Purpose::Total,
+        "partial" => Purpose::Partial,
+        "refute" => Purpose::Refute,
         _ => return Err(Error::new("usage", HELP)),
+    };
+    let flag = if purpose == Purpose::Initialize {
+        "--out"
+    } else {
+        "--trusted-proof"
     };
     let path = argument(&mut args, flag)?
         .map(PathBuf::from)
@@ -776,7 +807,7 @@ fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
             });
         }
     }
-    let trusted_proof = if matches!(command, "check" | "refute") {
+    let trusted_proof = if purpose != Purpose::Initialize {
         Some(read(&path, inputs::MAX_CERT)?)
     } else {
         // Fast diagnostic before building the model. create_new enforces this
@@ -791,7 +822,7 @@ fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
         dependencies,
         path,
         trusted_proof,
-        refute: command == "refute",
+        purpose,
         timeout,
     })
 }
@@ -864,14 +895,24 @@ fn bind_sources(build: &Build, cwd: &Path, dependencies: &[Snapshot]) -> Result<
     compile(build, cwd, "FlowInput", &template)
 }
 
-fn check_proof(build: &Build, cwd: &Path, proof: &str, graph: bool) -> Result<Audit> {
-    compile(build, cwd, "UserProof", proof)?;
-    let (source, goals) = if graph {
-        (GRAPH_CHECK, GRAPH_GOALS)
-    } else {
-        (CHECK, GOALS)
+// Select the final theorem independently of the proof file. A partial
+// certificate cannot be used to discharge a total check or a batch row.
+fn check_proof(
+    build: &Build,
+    cwd: &Path,
+    proof: &str,
+    graph: bool,
+    purpose: Purpose,
+) -> Result<(Audit, &'static str)> {
+    let (source, goals) = match (purpose, graph) {
+        (Purpose::Total, false) => (CHECK, GOALS),
+        (Purpose::Total, true) => (GRAPH_CHECK, GRAPH_GOALS),
+        (Purpose::Partial, false) => (PARTIAL_CHECK, PARTIAL_GOALS),
+        (Purpose::Partial, true) => (GRAPH_PARTIAL_CHECK, GRAPH_PARTIAL_GOALS),
+        _ => return Err(Error::new("usage", HELP)),
     };
-    final_proof(build, cwd, source, goals)
+    compile(build, cwd, "UserProof", proof)?;
+    Ok((final_proof(build, cwd, source, goals)?, goals[1]))
 }
 
 // Only the tag and positive one-based declaration index are staged.
@@ -942,7 +983,7 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
     let input_ms = input_start.elapsed().as_millis();
     let action = Instant::now();
     let mut counterexample = None;
-    let (status, proof, audit, goal) = if req.refute {
+    let (status, proof, audit, goal) = if req.purpose == Purpose::Refute {
         let proof = req
             .trusted_proof
             .as_deref()
@@ -961,13 +1002,17 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
             }),
         )
     } else if let Some(proof) = &req.trusted_proof {
-        let audit = check_proof(build, cwd, proof, graph)
+        let (audit, goal) = check_proof(build, cwd, proof, graph, req.purpose)
             .map_err(|e| Error::new(&e.code, format!("{}: {}", path.display(), e.message)))?;
         (
-            "proved",
+            if req.purpose == Purpose::Partial {
+                "partial-correctness"
+            } else {
+                "proved"
+            },
             proof.as_str(),
             audit,
-            Some(if graph { GRAPH_GOAL } else { GOAL }),
+            Some(goal),
         )
     } else {
         fs::write(cwd.join("FlowInit.lean"), INIT)?;
@@ -978,12 +1023,16 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
     let elapsed = action.elapsed().as_millis();
     let checked = goal.is_some();
     let mut data = json!({
-        "ok":!req.refute, "status":status, "goal":goal, "executedTrustedProof":checked,
+        "ok":req.purpose != Purpose::Refute, "status":status, "goal":goal, "executedTrustedProof":checked,
         "sources":sources(req), "module":input.module, "sourceBytes":input.source.len(), "sourceSha256":sha256(&input.source),
         "proofFile":path, "proofBytes":proof.len(), "proofSha256":sha256(proof),
         "proofAudit":audit, "inputMs":input_ms,
         "proofMs":checked.then_some(elapsed), "initMs":(!checked).then_some(elapsed),
     });
+    if matches!(req.purpose, Purpose::Total | Purpose::Partial) {
+        data["terminationProved"] = json!(req.purpose == Purpose::Total);
+        data["prefixSafetyProved"] = json!(true);
+    }
     if let Some(witness) = counterexample {
         data["counterexample"] = witness;
     }
@@ -1215,12 +1264,12 @@ pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
         return infer(&build, &input, start);
     }
     let integers = if let Some(i) = args.iter().position(|arg| arg == "--integers") {
-        if !matches!(command, "check" | "refute" | "batch")
+        if !matches!(command, "check" | "partial" | "refute" | "batch")
             || args.iter().any(|arg| arg == "--with")
         {
             return Err(Error::new(
                 "usage",
-                "--integers requires single-module check, refute or batch inputs",
+                "--integers requires single-module check, partial, refute or batch inputs",
             ));
         }
         args.remove(i);
@@ -1251,7 +1300,7 @@ fn single_report(build: &Build, start: Instant, command: &str, req: &Request) ->
     }
     Ok(Report {
         json: data,
-        code: u8::from(req.refute),
+        code: u8::from(req.purpose == Purpose::Refute),
     })
 }
 

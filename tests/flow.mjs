@@ -11,6 +11,9 @@ import { ratios } from "../examples/flow/map.mjs";
 import { copy } from "../examples/flow/assign.mjs";
 import { replace } from "../examples/flow/replace.mjs";
 import { even, odd } from "../examples/flow/parity.mjs";
+import { wait, retry } from "../examples/flow/partial.mjs";
+import { ping } from "../examples/flow/ping.mjs";
+import { pong } from "../examples/flow/pong.mjs";
 import { unwind } from "../examples/flow/unwind.mjs";
 import { bump, read, write } from "../examples/flow/bump.mjs";
 import { makeCounter } from "../examples/flow/counter.mjs";
@@ -53,6 +56,8 @@ assert.equal(report.sandboxed, false);
 assert.equal(report.executedTrustedProof, true);
 assert.match(report.trust, /without a sandbox/);
 assert.equal(report.goal, "CheckedFlow.module_result");
+assert.equal(report.prefixSafetyProved, true);
+assert.equal(report.terminationProved, true);
 assert.equal(report.sourceSha256, digest("examples/flow/quotient.mjs"));
 assert.equal(report.proofSha256, digest("examples/flow/Quotient.lean"));
 assert.match(report.modelSha256, /^[0-9a-f]{64}$/);
@@ -79,6 +84,8 @@ for (const [i, name] of fixtures.entries()) {
   assert.equal(item.status, "proved");
   assert.equal(item.module, name.toLowerCase() + ".mjs");
   const graph = name === "Linked";
+  assert.equal(item.prefixSafetyProved, true);
+  assert.equal(item.terminationProved, true);
   assert.equal(item.goal, graph ? "CheckedFlow.graph_result" : report.goal);
   const files = graph ? [item.module, "ratio.mjs", "invoke.mjs"] : [item.module];
   assert.deepEqual(item.sources, files.map(module => ({
@@ -542,6 +549,18 @@ const boundaries = [
 for (const x of boundaries)
   assert.equal(exact(x), Number.isSafeInteger(x) ? BigInt(x) : null);
 const exactCalls = arbitrary.length + 3 + boundaries.length;
-const observations = 2 * arbitrary.length + compared + proxyCalls + membershipCalls + catchCalls + keyCalls + presentCalls + exactCalls + detachedCalls + maybeCalls + fallbackCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
+// Exercise only the terminating domains. The Lean proofs independently
+// characterize divergence with unbounded resources.
+const divisors = inputs.filter(x => x !== 0n);
+for (const x of divisors) {
+  assert.equal(wait(x), 120n / x);
+  assert.equal(retry(x), 120n / x);
+}
+for (const n of depths) {
+  assert.equal(ping(n), 0n);
+  assert.equal(pong(n), 0n);
+}
+const partialCalls = 2 * (divisors.length + depths.length);
+const observations = partialCalls + 2 * arbitrary.length + compared + proxyCalls + membershipCalls + catchCalls + keyCalls + presentCalls + exactCalls + detachedCalls + maybeCalls + fallbackCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

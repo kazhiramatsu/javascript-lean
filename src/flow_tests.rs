@@ -2,7 +2,7 @@ use super::*;
 use tempfile::tempdir;
 
 fn check(build: &Build, cwd: &Path, proof: &str) -> Result<Audit> {
-    check_proof(build, cwd, proof, false)
+    Ok(check_proof(build, cwd, proof, false, Purpose::Total)?.0)
 }
 
 fn args(xs: &[&str]) -> Vec<String> {
@@ -15,6 +15,9 @@ fn flow_needs_an_explicit_action_and_proof_path() {
         ("verify", &["a.js", "--trusted-proof", "A.lean"][..]),
         ("replay", &["dir"]),
         ("check", &["a.js", "A.lean"]),
+        ("partial", &["a.js", "A.lean"]),
+        ("partial", &["a.js", "--out", "A.lean"]),
+        ("check", &["a.js", "--partial", "--trusted-proof", "A.lean"]),
         ("check", &["a.js", "--out", "A.lean"]),
         ("refute", &["a.js", "--out", "A.lean"]),
         ("refute", &["a.js", "A.lean"]),
@@ -146,6 +149,8 @@ fn a_reported_counterexample_has_an_unambiguous_tag() -> Result<()> {
 fn proof_and_model_audits_are_separate_and_closed() -> Result<()> {
     assert!(!gates(AUDIT)?.is_empty());
     assert_eq!(gates(GRAPH_CHECK)?, GRAPH_GOALS);
+    assert_eq!(gates(PARTIAL_CHECK)?, PARTIAL_GOALS);
+    assert_eq!(gates(GRAPH_PARTIAL_CHECK)?, GRAPH_PARTIAL_GOALS);
     assert_eq!(GRAPH_INPUT.matches("-- DEPENDENCIES").count(), 1);
     assert_eq!(GRAPH_INPUT.matches("flowImage% 0").count(), 1);
     let requested = gates(CHECK)?;
@@ -540,6 +545,62 @@ fn check_inference(build: &mut Build) -> Result<()> {
     Ok(())
 }
 
+fn check_partial(build: &Build) -> Result<()> {
+    let sample = [
+        "examples/flow/partial.mjs",
+        "--trusted-proof",
+        "examples/flow/Partial.lean",
+    ];
+    let req = request("partial", args(&sample))?;
+    let report = single_report(build, Instant::now(), "partial", &req)?;
+    assert_eq!(report.code, 0);
+    let data = &report.json;
+    assert_eq!(data["command"], "partial");
+    assert_eq!(data["status"], "partial-correctness");
+    assert_eq!(data["goal"], PARTIAL_GOAL);
+    assert_eq!(data["terminationProved"], false);
+    assert_eq!(data["prefixSafetyProved"], true);
+    assert!(data["proofAudit"][PARTIAL_GOAL].is_array());
+    assert!(data["proofAudit"].get(GOAL).is_none());
+
+    // The same source and contracts refute total verification at zero.
+    let witness = one(build, &request("refute", args(&sample))?)?;
+    assert_eq!(
+        witness["counterexample"],
+        json!({"entry":3,"reason":"divergence"})
+    );
+    assert!(one(build, &request("check", args(&sample))?).is_err());
+
+    // A changed helper invalidates the file even if all exports are unchanged.
+    let mut altered = request("partial", args(&sample))?;
+    altered.input.source = altered.input.source.replace("120n", "121n");
+    assert!(one(build, &altered).is_err());
+    let mut assumed = request("partial", args(&sample))?;
+    assumed.trusted_proof = Some(
+        "import FlowInput\nnamespace UserProof\nopen JsProof.Flow\ndef contracts : Contracts := []\naxiom checked : Partial.Checked FlowInput.program contracts\nend UserProof\n".into()
+    );
+    assert_eq!(one(build, &assumed).unwrap_err().code, "audit");
+
+    let mut linked = request(
+        "partial",
+        args(&[
+            "examples/flow/ping.mjs",
+            "--with",
+            "examples/flow/pong.mjs",
+            "--trusted-proof",
+            "examples/flow/PingPong.lean",
+        ]),
+    )?;
+    let result = one(build, &linked)?;
+    assert_eq!(result["goal"], GRAPH_PARTIAL_GOAL);
+    assert_eq!(result["sources"].as_array().unwrap().len(), 2);
+    assert_eq!(result["terminationProved"], false);
+    assert!(result["proofAudit"][GRAPH_PARTIAL_GOAL].is_array());
+    linked.dependencies[0].source = linked.dependencies[0].source.replace("x - 1n", "x + 1n");
+    assert!(one(build, &linked).is_err());
+    Ok(())
+}
+
 fn check_refutations(build: &Build) -> Result<()> {
     let source = [
         "examples/flow/unguarded.mjs",
@@ -883,6 +944,10 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
             include_str!("../tests/FlowObjectTests.lean"),
         ),
         (
+            "FlowPartialTests",
+            include_str!("../tests/FlowPartialTests.lean"),
+        ),
+        (
             "FlowPolicyTests",
             include_str!("../tests/FlowPolicyTests.lean"),
         ),
@@ -1055,6 +1120,8 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
     )?;
     let original = one(&build, &graph)?;
     assert_eq!(original["goal"], GRAPH_GOAL);
+    assert_eq!(original["terminationProved"], true);
+    assert_eq!(original["prefixSafetyProved"], true);
     assert_eq!(original["sources"].as_array().unwrap().len(), 3);
     let ratio = &mut graph.dependencies[0].source;
     *ratio = ratio.replace("120n", "121n");
@@ -1073,6 +1140,7 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         "audit"
     );
     assert!(setup("export function bad(x) { return undeclared(x); }").is_err());
+    check_partial(&build)?;
     check_refutations(&build)?;
     check_inference(&mut build)
 }

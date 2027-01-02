@@ -264,6 +264,76 @@ returns before the next starts. Entering a request adds one to the budget
 of the callee. This measures model requests, including loop iterations.
 It does not estimate a JavaScript engine's stack capacity or runtime.
 
+## Prove partial correctness
+
+Use `flow partial` when some admitted calls can run forever. The driver
+requires a proof of `Partial.Checked FlowInput.program UserProof.contracts`
+named `UserProof.checked`. It checks every declaration in source order,
+including private helpers. Each precondition needs an admissible witness.
+
+```sh
+./js-proof flow partial examples/flow/partial.mjs \
+  --trusted-proof examples/flow/Partial.lean
+./js-proof flow partial examples/flow/ping.mjs --with examples/flow/pong.mjs \
+  --trusted-proof examples/flow/PingPong.lean
+```
+
+A successful report has status `partial-correctness`, exit code 0,
+`prefixSafetyProved: true` and `terminationProved: false`. The last field
+indicates that the requested theorem does not establish termination for
+all admitted calls. A successful `flow check` or `flow batch` row requires
+termination and reports both fields as true. A failed proof yields
+`unknown`. The driver never falls back to a weaker goal.
+
+| Certificate | Every reached call meets its precondition | Every reached instruction has semantics | Every completion satisfies the postcondition | All admitted calls terminate |
+| --- | --- | --- | --- | --- |
+| `flow partial` | Yes | Yes | Yes | No guarantee |
+| `flow check` | Yes | Yes | Yes | Yes |
+
+In [partial.mjs](partial.mjs), `retry(0n)` calls itself and `wait(0n)`
+enters a loop. [Partial.lean](Partial.lean) proves that both functions
+preserve the heap, return `120n / x` on nonzero BigInts and keep running
+at zero. The private helper `quotient` requires a nonzero divisor. The
+proof checks this on every path that reaches the helper. The zero case
+also supplies a checked counterexample to total correctness for `wait`.
+
+```sh
+./js-proof flow refute examples/flow/partial.mjs \
+  --trusted-proof examples/flow/Partial.lean
+```
+
+This command reports a divergence witness for entry 3 and exits with 1.
+It does not execute the infinite loop on the host.
+
+[ping.mjs](ping.mjs) and [pong.mjs](pong.mjs) import each other as
+`next`. The [linked proof](PingPong.lean) uses an invariant shared across
+the cycle. On every return the original input was nonnegative. The
+additional `returns_iff` and `spins_iff` theorems identify the exact
+domains. Either entry returns `0n` with the original world for every
+nonnegative BigInt. A negative input keeps decreasing. These conclusions
+use unbounded mathematical execution. An engine may exhaust stack or
+memory. The partial command audits the common partial contract. The
+stronger termination claims are separate theorems in the example.
+
+### How to compose a partial proof
+
+1. Choose a [summary](../../lean/FlowPartial.lean) with an entry predicate
+   and a result relation for each request. The relation can mention both
+   the initial and final state. [Rows](../../lean/FlowPartialCalls.lean)
+   supplies these summaries from the declarations and contracts.
+2. Prove each body once with `Partial.Local`. Each call must show its
+   precondition in the current state. The continuation receives only the
+   promised result and effects. [Sequential composition](../../lean/FlowPartialSequence.lean)
+   checks the continuation whenever the first component returns.
+3. Use `Rows.checked` for ordinary calls or `Rows.withInvariant` to include
+   loop back edges and other request kinds. The [machine theorem](../../lean/FlowPartialMachine.lean)
+   proves equivalence with checking every reachable configuration. It
+   excludes a blocked instruction even if the program never returns.
+4. To recover the total certificate, prove termination separately.
+   [Partial.verified_iff](../../lean/FlowPartialFile.lean) and its source
+   and graph versions prove both directions. A timeout never proves
+   divergence.
+
 ## Check a counterexample
 
 The [unguarded module](unguarded.mjs) passes the function `quotient`
@@ -417,7 +487,7 @@ Each pair gets a separate working directory, source snapshot and proof audit.
 The report includes individual timings, hashes and results. A batch succeeds
 only if every case succeeds. Each case links only its own explicit dependencies.
 
-## What the checker establishes
+## What the total checker establishes
 
 1. [FlowInput](../../lean/FlowInput.lean) reifies a proposed syntax tree and
    proves `parse source = .ok program` by kernel reduction on the included

@@ -48,6 +48,7 @@ ENTRY is .js or .mjs. A .json dependency requires an explicit JSON import attrib
 js-proof flow infer MODULE [--timeout-ms N] [--json]
 js-proof flow init MODULE [--with SIBLING ...] --out FILE.lean [--timeout-ms N] [--json]
 js-proof flow check [--integers] MODULE [--with SIBLING ...] --trusted-proof FILE.lean [--timeout-ms N] [--json]
+js-proof flow partial [--integers] MODULE [--with SIBLING ...] --trusted-proof FILE.lean [--timeout-ms N] [--json]
 js-proof flow refute [--integers] MODULE [--with SIBLING ...] --trusted-proof FILE.lean [--timeout-ms N] [--json]
 js-proof flow batch [--integers] MODULE [--with SIBLING ...] --trusted-proof FILE.lean [MODULE ...]
                     [--timeout-ms N] [--json]
@@ -55,12 +56,13 @@ Infer proves BigInt expression behavior. --integers enables these rules for sing
 Batch checks independent files using one fresh model build.
 Flow treats .js and .mjs as strict modules. Init creates a new template without proving it.
 Flow refute checks an admissible counterexample and returns exit code 1 when confirmed.
-Flow check, refute and batch execute trusted Lean source with your permissions, without a sandbox.
+Flow partial checks every reachable request and completed result. It does not require termination.
+Flow check, partial, refute and batch execute trusted Lean source with your permissions, without a sandbox.
 Never supply untrusted code or proof bundles.
 For contract profiles MODULE accepts .mjs and .js with an explicit strict-module contract.
 The contract selects ES module semantics independently of package.json.
 Options: --timeout-ms N (each child, default 90000), --json (default)
-Exit: 0 proved or initialized, 1 checked counterexample, 2 unsupported, unknown or error";
+Exit: 0 requested obligation proved or initialized, 1 checked counterexample, 2 unsupported, unknown or error";
 
 fn sha256(text: &str) -> String {
     format!("{:x}", Sha256::digest(text.as_bytes()))

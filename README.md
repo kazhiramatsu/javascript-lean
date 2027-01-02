@@ -14,6 +14,7 @@ Choose the command that matches your module. Each profile checks every declarati
 | `js-proof descent verify` | A recursive BigInt sum over an arithmetic progression | [Stride of three](examples/stride.mjs) |
 | `js-proof flow infer` | BigInt functions with local assignments, branches, acyclic calls and exceptions | [Short-circuit division](examples/flow/README.md#infer-bigint-expression-behavior) |
 | `js-proof flow check` | Trusted Lean proofs over a strict module with mutable state, loops and calls through values | [A callback with a guarded precondition](examples/flow/quotient.mjs) |
+| `js-proof flow partial` | Every reached call and every completion, allowing nontermination | [Two mutually recursive modules](examples/flow/README.md#prove-partial-correctness) |
 | `js-proof flow refute` | Checked counterexamples for exported calls, including linked modules | [A failed call through a function value](examples/flow/README.md#check-a-counterexample) |
 
 ## Test262 proof coverage
@@ -50,6 +51,11 @@ can expand a call or reuse a proved contract. The [exception example](examples/f
 tracks an allocation through `finally` for every input value.
 The [recursive example](examples/flow/Unwind.lean) proves both the
 result and the exact request depth for every nonnegative BigInt.
+
+If a program can run forever, [`flow partial`](examples/flow/README.md#prove-partial-correctness)
+checks the call conditions and every completed result. It rejects any
+reachable instruction that lacks semantics. A [cyclic import example](examples/flow/PingPong.lean)
+also proves which inputs return and which keep running in the model.
 
 The [example proof](examples/flow/Quotient.lean) establishes
 a nonzero divisor across an indirect call for every BigInt input.
