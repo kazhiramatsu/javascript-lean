@@ -14,6 +14,7 @@ Choose the command that matches your module. Each profile checks every declarati
 | `js-proof descent verify` | A recursive BigInt sum over an arithmetic progression | [Stride of three](examples/stride.mjs) |
 | `js-proof flow infer` | BigInt functions with local assignments, branches, acyclic calls and exceptions | [Short-circuit division](examples/flow/README.md#infer-bigint-expression-behavior) |
 | `js-proof flow check` | Trusted Lean proofs over a strict module with mutable state, loops and calls through values | [A callback with a guarded precondition](examples/flow/quotient.mjs) |
+| `js-proof flow refute` | Checked counterexamples for exported calls, including linked modules | [A failed call through a function value](examples/flow/README.md#check-a-counterexample) |
 
 ## Test262 proof coverage
 

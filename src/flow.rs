@@ -488,6 +488,11 @@ const MODEL: &[Module] = embedded!(
     FlowAdequacy,
     FlowConditionFile,
     FlowDepthRules,
+    FlowCounterexample,
+    FlowVisitSequence,
+    FlowInspect,
+    FlowRefutation,
+    FlowGate,
     FlowSpecs,
     Test262Reflexivity,
 );
@@ -496,6 +501,11 @@ const INPUT: &str = include_str!("../lean/FlowInput.lean");
 const INIT: &str = include_str!("../lean/FlowInit.lean");
 const CHECK: &str = include_str!("../lean/FlowCheck.lean");
 const GOAL: &str = "CheckedFlow.module_result";
+const ISSUE: &str = include_str!("../lean/FlowIssue.lean");
+const REFUTE: &str = include_str!("../lean/FlowRefute.lean");
+const GRAPH_REFUTE: &str = include_str!("../lean/FlowGraphRefute.lean");
+const REFUTE_GOAL: &str = "CheckedFlow.module_refutation";
+const GRAPH_REFUTE_GOAL: &str = "CheckedFlow.graph_refutation";
 const GOALS: &[&str] = &["FlowInput.binding", GOAL];
 const GRAPH_INPUT: &str = include_str!("../lean/FlowGraphInput.lean");
 const GRAPH_CHECK: &str = include_str!("../lean/FlowGraphCheck.lean");
@@ -630,6 +640,9 @@ fn model_id(integers: bool) -> String {
         ("FlowInput", INPUT),
         ("FlowInit", INIT),
         ("FlowCheck", CHECK),
+        ("FlowIssue", ISSUE),
+        ("FlowRefute", REFUTE),
+        ("FlowGraphRefute", GRAPH_REFUTE),
         ("FlowGraphInput", GRAPH_INPUT),
         ("FlowGraphCheck", GRAPH_CHECK),
         ("toolchain", lean::TOOLCHAIN),
@@ -676,6 +689,7 @@ struct Request {
     dependencies: Vec<Snapshot>,
     path: PathBuf,
     trusted_proof: Option<String>,
+    refute: bool,
     timeout: Duration,
 }
 
@@ -687,7 +701,7 @@ fn read(path: &Path, limit: u64) -> Result<String> {
 fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
     let flag = match command {
         "init" => "--out",
-        "check" => "--trusted-proof",
+        "check" | "refute" => "--trusted-proof",
         _ => return Err(Error::new("usage", HELP)),
     };
     let path = argument(&mut args, flag)?
@@ -742,7 +756,7 @@ fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
             });
         }
     }
-    let trusted_proof = if command == "check" {
+    let trusted_proof = if matches!(command, "check" | "refute") {
         Some(read(&path, inputs::MAX_CERT)?)
     } else {
         // Fast diagnostic before building the model. create_new enforces this
@@ -757,6 +771,7 @@ fn request(command: &str, mut args: Vec<String>) -> Result<Request> {
         dependencies,
         path,
         trusted_proof,
+        refute: command == "refute",
         timeout,
     })
 }
@@ -836,9 +851,51 @@ fn check_proof(build: &Build, cwd: &Path, proof: &str, graph: bool) -> Result<Au
     } else {
         (CHECK, GOALS)
     };
+    final_proof(build, cwd, source, goals)
+}
+
+// Only the tag and positive one-based declaration index are staged.
+// The embedded final statement checks both as literals in the kernel.
+fn issue_proposal(output: &str) -> Result<(u32, &str)> {
+    let invalid = || Error::new("audit", "invalid Flow refutation proposal");
+    let line = output.strip_suffix('\n').unwrap_or(output);
+    let (raw, reason) = line.split_once(' ').ok_or_else(invalid)?;
+    let id: u32 = raw.parse().map_err(|_| invalid())?;
+    if id == 0
+        || raw != id.to_string()
+        || !matches!(reason, "precondition" | "postcondition" | "divergence")
+    {
+        return Err(invalid());
+    }
+    Ok((id, reason))
+}
+
+fn final_proof(build: &Build, cwd: &Path, source: &str, goals: &[&str]) -> Result<Audit> {
     fs::write(cwd.join("FlowCheck.lean"), source)?;
     let output = build.lean(cwd, "FlowCheck", &["./FlowCheck.lean"])?;
     lean::audit(&output, goals)
+}
+
+fn check_refutation(
+    build: &Build,
+    cwd: &Path,
+    proof: &str,
+    graph: bool,
+) -> Result<(Audit, serde_json::Value)> {
+    compile(build, cwd, "UserProof", proof)?;
+    fs::write(cwd.join("FlowIssue.lean"), ISSUE)?;
+    let proposed = build.lean(cwd, "FlowIssue", &["./FlowIssue.lean"])?;
+    let (entry, reason) = issue_proposal(&proposed)?;
+    let (template, goal) = if graph {
+        (GRAPH_REFUTE, GRAPH_REFUTE_GOAL)
+    } else {
+        (REFUTE, REFUTE_GOAL)
+    };
+    let checked = template
+        .replace("ENTRY_SLOT", &entry.to_string())
+        .replace("ISSUE_KIND", reason);
+    let audit = final_proof(build, cwd, &checked, &["FlowInput.binding", goal])?;
+    Ok((audit, json!({"entry":entry,"reason":reason})))
 }
 
 fn sources(req: &Request) -> Vec<serde_json::Value> {
@@ -864,7 +921,26 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
     }
     let input_ms = input_start.elapsed().as_millis();
     let action = Instant::now();
-    let (status, proof, audit, goal) = if let Some(proof) = &req.trusted_proof {
+    let mut counterexample = None;
+    let (status, proof, audit, goal) = if req.refute {
+        let proof = req
+            .trusted_proof
+            .as_deref()
+            .ok_or_else(|| Error::new("usage", HELP))?;
+        let (audit, witness) = check_refutation(build, cwd, proof, graph)
+            .map_err(|e| Error::new(&e.code, format!("{}: {}", path.display(), e.message)))?;
+        counterexample = Some(witness);
+        (
+            "refuted",
+            proof,
+            audit,
+            Some(if graph {
+                GRAPH_REFUTE_GOAL
+            } else {
+                REFUTE_GOAL
+            }),
+        )
+    } else if let Some(proof) = &req.trusted_proof {
         let audit = check_proof(build, cwd, proof, graph)
             .map_err(|e| Error::new(&e.code, format!("{}: {}", path.display(), e.message)))?;
         (
@@ -881,13 +957,17 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
     };
     let elapsed = action.elapsed().as_millis();
     let checked = goal.is_some();
-    Ok(json!({
-        "ok":true, "status":status, "goal":goal, "executedTrustedProof":checked,
+    let mut data = json!({
+        "ok":!req.refute, "status":status, "goal":goal, "executedTrustedProof":checked,
         "sources":sources(req), "module":input.module, "sourceBytes":input.source.len(), "sourceSha256":sha256(&input.source),
         "proofFile":path, "proofBytes":proof.len(), "proofSha256":sha256(proof),
         "proofAudit":audit, "inputMs":input_ms,
         "proofMs":checked.then_some(elapsed), "initMs":(!checked).then_some(elapsed),
-    }))
+    });
+    if let Some(witness) = counterexample {
+        data["counterexample"] = witness;
+    }
+    Ok(data)
 }
 
 fn common(build: &Build, start: Instant, timeout: Duration, command: &str) -> serde_json::Value {
@@ -1114,10 +1194,12 @@ pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
         return infer(&build, &input, start);
     }
     let integers = if let Some(i) = args.iter().position(|arg| arg == "--integers") {
-        if !matches!(command, "check" | "batch") || args.iter().any(|arg| arg == "--with") {
+        if !matches!(command, "check" | "refute" | "batch")
+            || args.iter().any(|arg| arg == "--with")
+        {
             return Err(Error::new(
                 "usage",
-                "--integers requires single-module check or batch inputs",
+                "--integers requires single-module check, refute or batch inputs",
             ));
         }
         args.remove(i);
@@ -1132,8 +1214,12 @@ pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
     }
     let req = request(command, args)?;
     let build = flow_build(req.timeout, integers)?;
-    let mut data = one(&build, &req)?;
-    let report = common(&build, start, req.timeout, command);
+    single_report(&build, start, command, &req)
+}
+
+fn single_report(build: &Build, start: Instant, command: &str, req: &Request) -> Result<Report> {
+    let mut data = one(build, req)?;
+    let report = common(build, start, req.timeout, command);
     for (k, v) in report.as_object().expect("report object") {
         data[k] = v.clone();
     }
@@ -1144,7 +1230,7 @@ pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
     }
     Ok(Report {
         json: data,
-        code: 0,
+        code: u8::from(req.refute),
     })
 }
 

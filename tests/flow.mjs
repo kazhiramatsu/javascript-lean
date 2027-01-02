@@ -37,6 +37,7 @@ import { defer, viaBound } from "../examples/flow/bound.mjs";
 import { viaCall, viaApply, viaReflect } from "../examples/flow/forward.mjs";
 import { count } from "../examples/flow/count.mjs";
 import { get, set, raise, ignore } from "../examples/flow/accessors.mjs";
+import { unguarded } from "../examples/flow/unguarded.mjs";
 import { safe as linked } from "../examples/flow/linked.mjs";
 import { safe, fromUnknown } from "../examples/flow/quotient.mjs";
 
@@ -267,6 +268,8 @@ for (const x of inputs) {
   assert.equal(safe(x), expected);
   assert.equal(squared(x), x * x);
   assert.equal(linked(x), expected);
+  if (x === 0n) assert.throws(() => unguarded(x), RangeError);
+  else assert.equal(unguarded(x), expected);
 }
 const untyped = [...arbitrary, ...inputs, {
   [Symbol.toPrimitive]() { throw new Error("unexpected coercion"); },

@@ -29,6 +29,7 @@ import FlowCoercionArithmetic
 import FlowObjectTagMatch
 import FlowScreen
 import FlowDepthRules
+import FlowGate
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
 set_option Elab.async false

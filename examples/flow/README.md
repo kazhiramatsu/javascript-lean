@@ -211,6 +211,66 @@ returns before the next starts. Entering a request adds one to the budget
 of the callee. This measures model requests, including loop iterations.
 It does not estimate a JavaScript engine's stack capacity or runtime.
 
+## Check a counterexample
+
+The [unguarded module](unguarded.mjs) passes the function `quotient`
+to `apply` and accepts any BigInt. Calling `unguarded(0n)` raises the
+promised `RangeError`. The inner call `quotient(0n)` violates the helper's
+nonzero precondition. Checking only the final exception would miss it.
+
+```sh
+./js-proof flow refute examples/flow/unguarded.mjs \
+  --trusted-proof examples/flow/Unguarded.lean
+```
+
+The [proof](Unguarded.lean) identifies the exported declaration at slot
+3. Two expansions reach the indirect call. The third proves that its
+input is forbidden. The same proof also checks the actual exception with
+contract checks erased. Use only trusted Lean code with this command.
+
+| Exit | Status | Meaning |
+| --- | --- | --- |
+| 1 | `refuted` | Lean checked a counterexample. The report gives the one-based declaration slot and reason. |
+| 2 | `unknown` | The driver could not certify the claim. This includes missing evidence and unsupported inputs. |
+
+The proof defines `UserProof.contracts`, `entry`, `issue` and a theorem
+`counterexample` of type
+`Conditions.Counterexample FlowInput.program contracts entry issue`.
+The driver checks the reported slot and issue as literal indices in the
+final source-bound theorem. Its audit includes the source binding and
+the refutation. Running `flow check` requires a separate positive proof.
+
+Every [counterexample](../../lean/FlowRefutation.lean) must name an export
+and supply an admissible heap, receiver and argument list satisfying the
+entry precondition. Contracts must match the declarations in order and
+each must have at least one admissible input. There are three reasons.
+
+- `precondition` requires an actual call or construction that violates
+  its contract. [Gate](../../lean/FlowGate.lean) connects executable
+  checks to logical predicates. A direct proof can also use predicates
+  without a decision procedure.
+- `postcondition` requires a finite run with a result or heap outside
+  the specified relation. [Mistaken.lean](Mistaken.lean) claims the
+  identity for the linked example. Its result at `1n` is `120n`.
+- `divergence` requires an infinite path through the stack machine.
+  [Loop.lean](Loop.lean) supplies one for a loop with an empty body.
+  Exhausting a finite budget cannot establish divergence.
+
+```sh
+./js-proof flow refute examples/flow/linked.mjs \
+  --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
+  --trusted-proof examples/flow/Mistaken.lean
+./js-proof flow refute examples/flow/loop.mjs \
+  --trusted-proof examples/flow/Loop.lean
+```
+
+The [inspection procedure](../../lean/FlowInspect.lean) distinguishes a
+returned completion, an unresolved request at the depth limit, and the
+first fault. An unsupported instruction carries its exact location in the
+machine trace and the world at that point. It cannot by itself establish
+a contract violation. The conditions and the inspection procedure agree
+at each depth when the Boolean guard implements the policy.
+
 ## Examples
 
 | Source | Proof | All-input claim |

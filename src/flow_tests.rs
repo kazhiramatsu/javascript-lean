@@ -16,6 +16,8 @@ fn flow_needs_an_explicit_action_and_proof_path() {
         ("replay", &["dir"]),
         ("check", &["a.js", "A.lean"]),
         ("check", &["a.js", "--out", "A.lean"]),
+        ("refute", &["a.js", "--out", "A.lean"]),
+        ("refute", &["a.js", "A.lean"]),
         ("init", &["a.js", "--trusted-proof", "A.lean"]),
         (
             "check",
@@ -110,6 +112,33 @@ fn output_is_exclusive_and_inputs_are_snapshotted() -> Result<()> {
     assert_eq!(checked.input.module, "entry.js");
     assert_eq!(checked.input.source, module);
     assert_eq!(checked.trusted_proof.as_deref(), Some(text));
+    Ok(())
+}
+
+#[test]
+fn a_reported_counterexample_has_an_unambiguous_tag() -> Result<()> {
+    for (template, goal) in [(REFUTE, REFUTE_GOAL), (GRAPH_REFUTE, GRAPH_REFUTE_GOAL)] {
+        assert_eq!(gates(template)?, ["FlowInput.binding", goal]);
+        assert_eq!(template.matches("ENTRY_SLOT").count(), 1);
+        assert_eq!(template.matches("ISSUE_KIND").count(), 1);
+    }
+    assert_eq!(issue_proposal("3 precondition\n")?, (3, "precondition"));
+    assert_eq!(issue_proposal("1 divergence")?, (1, "divergence"));
+    for invalid in [
+        "",
+        "0 postcondition",
+        "+2 divergence",
+        "01 precondition",
+        "1 unsupported",
+        "1 pending",
+        "1  precondition",
+        "1 precondition\n1 postcondition",
+        "1 postcondition\n\n",
+        "1 precondition.extra",
+        "9999999999999999999 divergence",
+    ] {
+        assert!(issue_proposal(invalid).is_err());
+    }
     Ok(())
 }
 
@@ -450,6 +479,109 @@ fn check_inference(build: &mut Build) -> Result<()> {
     ] {
         req.input.source = source.into();
         assert!(infer(build, &req.input, Instant::now()).is_err());
+    }
+    Ok(())
+}
+
+fn check_refutations(build: &Build) -> Result<()> {
+    let source = [
+        "examples/flow/unguarded.mjs",
+        "--trusted-proof",
+        "examples/flow/Unguarded.lean",
+    ];
+    for (input, entry, reason, goal) in [
+        (&source[..], 3, "precondition", REFUTE_GOAL),
+        (
+            &[
+                "examples/flow/loop.mjs",
+                "--trusted-proof",
+                "examples/flow/Loop.lean",
+            ][..],
+            1,
+            "divergence",
+            REFUTE_GOAL,
+        ),
+        (
+            &[
+                "examples/flow/linked.mjs",
+                "--with",
+                "examples/flow/ratio.mjs",
+                "--with",
+                "examples/flow/invoke.mjs",
+                "--trusted-proof",
+                "examples/flow/Mistaken.lean",
+            ][..],
+            1,
+            "postcondition",
+            GRAPH_REFUTE_GOAL,
+        ),
+    ] {
+        let req = request("refute", args(input))?;
+        let evidence = single_report(build, Instant::now(), "refute", &req)?;
+        assert_eq!(evidence.code, 1);
+        let row = evidence.json;
+        assert_eq!(row["command"], "refute");
+        assert_eq!(row["status"], "refuted");
+        assert_eq!(row["ok"], false);
+        assert_eq!(row["goal"], goal);
+        assert_eq!(
+            row["counterexample"],
+            json!({"entry":entry, "reason":reason})
+        );
+        assert!(row["proofAudit"][goal].is_array());
+        assert!(row["proofAudit"]["FlowInput.binding"].is_array());
+        assert_eq!(
+            row["sources"].as_array().unwrap().len(),
+            req.dependencies.len() + 1
+        );
+    }
+    // Proofs of success and failure are disjoint. A positive run cannot
+    // satisfy the counterexample checker and vice versa.
+    assert!(one(build, &request("check", args(&source))?).is_err());
+    assert!(
+        one(
+            build,
+            &request(
+                "refute",
+                args(&[
+                    "examples/flow/identity.mjs",
+                    "--trusted-proof",
+                    "examples/flow/Identity.lean",
+                ])
+            )?
+        )
+        .is_err()
+    );
+    let mut fixed = request("refute", args(&source))?;
+    fixed.input.source = fixed.input.source.replace(
+        "return apply(quotient, x);",
+        "if (x === 0n) { return 0n; } return apply(quotient, x);",
+    );
+    assert!(one(build, &fixed).is_err());
+
+    // UserProof is unchanged apart from the proposed receipt. Neither a
+    // wrong declaration slot nor a different violation may be reported.
+    for (from, to) in [
+        ("def entry := 3", "def entry := 2"),
+        (
+            "def issue := Issue.precondition",
+            "def issue := Issue.postcondition",
+        ),
+    ] {
+        let mut altered = request("refute", args(&source))?;
+        let proof = altered.trusted_proof.as_mut().unwrap();
+        *proof = proof
+            .replace(
+                "theorem counterexample : Counterexample program contracts entry issue",
+                "theorem counterexample : Counterexample program contracts 3 .precondition",
+            )
+            .replace(
+                "abbrev request := entryCall entry",
+                "abbrev request := entryCall 3",
+            )
+            .replace(from, to);
+        assert!(proof.contains(to));
+        assert!(one(build, &altered).is_err());
     }
     Ok(())
 }
@@ -876,5 +1008,6 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         "audit"
     );
     assert!(setup("export function bad(x) { return undeclared(x); }").is_err());
+    check_refutations(&build)?;
     check_inference(&mut build)
 }
