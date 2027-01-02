@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelImmutableWindowFile
 import Test262BufferWindow
 
 set_option Elab.async false

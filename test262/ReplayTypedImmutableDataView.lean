@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelImmutableDataViewFile
 import Test262TypedImmutableDataView
 
 set_option Elab.async false

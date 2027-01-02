@@ -13,6 +13,14 @@ theorem accepted : IteratorConsumer.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, IteratorConsumer.Pass strict (script strict raw) :=
   IteratorConsumer.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, IteratorConsumerVM.Exact strict (script strict raw) ∧
+    ∀ (W : Type) (w : W), Accepted JsProof.Flow.Linear.machine w
+      IteratorConsumer.lexAll IteratorConsumer.parse strict (script strict raw) IteratorConsumerVM.Original :=
+  fun strict => ⟨IteratorConsumerVM.replay bind comment lex parse accepted strict,
+    fun _ w => (IteratorConsumerVM.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp (proved strict)⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

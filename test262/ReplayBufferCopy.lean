@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelImmutableCopyFile
 import Test262BufferCopy
 
 set_option Elab.async false

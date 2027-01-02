@@ -440,6 +440,21 @@ test("tie newTarget construction, iterator helper cursors and immutable buffer o
   }
 });
 
+test("require exact allocation, numeric conversion, assignment and immutable window proofs for the covered profiles", () => {
+  const profiles = [
+    "assign", "assignCompare", "numberFormat",
+    "iteratorConsumer", "typedImmutableDataView", "typedImmutableBufferCopy",
+    "typedImmutableBufferSlice", "typedImmutableBufferSliceDetach",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

@@ -27,6 +27,9 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "assign", "assignCompare", "numberFormat",
+  "iteratorConsumer", "typedImmutableDataView", "typedImmutableBufferCopy",
+  "typedImmutableBufferSlice", "typedImmutableBufferSliceDetach",
   "protoRealm", "iteratorInner", "iteratorCounter",
   "iteratorCounterArray", "iteratorLimit", "iteratorLimitArray",
   "typedImmutableBufferBrand", "typedImmutableBufferMethod", "typedImmutableBufferSurface",
