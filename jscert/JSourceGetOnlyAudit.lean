@@ -19,6 +19,8 @@ import JSourceGetOnlyTests
 #print axioms JsProof.JSCert.Source.UniqueGet.lookup
 #print axioms JsProof.JSCert.Source.UniqueGet.property
 #print axioms JsProof.JSCert.Source.UniqueGet.Known.resolved
+#print axioms JsProof.JSCert.Source.UniqueGet.tail_property
+#print axioms JsProof.JSCert.Source.UniqueGet.tail_receiver
 #print axioms JsProof.JSCert.Source.UniqueGet.via_property
 #print axioms JsProof.JSCert.Source.UniqueGet.via_receiver
 #print axioms JsProof.JSCert.Source.UniqueGet.access

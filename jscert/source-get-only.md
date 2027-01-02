@@ -50,8 +50,11 @@ to perform those updates.
 
 [Inherited reads](source-inherited.md) extend the final inversion with a
 resolved descriptor that can come from a nonempty prototype chain.
+`UniqueGet.tail_receiver` and `UniqueGet.tail_property` retain the selected
+child judgment. [Accessor reads](source-getter.md) reuse both inversions
+before dispatching a getter.
 
 After the forward read, `python3 source_get_only.py modules` lists the
 module order. `python3 source_get_only.py --check` verifies generated
 selector sources and the theorem inventory. The final module prints the
-dependencies of all 58 declarations for comparison with the kernel log.
+dependencies of all 60 declarations for comparison with the kernel log.

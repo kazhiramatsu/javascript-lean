@@ -42,11 +42,13 @@ theorem UniqueGet.Known.resolved (known : UniqueGet.Known st addr word d) :
     UniqueGet.Resolved st addr word d :=
   ⟨known.safe,known.valid,known.get,fun run code => UniqueGet.property known run code⟩
 
-theorem UniqueGet.via_property (known : UniqueGet.Resolved st addr word d)
-    (yields : UniqueGet.Yields d v)
+/-- Keep the actual child of GetProperty. Both data and accessor
+continuations resume with this same receiver and reply. -/
+theorem UniqueGet.tail_property (known : UniqueGet.Resolved st addr word d)
     (run : Execution.Derives cfg (.expr st cx p out))
     (code : p.val = .node "spec_object_get_1" [atom "builtin_get_default",x,addr,units word]) :
-    out.val = normalOut st.val (.val v) := by
+    ∃ rest : Expression, Execution.Derives cfg (.expr st cx rest out) ∧
+      rest.val = .node "spec_object_get_2" [x,answer st.val (readDescriptor d)] := by
   cases at_spec_object_get_1 run code (quiet rfl) with
   | red_spec_object_get_1_default _ _ receiver ptr k reply _ first next =>
     obtain ⟨receiverEq,locEq,keyEq⟩ := triple (List.cons.inj (unwrap r829 code).2).2
@@ -54,7 +56,7 @@ theorem UniqueGet.via_property (known : UniqueGet.Resolved st addr word d)
       change op {} "spec_object_get_prop" [ptr.val,k.val] = _
       rw [locEq,keyEq]
       exact node_eq r835 (both_ok known.valid (text_clean _)))
-    apply UniqueGet.finish (x:=x) known.safe yields next
+    refine ⟨_,next,?_⟩
     change op {} "spec_object_get_2" [receiver.val,reply.val] = _
     rw [receiverEq,got]
     have clean := node_inputs code
@@ -70,11 +72,11 @@ theorem UniqueGet.via_property (known : UniqueGet.Resolved st addr word d)
     exact False.elim ((by decide : ("builtin_get_function" : String) ≠ "builtin_get_default")
       (unwrap r130 eq).1)
 
-theorem UniqueGet.via_receiver (known : UniqueGet.Resolved st addr word d)
-    (yields : UniqueGet.Yields d v)
+theorem UniqueGet.tail_receiver (known : UniqueGet.Resolved st addr word d)
     (run : Execution.Derives cfg (.expr st cx p out))
     (code : p.val = .node "spec_object_get" [addr,units word]) :
-    out.val = normalOut st.val (.val v) := by
+    ∃ rest : Expression, Execution.Derives cfg (.expr st cx rest out) ∧
+      rest.val = .node "spec_object_get_2" [Concrete.asVal addr,answer st.val (readDescriptor d)] := by
   cases at_spec_object_get run code (quiet rfl) with
   | red_spec_object_get _ _ ptr k impl _ checked next =>
     obtain ⟨locEq,keyEq⟩ := pair_args (unwrap r828 code).2
@@ -82,13 +84,29 @@ theorem UniqueGet.via_receiver (known : UniqueGet.Resolved st addr word d)
     have tag : F.object_get__0.val = atom "object_get_" := node_eq (xs:=[]) r342 rfl
     rw [locEq,tag] at g
     have selected := ((method _ _ _ _).mp g).2.trans known.get
-    apply UniqueGet.via_property (x:=Concrete.asVal addr) known yields next
+    apply UniqueGet.tail_property (x:=Concrete.asVal addr) known next
     change op {} "spec_object_get_1" [impl.val,op {} "value_object" [ptr.val],ptr.val,k.val] = _
     rw [selected,locEq,keyEq,ptr_node known.valid]
     have safe : (Concrete.asVal addr).ok = true := by
       have h := known.valid
       cases addr <;> first | exact h | simp [Concrete.asVal,T.ok,num]
     exact node_eq r829 (by simp [atom_clean,safe,known.valid,text_clean])
+
+theorem UniqueGet.via_property (known : UniqueGet.Resolved st addr word d)
+    (yields : UniqueGet.Yields d v)
+    (run : Execution.Derives cfg (.expr st cx p out))
+    (code : p.val = .node "spec_object_get_1" [atom "builtin_get_default",x,addr,units word]) :
+    out.val = normalOut st.val (.val v) := by
+  obtain ⟨_,next,reply⟩ := UniqueGet.tail_property known run code
+  exact UniqueGet.finish known.safe yields next reply
+
+theorem UniqueGet.via_receiver (known : UniqueGet.Resolved st addr word d)
+    (yields : UniqueGet.Yields d v)
+    (run : Execution.Derives cfg (.expr st cx p out))
+    (code : p.val = .node "spec_object_get" [addr,units word]) :
+    out.val = normalOut st.val (.val v) := by
+  obtain ⟨_,next,reply⟩ := UniqueGet.tail_receiver known run code
+  exact UniqueGet.finish known.safe yields next reply
 
 theorem UniqueGet.access (known : UniqueGet.Known st addr word d)
     (yields : UniqueGet.Yields d v)
@@ -132,6 +150,8 @@ theorem UniqueGet.exact (known : UniqueGet.Known st l.val word d)
 end JsProof.JSCert.Source
 
 #print axioms JsProof.JSCert.Source.UniqueGet.Known.resolved
+#print axioms JsProof.JSCert.Source.UniqueGet.tail_property
+#print axioms JsProof.JSCert.Source.UniqueGet.tail_receiver
 #print axioms JsProof.JSCert.Source.UniqueGet.via_property
 #print axioms JsProof.JSCert.Source.UniqueGet.via_receiver
 #print axioms JsProof.JSCert.Source.UniqueGet.access

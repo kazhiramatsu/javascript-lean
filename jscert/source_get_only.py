@@ -40,7 +40,8 @@ REQUIRED = [
     "UniqueGet." + name for name in (
         "returned", "some_shape", "data_shape", "no_accessor", "finish",
         "ready", "end_chain", "resolve", "lookup", "property",
-        "Known.resolved", "via_property", "via_receiver", "access", "request", "exact",
+        "Known.resolved", "tail_property", "tail_receiver",
+        "via_property", "via_receiver", "access", "request", "exact",
         "after_hit", "hit_selected", "hit", "forced",
         "report", "table", "guard", "upgrade", "read",
         "initial", "before_property", "before_access", "prior", "required",

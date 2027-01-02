@@ -90,6 +90,11 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   Test262 realm has separate necessary and sufficient conditions.
   Dependent read continuations compare the visited keys and values even
   when a later computation discards them.
+* [Accessor reads](source-getter.md) reduce ordinary `Get` along a finite
+  prototype path to the getter call on the original receiver. Three
+  concrete outcomes agree with the Test262 object model for any valid
+  UTF-16 key. They cover a missing getter, a fresh native error and the
+  receiver returned by `Object.prototype.valueOf`.
 
 ## JavaScript programs and Test262
 
@@ -101,8 +106,8 @@ to prove the first precondition. The scope of the parser, heap and
 intrinsics is documented alongside those examples.
 
 [JFlowOrdinary](JFlowOrdinary.lean) connects ordinary reads and writes to
-the Test262 object rules and the ordinary fragment of JSCert. A getter
-needs its own call derivation. [JFlowFinally](JFlowFinally.lean) compares
+the Test262 object rules and the ordinary fragment of JSCert. [Getter calls](source-getter.md) require an execution of the selected
+body. The source proofs supply this for two preallocated functions. [JFlowFinally](JFlowFinally.lean) compares
 the two directions of completed cleanup and [JFlowSource](JFlowSource.lean)
 connects one source-bound throwing finalizer. [JModelNumbers](JModelNumbers.lean)
 checks arithmetic against the pinned model. The pinned compound profile
