@@ -569,6 +569,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [DataView helpers, Unicode case conversion and typed transfers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53227534663) | `6a1f2b24` | 143 files and 286 modes. The new views include descriptor queries after detachment and byte-level outcomes of overlapping transfers. |
 | [Key validation, regular expression identity and transfer](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53226351878) | `0b33a555` | 89 files and 178 modes. This covers the remaining ten files of the 695 keyed collection cases. The source and clone keep distinct records throughout each copy trial. |
 | [Grouping, set-like effects, regular expressions and typed inputs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53224892215) | `39ccb70b` | 131 files and 260 modes. The proof retains callback order, group witnesses and all completed conversions, including failures. |
 | [Constructing keyed collections and mapping typed inputs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53223409913) | `f16a02f3` | 182 files and 360 modes. The traces retain insertion effects and iterator closing, repeated pattern operations and typed mapper frames. The string observations include both code unit arrays and the end index. |

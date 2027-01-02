@@ -263,10 +263,29 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **31,474 files** (61,784 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **31,617 files** (62,070 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `dataViewAccess` | 10 | 20 |
+| `dataViewAccessProperties` | 11 | 22 |
+| `dataViewConversion` | 10 | 20 |
+| `dataViewPrimitive` | 2 | 4 |
+| `dataViewHelpers` | 1 | 2 |
+| `dataViewHelpersProperty` | 2 | 4 |
+| `dataViewHelpersDetach` | 1 | 2 |
+| `bufferMeta` | 1 | 2 |
+| `bufferMetaProperties` | 2 | 4 |
+| `stringCaseLegacy` | 16 | 32 |
+| `stringLocaleLegacy` | 16 | 32 |
+| `stringCase` | 6 | 12 |
+| `stringGuard` | 15 | 30 |
+| `stringEntrance` | 9 | 18 |
+| `stringCreation` | 17 | 34 |
+| `typedSetEffects` | 10 | 20 |
+| `typedSetLate` | 1 | 2 |
+| `typedSetPayload` | 1 | 2 |
+| `typedSetTables` | 12 | 24 |
 | `keyedValid` | 2 | 4 |
 | `keyedValidNaN` | 2 | 4 |
 | `keyedExtras` | 3 | 6 |

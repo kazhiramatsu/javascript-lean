@@ -3,9 +3,85 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 31474,
-    "variants": 61784,
+    "files": 31617,
+    "variants": 62070,
     "profiles": {
+      "dataViewAccess": {
+        "files": 10,
+        "variants": 20
+      },
+      "dataViewAccessProperties": {
+        "files": 11,
+        "variants": 22
+      },
+      "dataViewConversion": {
+        "files": 10,
+        "variants": 20
+      },
+      "dataViewPrimitive": {
+        "files": 2,
+        "variants": 4
+      },
+      "dataViewHelpers": {
+        "files": 1,
+        "variants": 2
+      },
+      "dataViewHelpersProperty": {
+        "files": 2,
+        "variants": 4
+      },
+      "dataViewHelpersDetach": {
+        "files": 1,
+        "variants": 2
+      },
+      "bufferMeta": {
+        "files": 1,
+        "variants": 2
+      },
+      "bufferMetaProperties": {
+        "files": 2,
+        "variants": 4
+      },
+      "stringCaseLegacy": {
+        "files": 16,
+        "variants": 32
+      },
+      "stringLocaleLegacy": {
+        "files": 16,
+        "variants": 32
+      },
+      "stringCase": {
+        "files": 6,
+        "variants": 12
+      },
+      "stringGuard": {
+        "files": 15,
+        "variants": 30
+      },
+      "stringEntrance": {
+        "files": 9,
+        "variants": 18
+      },
+      "stringCreation": {
+        "files": 17,
+        "variants": 34
+      },
+      "typedSetEffects": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedSetLate": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedSetPayload": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedSetTables": {
+        "files": 12,
+        "variants": 24
+      },
       "keyedValid": {
         "files": 2,
         "variants": 4
