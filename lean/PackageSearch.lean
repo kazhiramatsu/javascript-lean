@@ -1,5 +1,5 @@
 import PackageClient
-import LinkedSearch
+import LinkedLocation
 
 /- Proposals are untrusted. Only the independent replay prints a report. -/
 namespace JsProof.Package
@@ -16,6 +16,6 @@ def API.json (a : API) : Json := Json.mkObj [
   ("name", .str a.name), ("target", .str a.target)]
 
 def echo (raw : String) (i : Image) (e : Linked.Evidence) : Json :=
-  (Linked.echo raw i.graph e).setObjVal! "publicApi" (toJson (i.api.map API.json))
+  (Linked.diagnosticEcho raw i.graph e).setObjVal! "publicApi" (toJson (i.api.map API.json))
 
 end JsProof.Package

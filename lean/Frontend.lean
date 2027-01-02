@@ -60,7 +60,7 @@ private def rank (p : Program) : Nat → TypeEnv → List Function → Result Un
     for f in todo do
       match infer p next 256 (f.params.zip f.domain) f.body with
       | .ok k => next := (f.name, k) :: next
-      | .error d => if d.code == "pending" then rest := f :: rest else throw d
+      | .error d => if d.code == "pending" then rest := f :: rest else throw (d.inFunction f.name)
     if next.length == known.length then
       reject "recursive-call" "cyclic call graph" (todo.head?.map (·.offset))
     rank p n next rest.reverse

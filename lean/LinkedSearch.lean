@@ -40,7 +40,7 @@ def propose (g : Graph) (budget : Nat) : Result Evidence := do
       if d.code == "call-precondition" || d.code == "undefined-post" then
         let inputs := Search.inputs (Search.constants f.pre) f.domain
         if let some v := inspectCall g.program f bound inputs then return .violation v
-      throw d
+      throw (d.inFunction f.name)
   return .tickets tickets.reverse
 
 def Link.json (i : Link) : Json := Json.mkObj [

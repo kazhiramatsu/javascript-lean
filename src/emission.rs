@@ -26,8 +26,10 @@ const MODEL: &[Module] = embedded!(
     PackageBridgeCompare,
     PackageBridgeValid,
     PackageBridge,
-    PackageAlignment
+    PackageAlignment,
+    PackageMismatch
 );
+const DIAGNOSE: &str = include_str!("../lean/PackageDiagnose.lean");
 const AUDIT: &str = include_str!("../lean/PackageComparisonAudit.lean");
 const REPLAY: &str = concat!(
     "import PackageBridge\nimport PackageAlignment\n",
@@ -58,7 +60,7 @@ const GOALS: &[&str] = &[
 ];
 
 fn model_id() -> String {
-    let mut parts = vec![Format::Package.model_id()];
+    let mut parts = vec![Format::Package.model_id(), sha256(DIAGNOSE)];
     for (name, src) in MODEL
         .iter()
         .copied()
@@ -110,6 +112,34 @@ impl Output {
             source,
             model_sha256: model_id(),
         }))
+    }
+
+    pub(super) fn diagnose(&self, build: &Build, dir: &Path) -> Result<Option<Error>> {
+        std::fs::write(dir.join("PackageDiagnose.lean"), DIAGNOSE)?;
+        let report = build.lean(dir, "PackageDiagnose", &["./PackageDiagnose.lean"])?;
+        let value: Value = serde_json::from_str(&report)?;
+        if !value.is_object() {
+            return Ok(None);
+        }
+        let mut err = Error::new(
+            value["code"].as_str().unwrap_or("program-mismatch"),
+            value["message"]
+                .as_str()
+                .unwrap_or("output comparison failed"),
+        );
+        if let Some(at) = value["offset"]
+            .as_u64()
+            .and_then(|n| usize::try_from(n).ok())
+        {
+            crate::diagnostics::emitted(
+                &mut err,
+                &self.file,
+                &self.source,
+                at,
+                value["function"].as_str(),
+            );
+        }
+        Ok(Some(err))
     }
 
     pub(super) fn raw(&self) -> Result<String> {

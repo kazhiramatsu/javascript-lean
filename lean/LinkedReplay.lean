@@ -1,4 +1,4 @@
-import LinkedSearch
+import LinkedLocation
 import LinkedBoundary
 import Lean.Elab.Term
 
@@ -92,4 +92,4 @@ end CheckedLinked
 #print axioms CheckedLinked.mismatch
 
 open CheckedLinked in
-#eval IO.println ("data " ++ (Linked.echo raw graph evidence).compress)
+#eval IO.println ("data " ++ (Linked.diagnosticEcho raw graph evidence).compress)

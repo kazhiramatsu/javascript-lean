@@ -10,12 +10,25 @@ structure Diagnostic where
   code : String
   message : String
   offset : Option Nat := none
+  file : Option String := none
   deriving Repr
 
 abbrev Result := Except Diagnostic
 
 def reject (code message : String) (offset : Option Nat := none) : Result α :=
-  .error ⟨code, message, offset⟩
+  .error ⟨code, message, offset, none⟩
+
+/-- Preserve the owning file on a failed import or declaration. An
+offset by itself is ambiguous when two modules have the same layout. -/
+def atModule (file : String) (r : Result α) : Result α :=
+  match r with
+  | .ok a => .ok a
+  | .error d => .error {d with file := some file}
+
+def Diagnostic.inFunction (d : Diagnostic) (name : String) : Diagnostic :=
+  match name.splitOn "::" with
+  | [file,_] => {d with file := some file}
+  | _ => d
 
 -- Use the byte sequence literally. Non-ASCII bytes cannot form tokens.
 def bytes (s : String) := s.toByteArray.data.toList.map (fun b => Char.ofNat b.toNat)

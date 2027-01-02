@@ -1,4 +1,8 @@
 import LinkedBoundary
+import LinkedLocation
+
+#print axioms JsProof.Linked.Location.history
+#print axioms JsProof.Linked.Location.observed
 
 #print axioms JsProof.Linked.claims_iff
 #print axioms JsProof.Linked.external

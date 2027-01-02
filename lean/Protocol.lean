@@ -8,7 +8,8 @@ namespace JsProof
 open Lean (Json toJson fromJson?)
 
 def Diagnostic.json (d : Diagnostic) := Json.mkObj
-  [("code", toJson d.code), ("message", toJson d.message), ("offset", toJson d.offset)]
+  ([("code", toJson d.code), ("message", toJson d.message), ("offset", toJson d.offset)] ++
+    match d.file with | some file => [("module",toJson file)] | none => [])
 
 def Value.json : Value → Json
   | .big x => .str (toString x ++ "n")

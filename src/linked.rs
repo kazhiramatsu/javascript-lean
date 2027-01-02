@@ -43,12 +43,15 @@ const MODEL: &[Module] = embedded!(
     LinkedGraph,
     LinkedLaws,
     LinkedBoundary,
-    LinkedSearch
+    LinkedSearch,
+    LinkedLocation
 );
 const AUDIT: &str = include_str!("../lean/LinkedAudit.lean");
 const INSPECT: &str = include_str!("../lean/LinkedInspect.lean");
 const REPLAY: &str = include_str!("../lean/LinkedReplay.lean");
 const GATES: &[&str] = &[
+    "JsProof.Linked.Location.history",
+    "JsProof.Linked.Location.observed",
     "JsProof.Linked.claims_iff",
     "JsProof.Linked.external",
     "JsProof.Linked.counterexample",
@@ -421,6 +424,10 @@ struct Echo {
     mapping: Option<Mapping>,
     public_api: Option<Vec<distribution::Api>>,
     comparison: Option<emission::Comparison>,
+    #[serde(default)]
+    site: Value,
+    #[serde(default)]
+    expected: Value,
 }
 
 impl Echo {
@@ -554,15 +561,7 @@ fn propose_for(
     let out = build.lean(dir.path(), "LinkedInspect", &["./LinkedInspect.lean"])?;
     match serde_json::from_str(&out)? {
         Proposal::Evidence(evidence) => Bundle::create(format, graph, manifest, budget, evidence),
-        Proposal::Error(d) => {
-            let code = d["code"].as_str().unwrap_or("not-proved");
-            let message = d["message"].as_str().unwrap_or("no linked proof");
-            let detail = match d["offset"].as_u64() {
-                Some(pos) => format!("{message} (byte {pos})"),
-                None => message.to_owned(),
-            };
-            Err(Error::new(code, detail))
-        }
+        Proposal::Error(d) => Err(crate::diagnostics::proposal(&d, &graph)),
     }
 }
 
@@ -598,7 +597,17 @@ fn verified(build: &Build, cert: &Bundle, mode: Mode<'_>) -> Result<Report> {
         fs::write(dir.path().join("emission.json"), output.raw()?)?;
     }
     fs::write(dir.path().join("LinkedReplay.lean"), cert.script()?)?;
-    let out = build.lean(dir.path(), "LinkedReplay", &["./LinkedReplay.lean"])?;
+    let out = build
+        .lean(dir.path(), "LinkedReplay", &["./LinkedReplay.lean"])
+        .map_err(|failure| {
+            if failure.code == "tool-failure"
+                && let Some(output) = &cert.emitted
+                && let Ok(Some(detail)) = output.diagnose(build, dir.path())
+            {
+                return detail;
+            }
+            failure
+        })?;
     let (proof, echo) = checked(cert, &out)?;
     let inputs = cert
         .graph
@@ -667,6 +676,9 @@ fn verified(build: &Build, cert: &Bundle, mode: Mode<'_>) -> Result<Report> {
             fields.remove("entry");
         }
         data["manifest"] = json!({"bytes":manifest.len(),"sha256":sha256(manifest)});
+    }
+    if !echo.all_proved {
+        crate::diagnostics::graph(&mut data, &cert.graph, &echo.site, &echo.expected);
     }
     if let Mode::Verify(Some(path)) = mode {
         fs::create_dir(path)?;

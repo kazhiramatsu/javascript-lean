@@ -171,7 +171,7 @@ def unit (file source contract : String) : Result UnitSource := do
   return ⟨file,links,← Contract.link ds specs,none⟩
 
 def row : Contract.Json → Result UnitSource
-  | .arr [.str file,.str source,.str spec] => unit file source spec
+  | .arr [.str file,.str source,.str spec] => atModule file (unit file source spec)
   | _ => reject "invalid-graph" "expected a file, source and contract triple"
 
 def read (raw : String) : Result (List UnitSource) := do

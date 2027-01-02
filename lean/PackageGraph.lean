@@ -64,7 +64,7 @@ def assemble (routes : Routes) (units : List SourceUnit) : Result Image := do
   let api := surface routes units
   for (path,file) in routes do
     if !api.any (·.subpath == path) then reject "empty-boundary" file
-  let parts ← units.mapM (compile units)
+  let parts ← units.mapM fun u => atModule u.body.file (compile units u)
   let seen := closure routes units
   for u in units do
     if !seen.contains u.body.file then reject "unused-module" u.body.file

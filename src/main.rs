@@ -1,5 +1,6 @@
 mod bench;
 mod descent;
+mod diagnostics;
 mod diff;
 mod flow;
 mod inputs;
@@ -70,7 +71,10 @@ Flow check, partial, refute and batch execute trusted Lean source with your perm
 Never supply untrusted code or proof bundles.
 For contract profiles MODULE accepts .mjs and .js with an explicit strict-module contract.
 The contract selects ES module semantics independently of package.json.
-Options: --timeout-ms N (each child, default 90000), --json (default)
+Options: --timeout-ms N (each child, default 90000)
+Use --human for source excerpts with underlines or --json for machine-readable output.
+Interactive terminals use --human by default. Redirection defaults to --json.
+--lang en|ja selects diagnostic language. --lean-details includes internal proof diagnostics.
 Exit: 0 requested obligation proved or initialized, 1 checked counterexample, 2 unsupported, unknown or error";
 
 fn sha256(text: &str) -> String {
@@ -81,6 +85,8 @@ fn sha256(text: &str) -> String {
 struct Error {
     code: String,
     message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    location: Option<Box<diagnostics::Span>>,
 }
 
 impl Error {
@@ -88,6 +94,7 @@ impl Error {
         Self {
             code: code.into(),
             message: message.into(),
+            location: None,
         }
     }
 }
@@ -183,13 +190,15 @@ fn dispatch(profile: Profile, command: &str, mut args: Vec<String>) -> Result<Re
             };
             let output = bundle.as_deref().map(Path::new);
             let input = Snapshot::for_bundle(single_path(&args)?, spec.as_ref(), output)?;
-            profile.verify(
+            let mut report = profile.verify(
                 &profile.build(timeout)?,
                 &input,
                 &input.module,
                 budget,
                 output,
-            )
+            )?;
+            diagnostics::single(&mut report.json, &input);
+            Ok(report)
         }
         "replay" => {
             let source = argument(&mut args, "--source")?;
@@ -200,20 +209,29 @@ fn dispatch(profile: Profile, command: &str, mut args: Vec<String>) -> Result<Re
                 _ => return Err(Error::new("usage", HELP)),
             };
             let (input, tickets, digest) = profile.load(single_path(&args)?, overrides)?;
-            profile.replay(
+            let mut report = profile.replay(
                 &profile.build(timeout)?,
                 &input,
                 &input.module,
                 &tickets,
                 &digest,
-            )
+            )?;
+            diagnostics::single(&mut report.json, &input);
+            Ok(report)
         }
         _ => Err(Error::new("usage", HELP)),
     }
 }
 
 fn main() -> ExitCode {
-    let mut args = env::args().skip(1);
+    let mut raw = env::args().skip(1).collect::<Vec<_>>();
+    let options = match diagnostics::Options::parse(&mut raw) {
+        Ok(opts) => opts,
+        Err(err) => return diagnostics::Options::default().print(report::failed(err)),
+    };
+    let print_report =
+        |profile: &str, result: Result<Report>| options.print(finish_report(profile, result));
+    let mut args = raw.into_iter();
     let first = args.next().unwrap_or_default();
     if matches!(
         first.as_str(),
@@ -250,17 +268,15 @@ fn main() -> ExitCode {
     print_report(profile.name(), dispatch(profile, &cmd, args.collect()))
 }
 
-fn print_report(profile: &str, result: Result<Report>) -> ExitCode {
-    let report = result.unwrap_or_else(|e| {
+fn finish_report(profile: &str, result: Result<Report>) -> Report {
+    result.unwrap_or_else(|e| {
         if profile == flow::PROFILE {
             return flow::failed(e);
         }
         let mut failed = report::failed(e);
         failed.json["profile"] = profile.into();
         failed
-    });
-    println!("{}", serde_json::to_string_pretty(&report.json).unwrap());
-    ExitCode::from(report.code)
+    })
 }
 
 #[cfg(test)]

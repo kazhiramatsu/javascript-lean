@@ -96,7 +96,7 @@ def compile (units : List UnitSource) : Result Graph := do
     if u.mapping.isSome then reject "map-entry-only" u.file
     if entry.mapping.isSome && u.imports.any (fun a => a.file == entry.file) then
       reject "map-reimport" "a dependency cannot invoke the array entry as a scalar"
-  let parts ← units.mapM (compileUnit units)
+  let parts ← units.mapM fun u => atModule u.file (compileUnit units u)
   let seen := reachable units units.length [entry.file]
   for u in units do
     if !seen.contains u.file then reject "unused-module" u.file

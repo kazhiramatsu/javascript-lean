@@ -82,7 +82,8 @@ def readWith {α : Type}
   let files := rows.map Prod.fst
   if files.eraseDups.length != files.length then
     reject "duplicate-module" "names must be unique within a package"
-  let units ← rows.mapM fun (file,source,contract) => unitWith finish file source contract
+  let units ← rows.mapM fun (file,source,contract) =>
+    atModule file (unitWith finish file source contract)
   return (exports,units)
 
 theorem export_order :
