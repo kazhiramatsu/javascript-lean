@@ -27,6 +27,13 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",
+  "arrayFlatSpecies", "arrayFlatSpeciesCompare", "arrayFlatSpeciesProperties",
+  "arrayFlatProxy", "arrayFlatLike", "arrayFlatLikeCompare",
+  "arrayFlatTyped", "arrayConcatItems", "arrayConcatItemsCompare",
+  "arrayConcatItemsSloppy", "arrayConcatProxy", "arrayConcatCreate",
+  "arrayConcatCreateProperty", "arrayConcatClass", "arrayConcatAccess",
+  "arrayConcatProto", "arrayConcatSparse",
   "globalVisibility", "globalVisibilityEval", "globalPrimitive", "globalPrimitiveSloppy",
   "globalPrimitiveStrict", "globalPrimitiveEval", "globalIdentity", "globalIdentityStrict",
   "globalTop", "globalTopSloppy", "globalTopStrict", "globalLayer", "globalLayerSloppy",

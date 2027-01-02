@@ -14,6 +14,16 @@ theorem evaluated : ArrayConcatItems.verify .compare proposal.2 = true := by ker
 theorem proved : ∀ strict, ArrayConcatItems.Pass .compare strict (script strict raw) :=
   ArrayConcatItems.passBoth (profile := .compare) (fun _ => trivial) bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, ArrayConcatItems.Pass .compare strict (script strict raw) ∧
+    ArraySegment.Client ArrayConcatItems.lexAll ArrayConcatItems.parse
+      (fun p => some p.begin) ConcatArguments.program
+      strict (script strict raw) header body proposal.2 :=
+  fun strict => ⟨proved strict,
+    ArraySegment.client strict bind comment lex parse
+      (ConcatArguments.replay (label := .compare) proposal.2 evaluated)⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

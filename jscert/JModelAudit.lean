@@ -101,6 +101,7 @@ import JModelConcatPhases
 import JModelConcatArguments
 import JModelConcatWalk
 import JModelArrayContinuation
+import JModelArrayClient
 import JModelFlatCalls
 import JModelFlatSpeciesStep
 import JModelFlatSpecies
@@ -1150,6 +1151,8 @@ import JModelModuleResource
 #print axioms JsProof.JSCert.Registered.ArraySegment.failed_prefix
 #print axioms JsProof.JSCert.Registered.ArraySegment.source_iff
 #print axioms JsProof.JSCert.Registered.ArraySegment.checked_source
+#print axioms JsProof.JSCert.Registered.ArraySegment.resume_iff
+#print axioms JsProof.JSCert.Registered.ArraySegment.client
 #print axioms JsProof.JSCert.Registered.FlatCalls.compared_iff
 #print axioms JsProof.JSCert.Registered.FlatCalls.command_iff
 #print axioms JsProof.JSCert.Registered.FlatCalls.command_run

@@ -25,6 +25,16 @@ theorem evaluated : ArrayFlatSpecies.verify .compare program = true :=
 theorem proved : ∀ strict, ArrayFlatSpecies.Pass .compare strict (script strict raw) :=
   ArrayFlatSpecies.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, ArrayFlatSpecies.Pass .compare strict (script strict raw) ∧
+    ArraySegment.Client ArrayFlatSpecies.lexAll ArrayFlatSpecies.parse
+      (fun _ => some ArrayFlatSpecies.initial) FlatSpecies.program
+      strict (script strict raw) header body program :=
+  fun strict => ⟨proved strict,
+    ArraySegment.client strict bind comment lex parse
+      (FlatSpecies.replay (f := .compare) program evaluated)⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

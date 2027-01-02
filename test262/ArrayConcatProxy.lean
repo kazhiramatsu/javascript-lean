@@ -14,6 +14,16 @@ theorem evaluated : ArrayConcatProxy.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayConcatProxy.Pass strict (script strict raw) :=
   ArrayConcatProxy.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, ArrayConcatProxy.Pass strict (script strict raw) ∧
+    ArraySegment.Client ArrayConcatProxy.lexAll ArrayConcatProxy.parse
+      (fun _ => some ArrayConcatProxy.initial) (fun p => ConcatWalk.Proxies.walk p {})
+      strict (script strict raw) header body proposal.2 :=
+  fun strict => ⟨proved strict,
+    ArraySegment.client strict bind comment lex parse
+      (ConcatWalk.Proxies.replay proposal.2 evaluated)⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

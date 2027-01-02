@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { extraTheorems } from "./flow-proofs.mjs";
 import { earlyNames } from "./early-proofs.mjs";
-import { importNames, modelImport, slots } from "../tests/lean-schedule.mjs";
+import { importNames, modelImport, modelFile, modelRoot, slots } from "../tests/lean-schedule.mjs";
 import { auditManifest, auditShare, mergeAudits } from "./audits.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -33,12 +33,16 @@ export function environment(modules, checks) {
     "scripts/test262-html-dda.sh", "scripts/test262-atomic-permit.sh", "tests/lean.mjs", "tests/lean-resources.mjs", "tests/lean-schedule.mjs",
     "tests/compare-objects.mjs",
     "tests/IntrinsicInventory.lean", "tests/RealmInventory.lean", "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
-    ...modules.map(m => "lean/" + m + ".lean"),
+    ...modules.map(modelFile),
     ...checks.map(c => "tests/" + c + ".lean"),
     ...readdirSync(join(project, "test262")).filter(f => /\.(lean|json|mjs|jq|cc)$/.test(f) &&
       !["history.json", "controls.test.mjs"].includes(f)).sort().map(f => "test262/" + f),
   ];
   const local = new Set(readdirSync(join(project, "lean")));
+  for (const file of local)
+    assert.equal(modelRoot(file), "lean", "shadowed JSCert projection in lean/" + file);
+  for (const file of readdirSync(join(project, "jscert")))
+    if (modelRoot(file) === "jscert") local.add(file);
   const registered = new Set();
   for (const name of modules) {
     assert.ok(!registered.has(name),"duplicate Lean module " + name);

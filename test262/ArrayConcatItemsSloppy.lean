@@ -14,6 +14,16 @@ theorem evaluated : ArrayConcatItems.verify .sloppy proposal.2 = true := by kern
 theorem proved : ArrayConcatItems.Pass .sloppy false (script false raw) :=
   ArrayConcatItems.passOne bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ArrayConcatItems.Pass .sloppy false (script false raw) ∧
+    ArraySegment.Client ArrayConcatItems.lexAll ArrayConcatItems.parse
+      (fun p => some p.begin) ConcatArguments.program
+      false (script false raw) header body proposal.2 :=
+  ⟨proved,
+    ArraySegment.client false bind comment lex parse
+      (ConcatArguments.replay (label := .sloppy) proposal.2 evaluated)⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

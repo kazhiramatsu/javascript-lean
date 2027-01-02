@@ -1,7 +1,7 @@
 // Build only the dependencies of each worker's batches, audit files
 // and independent observations. No object file crosses a job boundary.
 import assert from "node:assert/strict";
-import { importNames, imports } from "../tests/lean-schedule.mjs";
+import { importNames, imports, modelFile } from "../tests/lean-schedule.mjs";
 
 // Relative CPU costs in units of one Lean module. Runs 52170500390 and
 // 52175205621 use the common modules to normalize the measured CPU times.
@@ -102,7 +102,7 @@ const shared = [
 // are additional roots. Any missing import still fails in the fresh Lean
 // directory, independently of this scheduling optimization.
 function dependencies(modules, read) {
-  const graph = imports(modules, name => read("lean/" + name + ".lean"));
+  const graph = imports(modules, name => read(modelFile(name)));
   const index = new Map(modules.map((name,i) => [name,i]));
   const closure = (roots) => {
     const result = new Set();

@@ -14,6 +14,16 @@ theorem evaluated : ArrayFlatLike.verify false proposal.2 = true := by kernel_rf
 theorem proved : ∀ strict, ArrayFlatLike.Pass false strict (script strict raw) :=
   ArrayFlatLike.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, ArrayFlatLike.Pass false strict (script strict raw) ∧
+    ArraySegment.Client ArrayFlatLike.lexAll ArrayFlatLike.parse
+      (fun _ => some ArrayFlatLike.initial) FlatLike.program
+      strict (script strict raw) header body proposal.2 :=
+  fun strict => ⟨proved strict,
+    ArraySegment.client strict bind comment lex parse
+      (FlatLike.replay (helper := false) proposal.2 evaluated)⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

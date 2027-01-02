@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkScheduled } from "../tests/lean.mjs";
-import { importNames, imports, modelImport, schedule, slots } from "../tests/lean-schedule.mjs";
+import { importNames, imports, modelImport, modelFile, modelRoot, schedule, slots } from "../tests/lean-schedule.mjs";
 import { kernelLocale, kernelLocalePaths, intlOptionRoute } from "./intl-native.mjs";
 import { proposalPaths, proposalProfile } from "./iterator-unavailable.mjs";
 import { inventory, pin, project, shadowConfigPath, sha256 } from "./inventory.mjs";
@@ -182,7 +182,7 @@ async function probeSuggestions(profiles,jobs) {
         console.error("Selector",name,phase,done+"/"+compiled,"modules,",reused,"reused,",size,"inputs");
       },
       async compile(name) {
-        const args = ["--root=lean","-o",join(dir,name+".olean"),"lean/"+name+".lean"];
+        const args = ["--root="+modelRoot(name),"-o",join(dir,name+".olean"),modelFile(name)];
         assert.equal(await child(name,args),"",name);
       },
     }));
@@ -197,7 +197,7 @@ async function probeSuggestions(profiles,jobs) {
 }
 
 function sourceFor(name) {
-  const file = "lean/" + name + ".lean";
+  const file = modelFile(name);
   return existsSync(join(project, file)) ? read(file) : undefined;
 }
 

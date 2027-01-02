@@ -14,6 +14,16 @@ theorem evaluated : ArrayConcatSparse.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayConcatSparse.Pass strict (script strict raw) :=
   ArrayConcatSparse.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, ArrayConcatSparse.Pass strict (script strict raw) ∧
+    ArraySegment.Client ArrayConcatSparse.lexAll ArrayConcatSparse.parse
+      (fun p => some p.initial) ConcatPhases.Sparse.pair
+      strict (script strict raw) header body proposal.2 :=
+  fun strict => ⟨proved strict,
+    ArraySegment.client strict bind comment lex parse
+      (ConcatPhases.Sparse.replay proposal.2 evaluated)⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

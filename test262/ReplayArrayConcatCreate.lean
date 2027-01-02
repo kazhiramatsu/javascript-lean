@@ -1,5 +1,7 @@
 import ReplayBasis
 import Test262ArrayConcatCreate
+import JModelArrayClient
+import JModelConcatResult
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

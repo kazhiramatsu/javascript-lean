@@ -49,6 +49,28 @@ test("both kernel judgments refer to the same source in every required mode", ()
   assert.deepEqual(extraTheorems("asyncHead", false), ["queue", "reactions"]);
 });
 
+test("array clients retain the original verdict and the heap available to a continuation", () => {
+  const profiles = [
+    "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",
+    "arrayFlatSpecies", "arrayFlatSpeciesCompare", "arrayFlatSpeciesProperties",
+    "arrayFlatProxy", "arrayFlatLike", "arrayFlatLikeCompare",
+    "arrayFlatTyped", "arrayConcatItems", "arrayConcatItemsCompare",
+    "arrayConcatItemsSloppy", "arrayConcatProxy", "arrayConcatCreate",
+    "arrayConcatCreateProperty", "arrayConcatClass", "arrayConcatAccess",
+    "arrayConcatProto", "arrayConcatSparse",
+  ];
+  for (const profile of profiles) {
+    const modes = profile.endsWith("Strict") ? ["strict"] :
+      profile.endsWith("Sloppy") ? ["sloppy"] : ["sloppy", "strict"];
+    const row = { ...source, profile, modes };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.deepEqual(compositionCoverage([row], []).profiles[profile],
+      { files: 1, variants: modes.length });
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("deletion and variable assignment keep both proofs in every replay lane", () => {
   const profiles = [
     "deleteReference", "deleteOrdinary", "deleteOrdinarySloppy", "deleteOrdinaryStrict",

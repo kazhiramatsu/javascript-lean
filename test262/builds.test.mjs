@@ -3,6 +3,22 @@ import assert from "node:assert/strict";
 import { auditCost, batchCost, distribute } from "./builds.mjs";
 import { assignment, collect, plan, requireLocalImports, theoremNames, validate } from "./parts.mjs";
 import { numberShare } from "./number-strings.mjs";
+import { modelFile, modelRoot } from "../tests/lean-schedule.mjs";
+
+test("shared model projections must be registered and shipped from the same source", () => {
+  const local = new Set(["JModelArrayClient.lean", "FlowLinear.lean"]);
+  const registered = new Set(["FlowLinear"]);
+  const path = "test262/ReplayArrayFlat.lean";
+  assert.equal(modelFile("FlowLinear"), "lean/FlowLinear.lean");
+  assert.equal(modelRoot("JModelArrayClient"), "jscert");
+  assert.equal(modelFile("JModelArrayClient"), "jscert/JModelArrayClient.lean");
+  assert.throws(() => requireLocalImports(path, "import JModelAbsent", local, registered),
+    /missing module JModelAbsent/);
+  assert.throws(() => requireLocalImports(path, "import JModelArrayClient", local, registered),
+    /unregistered module JModelArrayClient/);
+  registered.add("JModelArrayClient");
+  requireLocalImports(path, "import JModelArrayClient\nimport FlowLinear", local, registered);
+});
 
 test("local imports must be registered before worker distribution", () => {
   const local = new Set(["A.lean", "B.lean"]);

@@ -14,6 +14,16 @@ theorem evaluated : ArrayFlatProxy.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayFlatProxy.Pass strict (script strict raw) :=
   ArrayFlatProxy.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, ArrayFlatProxy.Pass strict (script strict raw) ∧
+    ArraySegment.Client ArrayFlatProxy.lexAll ArrayFlatProxy.parse
+      (fun _ => some ArrayFlatProxy.start) FlatProxy.program
+      strict (script strict raw) header body proposal.2 :=
+  fun strict => ⟨proved strict,
+    ArraySegment.client strict bind comment lex parse
+      (FlatProxy.replay proposal.2 evaluated)⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

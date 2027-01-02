@@ -1,5 +1,7 @@
 import ReplayBasis
 import Test262ArrayFlatTyped
+import JModelArrayClient
+import JModelFlatTyped
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

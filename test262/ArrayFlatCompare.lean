@@ -14,6 +14,16 @@ theorem evaluated : ArrayFlat.verify .compare proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayFlat.Pass .compare strict (script strict raw) :=
   ArrayFlat.passBoth bind comment lex parse evaluated (by intro h; cases h)
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, ArrayFlat.Pass .compare strict (script strict raw) ∧
+    ArraySegment.Client ArrayFlat.lexAll ArrayFlat.parse
+      (fun _ => some ArrayFlat.initial) (FlatCalls.program .compare)
+      strict (script strict raw) header body proposal.2 :=
+  fun strict => ⟨proved strict,
+    ArraySegment.client strict bind comment lex parse
+      (FlatCalls.replay (f := .compare) proposal.2 evaluated)⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

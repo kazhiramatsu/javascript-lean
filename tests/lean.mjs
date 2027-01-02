@@ -2,7 +2,7 @@
 // responses. No cached object files, sorry, native_decide or custom axioms.
 import assert from "node:assert/strict";
 import { resourceMeter } from "./lean-resources.mjs";
-import { imports, schedule, independentChecks } from "./lean-schedule.mjs";
+import { imports, schedule, independentChecks, modelRoot } from "./lean-schedule.mjs";
 import { execFile, execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -47,7 +47,7 @@ function session({ modules, tests = [], checks = [], onReady, measure = false, c
   const axioms = new Map();
   const version = src("lean-toolchain").trim().split(":v").at(-1);
   const names = [...modules, ...tests];
-  const files = new Map([...modules.map(n => [n,"lean"]), ...tests.map(n => [n,"tests"])]);
+  const files = new Map([...modules.map(n => [n,modelRoot(n)]), ...tests.map(n => [n,"tests"])]);
   assert.equal(files.size, names.length, "duplicate module in a single build");
   const dir = mkdtempSync(join(tmpdir(), "js-lean-"));
   let meter;

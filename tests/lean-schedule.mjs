@@ -15,10 +15,20 @@ export function importNames(text) {
   return Array.from(text.matchAll(/^import ([A-Za-z0-9_]+)[ \t]*\r?$/gm), match => match[1]);
 }
 
+// The registered projections are shared verbatim with the JSCert replay.
+// Keep module lookup deterministic in full workers and focused replays.
+export function modelRoot(name) {
+  return /^JModel[A-Z]/.test(name) ? "jscert" : "lean";
+}
+
+export function modelFile(name) {
+  return modelRoot(name) + "/" + name + ".lean";
+}
+
 // These roots belong to the model. A missing file here cannot be
 // satisfied by Lean's libraries or by the generated ReplayBasis.
 export function modelImport(name) {
-  return /^(?:Object|Test262|TestNegative)[A-Z]/.test(name);
+  return /^(?:Object|Test262|TestNegative|JModel)[A-Z]/.test(name);
 }
 
 export function imports(names, source) {
