@@ -77,6 +77,7 @@ import JFlowDispute
 #print axioms JsProof.JSCert.FlowBridge.Comma.trace
 #print axioms JsProof.JSCert.Registered.Numbers.bitwise
 #print axioms JsProof.JSCert.Registered.Numbers.binary
+#print axioms JsProof.JSCert.Registered.Numbers.sum
 #print axioms JsProof.JSCert.Registered.Numbers.add
 #print axioms JsProof.JSCert.Registered.Numbers.subtract
 #print axioms JsProof.JSCert.Registered.Numbers.multiply
