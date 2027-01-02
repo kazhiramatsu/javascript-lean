@@ -263,10 +263,26 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **32,182 files** (62,712 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **32,489 files** (63,078 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `annexScript` | 88 | 88 |
+| `annexGlobal` | 16 | 16 |
+| `annexProperty` | 48 | 48 |
+| `annexParameter` | 40 | 40 |
+| `annexClosure` | 24 | 24 |
+| `annexOverwrite` | 16 | 16 |
+| `annexCapture` | 16 | 16 |
+| `stringRegExp` | 6 | 12 |
+| `regExpSubstitution` | 16 | 32 |
+| `regExpResult` | 17 | 34 |
+| `regExpQuery` | 6 | 12 |
+| `regExpMatches` | 6 | 12 |
+| `typedSetResize` | 4 | 8 |
+| `typedSetCastResize` | 1 | 2 |
+| `typedSetRetry` | 2 | 4 |
+| `typedSetSameResize` | 1 | 2 |
 | `annexEval` | 168 | 168 |
 | `annexConflict` | 144 | 144 |
 | `annexBarrier` | 112 | 112 |

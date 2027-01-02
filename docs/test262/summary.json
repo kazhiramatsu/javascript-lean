@@ -3,9 +3,73 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 32182,
-    "variants": 62712,
+    "files": 32489,
+    "variants": 63078,
     "profiles": {
+      "annexScript": {
+        "files": 88,
+        "variants": 88
+      },
+      "annexGlobal": {
+        "files": 16,
+        "variants": 16
+      },
+      "annexProperty": {
+        "files": 48,
+        "variants": 48
+      },
+      "annexParameter": {
+        "files": 40,
+        "variants": 40
+      },
+      "annexClosure": {
+        "files": 24,
+        "variants": 24
+      },
+      "annexOverwrite": {
+        "files": 16,
+        "variants": 16
+      },
+      "annexCapture": {
+        "files": 16,
+        "variants": 16
+      },
+      "stringRegExp": {
+        "files": 6,
+        "variants": 12
+      },
+      "regExpSubstitution": {
+        "files": 16,
+        "variants": 32
+      },
+      "regExpResult": {
+        "files": 17,
+        "variants": 34
+      },
+      "regExpQuery": {
+        "files": 6,
+        "variants": 12
+      },
+      "regExpMatches": {
+        "files": 6,
+        "variants": 12
+      },
+      "typedSetResize": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedSetCastResize": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedSetRetry": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedSetSameResize": {
+        "files": 1,
+        "variants": 2
+      },
       "annexEval": {
         "files": 168,
         "variants": 168
