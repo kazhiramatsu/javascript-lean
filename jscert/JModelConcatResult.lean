@@ -86,8 +86,17 @@ theorem method_trace {h z} : Trace method h z ↔ noPrototype h = true ∧ h = z
   rw [trace_iff,noPrototype]
   change ((guard (resolved h) : Option Unit) >>= fun _ =>
     if checkedField h methodId protoKey .undef then some h else none) = some z ↔ _
-  cases resolved h <;> cases checkedField h methodId protoKey .undef <;> simp [guard]
-  intro bad; cases bad
+  have both (a b : Bool) :
+      ((guard a : Option Unit) >>= fun _ => if b then some h else none) =
+      (if a && b then some h else none) := by cases a <;> cases b <;> rfl
+  rw [both]
+  cases resolved h && checkedField h methodId protoKey .undef with
+  | false =>
+    constructor
+    · intro bad; cases bad
+    · rintro ⟨bad,_⟩; cases bad
+  | true =>
+    exact ⟨fun ok => ⟨rfl,Option.some.inj ok⟩,fun ⟨_,eq⟩ => congrArg some eq⟩
 
 def seed : ArrayConcatCreate.Program → Option Memory
   | .missingPrototype => some initial

@@ -120,9 +120,12 @@ theorem Trace.retains {x : Part W} (tr : Trace x s t) : x.seen s t :=
 
 theorem continue_iff {x y : Part W} : Trace (thenNext x y) s t ↔
     ∃ u, Trace x s u ∧ Trace y u t := by
-  unfold Trace
-  simp only [VM.execution_iff,thenNext,Runs.bind_iff]
-  exact ⟨fun ⟨_,u,h,k⟩ => ⟨u,h,k⟩,fun ⟨u,h,k⟩ => ⟨(),u,h,k⟩⟩
+  rw [Trace,VM.execution_iff,thenNext,Runs.bind_iff]
+  constructor
+  · rintro ⟨⟨⟩,u,h,k⟩
+    exact ⟨u,VM.execution_iff.mpr h,VM.execution_iff.mpr k⟩
+  · rintro ⟨u,h,k⟩
+    exact ⟨(),u,VM.execution_iff.mp h,VM.execution_iff.mp k⟩
 
 theorem Trace.unique {x : Part W} (a : Trace x s t) (b : Trace x s u) : t = u :=
   Option.some.inj ((trace_iff.mp a).symm.trans (trace_iff.mp b))
