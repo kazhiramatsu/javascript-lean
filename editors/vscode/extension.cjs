@@ -1,0 +1,177 @@
+"use strict";
+const vscode = require("vscode");
+const { execFile } = require("node:child_process");
+const path = require("node:path");
+const { plan, allowed, current } = require("./inputs.cjs");
+
+const name = "javascript-lean";
+const { workspace, window, commands, languages, Uri, DiagnosticSeverity } = vscode;
+
+function range(request, mark) {
+  if (!mark || !allowed(request, mark.file)) return;
+  const numbers = [mark.line, mark.column, mark.endLine, mark.endColumn];
+  if (!numbers.every(x => Number.isSafeInteger(x) && x > 0)) return;
+  if (mark.endLine < mark.line ||
+      (mark.line === mark.endLine && mark.endColumn < mark.column)) return;
+  return new vscode.Location(Uri.file(mark.file), new vscode.Range(...numbers.map(x => x - 1)));
+}
+
+function describe(item) {
+  return [item.message, item.label, ...(item.notes || []), item.help].filter(Boolean).join("\n");
+}
+
+function publish(collection, request, issues) {
+  const entries = new Map();
+  function add(at, d) {
+    const key = at.uri.toString();
+    if (!entries.has(key)) entries.set(key, [at.uri, []]);
+    entries.get(key)[1].push(d);
+  }
+  const unlocated = [];
+  for (const item of issues) {
+    const at = range(request, item.primary);
+    if (!at) {
+      unlocated.push(describe(item));
+      continue;
+    }
+    const severity = item.kind === "counterexample" || item.kind === "input"
+      ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning;
+    const d = new vscode.Diagnostic(at.range, describe(item), severity);
+    d.source = name;
+    d.code = item.code;
+    const other = range(request, item.related);
+    if (other) {
+      const label = item.code === "postcondition"
+        ? "Expected result"
+        : "Required precondition";
+      d.relatedInformation = [new vscode.DiagnosticRelatedInformation(other, label)];
+      // The condition itself may be correct. Mark it as a reference.
+      const note = new vscode.Diagnostic(other.range, label + "\n" + item.message, DiagnosticSeverity.Information);
+      note.source = name;
+      note.code = item.code;
+      note.relatedInformation = [new vscode.DiagnosticRelatedInformation(at, item.message)];
+      add(other, note);
+    }
+    add(at, d);
+  }
+  collection.set([...entries.values()]);
+  if (unlocated.length) void window.showWarningMessage(unlocated.join("\n"));
+}
+
+function run(executable, args, signal) {
+  return new Promise((resolve, reject) => {
+    const options = {
+      encoding: "utf8", windowsHide: true, maxBuffer: 16 * 1024 * 1024,
+      timeout: 600000, signal, shell: false,
+      env: { ...process.env, LEAN_NUM_THREADS: "1", RUST_TEST_THREADS: "1" }
+    };
+    execFile(executable, args, options, (error, text) => {
+      const code = error ? error.code : 0;
+      if (code === "ENOENT") {
+        reject(Error("Set javascript-lean.executable to the absolute path of js-proof."));
+        return;
+      }
+      try {
+        const result = JSON.parse(text);
+        if (![0, 1, 2].includes(code) || (code === 0 && result.ok !== true) ||
+            (code !== 0 && !result.diagnostics?.length)) throw Error();
+        resolve({ code, result });
+      } catch {
+        reject(Error("Could not read a verification result. Check the js-proof version and the Lean toolchain."));
+      }
+    });
+  });
+}
+
+function activate(context) {
+  const collection = languages.createDiagnosticCollection(name);
+  let epoch = 0;
+  let session;
+
+  function clear() {
+    epoch++;
+    collection.clear();
+    session?.cancel.abort();
+    session?.watcher.dispose();
+    session = undefined;
+  }
+  function changed(uri) {
+    if (uri.scheme === "file" && session?.request.relevant(uri.fsPath)) clear();
+  }
+  function dirty(request) {
+    return workspace.textDocuments.some(d => d.isDirty && d.uri.scheme === "file" && request.relevant(d.uri.fsPath));
+  }
+  async function check(asPackage) {
+    const config = workspace.getConfiguration(name);
+    const uri = window.activeTextEditor?.document.uri;
+    const folder = uri && workspace.getWorkspaceFolder(uri);
+    if (!workspace.isTrusted || !folder || uri?.scheme !== "file") {
+      void window.showWarningMessage("Open a file in a trusted local workspace folder.");
+      return;
+    }
+    clear();
+    const id = epoch;
+    try {
+      const request = await plan(uri.fsPath, folder.uri.fsPath, asPackage);
+      if (epoch !== id) return;
+      const executable = config.get("executable", "js-proof");
+      if (executable !== "js-proof" && !path.isAbsolute(executable)) {
+        throw Error("Use an absolute path for javascript-lean.executable.");
+      }
+      if (dirty(request)) {
+        void window.showWarningMessage("Save the files and their contracts before checking.");
+        return;
+      }
+      const watcher = workspace.createFileSystemWatcher(new vscode.RelativePattern(request.root, "**/*"));
+      const cancel = new AbortController();
+      session = { request, cancel, watcher };
+      watcher.onDidChange(changed);
+      watcher.onDidDelete(changed);
+      watcher.onDidCreate(changed);
+      const response = await window.withProgress({
+        title: "Checking JavaScript contracts",
+        location: vscode.ProgressLocation.Notification, cancellable: true
+      }, async (_, token) => {
+        const cancelRun = token.onCancellationRequested(() => { if (id === epoch) clear(); });
+        try {
+          return await run(executable, [...request.args, "--json"], cancel.signal);
+        } finally {
+          cancelRun.dispose();
+        }
+      });
+      if (epoch !== id) return;
+      // Input errors can precede receipt generation. Every proof and
+      // counterexample must identify the current source and contract bytes.
+      const { code, result } = response;
+      const matches = (code === 2 && !result.inputs?.length) || await current(request, result);
+      if (epoch !== id) return;
+      if (!matches || dirty(request)) {
+        clear();
+        void window.showWarningMessage("The inputs changed. Save and check again.");
+        return;
+      }
+      if (code === 0) {
+        void window.showInformationMessage("JavaScript contracts proved.");
+      } else {
+        publish(collection, request, result.diagnostics);
+      }
+      return code;
+    } catch (error) {
+      if (id === epoch) {
+        clear();
+        void window.showErrorMessage(error.message);
+      }
+    }
+  }
+  context.subscriptions.push(
+    collection, { dispose: clear },
+    workspace.onDidChangeTextDocument(event => {
+      if (event.contentChanges.length) changed(event.document.uri);
+    }),
+    commands.registerCommand(name + ".verify", () => check(false)),
+    commands.registerCommand(name + ".verifyPackage", () => check(true)),
+    commands.registerCommand(name + ".clear", clear)
+  );
+}
+
+module.exports = { activate };

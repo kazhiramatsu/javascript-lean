@@ -1,8 +1,7 @@
 use super::{local, span::safe};
-use crate::{Error, Report, Result, argument};
+use crate::{Error, Report, Result};
 use serde_json::{Value, json};
 use std::{
-    env,
     io::{self, IsTerminal},
     path::{Path, PathBuf},
     process::ExitCode,
@@ -19,7 +18,6 @@ fn flag(args: &mut Vec<String>, name: &str) -> bool {
 pub(crate) struct Options {
     human: bool,
     details: bool,
-    ja: bool,
     root: Option<PathBuf>,
     emitted: Option<PathBuf>,
     labels: Vec<(String, String, String)>,
@@ -33,20 +31,15 @@ impl Options {
             return Err(Error::new("usage", "choose --human or --json"));
         }
         let details = flag(args, "--lean-details");
-        let ja = match argument(args, "--lang")?.as_deref() {
-            Some("ja") => true,
-            Some("en") => false,
-            Some(_) => return Err(Error::new("usage", "--lang accepts en or ja")),
-            None => ["LC_ALL", "LC_MESSAGES", "LANG"]
-                .into_iter()
-                .filter_map(|key| env::var(key).ok())
-                .find(|s| !s.is_empty())
-                .is_some_and(|s| s == "ja" || s.starts_with("ja_") || s.starts_with("ja-")),
-        };
+        let report_only = args.iter().take(2).any(|s| {
+            matches!(
+                s.as_str(),
+                "suite" | "bench" | "diff" | "infer" | "init" | "batch"
+            )
+        });
         let mut options = Self {
-            human: human || (!json && io::stdout().is_terminal()),
+            human: human || (!report_only && !json && io::stdout().is_terminal()),
             details,
-            ja,
             ..Self::default()
         };
         options.labels(args);
@@ -125,18 +118,13 @@ impl Options {
         span["file"] = json!(safe(&file));
     }
 
-    fn tr<'a>(&self, en: &'a str, ja: &'a str) -> &'a str {
-        if self.ja { ja } else { en }
-    }
-
     fn violation(&self, issue: &Value) -> (String, String, Vec<String>, String) {
         let target = local(text(issue, "target"));
         let actual = arguments(&issue["arguments"]);
         let condition = expression(&issue["condition"], 0);
         let callee = format!("{target}({actual})");
         let mut notes = vec![format!(
-            "{}  {}({})",
-            self.tr("input", "入力"),
+            "input  {}({})",
             local(text(issue, "function")),
             arguments(&issue["inputs"])
         )];
@@ -147,45 +135,21 @@ impl Options {
                 .map(local)
                 .collect::<Vec<_>>();
             trace.push(target);
-            notes.push(format!(
-                "{}  {}",
-                self.tr("calls", "呼び出し"),
-                trace.join(" → ")
-            ));
+            notes.push(format!("calls  {}", trace.join(" → ")));
         }
-        let title = if self.ja {
-            format!("{callee} は引数の条件を満たしません")
-        } else {
-            format!("{callee} violates the argument contract")
-        };
+        let title = format!("{callee} violates the argument contract");
         let label = if issue["caller"].is_null() {
-            self.tr(
-                "The failing execution starts here",
-                "この関数から始まる実行で失敗",
-            )
-            .to_owned()
-        } else if self.ja {
-            format!("ここでは {condition} が必要です")
+            "The failing execution starts here".to_owned()
         } else {
             format!("requires {condition}")
         };
         let help = if let Some(var) = nonzero(&issue["condition"]) {
-            if self.ja {
-                format!("{target} を呼ぶ前に {var} が 0n の場合を処理してください。")
-            } else {
-                format!("Handle {var} equal to 0n before calling {target}.")
-            }
-        } else if self.ja {
-            format!("{target} の呼び出し前に {condition} を満たすか確認してください。")
+            format!("Handle the case where {var} === 0n before calling {target}.")
         } else {
             format!("Check {condition} before calling {target}.")
         };
         if issue["caller"].is_null() {
-            notes.push(format!(
-                "{}  {}",
-                self.tr("required", "必要な条件"),
-                condition
-            ));
+            notes.push(format!("required  {condition}"));
         }
         (title, label, notes, help)
     }
@@ -193,11 +157,7 @@ impl Options {
     fn post(&self, issue: &Value) -> (String, String, Vec<String>, String) {
         let function = local(text(issue, "function"));
         let args = arguments(&issue["inputs"]);
-        let title = if self.ja {
-            format!("{function}({args}) の結果が仕様と異なります")
-        } else {
-            format!("{function}({args}) does not meet its result contract")
-        };
+        let title = format!("{function}({args}) does not meet its result contract");
         let expected = if issue["expected"].is_null() {
             &issue["post"]
         } else {
@@ -206,237 +166,118 @@ impl Options {
         let observed = completion(&issue["actual"]);
         let wanted = completion(expected);
         let mut notes = vec![];
-        if !wanted.is_empty() {
-            notes.push(format!("{}  {wanted}", self.tr("expected", "期待した結果")));
+        if let (Some(lhs), Some(rhs), Some(k)) = (
+            issue["lhs"].as_str(),
+            issue["rhs"].as_str(),
+            issue["post"]["scale"].as_str(),
+        ) {
+            notes.push(format!("{k} × return value should be {lhs}, got {rhs}"));
+        } else if !wanted.is_empty() {
+            notes.push(format!("expected  {wanted}"));
         }
         if !observed.is_empty() {
-            notes.push(format!("{}  {observed}", self.tr("received", "実際の結果")));
+            notes.push(format!("received  {observed}"));
         }
         (
             title,
             if issue["returnedExpression"] == true {
-                self.tr(
-                    "this expression gives the reported result",
-                    "この式の結果が仕様と異なります",
-                )
+                "this expression gives the reported result"
             } else {
-                self.tr("function with the failing result", "結果が異なる関数")
+                "function with the failing result"
             }
             .into(),
             notes,
-            self.tr(
-                "Check the return value or exception for this input against the postcondition.",
-                "この入力での戻り値や例外を、契約の post と照らし合わせてください。",
-            )
-            .into(),
+            "Check the return value or exception for this input against the postcondition.".into(),
         )
     }
     fn problem(&self, issue: &Value) -> (String, String, Vec<String>, String) {
         let code = text(issue, "code");
         let msg = text(issue, "detail");
-        let tr = |en, ja| self.tr(en, ja);
         let mut extra = true;
         let (title, help) = match code {
             "budget-exhausted" => (
-                tr(
-                    "The step budget ran out before execution finished",
-                    "実行が終わる前にステップ数の上限に達しました",
-                ),
-                tr(
-                    "Increase --budget up to 512. No counterexample was established.",
-                    "--budget を最大 512 まで増やせます。反例は確認されていません。",
-                ),
+                "The step budget ran out before execution finished",
+                "Increase --budget up to 512. No counterexample was established.",
             ),
             "timeout" => (
-                tr(
-                    "The verifier reached its time limit",
-                    "検証が時間制限に達しました",
-                ),
-                tr(
-                    "Try a smaller input or increase --timeout-ms. The result is unknown.",
-                    "入力を小さくするか --timeout-ms を増やしてください。正しさは未判定です。",
-                ),
+                "The verifier reached its time limit",
+                "Try a smaller input or increase --timeout-ms. The result is unknown.",
             ),
             "open-precondition" => (
-                tr(
-                    "A public function requires an extra input condition",
-                    "公開関数に追加の入力条件があります",
-                ),
-                tr(
-                    "Handle the restricted case at the public boundary and keep the stronger condition on an internal helper.",
-                    "公開関数で例外となる入力を処理し、追加条件は内部関数の契約に指定してください。",
-                ),
+                "A public function requires an extra input condition",
+                "Handle the restricted case at the public boundary and keep the stronger condition on an internal helper.",
             ),
             "missing-contract" => (
-                tr(
-                    "A function is missing its contract",
-                    "関数に対応する契約がありません",
-                ),
-                tr(
-                    "Add an entry under functions using the emitted local name, including for private helpers.",
-                    "非公開関数を含め、コード中の関数名と一致する項目を functions に追加してください。",
-                ),
+                "A function is missing its contract",
+                "Add an entry under functions using the emitted local name, including for private helpers.",
             ),
             "extra-contract" => (
-                tr(
-                    "The contract names an undeclared function",
-                    "契約に対応する関数が見つかりません",
-                ),
-                tr(
-                    "Check the local names after bundling and remove stale entries.",
-                    "バンドル後の関数名と契約の一覧を照合してください。",
-                ),
+                "The contract names an undeclared function",
+                "Check the local names after bundling and remove stale entries.",
             ),
             "invalid-contract" | "argument-mismatch" | "unbound-argument" => (
-                tr("The contract could not be checked", "契約を読み取れません"),
-                tr(
-                    "Check parameter names, argument kinds and the types of expressions in pre and post.",
-                    "引数名と型、pre と post の式を確認してください。",
-                ),
+                "The contract could not be checked",
+                "Check parameter names, argument kinds and the types of expressions in pre and post.",
             ),
             "undefined-post" | "undefined-pre" => (
-                tr(
-                    "The contract expression has no defined value for this input",
-                    "この入力で契約の式を評価できません",
-                ),
-                tr(
-                    "Check for division by zero in the contract.",
-                    "契約の式にゼロ除算がないか確認してください。",
-                ),
+                "The contract expression has no defined value for this input",
+                "Check for division by zero in the contract.",
             ),
             "empty-precondition" => (
-                tr(
-                    "No admissible input satisfies the precondition",
-                    "事前条件を満たす入力がありません",
-                ),
-                tr(
-                    "Check for contradictory requirements.",
-                    "条件に矛盾がないか確認してください。",
-                ),
+                "No admissible input satisfies the precondition",
+                "Check for contradictory requirements.",
             ),
             "unsupported-literal" => (
-                tr(
-                    "Unsupported literal in this proof profile",
-                    "この検証方式では扱えないリテラルです",
-                ),
-                tr(
-                    "This profile accepts decimal BigInt literals such as 42n. Changing a Number to a BigInt changes JavaScript semantics.",
-                    "ここで扱える数値は 42n のような十進 BigInt です。Number と BigInt は別の型です。",
-                ),
+                "Unsupported literal in this proof profile",
+                "This profile accepts decimal BigInt literals such as 42n. Changing a Number to a BigInt changes JavaScript semantics.",
             ),
             "unsupported-syntax" | "unsupported-source" | "unsupported-token"
             | "invalid-export" | "unsupported-type" | "invalid-binding" => (
-                tr(
-                    "The verifier cannot model this syntax or type",
-                    "この構文または型は現在の検証範囲外です",
-                ),
-                tr(
-                    "Check the supported grammar. An unsupported program has no proof verdict.",
-                    "対応する文法を確認してください。プログラムの正しさは未判定です。",
-                ),
+                "The verifier cannot model this syntax or type",
+                "Check the supported grammar. An unsupported program has no proof verdict.",
             ),
             "missing-module" | "invalid-import" => (
-                tr(
-                    "The imported module could not be resolved",
-                    "読み込み先のモジュールを解決できません",
-                ),
-                tr(
-                    "Use an explicit relative .js or .mjs path inside the package.",
-                    "パッケージ内の .js または .mjs ファイルを相対パスで指定してください。",
-                ),
+                "The imported module could not be resolved",
+                "Use an explicit relative .js or .mjs path inside the package.",
             ),
             "unused-module" => (
-                tr(
-                    "A file is unreachable from every public entry",
-                    "どの公開入口からも到達できないファイルがあります",
-                ),
-                tr(
-                    "Check the exports map and the package contents.",
-                    "exports と配布対象のファイルを確認してください。",
-                ),
+                "A file is unreachable from every public entry",
+                "Check the exports map and the package contents.",
             ),
             "missing-export" | "unexpected-export" | "duplicate-export" => (
-                tr(
-                    "The public export names do not match",
-                    "公開する名前が一致しません",
-                ),
-                tr(
-                    "Check named exports, aliases and the selected subpath.",
-                    "名前付きエクスポート、別名、指定したサブパスを確認してください。",
-                ),
+                "The public export names do not match",
+                "Check named exports, aliases and the selected subpath.",
             ),
             "unresolved-call" | "unbound-name" | "private-import" => (
-                tr(
-                    "A referenced name cannot be resolved",
-                    "参照先の名前を解決できません",
-                ),
-                tr(
-                    "Check the declaration and import aliases in this module.",
-                    "このモジュールの宣言と import の別名を確認してください。",
-                ),
+                "A referenced name cannot be resolved",
+                "Check the declaration and import aliases in this module.",
             ),
             "program-mismatch" | "contract-mismatch" | "unpaired-function" => (
-                tr(
-                    "The emitted code could not be matched to the package",
-                    "生成コードとパッケージの対応を確認できません",
-                ),
-                tr(
-                    "Compare function bodies and imports. Inlining and tree shaking can prevent this structural check.",
-                    "関数本体と呼び出し先を確認してください。インライン化や未使用コードの削除で対応を取れない場合もあります。",
-                ),
+                "The emitted code could not be matched to the package",
+                "Compare function bodies and imports. Inlining and tree shaking can prevent this structural check.",
             ),
             "input-mismatch" | "invalid-bundle" => (
-                tr(
-                    "The proof does not match these inputs",
-                    "証明データと現在の入力が一致しません",
-                ),
-                tr(
-                    "Check the source, manifest, contracts and verifier version before regenerating the proof.",
-                    "ソース、契約、マニフェスト、検証器のバージョンを照合してください。",
-                ),
+                "The proof does not match these inputs",
+                "Check the source, manifest, contracts and verifier version before regenerating the proof.",
             ),
             "proof-unchecked" => (
-                tr(
-                    "The verifier could not establish this claim",
-                    "この仕様は証明できませんでした",
-                ),
-                tr(
-                    "No counterexample was established. Review the contract or use --lean-details to inspect the proof failure.",
-                    "反例は確認されていません。契約を確認するか、--lean-details で証明の詳細を表示してください。",
-                ),
+                "The verifier could not establish this claim",
+                "No counterexample was established. Review the contract or use --lean-details to inspect the proof failure.",
             ),
             "tool-failure" | "interrupted" | "audit" | "output-limit" => (
-                tr(
-                    "Proof checking did not finish successfully",
-                    "証明の検査を完了できませんでした",
-                ),
-                tr(
-                    "The result is unknown. Use --lean-details to inspect the verifier output.",
-                    "正しさは未判定です。--lean-details で検証器の出力を確認できます。",
-                ),
+                "Proof checking did not finish successfully",
+                "The result is unknown. Use --lean-details to inspect the verifier output.",
             ),
             "recursive-call" => (
-                tr(
-                    "This profile cannot verify recursive calls",
-                    "この検証方式は再帰呼び出しに対応していません",
-                ),
-                tr(
-                    "Check whether the descent or flow profile covers the program.",
-                    "descent または flow で扱えるか確認してください。",
-                ),
+                "This profile cannot verify recursive calls",
+                "Check whether the descent or flow profile covers the program.",
             ),
-            "usage" => (
-                tr(
-                    "Invalid command arguments",
-                    "コマンドの引数を確認してください",
-                ),
-                "js-proof --help",
-            ),
+            "usage" => ("Invalid command arguments", "js-proof --help"),
             _ => {
                 extra = false;
                 (
                     if msg.is_empty() {
-                        tr("Verification is incomplete", "検証は完了していません")
+                        "Verification is incomplete"
                     } else {
                         msg
                     },
@@ -498,8 +339,8 @@ impl Options {
                 "not-proved"
             };
             diagnostics.push(json!({"code":code,"kind":category(code),"detail":
-                if report.code==1 {self.tr("The verifier found a counterexample","反例が見つかりました")}
-                else{self.tr("Verification is incomplete","検証は完了していません")}}));
+                if report.code==1 {"The verifier found a counterexample"}
+                else{"Verification is incomplete"}}));
         }
         for issue in &mut diagnostics {
             self.describe(issue);
@@ -519,10 +360,9 @@ impl Options {
                     lines.push(String::new());
                 }
                 let prefix = match text(d, "kind") {
-                    "counterexample" => self.tr("error", "エラー"),
-                    "unsupported" => self.tr("unsupported", "未対応"),
-                    "unknown" => self.tr("not proved", "未判定"),
-                    _ => self.tr("error", "エラー"),
+                    "unsupported" => "unsupported",
+                    "unknown" => "not proved",
+                    _ => "error",
                 };
                 lines.push(format!(
                     "{prefix}[{}]  {}",
@@ -533,14 +373,9 @@ impl Options {
                 let related = &d["related"];
                 if related.is_object() {
                     let what = match (text(d, "code"), text(related, "origin")) {
-                        ("call-precondition", "contract") => {
-                            self.tr("required by this precondition", "この事前条件が必要です")
-                        }
-                        ("postcondition", _) => self.tr(
-                            "expected by this contract",
-                            "この事後条件が期待されています",
-                        ),
-                        _ => self.tr("declared here", "ここで宣言されています"),
+                        ("call-precondition", "contract") => "required by this precondition",
+                        ("postcondition", _) => "expected by this contract",
+                        _ => "declared here",
                     };
                     snippet(&mut lines, related, what);
                 }
@@ -551,23 +386,19 @@ impl Options {
                 }
                 let help = text(d, "help");
                 if !help.is_empty() {
-                    lines.push(format!(
-                        "   = {}  {}",
-                        self.tr("help", "ヒント"),
-                        safe(help)
-                    ));
+                    lines.push(format!("   = help  {}", safe(help)));
                 }
             }
         }
         if lines.is_empty() {
             let message = if report.code == 0 {
-                self.tr("Verification succeeded", "検証に成功しました")
+                "Verification succeeded"
             } else {
-                self.tr("Verification is incomplete", "検証は完了していません")
+                "Verification is incomplete"
             };
             lines.push(message.into());
             if let Some(n) = report.json["coverage"]["functions"].as_u64() {
-                lines.push(format!("{}  {n}", self.tr("functions", "検証した関数")));
+                lines.push(format!("functions  {n}"));
             }
         }
         lines.join("\n")
@@ -688,6 +519,39 @@ fn expression(v: &Value, depth: u8) -> String {
     }
     if let Some(s) = v.as_str() {
         return safe(s.strip_prefix('$').unwrap_or(s));
+    }
+    if let Some(bits) = v["bits"].as_str()
+        && bits.len() == 16
+        && let Ok(raw) = u64::from_str_radix(bits, 16)
+    {
+        let n = f64::from_bits(raw);
+        if n.is_infinite() {
+            return if n.is_sign_positive() {
+                "Infinity".into()
+            } else {
+                "-Infinity".into()
+            };
+        }
+        return n.to_string();
+    }
+    if let Some(units) = v["utf16"].as_array()
+        && let Some(chars) = units
+            .iter()
+            .map(|u| u16::try_from(u.as_u64()?).ok())
+            .collect::<Option<Vec<_>>>()
+    {
+        let mut text = String::from("\"");
+        for part in char::decode_utf16(chars) {
+            match part {
+                Ok('"') => text.push_str("\\\""),
+                Ok('\\') => text.push_str("\\\\"),
+                Ok(c) if c.is_control() => text.push_str(&format!("\\u{:04X}", u32::from(c))),
+                Ok(c) => text.push(c),
+                Err(e) => text.push_str(&format!("\\u{:04X}", e.unpaired_surrogate())),
+            }
+        }
+        text.push('"');
+        return safe(&text);
     }
     if let Some(items) = v.as_array().map(Vec::as_slice) {
         let nested = |x: &Value| expression(x, depth + 1);

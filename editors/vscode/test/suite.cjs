@@ -1,0 +1,52 @@
+"use strict";
+const assert = require("node:assert/strict");
+const vscode = require("vscode");
+
+async function run() {
+  const { languages, workspace, window, commands, DiagnosticSeverity, ConfigurationTarget } = vscode;
+  const config = workspace.getConfiguration("javascript-lean");
+  await config.update("executable", process.env.JS_PROOF_TEST_EXECUTABLE, ConfigurationTarget.Global);
+  const open = (file) => workspace.openTextDocument(vscode.Uri.joinPath(workspace.workspaceFolders[0].uri, file));
+  const results = uri => languages.getDiagnostics(uri).filter(d => d.source === "javascript-lean");
+  const check = async (file, command, expression, contract) => {
+    const doc = await open(file);
+    const spec = await open(contract);
+    await window.showTextDocument(doc);
+    const code = await commands.executeCommand("javascript-lean." + command);
+    assert.equal(code, 1, "The live verifier must return a checked counterexample");
+    const primary = results(doc.uri);
+    assert.equal(primary.length, 1);
+    const [error] = primary;
+    assert.equal(error.severity, DiagnosticSeverity.Error);
+    assert.equal(error.code, "call-precondition");
+    assert.ok(error.message.includes("0n") && error.message.includes("requires x !== 0n"));
+    assert.equal(doc.getText(error.range), expression);
+    assert.equal(error.relatedInformation.length, 1);
+    const other = error.relatedInformation[0].location;
+    assert.equal(other.uri.fsPath, spec.uri.fsPath);
+    assert.deepEqual(JSON.parse(spec.getText(other.range)), ["ne", "$x", "0n"]);
+    const [note] = results(spec.uri);
+    assert.equal(note.severity, DiagnosticSeverity.Information);
+    assert.ok(note.range.isEqual(other.range));
+    console.log("Checked editor ranges", file, error.range, expression, contract, other.range);
+    return { doc, spec, error };
+  };
+  const first = await check("calls.mjs", "verify", "divide(x)", "calls.contract.json");
+  assert.equal(first.error.range.start.line, 5);
+  assert.equal(first.error.range.start.character, 22);
+  const edit = new vscode.WorkspaceEdit();
+  edit.insert(first.doc.uri, new vscode.Position(0, 0), "// edit\n");
+  assert.equal(await workspace.applyEdit(edit), true);
+  assert.deepEqual(results(first.doc.uri), []);
+  assert.deepEqual(results(first.spec.uri), []);
+  const second = await check("guarded/src/share.mjs", "verifyPackage", "divide(x)",
+    "guarded/internal/math.mjs.contract.json");
+  const change = new vscode.WorkspaceEdit();
+  change.insert(second.spec.uri, new vscode.Position(0, 0), " ");
+  assert.equal(await workspace.applyEdit(change), true);
+  assert.deepEqual(results(second.doc.uri), []);
+  assert.deepEqual(results(second.spec.uri), []);
+  console.log("Editing source or contract clears both sides");
+}
+
+module.exports = { run };

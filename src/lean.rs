@@ -313,7 +313,7 @@ impl Build {
         input: &Snapshot,
         tickets: &[Value],
         index: Option<usize>,
-    ) -> Result<(Vec<Value>, Audit)> {
+    ) -> Result<(Vec<Value>, Audit, Value)> {
         if tickets.is_empty()
             || tickets.iter().any(|t| {
                 t["bound"]
@@ -375,7 +375,8 @@ impl Build {
                 "reified goals do not match submitted tickets",
             ));
         }
-        Ok((declarations.clone(), gates))
+        // Display data travels separately from the checked inventories.
+        Ok((declarations.clone(), gates, echo["expected"].clone()))
     }
 }
 

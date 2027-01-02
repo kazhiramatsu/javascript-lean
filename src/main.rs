@@ -74,7 +74,7 @@ The contract selects ES module semantics independently of package.json.
 Options: --timeout-ms N (each child, default 90000)
 Use --human for source excerpts with underlines or --json for machine-readable output.
 Interactive terminals use --human by default. Redirection defaults to --json.
---lang en|ja selects diagnostic language. --lean-details includes internal proof diagnostics.
+Diagnostics use English regardless of locale. --lean-details includes internal proof diagnostics.
 Exit: 0 requested obligation proved or initialized, 1 checked counterexample, 2 unsupported, unknown or error";
 
 fn sha256(text: &str) -> String {

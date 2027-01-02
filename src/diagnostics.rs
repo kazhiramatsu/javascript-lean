@@ -4,6 +4,8 @@
 mod render;
 #[path = "diagnostic_return.rs"]
 mod returned;
+#[path = "diagnostic_single.rs"]
+mod single_claim;
 #[path = "diagnostic_span.rs"]
 mod span;
 #[cfg(test)]
@@ -133,6 +135,13 @@ pub(crate) fn graph(report: &mut Value, files: &[File], site: &Value, expected: 
                 && let Some(file) = row(files, id)
                 && let Some(error) = bad_result(file, decl, claim, &expected[id])
             {
+                let mut error = error;
+                if report["mapping"].is_object()
+                    && report["entryPoints"][0] == id
+                    && let Some(value) = error["expected"].get("return")
+                {
+                    error["expected"] = json!({"return":[value]});
+                }
                 errors.push(error);
             }
         }
@@ -157,18 +166,16 @@ pub(crate) fn single(report: &mut Value, input: &Snapshot) {
     }
     let mut issues = vec![];
     if let Some(claims) = report["claims"].as_array() {
-        for c in claims {
-            if c["verdict"] == "refuted" {
-                let file = (
-                    input.module.clone(),
-                    input.source.clone(),
-                    input.spec.clone(),
-                );
-                if let Some(issue) = bad_result(&file, c, c, &Value::Null) {
-                    issues.push(issue);
-                }
-            }
-        }
+        let file = (
+            input.module.clone(),
+            input.source.clone(),
+            input.spec.clone(),
+        );
+        issues.extend(
+            claims
+                .iter()
+                .filter_map(|claim| single_claim::witness(claim, &file)),
+        );
     }
     if !issues.is_empty() {
         report["diagnostics"] = Value::Array(issues);

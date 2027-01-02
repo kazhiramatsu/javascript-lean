@@ -11,20 +11,22 @@ const spec = "examples/npm/failing/calls.contract.json";
 const temp = mkdtempSync(join(tmpdir(), "js-proof-diagnostic-"));
 const dir = join(temp, "evidence");
 const run = (args, status) => {
-  const result = spawnSync("target/debug/js-proof", args, {encoding: "utf8"});
+  const result = spawnSync("target/debug/js-proof", args, {encoding: "utf8", env: {...process.env, LANG: "ja_JP.UTF-8", LC_ALL: "ja_JP.UTF-8"}});
   assert.equal(result.error, undefined);
   assert.equal(result.status, status, result.stderr + result.stdout);
   return result;
 };
 try {
-  const human = run(["artifact", "verify", source, spec, "--human", "--lang", "ja", "--bundle", dir], 1);
+  const human = run(["artifact", "verify", source, spec, "--human", "--bundle", dir], 1);
   assert.equal(human.stdout, "");
   console.log(human.stderr);
   assert.ok(human.stderr.includes("divide(0n)"));
   assert.ok(human.stderr.includes(source + ":6:23"));
   assert.ok(human.stderr.includes(spec + ":9:"));
   assert.ok(human.stderr.includes("x !== 0n"));
-  assert.ok(human.stderr.includes("事前条件"));
+  assert.ok(human.stderr.startsWith("error[call-precondition]  divide(0n) violates the argument contract"));
+  assert.ok(human.stderr.includes("required by this precondition"));
+  assert.ok(human.stderr.includes("Handle the case where x === 0n before calling divide."));
   assert.ok(!human.stderr.includes("LinkedReplay.lean"));
   const lines = human.stderr.split("\n");
   const code = lines.findIndex(s => s.includes("  return divide(1n) + divide(x);"));
@@ -32,7 +34,7 @@ try {
   assert.equal(lines[code + 1].indexOf("~"), lines[code].lastIndexOf("divide"));
   assert.equal(lines[code + 1].match(/~+/)?.[0], "~~~~~~~~~");
 
-  const replay = run(["artifact", "replay", dir, "--source", source, spec, "--json", "--lang", "en"], 1);
+  const replay = run(["artifact", "replay", dir, "--source", source, spec, "--json"], 1);
   const checked = JSON.parse(replay.stdout);
   assert.equal(checked.status, "refuted");
   const [diagnostic] = checked.diagnostics;
@@ -46,11 +48,23 @@ try {
   assert.deepEqual(JSON.parse(range(spec, diagnostic.related)), ["ne", "$x", "0n"]);
   assert.deepEqual(diagnostic.stack, ["calls.mjs::total"]);
 
-  const unknown = run(["artifact", "verify", source, spec, "--budget", "0", "--human", "--lang", "en"], 2);
+  const unknown = run(["artifact", "verify", source, spec, "--budget", "0", "--human"], 2);
   console.log(unknown.stderr);
   assert.ok(unknown.stderr.includes("budget-exhausted"));
   assert.ok(unknown.stderr.includes("No counterexample"));
   assert.ok(!unknown.stderr.includes("violates the argument contract"));
+
+  const big = run(["verify", "examples/guarded.mjs", "--spec", "examples/guarded.spec.json", "--human"], 1);
+  console.log(big.stderr);
+  assert.ok(big.stderr.includes("eager(0n) does not meet its result contract"));
+  assert.ok(big.stderr.includes("expected  return 0n"));
+  assert.ok(big.stderr.includes("received  throw RangeError"));
+  assert.ok(big.stderr.includes("examples/guarded.mjs:10:10"));
+  const values = run(["values", "verify", "examples/values.mjs", "--spec", "examples/values.spec.json", "--human"], 1);
+  console.log(values.stderr);
+  for (const message of ['truthFallback("")', 'expected  return ""', 'received  return "missing"', 'signed(-0)', 'expected  return -0', 'received  return 0']) {
+    assert.ok(values.stderr.includes(message), message);
+  }
 } finally {
   rmSync(temp, {recursive:true, force:true});
 }

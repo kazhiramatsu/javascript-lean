@@ -53,11 +53,11 @@ fn package_cli_hides_proof_internals_and_preserves_classification() -> Result<()
         }),
     };
     let mut brief = make();
-    let opts = Options::parse(&mut vec!["--human".into(), "--lang".into(), "ja".into()])?;
+    let opts = Options::parse(&mut vec!["--human".into()])?;
     opts.enrich(&mut brief);
     let rendered = opts.human_report(&brief);
-    assert!(rendered.contains("未判定"));
-    assert!(rendered.contains("反例は確認されていません"));
+    assert!(rendered.contains("not proved"));
+    assert!(rendered.contains("No counterexample was established"));
     assert!(!brief.json.to_string().contains("LinkedReplay.lean"));
     let mut detail = make();
     let verbose = Options::parse(&mut vec!["--human".into(), "--lean-details".into()])?;

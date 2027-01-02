@@ -36,9 +36,20 @@ theorem binding : Bound file source spec program := by
 
 macro "checkTicket" : tactic => `(tactic| replayTicket program tickets)
 
+-- Report the postcondition on the very same refuting sample. A partial
+-- replay has one ticket but all declarations, so match by the bound name.
+-- This field is never read from a certificate or used by checkTicket.
+private def expectations : Lean.Json :=
+  Lean.Json.mkObj (tickets.filterMap fun t => do
+    let .refuted _ := t.answer | none
+    let f ← lookup program t.name
+    let wanted ← JsProof.expected f t.sample
+    return (t.name, wanted.json))
+
 def echo : IO Unit := IO.println ("data " ++ (Lean.Json.mkObj [
   ("allProved", .bool (allProved tickets)),
   ("declarations", Lean.toJson (program.map JsProof.Function.json)),
+  ("expected", expectations),
   ("tickets", Lean.toJson (tickets.map Ticket.json))]).compress)
 
 end Checked

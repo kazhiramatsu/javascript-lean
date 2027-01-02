@@ -123,6 +123,39 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  editor:
+    name: Editor diagnostics
+    if: github.event_name != 'workflow_dispatch' || inputs.preview == 'package'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      LEAN_NUM_THREADS: "1"
+      RUST_TEST_THREADS: "1"
+      RUSTUP_TOOLCHAIN: "1.93.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lean
+        timeout-minutes: 7
+      - name: Build the same driver used on the command line
+        run: |
+          rustup toolchain install 1.93.0 --profile minimal --no-self-update
+          cargo build --locked --jobs 1
+      - name: Check English messages and source positions in VS Code
+        run: |
+          npm ci --prefix editors/vscode/test --ignore-scripts --no-audit --no-fund
+          xvfb-run -a node editors/vscode/test/host.cjs
+      - name: Package the tested editor integration
+        working-directory: editors/vscode
+        run: test/node_modules/.bin/vsce package --skip-license --no-dependencies --out "$RUNNER_TEMP/javascript-lean.vsix"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: javascript-lean-vsix-${{ github.sha }}
+          path: ${{ runner.temp }}/javascript-lean.vsix
+          if-no-files-found: error
+          retention-days: 14
+
   test262-worker:
     if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'driver' || inputs.preview == 'package' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Test262 worker ${{ matrix.worker }}

@@ -74,13 +74,13 @@ impl Report {
         });
     }
 
-    fn record(&mut self, decl: &Value, ticket: Option<&Value>, reason: Option<&Value>) {
+    fn record(&mut self, decl: &Value, checked: Option<(&Value, &Value)>, reason: Option<&Value>) {
         let module = self.json["inputs"][0]["module"].as_str().unwrap();
         let name = decl["name"].as_str().unwrap();
         let mut claim = decl.clone();
         claim["caseId"] = self.json["run"]["caseId"].clone();
         claim["functionId"] = json!(format!("{module}:{name}@{}", decl["offset"]));
-        if let Some(t) = ticket {
+        if let Some((t, expected)) = checked {
             claim["theorem"] = self.json["proofAudit"]["goal"].clone();
             claim["evidence"] = json!("lean-full-source");
             claim["verdict"] = t["verdict"].clone();
@@ -92,6 +92,9 @@ impl Report {
             });
             if t["verdict"] == "refuted" {
                 claim["witness"] = json!({"args": t["sample"], "completion": t["actual"]});
+                if let Some(wanted) = expected.get(name) {
+                    claim["expected"] = wanted.clone();
+                }
             }
         } else {
             claim["verdict"] = json!("unknown");
@@ -173,7 +176,7 @@ pub fn verify(
     let mut individual = tickets.len() != decls.len();
     if !individual {
         match build.check(input, &tickets, None) {
-            Ok((checked, gates)) => {
+            Ok((checked, gates, expected)) => {
                 if &checked != decls {
                     return Err(Error::new(
                         "audit",
@@ -182,7 +185,7 @@ pub fn verify(
                 }
                 report.add_audit(&gates);
                 for (d, t) in checked.iter().zip(&tickets) {
-                    report.record(d, Some(t), None);
+                    report.record(d, Some((t, &expected)), None);
                 }
                 if let Some(dir) = dir {
                     report.json["certificateSha256"] = json!(inputs::save(dir, input, &tickets)?);
@@ -207,9 +210,9 @@ pub fn verify(
         for (index, (d, proposal)) in decls.iter().zip(proposals).enumerate() {
             if let Some(ticket) = proposal.get("ticket") {
                 match build.check(input, std::slice::from_ref(ticket), Some(index)) {
-                    Ok((checked, gates)) if &checked == decls => {
+                    Ok((checked, gates, expected)) if &checked == decls => {
                         report.add_audit(&gates);
-                        report.record(d, Some(ticket), None);
+                        report.record(d, Some((ticket, &expected)), None);
                     }
                     Ok(_) => return Err(Error::new("audit", "inconsistent individual inventory")),
                     Err(e) => {
@@ -240,13 +243,13 @@ pub fn replay(
 ) -> Result<Report> {
     let start = Instant::now();
     let mut report = Report::new(build, input, "replay", case);
-    let (checked, gates) = build.check(input, tickets, None)?;
+    let (checked, gates, expected) = build.check(input, tickets, None)?;
     report.json["resources"]["checkMs"] = json!(start.elapsed().as_millis());
     report.json["certificateSha256"] = json!(digest);
     report.json["inputs"][0]["declarations"] = json!(checked.len());
     report.add_audit(&gates);
     for (d, t) in checked.iter().zip(tickets) {
-        report.record(d, Some(t), None);
+        report.record(d, Some((t, &expected)), None);
     }
     Ok(report.finish(start))
 }

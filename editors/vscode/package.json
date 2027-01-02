@@ -1,0 +1,57 @@
+{
+  "name": "javascript-lean",
+  "displayName": "JavaScript Lean",
+  "publisher": "kazhiramatsu",
+  "version": "0.1.0",
+  "description": "Check JavaScript contracts with js-proof and underline counterexamples at their source.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kazhiramatsu/javascript-lean.git",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "main": "./extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "javascript-lean.verify",
+        "title": "Check This JavaScript File",
+        "category": "JavaScript Lean"
+      },
+      {
+        "command": "javascript-lean.verifyPackage",
+        "title": "Check This Package",
+        "category": "JavaScript Lean"
+      },
+      {
+        "command": "javascript-lean.clear",
+        "title": "Clear Diagnostics",
+        "category": "JavaScript Lean"
+      }
+    ],
+    "configuration": {
+      "title": "JavaScript Lean",
+      "properties": {
+        "javascript-lean.executable": {
+          "scope": "machine",
+          "type": "string",
+          "default": "js-proof",
+          "description": "Absolute path to the js-proof executable or launcher. The default uses js-proof on PATH."
+        }
+      }
+    }
+  }
+}
