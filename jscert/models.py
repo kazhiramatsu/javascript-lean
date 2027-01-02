@@ -72,7 +72,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelCollectionVisits",
          "JModelCollectionConstruction",
          "JModelLiveCollections",
-         "JModelKeyedValidation")
+         "JModelKeyedValidation",
+         "JModelConversionSchedule")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1766,6 +1767,62 @@ def mapped(r):
         return "key-validation", NAMESPACE + "Files.typed_set_detach", (
             "typed array set with detachment"), (
             "the exact last access and its completion")
+    if r.judgment == "DataViewAccess.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.data_view_access", (
+            "DataView accessor observations"), (
+            "the getter receiver, descriptors and detached storage")
+    if r.judgment == "DataViewHelpers.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.data_view_helpers", (
+            "DataView property helper effects"), (
+            "construction, writes, deletion and the resulting view")
+    if r.judgment == "DataViewConversion.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.data_view_conversion", (
+            "byte conversion rows"), (
+            "the parsed helper table and the complete write sequence")
+    if r.judgment == "DataViewPrimitive.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.data_view_primitive", (
+            "DataView receiver coercion"), (
+            "hook order, throw constructor and heap")
+    if r.judgment == "BufferMeta.Verified":
+        return "conversion-schedule", NAMESPACE + "Files.buffer_meta", (
+            "buffer descriptor probes"), (
+            "a fresh descriptor allocated for each probe")
+    if r.judgment == "StringCaseLegacy.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.string_case_legacy", (
+            "case transformations for string literals"), (
+            "contextual mappings over the original code points")
+    if r.judgment == "StringCase.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.string_case", (
+            "joined string conversion sections"), (
+            "the exact source layout and a trace of all assertions")
+    if r.judgment == "StringGuard.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.string_guard", (
+            "string method access gates"), (
+            "the receiver and argument conversions that actually occur")
+    if r.judgment == "StringEntrance.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.string_entrance", (
+            "string invocation effects"), (
+            "the chosen method and all observable effects")
+    if r.judgment == "StringCreation.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.string_creation", (
+            "string construction and conversion"), (
+            "boxing, symbol conversion and argument presence")
+    if r.judgment == "TypedSetEffects.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.typed_set_effects", (
+            "typed source access between writes"), (
+            "the ordered effects of each access")
+    if r.judgment == "TypedSetLate.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.typed_set_late", (
+            "late mutation in a typed transfer"), (
+            "each prefix and its visible writes")
+    if r.judgment == "TypedSetPayload.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.typed_set_payload", (
+            "typed payload preservation"), (
+            "all bytes, including NaN payloads")
+    if r.judgment == "TypedSetTables.Pass":
+        return "conversion-schedule", NAMESPACE + "Files.typed_set_tables", (
+            "typed transfer cases"), (
+            "aliasing, element conversion and the final destination")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1894,6 +1951,7 @@ def ledgers(rows, definitions):
                        "keyed-construction": "Keyed construction, pattern observations and typed factory values",
                        "live-collections": "Grouping, pattern evaluation and typed inputs",
                        "key-validation": "Key validation, RegExp identity and typed transfer",
+                       "conversion-schedule": "Conversions, accessor effects and ordered transfers",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2011,7 +2069,8 @@ def verify_tables(ledger, judgments, names):
             and counts["keyed-construction"] == 13
             and counts["live-collections"] == 15
             and counts["key-validation"] == 15
-            and counts[""] == 1641, "program adapters")
+            and counts["conversion-schedule"] == 18
+            and counts[""] == 1623, "program adapters")
     return counts
 
 

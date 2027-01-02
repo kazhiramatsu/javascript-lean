@@ -59,6 +59,7 @@ import JModelCollectionVisits
 import JModelCollectionConstruction
 import JModelLiveCollections
 import JModelKeyedValidation
+import JModelConversionSchedule
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -541,3 +542,18 @@ import JModelKeyedValidation
 #print axioms JsProof.JSCert.Registered.Files.typed_from_truncate
 #print axioms JsProof.JSCert.Registered.Files.typed_set_gate
 #print axioms JsProof.JSCert.Registered.Files.typed_set_detach
+#print axioms JsProof.JSCert.Registered.Files.data_view_access
+#print axioms JsProof.JSCert.Registered.Files.data_view_helpers
+#print axioms JsProof.JSCert.Registered.Files.data_view_conversion
+#print axioms JsProof.JSCert.Registered.Files.data_view_primitive
+#print axioms JsProof.JSCert.Registered.Files.buffer_meta
+#print axioms JsProof.JSCert.Registered.Files.string_case
+#print axioms JsProof.JSCert.Registered.Files.string_case_legacy
+#print axioms JsProof.JSCert.Registered.Files.string_locale_legacy
+#print axioms JsProof.JSCert.Registered.Files.string_guard
+#print axioms JsProof.JSCert.Registered.Files.string_entrance
+#print axioms JsProof.JSCert.Registered.Files.string_creation
+#print axioms JsProof.JSCert.Registered.Files.typed_set_effects
+#print axioms JsProof.JSCert.Registered.Files.typed_set_late
+#print axioms JsProof.JSCert.Registered.Files.typed_set_payload
+#print axioms JsProof.JSCert.Registered.Files.typed_set_tables
