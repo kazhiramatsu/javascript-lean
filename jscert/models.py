@@ -143,7 +143,29 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelAsyncFactoryFile",
          "JModelAsyncCounter",
          "JModelAsyncResume",
-         "JModelAsyncCounterFile")
+         "JModelAsyncCounterFile",
+         "JModelCallbackSegment",
+         "JModelCallbackEvent",
+         "JModelCallbackPost",
+         "JModelCallbackEffects",
+         "JModelCallbackInspect",
+         "JModelCallbackRemoval",
+         "JModelCallbackResult",
+         "JModelGeneratorInvocation",
+         "JModelGeneratorCell",
+         "JModelGeneratorLog",
+         "JModelGeneratorNames",
+         "JModelGeneratorArguments",
+         "JModelGeneratorCapture",
+         "JModelModuleShadow",
+         "JModelModuleChainJobs",
+         "JModelModuleChain",
+         "JModelModuleObjectHeap",
+         "JModelModuleObject",
+         "JModelModuleResourceQueue",
+         "JModelModuleResourceScope",
+         "JModelModuleResourceHooks",
+         "JModelModuleResource")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -416,6 +438,58 @@ def mapped(r):
         return "async-construction", NAMESPACE + "AsyncCounter.file", (
             "foreign prototype trials or suspended heap, creator counter update and final native promise state"), (
             "checked realm count, target replacement grammar and single next for the increment body")
+    if r.judgment == "ArrayEffects.Pass":
+        return "callback-traces", NAMESPACE + "CallbackEffects.file", (
+            "closure execution at every called position, ordered frame effects, answer and observed heap"), (
+            "registered callback grammar, supplied frame and bound of 32 probes")
+    if r.judgment == "ArrayOrder.Pass":
+        return "callback-traces", NAMESPACE + "CallbackInspect.Order.file", (
+            "ordered positions, callback arguments, count and slot reads in the resulting heap"), (
+            "method on the prepared source and the input length bound")
+    if r.judgment == "ArrayFormals.Pass":
+        return "callback-traces", NAMESPACE + "CallbackInspect.Formals.file", (
+            "visits bounded by formal arity, matching calls and final global result read"), (
+            "usable receiver and the registered formal parameter patterns")
+    if r.judgment == "ArrayZero.Pass":
+        return "callback-traces", NAMESPACE + "CallbackInspect.Zero.file", (
+            "exact probe log and heap, including empty branded allocation on inherited zero-length map"), (
+            "resolved method, supported receiver and profile traversal bound")
+    if r.judgment == "ArrayDelete.Pass":
+        return "callback-traces", NAMESPACE + "CallbackRemoval.Delete.file", (
+            "callback removals, separate prototype cleanup and absence of calls on unseeded reduction"), (
+            "prepared receiver, installed method and input size bound")
+    if r.judgment == "ArrayHolder.Pass":
+        return "callback-traces", NAMESPACE + "CallbackRemoval.Holder.file", (
+            "original source lookup, per-call deletion with unchanged other nodes and final holder observation"), (
+            "resolved holder property, supported handler and item count")
+    if r.judgment == "ArrayCreated.Pass":
+        return "callback-traces", NAMESPACE + "CallbackResult.Created.file", (
+            "returned collection and post-call observations including deletion and descriptor freshness"), (
+            "initial method lookup and supported collection checks")
+    if r.judgment == "ArrayLive.Pass":
+        return "callback-traces", NAMESPACE + "CallbackResult.Live.file", (
+            "original receiver arguments, live method effects, saved result and final checks"), (
+            "available source method and registered result handlers")
+    if r.judgment == "GeneratorCapture.Pass":
+        return "generator-capture", NAMESPACE + "GeneratorCaptureFile.file", (
+            "parameter and body capture, staged generator entry, ordered reads and assignments or saved arguments identity and length"), (
+            "registered shadowing or name scope, checked group and Script reference strictness")
+    if r.judgment == "ModuleShadow.Pass":
+        return "module-clients", NAMESPACE + "ShadowImport.file", (
+            "target declarations and namespace lookup, inner delivery, converted realm-local errors or numeric transfer and final report"), (
+            "ShadowRealm importValue profile, one supplied dependency, isolated realms and both subscription orders")
+    if r.judgment == "ModuleChain.Pass":
+        return "module-clients", NAMESPACE + "ImportRequests.file", (
+            "dispatch TypeErrors, distinct pending import promises and settlement for each covering order"), (
+            "optional-chain parser, exact metadata and Promise heaps, one empty linked nonthenable dependency")
+    if r.judgment == "ModuleObject.Pass":
+        return "module-clients", NAMESPACE + "ModuleObjects.file", (
+            "trapless proxy forwarding to the namespace, static name assignment or captured private receiver"), (
+            "singleton module, private identifier lexer, specific object layouts and supported class bodies")
+    if r.judgment == "ModuleResource.Pass":
+        return "module-clients", NAMESPACE + "ResourceFiles.file", (
+            "binding restoration, disposer selection, method resumes, exported live cells and exactly one hook on either path"), (
+            "standalone scope or local or imported hook, explicit resource management grammar and primitive await operands")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -3654,6 +3728,9 @@ def ledgers(rows, definitions):
                        "flat-observations": "general receivers, mapper closures, constructor behavior and unbounded traversal beyond the registered profiles",
                        "module-delivery": "arbitrary module graphs, additional host jobs, thenable namespaces and liveness of pending imports",
                        "async-construction": "other dynamic bodies and target realms, arbitrary host jobs and subsequent generator requests",
+                       "callback-traces": "arbitrary callback bodies and receiver setup beyond the registered array profiles",
+                       "generator-capture": "other binding layouts, closures with arbitrary effects and generator requests after the initial resume",
+                       "module-clients": "general disposal effects and callable trap or realm transfers beyond the admitted module clients",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3804,7 +3881,10 @@ def verify_tables(ledger, judgments, names):
             and counts["flat-observations"] == 10
             and counts["module-delivery"] == 8
             and counts["async-construction"] == 11
-            and counts[""] == 1106, "program adapters")
+            and counts["callback-traces"] == 8
+            and counts["generator-capture"] == 4
+            and counts["module-clients"] == 5
+            and counts[""] == 1089, "program adapters")
     return counts
 
 

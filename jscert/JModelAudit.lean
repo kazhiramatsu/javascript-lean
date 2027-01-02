@@ -130,6 +130,28 @@ import JModelAsyncFactoryFile
 import JModelAsyncCounter
 import JModelAsyncResume
 import JModelAsyncCounterFile
+import JModelCallbackSegment
+import JModelCallbackEvent
+import JModelCallbackPost
+import JModelCallbackEffects
+import JModelCallbackInspect
+import JModelCallbackRemoval
+import JModelCallbackResult
+import JModelGeneratorInvocation
+import JModelGeneratorCell
+import JModelGeneratorLog
+import JModelGeneratorNames
+import JModelGeneratorArguments
+import JModelGeneratorCapture
+import JModelModuleShadow
+import JModelModuleChainJobs
+import JModelModuleChain
+import JModelModuleObjectHeap
+import JModelModuleObject
+import JModelModuleResourceQueue
+import JModelModuleResourceScope
+import JModelModuleResourceHooks
+import JModelModuleResource
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -1285,3 +1307,119 @@ import JModelAsyncCounterFile
 #print axioms JsProof.JSCert.Registered.AsyncCounter.observations
 #print axioms JsProof.JSCert.Registered.AsyncCounter.executes_iff
 #print axioms JsProof.JSCert.Registered.AsyncCounter.file
+#print axioms JsProof.JSCert.Registered.CallbackSegment.whole_iff
+#print axioms JsProof.JSCert.Registered.CallbackSegment.after_exact
+#print axioms JsProof.JSCert.Registered.CallbackSegment.run_iff
+#print axioms JsProof.JSCert.Registered.CallbackSegment.bounded_iff
+#print axioms JsProof.JSCert.Registered.CallbackSegment.Bounded.whole
+#print axioms JsProof.JSCert.Registered.CallbackSegment.Whole.unique
+#print axioms JsProof.JSCert.Registered.CallbackSegment.Whole.required
+#print axioms JsProof.JSCert.Registered.CallbackSegment.continue_iff
+#print axioms JsProof.JSCert.Registered.CallbackSegment.with_closure
+#print axioms JsProof.JSCert.Registered.CallbackSegment.visit
+#print axioms JsProof.JSCert.Registered.CallbackSegment.begin
+#print axioms JsProof.JSCert.Registered.CallbackSegment.advance
+#print axioms JsProof.JSCert.Registered.CallbackSegment.locate
+#print axioms JsProof.JSCert.Registered.CallbackSegment.Whole.at_event
+#print axioms JsProof.JSCert.Registered.CallbackSegment.Site.tick
+#print axioms JsProof.JSCert.Registered.CallbackSegment.Site.invoked
+#print axioms JsProof.JSCert.Registered.CallbackSegment.Site.last
+#print axioms JsProof.JSCert.Registered.CallbackSegment.collect_after
+#print axioms JsProof.JSCert.Registered.CallbackSegment.capture_iff
+#print axioms JsProof.JSCert.Registered.CallbackSegment.next_iff
+#print axioms JsProof.JSCert.Registered.CallbackSegment.follow_iff
+#print axioms JsProof.JSCert.Registered.CallbackSegment.Followed.unique
+#print axioms JsProof.JSCert.Registered.CallbackEffects.command_run
+#print axioms JsProof.JSCert.Registered.CallbackEffects.closure_ok
+#print axioms JsProof.JSCert.Registered.CallbackEffects.visited
+#print axioms JsProof.JSCert.Registered.CallbackEffects.checked_iff
+#print axioms JsProof.JSCert.Registered.CallbackEffects.file
+#print axioms JsProof.JSCert.Registered.CallbackInspect.Order.seen_iff
+#print axioms JsProof.JSCert.Registered.CallbackInspect.Order.file
+#print axioms JsProof.JSCert.Registered.CallbackInspect.Formals.seen_iff
+#print axioms JsProof.JSCert.Registered.CallbackInspect.Formals.file
+#print axioms JsProof.JSCert.Registered.CallbackInspect.Zero.seen_iff
+#print axioms JsProof.JSCert.Registered.CallbackInspect.Zero.file
+#print axioms JsProof.JSCert.Registered.CallbackRemoval.Delete.seen_iff
+#print axioms JsProof.JSCert.Registered.CallbackRemoval.Delete.site
+#print axioms JsProof.JSCert.Registered.CallbackRemoval.Delete.file
+#print axioms JsProof.JSCert.Registered.CallbackRemoval.Holder.seen_iff
+#print axioms JsProof.JSCert.Registered.CallbackRemoval.Holder.site
+#print axioms JsProof.JSCert.Registered.CallbackRemoval.Holder.file
+#print axioms JsProof.JSCert.Registered.CallbackResult.Created.seen_iff
+#print axioms JsProof.JSCert.Registered.CallbackResult.Created.returned
+#print axioms JsProof.JSCert.Registered.CallbackResult.Created.descriptor
+#print axioms JsProof.JSCert.Registered.CallbackResult.Created.deletion
+#print axioms JsProof.JSCert.Registered.CallbackResult.Created.file
+#print axioms JsProof.JSCert.Registered.CallbackResult.Live.seen_iff
+#print axioms JsProof.JSCert.Registered.CallbackResult.Live.returned
+#print axioms JsProof.JSCert.Registered.CallbackResult.Live.saved_value
+#print axioms JsProof.JSCert.Registered.CallbackResult.Live.file
+#print axioms JsProof.JSCert.Registered.GeneratorInvocation.lookup_result
+#print axioms JsProof.JSCert.Registered.GeneratorInvocation.stages
+#print axioms JsProof.JSCert.Registered.GeneratorInvocation.invoked
+#print axioms JsProof.JSCert.Registered.GeneratorInvocation.result
+#print axioms JsProof.JSCert.Registered.CaptureCell.read_effect
+#print axioms JsProof.JSCert.Registered.CaptureCell.selected
+#print axioms JsProof.JSCert.Registered.CaptureCell.lookup_eq
+#print axioms JsProof.JSCert.Registered.CaptureCell.assign_effect
+#print axioms JsProof.JSCert.Registered.CaptureCell.compare
+#print axioms JsProof.JSCert.Registered.CaptureCell.write
+#print axioms JsProof.JSCert.Registered.CaptureCell.step
+#print axioms JsProof.JSCert.Registered.CaptureCell.walked
+#print axioms JsProof.JSCert.Registered.CaptureCell.append
+#print axioms JsProof.JSCert.Registered.CaptureCell.count
+#print axioms JsProof.JSCert.Registered.CaptureCell.introduced
+#print axioms JsProof.JSCert.Registered.CaptureCell.started
+#print axioms JsProof.JSCert.Registered.CaptureCell.stages
+#print axioms JsProof.JSCert.Registered.CaptureCell.checks
+#print axioms JsProof.JSCert.Registered.CaptureArguments.prepared
+#print axioms JsProof.JSCert.Registered.CaptureArguments.entered
+#print axioms JsProof.JSCert.Registered.CaptureArguments.preserved
+#print axioms JsProof.JSCert.Registered.CaptureArguments.checks
+#print axioms JsProof.JSCert.Registered.GeneratorCaptureFile.executes_iff
+#print axioms JsProof.JSCert.Registered.GeneratorCaptureFile.file
+#print axioms JsProof.JSCert.Registered.ShadowImport.inspect_iff
+#print axioms JsProof.JSCert.Registered.ShadowImport.guest_iff
+#print axioms JsProof.JSCert.Registered.ShadowImport.converted_iff
+#print axioms JsProof.JSCert.Registered.ShadowImport.crossed_iff
+#print axioms JsProof.JSCert.Registered.ShadowImport.file
+#print axioms JsProof.JSCert.Registered.ImportRequests.reserve_iff
+#print axioms JsProof.JSCert.Registered.ImportRequests.delivery_iff
+#print axioms JsProof.JSCert.Registered.ImportRequests.resolved_iff
+#print axioms JsProof.JSCert.Registered.ImportRequests.attempted_iff
+#print axioms JsProof.JSCert.Registered.ImportRequests.synchronous_iff
+#print axioms JsProof.JSCert.Registered.ImportRequests.file
+#print axioms JsProof.JSCert.Registered.ModuleObjectHeap.forward_effect
+#print axioms JsProof.JSCert.Registered.ModuleObjectHeap.forward_iff
+#print axioms JsProof.JSCert.Registered.ModuleObjectHeap.publish_effect
+#print axioms JsProof.JSCert.Registered.ModuleObjectHeap.published
+#print axioms JsProof.JSCert.Registered.ModuleObjectHeap.nested_effect
+#print axioms JsProof.JSCert.Registered.ModuleObjectHeap.nested_iff
+#print axioms JsProof.JSCert.Registered.ModuleObjects.covered
+#print axioms JsProof.JSCert.Registered.ModuleObjects.read_iff
+#print axioms JsProof.JSCert.Registered.ModuleObjects.self_iff
+#print axioms JsProof.JSCert.Registered.ModuleObjects.observed_iff
+#print axioms JsProof.JSCert.Registered.ModuleObjects.file
+#print axioms JsProof.JSCert.Registered.ResourceQueue.update_iff
+#print axioms JsProof.JSCert.Registered.ResourceQueue.register_iff
+#print axioms JsProof.JSCert.Registered.ResourceQueue.drained_iff
+#print axioms JsProof.JSCert.Registered.ResourceQueue.resumes_iff
+#print axioms JsProof.JSCert.Registered.ResourceQueue.resume_count
+#print axioms JsProof.JSCert.Registered.ResourceQueue.no_early_finish
+#print axioms JsProof.JSCert.Registered.ResourceQueue.immediate_iff
+#print axioms JsProof.JSCert.Registered.ResourceQueue.finished_iff
+#print axioms JsProof.JSCert.Registered.ResourceScopes.choose_iff
+#print axioms JsProof.JSCert.Registered.ResourceScopes.exited_iff
+#print axioms JsProof.JSCert.Registered.ResourceScopes.nullish_iff
+#print axioms JsProof.JSCert.Registered.ResourceScopes.block_iff
+#print axioms JsProof.JSCert.Registered.ResourceScopes.evaluated_iff
+#print axioms JsProof.JSCert.Registered.ResourceHooks.access_iff
+#print axioms JsProof.JSCert.Registered.ResourceHooks.setup_iff
+#print axioms JsProof.JSCert.Registered.ResourceHooks.assignment_iff
+#print axioms JsProof.JSCert.Registered.ResourceHooks.read_iff
+#print axioms JsProof.JSCert.Registered.ResourceHooks.dispose_iff
+#print axioms JsProof.JSCert.Registered.ResourceHooks.finish_iff
+#print axioms JsProof.JSCert.Registered.ResourceHooks.counts
+#print axioms JsProof.JSCert.Registered.ResourceHooks.checked_iff
+#print axioms JsProof.JSCert.Registered.ResourceFiles.file
