@@ -69,6 +69,7 @@ import JModelLexicalCases
 import JModelDynamicEnvironments
 import JModelIterationEvidence
 import JModelResizeIteration
+import JModelIterationTargets
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -704,3 +705,12 @@ import JModelResizeIteration
 #print axioms JsProof.JSCert.Registered.Files.typed_view_length
 #print axioms JsProof.JSCert.Registered.Files.iterator_resize
 #print axioms JsProof.JSCert.Registered.Files.typed_rab_iterator
+#print axioms JsProof.JSCert.Registered.Files.classic_for_let
+#print axioms JsProof.JSCert.Registered.Files.for_of_scope
+#print axioms JsProof.JSCert.Registered.Files.iterator_resize_callback
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_split_species
+#print axioms JsProof.JSCert.Registered.Files.string_flags
+#print axioms JsProof.JSCert.Registered.Files.string_poison
+#print axioms JsProof.JSCert.Registered.Files.classic_for_count
+#print axioms JsProof.JSCert.Registered.Files.classic_for_continue
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_callback

@@ -82,7 +82,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelLexicalCases",
          "JModelDynamicEnvironments",
          "JModelIterationEvidence",
-         "JModelResizeIteration")
+         "JModelResizeIteration",
+         "JModelIterationTargets")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2364,6 +2365,42 @@ def mapped(r):
         return "iteration-hooks", NAMESPACE + "Files.typed_rab_iterator", (
             "resizable typed array iteration"), (
             "all selected element kinds, cursor updates and returned objects")
+    if r.judgment == "ClassicForCount.Pass":
+        return "iteration-target-file", NAMESPACE + "Files.classic_for_count", (
+            "counted loops"), (
+            "the final cell values, effects and loop completion")
+    if r.judgment == "ClassicForContinue.Pass":
+        return "iteration-target-file", NAMESPACE + "Files.classic_for_continue", (
+            "continue targets"), (
+            "the labels, update sequence and callback effects")
+    if r.judgment == "ClassicForLet.Pass":
+        return "iteration-target-file", NAMESPACE + "Files.classic_for_let", (
+            "sloppy loop heads"), (
+            "the source mode, binding heads and body observations")
+    if r.judgment == "ForOf.Lexical.Pass":
+        return "iteration-target-file", NAMESPACE + "Files.for_of_scope", (
+            "per-iteration scope"), (
+            "the allowed parsing mode, bindings, captured cells and exits")
+    if r.judgment == "RegExpSplitSpecies.Pass":
+        return "iteration-target-file", NAMESPACE + "Files.reg_exp_split_species", (
+            "RegExp split species"), (
+            "the constructor lookup and matching effects")
+    if r.judgment == "StringFlags.Pass":
+        return "iteration-target-file", NAMESPACE + "Files.string_flags", (
+            "string flag queries"), (
+            "the flag reads, execution order and results")
+    if r.judgment == "StringPoison.Pass":
+        return "iteration-target-file", NAMESPACE + "Files.string_poison", (
+            "abrupt string lookups"), (
+            "the order of the access and terminal exception")
+    if r.judgment == "IteratorResizeCallback.Staged.Pass":
+        return "iteration-target-file", NAMESPACE + "Files.iterator_resize_callback", (
+            "borrowed resize callbacks"), (
+            "one shared declaration, assembled loops and observed storage changes")
+    if r.judgment == "TypedRABCallback.Pass":
+        return "iteration-target-file", NAMESPACE + "Files.typed_rab_callback", (
+            "typed callbacks on resizable buffers"), (
+            "the visited elements and buffer at each invocation")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2502,6 +2539,7 @@ def ledgers(rows, definitions):
                        "with-lexical-steps": "the projected ordinary environments, schedules or per-index property effects",
                        "iteration-evidence": "Supply the actual environment, body and continuation of the enclosing program.",
                        "iteration-hooks": "Connect the verified setup and actual call effects to a shared program state.",
+                       "iteration-target-file": "Loop and callback projections bind the selected mode and source to an ordered execution.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2629,7 +2667,8 @@ def verify_tables(ledger, judgments, names):
             and counts["with-lexical-steps"] == 12
             and counts["iteration-evidence"] == 13
             and counts["iteration-hooks"] == 14
-            and counts[""] == 1467, "program adapters")
+            and counts["iteration-target-file"] == 11
+            and counts[""] == 1456, "program adapters")
     return counts
 
 
