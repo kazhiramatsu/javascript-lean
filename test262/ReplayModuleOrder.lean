@@ -1,0 +1,14 @@
+import ReplayBasis
+import Test262ModuleOrder
+import JModelModuleOrder
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 32000
+set_option exponentiation.threshold 4096
+open JsProof.Test262 JsProof.Values
+
+def echoGraph (files : List Modules.File) : IO Unit := do
+  let data := files.toArray.map fun f => Lean.Json.arr #[.str f.name, .str f.source]
+  IO.println ("source " ++ (Lean.Json.arr data).compress)

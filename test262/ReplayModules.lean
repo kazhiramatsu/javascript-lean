@@ -1,6 +1,5 @@
 import ReplayBasis
 import JModelModuleLocal
-import JModelModuleOrder
 import JModelModuleFailure
 import JModelModuleMissing
 import JModelModuleMirror
@@ -32,7 +31,6 @@ import Test262TlaPass
 import Test262ModuleAsync
 import Test262ModuleJobs
 import Test262ModuleTree
-import Test262ModuleOrder
 import Test262ModuleDynamic
 import Test262DynamicSource
 import Test262DynamicDeferredAbrupt

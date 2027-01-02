@@ -1821,6 +1821,7 @@ const groups = {
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModuleComponent: ["ModuleDeferredComponent"],
   ReplayDeferredOrder: ["ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax"],
+  ReplayModuleOrder: ["ModuleOrder", "ModuleOrderEdition"],
   ReplayModules: [
     "AsyncSourceIndirect",
     "AsyncSourceRefusal",
@@ -1841,7 +1842,6 @@ const groups = {
     "ModuleHelper", "ModuleNoDone", "ModuleDeclaration", "ModuleCatch", "ModuleChain",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
-    "ModuleOrder", "ModuleOrderEdition",
     "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",
     "ModuleBindings", "ModuleHashbang",
     "Module", "ModuleAwait", "ModuleAsync", "ModuleJobs", "ModuleTree",
