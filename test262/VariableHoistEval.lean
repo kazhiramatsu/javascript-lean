@@ -14,6 +14,10 @@ theorem evaluated : VariableHoist.check proposal.2 = true := by kernel_rfl
 theorem proved : VariableHoist.Pass .sloppy false (script false raw) :=
   VariableHoist.pass_sloppy bind comment lex parse evaluated
 
+theorem composed : VariableHoistComposition.Pass .sloppy false (script false raw) :=
+  VariableHoistComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

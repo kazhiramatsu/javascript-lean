@@ -123,6 +123,9 @@ import FlowJumpGroupFile
 import FlowBlockAbruptFile
 import FlowWithEvalFile
 import FlowWithCaptureFile
+import FlowVariableHoistFile
+import FlowVariableGlobalFile
+import FlowVariableFrameFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

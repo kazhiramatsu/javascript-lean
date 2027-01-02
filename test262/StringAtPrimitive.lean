@@ -29,6 +29,10 @@ theorem evaluated : StringAtPrimitive.check program = true := by kernel_rfl
 theorem proved : ∀ strict, StringAtPrimitive.Pass strict (script strict raw) :=
   fun strict => StringAtPrimitive.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, StringAtPrimitive.AtFlow.Pass strict (script strict raw) :=
+  fun mode => StringAtPrimitive.AtFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

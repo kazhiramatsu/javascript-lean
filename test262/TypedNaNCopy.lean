@@ -15,6 +15,10 @@ theorem evaluated : TypedNaNCopy.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedNaNCopy.Pass strict (script strict raw) :=
   TypedNaNCopy.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, NaNFlow.Copy.Pass strict (script strict raw) :=
+  fun mode => NaNFlow.Copy.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

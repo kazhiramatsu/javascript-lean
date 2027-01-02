@@ -31,6 +31,11 @@ import FlowClassStringGateFile
 import FlowClassStringHintFile
 import FlowClassStringOverrideExact
 import FlowClassStringCustomGap
+import FlowClassStringGlobalFile
+import FlowClassStringTrimTypesFile
+import FlowClassStringTrimBoxFile
+import FlowClassStringTrimJoinFile
+import FlowClassStringTrimCallableFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

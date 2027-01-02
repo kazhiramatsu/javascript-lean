@@ -27,6 +27,10 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "variableHoist", "variableHoistEval", "variableGlobal", "variableGlobalSloppy",
+  "variableFrame", "globalConstructor", "globalDynamicConstructor", "stringGlobal",
+  "stringTrimTypes", "stringTrimBox", "stringTrimJoin", "stringTrimCallable",
+  "stringAtPrimitive", "typedNaNCopy", "typedNaNOrigin", "typedNaNCompare",
   "callerPolicy", "callerPolicyDynamic", "callerPolicyStrict", "callerLegacy",
   "callerLegacyDynamic",
   "ordinarySine", "functionAccess", "functionAccessStrict", "functionAccessSloppy",

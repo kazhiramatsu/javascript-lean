@@ -13,6 +13,10 @@ theorem accepted : GlobalConstructor.check .both FORWARD_DYNAMIC proposal.2 = tr
 theorem proved : ∀ strict, GlobalConstructor.Pass FORWARD_DYNAMIC strict (script strict raw) :=
   GlobalConstructor.pass bind comment lex parse accepted
 
+theorem composed : ∀ strict, GlobalConstructorComposition.Pass FORWARD_DYNAMIC strict (script strict raw) :=
+  fun mode => GlobalConstructorComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
