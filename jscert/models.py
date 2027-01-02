@@ -856,7 +856,58 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelIteratorFromHeritage",
          "JModelIteratorFromArity",
          "JModelIteratorFromThrough",
-         "JModelIteratorFromFile")
+         "JModelIteratorFromFile",
+         "JModelUriThrow",
+         "JModelUriCatch",
+         "JModelUriVisits",
+         "JModelUriMatrix",
+         "JModelUriFile",
+         "JModelArrayLiteralTree",
+         "JModelArrayLiteralLayout",
+         "JModelArrayLiteralBrand",
+         "JModelArrayLiteralExpression",
+         "JModelArrayLiteralPrototype",
+         "JModelArrayLiteralStatement",
+         "JModelArrayLiteralFile",
+         "JModelScriptLabel",
+         "JModelScriptLabelFile",
+         "JModelScriptBreakWalk",
+         "JModelScriptBreakClose",
+         "JModelScriptBreakFile",
+         "JModelAtomicWordFile",
+         "JModelAtomicWordMemory",
+         "JModelAtomicViewCache",
+         "JModelAtomicViewBoundary",
+         "JModelAtomicViewMemory",
+         "JModelAtomicViewFile",
+         "JModelAtomicStoreValues",
+         "JModelAtomicStoreFile",
+         "JModelIteratorProxyGet",
+         "JModelIteratorProxyOpen",
+         "JModelIteratorProxyLeave",
+         "JModelIteratorObserverEvent",
+         "JModelIteratorObserverCall",
+         "JModelIteratorObserverRead",
+         "JModelIteratorObserverInstall",
+         "JModelIteratorObserverCreate",
+         "JModelIteratorObserverReturn",
+         "JModelIteratorObserverRun",
+         "JModelIteratorObserverBorrow",
+         "JModelIteratorObserverFile",
+         "JModelDescriptorStop",
+         "JModelDescriptorRecovery",
+         "JModelDescriptorPersistence",
+         "JModelDescriptorSearch",
+         "JModelDescriptorRegions",
+         "JModelDescriptorFile",
+         "JModelAtomicRejectTrials",
+         "JModelAtomicRejectFile",
+         "JModelAtomicPermitRoute",
+         "JModelAtomicPermitFile",
+         "JModelAtomicCapturedRoute",
+         "JModelAtomicCapturedFile",
+         "JModelAtomicResizeGate",
+         "JModelAtomicResizeFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1925,6 +1976,66 @@ def mapped(r):
         return "iterator-from", NAMESPACE + "FromClient.file", (
             "The VM preserves the helper bit and final heap of every accepted Script, including captured methods, iterator identity or wrappers, callback counts, fallback, result identity and getter access logs."), (
             "IteratorFrom initial realm and closed callback dispatch. Array.from and eager collection use the model budget of 24.")
+    if r.judgment == "UriReject.Pass":
+        return "uri-failure", NAMESPACE + "UriFailure.file", (
+            "decoder and throw, fresh error, prototype chain, all message selections, loop exit and exact allocations"), (
+            "the registered bounded malformed URI generators on every realm satisfying Ready")
+    if r.judgment == "LiteralScripts.Pass":
+        return "array-literal-cells", NAMESPACE + "ArrayLiteralVM.file", (
+            "nested allocation, prototype updates and own or inherited reads at arbitrary declarations on a common VM trace"), (
+            "registered closed array literals with elisions, local reads and the array prototype setup grammar")
+    if r.judgment == "LabelAwait.Pass":
+        return "script-label", NAMESPACE + "ScriptLabelFile.awaiting", (
+            "decode the Script label and evaluate its statement in the labelled VM with an exact integer completion in both modes"), (
+            "Script goal without the Await grammar parameter")
+    if r.judgment == "LabelYield.Pass":
+        return "script-label", NAMESPACE + "ScriptLabelFile.yielding", (
+            "decode the Script label and preserve the nonempty normal result through the enclosing label"), (
+            "non-strict Script without the Yield grammar parameter")
+    if r.judgment == "LabelBreak.Pass":
+        return "script-label", NAMESPACE + "ScriptBreakFile.file", (
+            "interleaved for-in walk and addition, labelled break value and final comparison with explicit failure token"), (
+            "fixed two-property receiver and bounded exact addition")
+    if r.judgment == "AtomicCell.PassAs":
+        return "atomic-words", NAMESPACE + "AtomicWordFile.file", (
+            "zero-word VM execution for each lane with a single reply log realized across factories and byte orders, including frame and shared-event counts"), (
+            "positive comparisons, pinned makers and isolated input span initially zero")
+    if r.judgment == "AtomicViews.Pass":
+        return "atomic-words", NAMESPACE + "AtomicViewFile.file", (
+            "tracked front, index generators and boundary operation replayed across typed views on arbitrary prior bytes with a unique terminal state"), (
+            "bounded integer lanes, fixed view layout and no external interference")
+    if r.judgment == "AtomicStoreViews.Pass":
+        return "atomic-words", NAMESPACE + "AtomicStoreFile.file", (
+            "ordered target and control conversions, shared byte trace and coercion log with exact additional call count"), (
+            "supported store expressions and callbacks on isolated shared views")
+    if r.judgment == "IteratorObserver.Pass":
+        return "iterator-observer", NAMESPACE + "ProxyObserver.file", (
+            "Accepted Script and mode preserve both event log snapshots, receiver identity and the final heap of valid and rejected borrowed return calls."), (
+            "IteratorObserver realm and helper grammar, absent iterator method, live proxy and ordinary target. Reflection and the replacement callback are separate plans.")
+    if r.judgment == "DescriptorRecovery.Pass":
+        return "descriptor-regions", NAMESPACE + "DescriptorControl.recovery_file", (
+            "first failing action, visible partial writes, typed catch with optional binding and suffix resumption"), (
+            "registered try and catch descriptor programs with helper selection and observation obligation")
+    if r.judgment == "DescriptorFlow.Pass":
+        return "descriptor-regions", NAMESPACE + "DescriptorControl.control_file", (
+            "callback exception identity, guarded statements and frozen enumeration with early break"), (
+            "the admitted control grammar and both property helper environments")
+    if r.judgment == "AtomicReject.Pass":
+        return "atomic-recheck", NAMESPACE + "AtomicRejectFile.file", (
+            "execute the receiver gate before arbitrary index and resume plans with the 32 ordered factory diagnostics"), (
+            "four unsupported integer-operation receiver kinds at every pinned factory")
+    if r.judgment == "AtomicPermit.Pass":
+        return "atomic-recheck", NAMESPACE + "AtomicPermitFile.file", (
+            "replay index, expected-value and timeout conversions before CanBlock denial with an arbitrary queue continuation"), (
+            "synchronous wait and CanBlock false on the two registered layouts")
+    if r.judgment == "AtomicCaptured.PassAs":
+        return "atomic-recheck", NAMESPACE + "AtomicCapturedFile.file", (
+            "retain pre-conversion bounds across the resize or detach hook and bypass the remaining effects with the exact resulting capacity"), (
+            "registered notify or wait shapes and explicit detach profile")
+    if r.judgment == "AtomicRevalidate.Pass":
+        return "atomic-recheck", NAMESPACE + "AtomicResizeFile.file", (
+            "validate the saved width after resizing, compare published and draft gates, and replay the two restored-slot calls"), (
+            "2027 draft final-byte gate on the eight integer lanes and five resize stages")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5252,6 +5363,13 @@ def ledgers(rows, definitions):
                        "array-join-nested": "unbounded or cyclic rendering, user code and conversions beyond the profile",
                        "computed-literal": "only the supported computed syntax, source-available function text, restricted hooks and numeric witnesses are covered.",
                        "iterator-from": "iteratorFrom script subsets, fixed helper selection, callback table and bounded collection.",
+                       "uri-failure": "unrestricted receiver conversion hooks, custom exception constructors and programs outside the malformed input generators",
+                       "array-literal-cells": "effectful literal items and spread syntax outside the closed literal grammar",
+                       "script-label": "restricted Script LabelIdentifier and two-property labelled for-in forms only.",
+                       "atomic-words": "these are isolated single-agent traces under the registered factory and layout assumptions. They do not model concurrent writers.",
+                       "iterator-observer": "the observer and live proxy configurations recognized by IteratorObserver, with absent iterator symbol and ordinary underlying target.",
+                       "descriptor-regions": "dynamic handler parameters, loops with changing key sets and control outside the registered descriptor readers",
+                       "atomic-recheck": "the permission flag and resize edition are explicit. Host discrepancies are retained and an old initial-byte check does not authorize an out-of-bounds memory operation.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5491,7 +5609,14 @@ def verify_tables(ledger, judgments, names):
             and counts["array-join-nested"] == 1
             and counts["computed-literal"] == 3
             and counts["iterator-from"] == 2
-            and counts[""] == 835, "program adapters")
+            and counts["uri-failure"] == 1
+            and counts["array-literal-cells"] == 1
+            and counts["script-label"] == 3
+            and counts["atomic-words"] == 4
+            and counts["iterator-observer"] == 1
+            and counts["descriptor-regions"] == 3
+            and counts["atomic-recheck"] == 5
+            and counts[""] == 817, "program adapters")
     return counts
 
 
