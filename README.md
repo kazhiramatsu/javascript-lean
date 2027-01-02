@@ -192,6 +192,11 @@ The [file proof](jscert/STATUS.md#from-function-source-to-a-module-theorem)
 also checks that all three contracts are present. This translation covers
 single-return numeric functions with scalar inputs.
 
+[The source comparison proof](jscert/source-mutable.md) accepts any
+finite sequence of Boolean writes and reset loops over one parameter
+followed by a return. It proves equivalent results for every input or
+produces a call that distinguishes the two functions in both models.
+
 [Lean contract rules](docs/design/javascript-lean/composition.md) connect operations through their intermediate state, including effects before an exception. For example, deleting a mapped argument breaks its link to a parameter. Defining the index again cannot restore that link. Every accepted argument-map script has a [proof for each split of its statement list](lean/Test262ArgumentSequence.lean). The same rules cover ordinary property access, argument evaluation and cleanup for computations with normal or throwing exits.
 
 ## A guard that changes the result

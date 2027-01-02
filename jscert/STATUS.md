@@ -131,6 +131,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Comparing functions with a writable parameter](source-mutable.md)
+  decides return equivalence for arbitrary sequences of Boolean writes
+  and reset loops. Unequal programs have a separating call with an
+  execution proof in both semantics.
 * [A guard read from an argument](source-for-input.md) selects between
   immediate completion and an infinite trace. The parsed call and the
   typed loop agree on both outcomes and at every completed turn.
