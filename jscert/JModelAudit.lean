@@ -65,6 +65,7 @@ import JModelScriptTransfers
 import JModelLocalEvaluation
 import JModelPatternsAndEval
 import JModelBoundEval
+import JModelLexicalCases
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -654,3 +655,15 @@ import JModelBoundEval
 #print axioms JsProof.JSCert.Registered.Files.typed_locale_capture
 #print axioms JsProof.JSCert.Registered.Files.array_locale_args
 #print axioms JsProof.JSCert.Registered.Files.object_locale
+#print axioms JsProof.JSCert.Registered.Files.async_eval_default
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_parts
+#print axioms JsProof.JSCert.Registered.Files.eval_lexical
+#print axioms JsProof.JSCert.Registered.Files.lexical_init
+#print axioms JsProof.JSCert.Registered.Files.lexical_switch
+#print axioms JsProof.JSCert.Registered.Files.lexical_shadow
+#print axioms JsProof.JSCert.Registered.Files.typed_iter_core
+#print axioms JsProof.JSCert.Registered.Files.typed_iter_pair
+#print axioms JsProof.JSCert.Registered.Files.typed_getter
+#print axioms JsProof.JSCert.Registered.Files.typed_own_keys
+#print axioms JsProof.JSCert.Registered.Files.typed_own_resize
+#print axioms JsProof.JSCert.Registered.Files.typed_has

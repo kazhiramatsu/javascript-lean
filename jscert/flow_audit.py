@@ -241,7 +241,12 @@ TARGETS = ("FlowSpecs", "Test262NumberSurfaceRealm", "Test262SymbolIdentity", "F
            "FlowClassStringPatternDirectFile", "FlowClassStringPatternOrderFile",
            "FlowTypedInternalFile", "FlowTypedLocaleFile", "FlowTypedLocaleFormatFile",
            "FlowTypedLocaleTagFile", "FlowTypedLocaleCaptureFile", "FlowArrayLocaleArgsFile",
-           "FlowObjectLocaleControls")
+           "FlowObjectLocaleControls",
+           "FlowEvalLexicalFile", "FlowLexicalInitFile", "FlowLexicalSwitchFile",
+           "FlowAsyncEvalDefaultFile", "FlowLexicalShadowFile", "FlowClassRegExpDirectionFile",
+           "FlowClassRegExpDirectionVarFile", "FlowClassRegExpPartsFile", "FlowTypedIterCoreFile",
+           "FlowTypedIterPairFile", "FlowTypedGetterFile", "FlowTypedOwnKeysFile",
+           "FlowTypedOwnResizeFile", "FlowTypedHasFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.

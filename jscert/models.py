@@ -78,7 +78,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelScriptTransfers",
          "JModelLocalEvaluation",
          "JModelPatternsAndEval",
-         "JModelBoundEval")
+         "JModelBoundEval",
+         "JModelLexicalCases")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2184,6 +2185,54 @@ def mapped(r):
         return "eval-pattern-locale", NAMESPACE + "Files.object_locale", (
             "object locale calls"), (
             "the helper flag and mode, receiver, method lookup and completion")
+    if r.judgment == "AsyncEvalDefault.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.async_eval_default", (
+            "eval in parameter initializers"), (
+            "sloppy execution and the selected synchronous or async completion")
+    if r.judgment == "EvalLexical.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.eval_lexical", (
+            "eval of a lexical binding"), (
+            "the selected mode, initialization and outer binding state")
+    if r.judgment == "LexicalInit.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.lexical_init", (
+            "lexical variable initialization"), (
+            "the first successful initialization or error at the access site")
+    if r.judgment == "LexicalSwitch.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.lexical_switch", (
+            "switch declarations"), (
+            "the selected case, fallthrough and completion")
+    if r.judgment == "LexicalShadow.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.lexical_shadow", (
+            "shadowed declarations"), (
+            "the recorded cells and values before restoring the enclosing scope")
+    if r.judgment == "RegExpParts.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.reg_exp_parts", (
+            "regular expression split results"), (
+            "the complete list of matches and captures including the selected limit")
+    if r.judgment == "TypedIterCore.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.typed_iter_core", (
+            "typed iterators"), (
+            "each result and the closing request in order")
+    if r.judgment == "TypedIterPair.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.typed_iter_pair", (
+            "typed entry iterator"), (
+            "index and value in the allocated pair")
+    if r.judgment == "TypedGetter.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.typed_getter", (
+            "typed array accessors"), (
+            "receiver and internal slot checks")
+    if r.judgment == "TypedOwnKeys.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.typed_own_keys", (
+            "typed array own keys"), (
+            "the order of indices and ordinary properties")
+    if r.judgment == "TypedOwnResize.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.typed_own_resize", (
+            "resized view keys"), (
+            "the active index range after each resize")
+    if r.judgment == "TypedHas.Pass":
+        return "lexical-typed-entries", NAMESPACE + "Files.typed_has", (
+            "typed property presence"), (
+            "the proxy response and the invariant check on the resulting heap")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2318,6 +2367,7 @@ def ledgers(rows, definitions):
                        "local-evaluation": "Local binding and eval observations, selected string hooks and typed window effects within each parsed profile.",
                        "patterns-and-eval": "Nested eval modes, pattern and cursor observations, typed joins, aliasing and species-dependent copies.",
                        "eval-pattern-locale": "the selected eval environment, string processing or locale method profile",
+                       "lexical-typed-entries": "the selected lexical binding, split or typed property execution",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2441,7 +2491,8 @@ def verify_tables(ledger, judgments, names):
             and counts["local-evaluation"] == 23
             and counts["patterns-and-eval"] == 25
             and counts["eval-pattern-locale"] == 22
-            and counts[""] == 1519, "program adapters")
+            and counts["lexical-typed-entries"] == 13
+            and counts[""] == 1506, "program adapters")
     return counts
 
 
