@@ -255,6 +255,7 @@ fn paired(mut build: Build, mut cert: Bundle, base: &Path) -> Result<()> {
     assert_eq!(comparison["module"], "ratio.mjs");
     assert_eq!(comparison["equivalent"], true);
     assert_eq!(comparison["contractsProved"], true);
+    assert_eq!(comparison["omitted"], json!([]));
     let rows = comparison["bindings"].as_array().unwrap();
     assert_eq!(rows.len(), 3);
     assert!(rows.contains(&json!(["index.js::split", "ratio.mjs::split2"])));
@@ -268,6 +269,7 @@ fn paired(mut build: Build, mut cert: Bundle, base: &Path) -> Result<()> {
         verified(&build, &saved, Mode::Replay { compare: true })?.json["emitted"],
         *comparison
     );
+    pruned(&build, &mut cert, base)?;
     let renamed = example("emitted/ratio-renamed.mjs");
     cert.attach(load(renamed.clone())?)?;
     let renamed_proof = base.join("paired-renamed");
@@ -342,6 +344,61 @@ fn paired(mut build: Build, mut cert: Bundle, base: &Path) -> Result<()> {
     )?;
     assert_eq!(cert.attach(absent).unwrap_err().code, "invalid-export");
     arithmetic(&build)
+}
+
+fn pruned(build: &Build, cert: &mut Bundle, base: &Path) -> Result<()> {
+    let package = Format::Package;
+    let input = example("emitted/per-share.mjs");
+    let output = |path: &str| {
+        emission::Output::take(
+            package,
+            &mut vec![
+                "--emitted".into(),
+                path.into(),
+                "--subpath".into(),
+                "./share".into(),
+            ],
+        )
+    };
+    cert.attach(output(&input)?)?;
+    let proof = base.join("subpath");
+    let report = verified(build, cert, Mode::Verify(Some(&proof)))?;
+    assert_eq!(report.code, 0);
+    // The original proof still covers the exported wrapper at the root.
+    assert_eq!(report.json["coverage"]["functions"], 3);
+    let compared = &report.json["emitted"];
+    assert_eq!(compared["subpath"], "./share");
+    assert_eq!(compared["omitted"], json!(["index.js::split"]));
+    assert_eq!(compared["bindings"].as_array().unwrap().len(), 2);
+    assert_eq!(compared["contractsProved"], true);
+    let saved = Bundle::read_as(package, &proof, Some(&[example("guarded")]))?;
+    saved.compare_current(output(&input)?, true)?;
+    let replay = verified(build, &saved, Mode::Replay { compare: true })?;
+    assert_eq!(replay.json["emitted"], *compared);
+    // An unrelated public wrapper may disappear from this subpath, but
+    // removing its reachable division makes the alignment fail.
+    let broken = base.join("pruned.mjs");
+    let text = "export function perShare(r) { return r; }";
+    fs::write(&broken, text)?;
+    let changed = output(&broken.display().to_string())?;
+    assert!(saved.compare_current(changed.clone(), true).is_err());
+    cert.attach(changed)?;
+    let rejected = base.join("pruned-rejected");
+    let Err(problem) = verified(build, cert, Mode::Verify(Some(&rejected))) else {
+        panic!("accepted deletion of a required call");
+    };
+    assert_eq!(problem.code, "call-site-mismatch");
+    let mark = problem.location.unwrap();
+    assert_eq!(&text[mark.offset..mark.end_offset], "r");
+    let original = problem.related.unwrap();
+    assert_eq!(original.file, "src/share.mjs");
+    let source = inputs::read(Path::new(&example("guarded/src/share.mjs")))?;
+    assert_eq!(
+        &source[original.offset..original.end_offset],
+        "x && divide(x)"
+    );
+    assert!(!rejected.exists());
+    Ok(())
 }
 
 fn arithmetic(build: &Build) -> Result<()> {

@@ -1,4 +1,4 @@
-import PackageBridgeCompare
+import PackagePruneBridge
 import PackagePairing
 import PackageSearch
 
@@ -32,12 +32,12 @@ def readOutput (raw : String) : Result Output := do
 def align (image : Image) (raw : String) : Result Alignment := do
   let o ← readOutput raw
   let names ← Pairing.infer image o.subpath o.file o.source
-  let bundle ← Bridge.compare image o.subpath o.file o.source names
+  let bundle ← PackagePrune.compare image o.subpath o.file o.source names
   return ⟨o,names,bundle⟩
 
 structure Compared (i : Image) (raw : String) (a : Alignment) : Prop where
   bytes : readOutput raw = .ok a.output
-  programs : Bridge.Bound i a.output.subpath a.output.file a.output.source a.names a.bundle
+  programs : PackagePrune.Bound i a.output.subpath a.output.file a.output.source a.names a.bundle
 
 open Lean (Json toJson)
 
@@ -46,6 +46,8 @@ def comparedEcho (raw : String) (i : Image) (e : Linked.Evidence)
   (echo raw i e).setObjVal! "comparison" (Json.mkObj [
     ("input",.str text),
     ("bindings",toJson alignment.names),
+    ("omitted",toJson (i.graph.program.filterMap fun f =>
+      if (alignment.names.lookup f.name).isNone then some f.name else none)),
     ("publicApi",toJson (alignment.bundle.api.map API.json))])
 
 end JsProof.Package

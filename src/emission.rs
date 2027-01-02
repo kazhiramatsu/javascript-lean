@@ -1,6 +1,7 @@
 //! Optional source-to-output proof. Names inferred from a bundler's output
-//! are checked as a bijective body and import renaming, including callees
-//! in branches that no individual test ran.
+//! are checked as a bijective renaming of a closed subset, including
+//! callees in branches that no individual test ran. The source proof
+//! still covers every declaration, including any omitted from the output.
 use super::{Bundle, Echo, Format, distribution::Api};
 use crate::{
     Error, HELP, Result, argument, inputs,
@@ -21,11 +22,19 @@ const MODEL: &[Module] = embedded!(
     PackageRenameState,
     PackageRenameExec,
     PackageRename,
+    PackagePrune,
+    PackagePruneState,
+    PackagePruneExec,
+    PackagePruneClient,
+    PackagePruneReachEdges,
+    PackagePruneReachWork,
+    PackagePruneReach,
     PackagePairing,
     PackageBridgeSpec,
     PackageBridgeCompare,
     PackageBridgeValid,
     PackageBridge,
+    PackagePruneBridge,
     PackageAlignment,
     PackageMismatch
 );
@@ -57,9 +66,41 @@ const GATES: &[&str] = &[
     "JsProof.Package.Bridge.Bound.valid",
     "JsProof.Package.Bridge.Bound.execution",
     "JsProof.Package.Bridge.Bound.verified",
+    "JsProof.PackagePrune.checked",
+    "JsProof.PackagePrune.static",
+    "JsProof.PackagePrune.Checked.root",
+    "JsProof.PackagePrune.Checked.callee",
+    "JsProof.PackagePrune.Checked.step_iff",
+    "JsProof.PackagePrune.Checked.path_iff",
+    "JsProof.PackagePrune.Checked.execution_iff",
+    "JsProof.PackagePrune.Checked.run_eq",
+    "JsProof.PackagePrune.Checked.reach_iff",
+    "JsProof.PackagePrune.Checked.respect_iff",
+    "JsProof.PackagePrune.Checked.valid_iff",
+    "JsProof.PackagePrune.Checked.counterexample_iff",
+    "JsProof.PackagePrune.view_api",
+    "JsProof.PackagePrune.view_dispatch",
+    "JsProof.PackagePrune.Checked.session_iff",
+    "JsProof.PackagePrune.Checked.contract_iff",
+    "JsProof.PackagePrune.bound_iff",
+    "JsProof.PackagePrune.Bound.toSource",
+    "JsProof.PackagePrune.Bound.toBundle",
+    "JsProof.PackagePrune.Bound.execution",
+    "JsProof.PackagePrune.Bound.verified",
+    "JsProof.PackagePrune.Bound.valid",
+    "JsProof.PackagePrune.closed_iff",
+    "JsProof.PackagePrune.check_iff",
+    "JsProof.PackagePrune.reachable_distinct",
+    "JsProof.PackagePrune.reachable_iff",
+    "JsProof.PackagePrune.minimal",
+    "JsProof.PackagePrune.reachable_checked",
+    "JsProof.PackagePrune.reachable_check_iff",
+    "JsProof.PackagePrune.route",
 ];
 const GOALS: &[&str] = &[
     "CheckedEmission.binding",
+    "CheckedEmission.retained",
+    "CheckedEmission.omitted",
     "CheckedEmission.original",
     "CheckedEmission.emitted",
     "CheckedEmission.nonempty",
@@ -234,6 +275,7 @@ impl Bundle {
 pub(super) struct Comparison {
     input: String,
     bindings: Vec<(String, String)>,
+    omitted: Vec<String>,
     public_api: Vec<Api>,
 }
 
@@ -245,7 +287,10 @@ impl Echo {
             (Some(output), Some(pair)) => (output, pair),
             _ => return Err(fail()),
         };
-        if pair.input != output.raw()? || pair.bindings.len() != self.declarations.len() {
+        if pair.input != output.raw()?
+            || pair.bindings.is_empty()
+            || pair.bindings.len() + pair.omitted.len() != self.declarations.len()
+        {
             return Err(fail());
         }
         let mut names = BTreeMap::new();
@@ -260,10 +305,14 @@ impl Echo {
                 return Err(fail());
             }
         }
-        if self
+        // An ordered partition prevents silently losing a declaration
+        // from the public report even when the two files differ in size.
+        if !self
             .declarations
             .iter()
-            .any(|f| !names.contains_key(&f.name))
+            .map(|f| &f.name)
+            .filter(|id| !names.contains_key(*id))
+            .eq(pair.omitted.iter())
         {
             return Err(fail());
         }
@@ -296,7 +345,7 @@ impl Echo {
         Some(json!({
             "subpath":output.subpath,"module":output.file,"bytes":output.source.len(),
             "sha256":output.source_sha256,"modelSha256":output.model_sha256,
-            "publicApi":pair.public_api,"bindings":pair.bindings,
+            "publicApi":pair.public_api,"bindings":pair.bindings,"omitted":pair.omitted,
             "scope":"Ordinary calls to this subpath, their completions and internal calls in the pure ESM model. Function reflection and construction are outside the claim.",
             "equivalent":true,"contractsProved":self.all_proved
         }))

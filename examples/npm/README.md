@@ -119,8 +119,9 @@ call histories and completions in both directions, including exceptions.
 The JSON report records `emitted.bindings`, `emitted.equivalent` and
 `emitted.contractsProved` separately.
 
-The comparison requires a one-to-one correspondence for **all** functions,
-including private helpers. Parameters and local constants may be renamed.
+The comparison matches each output function to exactly one retained
+declaration. The package proof still checks every source function.
+Parameters and local constants may be renamed.
 The [binding proof](../../lean/PackageRenameSyntax.lean) checks every read
 against the matching declaration, including references in previously
 suspended calls. It rejects a substitution that captures a variable or
@@ -133,11 +134,33 @@ changes which parameter supplies its value.
 Here `unit`, `count` and `gross` become `t`, `o` and `s` respectively.
 Replacing `return s - 4n + 2n` with `return o - 4n + 2n` would use the
 quantity instead of the subtotal. The diagnostic points to `o` in the
-output and to `gross` in the package. An inlined or dropped function,
-a change to the argument order or a rewritten expression may leave
-this comparison unproved.
+output and to `gross` in the package. Inlining, changing the argument
+order or rewriting an expression can leave this comparison unproved.
 A failed alignment does not establish different behavior. You can still
 check the output independently with `artifact verify`.
+
+### Check an output with unused functions removed
+
+```sh
+./js-proof package verify examples/npm/guarded --subpath ./share \
+  --emitted examples/npm/emitted/per-share.mjs --json
+```
+
+The [output](emitted/per-share.mjs) contains two functions. The source
+package has three. The report lists `index.js::split` in `emitted.omitted`.
+This function is public on `.`, but the selected `./share` route never
+calls it. The claim about the output covers only `./share`. Replaying
+still checks the original proof for all three functions.
+
+The [reachability check](../../lean/PackagePruneReach.lean) starts at
+every public name of the selected route. It follows calls in arguments,
+initializers and both branches of conditionals. No function reached
+this way may be removed. Additional private helpers can remain if
+their callees remain too. The [preservation proof](../../lean/PackagePruneExec.lean)
+checks executions, exceptions and call histories for any argument
+list. This relies on the absence of top-level effects in this grammar.
+
+## Save and replay a proof
 
 `--bundle` writes proof evidence to a new directory. Replaying without
 `--source` checks the embedded snapshot only. Supplying the current
@@ -186,6 +209,9 @@ npx --yes esbuild@0.28.2 examples/npm/guarded/index.js \
   --bundle --platform=neutral --format=esm --target=es2022 > "$work/ratio.mjs"
 ./js-proof package verify examples/npm/guarded --emitted "$work/ratio.mjs"
 ```
+
+Build `per-share.mjs` using `examples/npm/guarded/src/share.mjs` as the
+entry with the same flags plus `--minify-identifiers`.
 
 Adding `--minify-identifiers` to the two JavaScript builds produces
 the `ratio-renamed.mjs` and `quote-renamed.mjs` examples. Use the same

@@ -1,5 +1,6 @@
 import PackageClient
 import PackageRenameSyntax
+import PackagePruneReach
 
 /-! Discover a candidate renaming from an emitted file. This search is not
     a certificate. The independent comparison must still check both programs,
@@ -61,11 +62,12 @@ private def entries (source : Image) (path file : String) (exports : Table) :
 -- For a disconnected component try an uncalled function first. The
 -- provisional call-site pairs compare shape even if all names changed.
 -- The reverse check also detects two distinct callees mapped to one.
-private def guess (left right : List Node) (known : Table) : Result (String × String) := do
+private def guess (left right : List Node) (known : Table) (partialOutput := false) :
+    Result (String × String) := do
   let some a := (left.find? (·.incoming == 0)).orElse (fun _ => left.head?) |
     reject "unpaired-output" "no remaining source function"
   let candidates := right.filter fun b =>
-    a.incoming == b.incoming && a.sites.length == b.sites.length &&
+    (partialOutput || a.incoming == b.incoming) && a.sites.length == b.sites.length &&
       decide (a.decl.params.length = b.decl.params.length)
   let exact := candidates.filter fun b =>
     let rows := known ++ a.sites.zip b.sites
@@ -73,19 +75,25 @@ private def guess (left right : List Node) (known : Table) : Result (String × S
       sameBody (rows.map Prod.swap) b.decl.params a.decl.params b.decl.body a.decl.body
   let choices := if exact.isEmpty then candidates else exact
   let some b := (choices.find? (·.spelling == a.spelling)).orElse (fun _ => choices.head?) |
-    reject "unpaired-function" a.decl.name
+    reject (if partialOutput then "unmatched-output" else "unpaired-function") a.decl.name
   return (a.decl.name,b.decl.name)
 
 -- Both residual inventories shrink together. An already seen source may
 -- occur again (e.g. a second public alias), but must have the same target.
 -- Only the first visit enqueues the function's static call sites.
 private def walk : Nat → List Node → List Node → Table → Table → Result Table
-  | _, [], [], [], known => .ok known.reverse
+  | _, _, [], [], known => .ok known.reverse
   | 0, _, _, _, _ => reject "pairing-limit" "call-site budget exhausted"
   | n+1, left, right, pending, known => do
     let ((x,y),rest) ← match pending with
       | row :: more => pure (row,more)
-      | [] => do pure (← guess left right known,[])
+      | [] => do
+        -- Some disconnected helpers may be absent. In that case use
+        -- an output function as the anchor, since every one must match.
+        if left.length > right.length then
+          let row ← guess right left (known.map Prod.swap) true
+          pure (row.swap,[])
+        else pure (← guess left right known,[])
     if let some prior := known.lookup x then
       if prior != y then reject "inconsistent-pairing" x
       return ← walk n left right rest known
@@ -102,8 +110,14 @@ def infer (source : Image) (subpath file output : String) : Result Table := do
   if !Linked.Reader.fileName file then reject "invalid-module" file
   let (ds,names) ← Emitted.declarations 0 (bytes output)
   let roots ← entries source subpath file names
-  let p := source.graph.program
-  if p.length != ds.length then reject "function-count" "different declaration counts"
+  let original := source.graph.program
+  if original.length < ds.length then reject "function-count" "additional output declarations"
+  -- The minimal selection avoids counting references from dropped
+  -- functions. Larger outputs may still include unreachable helpers.
+  -- PackagePrune.compare checks the actual table independently.
+  let p := if original.length == ds.length then original else
+    let needed := PackagePrune.reachable source subpath
+    if needed.length == ds.length then PackagePrune.program original needed else original
   let left := index (p.map Function.toDecl)
   let right := index (← emitted file ds)
   let budget := left.foldl (fun n d => n + d.sites.length) (roots.length + left.length)

@@ -154,17 +154,30 @@ private def declarations (image : Image) (o : Output) (d : Diagnostic)
         return named o ds d localId ("Exports " ++ first ++ " and " ++ other ++
           " both select " ++ d.message ++ " in the source but select different output functions")
       if d.code == "call-site-mismatch" then
-        return named o ds d id ("Different number of calls in " ++ d.message ++
+        let data := named o ds d id ("Different number of calls in " ++ d.message ++
           " and " ++ Linked.qualify o.file id)
+        if let some f := lookup image.graph.program d.message then
+          if let some g := ds.find? (·.name == id) then
+            -- The source and output use independent declaration offsets.
+            -- A local initializer can contain the missing call.
+            let direct := match f.body, g.body with
+              | .bind .., _ | _, .bind .. => false
+              | _, _ => true
+            return data.setObjVal! "comparison" (Json.mkObj [
+              ("source",.str f.name), ("declaration",toJson f.offset), ("useReturn",.bool direct)])
+        return data
     let reason := if d.code == "call-site-mismatch" then "Different number of calls for "
       else "Conflicting output targets for "
     return report o.file {d with message := reason ++ d.message}
   if d.code == "unpaired-output" then
     if let some f := ds.find? (fun f => Linked.qualify o.file f.name == d.message) then
       return named o ds d f.name ("Multiple source functions would map to " ++ d.message)
+  if d.code == "unmatched-output" then
+    if let some f := ds.find? (fun f => Linked.qualify o.file f.name == d.message) then
+      return named o ds d f.name ("No corresponding declaration found for " ++ d.message)
   if d.code == "function-count" then
-    return report o.file {d with message := "Expected " ++ toString image.graph.program.length ++
-      " declarations, found " ++ toString ds.length}
+    return report o.file {d with message := "The package has " ++ toString image.graph.program.length ++
+      " declarations, but the output has " ++ toString ds.length}
   if let some pos := d.offset then
     if let some f := ds.reverse.find? (·.offset ≤ pos) then
       return report o.file d (some (Linked.qualify o.file f.name))

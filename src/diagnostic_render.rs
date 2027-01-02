@@ -295,9 +295,17 @@ impl Options {
                 "A referenced name cannot be resolved",
                 "Check the declaration and import aliases in this module.",
             ),
-            "program-mismatch" | "contract-mismatch" | "unpaired-function" => (
+            "program-mismatch"
+            | "contract-mismatch"
+            | "unpaired-function"
+            | "unpaired-output"
+            | "unmatched-output"
+            | "function-count"
+            | "invalid-pruning"
+            | "call-site-mismatch"
+            | "inconsistent-pairing" => (
                 "The emitted code could not be matched to the package",
-                "Compare function bodies and imports. Inlining and tree shaking can prevent this structural check.",
+                "Check the selected exports and their callees. Inlining or removing a reachable call can prevent this comparison.",
             ),
             "input-mismatch" | "invalid-bundle" => (
                 "The proof does not match these inputs",
@@ -516,6 +524,13 @@ fn category(code: &str) -> &'static str {
                 | "not-proved"
                 | "proof-limit"
                 | "program-mismatch"
+                | "contract-mismatch"
+                | "invalid-pruning"
+                | "inconsistent-pairing"
+                | "call-site-mismatch"
+                | "function-count"
+                | "unpaired-output"
+                | "unmatched-output"
                 | "unpaired-function"
         )
     {

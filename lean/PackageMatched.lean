@@ -21,7 +21,15 @@ def route := pair.output.subpath
 def file := pair.output.file
 
 theorem binding : Compared image text pair :=
-  ⟨rfl,Bridge.bound rfl⟩
+  ⟨rfl,PackagePrune.bound rfl⟩
+
+theorem retained {id : String} (used : PackagePrune.Reached image route id) :
+    id ∈ names.map Prod.fst :=
+  PackagePrune.minimal binding.programs.prune id (PackagePrune.reachable_iff.mpr used)
+
+theorem omitted {id : String} (missing : id ∉ names.map Prod.fst) :
+    ¬PackagePrune.Reached image route id :=
+  fun used => missing (retained used)
 
 theorem original {a : API} (member : a ∈ image.api) (path : a.subpath = route) :
     ∃ b, Bridge.Match image code route file names a b :=
@@ -52,6 +60,8 @@ theorem internal (pass : evidence.passed = true) {id : String} {f : JsProof.Func
 end CheckedEmission
 
 #print axioms CheckedEmission.binding
+#print axioms CheckedEmission.retained
+#print axioms CheckedEmission.omitted
 #print axioms CheckedEmission.original
 #print axioms CheckedEmission.emitted
 #print axioms CheckedEmission.nonempty
