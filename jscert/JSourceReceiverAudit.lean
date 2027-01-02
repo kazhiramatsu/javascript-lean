@@ -1,0 +1,36 @@
+import JSourceReceiverAgreement
+
+#print axioms JsProof.JSCert.Source.Receiver.binding
+#print axioms JsProof.JSCert.Source.Receiver.root
+#print axioms JsProof.JSCert.Source.Receiver.live
+#print axioms JsProof.JSCert.Source.Receiver.slots
+#print axioms JsProof.JSCert.Source.Receiver.target
+#print axioms JsProof.JSCert.Source.Receiver.read
+#print axioms JsProof.JSCert.Source.Receiver.child
+#print axioms JsProof.JSCert.Source.Receiver.identity
+#print axioms JsProof.JSCert.Source.Receiver.no_getter
+#print axioms JsProof.JSCert.Source.Receiver.Jump.clean
+#print axioms JsProof.JSCert.Source.Receiver.Jump.abort
+#print axioms JsProof.JSCert.Source.Receiver.Jump.selected
+#print axioms JsProof.JSCert.Source.Receiver.Jump.resume
+#print axioms JsProof.JSCert.Source.Receiver.children
+#print axioms JsProof.JSCert.Source.Receiver.deref
+#print axioms JsProof.JSCert.Source.Receiver.forward
+#print axioms JsProof.JSCert.Source.Receiver.fetch
+#print axioms JsProof.JSCert.Source.Receiver.statement
+#print axioms JsProof.JSCert.Source.Receiver.with_tail
+#print axioms JsProof.JSCert.Source.Receiver.Jump.last
+#print axioms JsProof.JSCert.Source.Receiver.Jump.exit
+#print axioms JsProof.JSCert.Source.Receiver.Jump.reply
+#print axioms JsProof.JSCert.Source.Receiver.Jump.statement
+#print axioms JsProof.JSCert.Source.Receiver.normal
+#print axioms JsProof.JSCert.Source.Receiver.finish
+#print axioms JsProof.JSCert.Source.Receiver.lift
+#print axioms JsProof.JSCert.Source.Receiver.getter
+#print axioms JsProof.JSCert.Source.Receiver.type_error
+#print axioms JsProof.JSCert.Source.Receiver.denied
+#print axioms JsProof.JSCert.Source.Receiver.ready
+#print axioms JsProof.JSCert.Source.Receiver.admissible
+#print axioms JsProof.JSCert.Source.Receiver.iff
+#print axioms JsProof.JSCert.Source.Receiver.agreement
+#print axioms JsProof.JSCert.Source.Receiver.common

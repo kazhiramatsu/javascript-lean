@@ -20,7 +20,8 @@ parent[key] === parent;
 The example illustrates the heap and the two reads. The theorem starts
 at the internal `spec_object_get` judgment. It builds a typed heap by
 allocating the holder, installing a descriptor and allocating the child.
-It does not parse the example or prove a general implementation of
+[Receiver expressions](source-receiver.md) continue through a member read
+as a statement. Neither result parses this example or gives a general implementation of
 `Object.create` or `Object.defineProperty`.
 
 ## Composition rule

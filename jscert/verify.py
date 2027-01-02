@@ -152,6 +152,8 @@ import source_reject
 source_reject.check(audit)
 import source_getter
 source_getter.check(audit)
+import source_receiver
+source_receiver.check(audit)
 import source_put
 source_put.check(audit)
 import source_add

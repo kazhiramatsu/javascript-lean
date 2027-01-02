@@ -95,6 +95,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   concrete outcomes agree with the Test262 object model for any valid
   UTF-16 key. They cover a missing getter, a fresh native error and the
   receiver returned by `Object.prototype.valueOf`.
+* [Receiver expressions](source-receiver.md) lift those results through
+  reference creation, `GetValue` and an expression statement in both
+  modes. The general rule permits effects in the target or getter,
+  including more than one possible completion.
 
 ## JavaScript programs and Test262
 
