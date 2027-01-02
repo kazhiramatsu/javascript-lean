@@ -191,12 +191,17 @@ impl<'a> Reader<'a> {
         Some(bindings)
     }
 
-    fn body(&mut self, arrow: bool) -> Option<Range<usize>> {
+    fn body(&mut self, arrow: bool, direct_only: bool) -> Option<Range<usize>> {
         let mut bindings = self.parameters(arrow)?;
         if !self.eat("{") {
             return if arrow { self.result() } else { None };
         }
         while self.eat("const") {
+            // A throwing completion does not say whether this initializer
+            // finished. Only a direct return has an unambiguous throw site.
+            if direct_only {
+                return None;
+            }
             bindings.insert(self.name()?).then_some(())?;
             self.need("=")?;
             self.value(128)?;
@@ -213,7 +218,7 @@ impl<'a> Reader<'a> {
 
 /// The first binding starts at export or its declaration keyword. Each
 /// subsequent binding of the same var/const starts at its local name.
-fn package(source: &str, offset: usize, name: &str) -> Option<Range<usize>> {
+fn package(source: &str, offset: usize, name: &str, threw: bool) -> Option<Range<usize>> {
     source.is_ascii().then_some(())?;
     let mut reader = Reader {
         source,
@@ -241,7 +246,7 @@ fn package(source: &str, offset: usize, name: &str) -> Option<Range<usize>> {
             if arrow {
                 reader.need("=")?;
             }
-            let span = reader.body(arrow)?;
+            let span = reader.body(arrow, threw && start == offset)?;
             let more = arrow && reader.eat(",");
             if arrow && !more {
                 reader.need(";")?;
@@ -479,10 +484,20 @@ fn values(source: &str, offset: usize, name: &str) -> Option<Range<usize>> {
 }
 
 pub(super) fn expression(source: &str, offset: usize, name: &str) -> Option<Range<usize>> {
+    completion(source, offset, name, false)
+}
+
+pub(super) fn completion(
+    source: &str,
+    offset: usize,
+    name: &str,
+    threw: bool,
+) -> Option<Range<usize>> {
     if offset >= source.len() || !source.is_char_boundary(offset) {
         return None;
     }
-    package(source, offset, name).or_else(|| values(source, offset, name))
+    // The values grammar always requires a direct return.
+    package(source, offset, name, threw).or_else(|| values(source, offset, name))
 }
 
 #[cfg(test)]

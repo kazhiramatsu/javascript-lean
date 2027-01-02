@@ -2,13 +2,14 @@
 const vscode = require("vscode");
 const { execFile } = require("node:child_process");
 const path = require("node:path");
-const { plan, routes, compare, allowed, current } = require("./inputs.cjs");
+const { parsePlan, parseResult, plan, routes, compare, allowed, current } = require("./inputs.cjs");
 
 const name = "javascript-lean";
 const { workspace, window, commands, languages, Uri, DiagnosticSeverity } = vscode;
 
 function range(request, mark) {
   if (!mark || !allowed(request, mark.file)) return;
+  if (request.parseOnly && (mark.origin !== "source" || mark.module !== path.basename(request.active))) return;
   const numbers = [mark.line, mark.column, mark.endLine, mark.endColumn];
   if (!numbers.every(x => Number.isSafeInteger(x) && x > 0)) return;
   if (mark.endLine < mark.line ||
@@ -34,11 +35,19 @@ function publish(collection, request, issues) {
       unlocated.push(describe(item));
       continue;
     }
-    const severity = item.kind === "counterexample" || item.kind === "input"
+    const severity = !request.parseOnly && (item.kind === "counterexample" || item.kind === "input")
       ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning;
     const d = new vscode.Diagnostic(at.range, describe(item), severity);
     d.source = name;
     d.code = item.code;
+    if (request.parseOnly) {
+      const doc = workspace.textDocuments.find(doc => doc.uri.toString() === at.uri.toString());
+      if (item.code === "flow-syntax" && doc?.getText(at.range) === "import") {
+        d.message += "\nThis command reads one file. For named imports, run js-proof flow parse with --with for each sibling module.";
+      }
+      add(at, d);
+      continue;
+    }
     const other = range(request, item.related);
     if (other) {
       const label = item.primary.origin === "emitted" ? "Corresponding code in the package"
@@ -65,14 +74,14 @@ function publish(collection, request, issues) {
   if (unlocated.length) void window.showWarningMessage(unlocated.join("\n"));
 }
 
-function run(executable, args, signal) {
+function run(executable, request, signal) {
   return new Promise((resolve, reject) => {
     const options = {
       encoding: "utf8", windowsHide: true, maxBuffer: 16 * 1024 * 1024,
       timeout: 600000, signal, shell: false,
       env: { ...process.env, LEAN_NUM_THREADS: "1", RUST_TEST_THREADS: "1" }
     };
-    execFile(executable, args, options, (error, text) => {
+    execFile(executable, [...request.args, "--json"], options, (error, text) => {
       const code = error ? error.code : 0;
       if (code === "ENOENT") {
         reject(Error("Set javascript-lean.executable to the absolute path of js-proof."));
@@ -80,11 +89,12 @@ function run(executable, args, signal) {
       }
       try {
         const result = JSON.parse(text);
-        if (![0, 1, 2].includes(code) || (code === 0 && result.ok !== true) ||
-            (code !== 0 && !result.diagnostics?.length)) throw Error();
+        const valid = request.parseOnly ? parseResult(code, result)
+          : (code === 0 && result.ok === true) || ([1, 2].includes(code) && result.diagnostics?.length);
+        if (!valid) throw Error();
         resolve({ code, result });
       } catch {
-        reject(Error("Could not read a verification result. Check the js-proof version and the Lean toolchain."));
+        reject(Error("Could not read the js-proof result. Check the js-proof version and the Lean toolchain."));
       }
     });
   });
@@ -138,7 +148,8 @@ function activate(context) {
     clear();
     const id = epoch;
     try {
-      let request = await plan(uri.fsPath, folder.uri.fsPath, mode !== "file");
+      let request = mode === "parse" ? parsePlan(uri.fsPath, folder.uri.fsPath)
+        : await plan(uri.fsPath, folder.uri.fsPath, mode !== "file");
       if (epoch !== id) return;
       if (mode === "compare") {
         request = await selectOutput(request, folder.uri, output);
@@ -149,7 +160,8 @@ function activate(context) {
         throw Error("Use an absolute path for javascript-lean.executable.");
       }
       if (dirty(request)) {
-        void window.showWarningMessage("Save the files and their contracts before checking.");
+        void window.showWarningMessage(request.parseOnly ? "Save the JavaScript file before parsing."
+          : "Save the files and their contracts before checking.");
         return;
       }
       const cancel = new AbortController();
@@ -165,28 +177,35 @@ function activate(context) {
       watch(request.root, request.manifest ? "**/*" : "*");
       if (request.emitted) watch(path.dirname(request.emitted), "*");
       const response = await window.withProgress({
-        title: "Checking JavaScript contracts",
+        title: request.parseOnly ? "Parsing one JavaScript module with Flow" : "Checking JavaScript contracts",
         location: vscode.ProgressLocation.Notification, cancellable: true
       }, async (_, token) => {
         const cancelRun = token.onCancellationRequested(() => { if (id === epoch) clear(); });
         try {
-          return await run(executable, [...request.args, "--json"], cancel.signal);
+          return await run(executable, request, cancel.signal);
         } finally {
           cancelRun.dispose();
         }
       });
       if (epoch !== id) return;
-      // Input errors can precede receipt generation. Every proof and
-      // counterexample must identify the current source and contract bytes.
+      // An input or tool failure can precede receipt generation. Parsed
+      // and rejected modules must both identify the exact source bytes.
       const { code, result } = response;
-      const matches = (code === 2 && !result.inputs?.length) || await current(request, result);
+      const early = request.parseOnly ? result.status === "unknown" && !result.sources
+        : code === 2 && !result.inputs?.length;
+      const matches = early || await current(request, result);
       if (epoch !== id) return;
       if (!matches || dirty(request)) {
         clear();
         void window.showWarningMessage("The inputs changed. Save and check again.");
         return;
       }
-      if (code === 0) {
+      if (request.parseOnly && result.status === "unknown") {
+        void window.showWarningMessage("Flow could not finish parsing this file.\n" +
+          result.diagnostics.map(describe).join("\n"));
+      } else if (request.parseOnly && code === 0) {
+        void window.showInformationMessage("Flow parsed this strict module. No JavaScript behavior was proved.");
+      } else if (code === 0) {
         void window.showInformationMessage(request.emitted
           ? "JavaScript contracts proved. The emitted module matches " + request.subpath + "."
           : "JavaScript contracts proved.");
@@ -206,6 +225,7 @@ function activate(context) {
     workspace.onDidChangeTextDocument(event => {
       if (event.contentChanges.length) changed(event.document.uri);
     }),
+    commands.registerCommand(name + ".parse", () => check("parse")),
     commands.registerCommand(name + ".verify", () => check("file")),
     commands.registerCommand(name + ".verifyPackage", () => check("package")),
     commands.registerCommand(name + ".compare", output => check("compare", output)),

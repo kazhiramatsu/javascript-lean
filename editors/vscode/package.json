@@ -2,8 +2,8 @@
   "name": "javascript-lean",
   "displayName": "JavaScript Lean",
   "publisher": "kazhiramatsu",
-  "version": "0.3.0",
-  "description": "Check JavaScript contracts with js-proof and underline counterexamples at their source.",
+  "version": "0.3.1",
+  "description": "Parse a JavaScript module with Flow or check contracts with js-proof and underline counterexamples.",
   "repository": {
     "type": "git",
     "url": "https://github.com/kazhiramatsu/javascript-lean.git",
@@ -26,6 +26,11 @@
   },
   "contributes": {
     "commands": [
+      {
+        "command": "javascript-lean.parse",
+        "title": "Parse This JavaScript File (Flow)",
+        "category": "JavaScript Lean"
+      },
       {
         "command": "javascript-lean.verify",
         "title": "Check This JavaScript File",

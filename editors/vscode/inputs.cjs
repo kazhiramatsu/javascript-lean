@@ -62,6 +62,31 @@ async function linkedPlan(active, spec, choices, schema) {
     relevant: file => watched.has(file) };
 }
 
+// Flow's single-file reader has no contract, proof or import discovery.
+function parsePlan(active, folder) {
+  if (!path.isAbsolute(active) || !under(folder, active) || !/\.m?js$/.test(active)) {
+    throw Error("Open a saved .js or .mjs file in this workspace folder.");
+  }
+  return { root: path.dirname(active), active, parseOnly: true,
+    args: ["flow", "parse", active], relevant: file => file === active };
+}
+
+// The reader has its own receipt and never returns a counterexample.
+function parseResult(code, result) {
+  if (result?.schema !== "js-lean.flow-parse/1" || result.profile !== "flow-reader-v1" ||
+      result.command !== "parse" || result.mode !== "strict-module" || result.goal !== null ||
+      result.executedTrustedProof !== false || result.behaviorProved !== false ||
+      result.prefixSafetyProved !== false || result.terminationProved !== false) return false;
+  if (code === 0) {
+    return result.status === "parsed" && result.ok === true && !result.diagnostics?.length &&
+      result.coverage?.modules === 1 && Number.isSafeInteger(result.coverage.functions) &&
+      result.coverage.functions > 0;
+  }
+  return code === 2 && result.ok === false && ["rejected", "unknown"].includes(result.status) &&
+    Array.isArray(result.diagnostics) && result.diagnostics.length > 0 &&
+    result.diagnostics.every(d => typeof d?.message === "string" && d.kind !== "counterexample");
+}
+
 // Only choose verifier profiles that treat the submitted files as data.
 async function plan(active, folder, asPackage) {
   if (asPackage) {
@@ -168,6 +193,14 @@ async function matches(file, receipt) {
 // to a different module can invalidate the result for an unchanged caller.
 async function current(plan, report) {
   if (report.inputOrigin && report.inputOrigin !== "current") return false;
+  if (plan.parseOnly) {
+    if (report.module !== path.basename(plan.active) ||
+        !Array.isArray(report.sources) || report.sources.length !== 1) return false;
+    const [source] = report.sources;
+    return source?.module === report.module && matches(plan.active, {
+      bytes: source.sourceBytes, sha256: source.sourceSha256
+    });
+  }
   if (plan.manifest && !(await matches(plan.manifest, report.manifest))) return false;
   if (plan.emitted &&
       (!report.emitted?.equivalent || report.emitted.module !== path.basename(plan.emitted) ||
@@ -190,4 +223,4 @@ async function current(plan, report) {
   return true;
 }
 
-module.exports = { plan, routes, compare, allowed, current };
+module.exports = { parsePlan, parseResult, plan, routes, compare, allowed, current };

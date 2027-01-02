@@ -1,5 +1,34 @@
 # JavaScript Lean for VS Code
 
+Install the VSIX from the GitHub Actions editor job with **Extensions → Install
+from VSIX**. Install the toolchain named by the repository's `lean-toolchain`.
+Set `javascript-lean.executable` in user settings to the absolute path of
+the repository's `js-proof` launcher or its built executable. By default
+the extension looks for `js-proof` on PATH. Messages use English in every
+locale. Commands require a trusted local workspace and run only when you
+choose them. Save the inputs before running a command.
+
+## Parse one file without a contract
+
+Open a saved `.js` or `.mjs` file and choose **JavaScript Lean: Parse This
+JavaScript File (Flow)** from the Command Palette. This runs
+`js-proof flow parse FILE --json` on that file alone. It ignores adjacent
+contracts and never loads a user proof. Success means the strict Flow
+module reader accepted the file. It proves no behavior.
+
+For example, try `export function id(x) { const y; return x; }`. The
+warning at the semicolon after `y` explains the missing initializer.
+Some valid JavaScript also falls outside the supported grammar. If the
+reader supplies no position, the extension shows a notification without
+an underline. Editing the file clears its diagnostics.
+
+The editor command does not follow imports. To resolve supported named
+imports, run [the CLI](https://github.com/kazhiramatsu/javascript-lean/tree/main/examples/flow#find-an-input-error)
+with each sibling listed explicitly, for example
+`js-proof flow parse entry.mjs --with math.mjs`.
+
+## Check contracts
+
 Run `JavaScript Lean: Check This JavaScript File` on a saved `.js` or `.mjs`
 file. For a small ESM package use `JavaScript Lean: Check This Package` in a file
 under its `package.json`. Hover over the underline to read the failing input
@@ -9,12 +38,6 @@ each caller, starting at the entry function. Calls that already returned
 are left out. A counterexample has error severity. Inconclusive
 proofs and unsupported syntax have warning severity. The contract receives
 an informational reference.
-
-Install the VSIX from the GitHub Actions editor job with **Extensions → Install
-from VSIX**. Install the toolchain named by the repository's `lean-toolchain`.
-Set `javascript-lean.executable` in user settings to the absolute path of
-the repository's `js-proof` launcher or its built executable. By default
-the extension looks for `js-proof` on PATH. Messages use English in every locale. Verification requires a trusted local workspace.
 
 For a file such as `calls.mjs`, keep one adjacent contract.
 

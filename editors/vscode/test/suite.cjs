@@ -102,6 +102,44 @@ async function run() {
   assert.deepEqual(results(different.uri), []);
   assert.deepEqual(results(input.uri), []);
   console.log("Checked emitted identifier and original binding", warning.range, original.location.range);
+
+  const parse = () => commands.executeCommand("javascript-lean.parse");
+  const identity = await open("identity.mjs");
+  await window.showTextDocument(identity);
+  assert.equal(await parse(), 0, "A saved Flow module needs no contract or proof");
+  assert.deepEqual(results(identity.uri), []);
+  const broken = await open("broken.js");
+  await window.showTextDocument(broken);
+  assert.deepEqual(results(broken.uri), [], "Opening a module does not trigger a check");
+  assert.equal(await parse(), 2);
+  const errors = results(broken.uri);
+  assert.equal(errors.length, 1);
+  const [syntax] = errors;
+  assert.equal(syntax.code, "flow-syntax");
+  assert.equal(syntax.severity, DiagnosticSeverity.Warning);
+  assert.match(syntax.message, /Flow could not parse this JavaScript/);
+  assert.match(syntax.message, /const needs an initializer/);
+  assert.equal(syntax.range.start.line, 2);
+  assert.equal(syntax.range.start.character, broken.lineAt(2).text.indexOf(";"));
+  assert.equal(broken.getText(syntax.range), ";");
+  const fix = new vscode.WorkspaceEdit();
+  fix.insert(broken.uri, syntax.range.start, " = x");
+  assert.equal(await workspace.applyEdit(fix), true);
+  assert.deepEqual(results(broken.uri), []);
+  assert.equal(await parse(), undefined, "A dirty file must not be parsed from stale disk contents");
+
+  // An adjacent .spec.json and an imported sibling do not change the command.
+  const importing = await open("linked/entry.mjs");
+  await window.showTextDocument(importing);
+  assert.equal(await parse(), 2);
+  const [single] = results(importing.uri);
+  assert.equal(single.severity, DiagnosticSeverity.Warning);
+  assert.equal(importing.getText(single.range), "import");
+  assert.match(single.message, /--with/);
+  assert.deepEqual(results(callback.uri), []);
+  await commands.executeCommand("javascript-lean.clear");
+  assert.deepEqual(results(importing.uri), []);
+  console.log("Checked the single-module Flow reader and UTF-16 warning range", syntax.range);
 }
 
 module.exports = { run };

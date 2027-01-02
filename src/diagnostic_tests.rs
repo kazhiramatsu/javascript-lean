@@ -85,6 +85,46 @@ fn package_ambiguous_site_falls_back_to_a_declaration() {
 }
 
 #[test]
+fn package_throw_with_local_bindings_does_not_blame_the_return() {
+    let src = "export function f(x){const one=1n;const q=one/x;return q+1n;}";
+    let file = ("test.mjs".into(), src.into(), "{}".into());
+    let mut claim = json!({
+        "name":"f","offset":0,"verdict":"refuted",
+        "witness":{"args":["0n"],"completion":{"throw":"RangeError"}}
+    });
+    let thrown = super::single_claim::witness(&claim, &file).unwrap();
+    assert_eq!(thrown["returnedExpression"], false);
+    assert_eq!(thrown["primary"]["offset"], src.find("f(").unwrap());
+    assert_eq!(thrown["actual"]["throw"], "RangeError");
+
+    // A normal completion establishes that the return expression ran.
+    claim["witness"] = json!({"args":["1n"],"completion":{"return":"2n"}});
+    let returned = super::single_claim::witness(&claim, &file).unwrap();
+    assert_eq!(returned["returnedExpression"], true);
+    assert_eq!(returned["primary"]["offset"], src.find("q+1n").unwrap());
+}
+
+#[test]
+fn package_only_the_throwing_declaration_needs_a_direct_return() {
+    let src = "export const f=x=>{const q=1n/x;return q;}, g=x=>1n/x;";
+    let files = vec![("a.mjs".into(), src.into(), "{}".into())];
+    let mut data = json!({
+        "declarations":[{"name":"a.mjs::f","offset":0},
+                        {"name":"a.mjs::g","offset":src.find("g=").unwrap()}],
+        "claims":[
+            {"name":"a.mjs::f","verdict":"refuted","sample":["0n"],"actual":{"throw":"RangeError"}},
+            {"name":"a.mjs::g","verdict":"refuted","sample":["0n"],"actual":{"throw":"RangeError"}}
+        ]
+    });
+    graph(&mut data, &files, &json!(null), &json!({}));
+    let issues = &data["diagnostics"];
+    assert_eq!(issues[0]["returnedExpression"], false);
+    assert_eq!(issues[0]["primary"]["offset"], src.find("f=").unwrap());
+    assert_eq!(issues[1]["returnedExpression"], true);
+    assert_eq!(issues[1]["primary"]["offset"], src.rfind("1n/x").unwrap());
+}
+
+#[test]
 fn package_flow_output_respects_the_scope_and_source_names() -> Result<()> {
     let mut args = [
         "flow",

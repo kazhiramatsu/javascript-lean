@@ -153,6 +153,25 @@ try {
   assert.ok(big.stderr.includes("expected  return 0n"));
   assert.ok(big.stderr.includes("received  throw RangeError"));
   assert.ok(big.stderr.includes("examples/guarded.mjs:10:10"));
+
+  // The division throws at zero before the return statement is reached.
+  const bindingSource = join(temp, "binding.mjs");
+  const bindingSpec = join(temp, "binding.contract.json");
+  writeFileSync(bindingSource, "export function f(x){const quotient = 1n / x; return 42n;}\n");
+  writeFileSync(bindingSpec, JSON.stringify({
+    ...rule, module: "binding.mjs",
+    functions: [{name: "f", args: {x: "bigint"}, pre: true, post: {return: "42n"}}],
+  }));
+  const bindingResult = run(["artifact", "verify", bindingSource, bindingSpec, "--json"], 1);
+  const [binding] = JSON.parse(bindingResult.stdout).diagnostics;
+  assert.equal(binding.code, "postcondition");
+  assert.deepEqual(binding.inputs, ["0n"]);
+  assert.deepEqual(binding.actual, {throw: "RangeError"});
+  assert.equal(binding.returnedExpression, false);
+  assert.equal(binding.label, "function with the failing result");
+  assert.equal(range(bindingSource, binding.primary), "f");
+  assert.deepEqual(JSON.parse(range(bindingSpec, binding.related)), {return: "42n"});
+
   const values = run(["values", "verify", "examples/values.mjs", "--spec", "examples/values.spec.json", "--human"], 1);
   console.log(values.stderr);
   for (const message of ['truthFallback("")', 'expected  return ""', 'received  return "missing"', 'signed(-0)', 'expected  return -0', 'received  return 0']) {

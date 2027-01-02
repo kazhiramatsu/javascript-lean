@@ -188,16 +188,16 @@ fn violation(report: &Value, files: &[File], site: &Value) -> Option<Value> {
 
 fn bad_result(file: &File, decl: &Value, claim: &Value, expected: &Value) -> Option<Value> {
     let id = decl.get("name")?.as_str()?;
+    let actual = claim
+        .get("actual")
+        .unwrap_or(&claim["witness"]["completion"]);
     let result = offset(decl)
-        .and_then(|at| returned::expression(&file.1, at, local(id)))
+        .and_then(|at| returned::completion(&file.1, at, local(id), actual.get("throw").is_some()))
         .and_then(|r| span::range(&file.0, "source", &file.1, r.start, r.end));
     let precise = result.is_some();
     let primary = result.or_else(|| declaration(file, decl));
     let post = span::contract(&file.0, &file.2, local(id), false);
     let args = claim.get("sample").unwrap_or(&claim["witness"]["args"]);
-    let actual = claim
-        .get("actual")
-        .unwrap_or(&claim["witness"]["completion"]);
     Some(json!({
         "kind":"counterexample","code":"postcondition","returnedExpression":precise,"function":id,"primary":primary,"related":post,
         "inputs":args,"actual":actual,"expected":expected,"post":decl["post"]

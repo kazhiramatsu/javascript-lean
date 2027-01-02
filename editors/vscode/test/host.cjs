@@ -1,9 +1,52 @@
 "use strict";
 const assert = require("node:assert/strict");
+const { createHash } = require("node:crypto");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const { runTests } = require("@vscode/test-electron");
+const { parsePlan, parseResult, allowed, current } = require("../inputs.cjs");
+
+async function prepareReader(folder) {
+  const file = path.join(folder, "broken.js");
+  const text = "// 日本語\r\nexport function id(x) {\r\n  /*😀*/ const y;\r\n  return x;\r\n}";
+  await fs.writeFile(file, text);
+  await fs.copyFile("examples/flow/identity.mjs", path.join(folder, "identity.mjs"));
+  const request = parsePlan(file, folder);
+  assert.deepEqual(request.args, ["flow", "parse", file]);
+  assert.equal(allowed(request, file), true);
+  assert.equal(allowed(request, file + ".contract.json"), false);
+  assert.equal(request.relevant(path.join(folder, "identity.mjs")), false);
+  assert.throws(() => parsePlan(path.join(folder, "proof.lean"), folder));
+  assert.throws(() => parsePlan(path.join(folder, "..", "outside.js"), folder));
+
+  const source = { module: "broken.js", sourceBytes: Buffer.byteLength(text),
+    sourceSha256: createHash("sha256").update(text).digest("hex") };
+  const rejected = {
+    schema: "js-lean.flow-parse/1", profile: "flow-reader-v1", command: "parse",
+    mode: "strict-module", module: source.module, sources: [source], goal: null,
+    executedTrustedProof: false, behaviorProved: false, prefixSafetyProved: false,
+    terminationProved: false, status: "rejected", ok: false,
+    diagnostics: [{ kind: "unsupported", code: "flow-syntax", message: "Flow could not parse this JavaScript" }]
+  };
+  assert.equal(parseResult(2, rejected), true);
+  assert.equal(parseResult(2, { ...rejected, status: "unknown", sources: undefined }), true);
+  assert.equal(parseResult(1, rejected), false);
+  assert.equal(parseResult(2, { ...rejected, executedTrustedProof: true }), false);
+  const accepted = { ...rejected, ok: true, status: "parsed", diagnostics: [],
+    coverage: { modules: 1, functions: 1 } };
+  assert.equal(parseResult(0, accepted), true);
+  assert.equal(parseResult(0, { ...accepted, status: "proved" }), false);
+  assert.equal(parseResult(0, { ...accepted, behaviorProved: true }), false);
+  assert.equal(parseResult(0, { ...accepted, coverage: { modules: 2, functions: 1 } }), false);
+  assert.equal(await current(request, rejected), true);
+  assert.equal(await current(request, { ...rejected, sources: [] }), false);
+  assert.equal(await current(request, { ...rejected, sources: [source, source] }), false);
+  // A same-length edit must invalidate even a failed parse.
+  await fs.writeFile(file, text.replace("const y", "const z"));
+  assert.equal(await current(request, rejected), false);
+  await fs.writeFile(file, text);
+}
 
 async function main() {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "js-proof-vscode-"));
@@ -12,6 +55,7 @@ async function main() {
     const binary = path.resolve("target/debug/js-proof");
     await fs.access(binary);
     await fs.cp("examples/npm/failing", folder, { recursive: true });
+    await prepareReader(folder);
     await fs.cp("examples/npm/guarded", path.join(folder, "guarded"), { recursive: true });
     await fs.cp("examples/esm/contracts", path.join(folder, "linked"), { recursive: true });
     await fs.cp("examples/npm/quote", path.join(folder, "quote"), { recursive: true });
