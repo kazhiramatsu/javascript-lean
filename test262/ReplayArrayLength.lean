@@ -1,4 +1,6 @@
 import ReplayBasis
+import JModelArrayLengthCalls
+import JModelArrayLengthOrder
 import JModelCallbackThis
 import JModelCallbackPrepare
 import JModelCallbackEffects

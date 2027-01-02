@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayLengthRestore
 import Test262ArrayLengthRestore
 
 set_option Elab.async false

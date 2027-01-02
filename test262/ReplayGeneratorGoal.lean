@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelGeneratorGoalFile
 import Test262GeneratorGoal
 
 set_option backward.match.sparseCases false

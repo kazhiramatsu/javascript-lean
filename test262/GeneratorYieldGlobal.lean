@@ -15,6 +15,13 @@ theorem evaluated : GeneratorAwait.sloppy proposal.2 = true := by kernel_rfl
 theorem proved : GeneratorAwait.Pass  false (script false raw) :=
   GeneratorAwait.passSloppy bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : Accepted JsProof.Flow.Linear.machine LiteralMethod.initial
+      GeneratorAwait.lexAll GeneratorAwait.parse false (script false raw)
+      (AwaitBinding.Completed false) :=
+  AwaitBinding.file.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

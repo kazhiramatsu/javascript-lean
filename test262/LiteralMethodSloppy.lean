@@ -14,6 +14,13 @@ theorem evaluated : LiteralMethod.succeeds false proposal.2 = true := by kernel_
 theorem proved : LiteralMethod.Pass false (script false raw) :=
   LiteralMethod.pass_sloppy bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : Accepted JsProof.Flow.Linear.machine LiteralMethod.initial
+      LiteralMethod.lex LiteralMethod.parse false (script false raw)
+      (fun p => ∃ r t, AsyncMachine.Ends (LiteralPlan.program false p) LiteralMethod.initial r t) :=
+  LiteralPlan.file.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

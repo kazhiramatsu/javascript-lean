@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayConfigGuard
 import Test262ArrayConfigGuard
 
 set_option Elab.async false

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelEnumerationFile
 import Test262EnumerateTraps
 import Test262EnumerateProxy
 import Test262Enumerate

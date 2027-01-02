@@ -15,6 +15,11 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, Enumerate.Pass strict (script strict raw) :=
   Enumerate.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, Enumeration.Script strict (script strict raw) :=
+  fun strict => Enumeration.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

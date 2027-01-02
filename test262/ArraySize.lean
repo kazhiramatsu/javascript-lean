@@ -14,6 +14,13 @@ theorem evaluated : ArraySize.verify false proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArraySize.Pass false strict (script strict raw) :=
   ArraySize.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    Accepted sys s ArraySize.lexAll ArraySize.parse strict (script strict raw) (LengthCalls.Seen false) :=
+  fun strict _ _ _ sys s =>
+    (LengthCalls.file (sys := sys) (world := s)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

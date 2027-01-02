@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelGeneratorAwaitFile
 import Test262GeneratorAwait
 
 set_option backward.match.sparseCases false

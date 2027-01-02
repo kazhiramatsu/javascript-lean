@@ -15,6 +15,13 @@ theorem evaluated : GeneratorGoal.check false proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, GeneratorGoal.Pass false strict (script strict raw) :=
   GeneratorGoal.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, Accepted JsProof.Flow.Linear.machine ErrorFamily.initial
+      GeneratorGoal.lexAll GeneratorGoal.parse strict (script strict raw)
+      (DynamicGoal.Completed false) :=
+  fun strict => DynamicGoal.file.mpr (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

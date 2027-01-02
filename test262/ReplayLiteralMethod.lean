@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelLiteralMethodFile
 import Test262LiteralMethod
 
 set_option Elab.async false
