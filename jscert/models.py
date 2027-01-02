@@ -365,7 +365,64 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelLiteralTriple",
          "JModelLiteralSpecial",
          "JModelLiteralPromise",
-         "JModelLiteralMethodFile")
+         "JModelLiteralMethodFile",
+         "JModelArrayIndexVM",
+         "JModelArrayIndexLayout",
+         "JModelArrayIndexProperties",
+         "JModelArrayIndexObserve",
+         "JModelArrayIndexSetter",
+         "JModelArrayIndexRestore",
+         "JModelArrayIndexProbe",
+         "JModelArrayLockVM",
+         "JModelArrayLockReport",
+         "JModelArrayLockVisit",
+         "JModelArrayLockFile",
+         "JModelArrayShortenMove",
+         "JModelArrayShortenSchedule",
+         "JModelArrayShortenFile",
+         "JModelArrayOfVM",
+         "JModelArrayOfPrefix",
+         "JModelArrayOfConstruct",
+         "JModelArrayOfMethods",
+         "JModelArrayOfObserve",
+         "JModelArrayOfRun",
+         "JModelArrayOfFile",
+         "JModelModuleGoalRead",
+         "JModelModuleReuseRead",
+         "JModelModuleReuseIssue",
+         "JModelModuleReuseObserve",
+         "JModelModuleReuse",
+         "JModelModulePlanned",
+         "JModelModuleOnceRead",
+         "JModelModuleOnceCache",
+         "JModelModuleOnceTurns",
+         "JModelModuleOnceReactions",
+         "JModelModuleOnceDone",
+         "JModelModuleOnce",
+         "JModelModuleMetaJobs",
+         "JModelModuleMeta",
+         "JModelModuleInvokeRead",
+         "JModelModuleInvokeCall",
+         "JModelModuleInvoke",
+         "JModelModuleThisRequest",
+         "JModelModuleThis",
+         "JModelModuleDeferredThen",
+         "JModelModuleDeferredLeaf",
+         "JModelModuleDeferredReject",
+         "JModelAsyncChain",
+         "JModelAsyncDrain",
+         "JModelAsyncSuperEnter",
+         "JModelAsyncSuperFile",
+         "JModelAsyncMixPlan",
+         "JModelAsyncMixFile",
+         "JModelAsyncPrivateInvoke",
+         "JModelAsyncPrivateEntry",
+         "JModelAsyncPrivateQueue",
+         "JModelAsyncPrivateFile",
+         "JModelAsyncBrandLaunch",
+         "JModelAsyncBrandOrders",
+         "JModelAsyncBrandTrace",
+         "JModelAsyncBrandFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1030,6 +1087,90 @@ def mapped(r):
         return "literal-method", NAMESPACE + "LiteralPlan.file", (
             "method installation, frame entry and optional suspension, property and receiver effects, empty async settlement, ordered probes and Script completion"), (
             "registered literal and static block programs on the initial realm with shorthand, detached and yield references restricted to sloppy mode")
+    if r.judgment == "ArrayHiddenIndex.Pass":
+        return "array-indices", NAMESPACE + "IndexLayout.hidden_file", (
+            "bag installation and own-flag query, live for-in keys and conditional exclusion of the installed accessor"), (
+            "registered singleton bag, query name may differ from the installed index")
+    if r.judgment == "ArrayPrototypeIndex.Pass":
+        return "array-indices", NAMESPACE + "IndexLayout.prototype_file", (
+            "two indexed installations, isolated own undefined and prototype value reads, prototype cleanup"), (
+            "registered data descriptors and same-key reads on separate arrays")
+    if r.judgment == "ArrayWritableProbe.Pass":
+        return "array-indices", NAMESPACE + "IndexSetter.file", (
+            "setter dispatch, distinct backing store, trial readback, exact heap restoration and two deletion outcomes"), (
+            "registered receiver and prototype accessors, fresh or writable backing field")
+    if r.judgment == "ArrayLocked.Pass":
+        return "array-locked", NAMESPACE + "ArrayLockVM.file", (
+            "forEach events at each position, failed indexed additions, strictness and Reflect versus Object outcomes"), (
+            "factory arrays closed before writes outside their current length, bounded index and descriptor rows")
+    if r.judgment == "ArrayShorten.Pass":
+        return "array-locked", NAMESPACE + "ShortenMove.file", (
+            "valueOf truncation followed by ordered live moves, exact final rows and exact work threshold"), (
+            "registered copyWithin receiver with dense prefix and optional inherited values")
+    if r.judgment == "ArrayOf.Pass":
+        return "array-of", NAMESPACE + "ArrayOfVM.file", (
+            "live constructor selection, ordered own definitions, separate length Set, exact failure site and post-observation store"), (
+            "registered builders, proxy and descriptor probes, already evaluated primitive arguments")
+    if r.judgment == "DynamicReuse.Pass":
+        return "module-dynamic", NAMESPACE + "ReuseFile.script", (
+            "lexical goal, passive dependency and initialized binding, separate fresh promises and one namespace, delivery across all allowed orders"), (
+            "the two supplied Script and dependency files for the identity or namespace client under the selected strict mode")
+    if r.judgment == "DynamicReuse.ModulePass":
+        return "module-dynamic", NAMESPACE + "ReuseFile.file", (
+            "member import binding, exact graph and cache, second fresh capability, namespace identity and quiet delivery for all allowed orders"), (
+            "one Module client and one statically imported passive dependency under the file host")
+    if r.judgment == "DynamicOnce.Pass":
+        return "module-dynamic", NAMESPACE + "OnceFile.script", (
+            "dual-goal self import or external client, exact link budget, effect trace, cache hits, delivery lanes and returned promise identity"), (
+            "accepted Script profile and permitted response orders for one module with the modeled global property")
+    if r.judgment == "DynamicOnce.ModulePass":
+        return "module-dynamic", NAMESPACE + "OnceFile.file", (
+            "self import, one module execution, global property, fixed evaluation promise, each listener chain and both queue postconditions"), (
+            "one JavaScript module with the specified self-import form and permitted host response orders")
+    if r.judgment == "DynamicMeta.Pass":
+        return "module-phases", NAMESPACE + "MetaFile.file", (
+            "lexical slot before installation, rejected import promise after conversion, constructor lookup, recovery and notification jobs"), (
+            "one Module under the default metadata host with the conversion failure branch taken")
+    if r.judgment == "DynamicInvoke.Pass":
+        return "module-phases", NAMESPACE + "InvokeFile.file", (
+            "whole Script and template scanner, allocation before each attempted call, synchronous TypeError, host preparation and settlement for all covering orders"), (
+            "nonempty assertion stream and one empty dependency shared by every request")
+    if r.judgment == "DynamicThis.Pass":
+        return "module-phases", NAMESPACE + "ThisFile.file", (
+            "caller strictness, wrapping and conversion heap, live namespace reads, awaiting callback, notification and final forwarding"), (
+            "Function.prototype.call on the specified string argument and one passive module under the file host")
+    if r.judgment == "DynamicDeferred.Pass":
+        return "module-phases", NAMESPACE + "DeferredLeaf.file", (
+            "deferred request trace, supplied and linked dependency, then probe preserving the cell and cached completion, namespace fulfillment"), (
+            "the deferred import grammar and a single empty JavaScript dependency, for arbitrary namespace identity and body")
+    if r.judgment == "DynamicDeferredAbrupt.Pass":
+        return "module-phases", NAMESPACE + "DeferredReject.file", (
+            "defer source and scanned tokens, single conversion call, empty request journal, handled rejection under both registration timings"), (
+            "only the abrupt conversion arm before entering the loader, with no dependency")
+    if r.judgment == "OptionalAwait.Pass":
+        return "async-mixed", NAMESPACE + "ChainClient.optional", (
+            "ordered optional reads, partial sum, per-loop heap, equality check, exact job count and clean report"), (
+            "reader establishes safe indices for the fixed await and access client")
+    if r.judgment == "ChainAwait.Pass":
+        return "async-mixed", NAMESPACE + "ChainClient.awaited", (
+            "FIFO change history, observed phase sequence, payload and minimum completion budget"), (
+            "registered return and await chain grammars with the indicated helper selection")
+    if r.judgment == "AsyncLiteralSuper.Pass":
+        return "async-mixed", NAMESPACE + "SuperPrefix.file", (
+            "home, receiver, lookup and frame effects, pending promise, assertion and report on consecutive jobs with minimum budget two"), (
+            "registered prototype and method layout checked under both strict and sloppy execution")
+    if r.judgment == "Interleaved.Pass":
+        return "async-mixed", NAMESPACE + "MixedJobs.file", (
+            "start, exact adoption and reaction history, visible walk schedule, checked result, report and settlement of every promise"), (
+            "monitor validates each transfer on the registered pair, generator and walk clients")
+    if r.judgment == "AsyncPrivateCall.Pass":
+        return "async-private", NAMESPACE + "PrivateMethod.file", (
+            "receiver installation, closure identity, ordered constructor or field calls, queue payloads, staged comparisons, one report and full fulfillment"), (
+            "registered private method, generator and field cases with a fresh promise ledger")
+    if r.judgment == "AsyncRelationBrand.Pass":
+        return "async-private", NAMESPACE + "BrandCall.file", (
+            "private slot resolution after await, complete seven-stage FIFO, two comparisons, eight fulfilled promises and a clean report"), (
+            "registered field and call layouts with an ordinary prototype chain and missing then property")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -4298,6 +4439,13 @@ def ledgers(rows, definitions):
                        "generator-goal": "different compile-string policies, unrecognized dynamic fragments, arbitrary bodies, or combined observations across the two realm projections",
                        "enumeration-effects": "exotic receivers and custom key lists beyond the ordinary getters and boxing operations",
                        "literal-method": "bodies beyond the registered literal and static block forms, dynamic scopes, arbitrary setters or asynchronous bodies",
+                       "array-indices": "other descriptor bags, receiver layouts, enumeration and accessors outside the registered scripts",
+                       "array-locked": "other factories, receiver shapes, conversion side effects and edits outside these registered lock and truncation programs",
+                       "array-of": "other constructors, traps, arguments and observations outside the registered Array.of scripts",
+                       "module-dynamic": "arbitrary dynamic import expressions, general host policies, resource limits and unmodeled response orders",
+                       "module-phases": "host metadata customizations, arbitrary callback bodies, other deferred and source-phase response graphs",
+                       "async-mixed": "arbitrary task sources and rejection handlers, dynamic home object changes and iteration bodies outside the registered clients",
+                       "async-private": "other private declarations and prototype graphs, user thenables and alternative schedules beyond the registered method clients",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -4478,7 +4626,14 @@ def verify_tables(ledger, judgments, names):
             and counts["generator-goal"] == 2
             and counts["enumeration-effects"] == 2
             and counts["literal-method"] == 2
-            and counts[""] == 966, "program adapters")
+            and counts["array-indices"] == 3
+            and counts["array-locked"] == 4
+            and counts["array-of"] == 2
+            and counts["module-dynamic"] == 6
+            and counts["module-phases"] == 6
+            and counts["async-mixed"] == 5
+            and counts["async-private"] == 2
+            and counts[""] == 938, "program adapters")
     return counts
 
 

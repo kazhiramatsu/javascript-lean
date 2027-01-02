@@ -1,6 +1,6 @@
 # JSCert port verification status
 
-The latest driver evidence covers `7504e13baf309a25b09907804a49c60e803df9de`.
+The latest driver evidence covers `9a6faf979acfc2e9d7fc71548372b30c9999bdf0`.
 Evidence is tied to the revisions in the run table. The latest extensions
 are awaiting the combined replay. [Earlier results and failure
 diagnoses](REPLAY-HISTORY.md) include the initial bundle and the first
@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,263 local projections, 966 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,291 local projections, 938 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -246,7 +246,7 @@ are byte-identical in both trees. The audit checks every remaining
 private dependency against the pinned tree and rejects unreviewed
 changes. Each profile still has its own property hook assumptions.
 
-The 1,263 registry projections include 19 isolated parse violations and 1,244
+The 1,291 registry projections include 19 isolated parse violations and 1,272
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -370,6 +370,16 @@ and the point where the iterator stops.
 [Literal methods](JModelLiteralMethodFile.lean) keep the receiver and
 closure used at the call site. Their traces distinguish installation,
 a suspended generator, an async settlement and an ordinary return.
+
+[Array indices](JModelArrayIndexVM.lean), [length changes](JModelArrayShortenFile.lean)
+and [Array.of](JModelArrayOfFile.lean) reuse the object machine. Failed
+definitions retain the completed writes, the thrown value and the heap
+at the trap. [Repeated imports](JModelModuleOnce.lean) share the first
+request's module, while [phase-specific imports](JModelModuleDeferredReject.lean)
+distinguish deferred exports, an evaluation failure and a host response.
+[Mixed await sequences](JModelAsyncMixFile.lean) and
+[private access](JModelAsyncBrandFile.lean) relate the resumed code
+to the receiver, the earlier suspension and the final observations.
 
 [Property and bound-function adapters](JModelProperties.lean) cover three
 descriptor tables, two descriptor-script registrations and seven bound
@@ -983,6 +993,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Driver, editor, Flow and all 16 Test262 shards](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53308640733) | `9a6faf97` | All required jobs passed, including aggregation of the 45,996 supported Test262 files. |
+| [JSCert rules and programs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53308640585) | `9a6faf97` | Both jobs passed, including regeneration and inventory comparisons. |
 | [Global bindings, replacement slots and immutable array views](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53296422092) | `d6c6d757` | 83 files and 149 mode observations agreed. |
 | [Caller policies, string allocations and resizable typed inputs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53291687797) | `be319248` | 232 files and 319 mode observations agreed. |
 | [Captured scopes and collected matches](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53284252547) | `8366b8b2` | 55 files and 71 mode observations, including the documented Node.js discrepancy for `binding-resolution.js`. |
