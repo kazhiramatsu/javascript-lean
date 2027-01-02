@@ -1458,7 +1458,85 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelJSONSourceScalarFile",
          "JModelJSONSourceContainerFile",
          "JModelJSONForwardAppendFile",
-         "JModelJSONForwardReplaceFile")
+         "JModelJSONForwardReplaceFile",
+         "JModelRelationTerm",
+         "JModelRelationOperator",
+         "JModelRelationBinary",
+         "JModelRelationProbe",
+         "JModelRelationField",
+         "JModelRelationScript",
+         "JModelRelationFile",
+         "JModelKeyIterationSetup",
+         "JModelKeyIterationScan",
+         "JModelKeyIterationSnapshot",
+         "JModelKeyIterationFile",
+         "JModelKeyOperandSetup",
+         "JModelKeyOperandAccess",
+         "JModelKeyOperandConvert",
+         "JModelKeyOperandInspect",
+         "JModelKeyOperandFile",
+         "JModelFreshSealConstruct",
+         "JModelFreshSealPrefix",
+         "JModelFreshSealWalk",
+         "JModelFreshSealSteps",
+         "JModelFreshSealGuarantee",
+         "JModelFreshSealConcrete",
+         "JModelFreshSealFile",
+         "JModelPrimitiveParentRead",
+         "JModelPrimitiveParentLinks",
+         "JModelPrimitiveParentFile",
+         "JModelPrimitiveOwnClaims",
+         "JModelPrimitiveOwnHeap",
+         "JModelPrimitiveOwnRead",
+         "JModelPrimitiveOwnCollect",
+         "JModelPrimitiveOwnGate",
+         "JModelPrimitiveOwnFile",
+         "JModelIteratorRelayAllocate",
+         "JModelIteratorRelaySetup",
+         "JModelIteratorRelayClosure",
+         "JModelIteratorRelayRead",
+         "JModelIteratorRelayFallback",
+         "JModelIteratorRelayNested",
+         "JModelIteratorRelayAncestry",
+         "JModelIteratorRelayApply",
+         "JModelIteratorRelayInvoke",
+         "JModelIteratorRelayCount",
+         "JModelIteratorRelayProperty",
+         "JModelIteratorRelayDispatch",
+         "JModelIteratorRelayAcquire",
+         "JModelIteratorRelayRequest",
+         "JModelIteratorRelayWrapper",
+         "JModelIteratorRelayDrive",
+         "JModelIteratorRelayFile",
+         "JModelIteratorAbruptRealm",
+         "JModelIteratorAbruptNext",
+         "JModelIteratorAbruptTrap",
+         "JModelIteratorAbruptFailure",
+         "JModelIteratorAbruptSite",
+         "JModelIteratorAbruptOccurrence",
+         "JModelIteratorAbruptRun",
+         "JModelIteratorAbruptFile",
+         "JModelJSONWritePrepare",
+         "JModelJSONWriteParts",
+         "JModelJSONWriter",
+         "JModelJSONSelect",
+         "JModelJSONSetupPlan",
+         "JModelJSONCommands",
+         "JModelJSONStringifyFile",
+         "JModelJSONStringMethodsFile",
+         "JModelJSONNumberFile",
+         "JModelJSONEscapesFile",
+         "JModelJSONProxyFile",
+         "JModelJSONProxyRealmFile",
+         "JModelJSONCallbackCall",
+         "JModelJSONCallbackFile",
+         "JModelJSONBigHook",
+         "JModelJSONBigFile",
+         "JModelJSONRawAllocate",
+         "JModelJSONRawCall",
+         "JModelJSONRawFile",
+         "JModelJSONRawBrandFile",
+         "JModelJSONRawShapeFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -3011,6 +3089,86 @@ def mapped(r):
         return "json-origin", NAMESPACE + "JSONForwardReplaceFile.file", (
             "per-branch queue, linked source trace, callback observations and preservation of every prior node"), (
             "all replacement choices in configured blocks")
+    if r.judgment == "RelationOrder.Pass":
+        return "relation-order", NAMESPACE + "OperandOrder.file", (
+            "Hoist once, save the left value across the right effects, then resolve membership or instanceof and run the handler."), (
+            "the relational statements and object operations under the required Script mode")
+    if r.judgment == "KeyIteration.Pass":
+        return "key-iteration", NAMESPACE + "KeyVisit.file", (
+            "Finish the receiver copy before taking the key snapshot, allocate the result and stop observing at a break."), (
+            "the registered key APIs, observed result arrays and for-in loops")
+    if r.judgment == "KeyOperand.Pass":
+        return "key-argument", NAMESPACE + "KeyArgument.file", (
+            "Evaluate the arguments, convert the property key and perform the descriptor operation on the resulting heap."), (
+            "the ordinary records, conversion hooks, descriptor methods and marker observations")
+    if r.judgment == "FreshSeal.Pass":
+        return "fresh-seal", NAMESPACE + "SealedFresh.file", (
+            "uniquely determined allocation payload, DataView installation, prevention before own keys and a per-key define chain on every admitted layout with exact returned receiver, payload and unrelated node preservation"), (
+            "ordinary constructors, fresh zero-length views, forwarding proxies and the permission-gated dynamic-function variant")
+    if r.judgment == "PrimitiveProto.Pass":
+        return "primitive-parent", NAMESPACE + "PrimitiveParent.file", (
+            "one-hop binding and prototype reads on one intrinsic realm, Object.getPrototypeOf returning the resolved identity under any boxing implementation, or an actual own constructor data read and the matching expectation"), (
+            "the named global, prototype and constructor observations accepted by this grammar")
+    if r.judgment == "PrimitiveDescriptor.Pass":
+        return "primitive-own", NAMESPACE + "PrimitiveOwn.file", (
+            "global and member resolution, ordered value assertions and actual own descriptor probes, inherited method lookup and true own guard, plus fresh collection receiver and unchanged instance after prototype deletion"), (
+            "constructor and symbol tag probes, WeakRef guarded branch and the Set, Map and WeakMap allocation paths")
+    if r.judgment == "IteratorRelay.Pass":
+        return "iterator-relay", NAMESPACE + "IteratorForwarding.file", (
+            "Replay handler lookup, log append, receiver binding, prototype checks, wrapper allocation and every next or return on one heap. Observe either itemwise or joined log text."), (
+            "The parsed profile selects the assertion mode. Object-valued calls grow the heap, excluding unchanged getter results and equating the data checks to ordinary reads.")
+    if r.judgment == "IteratorProxyValue.Pass":
+        return "iterator-abrupt", NAMESPACE + "IteratorValueFailure.file", (
+            "Recover a successful next, a falsy done and a value-key throw through live proxy dispatch. The precise exception, final heap and before/after fields are checked."), (
+            "The VM starts at the closure realm, allocates the error subclass then the iterator, and propagates the same abrupt result for every eager cursor.")
+    if r.judgment == "JSONStringify.Pass":
+        return "json-write", NAMESPACE + "JSONStringifyFile.file", (
+            "declarations, live writes, ordered expressions, stringify VM, binding and paired-call results or TypeError"), (
+            "immutable local names and a shared heap across observations")
+    if r.judgment == "JSONStringMethods.Pass":
+        return "json-write", NAMESPACE + "JSONStringMethodsFile.file", (
+            "method installation with ordinary Set, stringify VM with callbacks and raised identity"), (
+            "registered function expressions and harness observations")
+    if r.judgment == "JSONStringNumber.Pass":
+        return "json-output", NAMESPACE + "JSONNumberFile.file", (
+            "finite decimal result and round trip, row-local writer and template widths"), (
+            "registered finite rows, both templates limited to 2^53-1 units")
+    if r.judgment == "JSONStringEscapes.Pass":
+        return "json-output", NAMESPACE + "JSONEscapesFile.file", (
+            "writer output and exact default-limit split counts in the emitted string"), (
+            "closed dictionary, 2^53-1 unit output and 2^32-1 field bounds")
+    if r.judgment == "JSONStringProxy.Pass":
+        return "json-output", NAMESPACE + "JSONProxyFile.file", (
+            "proxy slots, live operand evaluation, text or TypeError and next heap"), (
+            "installed handler table preserved across calls")
+    if r.judgment == "JSONStringProxyRealm.Pass":
+        return "json-output", NAMESPACE + "JSONProxyRealmFile.file", (
+            "foreign factory reads, revoked replacer and local error identity"), (
+            "one foreign proxy with local stringify")
+    if r.judgment == "JSONCallback.Pass":
+        return "json-callback", NAMESPACE + "JSONCallbackFile.file", (
+            "closure-table preservation, declarations, mutations and actual heap on normal or abrupt callback return"), (
+            "closed function table with harness error identity")
+    if r.judgment == "JSONBigInt.Pass":
+        return "json-callback", NAMESPACE + "JSONBigFile.file", (
+            "prototype method installation, fresh getter/replacer reservations, serialization and counters"), (
+            "local BigInt expressions in both strict and sloppy mode")
+    if r.judgment == "JSONBigIntRealm.Pass":
+        return "json-callback", NAMESPACE + "JSONBigFile.foreign", (
+            "foreign box and local stringify, realm-specific method installation with independent executions"), (
+            "one additional realm using the dedicated foreign parser")
+    if r.judgment == "JSONRaw.Pass":
+        return "json-raw", NAMESPACE + "JSONRawFile.file", (
+            "conversion, grammar path or boundary rejection and every loop pattern"), (
+            "closed conversion domain with separate TypeError and SyntaxError")
+    if r.judgment == "JSONRawBrand.Pass":
+        return "json-raw", NAMESPACE + "JSONRawBrandFile.file", (
+            "raw or ordinary allocation, registry coherence and exact boolean by origin"), (
+            "input symbols remain identity-polymorphic, ordinary copies fail the brand test")
+    if r.judgment == "JSONRawShape.Pass":
+        return "json-raw", NAMESPACE + "JSONRawShapeFile.file", (
+            "set and test integrity, exact frozen node, names and symbols result arrays and Get"), (
+            "heap threaded from the initial empty registry")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -6419,6 +6577,18 @@ def ledgers(rows, definitions):
                        "json-live": "observes the registered prototype, proxy and accessor configurations at the inherited reviver depth 64.",
                        "accessor-surface": "parsed observation counts and order for interchangeable getter and setter assertions, full intrinsic realm execution",
                        "json-origin": "only the source-record edition and configured callbacks are modeled. The depth bound for these traces is 64.",
+                       "relation-order": "the restricted relational and membership operands, built-in constructors and admitted catch forms. General expression parsing and user-defined exotic handlers remain open.",
+                       "key-iteration": "ordinary key streams with immutable observation reads. A completed VM walk can use any finite bound. The executable file check uses 160 steps.",
+                       "key-argument": "property-key conversions and descriptor calls for the registered argument forms. Accessors during conversion and arbitrary helper bodies remain outside this realm.",
+                       "fresh-seal": "constructor behavior beyond the declared creation and layout rules",
+                       "primitive-parent": "other realms and reads beyond the projected inventory",
+                       "primitive-own": "other intrinsic paths and heap operations outside the named keys",
+                       "iterator-relay": "bound and nested handler modes use the profile method table. Scope covers the accepted proxy shapes and the array read limits.",
+                       "iterator-abrupt": "the throwing trap receives a freshly allocated proxy result. Support covers the accepted trap syntax and the fixed hook table for this profile.",
+                       "json-write": "jSON serialization is partial at unsupported heap operations and depth zero. Normal omission is a distinct result.",
+                       "json-output": "decimal rendering and realm observations are restricted to the registered configurations and input budgets.",
+                       "json-callback": "the callback and BigInt clients use their original depths 64 and 2. No cross-mode equality of poststates is imposed.",
+                       "json-raw": "the raw constructor projection retains the scalar grammar domain and registered error classes only.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -6739,7 +6909,19 @@ def verify_tables(ledger, judgments, names):
             and counts["json-live"] == 5
             and counts["accessor-surface"] == 1
             and counts["json-origin"] == 4
-            and counts[""] == 675, "program adapters")
+            and counts["relation-order"] == 2
+            and counts["key-iteration"] == 1
+            and counts["key-argument"] == 1
+            and counts["fresh-seal"] == 2
+            and counts["primitive-parent"] == 1
+            and counts["primitive-own"] == 1
+            and counts["iterator-relay"] == 2
+            and counts["iterator-abrupt"] == 1
+            and counts["json-write"] == 2
+            and counts["json-output"] == 4
+            and counts["json-callback"] == 3
+            and counts["json-raw"] == 3
+            and counts[""] == 652, "program adapters")
     return counts
 
 
