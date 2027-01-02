@@ -29,6 +29,10 @@ theorem evaluated : StringGate.check program = true := by kernel_rfl
 theorem proved : ∀ strict, StringGate.Pass strict (script strict raw) :=
   fun strict => StringGate.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, StringGate.GateFlow.Pass strict (script strict raw) :=
+  fun mode => StringGate.GateFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

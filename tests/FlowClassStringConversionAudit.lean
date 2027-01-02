@@ -1,0 +1,57 @@
+import FlowClassStringFactoryFile
+import FlowClassStringGateFile
+import FlowClassStringHintFile
+
+#print axioms JsProof.Test262.StringMember.MemberFlow.evaluate_iff
+#print axioms JsProof.Test262.StringMember.MemberFlow.evaluated_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.evaluate_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.initialized_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.assignment_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.body_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.append
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.applied_iff
+#print axioms JsProof.Flow.ConstructorPair.pair_iff
+#print axioms JsProof.Flow.ConstructorPair.paired
+#print axioms JsProof.Flow.ConstructorPair.prototype_iff
+#print axioms JsProof.Flow.ConstructorPair.enter_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.declared_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.hoist_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.prepare_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.binding_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.install_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.construct_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.build_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.closure_effect
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.invoke_effect
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.string_models
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.call_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.interrupted
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.normal_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.inspect_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.trace_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.complete_iff
+#print axioms JsProof.Test262.StringFactory.FactoryFlow.pass_iff
+#print axioms JsProof.Test262.StringGate.GateFlow.wrapper_iff
+#print axioms JsProof.Test262.StringGate.GateFlow.origin_iff
+#print axioms JsProof.Test262.StringGate.GateFlow.attempt_iff
+#print axioms JsProof.Test262.StringGate.GateFlow.trace_iff
+#print axioms JsProof.Test262.StringGate.GateFlow.both_forms
+#print axioms JsProof.Test262.StringGate.GateFlow.complete_iff
+#print axioms JsProof.Test262.StringGate.GateFlow.pass_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.wrapper_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.boxed_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.wrapper_effect
+#print axioms JsProof.Test262.StringHint.HintFlow.evaluate_effect
+#print axioms JsProof.Test262.StringHint.HintFlow.prepared_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.evaluate_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.make_effect
+#print axioms JsProof.Test262.StringHint.HintFlow.apply_effect
+#print axioms JsProof.Test262.StringHint.HintFlow.apply_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.call_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.converted
+#print axioms JsProof.Test262.StringHint.HintFlow.selected_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.row_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.trace_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.append
+#print axioms JsProof.Test262.StringHint.HintFlow.complete_iff
+#print axioms JsProof.Test262.StringHint.HintFlow.pass_iff

@@ -14,6 +14,10 @@ theorem evaluated : OrdinaryDynamic.check proposal.2 = true := by kernel_rfl
 theorem proved : OrdinaryDynamic.Pass .strict true (script true raw) :=
   OrdinaryDynamic.pass bind comment lex parse evaluated rfl
 
+theorem composed : OrdinaryDynamicComposition.Pass .strict true (script true raw) :=
+  OrdinaryDynamicComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
