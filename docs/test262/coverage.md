@@ -263,10 +263,34 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **32,894 files** (63,832 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **33,020 files** (64,063 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `evalGlobal` | 5 | 10 |
+| `evalGlobalMulti` | 1 | 2 |
+| `evalGlobalSloppy` | 5 | 5 |
+| `evalGlobalMultiSloppy` | 1 | 1 |
+| `evalCellsSloppy` | 6 | 6 |
+| `evalVisibility` | 6 | 12 |
+| `evalVisibilitySloppy` | 2 | 2 |
+| `evalVisibilityStrict` | 5 | 5 |
+| `evalMeta` | 16 | 32 |
+| `stringPatternObject` | 10 | 20 |
+| `stringReplace` | 8 | 16 |
+| `stringPatternBorrow` | 7 | 14 |
+| `stringPatternPair` | 5 | 10 |
+| `stringPatternDirect` | 6 | 12 |
+| `stringPatternOrder` | 4 | 8 |
+| `typedInternal` | 4 | 8 |
+| `typedLocale` | 14 | 28 |
+| `typedLocaleFormat` | 4 | 8 |
+| `typedLocaleTag` | 4 | 8 |
+| `typedLocaleCapture` | 2 | 4 |
+| `arrayLocaleArgs` | 1 | 2 |
+| `objectLocale` | 7 | 14 |
+| `objectLocaleHelper` | 1 | 2 |
+| `objectLocaleStrict` | 2 | 2 |
 | `evalSyntax` | 11 | 22 |
 | `evalStrictness` | 4 | 8 |
 | `evalStrictnessSloppy` | 3 | 3 |

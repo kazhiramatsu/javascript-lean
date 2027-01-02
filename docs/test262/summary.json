@@ -3,9 +3,105 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 32894,
-    "variants": 63832,
+    "files": 33020,
+    "variants": 64063,
     "profiles": {
+      "evalGlobal": {
+        "files": 5,
+        "variants": 10
+      },
+      "evalGlobalMulti": {
+        "files": 1,
+        "variants": 2
+      },
+      "evalGlobalSloppy": {
+        "files": 5,
+        "variants": 5
+      },
+      "evalGlobalMultiSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "evalCellsSloppy": {
+        "files": 6,
+        "variants": 6
+      },
+      "evalVisibility": {
+        "files": 6,
+        "variants": 12
+      },
+      "evalVisibilitySloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "evalVisibilityStrict": {
+        "files": 5,
+        "variants": 5
+      },
+      "evalMeta": {
+        "files": 16,
+        "variants": 32
+      },
+      "stringPatternObject": {
+        "files": 10,
+        "variants": 20
+      },
+      "stringReplace": {
+        "files": 8,
+        "variants": 16
+      },
+      "stringPatternBorrow": {
+        "files": 7,
+        "variants": 14
+      },
+      "stringPatternPair": {
+        "files": 5,
+        "variants": 10
+      },
+      "stringPatternDirect": {
+        "files": 6,
+        "variants": 12
+      },
+      "stringPatternOrder": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedInternal": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedLocale": {
+        "files": 14,
+        "variants": 28
+      },
+      "typedLocaleFormat": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedLocaleTag": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedLocaleCapture": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayLocaleArgs": {
+        "files": 1,
+        "variants": 2
+      },
+      "objectLocale": {
+        "files": 7,
+        "variants": 14
+      },
+      "objectLocaleHelper": {
+        "files": 1,
+        "variants": 2
+      },
+      "objectLocaleStrict": {
+        "files": 2,
+        "variants": 2
+      },
       "evalSyntax": {
         "files": 11,
         "variants": 22

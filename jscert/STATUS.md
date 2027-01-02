@@ -634,6 +634,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Eval environments, pattern calls and locale methods](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53238098926) | `2f796d67` | 126 files and 231 execution modes across 24 profiles. Both the pinned judgments and their composed counterparts passed. The focused comparison found no differences. |
+| [Argument evaluation and update expressions](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53237709357) | `3a54a269` | 43 Rust tests passed once. Lean checked 1,356 core audit entries, 59 fixture files and the source-bound inference examples. Node supplied 4,780 observations. |
 | [Checked match allocation, eval scopes and observable view copies](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53236107071) | `194116f9` | 142 matching files with 263 observations. The four declaration preflight files and one nested binding disagreement account for seven separate observations. |
 | [Counterexamples for caller obligations and exported behavior](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53232158627) | `ab0607bf` | Kernel and driver gates passed. The controls distinguish a reached forbidden call, a wrong postcondition across linked files and an infinite execution. |
 | [Local declarations, string callbacks and typed ranges](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53233816237) | `e4365042` | 263 files and 491 observations. No new disagreement. Includes getter dispatch and receiver-sensitive string operations on the verified profiles. |
