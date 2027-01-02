@@ -267,10 +267,36 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **35,074 files** (67,780 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **35,482 files** (68,594 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `heritage` | 98 | 196 |
+| `iteratorPlan` | 88 | 176 |
+| `iteratorStream` | 65 | 130 |
+| `iteratorStreamArray` | 4 | 8 |
+| `descriptorView` | 106 | 212 |
+| `descriptorViewHelper` | 4 | 8 |
+| `arrayFlat` | 5 | 10 |
+| `arrayFlatCompare` | 9 | 18 |
+| `arrayFlatStrict` | 1 | 1 |
+| `arrayFlatSpecies` | 1 | 2 |
+| `arrayFlatSpeciesCompare` | 3 | 6 |
+| `arrayFlatSpeciesProperties` | 1 | 2 |
+| `arrayFlatProxy` | 2 | 4 |
+| `arrayFlatLike` | 1 | 2 |
+| `arrayFlatLikeCompare` | 1 | 2 |
+| `arrayFlatTyped` | 2 | 4 |
+| `arrayConcatItems` | 1 | 2 |
+| `arrayConcatItemsCompare` | 3 | 6 |
+| `arrayConcatItemsSloppy` | 1 | 1 |
+| `arrayConcatProxy` | 4 | 8 |
+| `arrayConcatCreate` | 1 | 2 |
+| `arrayConcatCreateProperty` | 2 | 4 |
+| `arrayConcatClass` | 1 | 2 |
+| `arrayConcatAccess` | 1 | 2 |
+| `arrayConcatProto` | 2 | 4 |
+| `arrayConcatSparse` | 1 | 2 |
 | `globalVisibility` | 12 | 24 |
 | `globalVisibilityEval` | 8 | 16 |
 | `globalPrimitive` | 7 | 14 |

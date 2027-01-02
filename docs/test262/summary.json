@@ -3,9 +3,113 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 35074,
-    "variants": 67780,
+    "files": 35482,
+    "variants": 68594,
     "profiles": {
+      "heritage": {
+        "files": 98,
+        "variants": 196
+      },
+      "iteratorPlan": {
+        "files": 88,
+        "variants": 176
+      },
+      "iteratorStream": {
+        "files": 65,
+        "variants": 130
+      },
+      "iteratorStreamArray": {
+        "files": 4,
+        "variants": 8
+      },
+      "descriptorView": {
+        "files": 106,
+        "variants": 212
+      },
+      "descriptorViewHelper": {
+        "files": 4,
+        "variants": 8
+      },
+      "arrayFlat": {
+        "files": 5,
+        "variants": 10
+      },
+      "arrayFlatCompare": {
+        "files": 9,
+        "variants": 18
+      },
+      "arrayFlatStrict": {
+        "files": 1,
+        "variants": 1
+      },
+      "arrayFlatSpecies": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayFlatSpeciesCompare": {
+        "files": 3,
+        "variants": 6
+      },
+      "arrayFlatSpeciesProperties": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayFlatProxy": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayFlatLike": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayFlatLikeCompare": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayFlatTyped": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayConcatItems": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayConcatItemsCompare": {
+        "files": 3,
+        "variants": 6
+      },
+      "arrayConcatItemsSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "arrayConcatProxy": {
+        "files": 4,
+        "variants": 8
+      },
+      "arrayConcatCreate": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayConcatCreateProperty": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayConcatClass": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayConcatAccess": {
+        "files": 1,
+        "variants": 2
+      },
+      "arrayConcatProto": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayConcatSparse": {
+        "files": 1,
+        "variants": 2
+      },
       "globalVisibility": {
         "files": 12,
         "variants": 24
