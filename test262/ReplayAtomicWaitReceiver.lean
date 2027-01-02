@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAtomicReceiverFile
 import Test262AtomicWaitReceiver
 
 set_option Elab.async false

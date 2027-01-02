@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAtomicWaitFile
 import Test262AtomicWaitGate
 
 set_option Elab.async false

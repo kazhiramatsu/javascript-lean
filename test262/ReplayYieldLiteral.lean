@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelYieldLiteralCanonical
 import Test262YieldLiteral
 
 set_option backward.match.sparseCases false

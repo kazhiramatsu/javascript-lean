@@ -275,6 +275,23 @@ test("callee frames, array sequences, import argument effects and async scopes r
   }
 });
 
+test("Atomic gates, boundary writes, failed imports and suspended yields keep the source premise", () => {
+  const profiles = [
+    "yieldRelation", "yieldWith", "yieldOperand",
+    "yieldLiteral", "asyncDynamicErrored", "asyncDynamicCoerce",
+    "atomicAccessBoth", "atomicAccessHelpers", "atomicAccessTyped",
+    "atomicAccess", "atomicWaitGate", "atomicWaitReceiver",
+    "atomicWaitReceiverDetach", "arrayBoundary",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

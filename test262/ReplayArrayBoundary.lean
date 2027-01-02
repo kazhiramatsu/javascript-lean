@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayBoundaryFile
 import Test262ArrayBoundaryProgram
 
 set_option backward.match.sparseCases false

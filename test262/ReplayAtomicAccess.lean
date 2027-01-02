@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAtomicFile
 import Test262AtomicAccess
 
 set_option Elab.async false

@@ -1,4 +1,6 @@
 import ReplayBasis
+import JModelModuleErrored
+import JModelModuleCoerce
 import JModelModuleAbruptArgument
 import JModelModuleIntrinsic
 import JModelModuleDelegated
