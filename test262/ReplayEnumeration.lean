@@ -121,6 +121,8 @@ import FlowJumpLetFile
 import FlowJumpBlockFile
 import FlowJumpGroupFile
 import FlowBlockAbruptFile
+import FlowWithEvalFile
+import FlowWithCaptureFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -14,6 +14,10 @@ theorem evaluated : CallWith.check proposal.2 = true := by kernel_rfl
 theorem proved : CallWith.Pass false (script false raw) :=
   CallWith.pass_sloppy bind comment lex parse evaluated
 
+theorem composed : CallWithComposition.Pass false (script false raw) :=
+  CallWithComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

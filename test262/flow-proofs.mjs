@@ -27,6 +27,8 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "withEval", "withCapture", "withCaptureEval", "ordinaryWithSloppy", "regExpCollect",
+  "stringMethod", "stringMethodRealm", "typedRABBatch", "typedRABOrigin",
   "ordinaryResolution", "ordinaryResolutionSloppy", "ordinaryCompute", "ordinaryArguments",
   "ordinaryArgumentsSloppy", "regExpMatchOrder", "regExpZero", "regExpCount", "regExpSeries",
   "typedRABBound", "typedRABZero", "typedCopyOffset", "iteratorResizeEdit",

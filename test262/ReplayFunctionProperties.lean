@@ -19,6 +19,7 @@ import FlowFunctionAliasFile
 import FlowFunctionResolutionFile
 import FlowFunctionComputeFile
 import FlowCallArgumentsFile
+import FlowCallWithFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

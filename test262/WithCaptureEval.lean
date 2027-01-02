@@ -14,6 +14,10 @@ theorem evaluated : WithCapture.check proposal.2 = true := by kernel_rfl
 theorem proved : WithCapture.Pass .eval false (script false raw) :=
   WithCapture.pass_sloppy bind comment lex parse evaluated
 
+theorem composed : WithCaptureComposition.Pass .eval false (script false raw) :=
+  WithCaptureComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
