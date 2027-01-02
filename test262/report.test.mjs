@@ -234,7 +234,11 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
     }
   }
   for (const [profile, mode] of [["runtime", "strict"], ["resolution", "module"]]) {
-    const row = { ...both, profile, modes: [mode], audit: { ["Case42." + mode]: [] } };
+    const original = { ["Case42." + mode]: [] };
+    const row = { ...both, profile, modes: [mode], audit: { ...original, ["Case42." + mode + "Run"]: [] } };
+    for (const audit of [original, { ...original, ["Case43." + mode + "Run"]: [] },
+      { ...original, ["Case42." + mode + "Run"]: ["Classical.choice"] }])
+      assert.throws(() => check({ ...row, audit }), /unexpected disagreement audit/);
     assert.equal(check(row), "true\n");
     assert.throws(() => check({ ...row, audit: both.audit }), /unexpected disagreement audit/);
   }

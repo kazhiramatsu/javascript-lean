@@ -1,7 +1,7 @@
 // A CI worker proves disjoint, whole batches. Number the cases before
 // partitioning so serial and distributed replays have identical names.
 import assert from "node:assert/strict";
-import { extraTheorems } from "./flow-proofs.mjs";
+import { extraTheorems, outcomeNames } from "./flow-proofs.mjs";
 import { earlyNames } from "./early-proofs.mjs";
 import { importNames, modelImport, modelFile, modelRoot, slots } from "../tests/lean-schedule.mjs";
 import { auditManifest, auditShare, mergeAudits } from "./audits.mjs";
@@ -1366,6 +1366,10 @@ export function theoremNames(row, index, lane, profile) {
   if (row.phase === "parse") {
     assert.notEqual(lane, "diagnostics", profile);
     return earlyNames(profile, row.modes).map(name => "Case" + index + "." + name);
+  }
+  if (row.phase === "runtime" || row.phase === "resolution") {
+    assert.notEqual(lane, "diagnostics", profile);
+    return outcomeNames(profile, row.modes, row.phase).map(name => "Case" + index + "." + name);
   }
   const names = lane === "diagnostics" ? ["diagnostic"] : row.phase === "positive" ? ["proved"] : row.modes;
   const more = extraTheorems(profile,lane === "diagnostics");

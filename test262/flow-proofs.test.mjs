@@ -6,7 +6,33 @@ import { theoremNames } from "./parts.mjs";
 
 import { checkTemplateAudits } from "./check.mjs";
 
-test("every positive and diagnostic template prints the registered audit in order", () => {
+test("every execution or link failure needs one Flow run for each indexed mode", () => {
+  for (const [profile, phase, modes] of [
+    ["resolution", "resolution", ["module"]], ["moduleRuntime", "runtime", ["module"]],
+    ...[["sloppy"], ["strict"], ["raw"], ["sloppy", "strict"]].map(modes => ["runtime", "runtime", modes]),
+  ]) {
+    const names = [...modes, ...modes.map(m => m + "Run")].map(m => "Case7." + m);
+    const row = { profile, phase, modes, path: profile, audit: Object.fromEntries(names.map(n => [n, []])) };
+    assert.deepEqual(theoremNames(row, 7, "proofs", profile), names);
+    const counted = compositionCoverage([row], []);
+    assert.deepEqual(counted.profiles[profile], { files: 1, variants: modes.length });
+    assert.throws(() => theoremNames({ ...row, phase: "positive" }, 7, "proofs", profile));
+    assert.throws(() => theoremNames(row, 7, "diagnostics", profile));
+    for (const wrong of [names.slice(0, -1), names.slice(1), names.toReversed(),
+      [...names.slice(0, -1), names.at(-1).replace("Case7", "Case9")]]) {
+      const audit = Object.fromEntries(wrong.map(n => [n, []]));
+      assert.throws(() => compositionCoverage([{ ...row, audit }], []));
+    }
+    assert.throws(() => compositionCoverage([{ ...row, audit: {
+      ...row.audit, [names.at(-1)]: ["Classical.choice"],
+    } }], []));
+  }
+  for (const modes of [[], ["strict", "sloppy"], ["module"], ["raw", "strict"], ["strict", "strict"]])
+    assert.throws(() => theoremNames({ phase: "runtime", modes }, 0, "proofs", "runtime"));
+  assert.throws(() => theoremNames({ phase: "resolution", modes: ["module"] }, 0, "proofs", "moduleRuntime"));
+});
+
+test("every replay template prints the registered audit in order", () => {
   checkTemplateAudits();
 });
 
@@ -509,6 +535,19 @@ test("preserve Script completions, direct eval, proxy effects, iterator finaliza
     "proxyInspectHelper", "proxyInspectArray", "statementPair",
     "statementPairEval", "iteratorRelease", "iteratorBinding",
     "typedOtherSet", "typedMixedSet",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
+test("closed assertions preserve caller state on the shared machine", () => {
+  const profiles = [
+    "positive",
   ];
   for (const profile of profiles) {
     const row = { ...source, profile };

@@ -187,7 +187,7 @@ test("serial and striped replay have the same source order, theorem names and mo
     assert.equal(result.workers,count);
     assert.deepEqual(result.proofs.map(p => p.path), cases.map(x => x.row.path));
     assert.deepEqual(result.differences.proofs.map(p => p.path), separate.map(x => x.row.path));
-    assert.deepEqual(Object.keys(result.proofs[18].audit), ["Case18.proved"]);
+    assert.deepEqual(Object.keys(result.proofs[18].audit), ["Case18.proved", "Case18.composed"]);
     assert.deepEqual(Object.keys(result.proofs[19].audit), ["Case19.sloppy","Case19.strict","Case19.sloppyStop","Case19.strictStop"]);
     assert.deepEqual(Object.keys(result.differences.proofs[0].audit), ["Case33.strict", "Case33.strictStop"]);
     assert.equal(result.replayMs,35);
@@ -249,7 +249,7 @@ test("the collector independently checks the entire ordered list of module depen
   c.profile = p.profile = "resolution";
   c.row.phase = "resolution";
   c.row.modes = p.modes = ["module"];
-  p.audit = { "Case0.module": [] };
+  p.audit = { "Case0.module": [], "Case0.moduleRun": [] };
   c.dependencies = ["a", "b"].map(name => ({ path: "test/language/" + name + ".js",
     specifier: "./" + name + ".js", source: "export {};", sha256: "hash" + name }));
   const check = () => validate(item, env, parts[0], 0);

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelModule
 import JModelModuleSourceIndirect
 import JModelModuleSourceRefusal
 import JModelModuleSourceAwait

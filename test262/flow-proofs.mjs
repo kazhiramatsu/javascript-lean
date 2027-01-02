@@ -27,6 +27,8 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "runtime", "resolution", "moduleRuntime",
+  "positive",
   "proxyUpdate", "proxyUpdateArray", "proxyRemove",
   "proxyRemoveSloppy", "proxyRemoveStrict", "proxyInspect",
   "proxyInspectHelper", "proxyInspectArray", "statementPair",
@@ -466,7 +468,34 @@ const refusals = new Set([
   "dynamicDiagnosticSloppy",
 ]);
 
-export function extraTheorems(profile, diagnostic) {
+// A negative script is certified independently in each required mode.
+// A failing module graph has a single Module goal including dependencies.
+const failurePhase = new Map([
+  ["runtime", "runtime"], ["moduleRuntime", "runtime"], ["resolution", "resolution"],
+]);
+
+export function outcomeNames(profile, modes, phase) {
+  assert.ok(failurePhase.has(profile), "unknown failure profile " + profile);
+  assert.equal(phase, failurePhase.get(profile), "incorrect outcome phase " + profile);
+  if (profile !== "runtime") assert.deepEqual(modes, ["module"], profile);
+  else if (modes.length === 1) assert.ok(["strict", "sloppy", "raw"].includes(modes[0]), profile);
+  else assert.deepEqual(modes, ["sloppy", "strict"], profile);
+  return [...modes, ...modes.map(mode => mode + "Run")];
+}
+
+export function runtimeTemplate(source, modes) {
+  const names = new Set(outcomeNames("runtime", modes, "runtime"));
+  return source.split("\n").filter(line => {
+    const match = /^(?:theorem |#print axioms Case0\.)(sloppy|strict|raw)(Run)?\b/.exec(line);
+    return !match || names.has(match[1] + (match[2] ?? ""));
+  }).join("\n");
+}
+
+export function extraTheorems(profile, diagnostic, modes) {
+  if (failurePhase.has(profile)) {
+    assert.equal(diagnostic, false, profile);
+    return outcomeNames(profile, modes, failurePhase.get(profile)).slice(modes.length);
+  }
   if (refusals.has(profile)) {
     assert.equal(diagnostic, true, profile);
     return ["composed"];
@@ -477,12 +506,15 @@ export function extraTheorems(profile, diagnostic) {
   return ["composed", ...queue];
 }
 
-export function checkEvidence({ path, profile, audit }, diagnostic) {
+export function checkEvidence({ path, profile, audit, modes, phase }, diagnostic) {
   const keys = Object.keys(audit);
   const id = keys[0]?.split(".")[0];
   assert.match(id, /^Case[0-9]+$/, path);
   const primary = diagnostic ? "diagnostic" : "proved";
-  const names = [primary, ...extraTheorems(profile, diagnostic)];
+  const names = failurePhase.has(profile)
+    ? outcomeNames(profile, modes, phase ?? failurePhase.get(profile))
+    : [primary, ...extraTheorems(profile, diagnostic)];
+  if (failurePhase.has(profile)) assert.equal(diagnostic, false, path);
   assert.deepEqual(keys, names.map(name => id + "." + name), path);
   for (const key of keys)
     assert.deepEqual(audit[key], audit[key].length ? ["propext"] : [], key);

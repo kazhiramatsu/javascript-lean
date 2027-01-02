@@ -13,6 +13,13 @@ theorem evaluated : proposal.2.all Positive.Statement.check = true := by kernel_
 theorem proved : ∀ strict, Positive.Pass strict (script strict raw) :=
   Positive.pass bind comment lex parse (by intro e; cases e) evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W Q R : Type) (sys : JsProof.Flow.System W Q R) (s : W),
+    ∃ h input, script strict raw = script strict (h ++ input) ∧ headerGrammar h = true ∧
+      JsProof.Flow.Runs sys ((decode Lex.lexAll Positive.parse input).bind Assertions.nonempty) s () s :=
+  fun strict _ _ _ sys s => (Assertions.positive (sys := sys) (s := s)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

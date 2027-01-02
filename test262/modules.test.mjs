@@ -362,8 +362,10 @@ test("dependency lists bind names and exact source bytes to the root and to the 
   }
   c.dependencies = dependenciesFor(inventory, c.row, names);
   const pairs = graphSources(c);
-  const check = echo => receipts([c], [["Case0.module"]], [
-    "'Case0.module' depends on axioms: [propext]", "source " + JSON.stringify(echo),
+  const check = echo => receipts([c], [["Case0.module", "Case0.moduleRun"]], [
+    "'Case0.module' depends on axioms: [propext]",
+    "'Case0.moduleRun' depends on axioms: [propext]",
+    "source " + JSON.stringify(echo),
   ])[0];
   const proof = check(pairs);
   assert.equal(proof.dependencies.length, 2);

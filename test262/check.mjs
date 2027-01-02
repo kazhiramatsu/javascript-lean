@@ -415,7 +415,7 @@ import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
 import { literalReplay } from "./long-literal.mjs";
 import { operatorReplay } from "./operator-groups.mjs";
-import { extraTheorems } from "./flow-proofs.mjs";
+import { extraTheorems, outcomeNames, runtimeTemplate } from "./flow-proofs.mjs";
 import { earlyNames, scriptRejection } from "./early-proofs.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, isolateBatches, plan, theoremNames, validate } from "./parts.mjs";
 import { componentReplay, liveReplay, overlapReplay } from "./live-replay.mjs";
@@ -11251,6 +11251,9 @@ const modules = [
   "JModelTypedMixAlias",
   "JModelTypedMixTransfer",
   "JModelTypedMixFile",
+  "JModelAssertions",
+  "JModelRuntime",
+  "JModelModule",
 ];
 const checks = [
   "FlowScriptCommandAudit",
@@ -11361,6 +11364,7 @@ const checks = [
   "FlowProxyMutationsClientAudit",
   "FlowIteratorBindingsClientAudit",
   "FlowTypedReceiverClientAudit",
+  "FlowOutcomeClientAudit",
   "FlowArrayClientAudit",
   "FlowArrayConcatAudit",
   "FlowArrayFlatAudit",
@@ -21846,6 +21850,16 @@ export function checkTemplateAudits() {
   }
   for (const [profile, spec] of Object.entries(profiles)) {
     if (spec.phase === "positive") checked(profile, false);
+    if (spec.phase === "runtime" || spec.phase === "resolution") {
+      const source = readFileSync(new URL("./" + templateFor(profile) + ".lean", import.meta.url), "utf8");
+      const alternatives = profile === "runtime"
+        ? [["sloppy"], ["strict"], ["raw"], ["sloppy", "strict"]] : [["module"]];
+      for (const modes of alternatives) {
+        const code = profile === "runtime" ? runtimeTemplate(source, modes) : source;
+        const printed = [...code.matchAll(/^#print axioms Case0\.(\w+)$/gm)].map(m => m[1]);
+        assert.deepEqual(printed, outcomeNames(profile, modes, spec.phase), profile);
+      }
+    }
     if (spec.phase !== "parse") continue;
     const name = templateFor(profile);
     const source = readFileSync(new URL("./" + name + ".lean", import.meta.url), "utf8");
@@ -21912,7 +21926,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       } else {
         const expected = profile === "resolution" ? ".resolution" : "(.runtime ." + errors[row.type] + ")";
         statements.push(template.replace("EXPECTED", expected).replace("GRAPH", files.join(",\n  ")));
-        audits.push([id + ".module"]);
+        audits.push(theoremNames(row, offset + i, "review", profile));
       }
     } else if (profile === "hashbangScript") {
       statements.push(src("test262/HashbangScript.lean").replaceAll("Case0", id));
@@ -21972,11 +21986,9 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       audits.push(theoremNames(row, offset + i, Object.hasOwn(diagnosticTemplates, profile) ? "diagnostics" : "review", profile));
     } else if (row.phase === "runtime") {
       assert.ok(Object.hasOwn(errors, row.type));
-      const template = src("test262/Runtime.lean").split("\n").filter(line =>
-        !["sloppy", "strict", "raw"].some(m => !row.modes.includes(m) &&
-          (line.startsWith("theorem " + m + " ") || line === "#print axioms Case0." + m)));
-      statements.push(template.join("\n").replaceAll("Case0", id).replaceAll("EXPECTED", errors[row.type]));
-      audits.push(row.modes.map(m => id + "." + m));
+      const template = runtimeTemplate(src("test262/Runtime.lean"), row.modes);
+      statements.push(template.replaceAll("Case0", id).replaceAll("EXPECTED", errors[row.type]));
+      audits.push(theoremNames(row, offset + i, "review", profile));
     } else {
       const template = scriptRejection(src("test262/Negative.lean"), profile,
         profiles[profile].namespace, row.modes);

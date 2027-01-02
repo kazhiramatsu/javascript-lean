@@ -1,4 +1,6 @@
 import ReplayBasis
+import JModelAssertions
+import JModelRuntime
 import JModelNumeralScript
 import JModelNumeralRuntime
 import Test262NumeralEval
