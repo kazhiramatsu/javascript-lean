@@ -26,13 +26,19 @@ import JSourceGetterAgreement
 #print axioms JsProof.JSCert.Source.Accessor.unset
 #print axioms JsProof.JSCert.Source.Accessor.call
 #print axioms JsProof.JSCert.Source.Accessor.empty_args
+#print axioms JsProof.JSCert.Source.Accessor.empty_clean
 #print axioms JsProof.JSCert.Source.Accessor.method
+#print axioms JsProof.JSCert.Source.Accessor.dispatch_args
 #print axioms JsProof.JSCert.Source.Accessor.dispatch
 #print axioms JsProof.JSCert.Source.Accessor.not_callable
 #print axioms JsProof.JSCert.Source.Accessor.impl
+#print axioms JsProof.JSCert.Source.Accessor.prealloc_args
 #print axioms JsProof.JSCert.Source.Accessor.prealloc
+#print axioms JsProof.JSCert.Source.Accessor.builtin_call_args
 #print axioms JsProof.JSCert.Source.Accessor.builtin_call
+#print axioms JsProof.JSCert.Source.Accessor.raw_builtin_args
 #print axioms JsProof.JSCert.Source.Accessor.raw_builtin
+#print axioms JsProof.JSCert.Source.Accessor.thrower_args
 #print axioms JsProof.JSCert.Source.Accessor.thrower
 #print axioms JsProof.JSCert.Source.Accessor.builtin_iff
 #print axioms JsProof.JSCert.Source.Accessor.receiver_ok
@@ -65,6 +71,7 @@ import JSourceGetterAgreement
 #print axioms JsProof.JSCert.Source.Accessor.value_layout
 #print axioms JsProof.JSCert.Source.Accessor.initial_value
 #print axioms JsProof.JSCert.Source.Accessor.value_identity
+#print axioms JsProof.JSCert.Source.Accessor.value_of_args
 #print axioms JsProof.JSCert.Source.Accessor.value_of
 #print axioms JsProof.JSCert.Source.Accessor.value_both
 #print axioms JsProof.JSCert.Source.Accessor.identity_call

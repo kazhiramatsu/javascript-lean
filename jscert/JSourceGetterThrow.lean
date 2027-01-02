@@ -33,26 +33,40 @@ variable {parent : Option Nat} {desc : Descriptor} {i : Nat}
 variable {g setter : Option Nat} {receiver : E .t_value} {fn : E .t_object_loc}
 
 
+theorem Accessor.raw_builtin_args
+    {argv : E (.seq .t_value)} (args_ok : argv.val.ok = true) {builtin : E .t_prealloc} (address : builtin.val = loc i)
+    (clean : receiver.val.ok = true) :
+    (F.spec_call_prealloc_3 builtin receiver argv).val =
+      .node "spec_call_prealloc" [loc i,receiver.val,argv.val] := by
+  change op {} "spec_call_prealloc" [builtin.val,receiver.val,argv.val] = _
+  rw [address]
+  exact node_eq r655 (by simp [loc,T.ok,clean,args_ok])
+
 theorem Accessor.raw_builtin {builtin : E .t_prealloc} (address : builtin.val = loc i)
     (clean : receiver.val.ok = true) :
     (F.spec_call_prealloc_3 builtin receiver F.nil_0).val =
       .node "spec_call_prealloc" [loc i,receiver.val,nilV] := by
-  change op {} "spec_call_prealloc" [builtin.val,receiver.val,(@F.nil_0 .t_value).val] = _
-  rw [address,Accessor.empty_args]
-  exact node_eq r655 (by simp [loc,T.ok,clean,nilV,atom])
+  rw [Accessor.raw_builtin_args Accessor.empty_clean address clean,Accessor.empty_args]
 
-theorem Accessor.thrower (clean : receiver.val.ok = true) :
+theorem Accessor.thrower_args
+    {argv : E (.seq .t_value)} (args_ok : argv.val.ok = true) (clean : receiver.val.ok = true) :
     Execution.Derives cfg (.expr st cx
-      (F.spec_call_prealloc_3 F.prealloc_throw_type_error_0 receiver F.nil_0) out) ↔
+      (F.spec_call_prealloc_3 F.prealloc_throw_type_error_0 receiver argv) out) ↔
     Execution.Derives cfg (.expr st cx (F.spec_error_1 F.native_error_type_0) out) := by
-  refine ⟨?_,fun body => .red_spec_call_throw_type_error st cx out receiver F.nil_0 body⟩
+  refine ⟨?_,fun body => .red_spec_call_throw_type_error st cx out receiver argv body⟩
   intro ran
-  have code := Accessor.raw_builtin thrower_identity clean
-  generalize F.spec_call_prealloc_3 F.prealloc_throw_type_error_0 receiver F.nil_0 = expr at ran code
+  have code := Accessor.raw_builtin_args args_ok thrower_identity clean
+  generalize F.spec_call_prealloc_3 F.prealloc_throw_type_error_0 receiver argv = expr at ran code
   have selected : Preallocated.Call cfg .prealloc_throw_type_error (.expr st cx expr out) :=
     Preallocated.select ran code
   cases selected with
   | red_spec_call_throw_type_error _ _ _ _ _ body => exact body
+
+theorem Accessor.thrower (clean : receiver.val.ok = true) :
+    Execution.Derives cfg (.expr st cx
+      (F.spec_call_prealloc_3 F.prealloc_throw_type_error_0 receiver F.nil_0) out) ↔
+    Execution.Derives cfg (.expr st cx (F.spec_error_1 F.native_error_type_0) out) :=
+  Accessor.thrower_args (argv:=F.nil_0) Accessor.empty_clean clean
 
 theorem Accessor.builtin_iff {n : Nat} (ok : StateOK st.val) (whereAt : Allocation st.val n)
     (addr : fn.val.ok = true) (clean : receiver.val.ok = true)
@@ -87,7 +101,9 @@ theorem Accessor.throws {n : Nat} (ok : StateOK st.val) (whereAt : Allocation st
 
 end JsProof.JSCert.Source
 
+#print axioms JsProof.JSCert.Source.Accessor.raw_builtin_args
 #print axioms JsProof.JSCert.Source.Accessor.raw_builtin
+#print axioms JsProof.JSCert.Source.Accessor.thrower_args
 #print axioms JsProof.JSCert.Source.Accessor.thrower
 #print axioms JsProof.JSCert.Source.Accessor.builtin_iff
 #print axioms JsProof.JSCert.Source.Accessor.receiver_ok

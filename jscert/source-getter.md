@@ -26,6 +26,11 @@ as a statement. Neither result parses this example or gives a general implementa
 
 ## Composition rule
 
+The call rules preserve any well-formed argument sequence through
+method selection and built-in dispatch. The getter rules specialize
+them to the empty list. The same call rules cover a setter receiving
+the assigned value as its only argument.
+
 [Accessor.iff](JSourceGetterPath.lean) takes an
 [Inherited.Path](JSourceGetOnlyLayer.lean), a valid UTF-16 key, its typed
 representation and the ordinary `[[Get]]` slot. For each candidate output
@@ -77,4 +82,4 @@ their listed call semantics. It does not assert equivalence of all
 heaps, model the internal slots of a proxy or add new Test262 files.
 
 The rules job regenerates the selectors from `source_getter.py` and
-compares [80 declarations](JSourceGetterAudit.lean) with the kernel audit.
+compares [87 declarations](JSourceGetterAudit.lean) with the kernel audit.

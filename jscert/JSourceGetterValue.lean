@@ -47,19 +47,20 @@ theorem Accessor.initial_value :
 theorem Accessor.value_identity : F.prealloc_object_proto_value_of_0.val = loc 66 :=
   (WithStmt.preset r426).trans rfl
 
-theorem Accessor.value_of {n : Nat} :
+theorem Accessor.value_of_args
+    {argv : E (.seq .t_value)} (args_ok : argv.val.ok = true) {n : Nat} :
     Execution.Derives cfg (.expr st cx
       (F.spec_call_prealloc_3 F.prealloc_object_proto_value_of_0
-        (WithStmt.boxed n) F.nil_0) out) ↔
+        (WithStmt.boxed n) argv) out) ↔
       out = F.out_ter_2 st (WithStmt.pointer n) := by
   constructor
   · intro ran
     have clean : (WithStmt.boxed n).val.ok = true := by
       rw [WithStmt.boxed_value]
       exact WithStmt.pointer_clean _
-    have code := Accessor.raw_builtin Accessor.value_identity clean
+    have code := Accessor.raw_builtin_args args_ok Accessor.value_identity clean
     generalize F.spec_call_prealloc_3 F.prealloc_object_proto_value_of_0
-      (WithStmt.boxed n) F.nil_0 = expr at ran code
+      (WithStmt.boxed n) argv = expr at ran code
     have selected : Preallocated.Call cfg .prealloc_object_proto_value_of (.expr st cx expr out) :=
       Preallocated.select ran code
     cases selected with
@@ -71,6 +72,13 @@ theorem Accessor.value_of {n : Nat} :
       exact node_eq r894 (single_ok (WithStmt.pointer_clean _))
   · rintro rfl
     exact .red_spec_call_object_proto_value_of _ _ _ _ _ (.red_spec_to_object_object _ _ _)
+
+theorem Accessor.value_of {n : Nat} :
+    Execution.Derives cfg (.expr st cx
+      (F.spec_call_prealloc_3 F.prealloc_object_proto_value_of_0
+        (WithStmt.boxed n) F.nil_0) out) ↔
+      out = F.out_ter_2 st (WithStmt.pointer n) :=
+  Accessor.value_of_args (argv:=F.nil_0) Accessor.empty_clean
 
 theorem Accessor.value_both (n : Nat) :
     DataGet.Both cfg (.expr st cx
@@ -84,5 +92,6 @@ end JsProof.JSCert.Source
 #print axioms JsProof.JSCert.Source.Accessor.value_layout
 #print axioms JsProof.JSCert.Source.Accessor.initial_value
 #print axioms JsProof.JSCert.Source.Accessor.value_identity
+#print axioms JsProof.JSCert.Source.Accessor.value_of_args
 #print axioms JsProof.JSCert.Source.Accessor.value_of
 #print axioms JsProof.JSCert.Source.Accessor.value_both

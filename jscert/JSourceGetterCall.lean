@@ -34,6 +34,10 @@ variable {g setter : Option Nat} {receiver : E .t_value} {fn : E .t_object_loc}
 theorem Accessor.empty_args : (@F.nil_0 .t_value).val = nilV :=
   compute_eq (k:="nil") (xs:=[]) r321 rfl rfl
 
+theorem Accessor.empty_clean : (@F.nil_0 .t_value).val.ok = true := by
+  rw [Accessor.empty_args]
+  exact atom_clean _
+
 theorem Accessor.method {impl : E .t_call} (heap : st.val.ok = true) (addr : fn.val.ok = true) :
     holds (F.object_method_4 F.object_call__0 st fn (F.Some_1 impl)) ↔
       impl.val.ok = true ∧ slot (getObj st.val fn.val) "object_call_" = present impl.val := by
@@ -50,32 +54,40 @@ theorem Accessor.method {impl : E .t_call} (heap : st.val.ok = true) (addr : fn.
     rw [someEq]
     exact ⟨Catch.four_ok (atom_clean _) heap addr (by simp [present,T.ok,ok]),eq.symm⟩
 
-theorem Accessor.dispatch (heap : st.val.ok = true) (addr : fn.val.ok = true)
+theorem Accessor.dispatch_args
+    {argv : E (.seq .t_value)} (args_ok : argv.val.ok = true) (heap : st.val.ok = true) (addr : fn.val.ok = true)
     (clean : receiver.val.ok = true) :
-    Execution.Derives cfg (.expr st cx (F.spec_call_3 fn receiver F.nil_0) out) ↔
+    Execution.Derives cfg (.expr st cx (F.spec_call_3 fn receiver argv) out) ↔
       ∃ impl : E .t_call, impl.val.ok = true ∧
         slot (getObj st.val fn.val) "object_call_" = present impl.val ∧
-        Execution.Derives cfg (.expr st cx (F.spec_call_1_4 impl fn receiver F.nil_0) out) := by
+        Execution.Derives cfg (.expr st cx (F.spec_call_1_4 impl fn receiver argv) out) := by
   constructor
   · intro ran
-    have code : (F.spec_call_3 fn receiver F.nil_0).val =
-        .node "spec_call" [fn.val,receiver.val,nilV] := by
-      change op {} "spec_call" [fn.val,receiver.val,(@F.nil_0 .t_value).val] = _
-      rw [Accessor.empty_args]
-      exact node_eq r543 (by simp [addr,clean,nilV,atom_clean])
-    generalize F.spec_call_3 fn receiver F.nil_0 = expr at ran code
+    have code : (F.spec_call_3 fn receiver argv).val =
+        .node "spec_call" [fn.val,receiver.val,argv.val] := by
+      change op {} "spec_call" [fn.val,receiver.val,argv.val] = _
+      exact node_eq r543 (by simp [addr,clean,args_ok])
+    generalize F.spec_call_3 fn receiver argv = expr at ran code
     cases Script.GetterSteps.at_spec_call ran code (quiet rfl) with
     | red_spec_call _ _ target impl this args _ guard child =>
       obtain ⟨targetEq,thisEq,argsEq⟩ := triple (unwrap r543 code).2
       have h1 : target = fn := Subtype.ext targetEq
       have h2 : this = receiver := Subtype.ext thisEq
-      have h3 : args = F.nil_0 := Subtype.ext (argsEq.trans Accessor.empty_args.symm)
+      have h3 : args = argv := Subtype.ext argsEq
       subst target this args
       obtain ⟨ok,field⟩ := (Accessor.method heap addr).mp guard
       exact ⟨impl,ok,field,child⟩
   · rintro ⟨impl,ok,field,child⟩
-    exact .red_spec_call st cx fn impl receiver F.nil_0 out
+    exact .red_spec_call st cx fn impl receiver argv out
       ((Accessor.method heap addr).mpr ⟨ok,field⟩) child
+
+theorem Accessor.dispatch (heap : st.val.ok = true) (addr : fn.val.ok = true)
+    (clean : receiver.val.ok = true) :
+    Execution.Derives cfg (.expr st cx (F.spec_call_3 fn receiver F.nil_0) out) ↔
+      ∃ impl : E .t_call, impl.val.ok = true ∧
+        slot (getObj st.val fn.val) "object_call_" = present impl.val ∧
+        Execution.Derives cfg (.expr st cx (F.spec_call_1_4 impl fn receiver F.nil_0) out) :=
+  Accessor.dispatch_args (argv:=F.nil_0) Accessor.empty_clean heap addr clean
 
 theorem Accessor.not_callable (heap : st.val.ok = true) (addr : fn.val.ok = true)
     (clean : receiver.val.ok = true) (abs : slot (getObj st.val fn.val) "object_call_" = absent) :
@@ -88,6 +100,8 @@ theorem Accessor.not_callable (heap : st.val.ok = true) (addr : fn.val.ok = true
 end JsProof.JSCert.Source
 
 #print axioms JsProof.JSCert.Source.Accessor.empty_args
+#print axioms JsProof.JSCert.Source.Accessor.empty_clean
 #print axioms JsProof.JSCert.Source.Accessor.method
+#print axioms JsProof.JSCert.Source.Accessor.dispatch_args
 #print axioms JsProof.JSCert.Source.Accessor.dispatch
 #print axioms JsProof.JSCert.Source.Accessor.not_callable
