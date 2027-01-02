@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,474 local projections, 755 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,488 local projections, 741 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -246,7 +246,7 @@ are byte-identical in both trees. The audit checks every remaining
 private dependency against the pinned tree and rejects unreviewed
 changes. Each profile still has its own property hook assumptions.
 
-The 1,474 registry projections include 19 isolated parse violations and 1,455
+The 1,488 registry projections include 19 isolated parse violations and 1,469
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -499,6 +499,8 @@ The pinned [iterator consumer relation](../lean/Test262IteratorConsumerSource.le
 [Dynamic Function construction](JModelConstructFile.lean) joins argument evaluation, text conversion, the host decision, separate parameter and body grammars, construction and later calls. A [caught conversion throw](JModelConstructEffects.lean) preserves a preceding binding write. The [call proof](JModelConstructBody.lean) distinguishes duplicate parameter names from indexed argument access. Host denial short-circuits parsing, while the pinned script profile permits string compilation. The generated bodies are restricted to the supported non-strict forms.
 
 [Proxy queries](JModelProxyQueryFile.lean) run direct and wrapped reads against the same store. [Iterator limits](JModelIteratorBudgetFile.lean) require the executable checker's exact data lookup together with the original dynamic lookup statement. [Byte window writes](JModelUint8LimitFile.lean) propagate actual output bytes and preserve addresses outside the destination. [Typed array fills](JModelTypedFillActionsFile.lean) include conversion effects and revalidation.
+
+[Statement lists](JModelStatementList.lean) pass both the last nonempty value and the current frame across an arbitrary split. [Script](JModelStmtFile.lean) and [direct eval](JModelStmtEvalFile.lean) share declaration instantiation and the two-statement body. Only Script adds the strict directive value. Eval rescans the actual text, preserves the inner heap and closure, clears the local environment, and runs the outer assertions. [Proxy writes](JModelProxyUpdateFile.lean), [deletion](JModelProxyRemoveFile.lean) and [descriptor inspection](JModelProxyInspectFile.lean) retain the traps and the state passed to later helper calls. [Iterator factories](JModelIteratorFactoryFile.lean) and [finalizers](JModelIteratorFinalFile.lean) each have a separate replay with the actual lookup requirements. A completed result can omit the value property in the local relation. The stronger replay keeps the allocation and the descriptor. [Typed writes with another receiver](JModelTypedOtherFile.lean) and [overlapping transfers](JModelTypedMixFile.lean) keep the receiver distinct from the target and the original input bytes distinct from the partially updated view, respectively.
 
 [Property and bound-function adapters](JModelProperties.lean) cover three
 descriptor tables, two descriptor-script registrations and seven bound

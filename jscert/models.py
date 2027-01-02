@@ -1195,7 +1195,70 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelTypedDirectFile",
          "JModelTypedFillConversions",
          "JModelTypedFillActions",
-         "JModelTypedFillActionsFile")
+         "JModelTypedFillActionsFile",
+         "JModelStatementList",
+         "JModelStmtEntry",
+         "JModelStmtLast",
+         "JModelStmtProgram",
+         "JModelStmtFile",
+         "JModelStmtEvalCall",
+         "JModelStmtEvalRealm",
+         "JModelStmtEvalProbe",
+         "JModelStmtEvalFile",
+         "JModelProxyMutationEntry",
+         "JModelProxyMutationDescribe",
+         "JModelProxyMutationResponse",
+         "JModelProxyMutationWrite",
+         "JModelProxyMutationStages",
+         "JModelProxyMutationSteps",
+         "JModelProxyMutationValidate",
+         "JModelProxyMutationEffects",
+         "JModelProxyUpdateSelect",
+         "JModelProxyUpdateActions",
+         "JModelProxyUpdateEffects",
+         "JModelProxyUpdateFile",
+         "JModelProxyRemoveRoute",
+         "JModelProxyRemoveActions",
+         "JModelProxyRemoveOutcome",
+         "JModelProxyRemoveFile",
+         "JModelProxyPlain",
+         "JModelProxyInspectMethods",
+         "JModelProxyInspectEnumerable",
+         "JModelProxyInspectTrial",
+         "JModelProxyInspectWritable",
+         "JModelProxyInspectCheck",
+         "JModelProxyInspectAttributes",
+         "JModelProxyInspectProperty",
+         "JModelProxyInspectPhases",
+         "JModelProxyInspectActions",
+         "JModelProxyInspectExecution",
+         "JModelProxyInspectFile",
+         "JModelIteratorFactoryBind",
+         "JModelIteratorFactoryCapture",
+         "JModelIteratorFactoryDirect",
+         "JModelIteratorFactoryForward",
+         "JModelIteratorFactoryExecute",
+         "JModelIteratorFactoryLoop",
+         "JModelIteratorFactoryFile",
+         "JModelIteratorObservedPair",
+         "JModelIteratorObservedHelper",
+         "JModelIteratorObservedWrite",
+         "JModelIteratorFinalPrepare",
+         "JModelIteratorFinalUpdate",
+         "JModelIteratorFinalLeave",
+         "JModelIteratorFinalEvent",
+         "JModelIteratorFinalReplay",
+         "JModelIteratorFinalAction",
+         "JModelIteratorFinalLoop",
+         "JModelIteratorFinalFile",
+         "JModelTypedOtherRoute",
+         "JModelTypedOtherViews",
+         "JModelTypedOtherReceipt",
+         "JModelTypedOtherLoop",
+         "JModelTypedOtherFile",
+         "JModelTypedMixAlias",
+         "JModelTypedMixTransfer",
+         "JModelTypedMixFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2504,6 +2567,42 @@ def mapped(r):
         return "typed-fill-lifetime", NAMESPACE + "TypedFillActionsFile.file", (
             "sample construction and method lookup, coercion hooks on the range VM, distinct type and fresh syntax errors, then observed fill edits across sample resets"), (
             "nonempty script steps for admitted families and mutable factories, with either byte order")
+    if r.judgment == "StatementPair.Pass":
+        return "statement-pair", NAMESPACE + "PairRun.file", (
+            "statement-list completion, declaration instantiation and the final environment and heap"), (
+            "source-bound VM runs in both Script modes with a strict directive seed only in the strict Script")
+    if r.judgment == "StatementPairEval.Pass":
+        return "statement-pair", NAMESPACE + "PairEval.file", (
+            "direct eval from the recovered UTF-16 source, caller writeback, arrow invocation, observations and final caller value"), (
+            "the caller provides strictness to eval without inserting a directive, all assertions keep their messages in order")
+    if r.judgment == "ProxyUpdate.Pass":
+        return "proxy-update", NAMESPACE + "ProxyChange.file", (
+            "set routes, original receivers, separate own and define re-entry, post-trap invariant checks and strict rejections at every assignment position"), (
+            "nested writes to ordinary endpoints and client array definitions, receiver tracking, key logs and counters")
+    if r.judgment == "ProxyRemove.Pass":
+        return "proxy-remove", NAMESPACE + "ProxyDelete.file", (
+            "selected delete endpoints, trap counters and target witnesses, lexical strictness and actual heaps before and after every delete"), (
+            "nested proxy deletion with operator, reflection and strict-error observations")
+    if r.judgment == "ProxyInspect.Pass":
+        return "proxy-inspect", NAMESPACE + "InspectTarget.file", (
+            "per-action proxy descriptor routes and helper phases including ordered enumeration, trial writes, restoration and deletion on the actual heaps"), (
+            "literal and binding expectations in the bare, property helper and compare-array scripts")
+    if r.judgment == "IteratorBinding.Pass":
+        return "iterator-factories", NAMESPACE + "IteratorFactories.file", (
+            "Allocation and metadata of the bound wrapper, captured receiver and argument, optional forwarding, direct calls and TypeError observations follow the supplied factory actions in order."), (
+            "The method array is shared across callbacks. Each callback starts a new local execution from its snapshot. The Get relation is supplemented by a static-slot replay.")
+    if r.judgment == "IteratorRelease.Pass":
+        return "iterator-finalizers", NAMESPACE + "IteratorFinalizers.file", (
+            "Declared finalizers, fresh receivers, method and helper arrays, captured return identities and assertions on current heaps. Closed helpers produce an exact fresh result on the next resume."), (
+            "Isolated per-method executions use the supplied finalizer and callback hooks. The static checker traces also imply the original Get-based traces.")
+    if r.judgment == "TypedOtherSet.Pass":
+        return "typed-other-receiver", NAMESPACE + "TypedOtherFile.file", (
+            "fragment-tree lexer with exact double LF joins, dense callback events, temporary accessors, byte-backed target reads and receiver-side updates selected by the indexed descriptor"), (
+            "distinct ordinary, proxy and typed receivers under the modeled normal Boolean definition hooks and admitted element families")
+    if r.judgment == "TypedMixedSet.Staged.Pass":
+        return "typed-overlap", NAMESPACE + "TypedMixFile.file", (
+            "staged source, byte-order probe, shared buffer and receiver construction, initial alias write, overlap-safe typed transfer and final index reads for every selected factory"), (
+            "distinct numeric views on one buffer with the existing sample, non-NaN and expected-table restrictions under both byte orders")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5873,6 +5972,14 @@ def ledgers(rows, definitions):
                        "uint8-window": "chain steps require the observed reports and images. Engine disagreement on trailing garbage is independent of the proof.",
                        "typed-direct-view": "direct cases retain their prescribed constructors, receivers and memory assumptions. Callback rows observe each actual invocation.",
                        "typed-fill-lifetime": "only the options and coercions represented by the supplied sample and offset hooks are interpreted.",
+                       "statement-pair": "two top-level items per recovered body, fresh Script bindings for file judgments, direct eval enabled at the initializer, the registered expression shapes and the given realm. General split laws for normal completions do not add abrupt or divergent statements.",
+                       "proxy-update": "arbitrary trap bodies or exotic prototype chains outside the write grammar",
+                       "proxy-remove": "proxy handlers beyond the supported forwarding and counted operations",
+                       "proxy-inspect": "accessor identity checks not performed by the pinned helper and arbitrary descriptor conversion",
+                       "iterator-factories": "require IteratorFactories.replay for the checker. It requires static accesses before and after creating the receiver. IteratorFactories.getter_gap separates static and ordinary property access on a local heap.",
+                       "iterator-finalizers": "require IteratorFinalizers.replay for actual descriptor lookup. IteratorFinalizers.missing_value separates a missing value property from a present undefined result at Test262IteratorReleaseEvents.lean:50–66.",
+                       "typed-other-receiver": "arbitrary effectful receiver descriptor reads are outside the selected profiles. The backend is the existing receiver implementation for each place.",
+                       "typed-overlap": "the model deliberately keeps the original numeric fixtures and non-NaN input restrictions. It does not cover arbitrary ranges or floating-point payloads.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -6154,7 +6261,15 @@ def verify_tables(ledger, judgments, names):
             and counts["uint8-window"] == 1
             and counts["typed-direct-view"] == 2
             and counts["typed-fill-lifetime"] == 1
-            and counts[""] == 755, "program adapters")
+            and counts["statement-pair"] == 2
+            and counts["proxy-update"] == 2
+            and counts["proxy-remove"] == 3
+            and counts["proxy-inspect"] == 3
+            and counts["iterator-factories"] == 1
+            and counts["iterator-finalizers"] == 1
+            and counts["typed-other-receiver"] == 1
+            and counts["typed-overlap"] == 1
+            and counts[""] == 741, "program adapters")
     return counts
 
 
