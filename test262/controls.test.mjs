@@ -2189,18 +2189,22 @@ test("normal completion of a known runtime disagreement also has a checked effec
 
 test("queue and callback evidence belongs to the same source as the primary verdict", () => {
   const c = {...file(),profile:"asyncHead"};
-  const names = ["Case13.proved","Case13.queue","Case13.reactions"];
+  const names = ["Case13.proved","Case13.composed","Case13.queue","Case13.reactions"];
   const echo = "source " + JSON.stringify(source);
   const lines = keys => [...keys.map(n => "'" + n + "' depends on axioms: [propext]"),echo];
   const ok = receipts([c],[names],lines(names));
   assert.deepEqual(Object.keys(ok[0].audit),names);
-  for (const forged of [names.slice(0,1),names.slice(0,2),[...names].reverse(),
-    [names[0],"Case14.queue",names[2]], [names[0],names[2],names[2]]]) {
-    assert.throws(() => receipts([c],[forged],lines(forged)));
+  for (const [i, name] of names.entries()) {
+    const renamed = name.replace("Case13.", "Case14.");
+    for (const forged of [names.toReversed(), names.toSpliced(i, 1),
+      names.with(i, renamed), names.with(i, names[(i + 1) % names.length])]) {
+      assert.throws(() => receipts([c], [forged], lines(forged)));
+      assert.throws(() => receipts([c], [names], lines(forged)));
+    }
+    const bad = lines(names);
+    bad[i] = bad[i].replace("propext", "sorryAx");
+    assert.throws(() => receipts([c], [names], bad));
   }
-  const bad = lines(names);
-  bad[2] = bad[2].replace("propext","sorryAx");
-  assert.throws(() => receipts([c],[names],bad));
 });
 
 test("only exact Lean responses and source echoes pass the gate", () => {
