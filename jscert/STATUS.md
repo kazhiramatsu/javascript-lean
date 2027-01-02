@@ -131,6 +131,8 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Checking a request policy](source-call-visit.md) finds a forbidden
+  call or loop test even when its enclosing argument is discarded.
 * [Reading nested call expressions](source-call-reader.md) checks a
   complete JavaScript expression against a restricted grammar and links
   it to the JSCert expression judgment and Flow.
