@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAssignProxyFile
 import JModelAssignArrayFile
 import JModelAssignFile
 import JModelMemberFile

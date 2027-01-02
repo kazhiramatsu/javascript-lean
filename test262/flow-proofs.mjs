@@ -27,6 +27,10 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "dateSetter", "iteratorClosure", "iteratorLazy",
+  "uint8Guard", "uint8GuardConstructor", "uint8GuardDetach",
+  "uint8Brand", "uint8Encode", "uint8Decode",
+  "uint8DecodeArray", "assignProxy", "assignProxyCompare",
   "dateGetter", "iteratorInputs", "uint8Hex",
   "uint8HexArray", "typedImmutableUint8", "typedImmutableBufferConversions",
   "assignArray",

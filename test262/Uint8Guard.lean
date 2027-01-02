@@ -14,6 +14,14 @@ theorem evaluated : Uint8Guard.approved .string proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, Uint8Guard.Pass .string strict (script strict raw) :=
   Uint8Guard.verified bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w Uint8Guard.lex Uint8Guard.parse strict (script strict raw)
+      (fun p => p.profile = .string ∧ Uint8GuardFile.Evidence p) :=
+  fun strict _ w =>
+    (Uint8GuardFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelUint8BrandFile
 import Test262Uint8Brand
 
 set_option Elab.async false

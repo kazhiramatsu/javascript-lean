@@ -14,6 +14,14 @@ theorem evaluated : Uint8Decode.approved false proposal.2 = true := by kernel_rf
 theorem proved : ∀ strict, Uint8Decode.Pass false strict (script strict raw) :=
   Uint8Decode.verified bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w Uint8Decode.lex Uint8Decode.parse strict (script strict raw)
+      (Uint8SuiteFile.Evidence Uint8DecodeFile.program false) :=
+  fun strict _ w =>
+    (Uint8DecodeFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

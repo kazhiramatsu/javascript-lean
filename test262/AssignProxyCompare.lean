@@ -13,6 +13,14 @@ theorem evaluated : ProxyAssignments.check true proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, ProxyAssignments.Pass true strict (script strict raw) :=
   ProxyAssignments.pass true bind comment lex parse (by intro e; cases e) evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ProxyAssignments.lexAll ProxyAssignments.parse strict (script strict raw)
+      (ProxyCopy.Checked true) :=
+  fun strict _ w =>
+    (ProxyCopy.file (sys := JsProof.Flow.Linear.machine) (first := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

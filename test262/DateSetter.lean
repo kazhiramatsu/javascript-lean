@@ -13,6 +13,14 @@ theorem evaluated : DateSetter.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, DateSetter.Pass strict (script strict raw) :=
   DateSetter.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, DateWrite.Source strict (script strict raw) ∧
+    ∀ mode src, DateWrite.Source mode src → DateWrite.Shared strict (script strict raw) mode src :=
+  fun strict =>
+    let run := DateWrite.file.mp (proved strict)
+    ⟨run,fun _ _ next => DateWrite.share run next⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

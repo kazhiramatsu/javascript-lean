@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelUint8GuardFile
 import Test262Uint8Guard
 
 set_option Elab.async false
