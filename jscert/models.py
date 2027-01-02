@@ -208,7 +208,43 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelHeritageScript",
          "JModelIteratorPlanScript",
          "JModelIteratorStreamScript",
-         "JModelDescriptorScript")
+         "JModelDescriptorScript",
+         "JModelAsyncBatch",
+         "JModelAsyncTicks",
+         "JModelAsyncForYield",
+         "JModelAsyncCloseStart",
+         "JModelAsyncClose",
+         "JModelModuleTraversalVisit",
+         "JModelModuleTraversalQueue",
+         "JModelModuleTraversal",
+         "JModelModuleTraversalTrace",
+         "JModelModuleSchedule",
+         "JModelModuleDfs",
+         "JModelModuleCacheBody",
+         "JModelModuleCache",
+         "JModelModuleGather",
+         "JModelModuleOverlapQueue",
+         "JModelModuleOverlapRelease",
+         "JModelModuleOverlap",
+         "JModelModuleJSONRead",
+         "JModelModuleJSONLoad",
+         "JModelModuleJSONEffects",
+         "JModelModuleJSONRun",
+         "JModelModuleJSONQueue",
+         "JModelModuleJSON",
+         "JModelModuleMirrorTag",
+         "JModelModuleMirrorJSON",
+         "JModelModuleUnit",
+         "JModelModuleMirror",
+         "JModelCommandProfiles",
+         "JModelIteratorTraceScript",
+         "JModelIteratorArgumentsScript",
+         "JModelIteratorShapeScript",
+         "JModelIteratorNestedScript",
+         "JModelReadProgram",
+         "JModelIteratorGuardScript",
+         "JModelIteratorAccessScript",
+         "JModelIteratorResumeScript")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -649,6 +685,70 @@ def mapped(r):
         return "statement-clients", NAMESPACE + "DescriptorScript.file", (
             "all statement stores, caught TypeError with mutation and the subsequent descriptor probes"), (
             "required script mode, isolated descriptor scope and helper availability")
+    if r.judgment == "AsyncTicks.Pass":
+        return "async-job-batches", NAMESPACE + "TickClient.file", (
+            "task operations in order, clock labels, observed snapshot, computed terminal result and full FIFO trace"), (
+            "registered for-await client, native scheduler and tick observer")
+    if r.judgment == "AsyncForYield.Pass":
+        return "async-job-batches", NAMESPACE + "ForYieldClient.file", (
+            "promise installation and settlement, ordered resume path, distinct request slots and one final report"), (
+            "checked Script mode, fresh async generator, native promises and the registered request grammar")
+    if r.judgment == "AsyncClose.Pass":
+        return "async-job-batches", NAMESPACE + "CloseClient.file", (
+            "iterator startup, saved exit and close, suspended or synchronous return, report count and frame across jobs"), (
+            "registered iterator and return method models, native FIFO and completion helper")
+    if r.judgment == "ModuleSchedule.Pass":
+        return "module-traversal", NAMESPACE + "TraversalSchedule.file", (
+            "ordered module DFS, queue head reactions and final text or dense array log at the entry"), (
+            "ordered supplied graph, log grammar selected by the registration and a finite completed evaluation")
+    if r.judgment == "ModuleDfs.Pass":
+        return "module-traversal", NAMESPACE + "TraversalDfs.file", (
+            "DFS calls before the entry, namespace delivery under both settlement orders and no reentry on a cached request"), (
+            "ordinary namespace with no then export, two log entries and a dynamic target in the root component")
+    if r.judgment == "ModuleCache.Pass":
+        return "module-traversal", NAMESPACE + "TraversalCache.file", (
+            "reused DFS state, ordered live cell initialization, import subscription, namespace settlement and optional export read"), (
+            "closed prior and extended graphs, recorded target, one namespace reaction and the ordinary then lookup")
+    if r.judgment == "ModuleOverlap.Pass":
+        return "module-traversal", NAMESPACE + "TraversalOverlap.file", (
+            "four overlapping DFS stages, notifications to waiting parents, rank-ordered log and completed seven-turn queue for all allowed delivery choices"), (
+            "linked provider, common gate and typed layout with the specified starts, pending counts and two expected names")
+    if r.judgment == "ModuleJSON.Pass":
+        return "module-json", NAMESPACE + "ModuleJSONFile.file", (
+            "JSON allocation and URL cache, dependency order, complete assertion effects and optional four-capability notification"), (
+            "closed graph, declarative dependency subset, final observation reached and namespace without then on dynamic import")
+    if r.judgment == "ModuleMirror.Pass":
+        return "module-json", NAMESPACE + "MirrorFile.file", (
+            "deferred tag probes without activation, live namespace enumeration or repeated JSON access to the same object"), (
+            "root and single deferred dependency, ready namespace when forced, admitted descriptors or typed JSON fields")
+    if r.judgment == "IteratorTrace.Pass":
+        return "iterator-clients", NAMESPACE + "IteratorTraceScript.file", (
+            "receiver setup, evaluated completion and readable field in the heap at the selected command"), (
+            "iterator class and generator launch forms with at least one observation")
+    if r.judgment == "IteratorArguments.Pass":
+        return "iterator-clients", NAMESPACE + "IteratorArgumentsScript.file", (
+            "method lookup, request dispatch, matching returned value and updated live iterator heap"), (
+            "reserved iterator binding and argument grammar with an actual invocation")
+    if r.judgment == "IteratorShape.Pass":
+        return "iterator-clients", NAMESPACE + "IteratorShapeScript.file", (
+            "declarations, rejected abstract construction, linked prototype and subclass instance checks"), (
+            "nonempty observation grammar and the profile's fresh constructor realm")
+    if r.judgment == "IteratorNested.Pass":
+        return "iterator-clients", NAMESPACE + "IteratorNestedScript.file", (
+            "request or caught error with heap changes while preserving the outer actions and iterator id"), (
+            "supported setup, nested helpers and operation budgets")
+    if r.judgment == "IteratorGuard.Pass":
+        return "iterator-clients", NAMESPACE + "IteratorGuardScript.file", (
+            "per-command result, first failing assertion and the final state for the specified edition"), (
+            "chosen helper and edition, with the two-edition diagnostic proved separately")
+    if r.judgment == "IteratorAccess.Pass":
+        return "iterator-clients", NAMESPACE + "IteratorAccessScript.file", (
+            "getter checks before and after the operation, binding of the actual result and all final local values"), (
+            "getter and target grammar, with matching helper choice")
+    if r.judgment == "IteratorResume.Pass":
+        return "iterator-clients", NAMESPACE + "IteratorResumeScript.file", (
+            "fresh helper, outer record and reentrant operations at their actual suspension states"), (
+            "relational setup, with the executable launch direction established separately")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -3896,6 +3996,10 @@ def ledgers(rows, definitions):
                        "module-data": "other import types, noncanonical source objects and unrestricted host module namespaces",
                        "search-walk": "general search receivers and argument evaluation outside the registered forms",
                        "statement-clients": "unsupported statement forms and calls into external JavaScript beyond each profile's entry realm",
+                       "async-job-batches": "general iterator producers, unrelated host work and nonnative promises outside the registered reaction clients",
+                       "module-traversal": "arbitrary host interleavings, open or indefinitely pending graphs and unrestricted top-level side effects",
+                       "module-json": "additional import attributes, arbitrary module side effects, unrelated host jobs and accessor-bearing data sources",
+                       "iterator-clients": "iterator protocols, callback bodies and initial objects outside the supported launch and observation forms",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -4055,7 +4159,11 @@ def verify_tables(ledger, judgments, names):
             and counts["module-data"] == 6
             and counts["search-walk"] == 7
             and counts["statement-clients"] == 6
-            and counts[""] == 1045, "program adapters")
+            and counts["async-job-batches"] == 3
+            and counts["module-traversal"] == 5
+            and counts["module-json"] == 6
+            and counts["iterator-clients"] == 9
+            and counts[""] == 1022, "program adapters")
     return counts
 
 

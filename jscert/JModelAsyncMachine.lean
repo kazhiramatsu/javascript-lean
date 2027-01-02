@@ -24,7 +24,8 @@ theorem relation : Ends p s a t ↔ Runs machine p s a t := VM.execution_iff
 
 theorem bind {k : A → Code S B} : Ends (p.bind k) s b t ↔
     ∃ x v, Ends p s x v ∧ Ends (k x) v b t := by
-  simp only [relation,Runs.bind_iff]
+  rw [relation,Runs.bind_iff]
+  exact exists_congr fun _ => exists_congr fun _ => and_congr relation.symm relation.symm
 
 theorem unique {other : A} {v : S} (h : Ends p s a t) (k : Ends p s other v) :
     a = other ∧ t = v := by
@@ -34,7 +35,8 @@ theorem unique {other : A} {v : S} (h : Ends p s a t) (k : Ends p s other v) :
 
 theorem frame (c : Cell W S) : Ends (c.embed p) w a u ↔
     ∃ z, Ends p (c.get w) a z ∧ c.put w z = u := by
-  simp only [relation,Cell.frame]
+  rw [relation,Cell.frame]
+  exact exists_congr fun _ => and_congr relation.symm Iff.rfl
 
 theorem preserved : Ends (Cell.right.embed p) (w,s) a (u,t) ↔
     w = u ∧ Ends p s a t := by

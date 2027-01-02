@@ -36,18 +36,21 @@ theorem trial_iff {make : Flow.Effect.Step World A} {read : Sample → A → Wor
   rw [relation,runs_iff,trial,sequence,emit_effect,transition]
   generalize sample.eval s = pair
   obtain ⟨v,h⟩ := pair
-  simp only [Option.bind_eq_bind,Option.bind_some,sequence,AsyncMachine.modify,effect,
-    Flow.Linear.lookup]
+  dsimp only [Option.bind_eq_bind]
+  rw [Option.bind_some,sequence,AsyncMachine.modify,effect,Flow.Linear.lookup]
+  dsimp only [Option.bind_eq_bind]
   cases put h target "prototype" v with
   | none => constructor <;> intro bad <;> cases bad
   | some t =>
-    simp only [Option.bind_some,Flow.Linear.action]
+    rw [Option.bind_some,effect,effect,Option.bind_some,sequence,Flow.Linear.action,Option.bind_some]
+    dsimp only [Option.bind_eq_bind]
     cases make t with
     | none => constructor <;> intro bad <;> cases bad
     | some r =>
       obtain ⟨a,w⟩ := r
-      simp only [Option.bind_some,observe,effect,Flow.Linear.lookup,Option.bind_eq_bind]
-      cases read sample a w <;> constructor <;> intro h <;> cases h <;> rfl
+      rw [Option.bind_some,observe,effect,Flow.Linear.lookup,Option.bind_some]
+      dsimp only [Option.bind_eq_bind]
+      cases read sample a w <;> constructor <;> intro x <;> cases x <;> rfl
 
 def trials (make : Flow.Effect.Step World A) (read : Sample → A → World → Option E)
     (samples : List Sample) := Flow.Events.compile (trial make read) samples

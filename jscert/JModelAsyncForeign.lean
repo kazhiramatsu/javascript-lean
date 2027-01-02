@@ -14,6 +14,15 @@ open AsyncMachine Test262
 open GeneratorMeta (World key)
 open AsyncConstruct.Foreign (Sample bCtor bBase target put)
 
+namespace Star
+theorem branch {A B : Type} {s : Option A} {left right : A → Option B}
+    (h : ∀ a, left a = right a) : (s >>= left) = (s >>= right) := by
+  cases s with
+  | none => rfl
+  | some x => exact h x
+
+end Star
+
 namespace Ordinary
 open AsyncFactory.Foreign (Note reflect)
 
@@ -26,7 +35,16 @@ def read (x : Sample) (i : Nat) (h : World) : Option Note := do
 theorem event (s : World) (x : Sample) :
     transition reflect read s x = AsyncFactory.Foreign.trial s x := by
   rw [transition,AsyncFactory.Foreign.trial]
-  simp only [read,bind_assoc,pure_bind]
+  apply Star.branch
+  intro h
+  apply Star.branch
+  rintro ⟨i,u⟩
+  dsimp only
+  have assoc {A B C : Type} (v : Option A) (f : A → Option B) (g : B → Option C) :
+      ((v >>= f) >>= g) = (v >>= fun x => f x >>= g) := by cases v <;> rfl
+  unfold read
+  repeat' (rw [assoc]; apply Star.branch; intro)
+  rfl
 
 abbrev plan := trials reflect read
 
@@ -49,12 +67,6 @@ end Ordinary
 
 namespace Star
 
-theorem branch {A B : Type} {s : Option A} {left right : A → Option B}
-    (h : ∀ a, left a = right a) : (s >>= left) = (s >>= right) := by
-  cases s with
-  | none => rfl
-  | some x => exact h x
-
 open AsyncConstruct.Foreign (Snapshot Created)
 
 def make (h : World) := AsyncConstruct.Foreign.reflect h []
@@ -70,9 +82,17 @@ theorem event (s : World) (x : Sample) :
     transition make read s x = AsyncConstruct.Foreign.trial s x := by
   rw [transition,AsyncConstruct.Foreign.trial]
   unfold make
-  simp only [read,bind_assoc]
-  repeat' first | apply branch; intro
-  split <;> simp only [bind_assoc,pure_bind] <;> rfl
+  apply branch
+  intro h
+  apply branch
+  rintro ⟨i,u⟩
+  dsimp only
+  have assoc {A B C : Type} (v : Option A) (f : A → Option B) (g : B → Option C) :
+      ((v >>= f) >>= g) = (v >>= fun x => f x >>= g) := by cases v <;> rfl
+  unfold read
+  repeat' (rw [assoc]; apply branch; intro)
+  rename_i value
+  cases value <;> first | rfl | (rw [assoc]; apply branch; intro; rfl)
 
 abbrev plan := trials make read
 

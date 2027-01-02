@@ -42,14 +42,52 @@ theorem stop {A B : Type} (k : A → Option B) : (none >>= k) = none := rfl
 theorem snapshot (source : Values.Text) :
     (effect (instantiate source) fresh >>= fun r => some (Ready.mk r.1 r.2)) =
       prepare source := by
+  have assoc {A B C : Type} (v : Option A) (f : A → Option B) (g : B → Option C) :
+      ((v >>= f) >>= g) = (v >>= fun x => f x >>= g) := by cases v <;> rfl
+  have tested (p : Prop) [Decidable p] : (guard (decide p) : Option Unit) = guard p := by
+    by_cases hp : p <;> simp [guard,hp]
   rw [prepare,instantiate]
-  simp only [counter,sequence,AsyncMachine.modify,effect,Flow.Linear.lookup,
-    bind_assoc,pick,Flow.Linear.action]
-  repeat' first | apply AsyncRealm.Star.branch; intro
-  simp only [activate,effect,Flow.Linear.lookup,Flow.Linear.test,bind_assoc,decide_eq_true_eq]
-  repeat' first | apply AsyncRealm.Star.branch; intro
-  split <;> simp only [sequence,effect,Flow.Linear.lookup,Flow.Linear.test,
-    bind_assoc,pick,stop,decide_eq_true_eq,Flow.Linear.action] <;> rfl
+  rw [sequence,AsyncMachine.modify,effect,Flow.Linear.lookup,assoc,assoc]
+  apply AsyncRealm.Star.branch
+  intro t
+  rw [effect,effect,pick,sequence,AsyncMachine.modify,effect,Flow.Linear.lookup,assoc,assoc]
+  apply AsyncRealm.Star.branch
+  intro u
+  rw [effect,effect,pick,sequence,Flow.Linear.action,assoc]
+  apply AsyncRealm.Star.branch
+  rintro ⟨fn,h⟩
+  dsimp only
+  rw [activate,effect,Flow.Linear.lookup,assoc]
+  apply AsyncRealm.Star.branch
+  intro expected
+  rw [Flow.Linear.lookup,assoc]
+  apply AsyncRealm.Star.branch
+  intro actual
+  rw [Flow.Linear.test,tested,assoc]
+  apply AsyncRealm.Star.branch
+  intro
+  rw [Flow.Linear.lookup,assoc]
+  apply AsyncRealm.Star.branch
+  intro proto
+  cases proto with
+  | object i =>
+    rw [Flow.Linear.lookup,assoc]
+    apply AsyncRealm.Star.branch
+    intro base
+    rw [Flow.Linear.test,tested,assoc]
+    apply AsyncRealm.Star.branch
+    intro
+    rw [sequence,Flow.Linear.action,assoc]
+    apply AsyncRealm.Star.branch
+    rintro ⟨a,z⟩
+    rw [effect,Flow.Linear.lookup,assoc]
+    apply AsyncRealm.Star.branch
+    intro hit
+    rw [Flow.Linear.test,assoc]
+    apply AsyncRealm.Star.branch
+    intro
+    rfl
+  | _ => rfl
 
 theorem paused {source : Values.Text} {a : Activation} {t : World} :
     Ends (instantiate source) fresh a t ↔ prepare source = some ⟨a,t⟩ := by
