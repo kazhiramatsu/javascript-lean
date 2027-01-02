@@ -14,6 +14,13 @@ theorem evaluated : ForInHead.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ForInHead.Pass .both strict (script strict raw) :=
   ForInHead.pass_both bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    ForInHead.allowed .both strict = true ∧ Accepted JsProof.Flow.Linear.machine w
+      AsyncFromSync.lexAll (ForInHead.read .both) strict (script strict raw) ForInHeadFile.Evidence :=
+  fun strict _ w => (ForInHeadFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

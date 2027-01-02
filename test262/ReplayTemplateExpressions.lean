@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTemplateExpressionFile
 import Test262TemplateExpressions
 
 set_option Elab.async false

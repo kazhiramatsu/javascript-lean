@@ -14,6 +14,13 @@ theorem evaluated : ForInHead.check proposal.2 = true := by kernel_rfl
 theorem proved : ForInHead.Pass .sloppy false (script false raw) :=
   ForInHead.pass_sloppy bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W : Type) (w : W),
+    ForInHead.allowed .sloppy false = true ∧ Accepted JsProof.Flow.Linear.machine w
+      AsyncFromSync.lexAll (ForInHead.read .sloppy) false (script false raw) ForInHeadFile.Evidence :=
+  fun _ w => (ForInHeadFile.file JsProof.Flow.Linear.machine w).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelHtmlFile
 import Test262AnnexHtml
 
 set_option Elab.async false

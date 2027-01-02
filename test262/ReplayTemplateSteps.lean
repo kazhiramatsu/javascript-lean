@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTemplateStepFile
 import Test262TemplateSteps
 
 set_option Elab.async false

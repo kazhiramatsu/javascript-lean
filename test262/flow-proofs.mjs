@@ -27,6 +27,13 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "annexHtml", "constants", "unicodeBindings",
+  "forInOrder", "forInScope", "forInScopeEval",
+  "forInHead", "forInHeadSloppy", "forInReturn",
+  "forInGuard", "forInEval", "forInAccumulate",
+  "templateValues", "templateExpressions", "templateSteps",
+  "proxyForward", "proxyNames", "proxyNamesArray",
+  "iteratorAdapt", "iteratorLive", "iteratorPass",
   "runtime", "resolution", "moduleRuntime",
   "positive",
   "proxyUpdate", "proxyUpdateArray", "proxyRemove",

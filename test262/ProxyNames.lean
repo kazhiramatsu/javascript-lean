@@ -15,6 +15,14 @@ theorem evaluated : ProxyNames.verify false proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ProxyNames.Pass false strict (script strict raw) :=
   ProxyNames.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ProxyNames.lexAll ProxyNames.parse strict (script strict raw)
+      (ProxyListing.Checked false) :=
+  fun strict _ w =>
+    (ProxyListing.file (sys := JsProof.Flow.Linear.machine) (first := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

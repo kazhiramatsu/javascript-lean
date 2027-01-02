@@ -12,6 +12,11 @@ theorem parsed : Unicode.Read.program proposal.1 = some proposal.2 := by kernel_
 theorem result : Unicode.Read.accepted proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, Unicode.Read.Pass strict (script strict raw) :=
   Unicode.Read.pass bind trivia spelling parsed result
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, BindingCommands.Source strict (script strict raw) :=
+  fun strict => BindingCommands.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,4 +1,11 @@
 import ReplayBasis
+import JModelForInOrderFile
+import JModelForInScopeFile
+import JModelForInHeadFile
+import JModelForInReturnFile
+import JModelForInGuardFile
+import JModelForInEvalFile
+import JModelForInAccumulateFile
 import JModelScriptLabelFile
 import JModelScriptBreakFile
 import Test262ExpressionEval
