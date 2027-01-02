@@ -3,9 +3,97 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34991,
-    "variants": 67631,
+    "files": 35074,
+    "variants": 67780,
     "profiles": {
+      "globalVisibility": {
+        "files": 12,
+        "variants": 24
+      },
+      "globalVisibilityEval": {
+        "files": 8,
+        "variants": 16
+      },
+      "globalPrimitive": {
+        "files": 7,
+        "variants": 14
+      },
+      "globalPrimitiveSloppy": {
+        "files": 7,
+        "variants": 7
+      },
+      "globalPrimitiveStrict": {
+        "files": 1,
+        "variants": 1
+      },
+      "globalPrimitiveEval": {
+        "files": 1,
+        "variants": 2
+      },
+      "globalIdentity": {
+        "files": 6,
+        "variants": 12
+      },
+      "globalIdentityStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "globalTop": {
+        "files": 2,
+        "variants": 4
+      },
+      "globalTopSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "globalTopStrict": {
+        "files": 3,
+        "variants": 3
+      },
+      "globalLayer": {
+        "files": 3,
+        "variants": 6
+      },
+      "globalLayerSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "stringVisit": {
+        "files": 4,
+        "variants": 8
+      },
+      "regExpCaptureReset": {
+        "files": 4,
+        "variants": 8
+      },
+      "stringMatcher": {
+        "files": 3,
+        "variants": 6
+      },
+      "stringReplacePlain": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedImmutableGate": {
+        "files": 5,
+        "variants": 10
+      },
+      "typedImmutableDescriptor": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedImmutableDefine": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedImmutableCreate": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedImmutableSpecies": {
+        "files": 3,
+        "variants": 6
+      },
       "variableHoist": {
         "files": 5,
         "variants": 10

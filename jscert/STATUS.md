@@ -850,6 +850,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Global bindings, replacement slots and immutable array views](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53296422092) | `d6c6d757` | 83 files and 149 mode observations agreed. |
 | [Caller policies, string allocations and resizable typed inputs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53291687797) | `be319248` | 232 files and 319 mode observations agreed. |
 | [Captured scopes and collected matches](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53284252547) | `8366b8b2` | 55 files and 71 mode observations, including the documented Node.js discrepancy for `binding-resolution.js`. |
 | [Binding resolution and repeated iteration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53282595132) | `7a896b57` | 80 files and 141 mode observations agreed. |

@@ -267,10 +267,32 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **34,991 files** (67,631 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **35,074 files** (67,780 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `globalVisibility` | 12 | 24 |
+| `globalVisibilityEval` | 8 | 16 |
+| `globalPrimitive` | 7 | 14 |
+| `globalPrimitiveSloppy` | 7 | 7 |
+| `globalPrimitiveStrict` | 1 | 1 |
+| `globalPrimitiveEval` | 1 | 2 |
+| `globalIdentity` | 6 | 12 |
+| `globalIdentityStrict` | 2 | 2 |
+| `globalTop` | 2 | 4 |
+| `globalTopSloppy` | 2 | 2 |
+| `globalTopStrict` | 3 | 3 |
+| `globalLayer` | 3 | 6 |
+| `globalLayerSloppy` | 2 | 2 |
+| `stringVisit` | 4 | 8 |
+| `regExpCaptureReset` | 4 | 8 |
+| `stringMatcher` | 3 | 6 |
+| `stringReplacePlain` | 4 | 8 |
+| `typedImmutableGate` | 5 | 10 |
+| `typedImmutableDescriptor` | 1 | 2 |
+| `typedImmutableDefine` | 1 | 2 |
+| `typedImmutableCreate` | 2 | 4 |
+| `typedImmutableSpecies` | 3 | 6 |
 | `variableHoist` | 5 | 10 |
 | `variableHoistEval` | 1 | 1 |
 | `variableGlobal` | 3 | 6 |
