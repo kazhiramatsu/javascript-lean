@@ -6,9 +6,11 @@ It returns no verdict if either list is unsupported. Otherwise it
 decides whether the two chains give the same answer for every admissible
 input. The [witness theorem](JSourcePipelineWitness.lean) provides a
 distinguishing input when they differ. A probe of `undefined` or
-`true` suffices for this particular grammar because its functions
-either return the input or return a fixed Boolean. This fact depends
-on the [normal form proof](JSourcePipelineForm.lean).
+`true` suffices for this particular grammar because the
+[normal form proof](JSourcePipelineForm.lean) gives exactly four possible
+behaviors. The chain can return the input, replace truthy inputs with
+`false` while preserving falsy values, always return `true`, or always
+return `false`. The two probes distinguish all four.
 
 The [execution](source-pipe.md) creates the functions and passes each
 result to the next call. [The context theorem](JSourcePipelineContext.lean)
