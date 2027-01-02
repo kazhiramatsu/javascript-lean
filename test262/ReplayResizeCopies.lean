@@ -7,6 +7,10 @@ import Test262TypedRABFloat
 import Test262IteratorFloat
 import FlowResizeFloatFile
 import FlowResizeFloatTypedFile
+import FlowResizeBackwardFile
+import FlowResizeRestoredFile
+import FlowResizePrototypeFile
+import FlowResizeExhaustedFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

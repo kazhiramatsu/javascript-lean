@@ -51,6 +51,8 @@ import FlowBlockLeaveFile
 import FlowBlockMissingFile
 import FlowBlockRedeclareFile
 import FlowBlockSwitchResultFile
+import FlowBlockKeysFile
+import FlowEvalOtherRealmFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

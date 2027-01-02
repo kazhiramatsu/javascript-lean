@@ -14,6 +14,10 @@ import Test262RegExpWordIterator
 import FlowClassRegExpCursorFile
 import FlowClassRegExpMatchErrorFile
 import FlowClassRegExpRejectFile
+import FlowClassRegExpMatchIteratorFile
+import FlowClassRegExpExecErrorFile
+import FlowClassRegExpExecArgumentsFile
+import FlowClassRegExpExecReuseFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

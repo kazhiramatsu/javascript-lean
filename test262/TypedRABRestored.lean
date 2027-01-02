@@ -15,6 +15,10 @@ theorem evaluated : TypedRABRestored.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedRABRestored.Pass strict (script strict raw) :=
   TypedRABRestored.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ResizeRestored.Pass strict (script strict raw) :=
+  fun mode => ResizeRestored.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

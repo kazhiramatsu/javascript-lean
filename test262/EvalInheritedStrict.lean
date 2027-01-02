@@ -14,6 +14,10 @@ theorem evaluated : EvalInherited.succeeds true proposal.2 = true := by kernel_r
 theorem proved : EvalInherited.Pass true (script true raw) :=
   EvalInherited.pass bind comment lex parse evaluated
 
+theorem composed : EvalInheritedComposition.Pass true (script true raw) :=
+  EvalInheritedComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

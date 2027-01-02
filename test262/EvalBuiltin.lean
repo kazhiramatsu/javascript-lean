@@ -14,6 +14,10 @@ theorem evaluated : EvalBuiltin.approved .ordinary proposal.2 = true := by kerne
 theorem proved : ∀ strict, EvalBuiltin.Pass .ordinary strict (script strict raw) :=
   EvalBuiltin.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, EvalBuiltinComposition.Pass .ordinary strict (script strict raw) :=
+  fun mode => EvalBuiltinComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

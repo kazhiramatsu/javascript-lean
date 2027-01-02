@@ -14,6 +14,10 @@ theorem evaluated : EvalOtherRealm.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, EvalOtherRealm.Pass strict (script strict raw) :=
   EvalOtherRealm.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, EvalOtherRealmComposition.Pass strict (script strict raw) :=
+  fun mode => EvalOtherRealmComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

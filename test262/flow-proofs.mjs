@@ -27,6 +27,11 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "blockAbrupt", "blockKeys", "evalSpread", "evalArguments", "evalOtherRealm", "evalSpacing",
+  "evalBuiltin", "evalBuiltinPrivate", "evalBuiltinProperty", "evalForeignSloppy",
+  "evalInheritedSloppy", "evalInheritedStrict", "regExpMatchIterator", "regExpExecError",
+  "regExpExecArguments", "regExpExecReuse", "typedRABBackward", "typedRABRestored",
+  "typedRABPrototype", "typedRABExhausted", "typedRABSpan", "typedRABOffset",
   "jumpGroup", "blockBindings", "blockLeave", "blockMissing", "blockRedeclare",
   "regExpUnicodeLoop", "regExpLegacyMatch", "regExpLegacyParts", "regExpThrow",
   "regExpMatchReject", "iteratorSearch", "typedRABWindow", "typedRABLength", "typedRABTracking",

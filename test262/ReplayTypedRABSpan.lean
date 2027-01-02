@@ -4,6 +4,8 @@ import Test262TypedRABSlice
 import Test262TypedRABOffset
 import Test262TypedRABSpan
 import Test262ReplayFragments
+import FlowResizeSpanFile
+import FlowResizeOffsetFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
