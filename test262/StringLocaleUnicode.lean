@@ -10,6 +10,10 @@ theorem sections : StringLocaleUnicode.Section body := stringLocaleUnicodeSnapsh
 theorem proved : ∀ strict, StringLocaleUnicode.Pass strict (script strict raw) :=
   StringLocaleUnicode.pass bind comment sections
 
+theorem composed : ∀ strict, StringLocaleUnicode.LocaleFlow.Pass strict (script strict raw) :=
+  fun mode => StringLocaleUnicode.LocaleFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

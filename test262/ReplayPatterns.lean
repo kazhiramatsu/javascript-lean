@@ -43,6 +43,8 @@ import FlowClassStringFlagsFile
 import FlowClassStringPoisonFile
 import FlowClassStringHookFile
 import FlowClassStringSplitProbeFile
+import FlowClassStringCastFile
+import FlowClassStringCallbackFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

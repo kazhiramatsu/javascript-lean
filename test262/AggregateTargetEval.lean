@@ -14,6 +14,10 @@ theorem evaluated : AggregateTarget.approved true proposal.2 = true := by kernel
 theorem proved : ∀ strict, AggregateTarget.Pass true strict (script strict raw) :=
   AggregateTarget.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AggregateTargetComposition.Pass true strict (script strict raw) :=
+  fun mode => AggregateTargetComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -14,6 +14,10 @@ theorem evaluated : TryInteger.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TryInteger.Pass strict (script strict raw) :=
   TryInteger.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TryIntegerComposition.Pass strict (script strict raw) :=
+  fun mode => TryIntegerComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

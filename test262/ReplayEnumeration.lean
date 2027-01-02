@@ -111,6 +111,10 @@ import FlowSwitchScopeEvalFile
 import FlowTryDeleteFile
 import FlowTryWithFile
 import FlowTryErrorsFile
+import FlowTryCompletionFile
+import FlowTryIntegerFile
+import FlowJumpCatchFile
+import FlowJumpLineFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

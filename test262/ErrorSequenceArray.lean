@@ -14,6 +14,10 @@ theorem evaluated : ErrorSequence.approved true proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, ErrorSequence.Pass true strict (script strict raw) :=
   ErrorSequence.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ErrorSequenceComposition.Pass true strict (script strict raw) :=
+  fun mode => ErrorSequenceComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

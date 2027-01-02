@@ -14,6 +14,10 @@ theorem evaluated : TryCompletion.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TryCompletion.Pass strict (script strict raw) :=
   TryCompletion.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TryCompletionComposition.Pass strict (script strict raw) :=
+  fun mode => TryCompletionComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -13,6 +13,10 @@ theorem accepted : StringRawTag.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, StringRawTag.Pass strict (script strict raw) :=
   StringRawTag.pass bind comment lex parse accepted
 
+theorem composed : ∀ strict, StringRawTag.TagFlow.Pass strict (script strict raw) :=
+  fun mode => StringRawTag.TagFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

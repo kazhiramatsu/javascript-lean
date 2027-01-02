@@ -11,6 +11,10 @@ theorem evaluated : AggregateIter.approved .failures (.failures proposal.stateme
 theorem proved : ∀ strict, AggregateIter.FailurePass strict (script strict raw) :=
   AggregateIter.failures proposal bind comment evaluated
 
+theorem composed : ∀ strict, AggregateIterComposition.FailurePass strict (script strict raw) :=
+  fun strict => AggregateIterComposition.failure_pass_iff.mpr (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

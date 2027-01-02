@@ -53,6 +53,9 @@ import FlowClassStringConcatEffectFile
 import FlowClassStringGetterFile
 import FlowObjectLocaleControls
 import FlowClassStringAnnexSubstrFile
+import FlowClassStringComparePlainFile
+import FlowClassStringComparePairFile
+import FlowClassStringFallbackPlainFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

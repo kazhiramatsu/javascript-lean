@@ -14,6 +14,10 @@ theorem evaluated : AggregateIter.approved AggregateIter.Mode.array proposal.2 =
 theorem proved : ∀ strict, AggregateIter.Pass AggregateIter.Mode.array strict (script strict raw) :=
   AggregateIter.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AggregateIterComposition.Pass AggregateIter.Mode.array strict (script strict raw) :=
+  fun mode => AggregateIterComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -14,6 +14,10 @@ theorem evaluated : AggregateFields.approved false proposal.2 = true := by kerne
 theorem proved : ∀ strict, AggregateFields.Pass false strict (script strict raw) :=
   AggregateFields.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AggregateFieldsComposition.Pass false strict (script strict raw) :=
+  fun mode => AggregateFieldsComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -14,6 +14,10 @@ theorem evaluated : JumpLine.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, JumpLine.Pass strict (script strict raw) :=
   JumpLine.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, JumpLineComposition.Pass strict (script strict raw) :=
+  fun mode => JumpLineComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

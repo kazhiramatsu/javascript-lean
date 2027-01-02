@@ -14,6 +14,10 @@ theorem evaluated : ErrorCause.approved false proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ErrorCause.Pass false strict (script strict raw) :=
   ErrorCause.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ErrorCauseComposition.Pass false strict (script strict raw) :=
+  fun mode => ErrorCauseComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
