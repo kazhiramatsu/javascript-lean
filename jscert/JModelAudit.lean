@@ -74,6 +74,7 @@ import JModelIteratorStages
 import JModelIterationAndEdits
 import JModelIterationAndHandlers
 import JModelSelection
+import JModelArraySources
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -786,3 +787,17 @@ import JModelSelection
 #print axioms JsProof.JSCert.Registered.Files.switch_scope
 #print axioms JsProof.JSCert.Registered.Files.parameter_scope
 #print axioms JsProof.JSCert.Registered.Files.typed_sort_gate
+#print axioms JsProof.JSCert.Registered.Files.try_delete
+#print axioms JsProof.JSCert.Registered.Files.try_with
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_dot
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_point
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_cell
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_code_point
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_set_alias
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_link
+#print axioms JsProof.JSCert.Registered.Files.error_family
+#print axioms JsProof.JSCert.Registered.Files.iterator_build
+#print axioms JsProof.JSCert.Registered.Files.array_from_copy
+#print axioms JsProof.JSCert.Registered.Files.stable_sort_term
+#print axioms JsProof.JSCert.Registered.Files.typed_sort_stable
+#print axioms JsProof.JSCert.Registered.Files.iterator_map

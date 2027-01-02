@@ -285,16 +285,21 @@ TARGETS = ("FlowSpecs", "Test262NumberSurfaceRealm", "Test262SymbolIdentity", "F
            "FlowParameterScopeFile", "FlowClassRegExpStatementFile", "FlowClassRegExpTemplateFile",
            "FlowTrySwitchFile", "FlowSwitchMatchFile", "FlowSwitchScopeFile",
            "FlowSwitchScopeEvalFile", "FlowTypedSortFile", "FlowTypedReverseFile",
-           "FlowTypedInPlaceLengthFile", "FlowTypedInPlaceSurfaceFile", "FlowTypedSortGateFile")
+           "FlowTypedInPlaceLengthFile", "FlowTypedInPlaceSurfaceFile", "FlowTypedSortGateFile",
+           "FlowTryDeleteFile", "FlowTryWithFile", "FlowErrorFamilyFile", "FlowClassRegExpDotFile",
+           "FlowClassRegExpPointFile", "FlowClassRegExpCellFile", "FlowClassRegExpSetFiles",
+           "FlowArrayFromCopyFile", "FlowTypedSortStableFile", "FlowArrayFromMapFile",
+           "FlowArrayFromBuildFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.
 # The current module verifier imports BinaryArithmetic, compared in
 # JModelNumbers. The pinned interfaces use the same source in both
-# trees. The raw sum for exotic keys and relative-index hooks, and
-# the dispatch in CompoundArithmetic have separate Lean equality proofs.
+# trees. JModelNumbers checks the raw sums for exotic keys and relative
+# indices, plus operator dispatch for compound assignments and the
+# division and bitwise OR in the stable-sort comparator.
 INTERFACES = ("Test262CompoundArithmetic", "Test262StringExoticKey",
-              "Test262TypedRelativeState")
+              "Test262TypedRelativeState", "Test262TypedSortStableGrade")
 OLD = "545398d05b5b2b7d24865cd9e5f4882333fddfd5bda66a941726e19e91e92754"
 WRAPPER = "23043beebbf849dd12b3ab8b5b37c69cd7967aed70c19be289333a044ee8c13b"
 

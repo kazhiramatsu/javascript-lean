@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 855 local projections, 1,374 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 873 local projections, 1,356 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -129,18 +129,19 @@ the two directions of completed cleanup and [JFlowSource](JFlowSource.lean)
 connects one source-bound throwing finalizer. [JModelNumbers](JModelNumbers.lean)
 checks arithmetic against the pinned model. The pinned compound profile
 and the arithmetic used by [string keys](../lean/Test262StringExoticKey.lean)
-and [relative typed array indices](../lean/Test262TypedRelativeState.lean)
+[relative typed array indices](../lean/Test262TypedRelativeState.lean) and
+[stable typed sorting](../lean/Test262TypedSortStableGrade.lean)
 share their original numeric implementation. The `binary` and `sum`
 lemmas check operator dispatch and raw addition respectively. The current program verifier
 imports [NumberArithmetic](../lean/NumberArithmetic.lean). The dependency
 ledger identifies the excluded current wrapper and both expected hashes.
 [Flow audit](flow_audit.py) checks every other private dependency against the
-pinned tree. The three boundary modules are byte-identical in both trees. A new
+pinned tree. The four boundary modules are byte-identical in both trees. A new
 direct dependency on the old numeric module fails this check.
 None of these transfers
 arbitrary property hooks to every profile.
 
-The 855 registry projections include 19 isolated parse violations and 836
+The 873 registry projections include 19 isolated parse violations and 854
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -688,6 +689,11 @@ eval mode restriction. For [RegExp statements](../lean/FlowClassRegExpStatementF
 the old predicate admits extra output heaps. The projection agrees on
 existence, and `exact_iff` fixes the actual allocated result. The separate
 `sample_discrepancy` theorem witnesses the difference.
+
+[Array sources and pattern updates](JModelArraySources.lean) connect 18
+registrations for error constructors, Array.from, stable sorting and
+Unicode matching. `stable_sort_term` proves the division and bitwise OR
+against the pinned operator dispatch for every Number input.
 
 [JArithmetic](JArithmetic.lean) selects total instances of the five
 numeric operations from the pinned Test262 model. The arithmetic

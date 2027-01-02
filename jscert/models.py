@@ -87,7 +87,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelIteratorStages",
          "JModelIterationAndEdits",
          "JModelIterationAndHandlers",
-         "JModelSelection")
+         "JModelSelection",
+         "JModelArraySources")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2661,6 +2662,58 @@ def mapped(r):
         return "selection-file", NAMESPACE + "Files.typed_sort_gate", (
             "typed array sort validation"), (
             "the first invalid or throwing comparator and its effects")
+    if r.judgment == "TryDelete.Pass":
+        return "constructor-effects", NAMESPACE + "Files.try_delete", (
+            "deletion with an exception handler"), (
+            "the non-strict binding and the value left after deletion")
+    if r.judgment == "TryWith.Pass":
+        return "constructor-effects", NAMESPACE + "Files.try_with", (
+            "object environments and cleanup"), (
+            "the non-strict environment chain, visible names and finalizer effects")
+    if r.judgment == "ErrorFamily.Pass":
+        return "constructor-effects", NAMESPACE + "Files.error_family", (
+            "native error constructors and properties"), (
+            "the selected helper, prototype and heap after the checks")
+    if r.judgment == "RegExpDot.Pass":
+        return "constructor-effects", NAMESPACE + "Files.reg_exp_dot", (
+            "wildcard matching"), (
+            "the actual receiver and result of each dynamic test")
+    if r.judgment == "RegExpPoint.Pass":
+        return "constructor-effects", NAMESPACE + "Files.reg_exp_point", (
+            "Unicode character matching"), (
+            "the outcome of the selected code point attempt")
+    if r.judgment == "RegExpCell.Pass":
+        return "constructor-effects", NAMESPACE + "Files.reg_exp_cell", (
+            "RegExp variable updates"), (
+            "the cell identity, descriptor and value after each statement")
+    if r.judgment == "RegExpCodePoint.Pass":
+        return "constructor-effects", NAMESPACE + "Files.reg_exp_code_point", (
+            "Unicode pattern code points"), (
+            "the scan, capture restoration and observed lastIndex")
+    if r.judgment == "RegExpSetAlias.Pass":
+        return "constructor-effects", NAMESPACE + "Files.reg_exp_set_alias", (
+            "Unicode property aliases"), (
+            "the chosen property and match observations")
+    if r.judgment == "RegExpLink.Pass":
+        return "constructor-effects", NAMESPACE + "Files.reg_exp_link", (
+            "linked regular expressions"), (
+            "the linked captures and groups read in the script")
+    if r.judgment == "IteratorCopy.Pass":
+        return "constructor-effects", NAMESPACE + "Files.array_from_copy", (
+            "array construction from an iterable"), (
+            "the created target and every installed value")
+    if r.judgment == "TypedSortStable.Pass":
+        return "constructor-effects", NAMESPACE + "Files.typed_sort_stable", (
+            "typed array stable sorting"), (
+            "the comparator, bucket order and preserved representatives")
+    if r.judgment == "IteratorMap.Pass":
+        return "constructor-effects", NAMESPACE + "Files.iterator_map", (
+            "Array.from mapping calls"), (
+            "the mode-dependent receiver, arguments and callback heap")
+    if r.judgment == "IteratorBuild.Pass":
+        return "constructor-effects", NAMESPACE + "Files.iterator_build", (
+            "Array.from constructor effects"), (
+            "the source helper and final state after descriptor checks")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2804,6 +2857,7 @@ def ledgers(rows, definitions):
                        "iteration-and-edits": "extension to unregistered iterators, built-ins and user callbacks",
                        "iteration-and-handlers": "extension to arbitrary control flow, source grammars and callback effects",
                        "selection-file": "registered extraction, clause and indexed update cases",
+                       "constructor-effects": "error, Unicode and array construction scripts",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2936,7 +2990,8 @@ def verify_tables(ledger, judgments, names):
             and counts["iteration-and-edits"] == 22
             and counts["iteration-and-handlers"] == 24
             and counts["selection-file"] == 20
-            and counts[""] == 1374, "program adapters")
+            and counts["constructor-effects"] == 18
+            and counts[""] == 1356, "program adapters")
     return counts
 
 
