@@ -52,6 +52,15 @@ test("resizable array searches use a separate proof process from the callback ma
   assert.doesNotMatch(code, /^import (FlowIteratorResize|FlowIteratorAttempt|FlowTypedRABAttempt)/m);
 });
 
+test("length tracking replays do not load unrelated resize and callback proofs", () => {
+  const name = basisFor("TypedRABLength");
+  assert.notEqual(name, basisFor("IteratorResize"));
+  assert.notEqual(name, basisFor("TypedRABWindow"));
+  const code = readFileSync(new URL("./" + name + ".lean", import.meta.url), "utf8");
+  assert.match(code, /^import Test262TypedRABLength$/m);
+  assert.doesNotMatch(code, /^import (FlowIterator|FlowResize|Test262Iterator)/m);
+});
+
 test("each replay prelude has a single registry entry", () => {
   const code = readFileSync(new URL("./bases.mjs",import.meta.url),"utf8");
   const labels = [...code.matchAll(/^  (Replay\w+): \[/gm)].map(m => m[1]);
