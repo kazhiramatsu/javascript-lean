@@ -1,7 +1,7 @@
 import JModelYieldCommandTrace
 
 /-!
-A permission on iterator accesses is necessary and sufficient exactly on the queries recorded in a completed execution. Earlier failures still admit the ordinary partial-visit rules.
+A permission on iterator accesses is necessary and sufficient exactly on the queries recorded in a completed execution. The ordinary partial-visit rules still apply to earlier failures.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false

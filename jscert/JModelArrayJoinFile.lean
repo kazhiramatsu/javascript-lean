@@ -72,8 +72,8 @@ def Checked (xs : List Statement) :=
   xs ≠ [] ∧ JoinScripts.admitted xs = true ∧ ∃ t, Trace initial xs t
 
 theorem checked_iff : Checked xs ↔ xs ≠ [] ∧ JoinScripts.Completes xs :=
-  ⟨fun ⟨ne,admit,_,tr⟩ => ⟨ne,admit,_,trace_iff.mp tr⟩,
-   fun ⟨ne,admit,_,tr⟩ => ⟨ne,admit,_,trace_iff.mpr tr⟩⟩
+  ⟨fun ⟨ne,allowed,_,tr⟩ => ⟨ne,allowed,_,trace_iff.mp tr⟩,
+   fun ⟨ne,allowed,_,tr⟩ => ⟨ne,allowed,_,trace_iff.mpr tr⟩⟩
 
 theorem file {W Q R : Type} {sys : Flow.System W Q R} {s : W} {src : String} {strict : Bool} :
     JoinScripts.Pass strict src ↔
