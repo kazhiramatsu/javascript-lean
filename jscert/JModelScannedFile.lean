@@ -1,4 +1,4 @@
-import Test262NumeralLex
+import JModelScannedProgram
 import JModelReadProgram
 
 /-!
@@ -15,25 +15,15 @@ set_option exponentiation.threshold 4096
 namespace JsProof.JSCert.Registered.ScannedFile
 open Test262 Test262.Numeral.Scanner
 
-abbrev Reader := Bool → Char → Runtime.Input → Option (Runtime.Lex.Part × Runtime.Input)
+abbrev Reader := ScannedProgram.Reader
 
 variable {reader : Reader} {cs : Runtime.Input} {ts : Runtime.Tokens} {line strict : Bool}
   {src : String} {P W A : Type} {parser : Runtime.Tokens → Option P}
   {code : P → Flow.Linear.Code W A} {s : W} {post : P → A → W → Prop}
 
 theorem scanned : Stream.Scanned reader line cs ts ↔
-    ∃ fuel, Stream.scan reader fuel line cs = some ts := by
-  constructor
-  · intro run
-    induction run with
-    | done => exact ⟨1,rfl⟩
-    | step first _ ih =>
-      obtain ⟨fuel,tail⟩ := ih
-      refine ⟨fuel+1,?_⟩
-      rw [Stream.scan,first]
-      simp only [Option.bind_eq_bind,Option.bind_some,tail]
-      rfl
-  · rintro ⟨_,read⟩; exact Stream.sound read
+    ∃ fuel, Stream.scan reader fuel line cs = some ts :=
+  ScannedProgram.budget
 
 def lexer (reader : Reader) (fuel : Nat) (body : String) : JsProof.Result Runtime.Tokens :=
   match Stream.scan reader fuel false (bytes body) with

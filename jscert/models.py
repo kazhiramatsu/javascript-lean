@@ -907,7 +907,62 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelAtomicCapturedRoute",
          "JModelAtomicCapturedFile",
          "JModelAtomicResizeGate",
-         "JModelAtomicResizeFile")
+         "JModelAtomicResizeFile",
+         "JModelBoundProgram",
+         "JModelProgramLink",
+         "JModelSyncParamEntry",
+         "JModelSyncParamLookup",
+         "JModelSyncParamBody",
+         "JModelSyncParamCall",
+         "JModelSyncParamReport",
+         "JModelSyncParamFile",
+         "JModelSyncParamPair",
+         "JModelArraySetterStore",
+         "JModelArraySetterCapture",
+         "JModelArraySetterAction",
+         "JModelArraySetterGetter",
+         "JModelArraySetterPrefix",
+         "JModelArraySetterFormula",
+         "JModelArraySetterCallback",
+         "JModelArraySetterInvoke",
+         "JModelArraySetterMethods",
+         "JModelArraySetterLoop",
+         "JModelArraySetterSite",
+         "JModelArraySetterOrdinary",
+         "JModelArraySetterInstall",
+         "JModelArraySetterExpect",
+         "JModelArraySetterStatement",
+         "JModelArraySetterHoist",
+         "JModelArraySetterHistory",
+         "JModelArraySetterFile",
+         "JModelAtomicLockQuery",
+         "JModelAtomicLockScript",
+         "JModelAtomicLockFile",
+         "JModelAtomicPauseSignal",
+         "JModelAtomicPauseFile",
+         "JModelIteratorOriginInput",
+         "JModelIteratorOriginLookup",
+         "JModelIteratorOriginText",
+         "JModelIteratorOriginStart",
+         "JModelIteratorOriginOwner",
+         "JModelIteratorBrandCalls",
+         "JModelIteratorBrandRequests",
+         "JModelIteratorBrandFile",
+         "JModelIteratorLineageArray",
+         "JModelIteratorLineageFile",
+         "JModelIteratorFieldRead",
+         "JModelIteratorFieldTarget",
+         "JModelIteratorFieldFile",
+         "JModelAtomicRetryPool",
+         "JModelAtomicRetryQueue",
+         "JModelAtomicRetryMemory",
+         "JModelAtomicRetryWeave",
+         "JModelAtomicRetryClaims",
+         "JModelAtomicRetryCheck",
+         "JModelAtomicRetryIdle",
+         "JModelAtomicRetryPair",
+         "JModelAtomicRetryProgress",
+         "JModelAtomicRetryFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2036,6 +2091,38 @@ def mapped(r):
         return "atomic-recheck", NAMESPACE + "AtomicResizeFile.file", (
             "validate the saved width after resizing, compare published and draft gates, and replay the two restored-slot calls"), (
             "2027 draft final-byte gate on the eight integer lanes and five resize stages")
+    if r.judgment == "SyncEvalParams.Pass":
+        return "sync-parameter-eval", NAMESPACE + "ParamEval.file", (
+            "caller instantiation, collisions, body and saved-closure lookup, assertion exits and preserved global slot on every permitted entry"), (
+            "sloppy Scripts with the registered direct eval strings and ordinary, generator or arrow default parameters")
+    if r.judgment == "SetterScripts.Pass":
+        return "array-setter-frames", NAMESPACE + "ArraySetterVM.file", (
+            "separate search and callback traces, accessor installation, exact event order, captured writes and post-exception heaps"), (
+            "registered setter-aware array traversals and read-only intrinsic exposure for array searches")
+    if r.judgment == "AtomicLockFree.PassAs":
+        return "atomic-capability", NAMESPACE + "AtomicLockFile.file", (
+            "ordered query positions and saved slots followed by symbolic comparisons valid under every permitted agent interpretation"), (
+            "fixed-eight answer policy selected per profile with a counterexample under varying width-eight answers")
+    if r.judgment == "AtomicPause.PassAs":
+        return "atomic-capability", NAMESPACE + "AtomicPauseFile.file", (
+            "constructor lookup and TypeError path distinguished from an undefined-returning call with optional hardware signal"), (
+            "draft pause method with arbitrary optional host hint and no timing assumptions")
+    if r.judgment == "IteratorBrand.Pass":
+        return "iterator-origins", NAMESPACE + "IteratorBranding.file", (
+            "Construct and validate the source, resolve inherited next and receiver checks, then compare each TypeError and final heap in request order."), (
+            "Derived and borrowed methods on the parser's receiver forms with concrete String or RegExp slots.")
+    if r.judgment == "IteratorLineage.Pass":
+        return "iterator-origins", NAMESPACE + "IteratorParents.file", (
+            "Install Array in the source realm, allocate array and iterator, and compare the queried parents in statement order on the shared heap."), (
+            "The projected intrinsics share the iterator prototype. Both parent levels and source identities are retained.")
+    if r.judgment == "IteratorProperty.Pass":
+        return "iterator-origins", NAMESPACE + "IteratorFields.file", (
+            "Read the optional assertion, resolve the target and key, and run the actual property helper from that heap to restoration and final deletion."), (
+            "Prototype and method name, length, next or tag fields only. Assertion literals and descriptor flags are compared separately.")
+    if r.judgment == "AtomicRetry.Pass":
+        return "atomic-retry", NAMESPACE + "AtomicRetryFile.file", (
+            "source-bound workers, all finite notify schedules and their actual wake queues, interleaved byte records and exact count and report consumption"), (
+            "idle or two-worker clients, completion on fair progress only, no deadline guarantee")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5370,6 +5457,11 @@ def ledgers(rows, definitions):
                        "iterator-observer": "the observer and live proxy configurations recognized by IteratorObserver, with absent iterator symbol and ordinary underlying target.",
                        "descriptor-regions": "dynamic handler parameters, loops with changing key sets and control outside the registered descriptor readers",
                        "atomic-recheck": "the permission flag and resize edition are explicit. Host discrepancies are retained and an old initial-byte check does not authorize an out-of-bounds memory operation.",
+                       "sync-parameter-eval": "isolated eval, strict Scripts, general declarations, dynamic closures and other inner grammars",
+                       "array-setter-frames": "getters, callbacks and writes beyond the registered setter and isolated search languages",
+                       "atomic-capability": "the stability profile and optional hardware callback remain explicit. Neither timing nor host availability is inferred.",
+                       "iterator-origins": "primitive, boxed String and projected regular expression iterators. Retains the helper heap and realm slots. No arbitrary generator body or cross-realm installation.",
+                       "atomic-retry": "the host supplies a working wait primitive and scheduling. Successful finite executions and possible extensions do not imply fair progress.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5616,7 +5708,12 @@ def verify_tables(ledger, judgments, names):
             and counts["iterator-observer"] == 1
             and counts["descriptor-regions"] == 3
             and counts["atomic-recheck"] == 5
-            and counts[""] == 817, "program adapters")
+            and counts["sync-parameter-eval"] == 1
+            and counts["array-setter-frames"] == 1
+            and counts["atomic-capability"] == 5
+            and counts["iterator-origins"] == 3
+            and counts["atomic-retry"] == 1
+            and counts[""] == 806, "program adapters")
     return counts
 
 
