@@ -585,19 +585,21 @@ const INTEGER_MODEL: &[Module] = inference_modules! {
         JFlowArguments,
         JFlowAnalyze,
         JFlowRequire,
+        JFlowApplication,
+        JFlowFrames,
+        JFlowCallArguments,
+        JFlowCallLift,
+        JFlowLinkCalls,
+        JFlowAssembly,
     ]
 };
 const INTEGER_AUDIT: &str = include_str!("../lean/FlowIntegerAudit.lean");
 const INTEGER_INPUT: &str = include_str!("../lean/FlowIntegerInput.lean");
+const LINKED_INPUT: &str = include_str!("../lean/FlowLinkedInput.lean");
 const INFER: &str = include_str!("../lean/FlowInfer.lean");
-const INTEGER_GATE: &str = "JsProof.JSCert.FlowBridge.Analyze.automatic";
+const INTEGER_GATE: &str = "JsProof.JSCert.FlowBridge.Assembly.automatic";
 const INFER_GOAL: &str = "InferredFlow.module_result";
-const INFER_GOALS: &[&str] = &[
-    "FlowInput.binding",
-    "FlowIntegerInput.supported",
-    "FlowIntegerInput.same",
-    INFER_GOAL,
-];
+const INFER_GOALS: &[&str] = &["FlowInput.binding", "FlowLinkedInput.supported", INFER_GOAL];
 
 fn model_id(integers: bool) -> String {
     let mut parts = vec![PROFILE.to_owned()];
@@ -616,6 +618,7 @@ fn model_id(integers: bool) -> String {
         for (name, source) in INTEGER_MODEL.iter().copied().chain([
             ("FlowIntegerAudit", INTEGER_AUDIT),
             ("FlowIntegerInput", INTEGER_INPUT),
+            ("FlowLinkedInput", LINKED_INPUT),
             ("FlowInfer", INFER),
         ]) {
             parts.push(format!("{name}={}", sha256(source)));
@@ -1034,7 +1037,7 @@ fn infer(build: &Build, input: &Snapshot, start: Instant) -> Result<Report> {
     bind_sources(build, cwd, &[])?;
     let input_ms = input_start.elapsed().as_millis();
     let proof_start = Instant::now();
-    compile(build, cwd, "FlowIntegerInput", INTEGER_INPUT)?;
+    compile(build, cwd, "FlowLinkedInput", LINKED_INPUT)?;
     fs::write(cwd.join("FlowInfer.lean"), INFER)?;
     let output = build.lean(cwd, "FlowInfer", &["./FlowInfer.lean"])?;
     let (audit, receipt) = inference_receipt(&output, &input.source)?;
@@ -1053,8 +1056,9 @@ fn infer(build: &Build, input: &Snapshot, start: Instant) -> Result<Report> {
     data["inference"] = json!({
         "kind":"bigint-expressions", "checkedUserSpecification":false,
         "syntaxDepth":receipt.depth, "functions":receipt.functions,
-        "parameters":"bigint", "extraArguments":"ignored", "heap":"unchanged",
+        "parameters":"bigint", "extraArguments":"evaluated-before-entry", "heap":"unchanged",
         "completion":"return-or-throw",
+        "directCalls":"acyclic-in-module", "argumentEvaluation":"left-to-right",
     });
     data["run"]["inputMs"] = json!(input_ms);
     data["run"]["proofMs"] = json!(proof_ms);

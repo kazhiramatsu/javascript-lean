@@ -271,6 +271,9 @@ fn inference_binds_the_full_source_and_model() -> Result<()> {
     assert!(inference_receipt(&format!("inferred {claims}"), "source").is_err());
     assert!(inference_receipt(&format!("{output}inferred {claims}"), "source").is_err());
     let mut invalid = claims;
+    invalid["functions"][0]["expression"] = json!("f(?)");
+    assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
+    invalid["functions"][0]["expression"] = json!("x");
     let f = invalid["functions"][0].clone();
     invalid["functions"] = json!([f, f]);
     assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
@@ -313,8 +316,26 @@ fn check_inference(build: &mut Build) -> Result<()> {
     req.input.source = req.input.source.replace("d && n", "d || n");
     assert!(infer(build, &req.input, Instant::now()).is_ok());
     assert!(one(build, &req).is_err());
+
+    let (_, helpers) = infer_request(args(&["examples/flow/helpers.mjs"]))?;
+    let report = infer(build, &helpers, Instant::now())?;
+    let inferred = &report.json["inference"];
+    assert_eq!(inferred["directCalls"], "acyclic-in-module");
+    assert_eq!(inferred["argumentEvaluation"], "left-to-right");
+    let functions = inferred["functions"].as_array().unwrap();
+    assert_eq!(functions.len(), 7);
+    assert_eq!(functions[0]["expression"], "(twice(divide(x)) + 1n)");
+    assert_eq!(functions[1]["expression"], "(x && quotient(x))");
+    assert_eq!(functions[3]["expression"], "first((+x), divide(0n))");
+    assert_eq!(functions[6]["name"], "divide");
+    assert_eq!(functions[6]["exported"], false);
+
     for source in [
         "function f(x) { return x + 1; }",
+        "function f(x) { return h(x); }",
+        "function f(x) { return g(x); } function g(x) { return f(x); }",
+        "function f(x) { return x; } function g(f) { return f(1n); }",
+        "function f(x) { return x; } function g() { return f(); }",
         "function f(x) { return x ** x; }",
         "function f(x) { return x << 4097n; }",
         "function f(x) { return x; } function unused(x) { x = 0n; return x; }",

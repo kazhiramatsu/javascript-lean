@@ -18,14 +18,23 @@ Lean code. The report lists every declaration, including the local helper.
 
 ```sh
 ./js-proof flow infer examples/flow/arithmetic.mjs --json
+./js-proof flow infer examples/flow/helpers.mjs --json
 ```
 
 The goal `InferredFlow.module_result` binds the whole source to an inferred
 contract for every function in order. It covers all BigInt values for all
-declared parameters. Extra arguments are ignored. A call preserves the heap
+declared parameters. Extra values do not bind any parameters. A call preserves the heap
 and either returns the exact value of the expression or throws the specified
 JavaScript exception. For example, `d && n / d` returns `0n` when `d` is zero.
 The right operand is skipped. A direct division by zero throws a `RangeError`.
+
+[helpers.mjs](helpers.mjs) uses private functions declared after their
+callers. All argument expressions run in order until the first failure.
+For `first(x, divide(0n))`, the extra argument throws a `RangeError`
+before `first` can run. For `first(+x, divide(0n))`, the first argument
+throws a `TypeError` for every BigInt and the division is skipped. The
+[all-input proofs](../../jscert/JFlowLinkedExamples.lean) also show
+that `guard(0n)` returns `0n` without calling `quotient`.
 
 The report shows a parenthesized expression for each function. The Lean
 [integer semantics](../../jscert/JFlowIntegers.lean) give each operator its
@@ -52,10 +61,13 @@ ordinary Flow checks use the standard model without this extension.
 
 Each function needs a single return expression. The supported forms are
 parameters, BigInt literals, unary `+`, `-` and `~`, binary arithmetic,
-bitwise operations, `&&` and `||`. Signed shifts require a literal count
+bitwise operations, `&&` and `||`. Inference also supports direct calls to
+functions in the same module. The call graph must be acyclic. Each call
+must provide at least the declared arguments and resolve to an unshadowed
+function name. Signed shifts require a literal count
 with magnitude at most 4,096. Exponentiation requires a statically negative
 exponent. A positive exponent, a dynamic shift count, a Number literal,
-a free variable, a call or an update makes the whole file unknown.
+a free variable, an unresolved call or an update prevents inference.
 A translation budget of 256 limits syntax depth only. These limits do not
 constrain input values or count execution steps. Use the ordinary Flow
 rules for functions with effects or other input domains.
