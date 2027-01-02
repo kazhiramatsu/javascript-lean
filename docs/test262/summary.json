@@ -3,9 +3,45 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 30546,
-    "variants": 59940,
+    "files": 30785,
+    "variants": 60416,
     "profiles": {
+      "keyedCombine": {
+        "files": 18,
+        "variants": 36
+      },
+      "keyedCombineArray": {
+        "files": 41,
+        "variants": 82
+      },
+      "keyedRequest": {
+        "files": 33,
+        "variants": 66
+      },
+      "keyedRequestStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "stringCalls": {
+        "files": 91,
+        "variants": 182
+      },
+      "regExpLiteral": {
+        "files": 21,
+        "variants": 42
+      },
+      "regExpCursor": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedCtorCopy": {
+        "files": 13,
+        "variants": 26
+      },
+      "typedCtorIndex": {
+        "files": 10,
+        "variants": 20
+      },
       "keyedRecord": {
         "files": 56,
         "variants": 112
