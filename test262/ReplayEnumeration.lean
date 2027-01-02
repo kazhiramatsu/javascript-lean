@@ -76,6 +76,9 @@ import Test262ForInReturn
 import Test262ForInHead
 import Test262ForInScope
 import Test262ForInOrder
+import FlowLexicalInitFile
+import FlowLexicalSwitchFile
+import FlowLexicalShadowFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -57,6 +57,10 @@ theorem evaluated : RegExpDirectional.check program = true :=
 theorem proved : ∀ strict, RegExpDirectional.Pass strict (script strict raw) :=
   fun strict => RegExpDirectional.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, RegExpDirectional.DirectionFlow.CheckedPass strict (script strict raw) :=
+  fun strict => RegExpDirectional.DirectionFlow.checked_pass (strict := strict) bind comment lex parse evaluated
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

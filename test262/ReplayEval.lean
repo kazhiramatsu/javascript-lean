@@ -45,6 +45,7 @@ import FlowEvalGlobalFile
 import FlowEvalCellsFile
 import FlowEvalVisibilityFile
 import FlowEvalMetaFile
+import FlowEvalLexicalFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

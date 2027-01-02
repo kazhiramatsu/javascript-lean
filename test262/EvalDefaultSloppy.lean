@@ -14,6 +14,10 @@ theorem evaluated : AsyncEvalDefault.check false proposal.2 = true := by kernel_
 theorem proved : AsyncEvalDefault.Pass false (script false raw) :=
   AsyncEvalDefault.pass bind comment lex parse evaluated
 
+theorem composed : AsyncEvalDefaultComposition.Pass false (script false raw) :=
+  AsyncEvalDefaultComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

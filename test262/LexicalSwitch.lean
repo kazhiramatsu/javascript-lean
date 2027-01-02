@@ -14,6 +14,10 @@ theorem evaluated : LexicalSwitch.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, LexicalSwitch.Pass strict (script strict raw) :=
   LexicalSwitch.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, LexicalSwitchComposition.Pass strict (script strict raw) :=
+  fun mode => LexicalSwitchComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

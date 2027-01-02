@@ -27,6 +27,9 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "evalLexical", "lexicalInit", "lexicalSwitch", "evalDefaultSloppy", "asyncEvalDefaultSloppy",
+  "lexicalShadow", "regExpDirectional", "regExpDirectionalVar", "regExpParts", "typedIterCore",
+  "typedIterPair", "typedGetter", "typedOwnKeys", "typedOwnResize", "typedHas",
   "evalGlobal", "evalGlobalMulti", "evalGlobalSloppy", "evalGlobalMultiSloppy",
   "evalCellsSloppy", "evalVisibility", "evalVisibilitySloppy", "evalVisibilityStrict",
   "evalMeta", "stringPatternObject", "stringReplace", "stringPatternBorrow", "stringPatternPair",

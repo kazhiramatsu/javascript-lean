@@ -1,5 +1,6 @@
 import ReplayBasis
 import Test262TypedGetter
+import FlowTypedGetterFile
 
 set_option backward.match.sparseCases false
 set_option Elab.async false
