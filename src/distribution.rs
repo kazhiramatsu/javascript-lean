@@ -37,7 +37,11 @@ const MODEL: &[Module] = embedded!(
 );
 const AUDIT: &str = include_str!("../lean/PackageAudit.lean");
 const INSPECT: &str = include_str!("../lean/PackageInspect.lean");
-const REPLAY: &str = include_str!("../lean/PackageReplay.lean");
+const REPLAY: &str = concat!(
+    include_str!("../lean/PackageReplay.lean"),
+    "\n",
+    include_str!("../lean/PackageEcho.lean")
+);
 
 const GATES: &[&str] = &[
     "JsProof.Package.Arrow.unique",
@@ -79,10 +83,10 @@ pub(super) type Routes = Vec<(String, String)>;
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Api {
-    subpath: String,
-    module: String,
-    name: String,
-    target: String,
+    pub(super) subpath: String,
+    pub(super) module: String,
+    pub(super) name: String,
+    pub(super) target: String,
 }
 
 impl Format {

@@ -216,5 +216,80 @@ fn package_and_emitted_artifact_are_checked_by_the_kernel() -> Result<()> {
             .code,
         "missing-export"
     );
+    paired(build, package_cert, root.path())
+}
+
+fn paired(mut build: Build, mut cert: Bundle, base: &Path) -> Result<()> {
+    let package = Format::Package;
+    let output = example("emitted/ratio.mjs");
+    let load = |file: String| emission::Output::take(package, &mut vec!["--emitted".into(), file]);
+    cert.attach(load(output.clone())?)?;
+    cert.prepare(&mut build)?;
+    let proof = base.join("paired");
+    let report = verified(&build, &cert, Mode::Verify(Some(&proof)))?;
+    assert_eq!(report.code, 0);
+    let comparison = &report.json["emitted"];
+    assert_eq!(comparison["module"], "ratio.mjs");
+    assert_eq!(comparison["equivalent"], true);
+    assert_eq!(comparison["contractsProved"], true);
+    let rows = comparison["bindings"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    assert!(rows.contains(&json!(["index.js::split", "ratio.mjs::split2"])));
+    assert!(rows.contains(&json!(["internal/math.mjs::split", "ratio.mjs::split"])));
+    let saved = Bundle::read_as(package, &proof, Some(&[example("guarded")]))?;
+    saved.compare_current(load(output.clone())?, true)?;
+    saved.compare_current(None, false)?;
+    assert!(saved.compare_current(None, true).is_err());
+    assert!(saved.compare_current(load(output.clone())?, false).is_err());
+    assert_eq!(
+        verified(&build, &saved, Mode::Replay { compare: true })?.json["emitted"],
+        *comparison
+    );
+    let raw = inputs::read(Path::new(&output))?;
+    let modified = base.join("ratio.mjs");
+    for (old, new) in [
+        ("42n", "41n"),
+        ("x && split(x)", "split(x)"),
+        ("as ratio", "as renamed"),
+        ("as ratio", "as ratio, split2 as extra"),
+        ("return perShare(x);", "return split(x);"),
+        ("function split2(x)", "effect(); function split2(x)"),
+    ] {
+        let text = raw.replace(old, new);
+        assert_ne!(text, raw);
+        fs::write(&modified, text)?;
+        let edited = load(modified.display().to_string())?;
+        assert!(saved.compare_current(edited.clone(), true).is_err());
+        // Use fresh digests. A valid proof of the original package is
+        // insufficient to authorize a changed operation or public API.
+        cert.attach(edited)?;
+        let dir = base.join("rejected");
+        assert!(
+            verified(&build, &cert, Mode::Verify(Some(&dir))).is_err(),
+            "{new}"
+        );
+        assert!(!dir.exists());
+    }
+    let route = emission::Output::take(
+        package,
+        &mut vec![
+            "--emitted".into(),
+            output.clone(),
+            "--subpath".into(),
+            "./share".into(),
+        ],
+    )?;
+    cert.attach(route)?;
+    assert!(verified(&build, &cert, Mode::Verify(None)).is_err());
+    let absent = emission::Output::take(
+        package,
+        &mut vec![
+            "--emitted".into(),
+            output,
+            "--subpath".into(),
+            "./absent".into(),
+        ],
+    )?;
+    assert_eq!(cert.attach(absent).unwrap_err().code, "invalid-export");
     Ok(())
 }

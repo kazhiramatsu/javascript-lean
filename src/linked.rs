@@ -18,6 +18,8 @@ use std::{
 
 #[path = "distribution.rs"]
 mod distribution;
+#[path = "emission.rs"]
+mod emission;
 pub(crate) use distribution::Format;
 
 #[cfg(test)]
@@ -215,6 +217,8 @@ struct Bundle {
     graph: Graph,
     #[serde(skip_serializing_if = "Option::is_none")]
     manifest: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    emitted: Option<emission::Output>,
     budget: u32,
     evidence: Evidence,
 }
@@ -238,6 +242,7 @@ impl Bundle {
             evidence_sha256: sha256(&serde_json::to_string(&evidence)?),
             graph,
             manifest,
+            emitted: None,
             budget,
             evidence,
         })
@@ -263,13 +268,14 @@ impl Bundle {
         }
         let raw = inputs::read_limited(&dir.join(format.bundle_name()), inputs::MAX_CERT)?;
         let given: Self = serde_json::from_str(&raw)?;
-        let checked = Self::create(
+        let mut checked = Self::create(
             format,
             given.graph,
             given.manifest,
             given.budget,
             given.evidence,
         )?;
+        checked.attach(given.emitted)?;
         if raw != checked.encoded()? {
             return Err(Error::new(
                 "invalid-bundle",
@@ -414,6 +420,7 @@ struct Echo {
     imports: Vec<Import>,
     mapping: Option<Mapping>,
     public_api: Option<Vec<distribution::Api>>,
+    comparison: Option<emission::Comparison>,
 }
 
 impl Echo {
@@ -565,9 +572,10 @@ fn checked(cert: &Bundle, out: &str) -> Result<(lean::Audit, Echo)> {
     let (lines, data) = out
         .split_once("\ndata ")
         .ok_or_else(|| Error::new("audit", "missing linked proof data"))?;
-    let audit = lean::audit(lines, cert.format()?.goals())?;
+    let audit = lean::audit(lines, &cert.goals()?)?;
     let echo: Echo = serde_json::from_str(data)?;
     echo.validate(cert)?;
+    echo.match_output(cert)?;
     Ok((audit, echo))
 }
 
@@ -586,7 +594,10 @@ fn verified(build: &Build, cert: &Bundle, mode: Mode<'_>) -> Result<Report> {
         dir.path().join("evidence.json"),
         serde_json::to_vec(&cert.evidence)?,
     )?;
-    fs::write(dir.path().join("LinkedReplay.lean"), format.replay())?;
+    if let Some(output) = &cert.emitted {
+        fs::write(dir.path().join("emission.json"), output.raw()?)?;
+    }
+    fs::write(dir.path().join("LinkedReplay.lean"), cert.script()?)?;
     let out = build.lean(dir.path(), "LinkedReplay", &["./LinkedReplay.lean"])?;
     let (proof, echo) = checked(cert, &out)?;
     let inputs = cert
@@ -640,6 +651,9 @@ fn verified(build: &Build, cert: &Bundle, mode: Mode<'_>) -> Result<Report> {
         "run":{"threads":1,"lean":build.version,"toolchain":cert.toolchain,"budget":cert.budget,
             "coldMs":build.cold_ms,"proofMs":start.elapsed().as_millis()},
     });
+    if let Some(emitted) = echo.emission_report(cert) {
+        data["emitted"] = emitted;
+    }
     if let Some(api) = &echo.public_api {
         data["publicApi"] = json!(api);
         data["coverage"] = json!({
@@ -667,13 +681,16 @@ pub fn dispatch(format: Format, command: &str, mut args: Vec<String>) -> Result<
     }
     let timeout =
         Duration::from_millis(number(&mut args, "--timeout-ms", 90000, 1, 300000)? as u64);
+    let output = emission::Output::take(format, &mut args)?;
     match command {
         "verify" => {
             let path = argument(&mut args, "--bundle")?;
             let budget = number(&mut args, "--budget", 128, 0, MAX_BUDGET)?;
             let (graph, manifest) = format.load(&args)?;
-            let build = format.build(timeout)?;
-            let cert = propose_for(&build, format, graph, manifest, budget)?;
+            let mut build = format.build(timeout)?;
+            let mut cert = propose_for(&build, format, graph, manifest, budget)?;
+            cert.attach(output)?;
+            cert.prepare(&mut build)?;
             verified(&build, &cert, Mode::Verify(path.as_deref().map(Path::new)))
         }
         "replay" => {
@@ -688,8 +705,11 @@ pub fn dispatch(format: Format, command: &str, mut args: Vec<String>) -> Result<
                 return Err(Error::new("usage", HELP));
             }
             let cert = Bundle::read_as(format, Path::new(dir), paths)?;
+            cert.compare_current(output, paths.is_some())?;
+            let mut build = format.build(timeout)?;
+            cert.prepare(&mut build)?;
             verified(
-                &format.build(timeout)?,
+                &build,
                 &cert,
                 Mode::Replay {
                     compare: paths.is_some(),

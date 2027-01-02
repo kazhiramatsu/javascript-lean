@@ -83,6 +83,3 @@ end CheckedPackage
 #print axioms CheckedPackage.dispatch
 #print axioms CheckedPackage.client
 #print axioms CheckedPackage.uniqueObservations
-
-open CheckedPackage in
-#eval IO.println ("data " ++ (Package.echo raw image evidence).compress)

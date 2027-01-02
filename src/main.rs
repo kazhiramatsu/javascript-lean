@@ -45,10 +45,11 @@ Direct third-party calls into dependencies are outside this guarantee.
 js-proof artifact verify OUTPUT CONTRACT [--bundle DIR] [--budget STEPS]
 js-proof artifact replay DIR [--source OUTPUT CONTRACT]
 Verify the exact .js or .mjs emitted as a single self-contained ES module.
-js-proof package verify ROOT [--bundle DIR] [--budget STEPS]
-js-proof package replay DIR [--source ROOT]
+js-proof package verify ROOT [--emitted OUTPUT [--subpath KEY]] [--bundle DIR] [--budget STEPS]
+js-proof package replay DIR [--source ROOT [--emitted OUTPUT [--subpath KEY]]]
 Verify all public paths of a dependency-free ESM directory and every internal function.
 Each .js or .mjs file needs an adjacent <filename>.contract.json.
+--emitted verifies the selected export route (default .) against a separate ESM output.
 js-proof modules verify ENTRY [DEPENDENCY ...] [--bundle DIR]
 js-proof modules replay DIR [--source ENTRY [DEPENDENCY ...]]
 The modules profile checks a closed synchronous graph with Test262 assertions.
