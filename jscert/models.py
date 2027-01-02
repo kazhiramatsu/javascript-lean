@@ -280,7 +280,55 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelClassSetProbe",
          "JModelClassSetScript",
          "JModelNumeralRuntime",
-         "JModelNumeralScript")
+         "JModelNumeralScript",
+         "JModelGeneratorProbe",
+         "JModelAsyncDisposeRealm",
+         "JModelAsyncDisposeRequest",
+         "JModelAsyncDisposeJobs",
+         "JModelAsyncDisposeReceipt",
+         "JModelAsyncDisposeSetup",
+         "JModelAsyncDisposeClient",
+         "JModelAsyncDisposeFile",
+         "JModelGeneratorData",
+         "JModelGeneratorArityStep",
+         "JModelGeneratorArityFile",
+         "JModelGeneratorNext",
+         "JModelGeneratorFormalCall",
+         "JModelGeneratorFormalCreate",
+         "JModelGeneratorFormalEntry",
+         "JModelGeneratorFormalFile",
+         "JModelModuleFrontier",
+         "JModelModuleCoordinationQueue",
+         "JModelModuleCoordinationValue",
+         "JModelModuleCoordination",
+         "JModelModuleComponentTurns",
+         "JModelModuleComponentResult",
+         "JModelModuleComponent",
+         "JModelModuleDeliveryJoin",
+         "JModelModuleDeliveryQueue",
+         "JModelModuleDeliveryWalk",
+         "JModelModuleDeferredDelivery",
+         "JModelModuleOrderStart",
+         "JModelModuleOrderJobs",
+         "JModelModuleOrderResults",
+         "JModelModuleOrder",
+         "JModelArraySortCore",
+         "JModelArraySortVisit",
+         "JModelArraySortPair",
+         "JModelArraySortHooks",
+         "JModelArraySortAlphabet",
+         "JModelArraySortInvalid",
+         "JModelArraySortRatings",
+         "JModelArraySortView",
+         "JModelArraySortRoute",
+         "JModelArraySortResize",
+         "JModelMathExpression",
+         "JModelMathStatements",
+         "JModelMathScript",
+         "JModelMethodAttempt",
+         "JModelMethodAction",
+         "JModelMethodProgram",
+         "JModelMethodFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -849,6 +897,70 @@ def mapped(r):
         return "source-observations", NAMESPACE + "NumeralRuntime.direct_file", (
             "direct strict eval rejects a legacy second numeral before either write for every runtime state"), (
             "registered pair of assignments and decoded legacy spelling in the strict eval source")
+    if r.judgment == "AsyncDispose.Pass":
+        return "async-dispose", NAMESPACE + "Disposal.file", (
+            "prototype and symbol reads, descriptor probe or method invocation, promise adoption and exact FIFO history including approved rejections"), (
+            "explicit resource management realm, selected helper and pristine native promises in the registered client grammar")
+    if r.judgment == "GeneratorArity.Pass":
+        return "generator-arity", NAMESPACE + "GeneratorCount.file", (
+            "metadata declarations, function resolution, static arity with own length read or destructive name probe and ordered observation log"), (
+            "registered signatures and site paths with the selected helper, starting in the empty function metadata realm")
+    if r.judgment == "GeneratorFormal.Pass":
+        return "generator-formal", NAMESPACE + "GeneratorParameter.file", (
+            "closure and iterator allocation, name read, formal lookup, optional addition, yield, result identities and optional completion"), (
+            "registered synchronous declaration, initializer or array binding, first next and optional second next")
+    if r.judgment == "ModuleCoordination.Pass":
+        return "module-deferred-delivery", NAMESPACE + "CoordinationFile.file", (
+            "three phase reads, two effect-free refusals, live namespace lookup and successful completion cache"), (
+            "four or five linked sources, first suspension frontier and FIFO jobs from the specified promise queue")
+    if r.judgment == "ModuleComponent.Pass":
+        return "module-deferred-delivery", NAMESPACE + "ComponentFile.file", (
+            "pending component owner, release, cached leaf read and event sequence under both namespace deliveries"), (
+            "closed eight-file graph, two linked nonthenable requests, missing ordinary key and both startup timings")
+    if r.judgment == "ModuleDelivery.Pass":
+        return "module-deferred-delivery", NAMESPACE + "DeferredDeliveryFile.file", (
+            "native join, saved versus ordinary then calls, handler restoration, drained jobs and event log before and after access"), (
+            "separate setup and target links with zero or one retained asynchronous dependency and fulfilled native promises")
+    if r.judgment == "ModuleOrder.Evidence":
+        return "module-order", NAMESPACE + "OrderFile.file", (
+            "one shared initialization, complete FIFO job witnesses, settled capability lookups, ordered labels, report counts and exact unhandled report identity"), (
+            "six-file setup and eager source host under separate ES2025 and ES2026 rules with diagnostic polarity preserved")
+    if r.judgment == "ArrayAlphabet.Pass":
+        return "array-sorting", NAMESPACE + "SortAlphabet.file", (
+            "indexed visits, recorded coercions, stable permutation and writes to the asserted final heap"), (
+            "registered alphabet receiver, default ordering and hook observations")
+    if r.judgment == "ArrayRatings.Pass":
+        return "array-sorting", NAMESPACE + "SortRatings.file", (
+            "unique sorted heap, reducer lookup and invocation trail, final word from the stable row order"), (
+            "spelled row blocks and parsed tail, valid row names and length, each callback implementation")
+    if r.judgment == "ArraySortInvalid.Pass":
+        return "array-sorting", NAMESPACE + "SortInvalid.file", (
+            "rejection before receiver access at any budget, trial loop and undefined control"), (
+            "direct and borrowed attempts with the registered comparator values and exception checks")
+    if r.judgment == "ArraySortHooks.Pass":
+        return "array-sorting", NAMESPACE + "SortHooks.file", (
+            "ordered indexed accesses, inherited getter and setter effects, stable sort and output checks"), (
+            "registered accessor layout, receiver and method call")
+    if r.judgment == "ArraySortResize.Staged.Pass":
+        return "array-sorting", NAMESPACE + "SortViews.file", (
+            "fragment decoding, paired cell and byte transitions and borrowed sort for every constructor visit"), (
+            "bounded initial extent, enabled method, both byte orders and constructor families")
+    if r.judgment == "ArraySortPair.Pass":
+        return "array-sorting", NAMESPACE + "SortQueries.file", (
+            "two-element scan, every allowed comparison sequence and writes with the exact visit budget"), (
+            "registered method and receiver, default coercion calls or non-strict numeric profile")
+    if r.judgment == "MathExact.Pass":
+        return "math-special-cases", NAMESPACE + "MathExpression.file", (
+            "a final observed equality in the bindings reached by ordered expression steps"), (
+            "a closed VM run additionally follows from the executable check on the same parsed script")
+    if r.judgment == "MethodTraits.Pass":
+        return "method-actions", NAMESPACE + "MethodProfile.file", (
+            "the resolved method, exact length and post-action heap for every observer and fresh counter"), (
+            "the initial method projection and its native error handler are local to the selected path")
+    if r.judgment == "MethodReadonly.Pass":
+        return "method-actions", NAMESPACE + "MethodProfile.readonly_file", (
+            "a failed trial write followed by readback of the original length on the same heap"), (
+            "the verifyNotWritable helper enters the standard intrinsic method projection")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -4104,6 +4216,14 @@ def ledgers(rows, definitions):
                        "array-schedules": "other receiver and accessor forms and schedules outside the registered array methods",
                        "generator-resource": "general resumptions, arbitrary scope nesting, host methods, multiple resources and abrupt disposal outside the two registered clients",
                        "source-observations": "beyond these grammars, general lexical environments, field effects, regular expressions and numeric scripts",
+                       "async-dispose": "different prototype graphs, nonnative promises, user thenables and handlers outside the registered clients",
+                       "generator-formal": "other formals, arbitrary bodies and consumers outside the one- or two-request grammar",
+                       "generator-arity": "computed members and getter-dependent metadata or signatures outside the registered grammar",
+                       "module-deferred-delivery": "unrestricted dynamic hosts, arbitrary cyclic topologies and schedules beyond the projected fulfillment queues",
+                       "module-order": "additional host loading orders, general top-level await dependency graphs and unmodeled promise operations",
+                       "array-sorting": "other receiver forms, comparator programs and layouts outside the registered sorting scripts",
+                       "math-special-cases": "unrestricted real arithmetic and Math operations outside the signed exact and special cases",
+                       "method-actions": "paths, descriptors, argument effects and catch handlers outside the intrinsic method grammar",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -4271,7 +4391,15 @@ def verify_tables(ledger, judgments, names):
             and counts["array-schedules"] == 10
             and counts["generator-resource"] == 2
             and counts["source-observations"] == 5
-            and counts[""] == 999, "program adapters")
+            and counts["async-dispose"] == 3
+            and counts["generator-arity"] == 2
+            and counts["generator-formal"] == 1
+            and counts["module-deferred-delivery"] == 3
+            and counts["module-order"] == 1
+            and counts["array-sorting"] == 6
+            and counts["math-special-cases"] == 1
+            and counts["method-actions"] == 2
+            and counts[""] == 980, "program adapters")
     return counts
 
 

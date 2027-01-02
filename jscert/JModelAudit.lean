@@ -267,6 +267,54 @@ import JModelClassSetProbe
 import JModelClassSetScript
 import JModelNumeralRuntime
 import JModelNumeralScript
+import JModelGeneratorProbe
+import JModelAsyncDisposeRealm
+import JModelAsyncDisposeRequest
+import JModelAsyncDisposeJobs
+import JModelAsyncDisposeReceipt
+import JModelAsyncDisposeSetup
+import JModelAsyncDisposeClient
+import JModelAsyncDisposeFile
+import JModelGeneratorData
+import JModelGeneratorArityStep
+import JModelGeneratorArityFile
+import JModelGeneratorNext
+import JModelGeneratorFormalCall
+import JModelGeneratorFormalCreate
+import JModelGeneratorFormalEntry
+import JModelGeneratorFormalFile
+import JModelModuleFrontier
+import JModelModuleCoordinationQueue
+import JModelModuleCoordinationValue
+import JModelModuleCoordination
+import JModelModuleComponentTurns
+import JModelModuleComponentResult
+import JModelModuleComponent
+import JModelModuleDeliveryJoin
+import JModelModuleDeliveryQueue
+import JModelModuleDeliveryWalk
+import JModelModuleDeferredDelivery
+import JModelModuleOrderStart
+import JModelModuleOrderJobs
+import JModelModuleOrderResults
+import JModelModuleOrder
+import JModelArraySortCore
+import JModelArraySortVisit
+import JModelArraySortPair
+import JModelArraySortHooks
+import JModelArraySortAlphabet
+import JModelArraySortInvalid
+import JModelArraySortRatings
+import JModelArraySortView
+import JModelArraySortRoute
+import JModelArraySortResize
+import JModelMathExpression
+import JModelMathStatements
+import JModelMathScript
+import JModelMethodAttempt
+import JModelMethodAction
+import JModelMethodProgram
+import JModelMethodFile
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -2074,3 +2122,212 @@ import JModelNumeralScript
 #print axioms JsProof.JSCert.Registered.NumeralRuntime.statement_iff
 #print axioms JsProof.JSCert.Registered.NumeralRuntime.sequence_iff
 #print axioms JsProof.JSCert.Registered.NumeralRuntime.file
+#print axioms JsProof.JSCert.Registered.GeneratorProbe.written
+#print axioms JsProof.JSCert.Registered.GeneratorProbe.deleted
+#print axioms JsProof.JSCert.Registered.GeneratorProbe.replay
+#print axioms JsProof.JSCert.Registered.GeneratorProbe.probe_iff
+#print axioms JsProof.JSCert.Registered.Disposal.selection
+#print axioms JsProof.JSCert.Registered.Disposal.linked
+#print axioms JsProof.JSCert.Registered.Disposal.followed
+#print axioms JsProof.JSCert.Registered.Disposal.located
+#print axioms JsProof.JSCert.Registered.Disposal.old_edition
+#print axioms JsProof.JSCert.Registered.Disposal.probe
+#print axioms JsProof.JSCert.Registered.Disposal.requested
+#print axioms JsProof.JSCert.Registered.Disposal.launched
+#print axioms JsProof.JSCert.Registered.Disposal.member
+#print axioms JsProof.JSCert.Registered.Disposal.reacted
+#print axioms JsProof.JSCert.Registered.Disposal.drained_iff
+#print axioms JsProof.JSCert.Registered.Disposal.settled_log
+#print axioms JsProof.JSCert.Registered.Disposal.subscribed_log
+#print axioms JsProof.JSCert.Registered.Disposal.handled
+#print axioms JsProof.JSCert.Registered.Disposal.history
+#print axioms JsProof.JSCert.Registered.Disposal.checking
+#print axioms JsProof.JSCert.Registered.Disposal.prepared
+#print axioms JsProof.JSCert.Registered.Disposal.rejection_eq
+#print axioms JsProof.JSCert.Registered.Disposal.subscriptions
+#print axioms JsProof.JSCert.Registered.Disposal.initialized
+#print axioms JsProof.JSCert.Registered.Disposal.waiting
+#print axioms JsProof.JSCert.Registered.Disposal.before_iff
+#print axioms JsProof.JSCert.Registered.Disposal.session
+#print axioms JsProof.JSCert.Registered.Disposal.receipt
+#print axioms JsProof.JSCert.Registered.Disposal.initial_log
+#print axioms JsProof.JSCert.Registered.Disposal.order
+#print axioms JsProof.JSCert.Registered.Disposal.seen
+#print axioms JsProof.JSCert.Registered.Disposal.file
+#print axioms JsProof.JSCert.Registered.GeneratorData.getter_independent
+#print axioms JsProof.JSCert.Registered.GeneratorData.read_iff
+#print axioms JsProof.JSCert.Registered.GeneratorCount.length_seen
+#print axioms JsProof.JSCert.Registered.GeneratorCount.saw
+#print axioms JsProof.JSCert.Registered.GeneratorCount.visited
+#print axioms JsProof.JSCert.Registered.GeneratorCount.split_run
+#print axioms JsProof.JSCert.Registered.GeneratorCount.append
+#print axioms JsProof.JSCert.Registered.GeneratorCount.executed
+#print axioms JsProof.JSCert.Registered.GeneratorCount.completed
+#print axioms JsProof.JSCert.Registered.GeneratorCount.file
+#print axioms JsProof.JSCert.Registered.GeneratorNext.committed
+#print axioms JsProof.JSCert.Registered.GeneratorNext.resumed
+#print axioms JsProof.JSCert.Registered.GeneratorNext.segment
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.materialized
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.host_fits
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.inspected
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.normal_iff
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.next_iff
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.allocated
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.built
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.installed
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.created
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.prepared
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.named
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.chamber
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.started
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.concluded
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.after_iff
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.session
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.completed
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.yielded
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.phases
+#print axioms JsProof.JSCert.Registered.GeneratorParameter.file
+#print axioms JsProof.JSCert.Registered.Frontier.effect_eq
+#print axioms JsProof.JSCert.Registered.Frontier.complete_iff
+#print axioms JsProof.JSCert.Registered.Frontier.collected_iff
+#print axioms JsProof.JSCert.Registered.Frontier.unique
+#print axioms JsProof.JSCert.Registered.Frontier.blocked_iff
+#print axioms JsProof.JSCert.Registered.CoordinationQueue.resume_eq
+#print axioms JsProof.JSCert.Registered.CoordinationQueue.turn_iff
+#print axioms JsProof.JSCert.Registered.CoordinationQueue.schedule_iff
+#print axioms JsProof.JSCert.Registered.CoordinationQueue.append_iff
+#print axioms JsProof.JSCert.Registered.CoordinationQueue.observations
+#print axioms JsProof.JSCert.Registered.CoordinationValue.primed_iff
+#print axioms JsProof.JSCert.Registered.CoordinationValue.reads_iff
+#print axioms JsProof.JSCert.Registered.CoordinationValue.published_iff
+#print axioms JsProof.JSCert.Registered.CoordinationFile.sources_iff
+#print axioms JsProof.JSCert.Registered.CoordinationFile.file
+#print axioms JsProof.JSCert.Registered.ComponentTurns.move_iff
+#print axioms JsProof.JSCert.Registered.ComponentTurns.reactions_iff
+#print axioms JsProof.JSCert.Registered.ComponentTurns.settled
+#print axioms JsProof.JSCert.Registered.ComponentTurns.visit_iff
+#print axioms JsProof.JSCert.Registered.ComponentTurns.completed_iff
+#print axioms JsProof.JSCert.Registered.ComponentResult.owner_iff
+#print axioms JsProof.JSCert.Registered.ComponentResult.required
+#print axioms JsProof.JSCert.Registered.ComponentResult.once
+#print axioms JsProof.JSCert.Registered.ComponentResult.orders_iff
+#print axioms JsProof.JSCert.Registered.ComponentResult.expected_iff
+#print axioms JsProof.JSCert.Registered.ComponentFile.sources_iff
+#print axioms JsProof.JSCert.Registered.ComponentFile.file
+#print axioms JsProof.JSCert.Registered.DeliveryJoin.publish_iff
+#print axioms JsProof.JSCert.Registered.DeliveryJoin.join_iff
+#print axioms JsProof.JSCert.Registered.DeliveryQueue.schedule_iff
+#print axioms JsProof.JSCert.Registered.DeliveryQueue.report_iff
+#print axioms JsProof.JSCert.Registered.DeliveryQueue.chained_iff
+#print axioms JsProof.JSCert.Registered.DeliveryQueue.intercepted
+#print axioms JsProof.JSCert.Registered.DeliveryWalk.kept_iff
+#print axioms JsProof.JSCert.Registered.DeliveryWalk.prepared_iff
+#print axioms JsProof.JSCert.Registered.DeliveryWalk.access_iff
+#print axioms JsProof.JSCert.Registered.DeliveryWalk.results_iff
+#print axioms JsProof.JSCert.Registered.DeferredDeliveryFile.members_iff
+#print axioms JsProof.JSCert.Registered.DeferredDeliveryFile.sources_iff
+#print axioms JsProof.JSCert.Registered.DeferredDeliveryFile.file
+#print axioms JsProof.JSCert.Registered.OrderStart.series_eq
+#print axioms JsProof.JSCert.Registered.OrderStart.resolvers_eq
+#print axioms JsProof.JSCert.Registered.OrderStart.start_eq
+#print axioms JsProof.JSCert.Registered.OrderStart.start_iff
+#print axioms JsProof.JSCert.Registered.OrderJobs.publication
+#print axioms JsProof.JSCert.Registered.OrderJobs.fifo_iff
+#print axioms JsProof.JSCert.Registered.OrderJobs.execution_iff
+#print axioms JsProof.JSCert.Registered.OrderJobs.run_iff
+#print axioms JsProof.JSCert.Registered.OrderJobs.unique
+#print axioms JsProof.JSCert.Registered.OrderResults.result_iff
+#print axioms JsProof.JSCert.Registered.OrderResults.finals_iff
+#print axioms JsProof.JSCert.Registered.OrderResults.tracked_iff
+#print axioms JsProof.JSCert.Registered.OrderResults.seen_iff
+#print axioms JsProof.JSCert.Registered.OrderResults.mismatch
+#print axioms JsProof.JSCert.Registered.OrderFile.source_iff
+#print axioms JsProof.JSCert.Registered.OrderFile.sources_iff
+#print axioms JsProof.JSCert.Registered.OrderFile.setup_iff
+#print axioms JsProof.JSCert.Registered.OrderFile.file
+#print axioms JsProof.JSCert.Registered.OrderFile.contrast
+#print axioms JsProof.JSCert.Registered.SortPhases.prepared_iff
+#print axioms JsProof.JSCert.Registered.SortPhases.collected_iff
+#print axioms JsProof.JSCert.Registered.SortPhases.arranged_iff
+#print axioms JsProof.JSCert.Registered.SortPhases.ordered_iff
+#print axioms JsProof.JSCert.Registered.SortPhases.threshold
+#print axioms JsProof.JSCert.Registered.SortPhases.no_work
+#print axioms JsProof.JSCert.Registered.SortPhases.visit_iff
+#print axioms JsProof.JSCert.Registered.SortPhases.visits_iff
+#print axioms JsProof.JSCert.Registered.SortPhases.path_iff
+#print axioms JsProof.JSCert.Registered.SortQueries.each
+#print axioms JsProof.JSCert.Registered.SortQueries.counted
+#print axioms JsProof.JSCert.Registered.SortQueries.queries_iff
+#print axioms JsProof.JSCert.Registered.SortQueries.seen_iff
+#print axioms JsProof.JSCert.Registered.SortQueries.completed
+#print axioms JsProof.JSCert.Registered.SortQueries.file
+#print axioms JsProof.JSCert.Registered.SortHooks.origin
+#print axioms JsProof.JSCert.Registered.SortHooks.load
+#print axioms JsProof.JSCert.Registered.SortHooks.store
+#print axioms JsProof.JSCert.Registered.SortHooks.finished_iff
+#print axioms JsProof.JSCert.Registered.SortHooks.file
+#print axioms JsProof.JSCert.Registered.SortAlphabet.sorted_iff
+#print axioms JsProof.JSCert.Registered.SortAlphabet.seen_iff
+#print axioms JsProof.JSCert.Registered.SortAlphabet.file
+#print axioms JsProof.JSCert.Registered.SortInvalid.try_iff
+#print axioms JsProof.JSCert.Registered.SortInvalid.trials_iff
+#print axioms JsProof.JSCert.Registered.SortInvalid.loop_iff
+#print axioms JsProof.JSCert.Registered.SortInvalid.cases_iff
+#print axioms JsProof.JSCert.Registered.SortInvalid.seen_iff
+#print axioms JsProof.JSCert.Registered.SortInvalid.file
+#print axioms JsProof.JSCert.Registered.SortRatings.linked_iff
+#print axioms JsProof.JSCert.Registered.SortRatings.unique
+#print axioms JsProof.JSCert.Registered.SortRatings.count
+#print axioms JsProof.JSCert.Registered.SortRatings.word
+#print axioms JsProof.JSCert.Registered.SortRatings.event_count
+#print axioms JsProof.JSCert.Registered.SortRatings.budget
+#print axioms JsProof.JSCert.Registered.SortRatings.occurrence
+#print axioms JsProof.JSCert.Registered.SortRatings.seen_iff
+#print axioms JsProof.JSCert.Registered.SortRatings.file
+#print axioms JsProof.JSCert.Registered.SortViews.transfer_iff
+#print axioms JsProof.JSCert.Registered.SortViews.invocation_iff
+#print axioms JsProof.JSCert.Registered.SortViews.actual
+#print axioms JsProof.JSCert.Registered.SortViews.invalid
+#print axioms JsProof.JSCert.Registered.SortViews.borrowed_runs
+#print axioms JsProof.JSCert.Registered.SortViews.action_iff
+#print axioms JsProof.JSCert.Registered.SortViews.executes
+#print axioms JsProof.JSCert.Registered.SortViews.moved_iff
+#print axioms JsProof.JSCert.Registered.SortViews.tick_runs
+#print axioms JsProof.JSCert.Registered.SortViews.route_iff
+#print axioms JsProof.JSCert.Registered.SortViews.trace
+#print axioms JsProof.JSCert.Registered.SortViews.split
+#print axioms JsProof.JSCert.Registered.SortViews.unique
+#print axioms JsProof.JSCert.Registered.SortViews.observed_iff
+#print axioms JsProof.JSCert.Registered.SortViews.executes_one
+#print axioms JsProof.JSCert.Registered.SortViews.batch_iff
+#print axioms JsProof.JSCert.Registered.SortViews.checked_iff
+#print axioms JsProof.JSCert.Registered.SortViews.shared_cut
+#print axioms JsProof.JSCert.Registered.SortViews.file
+#print axioms JsProof.JSCert.Registered.MathExpression.Keeps.next
+#print axioms JsProof.JSCert.Registered.MathExpression.Keeps.load
+#print axioms JsProof.JSCert.Registered.MathExpression.Keeps.trace
+#print axioms JsProof.JSCert.Registered.MathExpression.converted
+#print axioms JsProof.JSCert.Registered.MathExpression.expression_eq
+#print axioms JsProof.JSCert.Registered.MathExpression.arguments_eq
+#print axioms JsProof.JSCert.Registered.MathExpression.observed
+#print axioms JsProof.JSCert.Registered.MathExpression.step_iff
+#print axioms JsProof.JSCert.Registered.MathExpression.nil
+#print axioms JsProof.JSCert.Registered.MathExpression.cons
+#print axioms JsProof.JSCert.Registered.MathExpression.path
+#print axioms JsProof.JSCert.Registered.MathExpression.final_test
+#print axioms JsProof.JSCert.Registered.MathExpression.steps
+#print axioms JsProof.JSCert.Registered.MathExpression.executes
+#print axioms JsProof.JSCert.Registered.MathExpression.file
+#print axioms JsProof.JSCert.Registered.MathExpression.checked
+#print axioms JsProof.JSCert.Registered.MethodProfile.invoke_iff
+#print axioms JsProof.JSCert.Registered.MethodProfile.caught_iff
+#print axioms JsProof.JSCert.Registered.MethodProfile.read_iff
+#print axioms JsProof.JSCert.Registered.MethodProfile.execute
+#print axioms JsProof.JSCert.Registered.MethodProfile.observed
+#print axioms JsProof.JSCert.Registered.MethodProfile.program_iff
+#print axioms JsProof.JSCert.Registered.MethodProfile.projected
+#print axioms JsProof.JSCert.Registered.MethodProfile.launch_iff
+#print axioms JsProof.JSCert.Registered.MethodProfile.resume
+#print axioms JsProof.JSCert.Registered.MethodProfile.script_iff
+#print axioms JsProof.JSCert.Registered.MethodProfile.file
+#print axioms JsProof.JSCert.Registered.MethodProfile.readonly_file
