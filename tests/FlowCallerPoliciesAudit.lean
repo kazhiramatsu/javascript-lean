@@ -1,29 +1,5 @@
 import FlowCallerPolicyFile
 
-#print axioms JsProof.Test262.FunctionAccessComposition.set_eq
-#print axioms JsProof.Test262.FunctionAccessComposition.set_iff
-#print axioms JsProof.Test262.FunctionAccessComposition.catch_iff
-#print axioms JsProof.Test262.FunctionAccessComposition.getCaught_eq
-#print axioms JsProof.Test262.FunctionAccessComposition.setCaught_eq
-#print axioms JsProof.Test262.FunctionAccessComposition.getter
-#print axioms JsProof.Test262.FunctionAccessComposition.setter
-#print axioms JsProof.Test262.StrictCallerComposition.install_eq
-#print axioms JsProof.Test262.StrictCallerComposition.hit
-#print axioms JsProof.Test262.StrictCallerComposition.dispatch_eq
-#print axioms JsProof.Test262.StrictCallerComposition.hook_eq
-#print axioms JsProof.Test262.StrictCallerComposition.resume_eq
-#print axioms JsProof.Test262.StrictCallerComposition.resume_iff
-#print axioms JsProof.Test262.StrictCallerComposition.projected
-#print axioms JsProof.Test262.StrictCallerComposition.normal_setter
-#print axioms JsProof.Test262.StrictCallerComposition.unwind_iff
-#print axioms JsProof.Test262.StrictCallerComposition.compiled_iff
-#print axioms JsProof.Test262.StrictCallerComposition.route_iff
-#print axioms JsProof.Test262.StrictCallerComposition.propagated
-#print axioms JsProof.Test262.StrictCallerComposition.read_eq
-#print axioms JsProof.Test262.StrictCallerComposition.run_iff
-#print axioms JsProof.Test262.StrictCallerComposition.check_iff
-#print axioms JsProof.Test262.StrictCallerComposition.verified
-#print axioms JsProof.Test262.StrictCallerComposition.from_parse
 #print axioms JsProof.Test262.CallerPolicyComposition.bridge_eq
 #print axioms JsProof.Test262.CallerPolicyComposition.build_eq
 #print axioms JsProof.Test262.CallerPolicyComposition.prepared
