@@ -1357,6 +1357,25 @@ test("Annex B scripts, regular expression replacement and resized transfers pres
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("Annex B local declarations and dynamic script execution, regular expression callbacks and observable string operations, typed array ranges and windows", () => {
+  const profiles = [
+    "annexLocal", "annexCollision", "annexRealm", "evalErrors", "evalResult", "regExpCustom",
+    "regExpNamed", "stringExpression", "stringAbrupt", "stringConcat", "stringBorrowed",
+    "stringConcatEffect", "stringGetter", "typedRange", "typedRangeGate", "typedRangeFill",
+    "typedRangeDetach", "typedRangeReturn", "typedWindow", "typedWindowGate", "typedWindowSizes",
+    "typedWindowAlias",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

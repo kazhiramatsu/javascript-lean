@@ -1,5 +1,5 @@
 import Test262EvalResultControl
-import Test262CompoundNumbers
+import NumberArithmetic
 import Test262Reflexivity
 
 /-!
@@ -103,7 +103,7 @@ def evaluate (_direct strict : Bool) (p : Code) (s : State) : Option (Completion
 def engine : Engine Code State := ⟨Inner.decode,evaluate⟩
 
 theorem increment_exact :
-    Compound.ArithmeticNumber.sum (.ofNat 1) (.ofNat 1) = some (.ofNat 2) := by kernel_rfl
+    Compound.BinaryArithmetic.sum (.ofNat 1) (.ofNat 1) = some (.ofNat 2) := by kernel_rfl
 
 theorem incremented {s : State} (site : Site) {x : Slot} {e c}
     (had : s.global.own x.key = some (.data (num 1) true e c)) :

@@ -1,5 +1,5 @@
 import Test262EvalStrictnessState
-import Test262CompoundNumbers
+import NumberArithmetic
 import Test262Reflexivity
 
 /-!
@@ -103,7 +103,7 @@ def next (x : Values.Number) : Option Values.Number :=
   else none
 
 theorem next_exact {old new} (h : next old = some new) :
-    Compound.ArithmeticNumber.sum old (.ofNat 1) = some new := by
+    Compound.BinaryArithmetic.sum old (.ofNat 1) = some new := by
   unfold next at h
   split at h
   · rename_i n

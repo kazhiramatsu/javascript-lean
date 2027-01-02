@@ -15,6 +15,10 @@ theorem evaluated : TypedWindowAlias.verify .own proposal.2 = true := by kernel_
 theorem proved : ∀ strict, TypedWindowAlias.Pass .own strict (script strict raw) :=
   TypedWindowAlias.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedWindowAliasComposition.Pass .own strict (script strict raw) :=
+  fun mode => TypedWindowAliasComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

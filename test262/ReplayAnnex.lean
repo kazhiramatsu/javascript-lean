@@ -16,6 +16,7 @@ import FlowAnnexBindingFile
 import FlowAnnexPropertyFile
 import FlowAnnexClosureFile
 import FlowAnnexOverwriteFile
+import FlowAnnexRealmFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

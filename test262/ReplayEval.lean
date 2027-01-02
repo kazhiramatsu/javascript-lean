@@ -36,6 +36,7 @@ import Test262EvalStrictness
 import Test262EvalSyntax
 import Test262EvalResult
 import FlowOptionalFile
+import FlowEvalResultFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

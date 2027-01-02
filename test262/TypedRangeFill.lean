@@ -15,6 +15,10 @@ theorem evaluated : TypedRangeFill.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedRangeFill.Pass strict (script strict raw) :=
   TypedRangeFill.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedRangeFillComposition.Pass strict (script strict raw) :=
+  fun mode => TypedRangeFillComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

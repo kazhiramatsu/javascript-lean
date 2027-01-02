@@ -14,6 +14,10 @@ theorem evaluated : AnnexLocal.Contrast.ordinary proposal.2 = true := by kernel_
 theorem proved : AnnexLocal.Pass false false (script false raw) :=
   AnnexLocal.Contrast.ordinary_sloppy bind comment lex parse evaluated
 
+theorem composed : AnnexLocalComposition.Pass false false (script false raw) :=
+  AnnexLocalComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

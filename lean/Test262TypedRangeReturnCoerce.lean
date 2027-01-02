@@ -1,7 +1,7 @@
 import Test262TypedRangeReturnRead
 import ObjectUpdate
 import Test262Reflexivity
-import Test262CompoundNumbers
+import NumberArithmetic
 
 /-!
 The only captured binding is a mutable Number or BigInt, initialized
@@ -96,7 +96,7 @@ def incrementOp : Objects.Update.Operation := ⟨.inc,.after⟩
 def call : Calls State := fun fn self args h =>
   if fn = incrementer ∧ self = .object holder ∧ args = [] then
     let old := h.extra.variableValue
-    match Objects.Update.adjust Compound.ArithmeticNumber.sum .inc old with
+    match Objects.Update.adjust Compound.BinaryArithmetic.sum .inc old with
     | some v =>
       let t := {h with extra:=⟨v,h.extra.calls+1⟩}
       (.normal (incrementOp.returned old v),t)
@@ -114,7 +114,7 @@ def machine (k : Family) (size : Option Nat) :=
   operations (fun _ => size) coercion (isBig k)
 
 theorem old_once {x : Datum} {y : V}
-    (adjust : Objects.Update.adjust Compound.ArithmeticNumber.sum .inc (.primitive x) = some y) :
+    (adjust : Objects.Update.adjust Compound.BinaryArithmetic.sum .inc (.primitive x) = some y) :
     Conversion.Exotic.Converts coercion Symbols.Constant.toPrimitive.id (start (.primitive x))
       (some .number) (.object holder)
       (.normal (.primitive x),{(start (.primitive x)) with extra:=⟨y,1⟩}) := by

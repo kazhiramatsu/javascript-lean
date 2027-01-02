@@ -45,6 +45,12 @@ import FlowClassStringBuildFile
 import FlowClassStringCaseLegacyFile
 import FlowClassStringCaseFile
 import FlowClassStringRegExpFile
+import FlowClassStringExpressionFile
+import FlowClassStringAbruptFile
+import FlowClassStringConcatFile
+import FlowClassStringBorrowedFile
+import FlowClassStringConcatEffectFile
+import FlowClassStringGetterFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

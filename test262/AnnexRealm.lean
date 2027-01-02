@@ -14,6 +14,10 @@ theorem evaluated : AnnexRealm.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, AnnexRealm.Pass strict (script strict raw) :=
   AnnexRealm.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, AnnexRealmComposition.Pass strict (script strict raw) :=
+  fun mode => AnnexRealmComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
