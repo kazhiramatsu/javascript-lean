@@ -15,6 +15,14 @@ theorem evaluated : TypedPredicateDetach.verify proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, TypedPredicateDetach.Pass strict (script strict raw) :=
   TypedPredicateDetach.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w TypedPredicateDetach.lexAll TypedPredicateDetach.parse strict (script strict raw)
+      TypedPredicateJournal.Evidence :=
+  fun strict _ w =>
+    (TypedPredicateJournal.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

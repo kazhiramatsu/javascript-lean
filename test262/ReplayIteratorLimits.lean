@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelIteratorBudgetFile
 import Test262IteratorLimits
 
 set_option Elab.async false

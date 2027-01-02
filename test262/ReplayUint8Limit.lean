@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelUint8LimitFile
 import Test262Uint8Limit
 
 set_option Elab.async false

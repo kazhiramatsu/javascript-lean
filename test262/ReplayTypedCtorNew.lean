@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTypedFillActionsFile
 import Test262TypedSetRetry
 import Test262TypedSetCastResize
 import Test262TypedSetCoerce

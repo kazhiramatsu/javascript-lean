@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTypedDirectFile
 import Test262TypedArrayBigConversion
 import Test262TypedArrayUpdateDetach
 import Test262TypedArrayUpdate

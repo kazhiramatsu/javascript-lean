@@ -29,6 +29,14 @@ theorem evaluated : TypedArrayDirectWrite.check program = true := by kernel_rfl
 theorem proved : ∀ strict, TypedArrayDirectWrite.Pass strict (script strict raw) :=
   TypedArrayDirectWrite.pass_cut bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    ∃ a b, Accepted JsProof.Flow.Linear.machine w (TypedArrayResizeScan.lexCut a b)
+      TypedArrayDirectWrite.parse strict (script strict raw) TypedDirectFile.Evidence :=
+  fun strict _ w =>
+    (TypedDirectFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelUint8FactoryFile
 import Test262Uint8Factory
 
 set_option Elab.async false

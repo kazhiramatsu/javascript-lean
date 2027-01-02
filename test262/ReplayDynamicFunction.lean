@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelConstructFile
 import Test262DynamicFunction
 
 set_option Elab.async false

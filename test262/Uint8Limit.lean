@@ -14,6 +14,14 @@ theorem evaluated : Uint8Limit.approved proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, Uint8Limit.Pass strict (script strict raw) :=
   Uint8Limit.verified bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w Uint8Limit.lex Uint8Limit.parse strict (script strict raw)
+      Uint8LimitFile.Evidence :=
+  fun strict _ w =>
+    (Uint8LimitFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

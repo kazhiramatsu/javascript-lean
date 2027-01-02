@@ -13,6 +13,11 @@ theorem accepted : DynamicFunction.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, DynamicFunction.Pass strict (script strict raw) :=
   DynamicFunction.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, FunctionMaker.Source strict (script strict raw) :=
+  fun strict => FunctionMaker.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTypedPredicateJournal
 import Test262TypedPredicateDetach
 
 set_option backward.match.sparseCases false

@@ -486,6 +486,22 @@ test("preserve both Date receivers across arbitrary accepted setter bodies and t
   }
 });
 
+test("connect generated functions, iterator limits, proxy queries and byte windows to their original scripts", () => {
+  const profiles = [
+    "typedArrayDirectWrite", "proxyQuery", "proxyQueryArray",
+    "typedPredicateDetach", "dynamicFunction", "iteratorLimits",
+    "uint8Options", "uint8Factory", "uint8Limit",
+    "typedFillCoerce",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",
