@@ -78,6 +78,20 @@ test("iterator dispatch reaches the checked suspension state and stop condition"
   }
 });
 
+test("Unicode class ownership, expression order and regexp probes have separate machine proofs", () => {
+  const profiles = [
+    "unicodeDeclarations", "classSets", "numeral",
+    "numeralSloppy", "numeralEval",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

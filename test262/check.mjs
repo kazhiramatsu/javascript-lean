@@ -10131,6 +10131,12 @@ const modules = [
   "JModelIteratorGuardScript",
   "JModelIteratorAccessScript",
   "JModelIteratorResumeScript",
+  "JModelUnicodeEnv",
+  "JModelUnicodeScript",
+  "JModelClassSetProbe",
+  "JModelClassSetScript",
+  "JModelNumeralRuntime",
+  "JModelNumeralScript",
 ];
 const checks = [
   "FlowScriptCommandAudit",
@@ -10139,6 +10145,9 @@ const checks = [
   "FlowDescriptorScriptAudit",
   "FlowMoreCommandAudit",
   "FlowIteratorClientAudit",
+  "FlowUnicodeDeclarationAudit",
+  "FlowClassSetProbeAudit",
+  "FlowNumberLiteralAudit",
   "FlowArrayClientAudit",
   "FlowArrayConcatAudit",
   "FlowArrayFlatAudit",

@@ -14,6 +14,11 @@ theorem evaluated : Numeral.check false proposal.2 = true := by kernel_rfl
 theorem proved : Numeral.Pass false (script false raw) :=
   Numeral.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : NumeralRuntime.Script false (script false raw) :=
+  NumeralRuntime.file.mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

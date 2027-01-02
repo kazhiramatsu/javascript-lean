@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelUnicodeScript
 import Test262Unicode
 import Test262UnicodeScript
 import Test262UnicodeProposal

@@ -14,6 +14,11 @@ theorem evaluated : Numeral.Direct.check proposal.2 = true := by kernel_rfl
 theorem proved : Numeral.Direct.Pass (script true raw) :=
   Numeral.Direct.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : NumeralRuntime.Eval (script true raw) :=
+  NumeralRuntime.direct_file.mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

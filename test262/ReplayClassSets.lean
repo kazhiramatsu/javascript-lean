@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelClassSetScript
 import Test262ClassSetsRead
 
 set_option Elab.async false

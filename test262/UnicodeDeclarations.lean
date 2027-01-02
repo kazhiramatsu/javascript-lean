@@ -16,6 +16,11 @@ theorem expanded : body = proposal.text :=
 theorem valid : proposal.ok = true := by kernel_rfl
 theorem proved : ∀ strict, Unicode.Pass strict (script strict raw) :=
   Unicode.pass rfl trivia expanded valid
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, UnicodeEnv.Script strict (script strict raw) :=
+  fun strict => UnicodeEnv.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
