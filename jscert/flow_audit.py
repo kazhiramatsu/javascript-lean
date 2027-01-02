@@ -50,6 +50,16 @@ def check(audit):
 
 
 TARGETS = ("FlowSpecs",
+           "FlowClassOrdinaryGet",
+           "FlowLinearIsolate",
+           "Test262NumeralLex",
+           "Test262RadixScript",
+           "Test262RadixAlphabetRead",
+           "Test262RadixPoisonRead",
+           "Test262Async",
+           "Test262AsyncClassBare",
+           "Test262AsyncNative",
+           "Test262DynamicStreams",
            "ObjectArrayIndexEntry",
            "FlowClassOrdinarySet",
            "FlowForInWalk",

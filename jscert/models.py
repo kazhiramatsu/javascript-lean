@@ -422,7 +422,35 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelAsyncBrandLaunch",
          "JModelAsyncBrandOrders",
          "JModelAsyncBrandTrace",
-         "JModelAsyncBrandFile")
+         "JModelAsyncBrandFile",
+         "JModelScannedProgram",
+         "JModelRadixCall",
+         "JModelRadixSequence",
+         "JModelRadixLoop",
+         "JModelRadixPoison",
+         "JModelRadixThrows",
+         "JModelRadixFile",
+         "JModelAsyncRuntime",
+         "JModelAsyncExecutor",
+         "JModelAsyncSegment",
+         "JModelAsyncUnwind",
+         "JModelAsyncReactions",
+         "JModelAsyncStatements",
+         "JModelAsyncCompose",
+         "JModelAsyncCheckpoint",
+         "JModelAsyncScriptTrace",
+         "JModelAsyncScriptFile",
+         "JModelAsyncBare",
+         "JModelAsyncNative",
+         "JModelModuleNamespaceRead",
+         "JModelModuleStreamGraph",
+         "JModelModuleStreamIssue",
+         "JModelModuleStreamBuffer",
+         "JModelModuleStreamWatch",
+         "JModelModuleStreamLoop",
+         "JModelModuleStreamProduce",
+         "JModelModuleStreamObserve",
+         "JModelModuleStreams")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1171,6 +1199,34 @@ def mapped(r):
         return "async-private", NAMESPACE + "BrandCall.file", (
             "private slot resolution after await, complete seven-stage FIFO, two comparisons, eight fulfilled promises and a clean report"), (
             "registered field and call layouts with an ordinary prototype chain and missing then property")
+    if r.judgment == "NumberRadix.Pass":
+        return "number-radix", NAMESPACE + "RadixFile.file", (
+            "method lookup and Number branding with ordered observations for primitive and boxed targets"), (
+            "registered numeric operands, arguments and outcomes")
+    if r.judgment == "NumberRadix.Alphabet.Pass":
+        return "number-radix", NAMESPACE + "RadixFile.alphabet", (
+            "inclusive outer and exclusive inner counter bounds give a triangular loop over the radix alphabet"), (
+            "nonnegative digit ranges under the registered loop bounds")
+    if r.judgment == "NumberRadix.Poison.Pass":
+        return "number-radix", NAMESPACE + "RadixFile.poison", (
+            "throwing conversion skips normal continuations, then the error constructor is read from the extended heap"), (
+            "repeated harness exceptions on one argument heap with prior nodes preserved")
+    if r.judgment == "Async.Pass":
+        return "script-async-vm", NAMESPACE + "AsyncScript.file", (
+            "script and handler instructions, executor and await effects, preserved or replaced finally result, FIFO to quiescence and exact host verdict"), (
+            "closed supported syntax, pristine promises, fresh Script runtime and unbounded finite job history")
+    if r.judgment == "AsyncClassBare.Pass":
+        return "script-async-vm", NAMESPACE + "BareClient.file", (
+            "construction, actual class requests, heap preservation at every phase boundary and settled slots"), (
+            "registered bare class layout with no preliminary descriptor mutations")
+    if r.judgment == "AsyncNative.Pass":
+        return "script-async-vm", NAMESPACE + "NativeClient.file", (
+            "direct or String-hint receiver, builtin call and caught TypeError with exact event suffix"), (
+            "non-callable receiver and default host source policy in the registered synchronous grammar")
+    if r.judgment == "DynamicStreams.Pass":
+        return "module-streams", NAMESPACE + "StreamFile.file", (
+            "lexed Script and three parsed dependency files, four eager requests or three generator requests, FIFO replies, unpulled suffix at rejection, exact completion and notification"), (
+            "array for-await, single generator or direct and explicit yield pair, over the loader and consumer clocks admitted by DynamicStreams")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -4446,6 +4502,9 @@ def ledgers(rows, definitions):
                        "module-phases": "host metadata customizations, arbitrary callback bodies, other deferred and source-phase response graphs",
                        "async-mixed": "arbitrary task sources and rejection handlers, dynamic home object changes and iteration bodies outside the registered clients",
                        "async-private": "other private declarations and prototype graphs, user thenables and alternative schedules beyond the registered method clients",
+                       "number-radix": "other receiver shapes, arbitrary arguments and method overrides outside the registered radix clients",
+                       "script-async-vm": "lexical forms outside the closed reader, user thenables and mutable promise prototypes, class and conversion inputs beyond these clients",
+                       "module-streams": "other array or generator bodies, graph structures and host timing models",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -4633,7 +4692,10 @@ def verify_tables(ledger, judgments, names):
             and counts["module-phases"] == 6
             and counts["async-mixed"] == 5
             and counts["async-private"] == 2
-            and counts[""] == 938, "program adapters")
+            and counts["number-radix"] == 3
+            and counts["script-async-vm"] == 3
+            and counts["module-streams"] == 3
+            and counts[""] == 929, "program adapters")
     return counts
 
 
