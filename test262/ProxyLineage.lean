@@ -13,6 +13,12 @@ theorem accepted : ProxyLineage.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ProxyLineage.Pass strict (script strict raw) :=
   ProxyLineage.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ProxyLineage.lexAll ProxyLineage.parse strict (script strict raw) ProxyHierarchy.Checked :=
+  fun strict _ w => (ProxyHierarchy.file (sys := JsProof.Flow.Linear.machine) (initial := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

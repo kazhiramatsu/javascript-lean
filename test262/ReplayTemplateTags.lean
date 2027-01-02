@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTemplateTagFile
 import Test262TemplateTags
 
 set_option Elab.async false

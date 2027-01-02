@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTemplateCacheFile
 import Test262TemplateCache
 
 set_option Elab.async false

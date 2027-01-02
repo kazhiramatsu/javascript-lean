@@ -14,6 +14,14 @@ theorem evaluated : TemplateTags.check proposal.2 = true := by kernel_rfl
 theorem proved : TemplateTags.Pass .sloppy false (script false raw) :=
   TemplateTags.pass bind comment lex parse evaluated rfl
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      TemplateTags.lex (TemplateTags.read .sloppy) false (script false raw)
+      (fun p => AsyncMachine.Ends (TemplateTagFile.job false p) () () ()) :=
+  fun _ w => ((TemplateTagFile.file JsProof.Flow.Linear.machine w).mp proved).2
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -27,6 +27,13 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "templateCache", "templateCacheCompile", "templateCacheLoop",
+  "templateCacheEval", "templateCacheRealm", "templateTags",
+  "templateTagsSloppy", "templateTagsStrict", "templateFrozenSloppy",
+  "templateFrozenStrict", "templateFrozen", "proxyLineage",
+  "proxyDelegate", "proxyDelegateArray", "proxyRevoke",
+  "forwardReceiver", "forwardReceiverDynamic", "forwardReceiverSloppy",
+  "forwardReceiverDynamicSloppy", "iteratorInnerThrow",
   "annexHtml", "constants", "unicodeBindings",
   "forInOrder", "forInScope", "forInScopeEval",
   "forInHead", "forInHeadSloppy", "forInReturn",

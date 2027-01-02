@@ -13,6 +13,11 @@ theorem accepted : ForwardReceiver.check FORWARD_DYNAMIC false proposal.2 = true
 theorem proved : ForwardReceiver.Pass FORWARD_DYNAMIC false (script false raw) :=
   ForwardReceiver.pass bind comment lex parse accepted false (.inr rfl)
 
+open JsProof.JSCert.Registered in
+theorem composed : Forwarded.Both FORWARD_DYNAMIC false (script false raw) :=
+  Forwarded.replay bind comment lex parse accepted (by kernel_rfl) false (.inr rfl)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

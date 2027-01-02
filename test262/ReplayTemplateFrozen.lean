@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTemplateFrozenFile
 import Test262TemplateFrozen
 
 set_option Elab.async false

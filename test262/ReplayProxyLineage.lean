@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelProxyLineageFile
 import Test262ProxyLineage
 
 set_option Elab.async false

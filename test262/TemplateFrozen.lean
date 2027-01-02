@@ -14,6 +14,14 @@ theorem evaluated : TemplateFrozen.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TemplateFrozen.Pass .both strict (script strict raw) :=
   TemplateFrozen.pass_both bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      TemplateFrozen.lex (TemplateFrozen.read .both) strict (script strict raw)
+      (fun p => AsyncMachine.Ends (TemplateFrozenFile.program p) () () ()) :=
+  fun strict _ w => ((TemplateFrozenFile.file JsProof.Flow.Linear.machine w).mp (proved strict)).2
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

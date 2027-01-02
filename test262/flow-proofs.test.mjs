@@ -577,6 +577,25 @@ test("require source-bound name, HTML, constant, proxy, iterator, enumeration an
   }
 });
 
+test("check receiver setup, inherited proxy getters, revocation, iterator cleanup and tagged templates", () => {
+  const profiles = [
+    "templateCache", "templateCacheCompile", "templateCacheLoop",
+    "templateCacheEval", "templateCacheRealm", "templateTags",
+    "templateTagsSloppy", "templateTagsStrict", "templateFrozenSloppy",
+    "templateFrozenStrict", "templateFrozen", "proxyLineage",
+    "proxyDelegate", "proxyDelegateArray", "proxyRevoke",
+    "forwardReceiver", "forwardReceiverDynamic", "forwardReceiverSloppy",
+    "forwardReceiverDynamicSloppy", "iteratorInnerThrow",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",
