@@ -363,6 +363,11 @@ impl Options {
                 self.address(&mut d[key]);
             }
         }
+        if let Some(callers) = d.get_mut("callers").and_then(Value::as_array_mut) {
+            for call in callers {
+                self.address(&mut call["location"]);
+            }
+        }
         let (message, label, notes, help) = match text(d, "code") {
             "call-precondition" if d["kind"] == "counterexample" => self.violation(d),
             "call-precondition" if d["target"].is_string() => {
@@ -418,7 +423,7 @@ impl Options {
                     d["related"] = e["related"].clone();
                 }
                 if code == "call-precondition" && e["target"].is_string() && e["site"].is_object() {
-                    for k in ["target", "stack", "condition"] {
+                    for k in ["target", "stack", "condition", "callers"] {
                         d[k] = e[k].clone();
                     }
                 }
@@ -477,6 +482,11 @@ impl Options {
                         _ => "declared here",
                     };
                     snippet(&mut lines, related, what);
+                }
+                if let Some(callers) = d["callers"].as_array() {
+                    for call in callers {
+                        snippet(&mut lines, &call["location"], text(call, "label"));
+                    }
                 }
                 if let Some(notes) = d["notes"].as_array() {
                     for note in notes.iter().filter_map(Value::as_str) {

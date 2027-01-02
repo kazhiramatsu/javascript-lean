@@ -4,7 +4,9 @@ Run `JavaScript Lean: Check This JavaScript File` on a saved `.js` or `.mjs`
 file. For a small ESM package use `JavaScript Lean: Check This Package` in a file
 under its `package.json`. Hover over the underline to read the failing input
 and the required condition. Open **Problems** to jump from the call to the
-condition in the contract. A counterexample has error severity. Inconclusive
+condition in the contract. For a nested call, the same entry also links to
+each caller, starting at the entry function. Calls that already returned
+are left out. A counterexample has error severity. Inconclusive
 proofs and unsupported syntax have warning severity. The contract receives
 an informational reference.
 

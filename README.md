@@ -44,7 +44,8 @@ and repair](examples/npm/README.md#read-a-counterexample) or
 
 Use `--json` for structured diagnostics and `--lean-details` for internal
 proof failures. Interactive verification defaults to English source
-excerpts. Redirected output defaults to JSON.
+excerpts. For nested calls, follow the source locations from the entry
+point to the failing call. Redirected output defaults to JSON.
 
 ## Test262 proof coverage
 

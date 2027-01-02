@@ -126,3 +126,48 @@ fn package_flow_output_respects_the_scope_and_source_names() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn package_caller_links_require_a_matching_chain_and_binding() {
+    let text = "function root(x){return walk(x);}function leaf(x){return walk(x);}";
+    let dep = "function forward(x){return divide(x);}function divide(x){return 1n/x;}";
+    let files = vec![
+        ("a.mjs".to_owned(), text.to_owned(), String::new()),
+        ("b.mjs".to_owned(), dep.to_owned(), String::new()),
+    ];
+    let data = json!({
+        "declarations":[{"name":"a.mjs::root","offset":0},
+            {"name":"a.mjs::leaf","offset":text.find("function leaf").unwrap()},
+            {"name":"b.mjs::forward","offset":0},
+            {"name":"b.mjs::divide","offset":dep.find("function divide").unwrap()}],
+        "imports":[{"module":"a.mjs","local":"walk","target":"b.mjs::forward"}],
+        "violation":{"function":"a.mjs::root","args":["0n"],"target":"b.mjs::divide","actual":["0n"]}
+    });
+    let pos = dep.find("divide(x)").unwrap();
+    let chain = json!({"stack":["a.mjs::root","b.mjs::forward"],
+        "caller":"b.mjs::forward","target":"b.mjs::divide","offset":pos,
+        "frames":[{"caller":"a.mjs::root","target":"b.mjs::forward","offset":text.find("walk").unwrap()},
+            {"caller":"b.mjs::forward","target":"b.mjs::divide","offset":pos}]});
+    let mut report = data.clone();
+    graph(&mut report, &files, &chain, &json!({}));
+    let mark = &report["diagnostics"][0];
+    assert_eq!(mark["primary"]["offset"], pos);
+    assert_eq!(mark["callers"][0]["location"]["module"], "a.mjs");
+    for problem in 0..6 {
+        let mut bad = chain.clone();
+        let mut report = data.clone();
+        match problem {
+            0 => bad["frames"][0]["target"] = json!("a.mjs::leaf"),
+            1 => bad["frames"][0]["offset"] = json!(text.rfind("walk").unwrap()),
+            2 => bad["frames"][1]["offset"] = json!(pos + 1),
+            3 => bad["frames"] = json!([]),
+            4 => report["imports"][0]["local"] = json!("another"),
+            _ => bad["stack"][0] = json!("a.mjs::leaf"),
+        }
+        graph(&mut report, &files, &bad, &json!({}));
+        let d = &report["diagnostics"][0];
+        assert_eq!(d["primary"]["offset"], 9);
+        assert_eq!(d["callers"], json!([]));
+        assert!(d["caller"].is_null());
+    }
+}

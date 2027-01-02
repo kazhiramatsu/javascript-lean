@@ -1,5 +1,7 @@
 //! Presentation is downstream of proof checking. A diagnostic can never
 //! upgrade an unknown result or alter a certificate or an exit status.
+#[path = "diagnostic_calls.rs"]
+mod calls;
 #[path = "diagnostic_contract.rs"]
 mod contract;
 #[path = "diagnostic_flow.rs"]
@@ -150,46 +152,24 @@ fn violation(report: &Value, files: &[File], site: &Value) -> Option<Value> {
     let entry = v.get("function")?.as_str()?;
     let target = v.get("target")?.as_str()?;
     let callee = function(report, target)?;
-    let mut call = None;
-    let mut caller = None;
-    let mut spelling = None;
-    let mut direct_arg = None;
     let mapping = &report["mapping"];
-    if site["target"] == target
-        && let (Some(owner), Some(at), Some(stack)) = (
-            site["caller"].as_str(),
-            offset(site),
-            site["stack"].as_array(),
+    let calls = calls::Sources::Graph(files, report).locate(site, entry, target);
+    let caller = calls.as_ref().and_then(|_| site["caller"].as_str());
+    let (primary, spelling, direct_arg, callers) = if let Some(found) = calls {
+        (
+            Some(found.primary),
+            Some(found.spelling),
+            found.argument,
+            found.callers,
         )
-        && stack.first().and_then(Value::as_str) == Some(entry)
-        && stack.last().and_then(Value::as_str) == Some(owner)
-        && stack
-            .iter()
-            .all(|f| f.as_str().is_some_and(|id| function(report, id).is_some()))
-        && let Some(src) = row(files, owner)
-        && let Some(place) = span::call(&src.0, &src.1, at).or_else(|| {
-            if mapping["target"] == target && position(mapping, "callbackOffset") == Some(at) {
-                mapped(src, mapping, owner)
-            } else {
-                None
-            }
-        })
-    {
-        spelling = span::token(&src.0, &src.1, at).and_then(|t| src.1.get(t.offset..t.end_offset));
-        if let Some(call_text) = src.1.get(place.offset..place.end_offset)
-            && let Some((_, args)) = call_text.split_once('(')
-            && let Some(arg) = args.strip_suffix(')').map(str::trim)
-            && !arg.is_empty()
-            && arg
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '$'))
-        {
-            direct_arg = Some(arg);
-        }
-        call = Some(place);
-        caller = Some(owner);
-    }
-    let primary = call.or_else(|| declaration(row(files, entry)?, function(report, entry)?));
+    } else {
+        (
+            declaration(row(files, entry)?, function(report, entry)?),
+            None,
+            None,
+            vec![],
+        )
+    };
     let c = row(files, target)?;
     let related =
         span::contract(&c.0, &c.2, local(target), true).or_else(|| declaration(c, callee));
@@ -199,7 +179,7 @@ fn violation(report: &Value, files: &[File], site: &Value) -> Option<Value> {
         "arguments":v["actual"],"parameters":callee["params"],"condition":callee["pre"],
         "spelling":spelling,"elementIndex":v["index"],"directArgument":direct_arg,
         "callback": if caller.is_some() && mapping["target"]==target && mapping["name"].as_str()==caller {mapping["callback"].clone()} else {Value::Null},
-        "stack":if caller.is_some(){site["stack"].clone()}else{Value::Null}
+        "stack":if caller.is_some(){site["stack"].clone()}else{Value::Null},"callers":callers
     }))
 }
 
@@ -260,36 +240,17 @@ pub(crate) fn graph(report: &mut Value, files: &[File], site: &Value, expected: 
 fn pending_call(file: &File, claims: &[Value], error: &Value) -> Option<Value> {
     let site = error.get("site")?;
     let (start, target) = error["message"].as_str()?.split_once(" -> ")?;
-    let caller = site["caller"].as_str()?;
-    let stack = site["stack"].as_array()?;
     let find = |name: &str| claims.iter().find(|c| c["name"] == name);
     let declaration = find(start)?;
-    let owner = find(caller)?;
     let callee = find(target)?;
-    let pos = offset(site)?;
-    let from = offset(owner)?;
-    if site["target"] != target
-        || stack.first()?.as_str()? != start
-        || stack.last()?.as_str()? != caller
-        || stack.iter().any(|f| f.as_str().and_then(find).is_none())
-        || offset(declaration)? != offset(error)?
-        || pos < from
-        || claims
-            .iter()
-            .filter_map(offset)
-            .any(|i| i > from && i <= pos)
-        || declaration["verdict"] != "unknown"
-    {
+    if offset(declaration)? != offset(error)? || declaration["verdict"] != "unknown" {
         return None;
     }
-    let name = span::token(&file.0, &file.1, pos)?;
-    if file.1.get(name.offset..name.end_offset)? != target {
-        return None;
-    }
-    let primary = span::call(&file.0, &file.1, pos)?;
+    let found = calls::Sources::Single(file, claims).locate(site, start, target)?;
     let related = span::contract(&file.0, &file.2, target, true);
     Some(
-        json!({"location":primary,"related":related,"condition":callee["pre"],"target":target,"stack":stack}),
+        json!({"location":found.primary,"related":related,"condition":callee["pre"],"target":target,
+            "stack":site["stack"],"callers":found.callers}),
     )
 }
 

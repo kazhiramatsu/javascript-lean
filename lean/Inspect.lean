@@ -12,10 +12,20 @@ namespace JsProof.Linked.Location
 
 set_option backward.match.sparseCases false
 
+structure Hop where
+  caller : String
+  target : String
+  offset : Nat
+
 structure Site where
   caller : String
   offset : Nat
-  ancestors : List String
+  parents : List Hop
+
+def Site.ancestors (place : Site) : List String := place.parents.map Hop.caller
+
+def Site.frames (place : Site) (target : String) : List Hop :=
+  place.parents ++ [⟨place.caller,target,place.offset⟩]
 
 structure Mark where
   target : String
@@ -23,10 +33,17 @@ structure Mark where
   depth : Nat
 
 structure Tracker where
+  origin : String
   -- Both lists have the innermost frame first. Depth is the number of
   -- continuations below the call, excluding its own argument frame.
-  active : List (String × Nat)
+  active : List (Hop × Nat)
   pending : List Mark
+
+def Tracker.start (origin : String) : Tracker := ⟨origin,[],[]⟩
+
+def current (origin : String) : List (Hop × Nat) → String
+  | [] => origin
+  | (hop,_) :: _ => hop.target
 
 def prepare (m : Tracker) : State → Tracker
   | .eval _ (.call name i _) k _ => {m with pending := ⟨name,i,k.length⟩ :: m.pending}
@@ -35,7 +52,7 @@ def prepare (m : Tracker) : State → Tracker
     -- Several tail callers can finish at this same continuation depth.
     let active := m.active.dropWhile (·.2 == k.length)
     match out, k with
-    | .rangeError, .arg .. :: _ => ⟨active,m.pending.tail⟩
+    | .rangeError, .arg .. :: _ => {m with active, pending := m.pending.tail}
     | _, _ => {m with active}
 
 /-- Obtain actual arguments from the next history. An argument expression
@@ -60,15 +77,21 @@ def scan (p : Program) (target : String) (actual : Args) : Nat → State → Tra
         | [] => none
         | mark :: rest =>
           if ¬ (mark.depth = depth ∧ mark.target = call.name) then none
-          else if call.name = target ∧ call.args = actual then
-            match ready.active with
-            | [] => none
-            | (caller,_) :: outer => some ⟨caller,mark.offset,(outer.map Prod.fst).reverse⟩
-          else scan p target actual n t ⟨(call.name,depth) :: ready.active,rest⟩
+          else
+            let caller := current ready.origin ready.active
+            if call.name = target ∧ call.args = actual then
+              some ⟨caller,mark.offset,(ready.active.map Prod.fst).reverse⟩
+            else
+              let hop : Hop := ⟨caller,call.name,mark.offset⟩
+              scan p target actual n t {ready with active := (hop,depth) :: ready.active, pending := rest}
+
+def Hop.json (hop : Hop) : Json := Json.mkObj [
+  ("caller",.str hop.caller), ("target",.str hop.target), ("offset",toJson hop.offset)]
 
 def Site.json (place : Site) (target : String) : Json := Json.mkObj [
   ("caller",.str place.caller), ("target",.str target), ("offset",toJson place.offset),
-  ("stack",toJson (place.ancestors ++ [place.caller]))]
+  ("stack",toJson (place.ancestors ++ [place.caller])),
+  ("frames",toJson ((place.frames target).map Hop.json))]
 
 end JsProof.Linked.Location
 
@@ -166,7 +189,7 @@ private def describe (p : Program) (bound : Nat) (f : JsProof.Function) : Failur
   | (d,some (args,bad)) =>
     -- Replay exactly this run, including skipped branches and all nested
     -- arguments. Do not replace the declaration offset on the diagnostic.
-    match Linked.Location.scan p bad.name bad.args bound (start f args) ⟨[(f.name,0)],[]⟩ with
+    match Linked.Location.scan p bad.name bad.args bound (start f args) (.start f.name) with
     | none => d.json
     | some site => d.json.setObjVal! "site" (site.json bad.name)
 

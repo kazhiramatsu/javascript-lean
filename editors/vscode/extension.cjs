@@ -52,6 +52,13 @@ function publish(collection, request, issues) {
       note.relatedInformation = [new vscode.DiagnosticRelatedInformation(at, item.message)];
       add(other, note);
     }
+    for (const call of item.callers || []) {
+      const origin = range(request, call.location);
+      if (origin && typeof call.label === "string") {
+        d.relatedInformation ??= [];
+        d.relatedInformation.push(new vscode.DiagnosticRelatedInformation(origin, call.label));
+      }
+    }
     add(at, d);
   }
   collection.set([...entries.values()]);

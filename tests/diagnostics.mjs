@@ -68,6 +68,37 @@ try {
   assert.ok(site.help.includes("No counterexample was established"));
   assert.equal(uncertain.claims.find(c => c.name === "total").verdict, "unknown");
 
+  // The first nested call and the second argument have both returned.
+  // Only the still-active relay and helper lead to the failure.
+  const nested = join(temp, "nested.mjs");
+  const contract = join(temp, "nested.contract.json");
+  const js = [
+    "export function main(x){return relay(id(1n)) + relay(id(x));}",
+    "function relay(x){return helper(x);}",
+    "function id(x){return x;}",
+    "function helper(x){return divide(x);}",
+    "function divide(x){return 42n / x;}",
+  ].join("\n");
+  writeFileSync(nested, js);
+  const rule = JSON.parse(readFileSync(spec, "utf8"));
+  rule.module = "nested.mjs";
+  rule.functions = ["main", "relay", "id", "helper"].map(name =>
+    ({name, args:{x:"bigint"}, pre:true, post:{return:"$x"}})).concat(rule.functions[0]);
+  writeFileSync(contract, JSON.stringify(rule));
+  for (const [cmd, expectedCode] of [
+    [["verify", nested, "--spec", contract], 2],
+    [["artifact", "verify", nested, contract], 1],
+  ]) {
+    const output = run([...cmd, "--json"], expectedCode);
+    const mark = JSON.parse(output.stdout).diagnostics.find(d => d.code === "call-precondition");
+    assert.equal(mark.kind, expectedCode === 2 ? "unknown" : "counterexample");
+    assert.equal(range(nested, mark.primary), "divide(x)");
+    assert.deepEqual(mark.callers.map(c => range(nested, c.location)), ["relay(id(x))", "helper(x)"]);
+    assert.equal(mark.callers[0].location.offset, js.indexOf("relay(id(x))"));
+    assert.deepEqual(mark.callers.map(c => c.label), ["called from main", "called from relay"]);
+    assert.equal(mark.callers[1].location.file, nested);
+  }
+
   const wrong = join(temp, "wrong.contract.json");
   writeFileSync(wrong, readFileSync(spec, "utf8").replace('"calls.mjs"', '"earlier.mjs"'));
   const invalid = run(["artifact", "verify", source, wrong, "--json"], 2);
@@ -90,6 +121,20 @@ try {
   assert.ok(mapped.stderr.includes("unsafe-batch.mjs:4:10"));
   assert.ok(mapped.stderr.includes("math.spec.json:9:14"));
   assert.ok(mapped.stderr.includes("~".repeat("xs.map(quotient)".length)));
+
+  const modules = ["batch", "entry", "math"].flatMap(f => [f+".mjs", f+".spec.json"]).map(name => {
+    const file = join(temp, name);
+    const code = readFileSync(linked + name, "utf8");
+    writeFileSync(file, name === "entry.mjs" ? code.replace("x && divide(x)", "divide(x)") : code);
+    return file;
+  });
+  const callback = run(["linked", "verify", ...modules, "--human"], 1);
+  console.log(callback.stderr);
+  assert.ok(callback.stderr.includes("entry.mjs:4:10"));
+  assert.ok(callback.stderr.includes("batch.mjs:4:10"));
+  assert.ok(callback.stderr.includes("called from quotients"));
+  assert.ok(callback.stderr.includes("~".repeat("xs.map(guarded)".length)));
+  assert.ok(callback.stderr.includes("calls  quotients → guarded → divide"));
 
   const changed = join(temp, "quote-renamed.mjs");
   writeFileSync(changed, readFileSync("examples/npm/emitted/quote-renamed.mjs", "utf8")

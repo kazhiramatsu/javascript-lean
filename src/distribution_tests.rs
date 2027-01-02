@@ -227,6 +227,16 @@ fn package_and_emitted_artifact_are_checked_by_the_kernel() -> Result<()> {
     assert_eq!(issue["target"], "internal/math.mjs::split");
     assert_eq!(issue["caller"], "src/share.mjs::perShare");
     assert_eq!(issue["spelling"], "divide");
+    assert_eq!(
+        issue["stack"],
+        json!(["index.js::split", "src/share.mjs::perShare"])
+    );
+    let from = &issue["callers"][0];
+    assert_eq!(from["caller"], "index.js::split");
+    assert_eq!(from["target"], "src/share.mjs::perShare");
+    assert_eq!(from["location"]["module"], "index.js");
+    assert_eq!(from["location"]["sourceLine"], "  return perShare(x);");
+    assert_eq!(from["location"]["underline"], "         ~~~~~~~~~~~");
     assert_eq!(issue["primary"]["module"], "src/share.mjs");
     assert_eq!(issue["primary"]["sourceLine"], "  return divide(x);");
     assert_eq!(issue["primary"]["underline"], "         ~~~~~~~~~");

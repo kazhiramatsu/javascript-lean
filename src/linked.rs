@@ -52,6 +52,13 @@ const REPLAY: &str = include_str!("../lean/LinkedReplay.lean");
 const GATES: &[&str] = &[
     "JsProof.Linked.Location.history",
     "JsProof.Linked.Location.observed",
+    "JsProof.Linked.Location.scanned",
+    "JsProof.Linked.Location.observed_trace",
+    "JsProof.Linked.Location.Reported.trace",
+    "JsProof.Linked.Location.Trace.each",
+    "JsProof.Linked.Location.Entered.opened",
+    "JsProof.Linked.Location.Entered.body",
+    "JsProof.Linked.Location.observed_frames",
     "JsProof.Linked.claims_iff",
     "JsProof.Linked.external",
     "JsProof.Linked.counterexample",

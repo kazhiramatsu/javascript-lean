@@ -8,7 +8,7 @@ async function run() {
   await config.update("executable", process.env.JS_PROOF_TEST_EXECUTABLE, ConfigurationTarget.Global);
   const open = (file) => workspace.openTextDocument(vscode.Uri.joinPath(workspace.workspaceFolders[0].uri, file));
   const results = uri => languages.getDiagnostics(uri).filter(d => d.source === "javascript-lean");
-  const check = async (file, command, expression, contract) => {
+  const check = async (file, command, expression, contract, callers = []) => {
     const doc = await open(file);
     const spec = await open(contract);
     await window.showTextDocument(doc);
@@ -21,7 +21,16 @@ async function run() {
     assert.equal(error.code, "call-precondition");
     assert.ok(error.message.includes("0n") && error.message.includes("requires x !== 0n"));
     assert.equal(doc.getText(error.range), expression);
-    assert.equal(error.relatedInformation.length, 1);
+    assert.equal(error.relatedInformation.length, 1 + callers.length);
+    for (const [index, [source, call, label]] of callers.entries()) {
+      const from = await open(source);
+      const link = error.relatedInformation[1 + index];
+      assert.equal(link.location.uri.fsPath, from.uri.fsPath);
+      assert.equal(link.message, label);
+      assert.equal(from.getText(link.location.range), call);
+      assert.deepEqual(results(from.uri), [], "A calling function should not get a second error");
+      console.log("Checked a caller reference", source, call, label);
+    }
     const other = error.relatedInformation[0].location;
     assert.equal(other.uri.fsPath, spec.uri.fsPath);
     assert.deepEqual(JSON.parse(spec.getText(other.range)), ["ne", "$x", "0n"]);
@@ -40,7 +49,8 @@ async function run() {
   assert.deepEqual(results(first.doc.uri), []);
   assert.deepEqual(results(first.spec.uri), []);
   const second = await check("guarded/src/share.mjs", "verifyPackage", "divide(x)",
-    "guarded/internal/math.mjs.contract.json");
+    "guarded/internal/math.mjs.contract.json",
+    [["guarded/index.js", "perShare(x)", "called from split"]]);
   const change = new vscode.WorkspaceEdit();
   change.insert(second.spec.uri, new vscode.Position(0, 0), " ");
   assert.equal(await workspace.applyEdit(change), true);

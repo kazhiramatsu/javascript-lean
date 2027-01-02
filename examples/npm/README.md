@@ -72,7 +72,11 @@ inspect internal proof failures. Editor integrations can use the
 zero-based UTF-8 byte offsets and one-based line and UTF-16 column
 numbers. All end positions are exclusive. Tabs, cropping and printed
 underlines affect display only. The [VS Code extension](../../editors/vscode)
-links each call to the matching condition.
+links each call to the matching condition. For a failure inside a helper,
+`callers` lists the earlier calls still on the stack from the entry point
+inward. Each item includes the caller, target, label and source `location`.
+The failing call appears only in `primary`. An earlier call that already
+returned has no link, even if it has the same name and arguments.
 
 ## Verify all declared public routes
 
