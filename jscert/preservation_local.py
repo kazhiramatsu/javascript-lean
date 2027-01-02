@@ -27,6 +27,11 @@ HEADS = (
     "spec_create_arguments_object_4", "spec_arguments_object_map",
     "spec_arguments_object_map_1", "spec_arguments_object_map_2",
     "spec_arguments_object_map_3", "spec_arguments_object_map_8",
+    "spec_binding_inst_2", "spec_entering_func_code", "spec_entering_func_code_1",
+    "spec_entering_func_code_2", "spec_entering_func_code_3", "spec_entering_func_code_4",
+    "spec_call_default", "spec_call_default_1", "spec_call_default_2",
+    "spec_call_default_3",
+    "spec_call", "spec_call_1",
 )
 
 

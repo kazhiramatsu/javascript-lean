@@ -103,6 +103,8 @@ python3 source_mutable.py --write
 python3 source_formal.py --write
 python3 source_immutable.py --write
 python3 source_arguments.py --write
+python3 source_binding.py --write
+python3 source_entering.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"
 python3 flow_audit.py

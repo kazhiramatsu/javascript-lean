@@ -131,6 +131,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Strict function entry](source-entering.md) computes the receiver, frame
+  and allocation cursor before handing control to any continuation.
+* [Strict binding instantiation](source-binding.md) connects function slots
+  to the parameter, arguments object and body of the parsed program.
 * [Strict arguments construction](source-arguments.md) covers allocation,
   length, the full descending index loop and both restricted accessors.
   It derives the constructor premise for a parsed one-parameter function.

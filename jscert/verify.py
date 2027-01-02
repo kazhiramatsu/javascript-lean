@@ -198,3 +198,7 @@ import source_immutable
 source_immutable.check(audit)
 import source_arguments
 source_arguments.check(audit)
+import source_binding
+source_binding.check(audit)
+import source_entering
+source_entering.check(audit)

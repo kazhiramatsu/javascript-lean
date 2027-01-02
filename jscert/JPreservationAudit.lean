@@ -2167,6 +2167,7 @@ import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family05
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family10
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family11
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family12
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family17
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family18
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family19
@@ -2175,6 +2176,7 @@ import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family22
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family23
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family24
+#print axioms JsProof.JSCert.Typed.Invariant.Local.family29
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family37
 #print axioms JsProof.JSCert.Typed.Invariant.Local.family38
 #print axioms JsProof.JSCert.Typed.Invariant.Local.select
@@ -2229,6 +2231,18 @@ import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_arguments_object_map_2
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_arguments_object_map_3
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_arguments_object_map_8
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_binding_inst_2
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_entering_func_code
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_entering_func_code_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_entering_func_code_2
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_entering_func_code_3
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_entering_func_code_4
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_default
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_default_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_default_2
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_default_3
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_1
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Response.iff
 #print axioms JsProof.JSCert.Typed.Invariant.Local.returns
 #print axioms JsProof.JSCert.Typed.Invariant.Local.test_eq
