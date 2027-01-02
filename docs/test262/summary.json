@@ -3,9 +3,65 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 33384,
-    "variants": 64657,
+    "files": 33454,
+    "variants": 64795,
     "profiles": {
+      "classicForEmpty": {
+        "files": 2,
+        "variants": 4
+      },
+      "classicForCells": {
+        "files": 4,
+        "variants": 8
+      },
+      "classicForCellsEval": {
+        "files": 2,
+        "variants": 2
+      },
+      "classicForInEval": {
+        "files": 1,
+        "variants": 2
+      },
+      "classicForEval": {
+        "files": 2,
+        "variants": 4
+      },
+      "regExpCallback": {
+        "files": 4,
+        "variants": 8
+      },
+      "regExpAttributes": {
+        "files": 9,
+        "variants": 18
+      },
+      "regExpReplaceState": {
+        "files": 10,
+        "variants": 20
+      },
+      "regExpMatchError": {
+        "files": 9,
+        "variants": 18
+      },
+      "typedFreeze": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedDefineSeries": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedViewLength": {
+        "files": 12,
+        "variants": 24
+      },
+      "iteratorResize": {
+        "files": 6,
+        "variants": 12
+      },
+      "typedRABIterator": {
+        "files": 6,
+        "variants": 12
+      },
       "classicFor": {
         "files": 21,
         "variants": 42

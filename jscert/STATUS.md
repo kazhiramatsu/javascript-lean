@@ -1,6 +1,6 @@
 # JSCert port verification status
 
-The latest driver evidence covers `aa3589e867bfa021d972ab3f25ef966a0e3157c4`.
+The latest driver evidence covers `cfe606bb9a9ac0cbdc1186fa630cf11fc23cc233`.
 Evidence is tied to the revisions in the run table. The latest extensions
 are awaiting the combined replay. [Earlier results and failure
 diagnoses](REPLAY-HISTORY.md) include the initial bundle and the first
@@ -665,6 +665,9 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Iteration cells, RegExp hooks and resized views](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53244514615) | `e8138566` | 70 files and 138 modes across 14 profiles. All observations matched. |
+| [All-prefix proof and cyclic imports](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53244017095) | `cfe606bb` | 43 Rust tests, 1,419 core kernel audit entries and 4,808 Node observations. The 61 Flow fixtures took 412 seconds on four hosted workers. |
+| [Full replay including inherited scope effects](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53238002257) | `9851e03d` | All 16 Test262 workers, the driver and the collector passed. The combined receipt covers 32,894 composed files in 63,832 modes across 678 profiles. |
 | [Classic loops and descriptor effects](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53243268356) | `15c71b7a` | 91 files and 180 modes across 14 profiles. Every comparison passed, including character class endpoint checks. |
 | [JSCert port with inherited lookup and call conditions](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53239578438) | `9e0eb21e` | Both replay lanes passed, including the inherited lookup paths and the BigInt call policy. |
 | [Dynamic object environments and enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53241749964) | `8ac8b834` | 148 files and 180 modes across 12 profiles, including the two enumeration continuations. All composed judgments and comparisons passed. |
