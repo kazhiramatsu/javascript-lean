@@ -75,7 +75,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelKeyedValidation",
          "JModelConversionSchedule",
          "JModelAnnexAndTransfers",
-         "JModelScriptTransfers")
+         "JModelScriptTransfers",
+         "JModelLocalEvaluation")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1961,6 +1962,90 @@ def mapped(r):
         return "script-transfers", NAMESPACE + "Files.typed_set_same_resize", (
             "self transfer after resizing"), (
             "the diagnostic flag, copy direction and byte preservation")
+    if r.judgment == "AnnexLocal.Pass":
+        return "local-evaluation", NAMESPACE + "Files.annex_local", (
+            "local block functions"), (
+            "the flag, the sloppy script and its local binding observations")
+    if r.judgment == "AnnexRealm.Pass":
+        return "local-evaluation", NAMESPACE + "Files.annex_realm", (
+            "realm block declarations"), (
+            "the initial environment and strict or sloppy declaration effects")
+    if r.judgment == "EvalErrors.Pass":
+        return "local-evaluation", NAMESPACE + "Files.eval_errors", (
+            "dynamic syntax errors"), (
+            "the helper flag and the parsed body with its abrupt observations")
+    if r.judgment == "EvalResult.Pass":
+        return "local-evaluation", NAMESPACE + "Files.eval_result", (
+            "eval completion values"), (
+            "inner script completions and a common final store")
+    if r.judgment == "RegExpCustom.Pass":
+        return "local-evaluation", NAMESPACE + "Files.reg_exp_custom", (
+            "custom replacement callbacks"), (
+            "the cut, hooks, captures and callback results")
+    if r.judgment == "RegExpNamed.Pass":
+        return "local-evaluation", NAMESPACE + "Files.reg_exp_named", (
+            "named substitution"), (
+            "the cut and named-capture access order")
+    if r.judgment == "StringExpression.Pass":
+        return "local-evaluation", NAMESPACE + "Files.string_expression", (
+            "string argument evaluation"), (
+            "the literal cut and argument effects")
+    if r.judgment == "StringAbrupt.Pass":
+        return "local-evaluation", NAMESPACE + "Files.string_abrupt", (
+            "abrupt string operations"), (
+            "the chosen cut, abrupt result and pending effects")
+    if r.judgment == "StringConcat.Pass":
+        return "local-evaluation", NAMESPACE + "Files.string_concat", (
+            "string concatenation"), (
+            "the cut, receiver and ordered operands")
+    if r.judgment == "StringBorrowed.Pass":
+        return "local-evaluation", NAMESPACE + "Files.string_borrowed", (
+            "borrowed string operations"), (
+            "the observed receiver, conversions and result")
+    if r.judgment == "StringConcatEffect.Pass":
+        return "local-evaluation", NAMESPACE + "Files.string_concat_effect", (
+            "observable concatenation"), (
+            "the operand order and intermediate conversion effects")
+    if r.judgment == "StringGetter.Pass":
+        return "local-evaluation", NAMESPACE + "Files.string_getter", (
+            "getter-backed string calls"), (
+            "the property receiver, getter count and returned method")
+    if r.judgment == "TypedRange.Pass":
+        return "local-evaluation", NAMESPACE + "Files.typed_range", (
+            "typed array ranges"), (
+            "the view witness, range operation and final contents")
+    if r.judgment == "TypedRangeGate.Pass":
+        return "local-evaluation", NAMESPACE + "Files.typed_range_gate", (
+            "range validation"), (
+            "the receiver and pre-operation validation")
+    if r.judgment == "TypedRangeFill.Pass":
+        return "local-evaluation", NAMESPACE + "Files.typed_range_fill", (
+            "typed array fill"), (
+            "the arguments, fill bounds and affected cells")
+    if r.judgment == "TypedRangeDetach.Pass":
+        return "local-evaluation", NAMESPACE + "Files.typed_range_detach", (
+            "range detachment"), (
+            "the argument effects and detached store")
+    if r.judgment == "TypedRangeReturn.Pass":
+        return "local-evaluation", NAMESPACE + "Files.typed_range_return", (
+            "range return values"), (
+            "the coercion effects, completion and identity observations")
+    if r.judgment == "TypedWindow.Pass":
+        return "local-evaluation", NAMESPACE + "Files.typed_window", (
+            "typed array windows"), (
+            "the backing store, selected window and elements")
+    if r.judgment == "TypedWindowGate.Pass":
+        return "local-evaluation", NAMESPACE + "Files.typed_window_gate", (
+            "typed window validation"), (
+            "the original view and checked admission")
+    if r.judgment == "TypedWindowSizes.Pass":
+        return "local-evaluation", NAMESPACE + "Files.typed_window_sizes", (
+            "typed window extents"), (
+            "the view sizes and element observations")
+    if r.judgment == "TypedWindowAlias.Pass":
+        return "local-evaluation", NAMESPACE + "Files.typed_window_alias", (
+            "aliased typed windows"), (
+            "the selected area, visible values and mutations")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2092,6 +2177,7 @@ def ledgers(rows, definitions):
                        "conversion-schedule": "Conversions, accessor effects and ordered transfers",
                        "annex-and-transfers": "The results cover the admitted Script scopes, string operations and transfer schedules.",
                        "script-transfers": "The observations require the admitted non-strict scopes, RegExp method schedules or resize choices.",
+                       "local-evaluation": "Local binding and eval observations, selected string hooks and typed window effects within each parsed profile.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2212,7 +2298,8 @@ def verify_tables(ledger, judgments, names):
             and counts["conversion-schedule"] == 18
             and counts["annex-and-transfers"] == 18
             and counts["script-transfers"] == 16
-            and counts[""] == 1589, "program adapters")
+            and counts["local-evaluation"] == 23
+            and counts[""] == 1566, "program adapters")
     return counts
 
 

@@ -62,6 +62,7 @@ import JModelKeyedValidation
 import JModelConversionSchedule
 import JModelAnnexAndTransfers
 import JModelScriptTransfers
+import JModelLocalEvaluation
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -596,3 +597,24 @@ import JModelScriptTransfers
 #print axioms JsProof.JSCert.Registered.Files.typed_set_cast_resize
 #print axioms JsProof.JSCert.Registered.Files.typed_set_retry
 #print axioms JsProof.JSCert.Registered.Files.typed_set_same_resize
+#print axioms JsProof.JSCert.Registered.Files.annex_local
+#print axioms JsProof.JSCert.Registered.Files.eval_result
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_custom
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_named
+#print axioms JsProof.JSCert.Registered.Files.string_expression
+#print axioms JsProof.JSCert.Registered.Files.string_abrupt
+#print axioms JsProof.JSCert.Registered.Files.string_concat
+#print axioms JsProof.JSCert.Registered.Files.string_borrowed
+#print axioms JsProof.JSCert.Registered.Files.string_concat_effect
+#print axioms JsProof.JSCert.Registered.Files.string_getter
+#print axioms JsProof.JSCert.Registered.Files.annex_realm
+#print axioms JsProof.JSCert.Registered.Files.eval_errors
+#print axioms JsProof.JSCert.Registered.Files.typed_range
+#print axioms JsProof.JSCert.Registered.Files.typed_range_gate
+#print axioms JsProof.JSCert.Registered.Files.typed_range_fill
+#print axioms JsProof.JSCert.Registered.Files.typed_range_detach
+#print axioms JsProof.JSCert.Registered.Files.typed_range_return
+#print axioms JsProof.JSCert.Registered.Files.typed_window
+#print axioms JsProof.JSCert.Registered.Files.typed_window_gate
+#print axioms JsProof.JSCert.Registered.Files.typed_window_sizes
+#print axioms JsProof.JSCert.Registered.Files.typed_window_alias
