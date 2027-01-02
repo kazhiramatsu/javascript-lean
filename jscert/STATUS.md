@@ -575,6 +575,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Annex B environments, raw strings and typed transfer inputs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53229722869) | `30d5129f` | 565 files and 642 modes. The script-only checks preserve lexical barriers, eval bindings and the non-strict precondition. String readers track getters. Typed transfers include source coercion and offsets. |
 | [DataView helpers, Unicode case conversion and typed transfers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53227534663) | `6a1f2b24` | 143 files and 286 modes. The new views include descriptor queries after detachment and byte-level outcomes of overlapping transfers. |
 | [Key validation, regular expression identity and transfer](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53226351878) | `0b33a555` | 89 files and 178 modes. This covers the remaining ten files of the 695 keyed collection cases. The source and clone keep distinct records throughout each copy trial. |
 | [Grouping, set-like effects, regular expressions and typed inputs](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53224892215) | `39ccb70b` | 131 files and 260 modes. The proof retains callback order, group witnesses and all completed conversions, including failures. |

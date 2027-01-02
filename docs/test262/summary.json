@@ -3,9 +3,89 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 31617,
-    "variants": 62070,
+    "files": 32182,
+    "variants": 62712,
     "profiles": {
+      "annexEval": {
+        "files": 168,
+        "variants": 168
+      },
+      "annexConflict": {
+        "files": 144,
+        "variants": 144
+      },
+      "annexBarrier": {
+        "files": 112,
+        "variants": 112
+      },
+      "annexBinding": {
+        "files": 64,
+        "variants": 64
+      },
+      "stringRaw": {
+        "files": 19,
+        "variants": 38
+      },
+      "stringRawGetter": {
+        "files": 3,
+        "variants": 6
+      },
+      "stringRawAssign": {
+        "files": 1,
+        "variants": 2
+      },
+      "stringCodes": {
+        "files": 10,
+        "variants": 20
+      },
+      "stringCodeUnits": {
+        "files": 6,
+        "variants": 12
+      },
+      "stringCodeZero": {
+        "files": 1,
+        "variants": 2
+      },
+      "stringCodeAlias": {
+        "files": 3,
+        "variants": 6
+      },
+      "stringCodeHooks": {
+        "files": 1,
+        "variants": 2
+      },
+      "stringCodeGetter": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedSetSlots": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedSetPrimitive": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedSetBigInt": {
+        "files": 7,
+        "variants": 14
+      },
+      "typedSetWidth": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedSetContent": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedSetOffset": {
+        "files": 6,
+        "variants": 12
+      },
+      "typedSetCoerce": {
+        "files": 2,
+        "variants": 4
+      },
       "dataViewAccess": {
         "files": 10,
         "variants": 20

@@ -263,10 +263,30 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **31,617 files** (62,070 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **32,182 files** (62,712 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `annexEval` | 168 | 168 |
+| `annexConflict` | 144 | 144 |
+| `annexBarrier` | 112 | 112 |
+| `annexBinding` | 64 | 64 |
+| `stringRaw` | 19 | 38 |
+| `stringRawGetter` | 3 | 6 |
+| `stringRawAssign` | 1 | 2 |
+| `stringCodes` | 10 | 20 |
+| `stringCodeUnits` | 6 | 12 |
+| `stringCodeZero` | 1 | 2 |
+| `stringCodeAlias` | 3 | 6 |
+| `stringCodeHooks` | 1 | 2 |
+| `stringCodeGetter` | 1 | 2 |
+| `typedSetSlots` | 10 | 20 |
+| `typedSetPrimitive` | 2 | 4 |
+| `typedSetBigInt` | 7 | 14 |
+| `typedSetWidth` | 2 | 4 |
+| `typedSetContent` | 3 | 6 |
+| `typedSetOffset` | 6 | 12 |
+| `typedSetCoerce` | 2 | 4 |
 | `dataViewAccess` | 10 | 20 |
 | `dataViewAccessProperties` | 11 | 22 |
 | `dataViewConversion` | 10 | 20 |
