@@ -92,6 +92,9 @@ import FlowClassicForEmptyFile
 import FlowClassicForCellsFile
 import FlowClassicForCellsEvalFile
 import FlowClassicForInEvalFile
+import FlowClassicForCountFile
+import FlowClassicForContinueFile
+import FlowClassicForLetFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

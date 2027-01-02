@@ -29,6 +29,10 @@ theorem evaluated : RegExpSplitSpecies.check program = true := by kernel_rfl
 theorem proved : ∀ strict, RegExpSplitSpecies.Pass strict (script strict raw) :=
   fun strict => RegExpSplitSpecies.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, RegExpSplitSpecies.SiteFlow.Pass strict (script strict raw) :=
+  fun mode => RegExpSplitSpecies.SiteFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

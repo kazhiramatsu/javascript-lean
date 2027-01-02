@@ -17,6 +17,7 @@ import Test262ForOfSuspend
 import Test262ForOfResult
 import Test262ForOfClose
 import Test262ForOfRead
+import FlowForOfScopeFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

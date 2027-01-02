@@ -1,0 +1,43 @@
+import FlowIteratorResizeCallbackFile
+import FlowTypedRABCallbackFile
+
+#print axioms JsProof.Test262.ResizeClosure.body_eq
+#print axioms JsProof.Test262.ResizeClosure.ordinary_ok
+#print axioms JsProof.Test262.ResizeClosure.typed_eq
+#print axioms JsProof.Test262.ResizeClosure.typed_ok
+#print axioms JsProof.Test262.ResizeClosure.destination_unchanged
+#print axioms JsProof.Test262.ResizeClosure.storage_iff
+#print axioms JsProof.Test262.ResizeClosure.ordinary_change
+#print axioms JsProof.Test262.ResizeClosure.reads
+#print axioms JsProof.Test262.ResizeClosure.typed_change
+#print axioms JsProof.Test262.ResizeClosure.typed_iff
+#print axioms JsProof.Test262.ResizeClosure.typed_logical
+#print axioms JsProof.Test262.ResizeClosure.typed_physical
+#print axioms JsProof.Test262.ResizeClosure.chosen
+#print axioms JsProof.Test262.ResizeClosure.create_iff
+#print axioms JsProof.Test262.ResizeClosure.store_iff
+#print axioms JsProof.Test262.ResizeClosure.when_iff
+#print axioms JsProof.Test262.ResizeClosure.setup_iff
+#print axioms JsProof.Test262.ResizeClosure.finish_iff
+#print axioms JsProof.Test262.ResizeClosure.dispatch_iff
+#print axioms JsProof.Test262.ResizeClosure.execution_iff
+#print axioms JsProof.Test262.ResizeClosure.call_iff
+#print axioms JsProof.Test262.ResizeClosure.array_iff
+#print axioms JsProof.Flow.Callback.Batch.issued
+#print axioms JsProof.Flow.Callback.Batch.completed_iff
+#print axioms JsProof.Flow.Callback.Batch.append
+#print axioms JsProof.Test262.ResizeClosure.ordinary_accept
+#print axioms JsProof.Test262.ResizeClosure.typed_accept
+#print axioms JsProof.Test262.ResizeClosure.ordinary_visit
+#print axioms JsProof.Test262.ResizeClosure.typed_visit
+#print axioms JsProof.Test262.ResizeClosure.complete_iff
+#print axioms JsProof.Test262.ResizeClosure.ordinary_item
+#print axioms JsProof.Test262.ResizeClosure.typed_item
+#print axioms JsProof.Test262.IteratorResizeCallbackComposition.runs_iff
+#print axioms JsProof.Test262.IteratorResizeCallbackComposition.checked_iff
+#print axioms JsProof.Test262.IteratorResizeCallbackComposition.pass_iff
+#print axioms JsProof.Test262.IteratorResizeCallbackComposition.passBoth
+#print axioms JsProof.Test262.TypedRABCallbackComposition.runs_iff
+#print axioms JsProof.Test262.TypedRABCallbackComposition.checked_iff
+#print axioms JsProof.Test262.TypedRABCallbackComposition.pass_iff
+#print axioms JsProof.Test262.TypedRABCallbackComposition.passBoth
