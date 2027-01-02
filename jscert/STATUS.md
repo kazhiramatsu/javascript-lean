@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,452 local projections, 777 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,464 local projections, 765 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -246,7 +246,7 @@ are byte-identical in both trees. The audit checks every remaining
 private dependency against the pinned tree and rejects unreviewed
 changes. Each profile still has its own property hook assumptions.
 
-The 1,452 registry projections include 19 isolated parse violations and 1,433
+The 1,464 registry projections include 19 isolated parse violations and 1,445
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
@@ -491,6 +491,10 @@ The pinned [iterator consumer relation](../lean/Test262IteratorConsumerSource.le
 [Date getters](JModelClockFile.lean) run against every valid sequence of clock readings in the pinned zero-offset host. The [row theorem](JModelClockSeries.lean) recovers the time index, the fresh node and its slot in the final heap. [Request authorization](JModelClockAccess.lean) checks method lookup for all dispatchers. Erasing this condition leaves a VM trace. [Array assignment](JModelAssignArrayFile.lean) covers length reduction, partial deletion and the post-failure heap.
 
 [Iterator inputs](JModelIteratorInputsFile.lean) require both the original relation and a trace obtained from the concrete checker. A [synthetic getter](JModelIteratorInputsGetter.lean) distinguishes dynamic lookup and the checker's data-only lookup on arbitrary heaps. It does not establish that either behavior occurs in an accepted file. The [source spelling check](JModelSpelled.lean) is shared between property and [buffer conversion](JModelImmutableConversionFile.lean) clients. [Hexadecimal decoding](JModelUint8HexFile.lean) follows the committed prefix, including failures after a partial write.
+
+[Date setter files](JModelDateEditFile.lean) convert the supplied arguments, commit an exact edit, and distinguish a NaN result with no write from a stored invalid date. [A reset](JModelDateEditSeries.lean) protects the former receiver through the whole suffix. The [two-file contract](JModelDateEditPair.lean) executes arbitrary accepted setter bodies on one date heap with separate local bindings. Both final slots survive and their identities are distinct. The clock and calendar models use the pinned zero-offset host.
+
+[Proxy assignments](JModelAssignProxyFile.lean) track key order, trap failures and the partial history. [Derived iterator fields](JModelIteratorClassFieldFile.lean) use the actual class hooks. For [lazy iterators](JModelIteratorTrialFile.lean), the [allocation witness](JModelIteratorTrialWitness.lean) shows the same missing restriction on changes to unrelated nodes as for iterator consumers. The concrete replay checks exact allocation in addition to the original property. [Base64 decoding](JModelUint8DecodeFile.lean) includes capacity stops, reports and retained prefix writes after a syntax failure.
 
 [Property and bound-function adapters](JModelProperties.lean) cover three
 descriptor tables, two descriptor-script registrations and seven bound

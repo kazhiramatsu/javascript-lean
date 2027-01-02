@@ -1102,7 +1102,59 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelUint8Delivery",
          "JModelUint8HexScan",
          "JModelUint8SuiteFile",
-         "JModelUint8HexFile")
+         "JModelUint8HexFile",
+         "JModelDateEditBirth",
+         "JModelDateEditWrite",
+         "JModelDateEditInvoke",
+         "JModelDateEditExpect",
+         "JModelDateEditAction",
+         "JModelDateEditFrame",
+         "JModelDateEditSeries",
+         "JModelDateEditFile",
+         "JModelDateEditPair",
+         "JModelAssignProxyKeys",
+         "JModelAssignProxyTraps",
+         "JModelAssignProxyRecord",
+         "JModelAssignProxyWalk",
+         "JModelAssignProxyReturn",
+         "JModelAssignProxyOrder",
+         "JModelAssignProxyAbrupt",
+         "JModelAssignProxyInvoke",
+         "JModelAssignProxyCommand",
+         "JModelAssignProxyFile",
+         "JModelIteratorClassFieldRead",
+         "JModelIteratorClassFieldClose",
+         "JModelIteratorClassFieldDeclare",
+         "JModelIteratorClassFieldAllocate",
+         "JModelIteratorClassFieldPrepare",
+         "JModelIteratorClassFieldRun",
+         "JModelIteratorClassFieldFile",
+         "JModelIteratorClassFieldMethod",
+         "JModelIteratorDenseWalk",
+         "JModelIteratorDenseLiteral",
+         "JModelIteratorDenseArray",
+         "JModelIteratorDenseMethods",
+         "JModelIteratorDenseArguments",
+         "JModelIteratorDenseDomain",
+         "JModelIteratorTrialWrite",
+         "JModelIteratorTrialHooks",
+         "JModelIteratorTrialSetup",
+         "JModelIteratorTrialBody",
+         "JModelIteratorTrialRun",
+         "JModelIteratorTrialLoop",
+         "JModelIteratorTrialWitness",
+         "JModelIteratorTrialFile",
+         "JModelUint8Fields",
+         "JModelUint8Gate",
+         "JModelUint8GuardCases",
+         "JModelUint8GuardFile",
+         "JModelUint8BrandFile",
+         "JModelUint8EncodeBlocks",
+         "JModelUint8EncodeProbe",
+         "JModelUint8EncodeFile",
+         "JModelUint8DecodeEntry",
+         "JModelUint8DecodeScan",
+         "JModelUint8DecodeFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2343,6 +2395,38 @@ def mapped(r):
         return "uint8-hex", NAMESPACE + "Uint8HexFile.file", (
             "ordered observations with actual output logs, pairwise hex decoding, bytewise encoding and live prefix stores even on later syntax errors"), (
             "registered fromHex, setFromHex and toHex clients, including retained prefix and comparison helper variants")
+    if r.judgment == "DateSetter.Pass":
+        return "date-write", NAMESPACE + "DateWrite.file", (
+            "Run reset, lookup, numeric conversion, mutation and both observations on the actual date heap."), (
+            "Setter table and integer epoch forms supported by the zero-offset model.")
+    if r.judgment == "ProxyAssignments.Pass":
+        return "assign-proxy", NAMESPACE + "ProxyCopy.file", (
+            "ordered proxy key materialization, count increments, missing descriptor reports and exact first-trap exceptions on a single assignment VM trace"), (
+            "one proxy source with the closed counting, stored-list, recording, missing and throwing trap bodies")
+    if r.judgment == "IteratorClosure.Pass":
+        return "iterator-fields", NAMESPACE + "IteratorClassFields.file", (
+            "derived class, prototype and public field setup, before and after checks, guarded eager dispatch, expected thrown object constructor and final heap"), (
+            "Actual closure hooks prove static data reads for these observations. Constructor success includes the exact heap extension.")
+    if r.judgment == "IteratorLazy.Pass":
+        return "iterator-fields", NAMESPACE + "IteratorTrial.file", (
+            "shared or local class setup, ordered dense method iteration, primitive input domain, next suspension and resumption for every argument list, expected error and field state"), (
+            "The original Created boundary does not preserve other nodes. IteratorTrial.Example.conflict witnesses this locally. IteratorTrial.replay certifies the exact allocation from the source checker.")
+    if r.judgment == "Uint8Guard.Pass":
+        return "uint8-gate", NAMESPACE + "Uint8GuardFile.file", (
+            "buffer painting and intrinsic lookup with constructor rejection, non-string input failure and detachment before or during options lookup"), (
+            "selected codec argument profile with explicit order and outcomes of observable getters")
+    if r.judgment == "Uint8Brand.Pass":
+        return "uint8-gate", NAMESPACE + "Uint8BrandFile.file", (
+            "factory and numeric element visits with concrete typed instances and unchanged-heap rejection, including unbound and ordinary receivers"), (
+            "bounded harness with Uint8Array skipped and the getter trap retained as a distinct positive-brand control")
+    if r.judgment == "Uint8Encode.Pass":
+        return "uint8-base64", NAMESPACE + "Uint8EncodeFile.file", (
+            "option getter heap, current witness, full quanta, short tail and padding with exact text recovery and mutable-byte observation"), (
+            "admitted probe sequences including type failure distinct from an arbitrary user throw")
+    if r.judgment == "Uint8Decode.Pass":
+        return "uint8-base64", NAMESPACE + "Uint8DecodeFile.file", (
+            "fresh option state and log followed by unitwise capacity-aware decoding, assembly and allocation or prefix updates on success and syntax error"), (
+            "authenticated array-helper selection with strict, loose and stop tails and typed views in the codec model")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5700,6 +5784,11 @@ def ledgers(rows, definitions):
                        "immutable-uint8": "this projection concerns the immutable-buffer proposal. Installation and whether an engine rejects the writes are separate observations.",
                        "immutable-conversion": "this is an exact spelling judgment with a candidate table and the registered callback and numeric forms. The parser is not a general JavaScript parser.",
                        "uint8-hex": "profiles authenticate these specific script observations. Syntax failure is an explicit codec result and can expose prior writes.",
+                       "date-write": "fractional date arguments, host time-zone transitions, method overrides and syntax outside the pinned setter family",
+                       "assign-proxy": "arbitrary proxy handlers and user-defined key conversion functions",
+                       "iterator-fields": "class and helper clients use their specified hook policies. Lazy.Created leaves the fresh heap open. Require IteratorTrial.replay for that profile, with a two-object contrast at Test262IteratorLazyClass.lean lines 36-40.",
+                       "uint8-gate": "only the recorded receiver combinations and getter behaviors are covered. The codec algorithm after successful preparation is separate.",
+                       "uint8-base64": "accepted probes cover the selected alphabets, option hooks, lengths and exact script claims. Physical stores are modeled under the view and byte-order hypotheses.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5969,7 +6058,12 @@ def verify_tables(ledger, judgments, names):
             and counts["immutable-uint8"] == 1
             and counts["immutable-conversion"] == 1
             and counts["uint8-hex"] == 2
-            and counts[""] == 777, "program adapters")
+            and counts["date-write"] == 1
+            and counts["assign-proxy"] == 2
+            and counts["iterator-fields"] == 2
+            and counts["uint8-gate"] == 4
+            and counts["uint8-base64"] == 3
+            and counts[""] == 765, "program adapters")
     return counts
 
 
