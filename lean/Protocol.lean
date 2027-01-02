@@ -22,6 +22,9 @@ def Formula.json (params : List String) : Formula → Json
   | .lit v => v.json
   | .arg i => .str ("$" ++ (atIndex params i).getD "")
   | .ne a b => toJson [Json.str "ne", a.json params, b.json params]
+  | .add a b => toJson [Json.str "add", a.json params, b.json params]
+  | .sub a b => toJson [Json.str "sub", a.json params, b.json params]
+  | .mul a b => toJson [Json.str "mul", a.json params, b.json params]
   | .truncDiv a b => toJson [Json.str "truncDiv", a.json params, b.json params]
   | .ite c a b => toJson [Json.str "if", c.json params, a.json params, b.json params]
 

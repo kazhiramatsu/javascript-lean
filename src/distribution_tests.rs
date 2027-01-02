@@ -291,5 +291,35 @@ fn paired(mut build: Build, mut cert: Bundle, base: &Path) -> Result<()> {
         ],
     )?;
     assert_eq!(cert.attach(absent).unwrap_err().code, "invalid-export");
+    arithmetic(&build)
+}
+
+fn arithmetic(build: &Build) -> Result<()> {
+    let package = Format::Package;
+    let (graph, manifest) = package.load(&[example("quote")])?;
+    let mut certified = propose_for(build, package, graph.clone(), manifest.clone(), 128)?;
+    certified.attach(emission::Output::take(
+        package,
+        &mut vec!["--emitted".into(), example("emitted/quote.mjs")],
+    )?)?;
+    let report = verified(build, &certified, Mode::Verify(None))?;
+    assert_eq!(report.code, 0);
+    assert_eq!(report.json["emitted"]["equivalent"], true);
+    let mut invalid = graph.clone();
+    invalid[0].2 = invalid[0].2.replace("\"2n\"", "true");
+    assert_ne!(invalid, graph);
+    assert_eq!(
+        propose_for(build, package, invalid, manifest.clone(), 128)
+            .unwrap_err()
+            .code,
+        "invalid-contract"
+    );
+    let mut changed = graph.clone();
+    changed[0].2 = changed[0].2.replace("\"2n\"", "\"3n\"");
+    assert_ne!(changed, graph);
+    let cert = propose_for(build, package, changed, manifest, 128)?;
+    let bad = verified(build, &cert, Mode::Verify(None))?;
+    assert_eq!(bad.code, 1);
+    assert_eq!(bad.json["claims"][0]["verdict"], "refuted");
     Ok(())
 }

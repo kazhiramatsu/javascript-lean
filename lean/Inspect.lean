@@ -9,9 +9,10 @@ namespace Search
 
 def constants : Formula → List Int
   | .lit (.big i) => [i]
-  | .ne a b | .truncDiv a b => constants a ++ constants b
+  | .ne a b | .truncDiv a b | .add a b | .sub a b | .mul a b =>
+    constants a ++ constants b
   | .ite p a b => constants p ++ constants a ++ constants b
-  | _ => []
+  | .lit (.boolean _) | .arg _ => []
 
 private def values (extra : List Int) : Kind → List Value
   | .bigint => (([0, 1, -1, 2, -2, 3, -3] ++ extra).eraseDups.take 16).map Value.big

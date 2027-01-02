@@ -107,6 +107,9 @@ inductive Formula where
   | ne (a b : Formula)
   | truncDiv (a b : Formula)
   | ite (p yes no : Formula)
+  | add (a b : Formula)
+  | sub (a b : Formula)
+  | mul (a b : Formula)
   deriving Repr, BEq, Lean.ToExpr, Inhabited
 
 inductive Post where

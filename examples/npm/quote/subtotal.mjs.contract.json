@@ -1,0 +1,13 @@
+{
+  "schema": "js-lean.contract/1",
+  "module": "subtotal.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "subtotal",
+      "args": { "unit": "bigint", "count": "bigint" },
+      "pre": true,
+      "post": { "return": ["mul","$unit","$count"] }
+    }
+  ]
+}

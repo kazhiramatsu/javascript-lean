@@ -40,7 +40,8 @@ private theorem kinds_eq {xs ys : List Kind} (h : sameKinds xs ys = true) : xs =
 private def sameFormula : Formula → Formula → Bool
   | .lit a, .lit b => decide (a = b)
   | .arg i, .arg j => decide (i = j)
-  | .ne a b, .ne x y | .truncDiv a b, .truncDiv x y =>
+  | .ne a b, .ne x y | .truncDiv a b, .truncDiv x y
+  | .add a b, .add x y | .sub a b, .sub x y | .mul a b, .mul x y =>
       sameFormula a x && sameFormula b y
   | .ite a b c, .ite x y z => sameFormula a x && sameFormula b y && sameFormula c z
   | _, _ => false
@@ -50,7 +51,7 @@ private theorem formula_eq {x y : Formula} (h : sameFormula x y = true) : x = y 
   | lit | arg =>
     cases y <;> try contradiction
     exact congrArg _ (of_decide_eq_true h)
-  | ne a b ih jh | truncDiv a b ih jh =>
+  | ne a b ih jh | truncDiv a b ih jh | add a b ih jh | sub a b ih jh | mul a b ih jh =>
     cases y <;> try contradiction
     obtain ⟨l,r⟩ := Bool.and_eq_true_iff.mp h
     rw [ih l, jh r]

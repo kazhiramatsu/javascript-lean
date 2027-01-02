@@ -147,8 +147,13 @@ private def formula (params : List (String × Kind)) : Nat → Json → Result (
     let (x, tx) ← formula params n a
     let (y, ty) ← formula params n b
     if op == "ne" then return (.ne x y, .boolean)
-    if op == "truncDiv" && tx == .bigint && ty == .bigint then return (.truncDiv x y, .bigint)
-    bad "unknown operation or non-BigInt division"
+    if tx != .bigint || ty != .bigint then bad "expected two BigInt operands"
+    match op with
+    | "add" => return (.add x y, .bigint)
+    | "sub" => return (.sub x y, .bigint)
+    | "mul" => return (.mul x y, .bigint)
+    | "truncDiv" => return (.truncDiv x y, .bigint)
+    | _ => bad "unknown operation"
   | n+1, .arr [.str "if", p, a, b] => do
     let (c, tc) ← formula params n p
     let (x, tx) ← formula params n a

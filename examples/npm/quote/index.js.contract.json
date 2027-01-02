@@ -1,0 +1,13 @@
+{
+  "schema": "js-lean.contract/1",
+  "module": "index.js",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "quote",
+      "args": { "unit": "bigint", "count": "bigint" },
+      "pre": true,
+      "post": { "return": ["add",["sub",["mul","$unit","$count"],"4n"],"2n"] }
+    }
+  ]
+}

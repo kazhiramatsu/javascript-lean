@@ -19,6 +19,15 @@ def interpret (vs : Args) : Formula → Option Value
   | .ne l r => match interpret vs l, interpret vs r with
     | some x, some y => some (.boolean (!(x.eqv y)))
     | _, _ => none
+  | .add l r => match interpret vs l, interpret vs r with
+    | some (.big x), some (.big y) => some (.big (x + y))
+    | _, _ => none
+  | .sub l r => match interpret vs l, interpret vs r with
+    | some (.big x), some (.big y) => some (.big (x - y))
+    | _, _ => none
+  | .mul l r => match interpret vs l, interpret vs r with
+    | some (.big x), some (.big y) => some (.big (x * y))
+    | _, _ => none
   | .truncDiv l r => match interpret vs l, interpret vs r with
     | some (.big x), some (.big y) =>
       if y = 0 then none else some (.big (Int.tdiv x y))
