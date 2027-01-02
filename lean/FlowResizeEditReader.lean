@@ -1,4 +1,7 @@
-import FlowResizeEditCollect
+import FlowResizeIterationStart
+import FlowTypedResizeView
+import FlowTypedSetStoreHistory
+import Test262IteratorResizeEditCompare
 
 /-! Execute the byte-length calculation, create a full fixed view,
 borrow its value iterator and track the physical cursor all the way

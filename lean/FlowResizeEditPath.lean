@@ -1,3 +1,4 @@
+import Test262IteratorResizeEdit
 import FlowResizeEditCommand
 import FlowResizePacketBatch
 

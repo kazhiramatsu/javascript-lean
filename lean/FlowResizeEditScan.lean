@@ -1,4 +1,5 @@
 import FlowResizeEditPull
+import FlowLinearGuard
 
 /-! Project the physical value iterator to a logical program. It
 checks one expected Number per yield and demands exhaustion at the
@@ -8,18 +9,12 @@ set_option autoImplicit false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.ResizeEdit
-open IteratorResize (Buffer Region Image owner extent span)
-open IteratorResizeCallback (emitted cells)
-open IteratorResizeEdit (Job Memory memory base ops)
-open TypedArrayResize (format)
+open IteratorResize (Buffer Region Image)
 open Objects.TypedArrays (Element)
 open Objects.Resizable (Block)
-open GeneratorMeta (V)
-open Flow.Linear (Code effect machine)
+variable {e : Element} {le : Bool} {r : Region} {s : Buffer} {b d : Block}
+open Flow.Linear (Code machine)
 open Flow (Runs)
-open DataViewFlow (Trace)
-variable {e : Element} {le big : Bool} {r : Region} {j : Job}
-  {s t u : Buffer} {b d z : Block} {h w : Memory}
 open IteratorResize (Row Level Final)
 open IteratorResizeEdit (plan numbers)
 open Values (Datum)
