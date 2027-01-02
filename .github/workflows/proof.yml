@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       preview:
-        description: "Milestone label, driver or package for core checks, screen/Name for discovery or probe/profile for focused checks"
+        description: "Milestone label, driver or package for core checks, bench for timings, screen/Name for discovery or probe/profile for focused checks"
         type: string
         required: false
         default: ""
@@ -23,6 +23,7 @@ concurrency:
       (inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,')) && '-engine' ||
       startsWith(inputs.preview, 'probe/Suggest,') && '-selector' ||
       startsWith(inputs.preview, 'probe/') && format('-replay-{0}', github.sha) ||
+      inputs.preview == 'bench' && '-bench' ||
       inputs.preview == 'package' && '-package' ||
       inputs.preview == 'driver' && '-driver' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -80,8 +81,55 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  benchmark:
+    name: CLI verification and replay timings
+    if: github.event_name == 'workflow_dispatch' && inputs.preview == 'bench'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      LEAN_NUM_THREADS: "1"
+      RUST_TEST_THREADS: "1"
+      RUSTUP_TOOLCHAIN: "1.93.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lean
+        timeout-minutes: 7
+      - name: Build the release driver outside the timed region
+        run: |
+          rustup toolchain install 1.93.0 --profile minimal --no-self-update
+          cargo build --release --locked --jobs 1
+      - name: Measure three profiles serially on the same runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/baseline"
+          for example in guarded values stride; do
+            profile=()
+            spec="$example.spec.json"
+            case "$example" in
+              values) profile=(values) ;;
+              stride) profile=(descent); spec=stride.descent.json ;;
+            esac
+            file="$RUNNER_TEMP/baseline/$example.json"
+            target/release/js-proof "${profile[@]}" bench "examples/$example.mjs" \
+              --spec "examples/$spec" --iterations 20 --json > "$file"
+            jq -e '.schema == "js-lean.baseline/1" and .ok and .failures == 0 and
+              .warmups == 1 and (.samples | length == 20) and .summary != null' "$file"
+            jq -c '{inputs, coldMs, summary}' "$file"
+          done
+      - name: Keep the samples and the measured claims
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: js-proof-bench-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/baseline/
+          if-no-files-found: error
+          retention-days: 14
+
   proof:
-    if: github.event_name != 'workflow_dispatch' || !(startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
+    if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'bench' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Proof and differential
     runs-on: ubuntu-24.04
     # Core examples, including emitted-file comparisons and CLI diagnostics.
@@ -124,7 +172,7 @@ jobs:
           retention-days: 14
 
   flow:
-    if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'package' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
+    if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'bench' || inputs.preview == 'package' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Flow proofs and negative controls
     runs-on: ubuntu-24.04
     # Give the cold Flow model, 63 fixtures and command-line replay a dedicated runner.
@@ -189,7 +237,7 @@ jobs:
           retention-days: 14
 
   test262-worker:
-    if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'driver' || inputs.preview == 'package' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
+    if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'bench' || inputs.preview == 'driver' || inputs.preview == 'package' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Test262 worker ${{ matrix.worker }}
     strategy:
       fail-fast: false
