@@ -210,3 +210,7 @@ import source_pipe
 source_pipe.check(audit)
 import source_pipeline
 source_pipeline.check(audit)
+import source_invoke
+source_invoke.check(audit)
+import source_nested
+source_nested.check(audit)

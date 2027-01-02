@@ -131,6 +131,11 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Nested immediate calls](source-nested.md) preserve earlier objects
+  and pass values through actual call expressions. Private closure
+  slots retain differences in source spelling.
+* [Argument evaluation](source-invoke.md) covers strict calls, receiver
+  selection and an exception that skips the remaining arguments.
 * [Comparing call chains](source-pipeline.md) decides equivalence for
   every admissible input and every client that chooses its next request
   from previous replies. The theorem keeps earlier objects observable.
