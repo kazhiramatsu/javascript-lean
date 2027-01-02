@@ -32,6 +32,10 @@ HEADS = (
     "spec_call_default", "spec_call_default_1", "spec_call_default_2",
     "spec_call_default_3",
     "spec_call", "spec_call_1",
+    "spec_creating_function_object", "spec_creating_function_object_1",
+    "spec_creating_function_object_2", "spec_creating_function_object_3",
+    "spec_creating_function_object_4", "spec_creating_function_object_proto",
+    "spec_creating_function_object_proto_1", "spec_creating_function_object_proto_2",
 )
 
 

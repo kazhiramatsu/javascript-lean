@@ -2243,6 +2243,14 @@ import JPreservationBridgeTriedUse
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_default_3
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call
 #print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_call_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_creating_function_object
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_creating_function_object_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_creating_function_object_2
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_creating_function_object_3
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_creating_function_object_4
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_creating_function_object_proto
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_creating_function_object_proto_1
+#print axioms JsProof.JSCert.Typed.Invariant.Local.at_spec_creating_function_object_proto_2
 #print axioms JsProof.JSCert.Typed.Invariant.Local.Response.iff
 #print axioms JsProof.JSCert.Typed.Invariant.Local.returns
 #print axioms JsProof.JSCert.Typed.Invariant.Local.test_eq

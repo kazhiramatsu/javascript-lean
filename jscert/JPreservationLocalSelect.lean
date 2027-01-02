@@ -324,4 +324,44 @@ theorem at_spec_call_1 {cfg g args} (d : Execution.Derives cfg g)
     (quiet : ¬ Bypass (.node "spec_call_1" args)) : Step cfg .spec_call_1 g :=
   select d code (by decide) (by decide +kernel) quiet
 
+theorem at_spec_creating_function_object {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_creating_function_object" args)
+    (quiet : ¬ Bypass (.node "spec_creating_function_object" args)) : Step cfg .spec_creating_function_object g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_creating_function_object_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_creating_function_object_1" args)
+    (quiet : ¬ Bypass (.node "spec_creating_function_object_1" args)) : Step cfg .spec_creating_function_object_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_creating_function_object_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_creating_function_object_2" args)
+    (quiet : ¬ Bypass (.node "spec_creating_function_object_2" args)) : Step cfg .spec_creating_function_object_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_creating_function_object_3 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_creating_function_object_3" args)
+    (quiet : ¬ Bypass (.node "spec_creating_function_object_3" args)) : Step cfg .spec_creating_function_object_3 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_creating_function_object_4 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_creating_function_object_4" args)
+    (quiet : ¬ Bypass (.node "spec_creating_function_object_4" args)) : Step cfg .spec_creating_function_object_4 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_creating_function_object_proto {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_creating_function_object_proto" args)
+    (quiet : ¬ Bypass (.node "spec_creating_function_object_proto" args)) : Step cfg .spec_creating_function_object_proto g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_creating_function_object_proto_1 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_creating_function_object_proto_1" args)
+    (quiet : ¬ Bypass (.node "spec_creating_function_object_proto_1" args)) : Step cfg .spec_creating_function_object_proto_1 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
+theorem at_spec_creating_function_object_proto_2 {cfg g args} (d : Execution.Derives cfg g)
+    (code : payload g = .node "spec_creating_function_object_proto_2" args)
+    (quiet : ¬ Bypass (.node "spec_creating_function_object_proto_2" args)) : Step cfg .spec_creating_function_object_proto_2 g :=
+  select d code (by decide) (by decide +kernel) quiet
+
 end JsProof.JSCert.Typed.Invariant.Local

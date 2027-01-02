@@ -131,6 +131,9 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Ordinary calls](source-default-call.md) run a parsed strict function
+  any finite number of times. The final state, results and allocation
+  cursor are unique. Flow agrees on the results with the same receiver.
 * [Strict function entry](source-entering.md) computes the receiver, frame
   and allocation cursor before handing control to any continuation.
 * [Strict binding instantiation](source-binding.md) connects function slots

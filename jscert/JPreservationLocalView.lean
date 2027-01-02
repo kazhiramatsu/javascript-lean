@@ -75,6 +75,14 @@ inductive Stage where
   | spec_call_default_3
   | spec_call
   | spec_call_1
+  | spec_creating_function_object
+  | spec_creating_function_object_1
+  | spec_creating_function_object_2
+  | spec_creating_function_object_3
+  | spec_creating_function_object_4
+  | spec_creating_function_object_proto
+  | spec_creating_function_object_proto_1
+  | spec_creating_function_object_proto_2
 
 def stage : String → Stage
   | "spec_env_record_create_mutable_binding" => .spec_env_record_create_mutable_binding
@@ -140,6 +148,14 @@ def stage : String → Stage
   | "spec_call_default_3" => .spec_call_default_3
   | "spec_call" => .spec_call
   | "spec_call_1" => .spec_call_1
+  | "spec_creating_function_object" => .spec_creating_function_object
+  | "spec_creating_function_object_1" => .spec_creating_function_object_1
+  | "spec_creating_function_object_2" => .spec_creating_function_object_2
+  | "spec_creating_function_object_3" => .spec_creating_function_object_3
+  | "spec_creating_function_object_4" => .spec_creating_function_object_4
+  | "spec_creating_function_object_proto" => .spec_creating_function_object_proto
+  | "spec_creating_function_object_proto_1" => .spec_creating_function_object_proto_1
+  | "spec_creating_function_object_proto_2" => .spec_creating_function_object_proto_2
   | _ => .other
 
 inductive Step (cfg : Input) : Stage → Judgment → Prop where
@@ -439,6 +455,47 @@ inductive Step (cfg : Input) : Stage → Judgment → Prop where
       Step cfg .spec_create_arguments_object_3 (.expr v1 v2 (F.spec_create_arguments_object_3_4 v3 v4 v5 (F.out_ter_2 v6 v7)) v8)
   | red_spec_create_arguments_object_4 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_object_loc) (v3 : E .t_state) (v4 : E .t_bool) :
       Step cfg .spec_create_arguments_object_4 (.expr v0 v1 (F.spec_create_arguments_object_4_2 v2 (F.out_ter_2 v3 v4)) (F.out_ter_2 v3 v2))
+  | red_spec_creating_function_object_proto (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_object_loc) (v3 : E .t_out) (v4 : E .t_out) :
+      Execution.Derives cfg (.expr v0 v1 (F.spec_construct_prealloc_2 (F.prealloc_object_0) (F.nil_0)) v3) →
+      Execution.Derives cfg (.expr v0 v1 (F.spec_creating_function_object_proto_1_2 v2 v3) v4) →
+      Step cfg .spec_creating_function_object_proto (.expr v0 v1 (F.spec_creating_function_object_proto_1 v2) v4)
+  | red_spec_creating_function_object_proto_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_object_loc) (v5 : E .t_out) (v6 : E .t_out) :
+      Execution.Derives cfg (.expr v1 v2 (F.spec_object_define_own_prop_4 v4 (F.lit23) (F.attributes_data_intro_4 (F.value_object_1 v3) (F.true_0) (F.false_0) (F.true_0)) (F.false_0)) v5) →
+      Execution.Derives cfg (.expr v1 v2 (F.spec_creating_function_object_proto_2_3 v3 v4 v5) v6) →
+      Step cfg .spec_creating_function_object_proto_1 (.expr v0 v2 (F.spec_creating_function_object_proto_1_2 v3 (F.out_ter_2 v1 v4)) v6)
+  | red_spec_creating_function_object_proto_2 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_object_loc) (v5 : E .t_bool) (v6 : E .t_out) :
+      Execution.Derives cfg (.expr v1 v2 (F.spec_object_define_own_prop_4 v3 (F.lit30) (F.attributes_data_intro_4 (F.value_object_1 v4) (F.true_0) (F.false_0) (F.false_0)) (F.false_0)) v6) →
+      Step cfg .spec_creating_function_object_proto_2 (.expr v0 v2 (F.spec_creating_function_object_proto_2_3 v3 v4 (F.out_ter_2 v1 v5)) v6)
+  | red_spec_creating_function_object (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_state) (v3 : E .t_object) (v4 : E .t_object) (v5 : E .t_object) (v6 : E .t_object) (v7 : E .t_attributes) (v8 : E .t_object_loc) (v9 : E (.seq .t_string)) (v10 : E .t_funcbody) (v11 : E (.seq .t_env_loc)) (v12 : E .t_bool) (v13 : E .t_out) (v14 : E .t_out) :
+      (v3 = (F.object_new_2 (F.prealloc_function_proto_0) (F.lit10))) →
+      (v4 = (F.object_with_get_2 v3 (F.builtin_get_function_0))) →
+      (v5 = (F.object_with_invokation_4 v4 (F.Some_1 (F.construct_default_0)) (F.Some_1 (F.call_default_0)) (F.Some_1 (F.builtin_has_instance_function_0)))) →
+      (v6 = (F.object_with_details_8 v5 (F.Some_1 v11) (F.Some_1 v9) (F.Some_1 v10) (F.None_0) (F.None_0) (F.None_0) (F.None_0))) →
+      ((F.sym42 v8 v2) = (F.object_alloc_2 v0 v6)) →
+      (v7 = (F.attributes_data_intro_4 (F.JsNumber_of_int_1 (F.length_1 v9)) (F.false_0) (F.false_0) (F.false_0))) →
+      Execution.Derives cfg (.expr v2 v1 (F.spec_object_define_own_prop_4 v8 (F.lit27) v7 (F.false_0)) v13) →
+      Execution.Derives cfg (.expr v2 v1 (F.spec_creating_function_object_1_3 v12 v8 v13) v14) →
+      Step cfg .spec_creating_function_object (.expr v0 v1 (F.spec_creating_function_object_4 v9 v10 v11 v12) v14)
+  | red_spec_creating_function_object_1 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_bool) (v4 : E .t_object_loc) (v5 : E .t_bool) (v6 : E .t_out) (v7 : E .t_out) :
+      Execution.Derives cfg (.expr v1 v2 (F.spec_creating_function_object_proto_1 v4) v6) →
+      Execution.Derives cfg (.expr v1 v2 (F.spec_creating_function_object_2_3 v3 v4 v6) v7) →
+      Step cfg .spec_creating_function_object_1 (.expr v0 v2 (F.spec_creating_function_object_1_3 v3 v4 (F.out_ter_2 v1 v5)) v7)
+  | red_spec_creating_function_object_2_not_strict (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_bool) :
+      Step cfg .spec_creating_function_object_2 (.expr v0 v2 (F.spec_creating_function_object_2_3 (F.false_0) v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3))
+  | red_spec_creating_function_object_2_strict (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) (v4 : E .t_attributes) (v5 : E .t_object_loc) (v6 : E .t_bool) (v7 : E .t_out) (v8 : E .t_out) :
+      (v3 = (F.value_object_1 (F.prealloc_throw_type_error_0))) →
+      (v4 = (F.attributes_accessor_intro_4 v3 v3 (F.false_0) (F.false_0))) →
+      Execution.Derives cfg (.expr v1 v2 (F.spec_object_define_own_prop_4 v5 (F.lit21) v4 (F.false_0)) v7) →
+      Execution.Derives cfg (.expr v1 v2 (F.spec_creating_function_object_3_2 v5 v7) v8) →
+      Step cfg .spec_creating_function_object_2 (.expr v0 v2 (F.spec_creating_function_object_2_3 (F.true_0) v5 (F.out_ter_2 v1 v6)) v8)
+  | red_spec_creating_function_object_3 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) (v4 : E .t_attributes) (v5 : E .t_object_loc) (v6 : E .t_bool) (v7 : E .t_out) (v8 : E .t_out) :
+      (v3 = (F.value_object_1 (F.prealloc_throw_type_error_0))) →
+      (v4 = (F.attributes_accessor_intro_4 v3 v3 (F.false_0) (F.false_0))) →
+      Execution.Derives cfg (.expr v1 v2 (F.spec_object_define_own_prop_4 v5 (F.lit19) v4 (F.false_0)) v7) →
+      Execution.Derives cfg (.expr v1 v2 (F.spec_creating_function_object_4_2 v5 v7) v8) →
+      Step cfg .spec_creating_function_object_3 (.expr v0 v2 (F.spec_creating_function_object_3_2 v5 (F.out_ter_2 v1 v6)) v8)
+  | red_spec_creating_function_object_4 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_object_loc) (v4 : E .t_bool) :
+      Step cfg .spec_creating_function_object_4 (.expr v0 v2 (F.spec_creating_function_object_4_2 v3 (F.out_ter_2 v1 v4)) (F.out_ter_2 v1 v3))
   | red_spec_call_1_default (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_object_loc) (v3 : E .t_value) (v4 : E (.seq .t_value)) (v5 : E .t_out) :
       Execution.Derives cfg (.expr v0 v1 (F.spec_call_default_3 v2 v3 v4) v5) →
       Step cfg .spec_call_1 (.expr v0 v1 (F.spec_call_1_4 (F.call_default_0) v2 v3 v4) v5)
@@ -1055,24 +1112,24 @@ theorem family22 {cfg : Input} {g xs k args} (rule : Execution.Family22 cfg g xs
     exact project (b := "spec_create_arguments_object_3") [_, _, _, _] r675 rfl code (.red_spec_create_arguments_object_3 v0 v1 v2 v3 v4 v5 v6 v7 v8 (children _ (.head _)) (children _ (.tail _ (.head _))))
   | red_spec_create_arguments_object_4 v0 v1 v2 v3 v4 =>
     exact project (b := "spec_create_arguments_object_4") [_, _] r676 rfl code (.red_spec_create_arguments_object_4 v0 v1 v2 v3 v4)
-  | red_spec_creating_function_object_proto  =>
-    exact project (b := "spec_creating_function_object_proto") [_] r683 rfl code .omitted
-  | red_spec_creating_function_object_proto_1  =>
-    exact project (b := "spec_creating_function_object_proto_1") [_, _] r684 rfl code .omitted
-  | red_spec_creating_function_object_proto_2  =>
-    exact project (b := "spec_creating_function_object_proto_2") [_, _, _] r685 rfl code .omitted
-  | red_spec_creating_function_object  =>
-    exact project (b := "spec_creating_function_object") [_, _, _, _] r678 rfl code .omitted
-  | red_spec_creating_function_object_1  =>
-    exact project (b := "spec_creating_function_object_1") [_, _, _] r679 rfl code .omitted
-  | red_spec_creating_function_object_2_not_strict  =>
-    exact project (b := "spec_creating_function_object_2") [_, _, _] r680 rfl code .omitted
-  | red_spec_creating_function_object_2_strict  =>
-    exact project (b := "spec_creating_function_object_2") [_, _, _] r680 rfl code .omitted
-  | red_spec_creating_function_object_3  =>
-    exact project (b := "spec_creating_function_object_3") [_, _] r681 rfl code .omitted
-  | red_spec_creating_function_object_4  =>
-    exact project (b := "spec_creating_function_object_4") [_, _] r682 rfl code .omitted
+  | red_spec_creating_function_object_proto v0 v1 v2 v3 v4 =>
+    exact project (b := "spec_creating_function_object_proto") [_] r683 rfl code (.red_spec_creating_function_object_proto v0 v1 v2 v3 v4 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_creating_function_object_proto_1 v0 v1 v2 v3 v4 v5 v6 =>
+    exact project (b := "spec_creating_function_object_proto_1") [_, _] r684 rfl code (.red_spec_creating_function_object_proto_1 v0 v1 v2 v3 v4 v5 v6 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_creating_function_object_proto_2 v0 v1 v2 v3 v4 v5 v6 =>
+    exact project (b := "spec_creating_function_object_proto_2") [_, _, _] r685 rfl code (.red_spec_creating_function_object_proto_2 v0 v1 v2 v3 v4 v5 v6 (children _ (.head _)))
+  | red_spec_creating_function_object v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 h0 h1 h2 h3 h4 h5 =>
+    exact project (b := "spec_creating_function_object") [_, _, _, _] r678 rfl code (.red_spec_creating_function_object v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 h0 h1 h2 h3 h4 h5 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_creating_function_object_1 v0 v1 v2 v3 v4 v5 v6 v7 =>
+    exact project (b := "spec_creating_function_object_1") [_, _, _] r679 rfl code (.red_spec_creating_function_object_1 v0 v1 v2 v3 v4 v5 v6 v7 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_creating_function_object_2_not_strict v0 v1 v2 v3 v4 =>
+    exact project (b := "spec_creating_function_object_2") [_, _, _] r680 rfl code (.red_spec_creating_function_object_2_not_strict v0 v1 v2 v3 v4)
+  | red_spec_creating_function_object_2_strict v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 h1 =>
+    exact project (b := "spec_creating_function_object_2") [_, _, _] r680 rfl code (.red_spec_creating_function_object_2_strict v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 h1 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_creating_function_object_3 v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 h1 =>
+    exact project (b := "spec_creating_function_object_3") [_, _] r681 rfl code (.red_spec_creating_function_object_3 v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 h1 (children _ (.head _)) (children _ (.tail _ (.head _))))
+  | red_spec_creating_function_object_4 v0 v1 v2 v3 v4 =>
+    exact project (b := "spec_creating_function_object_4") [_, _] r682 rfl code (.red_spec_creating_function_object_4 v0 v1 v2 v3 v4)
   | red_spec_call_1_default v0 v1 v2 v3 v4 v5 =>
     exact project (b := "spec_call_1") [_, _, _, _] r544 rfl code (.red_spec_call_1_default v0 v1 v2 v3 v4 v5 (children _ (.head _)))
   | red_spec_call_default v0 v1 v2 v3 v4 v5 =>
