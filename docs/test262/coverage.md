@@ -267,10 +267,30 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **34,348 files** (66,554 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **34,422 files** (66,702 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `typedSortResize` | 2 | 4 |
+| `typedRABViews` | 3 | 6 |
+| `iteratorStable` | 6 | 12 |
+| `iteratorStableArray` | 5 | 10 |
+| `typedRABStable` | 6 | 12 |
+| `typedRABStableArray` | 3 | 6 |
+| `typedRABResult` | 2 | 4 |
+| `iteratorAt` | 2 | 4 |
+| `typedRABAt` | 2 | 4 |
+| `iteratorLocate` | 4 | 8 |
+| `typedRABLocate` | 4 | 8 |
+| `regExpUnicodeMatch` | 4 | 8 |
+| `stringIndexLoop` | 6 | 12 |
+| `stringCharLoop` | 3 | 6 |
+| `regExpUnicodeExec` | 3 | 6 |
+| `regExpUnicodeRows` | 4 | 8 |
+| `jumpSum` | 2 | 4 |
+| `jumpEval` | 2 | 4 |
+| `jumpLet` | 7 | 14 |
+| `jumpBlock` | 4 | 8 |
 | `errorCause` | 3 | 6 |
 | `errorCauseNative` | 2 | 4 |
 | `errorSequence` | 3 | 6 |

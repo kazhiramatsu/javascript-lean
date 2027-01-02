@@ -3,9 +3,89 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34348,
-    "variants": 66554,
+    "files": 34422,
+    "variants": 66702,
     "profiles": {
+      "typedSortResize": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABViews": {
+        "files": 3,
+        "variants": 6
+      },
+      "iteratorStable": {
+        "files": 6,
+        "variants": 12
+      },
+      "iteratorStableArray": {
+        "files": 5,
+        "variants": 10
+      },
+      "typedRABStable": {
+        "files": 6,
+        "variants": 12
+      },
+      "typedRABStableArray": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedRABResult": {
+        "files": 2,
+        "variants": 4
+      },
+      "iteratorAt": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABAt": {
+        "files": 2,
+        "variants": 4
+      },
+      "iteratorLocate": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedRABLocate": {
+        "files": 4,
+        "variants": 8
+      },
+      "regExpUnicodeMatch": {
+        "files": 4,
+        "variants": 8
+      },
+      "stringIndexLoop": {
+        "files": 6,
+        "variants": 12
+      },
+      "stringCharLoop": {
+        "files": 3,
+        "variants": 6
+      },
+      "regExpUnicodeExec": {
+        "files": 3,
+        "variants": 6
+      },
+      "regExpUnicodeRows": {
+        "files": 4,
+        "variants": 8
+      },
+      "jumpSum": {
+        "files": 2,
+        "variants": 4
+      },
+      "jumpEval": {
+        "files": 2,
+        "variants": 4
+      },
+      "jumpLet": {
+        "files": 7,
+        "variants": 14
+      },
+      "jumpBlock": {
+        "files": 4,
+        "variants": 8
+      },
       "errorCause": {
         "files": 3,
         "variants": 6

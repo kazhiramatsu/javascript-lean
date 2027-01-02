@@ -753,6 +753,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Resizable view searches, Unicode matches and lexical transfers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53263307864) | `06b6b455` | 74 files and 148 mode observations. All outcomes agreed. |
+| [Length-tracking replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53261608610) | `f3029b13` | All 10 files and 20 mode observations passed with the isolated length prelude and the original memory limit. |
 | [Error causes, aggregate iteration, string conversions and jumps](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53260423792) | `176d2cc0` | 72 files and 144 mode observations. All outcomes agreed. |
 | [CLI and numeric audit](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53260327800) | `68309a0d` | All driver controls and observations passed after adding the sum theorem to the integer inventory. |
 | [RegExp recompilation, IsHTMLDDA and error observations](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53258891760) | `a121526f` | 74 files and 148 modes across 19 profiles. All observations matched, including the IsHTMLDDA cases. |
