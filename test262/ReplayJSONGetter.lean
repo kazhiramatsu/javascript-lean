@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONHookFile
 import Test262JSONGetter
 
 set_option Elab.async false

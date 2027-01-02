@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelProxyKeyFile
 import Test262ProxyKeyOrder
 
 set_option Elab.async false

@@ -596,6 +596,27 @@ test("check receiver setup, inherited proxy getters, revocation, iterator cleanu
   }
 });
 
+test("Receiver checks, Proxy order, template calls and JSON context retain both source proofs", () => {
+  const profiles = [
+    "temporalSurface", "intlSurface", "intlGetter",
+    "intlBrand", "templateFlow", "templateTailStrict",
+    "accessorSurface", "proxyKeyOrder", "iteratorTrap",
+    "jsonDirect", "jsonControlLoop", "jsonMember",
+    "jsonCoercion", "jsonReviverOrder", "jsonReviver",
+    "jsonLocked", "jsonInherited", "jsonGetter",
+    "jsonTrap", "jsonVisibility", "jsonWrapper",
+    "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend",
+    "jsonForwardReplace",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

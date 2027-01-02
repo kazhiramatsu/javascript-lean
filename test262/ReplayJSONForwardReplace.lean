@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONForwardReplaceFile
 import Test262JSONForwardReplace
 
 set_option Elab.async false

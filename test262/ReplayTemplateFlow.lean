@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTemplateStreamFile
 import Test262TemplateFlow
 
 set_option Elab.async false

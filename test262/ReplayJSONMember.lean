@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONMemberFile
 import Test262JSONMember
 
 set_option Elab.async false

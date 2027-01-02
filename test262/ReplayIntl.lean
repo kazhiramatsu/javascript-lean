@@ -1,4 +1,7 @@
 import ReplayBasis
+import JModelDataSlotIntl
+import JModelIntlGetterFile
+import JModelIntlBrandFile
 import Test262IntlBound
 import Test262IntlParent
 import Test262IntlBuiltin

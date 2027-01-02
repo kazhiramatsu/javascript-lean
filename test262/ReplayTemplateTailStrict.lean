@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelTemplateTailFile
 import Test262TemplateTail
 
 set_option Elab.async false

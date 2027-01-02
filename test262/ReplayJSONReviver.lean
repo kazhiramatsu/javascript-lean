@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONReviverFile
 import Test262JSONReviver
 
 set_option Elab.async false

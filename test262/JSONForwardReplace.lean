@@ -51,6 +51,14 @@ theorem accepted : JSONForwardReplace.check proposal.2 = true := by
 theorem proved : ∀ strict, JSONForwardReplace.Pass strict (script strict raw) :=
   JSONForwardReplace.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      JSONForwardReplace.lexAll JSONForwardReplace.parse strict (script strict raw)
+      JSONForwardReplaceFile.Evidence :=
+  fun strict _ w => (JSONForwardReplaceFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

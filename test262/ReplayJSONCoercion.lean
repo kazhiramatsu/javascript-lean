@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONCoercionFile
 import Test262JSONCoercion
 
 set_option Elab.async false

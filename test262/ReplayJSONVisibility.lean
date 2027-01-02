@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONVisibilityFile
 import Test262JSONVisibility
 
 set_option Elab.async false

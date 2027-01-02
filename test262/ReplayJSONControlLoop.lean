@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONControlFile
 import Test262JSONControlLoop
 
 set_option Elab.async false

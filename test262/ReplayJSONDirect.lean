@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONDirectFile
 import Test262JSONDirect
 
 set_option Elab.async false

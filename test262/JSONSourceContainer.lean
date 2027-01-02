@@ -13,6 +13,14 @@ theorem accepted : JSONSourceContainer.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, JSONSourceContainer.Pass strict (script strict raw) :=
   JSONSourceContainer.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      JSONSourceContainer.lexAll JSONSourceContainer.parse strict (script strict raw)
+      (JSONSeries.Covered JSONSourceContainerFile.Run ModuleJSON.Data.initial) :=
+  fun strict _ w => (JSONSourceContainerFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -13,6 +13,14 @@ theorem accepted : ProxyKeyOrder.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ProxyKeyOrder.Pass strict (script strict raw) :=
   ProxyKeyOrder.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      ProxyKeyOrder.lexAll ProxyKeyOrder.parse strict (script strict raw)
+      ProxyKeySequence.Checked :=
+  fun strict _ w => (ProxyKeySequence.file (sys := JsProof.Flow.Linear.machine) (initial := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

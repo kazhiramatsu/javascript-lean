@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONSourceScalarFile
 import Test262JSONSourceScalar
 
 set_option Elab.async false

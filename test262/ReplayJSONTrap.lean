@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONHookFile
 import Test262JSONTrap
 
 set_option Elab.async false

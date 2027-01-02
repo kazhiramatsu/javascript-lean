@@ -15,6 +15,13 @@ theorem harness : TemplateTail.helper aux = some TemplateTail.count := by kernel
 theorem proved : TemplateTail.Pass aux (script true raw) :=
   TemplateTail.pass bind comment lex parse harness
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W : Type) (w : W), TemplateTail.Helper aux ∧
+    Accepted JsProof.Flow.Linear.machine w TemplateTail.lex TemplateTail.parse true (script true raw)
+      (fun p => ∀ ks, TemplateTailFile.Evidence p TemplateTail.count ks) :=
+  fun _ w => (TemplateTailFile.file JsProof.Flow.Linear.machine w).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

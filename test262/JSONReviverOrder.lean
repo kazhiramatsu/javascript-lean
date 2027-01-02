@@ -14,6 +14,14 @@ theorem accepted : JSONReviver.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, JSONReviver.Pass true strict (script strict raw) :=
   JSONReviver.pass bind comment lex parse family accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      JSONReviver.lexAll JSONReviver.parse strict (script strict raw)
+      (fun p => p.ordered = true ∧ JSONReviverFile.Recording p) :=
+  fun strict _ w => (JSONReviverFile.reviver JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

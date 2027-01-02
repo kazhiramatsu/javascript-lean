@@ -13,6 +13,14 @@ theorem accepted : JSONTrap.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, JSONTrap.Pass strict (script strict raw) :=
   JSONTrap.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      JSONTrap.lexAll JSONTrap.parse strict (script strict raw)
+      JSONHookFile.Trap :=
+  fun strict _ w => (JSONHookFile.trap JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

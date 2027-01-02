@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONSourceContainerFile
 import Test262JSONSourceContainer
 
 set_option Elab.async false

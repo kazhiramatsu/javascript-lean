@@ -13,6 +13,14 @@ theorem accepted : AccessorSurface.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, AccessorSurface.Pass strict (script strict raw) :=
   AccessorSurface.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      AccessorSurface.lexAll AccessorSurface.parse strict (script strict raw)
+      AccessorEdge.Checked :=
+  fun strict _ w => (AccessorEdge.file (sys := JsProof.Flow.Linear.machine) (start := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

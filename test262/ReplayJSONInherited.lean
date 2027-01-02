@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelJSONPrototypeFile
 import Test262JSONInherited
 
 set_option Elab.async false

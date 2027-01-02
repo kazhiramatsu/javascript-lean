@@ -39,6 +39,14 @@ theorem accepted : JSONControlLoop.check proposal.2 = true :=
 theorem proved : ∀ strict, JSONControlLoop.Pass strict (script strict raw) :=
   JSONControlLoop.pass bind comment lex parse accepted
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w
+      JSONControlLoop.lexAll JSONControlLoop.parse strict (script strict raw)
+      JSONControlFile.Evidence :=
+  fun strict _ w => (JSONControlFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
