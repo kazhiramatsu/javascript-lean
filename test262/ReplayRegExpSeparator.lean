@@ -9,6 +9,7 @@ import Test262RegExpSplitDynamic
 import Test262RegExpSplitCapture
 import Test262RegExpSplitSpecies
 import Test262RegExpSplitEarly
+import FlowClassRegExpSplitDynamicFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

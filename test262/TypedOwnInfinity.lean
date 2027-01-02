@@ -15,6 +15,10 @@ theorem evaluated : TypedOwnInfinity.verify proposal.2 = true := by kernel_rfl
 theorem proved : TypedOwnInfinity.Pass (script false raw) :=
   TypedOwnInfinity.pass bind comment lex parse evaluated
 
+theorem composed : TypedOwnInfinityComposition.Pass (script false raw) :=
+  TypedOwnInfinityComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -14,6 +14,10 @@ theorem evaluated : WithScopeTail.check proposal.2 = true := by kernel_rfl
 theorem proved : WithScopeTail.Pass false (script false raw) :=
   WithScopeTail.pass bind comment lex parse evaluated
 
+theorem composed : WithScopeTailComposition.Pass false (script false raw) :=
+  WithScopeTailComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

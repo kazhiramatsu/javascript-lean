@@ -15,6 +15,10 @@ theorem evaluated : TypedOwnDetach.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedOwnDetach.Pass strict (script strict raw) :=
   TypedOwnDetach.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedOwnDetachComposition.Pass strict (script strict raw) :=
+  fun mode => TypedOwnDetachComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

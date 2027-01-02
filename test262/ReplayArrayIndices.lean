@@ -8,6 +8,7 @@ import Test262ArrayNeedle
 import Test262ArrayHost
 import Test262ArrayEdge
 import Test262ArrayBrands
+import FlowArrayHasFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -14,6 +14,10 @@ theorem evaluated : ArrayHas.verify true proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ArrayHas.Pass true strict (script strict raw) :=
   ArrayHas.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ArrayHasComposition.Pass true strict (script strict raw) :=
+  fun mode => ArrayHasComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

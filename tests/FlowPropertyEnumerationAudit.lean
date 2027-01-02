@@ -1,0 +1,54 @@
+import FlowArrayHasFile
+import FlowTypedOwnDetachFile
+import FlowTypedOwnInfinityFile
+
+#print axioms JsProof.Flow.IndexedRead.read_effect
+#print axioms JsProof.Flow.IndexedRead.read_iff
+#print axioms JsProof.Flow.IndexedRead.check_iff
+#print axioms JsProof.Test262.ArrayHasComposition.method_iff
+#print axioms JsProof.Test262.ArrayHasComposition.answer_effect
+#print axioms JsProof.Test262.ArrayHasComposition.call_effect
+#print axioms JsProof.Test262.ArrayHasComposition.trap_models
+#print axioms JsProof.Test262.ArrayHasComposition.inquire_effect
+#print axioms JsProof.Test262.ArrayHasComposition.absent_iff
+#print axioms JsProof.Test262.ArrayHasComposition.walk_iff
+#print axioms JsProof.Test262.ArrayHasComposition.shrinks_iff
+#print axioms JsProof.Test262.ArrayHasComposition.value_effect
+#print axioms JsProof.Test262.ArrayHasComposition.coercion_models
+#print axioms JsProof.Test262.ArrayHasComposition.read_effect
+#print axioms JsProof.Test262.ArrayHasComposition.offset_effect
+#print axioms JsProof.Test262.ArrayHasComposition.search_models
+#print axioms JsProof.Test262.ArrayHasComposition.captured_iff
+#print axioms JsProof.Test262.ArrayHasComposition.scanned_iff
+#print axioms JsProof.Test262.ArrayHasComposition.setup_iff
+#print axioms JsProof.Test262.ArrayHasComposition.resolved_iff
+#print axioms JsProof.Test262.ArrayHasComposition.ready_iff
+#print axioms JsProof.Test262.ArrayHasComposition.completed_iff
+#print axioms JsProof.Test262.ArrayHasComposition.checked_iff
+#print axioms JsProof.Test262.ArrayHasComposition.pass_iff
+#print axioms JsProof.Test262.ArrayHasComposition.passBoth
+#print axioms JsProof.Flow.ForInLoop.walk_effect
+#print axioms JsProof.Flow.ForInLoop.completed_iff
+#print axioms JsProof.Flow.ForInLoop.models
+#print axioms JsProof.Flow.ForInLoop.no_duplicates
+#print axioms JsProof.Test262.TypedOwnDetachComposition.empty_iff
+#print axioms JsProof.Test262.TypedOwnDetachComposition.add_models
+#print axioms JsProof.Test262.TypedOwnDetachComposition.counted_iff
+#print axioms JsProof.Test262.TypedOwnDetachComposition.observed_iff
+#print axioms JsProof.Test262.TypedOwnDetachComposition.checked_iff
+#print axioms JsProof.Test262.TypedOwnDetachComposition.pass_iff
+#print axioms JsProof.Test262.TypedOwnDetachComposition.passBoth
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.miss_iff
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.outer_iff
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.moved_iff
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.unique
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.built_iff
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.order
+#print axioms JsProof.Test262.TypedSequencePlans.object_iff
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.output_iff
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.callback_iff
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.observed_iff
+#print axioms JsProof.Test262.TypedOwnComposition.bounded_iff
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.checked_iff
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.pass_iff
+#print axioms JsProof.Test262.TypedOwnInfinityComposition.pass

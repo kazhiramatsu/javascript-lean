@@ -1433,6 +1433,23 @@ test("lexical environments, regular expression results and typed property access
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("sloppy with environments, eval, regex split and indexed properties carry complete traces", () => {
+  const profiles = [
+    "withScope", "withScopeTail", "lexicalCapture", "lexicalDynamic", "lexicalDynamicStrict",
+    "lexicalDirectSloppy", "lexicalNamesSloppy", "lexicalFor", "regExpSplitDynamic", "arrayHas",
+    "typedOwnDetach", "typedOwnInfinity",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",
