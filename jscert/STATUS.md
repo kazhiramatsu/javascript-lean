@@ -99,6 +99,11 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   reference creation, `GetValue` and an expression statement in both
   modes. The general rule permits effects in the target or getter,
   including more than one possible completion.
+* [Setter calls](source-setter.md) resolve the first accessor after
+  evaluating the right-hand side. A successful call preserves its
+  resulting state and yields the assigned value. The three heap examples
+  agree with the Test262 model, including strict-mode errors. Successful
+  writes compose into arbitrarily long finite assignment chains.
 
 ## JavaScript programs and Test262
 
