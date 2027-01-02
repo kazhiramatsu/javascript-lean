@@ -46,6 +46,11 @@ import FlowEvalCellsFile
 import FlowEvalVisibilityFile
 import FlowEvalMetaFile
 import FlowEvalLexicalFile
+import FlowBlockBindingsFile
+import FlowBlockLeaveFile
+import FlowBlockMissingFile
+import FlowBlockRedeclareFile
+import FlowBlockSwitchResultFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

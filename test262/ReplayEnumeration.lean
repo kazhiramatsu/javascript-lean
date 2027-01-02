@@ -119,6 +119,7 @@ import FlowJumpSumFile
 import FlowJumpEvalFile
 import FlowJumpLetFile
 import FlowJumpBlockFile
+import FlowJumpGroupFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

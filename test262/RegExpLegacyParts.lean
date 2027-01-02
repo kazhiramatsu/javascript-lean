@@ -124,6 +124,10 @@ theorem evaluated : RegExpLegacyParts.check program = true := by
 theorem proved : ∀ strict, RegExpLegacyParts.Pass strict (script strict raw) :=
   fun strict => RegExpLegacyParts.pass_parts (strict := strict) bind comment spelling covered parsed evaluated
 
+theorem composed : ∀ strict, RegExpLegacyMatch.FrameFlow.PartsPass strict (script strict raw) :=
+  fun mode => RegExpLegacyMatch.FrameFlow.parts_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

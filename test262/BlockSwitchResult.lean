@@ -11,7 +11,8 @@ theorem comment : headerOK header = true := by kernel_rfl
 theorem lex : BlockRedeclare.lex body = .ok proposal.1 := by kernel_rfl
 theorem parse : BlockSwitchResult.parse proposal.1 = some proposal.2 := by kernel_rfl
 theorem diagnostic : ∀ strict, BlockSwitchResult.Pass strict (script strict raw) :=
-  BlockSwitchResult.pass_both bind comment lex parse
+  fun strict => BlockSwitchResultComposition.pass_iff.mp
+    (BlockSwitchResultComposition.pass_both bind comment lex parse strict)
 
 end Case0
 #print axioms Case0.diagnostic

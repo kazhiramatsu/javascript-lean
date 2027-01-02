@@ -61,6 +61,22 @@ test("length tracking replays do not load unrelated resize and callback proofs",
   assert.doesNotMatch(code, /^import (FlowIterator|FlowResize|Test262Iterator)/m);
 });
 
+test("resizable callbacks, edits, searches, saved views and copies use separate Lean imports", () => {
+  const clients = ["IteratorResize", "IteratorResizeSlice", "IteratorSearch",
+    "TypedRABWindow", "TypedRABFloat", "TypedRABLength", "IteratorLocate"];
+  assert.equal(new Set(clients.map(basisFor)).size, clients.length);
+  for (const template of clients) {
+    const name = basisFor(template);
+    const code = readFileSync(new URL("./" + name + ".lean", import.meta.url), "utf8");
+    if (code.includes("ReplayFragments in")) {
+      assert.match(code, /^import Test262ReplayFragments$/m);
+    }
+    if (template !== "IteratorResize") {
+      assert.doesNotMatch(code, /^import FlowIteratorResizeCallbackFile$/m);
+    }
+  }
+});
+
 test("each replay prelude has a single registry entry", () => {
   const code = readFileSync(new URL("./bases.mjs",import.meta.url),"utf8");
   const labels = [...code.matchAll(/^  (Replay\w+): \[/gm)].map(m => m[1]);

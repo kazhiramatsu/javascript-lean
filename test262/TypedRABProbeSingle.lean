@@ -15,6 +15,10 @@ theorem evaluated : TypedRABProbe.Single.verify proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, TypedRABProbe.Single.Pass strict (script strict raw) :=
   TypedRABProbe.Single.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ResizeProbe.Single.Pass strict (script strict raw) :=
+  fun mode => ResizeProbe.Single.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

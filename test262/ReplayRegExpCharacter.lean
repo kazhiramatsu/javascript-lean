@@ -19,6 +19,7 @@ import FlowClassRegExpEscapeLoopFile
 import FlowClassRegExpUnicodeErrorFile
 import FlowClassRegExpDotFile
 import FlowClassRegExpPointFile
+import FlowClassRegExpUnicodeScoped
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
