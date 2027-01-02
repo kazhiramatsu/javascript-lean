@@ -454,6 +454,16 @@ fn guarded_and_unguarded_external_call() -> Result<()> {
     let unsafe_array = propose(&build, from_examples("unsafe-batch")?, 128)?;
     let failed = verified(&build, &unsafe_array, Mode::Verify(None))?;
     assert_eq!(failed.code, 1);
+    let diagnostic = &failed.json["diagnostics"][0];
+    assert_eq!(diagnostic["callback"], "quotient");
+    assert_eq!(diagnostic["primary"]["line"], 4);
+    assert_eq!(diagnostic["primary"]["column"], 10);
+    assert_eq!(
+        diagnostic["primary"]["underline"],
+        format!("         {}", "~".repeat("xs.map(quotient)".len()))
+    );
+    assert_eq!(diagnostic["related"]["module"], "math.mjs");
+    assert_eq!(diagnostic["elementIndex"], 0);
     assert_eq!(failed.json["violation"]["index"], 0);
     assert_eq!(failed.json["violation"]["args"], json!([["0n"]]));
     assert_eq!(failed.json["violation"]["actual"], json!(["0n"]));

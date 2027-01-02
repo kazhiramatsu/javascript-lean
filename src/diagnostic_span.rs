@@ -201,6 +201,27 @@ pub(super) fn call(file: &str, text: &str, at: usize) -> Option<Span> {
     None
 }
 
+/// The checked map profile has a single receiver and callback, with
+/// offsets independently checked against the graph and imported binding.
+pub(super) fn mapping(file: &str, text: &str, receiver: usize, callback: usize) -> Option<Span> {
+    let dot = skip(text, word_end(text, receiver)?)?;
+    let method = skip(text, dot.checked_add(1)?)?;
+    if text.as_bytes().get(dot) != Some(&b'.')
+        || text.get(method..word_end(text, method)?)? != "map"
+    {
+        return None;
+    }
+    let left = skip(text, method + 3)?;
+    if text.as_bytes().get(left) != Some(&b'(') || skip(text, left + 1)? != callback {
+        return None;
+    }
+    let end = skip(text, word_end(text, callback)?)?;
+    if text.as_bytes().get(end) != Some(&b')') {
+        return None;
+    }
+    range(file, "source", text, receiver, end + 1)
+}
+
 pub(super) fn declaration(file: &str, src: &str, offset: usize, name: &str) -> Option<Span> {
     let mut at = offset;
     for _ in 0..3 {
@@ -230,6 +251,29 @@ struct Contract<'a> {
 }
 
 pub(super) fn contract(module: &str, spec: &str, name: &str, pre: bool) -> Option<Span> {
+    #[derive(Deserialize)]
+    struct Mapped<'a> {
+        schema: String,
+        function: String,
+        #[serde(borrow)]
+        pre: &'a RawValue,
+        #[serde(borrow)]
+        post: &'a RawValue,
+    }
+    if let Ok(m) = serde_json::from_str::<Mapped<'_>>(spec)
+        && m.schema == "js-lean.map-contract/1"
+        && m.function == name
+    {
+        let clause = if pre { m.pre } else { m.post };
+        let start = (clause.get().as_ptr() as usize).checked_sub(spec.as_ptr() as usize)?;
+        return range(
+            module,
+            "contract",
+            spec,
+            start,
+            start.checked_add(clause.get().len())?,
+        );
+    }
     let file: Contract<'_> = serde_json::from_str(spec).ok()?;
     let mut matches = file.functions.into_iter().filter(|f| f.name == name);
     let f = matches.next()?;

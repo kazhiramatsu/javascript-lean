@@ -226,6 +226,7 @@ fn package_and_emitted_artifact_are_checked_by_the_kernel() -> Result<()> {
     let issue = &cross.json["diagnostics"][0];
     assert_eq!(issue["target"], "internal/math.mjs::split");
     assert_eq!(issue["caller"], "src/share.mjs::perShare");
+    assert_eq!(issue["spelling"], "divide");
     assert_eq!(issue["primary"]["module"], "src/share.mjs");
     assert_eq!(issue["primary"]["sourceLine"], "  return divide(x);");
     assert_eq!(issue["primary"]["underline"], "         ~~~~~~~~~");

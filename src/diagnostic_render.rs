@@ -119,7 +119,8 @@ impl Options {
     }
 
     fn violation(&self, issue: &Value) -> (String, String, Vec<String>, String) {
-        let target = local(text(issue, "target"));
+        let id = text(issue, "target");
+        let target = issue["spelling"].as_str().unwrap_or_else(|| local(id));
         let actual = arguments(&issue["arguments"]);
         let condition = expression(&issue["condition"], 0);
         let callee = format!("{target}({actual})");
@@ -137,6 +138,18 @@ impl Options {
             trace.push(target);
             notes.push(format!("calls  {}", trace.join(" → ")));
         }
+        if local(id) != target
+            && let Some((file, name)) = id.split_once("::")
+        {
+            notes.push(format!("{target} refers to {name} in {file}"));
+        }
+        if let Some(i) = issue["elementIndex"]
+            .as_u64()
+            .and_then(|i| usize::try_from(i).ok())
+            && let Some(item) = issue["inputs"][0].get(i)
+        {
+            notes.push(format!("array element [{i}] is {}", expression(item, 0)));
+        }
         let title = format!("{callee} violates the argument contract");
         let label = if issue["caller"].is_null() {
             "The failing execution starts here".to_owned()
@@ -144,7 +157,13 @@ impl Options {
             format!("requires {condition}")
         };
         let help = if let Some(var) = nonzero(&issue["condition"]) {
-            format!("Handle the case where {var} === 0n before calling {target}.")
+            if issue["callback"].is_string() {
+                format!("Handle zero elements in the callback before calling {target}.")
+            } else if issue["directArgument"] == var {
+                format!("Handle the case where {var} === 0n before calling {target}.")
+            } else {
+                format!("Pass a nonzero BigInt for parameter {var} of {target}.")
+            }
         } else {
             format!("Check {condition} before calling {target}.")
         };
@@ -207,6 +226,22 @@ impl Options {
                 "A public function requires an extra input condition",
                 "Handle the restricted case at the public boundary and keep the stronger condition on an internal helper.",
             ),
+            "call-precondition" => (
+                "The verifier could not establish a required argument condition",
+                "Check which inputs reach the call. No counterexample was established.",
+            ),
+            "module-mismatch" => (
+                "The contract names a different module",
+                "Set module to the exact JavaScript file name, including the extension.",
+            ),
+            "duplicate-key" => (
+                "This JSON property is defined more than once",
+                "Keep a single definition for this property.",
+            ),
+            "duplicate-contract" => (
+                "This function has more than one contract",
+                "Keep a single entry for each function.",
+            ),
             "missing-contract" => (
                 "A function is missing its contract",
                 "Add an entry under functions using the emitted local name, including for private helpers.",
@@ -215,7 +250,15 @@ impl Options {
                 "The contract names an undeclared function",
                 "Check the local names after bundling and remove stale entries.",
             ),
-            "invalid-contract" | "argument-mismatch" | "unbound-argument" => (
+            "argument-mismatch" => (
+                "The contract parameters do not match the function declaration",
+                "Check the parameter names and number of arguments against the JavaScript signature.",
+            ),
+            "unbound-argument" => (
+                "The contract refers to an unknown parameter",
+                "Use the parameter name from args with a leading $ in the expression.",
+            ),
+            "invalid-contract" => (
                 "The contract could not be checked",
                 "Check parameter names, argument kinds and the types of expressions in pre and post.",
             ),
@@ -436,6 +479,7 @@ fn category(code: &str) -> &'static str {
         || matches!(
             code,
             "budget-exhausted"
+                | "call-precondition"
                 | "not-proved"
                 | "proof-limit"
                 | "program-mismatch"

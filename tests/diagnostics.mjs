@@ -2,7 +2,7 @@
 // succeeds. Only the second call violates the nonzero requirement.
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
-import {mkdtempSync, readFileSync, rmSync} from "node:fs";
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 
@@ -53,6 +53,29 @@ try {
   assert.ok(unknown.stderr.includes("budget-exhausted"));
   assert.ok(unknown.stderr.includes("No counterexample"));
   assert.ok(!unknown.stderr.includes("violates the argument contract"));
+
+  const wrong = join(temp, "wrong.contract.json");
+  writeFileSync(wrong, readFileSync(spec, "utf8").replace('"calls.mjs"', '"earlier.mjs"'));
+  const invalid = run(["artifact", "verify", source, wrong, "--json"], 2);
+  const moduleIssue = JSON.parse(invalid.stdout).diagnostics[0];
+  assert.equal(moduleIssue.code, "module-mismatch");
+  assert.equal(moduleIssue.primary.file, wrong);
+  assert.equal(range(wrong, moduleIssue.primary), '"earlier.mjs"');
+
+  const fixed = join(temp, "calls.mjs");
+  writeFileSync(fixed, readFileSync(source, "utf8").replace("+ divide(x)", "+ (x && divide(x))"));
+  const corrected = run(["artifact", "verify", fixed, spec, "--json"], 0);
+  assert.equal(JSON.parse(corrected.stdout).allProved, true);
+
+  const linked = "examples/esm/contracts/";
+  const mapped = run(["linked", "verify", linked+"unsafe-batch.mjs", linked+"unsafe-batch.spec.json",
+    linked+"math.mjs", linked+"math.spec.json", "--human"], 1);
+  console.log(mapped.stderr);
+  assert.ok(mapped.stderr.includes("quotients([0n])"));
+  assert.ok(mapped.stderr.includes("array element [0] is 0n"));
+  assert.ok(mapped.stderr.includes("unsafe-batch.mjs:4:10"));
+  assert.ok(mapped.stderr.includes("math.spec.json:9:14"));
+  assert.ok(mapped.stderr.includes("~".repeat("xs.map(quotient)".length)));
 
   const big = run(["verify", "examples/guarded.mjs", "--spec", "examples/guarded.spec.json", "--human"], 1);
   console.log(big.stderr);
