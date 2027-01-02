@@ -134,7 +134,8 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
 * [Comparing functions with a writable parameter](source-mutable.md)
   decides return equivalence for arbitrary sequences of Boolean writes
   and reset loops. Unequal programs have a separating call with an
-  execution proof in both semantics.
+  execution proof in both semantics. The same classification infers a
+  live contract and proves the file verifier's module result.
 * [A guard read from an argument](source-for-input.md) selects between
   immediate completion and an infinite trace. The parsed call and the
   typed loop agree on both outcomes and at every completed turn.

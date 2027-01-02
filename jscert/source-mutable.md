@@ -54,6 +54,35 @@ equivalences, two separating calls and a rejected comparison. The checker
 reduces the parser and a finite classification. The proof connecting that
 classification to arbitrary executions is by induction.
 
+## Inferring and checking contracts
+
+[Param.infer](JSourceMutableSynthesis.lean) maps accepted source to a Flow
+module and one contract. The precondition admits every argument list.
+The postcondition specifies the exact return value and preserves the
+heap. `Param.inferred` turns that computation into the same
+[`ModuleResult`](../lean/FlowResult.lean) statement used by the file verifier.
+This API is available inside the Lean replay environment.
+
+```lean
+import JSourceMutableSynthesis
+open JsProof.Flow JsProof.JSCert.Source
+
+example : ModuleResult Param.example (Param.program [.reset true])
+    [Param.contract .clear] :=
+  (Param.contract_iff Param.parsed _).mpr rfl
+```
+
+For a handwritten contract, [Param.module_iff](JSourceMutableModule.lean)
+characterizes this statement for any list of contracts. In addition to
+binding the source, it requires a single correctly named contract with a
+witness satisfying the precondition on an admissible heap. For every
+heap, receiver and argument list satisfying the precondition, the
+postcondition must hold at the computed result with the same heap.
+The proof includes a guarded body execution. Conversely, the result
+of an actual call forces that same postcondition.
+`Param.incorrect_post` refutes the unconditional constant-false
+specification on the first example.
+
 ## What the kernel checks
 
 1. [Decode and re-encode](JSourceMutableRead.lean) every accepted statement

@@ -15,6 +15,7 @@ For a review of the translation and the open obligations, see
 | Prove an outcome is forced | [JPreservationForUse](JPreservationForUse.lean) | A loop example with existence and an iff for every candidate conclusion, in both modes |
 | Inspect every helper used by a derivation | [JSitePlainTree](JSitePlainTree.lean) | A traversal proof conditional on the input and parse table, including the local domain evidence |
 | Relate a repaired derivation to the imported rules | [JExecutionErase](JExecutionErase.lean) and [JRestore](JRestore.lean) | Forward and reverse transports with explicit premises for rule changes and representation choices |
+| Compare two functions or infer a contract | [Writable parameter proof](source-mutable.md) | Complete return equivalence and Flow module results for sequences of Boolean writes and reset loops |
 | Compare a source file with its registered Test262 judgment | [JModelFiles](JModelFiles.lean) and [model registry](models.csv) | Profile-specific agreements on the stated inputs, observations and final state |
 
 For example, import `JSequence` and open `JsProof.JSCert.Typed.Execution`.

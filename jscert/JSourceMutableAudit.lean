@@ -1,4 +1,4 @@
-import JSourceMutableExamples
+import JSourceMutableSynthesis
 
 #print axioms JsProof.JSCert.Source.Param.Slot.read
 #print axioms JsProof.JSCert.Source.Param.Slot.write
@@ -26,6 +26,7 @@ import JSourceMutableExamples
 #print axioms JsProof.JSCert.Source.Param.off
 #print axioms JsProof.JSCert.Source.Param.one
 #print axioms JsProof.JSCert.Source.Param.exec_one
+#print axioms JsProof.JSCert.Source.Param.exec_guarded
 #print axioms JsProof.JSCert.Source.Param.exec_all
 #print axioms JsProof.JSCert.Source.Param.calling
 #print axioms JsProof.JSCert.Source.Param.call_iff
@@ -61,3 +62,15 @@ import JSourceMutableExamples
 #print axioms JsProof.JSCert.Source.Param.vs_constant
 #print axioms JsProof.JSCert.Source.Param.vs_identity
 #print axioms JsProof.JSCert.Source.Param.no_guess
+#print axioms JsProof.JSCert.Source.Param.invoke_body
+#print axioms JsProof.JSCert.Source.Param.body_contract
+#print axioms JsProof.JSCert.Source.Param.satisfies_iff
+#print axioms JsProof.JSCert.Source.Param.verified
+#print axioms JsProof.JSCert.Source.Param.invocation
+#print axioms JsProof.JSCert.Source.Param.required
+#print axioms JsProof.JSCert.Source.Param.module_iff
+#print axioms JsProof.JSCert.Source.Param.live
+#print axioms JsProof.JSCert.Source.Param.contract_iff
+#print axioms JsProof.JSCert.Source.Param.inferred
+#print axioms JsProof.JSCert.Source.Param.exact_post
+#print axioms JsProof.JSCert.Source.Param.incorrect_post
