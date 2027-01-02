@@ -10,7 +10,7 @@ set_option exponentiation.threshold 4096
 
 namespace JsProof.Test262.SineAccuracy
 open SineClosure (Approx Sample Computes delta calculate difference)
-open Compound.ArithmeticNumber (product quotient)
+open Compound.BinaryArithmetic (product quotient)
 open GeneratorMeta (unpack repack)
 open Values (Number Text)
 open GeneratorMeta (key hidden)
