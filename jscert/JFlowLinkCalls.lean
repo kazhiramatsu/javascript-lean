@@ -1,4 +1,4 @@
-import JFlowControl
+import JFlowExpressionStmt
 
 /-!
 Compile expressions using only already proved destinations. A lookup
@@ -130,45 +130,94 @@ def readers (table : Table m) (context : Flow.Decl) : Nat → Reader m context �
 def expression (table : Table m) (context : Flow.Decl) (depth : Nat) : Reader m context :=
   (readers table context depth).1
 
+def strict : Binary → Bool
+  | .andOp | .orOp | .coalesce => false
+  | _ => true
+
+theorem strict_eager {op : Binary} (hit : strict op = true) (v : Val) :
+    shortCircuit op v = none := by
+  cases op <;> first | rfl | cases hit
+
+def logical {rights : Bindings.Rights} {ss : List Stmt}
+    (tail : Blocks.Program m keys ss rights) (bound : name ∈ keys)
+    {rhs : Flow.Expr} (x : Calculation m keys rhs) :
+    (op : Binary) → Option (Blocks.Program m keys (.expr (.modify op (.ident name) rhs) :: ss) rights)
+  | .andOp => some (LogicalWrites.choose (op := .andOp) (value := fun v => Flow.truth (big v)) bound (fun _ => rfl) x tail)
+  | .orOp => some (LogicalWrites.choose (op := .orOp) (value := fun v => !Flow.truth (big v)) bound (fun _ => rfl) x tail)
+  | .coalesce => some (LogicalWrites.choose (op := .coalesce) (value := fun _ => false) bound (fun _ => rfl) x tail)
+  | _ => none
+
+def modify (depth : Nat) (table : Table m) (context : Flow.Decl)
+    {rights : Bindings.Rights} {ss : List Stmt} (tail : Blocks.Program m context.params ss rights)
+    (bound : name ∈ context.params) (rhs : Flow.Expr) (op : Binary) :
+    Option (Blocks.Program m context.params (.expr (.modify op (.ident name) rhs) :: ss) rights) :=
+  if eager : strict op then do
+    let expr ← expression table context depth (.binary op (.ident name) rhs)
+    return Modify.eager bound (strict_eager eager) expr tail
+  else do
+    let x ← expression table context depth rhs
+    logical tail bound x op
+
+def effect (depth : Nat) (table : Table m) (context : Flow.Decl)
+    {rights : Bindings.Rights} {ss : List Stmt} (tail : Blocks.Program m context.params ss rights) :
+    (e : Flow.Expr) → Option (Blocks.Program m context.params (.expr e :: ss) rights)
+  | .assign (.ident key) rhs => do
+    if bound : context.params.any (fun x => x == key) then
+      return Writes.assign (Arguments.present bound) (← expression table context depth rhs) tail
+    else none
+  | .modify op (.ident key) rhs => do
+    if bound : context.params.any (fun x => x == key) then
+      modify depth table context tail (Arguments.present bound) rhs op
+    else none
+  | .update inc post (.ident key) => do
+    if bound : context.params.any (fun x => x == key) then
+      let binary ← expression table context depth (.binary (Updates.op inc) (.ident key) (.lit (big 1)))
+      return Updates.step (post := post) (Arguments.present bound) binary tail
+    else none
+  | e => do return ExpressionStmt.discard (← (readers table context depth).2 e) tail
+
 mutual
   /-- The suffix is compiled once and shared by both arms. A returning
   arm does not need a continuation. A fallthrough arm must supply one. -/
-  def sequence (depth : Nat) (table : Table m) (context : Flow.Decl) :
-      Nat → (ss : List Flow.Stmt) → Option (Blocks.Program m context.params ss)
+  def sequence (depth : Nat) (table : Table m) (context : Flow.Decl) (rights : Bindings.Rights) :
+      Nat → (ss : List Flow.Stmt) → Option (Blocks.Program m context.params ss rights)
     | 0, _ => none
     | _+1, [.ret e] => do return Blocks.returned (← expression table context depth e)
     | n+1, .declare w name rhs :: rest => do
       let init ← expression table context depth rhs
       let next := {context with params := name :: context.params}
-      let more ← sequence depth table next n rest
+      let more ← sequence depth table next (Bindings.shadow rights name w) n rest
       return Blocks.declare w name init more
-    | n+1, .skip :: rest => do return Control.skip (← sequence depth table context n rest)
-    | n+1, [.block ss] => do return Control.block (← sequence depth table context n ss) []
+    | n+1, .expr e :: rest => do
+      effect depth table context (← sequence depth table context rights n rest) e
+    | n+1, .skip :: rest => do return Control.skip (← sequence depth table context rights n rest)
+    | n+1, [.block ss] => do return Control.block (← sequence depth table context rights n ss) []
     | n+1, .branch e a b :: rest => do
       let test ← (readers table context depth).2 e
-      let next := sequence depth table context n rest
-      let yes ← arm depth table context n rest next a
-      let no ← arm depth table context n rest next b
+      let next := sequence depth table context rights n rest
+      let yes ← arm depth table context rights n rest next a
+      let no ← arm depth table context rights n rest next b
       return Control.branch test yes no
     | _, _ => none
 
-  def arm (depth : Nat) (table : Table m) (context : Flow.Decl) :
-      Nat → (rest : List Flow.Stmt) → Option (Blocks.Program m context.params rest) →
-        (stmt : Flow.Stmt) → Option (Blocks.Program m context.params (stmt :: rest))
+  def arm (depth : Nat) (table : Table m) (context : Flow.Decl) (rights : Bindings.Rights) :
+      Nat → (rest : List Flow.Stmt) → Option (Blocks.Program m context.params rest rights) →
+        (stmt : Flow.Stmt) → Option (Blocks.Program m context.params (stmt :: rest) rights)
     | 0, _, _, _ => none
+    | _+1, _, next, .expr e => do effect depth table context (← next) e
     | _+1, _, next, .skip => do return Control.skip (← next)
     | _+1, rest, _, .ret e => do return Blocks.returned (← expression table context depth e) rest
-    | n+1, rest, _, .block ss => do return Control.block (← sequence depth table context n ss) rest
+    | n+1, rest, _, .block ss => do return Control.block (← sequence depth table context rights n ss) rest
     | n+1, rest, next, .branch e a b => do
       let test ← (readers table context depth).2 e
-      let yes ← arm depth table context n rest next a
-      let no ← arm depth table context n rest next b
+      let yes ← arm depth table context rights n rest next a
+      let no ← arm depth table context rights n rest next b
       return Control.branch test yes no
     | _, _, _, _ => none
 end
 
 def statements (depth : Nat) (table : Table m) (context : Flow.Decl) :=
-  sequence depth table context depth
+  sequence depth table context Bindings.writable depth
 
 def procedure (depth : Nat) (table : Table m) (fn : Flow.Decl) : Option (Procedure m fn) :=
   if distinct : fn.params.Nodup then do

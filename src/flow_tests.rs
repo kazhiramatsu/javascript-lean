@@ -282,6 +282,10 @@ fn inference_binds_the_full_source_and_model() -> Result<()> {
         .remove("expression");
     invalid["functions"][0]["body"] = json!("return (x ? 1n : 2n);");
     inference_receipt(&format!("{audit}inferred {invalid}"), "source")?;
+    invalid["functions"][0]["body"] = json!("x ??= (y ? 1n : 2n); return x;");
+    inference_receipt(&format!("{audit}inferred {invalid}"), "source")?;
+    invalid["functions"][0]["body"] = json!("x ??= ?; return x;");
+    assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
     invalid["functions"][0]["body"] = json!("<unsupported>");
     assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
     invalid["functions"][0]["body"] = json!("return x;");
@@ -387,6 +391,41 @@ fn check_inference(build: &mut Build) -> Result<()> {
         "const y = twice(x); let z = (y + 3n); return twice(z);"
     );
 
+    let mut writes = request(
+        "check",
+        args(&[
+            "examples/flow/guarded-writes.mjs",
+            "--trusted-proof",
+            "examples/flow/GuardedWrites.lean",
+        ]),
+    )?;
+    let report = infer(build, &writes.input, Instant::now())?;
+    let functions = &report.json["inference"]["functions"];
+    assert_eq!(functions[0]["body"], "x ||= 1n; return divide(x);");
+    assert_eq!(
+        functions[1]["body"],
+        "const y = 0n; y &&= divide(0n); y ??= divide(0n); return x;"
+    );
+    assert_eq!(one(build, &writes)?["goal"], GOAL);
+    writes.input.source = writes.input.source.replace("x ||= 1n", "x &&= 1n");
+    assert!(infer(build, &writes.input, Instant::now()).is_ok());
+    assert!(one(build, &writes).is_err());
+
+    for (file, first) in [
+        (
+            "examples/flow/writes.mjs",
+            "let y = x; y = twice(y); if ((x < 0n)) y = (-y); return y;",
+        ),
+        (
+            "examples/flow/updates.mjs",
+            "let y = x; y += 3n; y++; --y; return y;",
+        ),
+    ] {
+        let (_, input) = infer_request(args(&[file]))?;
+        let report = infer(build, &input, Instant::now())?;
+        assert_eq!(report.json["inference"]["functions"][0]["body"], first);
+    }
+
     for source in [
         "function f(x) { return x + 1; }",
         "function f(x) { return h(x); }",
@@ -398,7 +437,10 @@ fn check_inference(build: &mut Build) -> Result<()> {
         "function f(x) { return x; } function g() { return f(); }",
         "function f(x) { return x ** x; }",
         "function f(x) { return x << 4097n; }",
-        "function f(x) { return x; } function unused(x) { x = 0n; return x; }",
+        "function f(x) { return x; } function unused(x) { y = 0n; return x; }",
+        "function f(x) { x += unknown(x); return x; }",
+        "function f(x) { ++y; return x; }",
+        "function f(x) { x *= 1; return x; }",
     ] {
         req.input.source = source.into();
         assert!(infer(build, &req.input, Instant::now()).is_err());

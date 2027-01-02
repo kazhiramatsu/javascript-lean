@@ -124,7 +124,7 @@ theorem Procedure.enter (p : Procedure m fn)
     ∃ t, Runs (guarded m cs) (body m fn.body) s (Exponent.result (p.code.compute input)) t ∧
       t.heap = h :=
   p.code.body (s := Certificate.entry fn h r (Arguments.pack fn.params input ++ extra))
-    legal (entered m fn h r input extra)
+    legal (Bindings.initial m fn h r input extra)
 
 theorem Procedure.required (p : Procedure m fn)
     {h : Heap} {r : Val} {input : InputsByName} {extra : List Val} {out : Reply} {last : World}
@@ -132,7 +132,7 @@ theorem Procedure.required (p : Procedure m fn)
       (Certificate.entry fn h r (Arguments.pack fn.params input ++ extra)) out last) :
     p.code.needs cs h input :=
   p.code.required_body (s := Certificate.entry fn h r (Arguments.pack fn.params input ++ extra))
-    (entered m fn h r input extra) ran
+    (Bindings.initial m fn h r input extra) ran
 
 theorem Procedure.runs (p : Procedure m fn) (permit : Permitted m cs)
     (h : Heap) (r : Val) (input : InputsByName) (extra : List Val) :

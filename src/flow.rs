@@ -589,12 +589,19 @@ const INTEGER_MODEL: &[Module] = inference_modules! {
         JFlowApplication,
         JFlowFrames,
         JFlowLocals,
+        JFlowDirect,
+        JFlowBindings,
         JFlowBlocks,
         JFlowCallArguments,
         JFlowCallLift,
         JFlowCondition,
         JFlowBranches,
         JFlowControl,
+        JFlowWrites,
+        JFlowModify,
+        JFlowUpdates,
+        JFlowLogicalWrites,
+        JFlowExpressionStmt,
         JFlowLinkCalls,
         JFlowAssembly,
         JFlowObligations,
@@ -1015,7 +1022,8 @@ impl InferredFunction {
         };
         !text.trim().is_empty()
             && !text.contains("<unsupported>")
-            && text.matches('?').count() == text.matches(" ? ").count()
+            && text.matches('?').count()
+                == text.matches(" ? ").count() + 2 * text.matches(" ??= ").count()
             && text.matches(" ? ").count() == text.matches(" : ").count()
     }
 }

@@ -40,7 +40,7 @@ private def operator : Binary → String
   | .ge => ">="
   | .andOp => "&&"
   | .orOp => "||"
-  | _ => "<unsupported>"
+  | .coalesce => "??"
 
 private def display : Nat → JsProof.Flow.Expr → String
   | _+1, .lit (.primitive (.big z)) => toString z ++ "n"
@@ -56,6 +56,11 @@ private def display : Nat → JsProof.Flow.Expr → String
     "(" ++ sign ++ display n a ++ ")"
   | n+1, .binary op a b =>
     "(" ++ display n a ++ " " ++ operator op ++ " " ++ display n b ++ ")"
+  | n+1, .assign (.ident name) rhs => name ++ " = " ++ display n rhs
+  | n+1, .modify op (.ident name) rhs => name ++ " " ++ operator op ++ "= " ++ display n rhs
+  | _+1, .update inc post (.ident name) =>
+    let sign := if inc then "++" else "--"
+    if post then name ++ sign else sign ++ name
   | n+1, .choose c a b =>
     "(" ++ display n c ++ " ? " ++ display n a ++ " : " ++ display n b ++ ")"
   | n+1, .comma a b => "(" ++ display n a ++ ", " ++ display n b ++ ")"
@@ -67,6 +72,7 @@ private def statement : Nat → JsProof.Flow.Stmt → String
   | _+1, .ret e => "return " ++ display depth e ++ ";"
   | _+1, .declare writable name value =>
     (if writable then "let " else "const ") ++ name ++ " = " ++ display depth value ++ ";"
+  | _+1, .expr e => display depth e ++ ";"
   | _+1, .skip => ";"
   | n+1, .block ss => "{ " ++ String.intercalate " " (ss.map (statement n)) ++ " }"
   | n+1, .branch c yes no =>

@@ -16,10 +16,13 @@ UNITS = ("JFlowOrdinary", "JFlowFinally", "JFlowSource", "JFlowSymbols",
          "JFlowReadFormula", "JFlowCertificate", "JFlowPrograms",
          "JFlowIntegers", "JFlowArguments", "JFlowAnalyze", "JFlowGenerated",
          "JFlowRequire", "JFlowClaims",
-         "JFlowApplication", "JFlowFrames", "JFlowLocals", "JFlowBlocks",
+         "JFlowApplication", "JFlowFrames", "JFlowLocals", "JFlowDirect",
+         "JFlowBindings", "JFlowBlocks",
          "JFlowCallArguments", "JFlowCallLift", "JFlowCondition", "JFlowBranches", "JFlowControl",
+         "JFlowWrites", "JFlowModify", "JFlowUpdates", "JFlowLogicalWrites", "JFlowExpressionStmt",
          "JFlowLinkCalls", "JFlowAssembly", "JFlowLinkedExamples",
-         "JFlowObligations", "JFlowReached", "JFlowScoped", "JFlowGuardedLocals")
+         "JFlowObligations", "JFlowReached", "JFlowScoped", "JFlowGuardedLocals",
+         "JFlowWriteExamples", "JFlowUpdateExamples", "JFlowGuardedWrites")
 AUDIT = "JFlowAudit"
 
 

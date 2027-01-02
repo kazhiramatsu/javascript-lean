@@ -20,6 +20,8 @@ Lean code. The report lists every declaration, including the local helper.
 ./js-proof flow infer examples/flow/arithmetic.mjs --json
 ./js-proof flow infer examples/flow/helpers.mjs --json
 ./js-proof flow infer examples/flow/guarded-locals.mjs --json
+./js-proof flow infer examples/flow/writes.mjs --json
+./js-proof flow infer examples/flow/updates.mjs --json
 ```
 
 The goal `InferredFlow.module_result` binds the whole source to an inferred
@@ -72,6 +74,17 @@ an earlier argument throws.
   --trusted-proof examples/flow/GuardedLocals.lean
 ```
 
+[GuardedWrites](GuardedWrites.lean) proves that `x ||= 1n` makes the
+argument to `divide(x)` nonzero for every BigInt. In the same
+[module](guarded-writes.mjs), `const y = 0n` makes both `y &&= divide(0n)`
+and `y ??= divide(0n)` skip the call and the write. Change the first
+`||=` to `&&=` and the call with zero violates the contract.
+
+```sh
+./js-proof flow check --integers examples/flow/guarded-writes.mjs \
+  --trusted-proof examples/flow/GuardedWrites.lean
+```
+
 Use `FlowLinkedInput.verified` with `Obligations.All` to prove a
 `Verified` goal from the entry conditions of reached calls and equations
 for results. [The equivalence theorem](../../jscert/JFlowObligations.lean)
@@ -92,6 +105,14 @@ All paths must return a BigInt or throw. Inference handles initialized
 `!`, `&&` and `||`. Supported expressions include parameter and local
 references, BigInt literals, unary `+`, `-` and `~`, binary arithmetic,
 bitwise operations, short-circuiting, comma and conditional expressions.
+An expression statement can assign a parameter or a visible local with
+`=`, arithmetic or bitwise compound operators, `&&=`, `||=`, `??=`,
+or a prefix or postfix update. A failed right operand takes precedence
+over a write to a constant. In [writes.mjs](writes.mjs) the assignment
+`y = 12n / x` to `const y` throws a `RangeError` at zero and a `TypeError`
+otherwise. The [proof](../../jscert/JFlowWriteExamples.lean) also covers
+a mutable binding shadowing an outer constant. [updates.mjs](updates.mjs)
+shows a discarded expression whose exception still reaches the caller.
 A binding read before initialization requires a separate proof.
 Inference also supports direct calls to
 functions in the same module. The call graph must be acyclic. Each call
@@ -99,7 +120,7 @@ must provide at least the declared arguments and resolve to an unshadowed
 function name. Signed shifts require a literal count
 with magnitude at most 4,096. Exponentiation requires a statically negative
 exponent. A positive exponent, a dynamic shift count, a Number literal,
-a free variable, an unresolved call or an update prevents inference.
+a free variable, an unresolved call or a nested assignment prevents inference.
 A translation budget of 256 limits expression depth and statement traversal. These limits do not
 constrain input values or count execution steps. Use the ordinary Flow
 rules for functions with effects or other input domains.

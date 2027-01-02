@@ -337,6 +337,18 @@ again in the final expression. [GuardedLocals](JFlowGuardedLocals.lean)
 discharges the precondition of a private division after an early return
 and proves an independent absolute-value specification.
 
+[Direct](JFlowDirect.lean) and [Bindings](JFlowBindings.lean) establish
+lookup and mutation of the nearest visible direct binding, including
+shadowed names. [Writes](JFlowWrites.lean) sequences the RHS, a possible
+write failure and the continuation. [Modify](JFlowModify.lean) reads
+the old value before the RHS. [Updates](JFlowUpdates.lean) distinguishes
+prefix and postfix results before discarding them. [LogicalWrites](JFlowLogicalWrites.lean)
+checks which calls and writes are skipped. [ExpressionStmt](JFlowExpressionStmt.lean)
+preserves abrupt exits even when a statement discards its result.
+[WriteExamples](JFlowWriteExamples.lean), [UpdateExamples](JFlowUpdateExamples.lean)
+and [GuardedWrites](JFlowGuardedWrites.lean) give source-level statements for
+mutable locals, an early division error and a guarded private helper.
+
 [FlowAdequacy](../lean/FlowAdequacy.lean) proves that `ModuleResult` is
 equivalent to source binding and `Verified` for any Flow program. The
 reverse implication recovers guarded executions using the permissions

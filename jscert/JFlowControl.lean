@@ -12,6 +12,7 @@ namespace JsProof.JSCert.FlowBridge.Control
 open JsProof.Flow JsProof.Test262 Comma Exponent ArithmeticTree Environment ReadFormula
 
 open Frames Integers Condition Branches Blocks
+variable {rights : Bindings.Rights}
 variable {m : Module} {keys : List String} {a b : Stmt} {ss tail : List Stmt}
   {e : Flow.Expr} {s t u : World} {sys : Machine} {f : InputsByName}
 
@@ -28,7 +29,7 @@ theorem layered {A B C : Type} {first : Action A} {middle : A → Action B}
   intro v
   exact and_congr_left fun _ => Application.next_iff prefixRun
 
-def skip (p : Blocks.Program m keys ss) : Blocks.Program m keys (.skip :: ss) where
+def skip (p : Blocks.Program m keys ss rights) : Blocks.Program m keys (.skip :: ss) rights where
   compute := p.compute
   needs := p.needs
   covered := p.covered
@@ -44,18 +45,15 @@ def skip (p : Blocks.Program m keys ss) : Blocks.Program m keys (.skip :: ss) wh
     have idle : Runs (guarded m cs) (exec m .skip) s (.ok ()) s := by rw [exec]; exact .done
     exact p.required frame ((Application.next_iff idle).mp run)
 
-theorem push (frame : Local m s keys f) : Local m {s with frames := [] :: s.frames} keys f :=
-  ⟨⟨_,_,rfl⟩,frame.read,frame.parent⟩
-
-def block (code : Blocks.Program m keys ss) (tail : List Stmt) :
-    Blocks.Program m keys (.block ss :: tail) where
+def block (code : Blocks.Program m keys ss rights) (tail : List Stmt) :
+    Blocks.Program m keys (.block ss :: tail) rights where
   compute := code.compute
   needs := code.needs
   covered := code.covered
   runs := by
     intro cs s input gate frame
     obtain ⟨t,inside,same,depth⟩ := code.runs (s := {s with frames := [] :: s.frames})
-      gate (push frame)
+      gate (Bindings.nested frame)
     cases eq : t.frames with
     | nil =>
       rw [eq] at depth
@@ -78,11 +76,11 @@ def block (code : Blocks.Program m keys ss) (tail : List Stmt) :
     have wpScope : wp (guarded m cs) (Act.scope [] (execList m ss)) (fun _ _ => True) s :=
       ⟨v,u,first,trivial⟩
     obtain ⟨_,_,ran,_⟩ := wp.scope.mp wpScope
-    exact code.required (s := {s with frames := [] :: s.frames}) (push frame) ran
+    exact code.required (s := {s with frames := [] :: s.frames}) (Bindings.nested frame) ran
 
-def branch (test : Test m keys e) (yes : Blocks.Program m keys (a::tail))
-    (no : Blocks.Program m keys (b::tail)) :
-    Blocks.Program m keys (.branch e a b :: tail) where
+def branch (test : Test m keys e) (yes : Blocks.Program m keys (a::tail) rights)
+    (no : Blocks.Program m keys (b::tail) rights) :
+    Blocks.Program m keys (.branch e a b :: tail) rights where
   compute f := pick (test.compute f) (yes.compute f) (no.compute f)
   needs cs h f := test.needs cs h f ∧ after (test.compute f)
     (fun v => if Flow.truth v then yes.needs cs h f else no.needs cs h f)
@@ -95,7 +93,7 @@ def branch (test : Test m keys e) (yes : Blocks.Program m keys (a::tail))
     · exact no.covered gate _ _
   runs := by
     intro cs s f gate frame
-    have head := test.runs gate.1 frame
+    have head := test.runs gate.1 frame.base
     cases hit : test.compute f with
     | error err =>
       rw [hit] at head
@@ -121,10 +119,10 @@ def branch (test : Test m keys e) (yes : Blocks.Program m keys (a::tail))
     rw [execList,exec] at run
     obtain ⟨_,_,select⟩ := Application.prefix_run run
     obtain ⟨_,_,prefixRun⟩ := Application.prefix_run select
-    have legal := test.required frame prefixRun
+    have legal := test.required frame.base prefixRun
     refine ⟨legal,after_iff.mpr ?_⟩
     intro v hit
-    have head := test.runs legal frame
+    have head := test.runs legal frame.base
     rw [hit] at head
     rw [layered head] at run
     cases eq : Flow.truth v <;> rw [eq] at run
