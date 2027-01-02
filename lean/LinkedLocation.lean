@@ -10,72 +10,18 @@ open Lean (Json toJson)
 
 namespace Location
 
-structure Site where
-  caller : String
-  offset : Nat
-  ancestors : List String
-
-private structure Mark where
-  target : String
-  offset : Nat
-  depth : Nat
-
-private structure Tracker where
-  -- Both lists have the innermost frame first. Depth is the number of
-  -- continuations below the call, excluding its own argument frame.
-  active : List (String × Nat)
-  pending : List Mark
-
-private def prepare (m : Tracker) : State → Tracker
-  | .eval _ (.call name i _) k _ => {m with pending := ⟨name,i,k.length⟩ :: m.pending}
-  | .eval .. => m
-  | .resume out k _ =>
-    -- Several tail callers can finish at this same continuation depth.
-    let active := m.active.dropWhile (·.2 == k.length)
-    match out, k with
-    | .rangeError, .arg .. :: _ => ⟨active,m.pending.tail⟩
-    | _, _ => {m with active}
-
-/-- Obtain actual arguments from the next history. An argument expression
-    may have called other functions or aborted before reaching this point. -/
-def entry : State → State → Option (Invocation × Nat)
-  | .eval _ (.call _ _ []) k _, t
-  | .resume (.ret _) (.arg _ _ [] _ :: k) _, t =>
-    t.history.head?.map (fun c => (c,k.length))
-  | _, _ => none
-
 theorem history {p s t} (step : Step p s t) :
     t.history = match entry s t with
       | some (c,_) => c :: s.history
       | none => s.history := by
   cases step <;> rfl
 
-private def scan (p : Program) (v : Violation) : Nat → State → Tracker → Option Site
-  | 0, _, _ => none
-  | n+1, s, m =>
-    match tick p s with
-    | none => none
-    | some t =>
-      let ready := prepare m s
-      match entry s t with
-      | none => scan p v n t ready
-      | some (call,depth) =>
-        match ready.pending with
-        | [] => none
-        | mark :: rest =>
-          if ¬ (mark.depth = depth ∧ mark.target = call.name) then none
-          else if call.name = v.target ∧ call.args = v.actual then
-            match ready.active with
-            | [] => none
-            | (caller,_) :: outer => some ⟨caller,mark.offset,(outer.map Prod.fst).reverse⟩
-          else scan p v n t ⟨(call.name,depth) :: ready.active,rest⟩
-
 def locate (p : Program) (v : Violation) : Option Site := do
   let f ← lookup p v.caller
   let target ← lookup p v.target
   if (v.args.map Value.kind == f.domain) = true ∧ condition f v.args = some true ∧
       (v.actual.map Value.kind == target.domain) = true ∧ condition target v.actual = some false then
-    scan p v v.bound (start f v.args) ⟨[(f.name,0)],[]⟩
+    scan p v.target v.actual v.bound (start f v.args) ⟨[(f.name,0)],[]⟩
   else none
 
 /-- The machine reached the source call at this position before or on
@@ -130,7 +76,7 @@ private theorem prepared {m : Tracker} (path : Path p root s) (ok : Saved p root
 
 private theorem first {n : Nat} {m : Tracker} (path : Path p root s)
     (ok : Saved p root s m.pending) (fresh : occurs v s.history = false)
-    (found : scan p v n s m = some site) : First p v root site := by
+    (found : scan p v.target v.actual n s m = some site) : First p v root site := by
   induction n generalizing s m with
   | zero => cases found
   | succ n ih =>
@@ -207,10 +153,6 @@ theorem observed (found : locate p v = some site) :
         exact ⟨f,target,rfl,rfl,⟨kinds inputs,admitted⟩,kinds actual,rejected,
           first (m := ⟨[(f.name,0)],[]⟩) .refl (fun _ h => nomatch h) rfl found⟩
       · contradiction
-
-def Site.json (place : Site) (target : String) : Json := Json.mkObj [
-  ("caller",.str place.caller), ("target",.str target), ("offset",toJson place.offset),
-  ("stack",toJson (place.ancestors ++ [place.caller]))]
 
 end Location
 

@@ -5,6 +5,73 @@ import Protocol
 open JsProof
 open Lean (Json toJson)
 
+/- Shared with the linked reader. Only entering a function records an
+   invocation. The tracker retains the location across argument evaluation
+   without adding a source position to the machine or to any ticket. -/
+namespace JsProof.Linked.Location
+
+set_option backward.match.sparseCases false
+
+structure Site where
+  caller : String
+  offset : Nat
+  ancestors : List String
+
+structure Mark where
+  target : String
+  offset : Nat
+  depth : Nat
+
+structure Tracker where
+  -- Both lists have the innermost frame first. Depth is the number of
+  -- continuations below the call, excluding its own argument frame.
+  active : List (String × Nat)
+  pending : List Mark
+
+def prepare (m : Tracker) : State → Tracker
+  | .eval _ (.call name i _) k _ => {m with pending := ⟨name,i,k.length⟩ :: m.pending}
+  | .eval .. => m
+  | .resume out k _ =>
+    -- Several tail callers can finish at this same continuation depth.
+    let active := m.active.dropWhile (·.2 == k.length)
+    match out, k with
+    | .rangeError, .arg .. :: _ => ⟨active,m.pending.tail⟩
+    | _, _ => {m with active}
+
+/-- Obtain actual arguments from the next history. An argument expression
+    may have called other functions or aborted before reaching this point. -/
+def entry : State → State → Option (Invocation × Nat)
+  | .eval _ (.call _ _ []) k _, t
+  | .resume (.ret _) (.arg _ _ [] _ :: k) _, t =>
+    t.history.head?.map (fun c => (c,k.length))
+  | _, _ => none
+
+def scan (p : Program) (target : String) (actual : Args) : Nat → State → Tracker → Option Site
+  | 0, _, _ => none
+  | n+1, s, m =>
+    match tick p s with
+    | none => none
+    | some t =>
+      let ready := prepare m s
+      match entry s t with
+      | none => scan p target actual n t ready
+      | some (call,depth) =>
+        match ready.pending with
+        | [] => none
+        | mark :: rest =>
+          if ¬ (mark.depth = depth ∧ mark.target = call.name) then none
+          else if call.name = target ∧ call.args = actual then
+            match ready.active with
+            | [] => none
+            | (caller,_) :: outer => some ⟨caller,mark.offset,(outer.map Prod.fst).reverse⟩
+          else scan p target actual n t ⟨(call.name,depth) :: ready.active,rest⟩
+
+def Site.json (place : Site) (target : String) : Json := Json.mkObj [
+  ("caller",.str place.caller), ("target",.str target), ("offset",toJson place.offset),
+  ("stack",toJson (place.ancestors ++ [place.caller]))]
+
+end JsProof.Linked.Location
+
 namespace Search
 
 def constants : Formula → List Int
@@ -57,29 +124,51 @@ private def callOK (p : Program) (c : Invocation) : Bool :=
   | none => false
   | some f => c.args.map Value.kind == f.domain && condition f c.args == some true
 
-def propose (p : Program) (bound : Nat) (f : JsProof.Function) : Result Ticket := do
-  if f.domain.length > 4 then reject "proof-limit" "too many parameters" f.offset
+-- Keep the precise failing sample until we know whether a display site
+-- was requested. A failed search is still an error, never a refutation.
+private abbrev Failure := Diagnostic × Option (Args × Invocation)
+
+private def failAt (code message : String) (pos : Nat)
+    (visit : Option (Args × Invocation) := none) : Except Failure α :=
+  .error ({code, message, offset := some pos},visit)
+
+private def search (p : Program) (bound : Nat) (f : JsProof.Function) : Except Failure Ticket := do
+  if f.domain.length > 4 then failAt "proof-limit" "too many parameters" f.offset
   let mut sample := none
   let mut counter := none
   for args in inputs (constants f.pre) f.domain do
-    let some pre := condition f args | reject "undefined-pre" f.name f.offset
+    let some pre := condition f args | failAt "undefined-pre" f.name f.offset
     if !pre then continue
     if sample.isNone then sample := some args
-    let some wanted := expected f args | reject "undefined-post" f.name f.offset
+    let some wanted := expected f args | failAt "undefined-post" f.name f.offset
     match run p bound (start f args) with
-    | .stuck => reject "internal-stuck" f.name f.offset
-    | .exhausted => reject "budget-exhausted" f.name f.offset
+    | .stuck => failAt "internal-stuck" f.name f.offset
+    | .exhausted => failAt "budget-exhausted" f.name f.offset
     | .done actual calls =>
       if let some bad := calls.reverse.find? (fun c => !callOK p c) then
-        reject "call-precondition" (f.name ++ " -> " ++ bad.name) f.offset
+        failAt "call-precondition" (f.name ++ " -> " ++ bad.name) f.offset (some (args,bad))
       if wanted != actual && counter.isNone then counter := some (args, actual)
   let some sat := sample | do
-    if emptyPre f.pre then reject "empty-precondition" f.name f.offset
-    reject "no-pre-witness" f.name f.offset
+    if emptyPre f.pre then failAt "empty-precondition" f.name f.offset
+    failAt "no-pre-witness" f.name f.offset
   let (ws, answer) := match counter with
     | none => (sat, Answer.proved)
     | some (vs, c) => (vs, Answer.refuted c)
   return ⟨f.name, f.offset, f.exported, ws, bound, answer⟩
+
+def propose (p : Program) (bound : Nat) (f : JsProof.Function) : Result Ticket :=
+  match search p bound f with
+  | .ok ticket => .ok ticket
+  | .error (d,_) => .error d
+
+private def describe (p : Program) (bound : Nat) (f : JsProof.Function) : Failure → Json
+  | (d,none) => d.json
+  | (d,some (args,bad)) =>
+    -- Replay exactly this run, including skipped branches and all nested
+    -- arguments. Do not replace the declaration offset on the diagnostic.
+    match Linked.Location.scan p bad.name bad.args bound (start f args) ⟨[(f.name,0)],[]⟩ with
+    | none => d.json
+    | some site => d.json.setObjVal! "site" (site.json bad.name)
 
 def inspect (file src spec : String) (budget : Nat) : Json :=
   match Source.parseAll src with
@@ -92,9 +181,10 @@ def inspect (file src spec : String) (budget : Nat) : Json :=
     | .ok p =>
       let bounds := stepBounds p budget
       let proposals := p.map fun f =>
-        match propose p ((bounds.lookup f.name).getD budget) f with
+        let bound := (bounds.lookup f.name).getD budget
+        match search p bound f with
         | .ok t => Json.mkObj [("ticket", t.json)]
-        | .error d => Json.mkObj [("error", d.json)]
+        | .error failure => Json.mkObj [("error", describe p bound f failure)]
       Json.mkObj [("declarations", toJson (p.map JsProof.Function.json)), ("proposals", toJson proposals)]
 
 end Search

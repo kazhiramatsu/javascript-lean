@@ -305,9 +305,32 @@ fn control_flow_budget_and_internal_contracts() -> Result<()> {
     let mut spec: Value = serde_json::from_str(&unsafe_call.spec)?;
     spec["functions"][1]["post"] = json!({"throw":"RangeError"});
     unsafe_call.spec = spec.to_string();
-    let result = verify(&build, &unsafe_call, 128)?;
+    let mut result = verify(&build, &unsafe_call, 128)?;
     rejected(&result, "call-precondition");
     assert_eq!(result.json["claims"][1]["verdict"], "unknown");
+    crate::diagnostics::single(&mut result.json, &unsafe_call);
+    crate::diagnostics::Options::default().enrich(&mut result);
+    let call = result.json["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["code"] == "call-precondition")
+        .unwrap();
+    assert_eq!(call["kind"], "unknown");
+    assert_eq!(
+        call["primary"]["offset"],
+        unsafe_call.source.find("quotient(0n)").unwrap()
+    );
+    assert_eq!(call["primary"]["underline"], "         ~~~~~~~~~~~~");
+    assert_eq!(call["related"]["origin"], "contract");
+    assert!(
+        call["help"]
+            .as_str()
+            .unwrap()
+            .contains("No counterexample was established")
+    );
+    assert_eq!(call["label"], "requires x !== 0n");
+    assert_eq!(result.code, 2);
     let ops = Snapshot::load(
         Path::new("tests/operations.mjs"),
         Path::new("tests/operations.spec.json"),

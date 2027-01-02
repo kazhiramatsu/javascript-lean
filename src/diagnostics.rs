@@ -204,6 +204,45 @@ pub(crate) fn graph(report: &mut Value, files: &[File], site: &Value, expected: 
     }
 }
 
+// Single-file search can reach an unchecked precondition before it
+// proposes a complete proof. This is a location hint for an unknown
+// obligation, never a checked counterexample.
+fn pending_call(file: &File, claims: &[Value], error: &Value) -> Option<Value> {
+    let site = error.get("site")?;
+    let (start, target) = error["message"].as_str()?.split_once(" -> ")?;
+    let caller = site["caller"].as_str()?;
+    let stack = site["stack"].as_array()?;
+    let find = |name: &str| claims.iter().find(|c| c["name"] == name);
+    let declaration = find(start)?;
+    let owner = find(caller)?;
+    let callee = find(target)?;
+    let pos = offset(site)?;
+    let from = offset(owner)?;
+    if site["target"] != target
+        || stack.first()?.as_str()? != start
+        || stack.last()?.as_str()? != caller
+        || stack.iter().any(|f| f.as_str().and_then(find).is_none())
+        || offset(declaration)? != offset(error)?
+        || pos < from
+        || claims
+            .iter()
+            .filter_map(offset)
+            .any(|i| i > from && i <= pos)
+        || declaration["verdict"] != "unknown"
+    {
+        return None;
+    }
+    let name = span::token(&file.0, &file.1, pos)?;
+    if file.1.get(name.offset..name.end_offset)? != target {
+        return None;
+    }
+    let primary = span::call(&file.0, &file.1, pos)?;
+    let related = span::contract(&file.0, &file.2, target, true);
+    Some(
+        json!({"location":primary,"related":related,"condition":callee["pre"],"target":target,"stack":stack}),
+    )
+}
+
 pub(crate) fn single(report: &mut Value, input: &Snapshot) {
     if report["ok"] == true {
         return;
@@ -213,9 +252,22 @@ pub(crate) fn single(report: &mut Value, input: &Snapshot) {
         input.source.clone(),
         input.spec.clone(),
     );
+    let calls: Vec<_> = report["errors"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|e| {
+            if e["code"] != "call-precondition" {
+                return None;
+            }
+            pending_call(&file, report["claims"].as_array()?, e)
+        })
+        .collect();
     if let Some(errors) = report["errors"].as_array_mut() {
-        for e in errors {
-            if let Some(place) = problem_span(
+        for (e, call) in errors.iter_mut().zip(calls) {
+            if let (Some(error), Some(Value::Object(info))) = (e.as_object_mut(), call) {
+                error.extend(info);
+            } else if let Some(place) = problem_span(
                 &file,
                 e["code"].as_str().unwrap_or_default(),
                 e["message"].as_str().unwrap_or_default(),

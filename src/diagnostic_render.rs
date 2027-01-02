@@ -342,7 +342,29 @@ impl Options {
             }
         }
         let (message, label, notes, help) = match text(d, "code") {
-            "call-precondition" if d["target"].is_string() => self.violation(d),
+            "call-precondition" if d["kind"] == "counterexample" => self.violation(d),
+            "call-precondition" if d["target"].is_string() => {
+                let target = text(d, "target");
+                let label = if d["condition"].is_null() {
+                    String::new()
+                } else {
+                    format!("requires {}", expression(&d["condition"], 0))
+                };
+                let mut calls = d["stack"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>();
+                calls.push(target);
+                (
+                    format!("Could not establish the argument condition for {target}"),
+                    label,
+                    vec![format!("calls  {}", calls.join(" → "))],
+                    "Check which inputs can reach this call. No counterexample was established."
+                        .to_string(),
+                )
+            }
             "postcondition" => self.post(d),
             _ => self.problem(d),
         };
@@ -352,7 +374,7 @@ impl Options {
         d["help"] = json!(help);
     }
 
-    pub(super) fn enrich(&self, report: &mut Report) {
+    pub(crate) fn enrich(&self, report: &mut Report) {
         let data = &mut report.json;
         let mut diagnostics = data
             .get_mut("diagnostics")
@@ -369,6 +391,11 @@ impl Options {
             for e in errors {
                 let code = text(e, "code");
                 let mut d = json!({"code":code,"kind":category(code),"primary":e.get("location")});
+                if code == "call-precondition" && e["target"].is_string() && e["site"].is_object() {
+                    for k in ["related", "target", "stack", "condition"] {
+                        d[k] = e[k].clone();
+                    }
+                }
                 if self.details || !internal(code) {
                     d["detail"] = json!(text(e, "message"));
                 }

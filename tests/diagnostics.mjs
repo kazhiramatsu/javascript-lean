@@ -54,6 +54,20 @@ try {
   assert.ok(unknown.stderr.includes("No counterexample"));
   assert.ok(!unknown.stderr.includes("violates the argument contract"));
 
+  // An incomplete single-file proof is still unknown. Its source site
+  // comes from the same machine run, with no claim of a counterexample.
+  const pending = run(["verify", source, "--spec", spec, "--json"], 2);
+  const uncertain = JSON.parse(pending.stdout);
+  assert.equal(uncertain.status, "unknown");
+  const site = uncertain.diagnostics.find(d => d.code === "call-precondition");
+  assert.equal(site.kind, "unknown");
+  assert.equal(site.primary.column, 23);
+  assert.equal(range(source, site.primary), "divide(x)");
+  assert.equal(site.related.file, spec);
+  assert.equal(site.label, "requires x !== 0n");
+  assert.ok(site.help.includes("No counterexample was established"));
+  assert.equal(uncertain.claims.find(c => c.name === "total").verdict, "unknown");
+
   const wrong = join(temp, "wrong.contract.json");
   writeFileSync(wrong, readFileSync(spec, "utf8").replace('"calls.mjs"', '"earlier.mjs"'));
   const invalid = run(["artifact", "verify", source, wrong, "--json"], 2);
