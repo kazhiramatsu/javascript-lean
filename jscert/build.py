@@ -27,7 +27,7 @@ ROOTS = (
 # The current proof graph stops at these modules. The pinned graph
 # builds each one with its original transitive dependencies.
 PINNED_INTERFACES = (
-    "Test262CompoundArithmetic", "Test262StringExoticKey",
+    "Test262CompoundArithmetic", "Test262StringExoticKey", "Test262CallOrderRead",
     "Test262IteratorLocateScalars", "Test262IteratorStableCall", "Test262TypedSortResizeNumbers",
     "Test262TypedRABLengthSyntax", "Test262TypedRelativeState", "Test262TypedSortStableGrade", "Test262ThrowValueExpr",
 )

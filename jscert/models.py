@@ -92,7 +92,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelErrorEffects",
          "JModelConstructionOrder",
          "JModelResizeCommands",
-         "JModelBlockAndView")
+         "JModelBlockAndView",
+         "JModelEvalAndTrace")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2974,6 +2975,78 @@ def mapped(r):
         return "blocks-and-views", NAMESPACE + "Files.typed_rab_float", (
             "floating point writes through typed views"), (
             "the backing bytes and subsequent reads across allowed NaN encodings")
+    if r.judgment == "BlockAbrupt.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.block_abrupt", (
+            "abrupt block transfers under catches"), (
+            "the initial memory and log, the final value and the ordered effects")
+    if r.judgment == "BlockKeys.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.block_keys", (
+            "captured keys and returned arrays"), (
+            "the call mode, the order of captures, and the completion of each loop")
+    if r.judgment == "EvalArguments.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.eval_arguments", (
+            "argument evaluation before entering eval"), (
+            "the callee identity, spread arguments, scope and final store")
+    if r.judgment == "EvalOtherRealm.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.eval_other_realm", (
+            "eval obtained from another realm"), (
+            "the distinct global references, call mode and both final stores")
+    if r.judgment == "EvalSpacing.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.eval_spacing", (
+            "direct calls across lexical boundaries"), (
+            "the parsed call sites, ambient strictness and last binding")
+    if r.judgment == "EvalBuiltin.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.eval_builtin", (
+            "ordinary and indirect calls to the eval builtin"), (
+            "the invocation form and every identity and environment check")
+    if r.judgment == "EvalForeign.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.eval_foreign", (
+            "sloppy calls through an imported eval"), (
+            "the local and foreign declarations and preservation of the caller")
+    if r.judgment == "EvalInherited.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.eval_inherited", (
+            "inherited strictness at direct eval sites"), (
+            "the caller mode, nested evaluations and failures")
+    if r.judgment == "RegExpMatchIterator.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.regexp_match_iterator", (
+            "advancement of a regular expression match iterator"), (
+            "the scanner cuts, callback execution and match observations")
+    if r.judgment == "RegExpExecError.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.regexp_exec_error", (
+            "abrupt completion during custom exec"), (
+            "the entry point, callback results and observed error")
+    if r.judgment == "RegExpExecArguments.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.regexp_exec_arguments", (
+            "arguments delivered to a custom exec method"), (
+            "the parsed dispatch and the recorded calls in order")
+    if r.judgment == "RegExpExecReuse.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.regexp_exec_reuse", (
+            "multiple exec calls returning the same object"), (
+            "the recorded getter and conversion history")
+    if r.judgment == "TypedRABBackward.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.typed_rab_backward", (
+            "backward traversal of a resizable buffer"), (
+            "the constructed view and observed values after resizing")
+    if r.judgment == "TypedRABRestored.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.typed_rab_restored", (
+            "views before and after restoring a buffer"), (
+            "the sequence of byte lengths and observations through live views")
+    if r.judgment == "TypedRABPrototype.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.typed_rab_prototype", (
+            "prototype setters and integer-indexed storage"), (
+            "the receiver, inherited property and final buffer contents")
+    if r.judgment == "TypedRABExhausted.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.typed_rab_exhausted", (
+            "completed iterators over resizable typed arrays"), (
+            "the initial view and all later next calls after completion")
+    if r.judgment == "TypedRABSpan.Staged.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.typed_rab_span", (
+            "resizing during argument conversion"), (
+            "the grouped commands and the capacity used when constructing a view")
+    if r.judgment == "TypedRABOffset.Pass":
+        return "eval-and-trace", NAMESPACE + "Files.typed_rab_offset", (
+            "offset and length after resizing"), (
+            "the tracking and fixed views over the same buffer")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -3122,6 +3195,7 @@ def ledgers(rows, definitions):
                        "construction-order": "General iterable and callback bodies beyond the profiled constructors and transfers.",
                        "resize-commands": "Compare the decoded commands, intermediate states, completion and accepted source.",
                        "blocks-and-views": "Check lexical exits, regexp call frames and resized view histories for each admitted file.",
+                       "eval-and-trace": "Supply the program state and a continuation for the observed results, errors and object identities.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3259,7 +3333,8 @@ def verify_tables(ledger, judgments, names):
             and counts["construction-order"] == 22
             and counts["resize-commands"] == 19
             and counts["blocks-and-views"] == 19
-            and counts[""] == 1277, "program adapters")
+            and counts["eval-and-trace"] == 22
+            and counts[""] == 1255, "program adapters")
     return counts
 
 

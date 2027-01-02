@@ -79,6 +79,7 @@ import JModelErrorEffects
 import JModelConstructionOrder
 import JModelResizeCommands
 import JModelBlockAndView
+import JModelEvalAndTrace
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -879,3 +880,24 @@ import JModelBlockAndView
 #print axioms JsProof.JSCert.Registered.Files.typed_rab_probe_single
 #print axioms JsProof.JSCert.Registered.Files.iterator_float
 #print axioms JsProof.JSCert.Registered.Files.typed_rab_float
+#print axioms JsProof.JSCert.Registered.Files.eval_foreign
+#print axioms JsProof.JSCert.Registered.Files.eval_arguments
+#print axioms JsProof.JSCert.Registered.Files.eval_spacing
+#print axioms JsProof.JSCert.Registered.Files.regexp_match_iterator
+#print axioms JsProof.JSCert.Registered.Files.regexp_match_iterator_checked
+#print axioms JsProof.JSCert.Registered.Files.regexp_exec_error
+#print axioms JsProof.JSCert.Registered.Files.regexp_exec_arguments
+#print axioms JsProof.JSCert.Registered.Files.regexp_exec_arguments_checked
+#print axioms JsProof.JSCert.Registered.Files.regexp_exec_reuse
+#print axioms JsProof.JSCert.Registered.Files.regexp_exec_reuse_checked
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_span
+#print axioms JsProof.JSCert.Registered.Files.block_abrupt
+#print axioms JsProof.JSCert.Registered.Files.block_keys
+#print axioms JsProof.JSCert.Registered.Files.eval_other_realm
+#print axioms JsProof.JSCert.Registered.Files.eval_inherited
+#print axioms JsProof.JSCert.Registered.Files.eval_builtin
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_backward
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_restored
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_prototype
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_exhausted
+#print axioms JsProof.JSCert.Registered.Files.typed_rab_offset
