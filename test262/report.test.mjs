@@ -163,6 +163,7 @@ test("paired disagreements require both registered goals on distinct source iden
   assert.deepEqual(composition.profiles.typedSpeciesRegionArgs, { files: 0, variants: 0 });
   for (const [profile, modes] of [
     ["typedSpeciesRegionArgs", ["sloppy", "strict"]], ["templateTailStrict", ["strict"]],
+    ["evalPreflight", ["sloppy", "strict"]], ["evalPreflightSloppy", ["sloppy"]],
   ]) {
     const rule = `pairedDifferences($registry; "${profile}"; ${JSON.stringify(modes)})`;
     assert.ok(script.includes("and " + rule));

@@ -14,6 +14,10 @@ theorem evaluated : EvalScopes.check proposal.2 = true := by kernel_rfl
 theorem proved : EvalScopes.Pass .strict true (script true raw) :=
   EvalScopes.pass bind comment lex parse evaluated rfl
 
+theorem composed : EvalScopesComposition.Pass .strict true (script true raw) :=
+  EvalScopesComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

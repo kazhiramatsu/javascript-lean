@@ -15,6 +15,10 @@ theorem evaluated : TypedSliceCast.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedSliceCast.Pass strict (script strict raw) :=
   TypedSliceCast.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedSliceCastComposition.Pass strict (script strict raw) :=
+  fun mode => TypedSliceCastComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

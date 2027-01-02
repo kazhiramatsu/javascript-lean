@@ -29,6 +29,9 @@ theorem evaluated : StringPatternCursor.check program = true := by kernel_rfl
 theorem proved : ∀ strict, StringPatternCursor.Pass strict (script strict raw) :=
   fun strict => StringPatternCursor.pass_cut (strict := strict) bind comment lex parse evaluated
 
-end Case0
-#print axioms Case0.proved
+theorem composed : ∀ strict, StringPatternCursor.CursorFlow.CheckedPass strict (script strict raw) :=
+  fun strict => StringPatternCursor.CursorFlow.checked_pass (strict := strict) bind comment lex parse evaluated
+
+if(ix<0||!sig.match
+#print axioms Case0.composed
 #eval echo Case0.raw

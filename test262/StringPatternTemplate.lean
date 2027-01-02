@@ -29,6 +29,10 @@ theorem evaluated : StringPatternTemplate.check program = true := by kernel_rfl
 theorem proved : ∀ strict, StringPatternTemplate.Pass strict (script strict raw) :=
   fun strict => StringPatternTemplate.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, StringPatternTemplate.TemplateFlow.Pass strict (script strict raw) :=
+  fun mode => StringPatternTemplate.TemplateFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

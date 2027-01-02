@@ -15,6 +15,10 @@ theorem evaluated : TypedWindowDiff.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedWindowDiff.Pass strict (script strict raw) :=
   TypedWindowDiff.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedWindowDiffComposition.Pass strict (script strict raw) :=
+  fun mode => TypedWindowDiffComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

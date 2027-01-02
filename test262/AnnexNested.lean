@@ -14,6 +14,9 @@ theorem evaluated : AnnexLocal.Contrast.divergence proposal.2 = true := by kerne
 theorem proved : AnnexLocal.Contrast.Diverges (script false raw) :=
   AnnexLocal.Contrast.divergent bind comment lex parse evaluated
 
-end Case0
-#print axioms Case0.proved
+theorem composed : AnnexLocalComposition.Diverges (script false raw) :=
+  AnnexLocalComposition.diverges_iff.mpr proved
+
+if(ix<0||!sig.match
+#print axioms Case0.composed
 #eval echo Case0.raw

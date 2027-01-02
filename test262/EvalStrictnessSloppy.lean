@@ -14,6 +14,10 @@ theorem evaluated : EvalStrictness.check proposal.2 = true := by kernel_rfl
 theorem proved : EvalStrictness.Pass .sloppy false (script false raw) :=
   EvalStrictness.pass bind comment lex parse evaluated rfl
 
+theorem composed : EvalStrictnessComposition.Pass .sloppy false (script false raw) :=
+  EvalStrictnessComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

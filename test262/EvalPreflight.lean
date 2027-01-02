@@ -14,6 +14,10 @@ theorem evaluated : EvalPreflight.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, EvalPreflight.Pass .both strict (script strict raw) :=
   EvalPreflight.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, EvalPreflightComposition.Pass .both strict (script strict raw) :=
+  fun mode => EvalPreflightComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

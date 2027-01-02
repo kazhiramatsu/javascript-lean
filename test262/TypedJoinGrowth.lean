@@ -15,6 +15,10 @@ theorem evaluated : TypedJoinGrowth.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedJoinGrowth.Pass strict (script strict raw) :=
   TypedJoinGrowth.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedJoinGrowthComposition.Pass strict (script strict raw) :=
+  fun mode => TypedJoinGrowthComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

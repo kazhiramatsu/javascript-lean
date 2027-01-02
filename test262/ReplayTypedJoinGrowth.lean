@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262TypedJoinResize
 import Test262TypedJoinGrowth
+import FlowTypedJoinGrowthFile
 
 set_option backward.match.sparseCases false
 set_option Elab.async false

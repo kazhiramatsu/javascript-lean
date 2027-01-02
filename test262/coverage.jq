@@ -4308,8 +4308,10 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
   and ([.differences.proofs[] | select(.profile == "updateAccess")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "propertyEscapes")] | length) == 79
-  and ([.differences.proofs[] | select(.profile == "evalPreflight")] | length) == 2
-  and ([.differences.proofs[] | select(.profile == "evalPreflightSloppy")] | length) == 2
+  and ($registry | has("evalPreflight"))
+  and pairedDifferences($registry; "evalPreflight"; ["sloppy","strict"])
+  and ($registry | has("evalPreflightSloppy"))
+  and pairedDifferences($registry; "evalPreflightSloppy"; ["sloppy"])
   and ([.differences.proofs[] | select(.profile == "evalSpread")] as $spread
     | ($spread | length) == 1 and $spread[0].path == "test/language/expressions/call/eval-spread.js"
       and $spread[0].modes == ["sloppy","strict"])
