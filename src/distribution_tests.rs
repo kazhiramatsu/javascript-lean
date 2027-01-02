@@ -122,6 +122,31 @@ fn package_and_emitted_artifact_are_checked_by_the_kernel() -> Result<()> {
     missing[0].2 = spec.to_string();
     assert!(propose_for(&build, artifact, missing, None, 128).is_err());
 
+    let (compiled, _) = artifact.load(&[
+        example("emitted/share.mjs"),
+        example("emitted/share.contract.json"),
+    ])?;
+    let typescript = propose_for(&build, artifact, compiled.clone(), None, 128)?;
+    let ts = verified(&build, &typescript, Mode::Verify(None))?;
+    assert_eq!(ts.code, 0);
+    assert_eq!(ts.json["publicApi"][0]["target"], "share.mjs::share");
+    assert_eq!(ts.json["coverage"]["functions"], 2);
+    for (old, new) in [
+        ("(x) => 42n", "(x)\r\n=> 42n"),
+        ("(x) => x &&", "(x) => {return\nx &&"),
+        ("=> 42n / x;", "=> 42n / x; effect();"),
+        ("var divide", "let divide"),
+        ("var share", "var divide"),
+    ] {
+        let mut changed = compiled.clone();
+        changed[0].1 = changed[0].1.replace(old, new);
+        assert_ne!(changed, compiled);
+        assert!(
+            propose_for(&build, artifact, changed, None, 128).is_err(),
+            "{new}"
+        );
+    }
+
     let paths = [example("guarded")];
     let (files, manifest) = package.load(&paths)?;
     let package_cert = propose_for(&build, package, files.clone(), manifest.clone(), 128)?;

@@ -25,6 +25,8 @@ pub(crate) enum Format {
 const MODEL: &[Module] = embedded!(
     PackagePath,
     PackageSource,
+    PackageArrowGrammar,
+    PackageArrow,
     PackageEmitted,
     PackageGraph,
     PackageLists,
@@ -38,6 +40,12 @@ const INSPECT: &str = include_str!("../lean/PackageInspect.lean");
 const REPLAY: &str = include_str!("../lean/PackageReplay.lean");
 
 const GATES: &[&str] = &[
+    "JsProof.Package.Arrow.unique",
+    "JsProof.Package.Arrow.ordinary",
+    "JsProof.Package.Arrow.emitted",
+    "JsProof.Package.Arrow.grouped",
+    "JsProof.Package.Arrow.restricted_lines",
+    "JsProof.Package.Arrow.rejected",
     "JsProof.Package.Emitted.mask_length",
     "JsProof.Package.unique",
     "JsProof.Package.loaded",

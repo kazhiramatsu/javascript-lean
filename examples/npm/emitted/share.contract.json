@@ -1,0 +1,19 @@
+{
+  "schema": "js-lean.contract/1",
+  "module": "share.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "divide",
+      "args": { "x": "bigint" },
+      "pre": ["ne","$x","0n"],
+      "post": { "return": ["truncDiv","42n","$x"] }
+    },
+    {
+      "name": "share",
+      "args": { "x": "bigint" },
+      "pre": true,
+      "post": { "return": ["if",["ne","$x","0n"],["truncDiv","42n","$x"],"0n"] }
+    }
+  ]
+}

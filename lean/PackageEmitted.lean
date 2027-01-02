@@ -1,4 +1,5 @@
 import LinkedSource
+import PackageArrow
 
 /-!
 Read the bytes that will be shipped as an ESM bundle. Keep declaration
@@ -80,7 +81,7 @@ def exports : Nat → Chars → Result (List (String × String))
 def declarations (offset : Nat) (cs : Chars) : Result (List Decl × List (String × String)) := do
   if cs.any (fun c => c.toNat ≥ 128) then reject "unsupported-source" "expected ASCII JavaScript"
   let (prefixBytes, last) := splitExports [] (mask false cs)
-  let ds ← Source.parseAt offset prefixBytes
+  let ds ← Arrow.parseAt offset prefixBytes
   let direct := ds.filterMap fun f => if f.exported then some (f.name,f.name) else none
   let extra ← match last with
     | some tail => exports 256 tail

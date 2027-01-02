@@ -1,5 +1,11 @@
 import PackageClient
 
+#print axioms JsProof.Package.Arrow.unique
+#print axioms JsProof.Package.Arrow.ordinary
+#print axioms JsProof.Package.Arrow.emitted
+#print axioms JsProof.Package.Arrow.grouped
+#print axioms JsProof.Package.Arrow.restricted_lines
+#print axioms JsProof.Package.Arrow.rejected
 #print axioms JsProof.Package.Emitted.mask_length
 #print axioms JsProof.Package.unique
 #print axioms JsProof.Package.loaded
