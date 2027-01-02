@@ -3,7 +3,7 @@ import JSourceSetterJump
 import JSourceReceiverApply
 import JTIntro
 
-/-! At a zero-length push continuation carrying a newly allocated TypeError the original typed rules admit two answers. The repaired relation has exactly one. -/
+/-! At a zero-length push continuation carrying a newly allocated TypeError the original typed rules derive two distinct answers. The repaired relation has exactly one. -/
 
 set_option backward.match.sparseCases false
 set_option maxHeartbeats 4000000

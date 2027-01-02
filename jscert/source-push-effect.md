@@ -5,11 +5,11 @@ program checked by the [Edit reader and execution rules](JSourcePushEffectBorrow
 in both language modes.
 
 ```js
-var obj = { length: undefined }
-obj.push = Array.prototype.push
-assert.sameValue(obj.push(), 0)
-assert.sameValue(obj.length, 0)
-assert(!obj.hasOwnProperty(0))
+var obj = { length: undefined };
+obj.push = Array.prototype.push;
+assert.sameValue(obj.push(), 0);
+assert.sameValue(obj.length, 0);
+assert(!obj.hasOwnProperty(0));
 ```
 
 The [modern call](JSourcePushEffectModern.lean) retains the receiver

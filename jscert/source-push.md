@@ -12,11 +12,11 @@ In the [pinned Edit profile](../docs/test262/proved-arrayEdit-1.md), it
 runs both ways of making the length of an empty array read-only.
 
 ```js
-var array = []
-Object.freeze(array)
-assert.throws(TypeError, function () { array.push() })
-assert(!array.hasOwnProperty(0))
-assert.sameValue(array.length, 0)
+var array = [];
+Object.freeze(array);
+assert.throws(TypeError, function() { array.push(); });
+assert(!array.hasOwnProperty(0));
+assert.sameValue(array.length, 0);
 ```
 
 The second program uses
