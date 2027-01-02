@@ -89,7 +89,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelIterationAndHandlers",
          "JModelSelection",
          "JModelArraySources",
-         "JModelErrorEffects")
+         "JModelErrorEffects",
+         "JModelConstructionOrder")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2767,6 +2768,74 @@ def mapped(r):
         return "error-effects", NAMESPACE + "Files.html_dda_from", (
             "array construction with IsHTMLDDA"), (
             "the Array or TypedArray branch and resulting values")
+    if r.judgment == "ErrorCause.Pass":
+        return "construction-order", NAMESPACE + "Files.error_cause", (
+            "error construction with a cause"), (
+            "each constructor and the presence, value and attributes of its cause")
+    if r.judgment == "ErrorSequence.Pass":
+        return "construction-order", NAMESPACE + "Files.error_sequence", (
+            "error cause lookups through proxies"), (
+            "the lookup sequence and any trap exit before iteration")
+    if r.judgment == "ErrorReceiverBag.Pass":
+        return "construction-order", NAMESPACE + "Files.error_receiver_bag", (
+            "error receiver descriptors"), (
+            "the receiver, getter result and committed descriptors")
+    if r.judgment == "ErrorCreateCopy.Pass":
+        return "construction-order", NAMESPACE + "Files.error_create_copy", (
+            "copying inherited error fields"), (
+            "enumerated keys, callback order and final property reads")
+    if r.judgment == "AggregateFields.Pass":
+        return "construction-order", NAMESPACE + "Files.aggregate_fields", (
+            "aggregate error fields"), (
+            "the property helper and all attributes checked on the aggregate")
+    if r.judgment == "AggregateTarget.Pass":
+        return "construction-order", NAMESPACE + "Files.aggregate_target", (
+            "aggregate error constructor targets"), (
+            "the selected target, its realm and the chosen prototype")
+    if r.judgment == "AggregateIter.FailurePass":
+        return "construction-order", NAMESPACE + "Files.aggregate_iter_failure", (
+            "aggregate iteration failures in split programs"), (
+            "source sections, case offsets and exception identities")
+    if r.judgment == "AggregateIter.Pass":
+        return "construction-order", NAMESPACE + "Files.aggregate_iter", (
+            "aggregate iteration scheduling"), (
+            "the selected mode and the full ordered observation")
+    if r.judgment == "StringCast.Pass":
+        return "construction-order", NAMESPACE + "Files.string_cast", (
+            "replace argument conversion"), (
+            "the coercion order, counts and retained heap")
+    if r.judgment == "StringCallback.Pass":
+        return "construction-order", NAMESPACE + "Files.string_callback", (
+            "string replacement callbacks"), (
+            "the chosen receiver, argument sequence and return conversion")
+    if r.judgment == "StringCaseChecks.Pass":
+        return "construction-order", NAMESPACE + "Files.string_case_checks", (
+            "string case conversion checks"), (
+            "the UTF-16 positions and any catch observations")
+    if r.judgment == "StringCaseProjection.Pass":
+        return "construction-order", NAMESPACE + "Files.string_case_projection", (
+            "string casing projection"), (
+            "the paired observations and receiver state")
+    if r.judgment == "StringCaseFallback.Pass":
+        return "construction-order", NAMESPACE + "Files.string_case_fallback", (
+            "string coercion fallback"), (
+            "the original receiver, temporary allocation and second conversion")
+    if r.judgment == "TryCompletion.Pass":
+        return "construction-order", NAMESPACE + "Files.try_completion", (
+            "try completion updates"), (
+            "the catch and finally completion including any heap change")
+    if r.judgment == "TryInteger.Pass":
+        return "construction-order", NAMESPACE + "Files.try_integer", (
+            "integer conversion under a catch"), (
+            "conversion, thrown values and the retained counter")
+    if r.judgment == "JumpCatch.Pass":
+        return "construction-order", NAMESPACE + "Files.jump_catch", (
+            "jumps through catches"), (
+            "the targeted transfer and the catch result")
+    if r.judgment == "JumpLine.Pass":
+        return "construction-order", NAMESPACE + "Files.jump_line", (
+            "line breaks after control keywords"), (
+            "the chosen transfer and observed statement result")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2912,6 +2981,7 @@ def ledgers(rows, definitions):
                        "selection-file": "registered extraction, clause and indexed update cases",
                        "constructor-effects": "error, Unicode and array construction scripts",
                        "error-effects": "Full call behavior outside the source profiles and the selected host branch.",
+                       "construction-order": "General iterable and callback bodies beyond the profiled constructors and transfers.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3046,7 +3116,8 @@ def verify_tables(ledger, judgments, names):
             and counts["selection-file"] == 20
             and counts["constructor-effects"] == 18
             and counts["error-effects"] == 19
-            and counts[""] == 1337, "program adapters")
+            and counts["construction-order"] == 22
+            and counts[""] == 1315, "program adapters")
     return counts
 
 

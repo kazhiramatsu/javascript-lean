@@ -294,15 +294,23 @@ TARGETS = ("FlowSpecs", "Test262NumberSurfaceRealm", "Test262SymbolIdentity", "F
            "FlowErrorIntegrityFile", "FlowErrorBrandFile", "FlowErrorPrototypeFile",
            "FlowClassRegExpChangeFile", "FlowClassRegExpAliasFile", "FlowClassRegExpDenialFile",
            "FlowClassRegExpPoisonFile", "FlowArrayFromCellsFile", "FlowArrayFromMutateFile",
-           "FlowArrayFromDDAFile")
+           "FlowArrayFromDDAFile",
+           "FlowErrorOptionFile", "FlowErrorSequenceFile", "FlowErrorBagFile",
+           "FlowErrorCreateFile", "FlowAggregateFieldsFile", "FlowAggregateTargetFile",
+           "FlowAggregateIterFailureFile", "FlowAggregateIterFile", "FlowClassStringTagFile",
+           "FlowClassStringCastFile", "FlowClassStringCallbackFile",
+           "FlowClassStringLocaleUnicodeFile", "FlowClassStringComparePlainFile",
+           "FlowClassStringCompareLocaleFile", "FlowClassStringComparePairFile",
+           "FlowClassStringFallbackPlainFile", "FlowClassStringFallbackLocaleFile",
+           "FlowTryCompletionFile", "FlowTryIntegerFile", "FlowJumpCatchFile", "FlowJumpLineFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.
 # The current module verifier imports BinaryArithmetic, compared in
 # JModelNumbers. The pinned interfaces use the same source in both
 # trees. JModelNumbers checks the raw sums for exotic keys and relative
-# indices, plus operator dispatch for compound assignments and the
-# division and bitwise OR in the stable-sort comparator.
+# indices. The adapter proofs also check operator dispatch for thrown
+# expressions, compound assignments and the stable-sort comparator.
 INTERFACES = modules.PINNED_INTERFACES
 OLD = "545398d05b5b2b7d24865cd9e5f4882333fddfd5bda66a941726e19e91e92754"
 WRAPPER = "23043beebbf849dd12b3ab8b5b37c69cd7967aed70c19be289333a044ee8c13b"

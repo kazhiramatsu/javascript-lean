@@ -76,6 +76,7 @@ import JModelIterationAndHandlers
 import JModelSelection
 import JModelArraySources
 import JModelErrorEffects
+import JModelConstructionOrder
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -815,3 +816,25 @@ import JModelErrorEffects
 #print axioms JsProof.JSCert.Registered.Files.iterator_cells
 #print axioms JsProof.JSCert.Registered.Files.iterator_mutate
 #print axioms JsProof.JSCert.Registered.Files.html_dda_from
+#print axioms JsProof.JSCert.Registered.Files.throw_operand
+#print axioms JsProof.JSCert.Registered.Files.aggregate_iter_failure
+#print axioms JsProof.JSCert.Registered.Files.string_locale_unicode
+#print axioms JsProof.JSCert.Registered.Files.string_cast
+#print axioms JsProof.JSCert.Registered.Files.string_callback
+#print axioms JsProof.JSCert.Registered.Files.string_case_checks
+#print axioms JsProof.JSCert.Registered.Files.string_locale_fields
+#print axioms JsProof.JSCert.Registered.Files.string_case_projection
+#print axioms JsProof.JSCert.Registered.Files.string_case_fallback
+#print axioms JsProof.JSCert.Registered.Files.string_locale_fallback
+#print axioms JsProof.JSCert.Registered.Files.error_cause
+#print axioms JsProof.JSCert.Registered.Files.error_sequence
+#print axioms JsProof.JSCert.Registered.Files.error_receiver_bag
+#print axioms JsProof.JSCert.Registered.Files.error_create_copy
+#print axioms JsProof.JSCert.Registered.Files.aggregate_fields
+#print axioms JsProof.JSCert.Registered.Files.aggregate_target
+#print axioms JsProof.JSCert.Registered.Files.aggregate_iter
+#print axioms JsProof.JSCert.Registered.Files.string_raw_tag
+#print axioms JsProof.JSCert.Registered.Files.try_completion
+#print axioms JsProof.JSCert.Registered.Files.try_integer
+#print axioms JsProof.JSCert.Registered.Files.jump_catch
+#print axioms JsProof.JSCert.Registered.Files.jump_line
