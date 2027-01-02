@@ -112,9 +112,40 @@ async function plan(active, folder, asPackage) {
   return { root, active, spec, args, relevant: file => file === active || choices.includes(file) };
 }
 
+// The picker only selects a route and output. js-proof independently
+// validates the manifest (including duplicate keys) and their contents.
+async function routes(request) {
+  let entries;
+  try {
+    entries = JSON.parse(await readSmallFile(request.manifest)).exports;
+  } catch { /* Report the same actionable input error below. */ }
+  if (typeof entries === "string") return ["."];
+  if (entries && typeof entries === "object" && !Array.isArray(entries) &&
+      Object.keys(entries).length && Object.values(entries).every(s => typeof s === "string") &&
+      Object.keys(entries).every(k => k === "." || k.startsWith("./"))) {
+    return Object.keys(entries).sort();
+  }
+  throw Error("Expected a direct export or a map of package subpaths. Check package.json.");
+}
+
+function compare(request, folder, emitted, subpath) {
+  if (!under(folder, emitted) || !/\.(?:js|mjs)$/.test(emitted)) {
+    throw Error("Choose a .js or .mjs output in this workspace folder.");
+  }
+  if (under(request.root, emitted)) {
+    throw Error("Choose an output outside the package. Each JavaScript file inside it is a source module.");
+  }
+  return {
+    ...request, emitted, subpath,
+    args: [...request.args, "--emitted", emitted, "--subpath", subpath],
+    relevant: file => file === emitted || request.relevant(file)
+  };
+}
+
 function allowed(plan, file) {
   if (typeof file !== "string" || !path.isAbsolute(file)) return false;
   file = path.normalize(file);
+  if (plan.emitted === file) return true;
   if (plan.pairs) return plan.pairs.has(file) || [...plan.pairs.values()].includes(file);
   if (plan.active) return file === plan.active || file === plan.spec;
   return packageFile(plan.root, file) &&
@@ -124,7 +155,8 @@ function allowed(plan, file) {
 async function matches(file, receipt) {
   if (!receipt || typeof receipt.sha256 !== "string") return false;
   try {
-    if ((await fs.lstat(file)).size !== receipt.bytes) return false;
+    const info = await fs.lstat(file);
+    if (!info.isFile() || info.size !== receipt.bytes) return false;
     const data = await fs.readFile(file);
     return createHash("sha256").update(data).digest("hex") === receipt.sha256;
   } catch {
@@ -137,6 +169,9 @@ async function matches(file, receipt) {
 async function current(plan, report) {
   if (report.inputOrigin && report.inputOrigin !== "current") return false;
   if (plan.manifest && !(await matches(plan.manifest, report.manifest))) return false;
+  if (plan.emitted &&
+      (!report.emitted?.equivalent || report.emitted.module !== path.basename(plan.emitted) ||
+       report.emitted.subpath !== plan.subpath || !(await matches(plan.emitted, report.emitted)))) return false;
   if (!Array.isArray(report.inputs) || !report.inputs.length) return false;
   if (plan.pairs && (report.profile !== "linked-bigint-v1" ||
       report.entry !== path.basename(plan.active))) return false;
@@ -145,7 +180,7 @@ async function current(plan, report) {
   for (const input of report.inputs) {
     if (typeof input.module !== "string") return false;
     const src = path.resolve(plan.root, input.module);
-    if (seen.has(src)) return false;
+    if (src === plan.emitted || seen.has(src)) return false;
     seen.add(src);
     const spec = plan.pairs ? plan.pairs.get(src) : plan.spec || src + ".contract.json";
     if (!allowed(plan, src) || !allowed(plan, spec) ||
@@ -155,4 +190,4 @@ async function current(plan, report) {
   return true;
 }
 
-module.exports = { plan, allowed, current };
+module.exports = { plan, routes, compare, allowed, current };

@@ -14,6 +14,12 @@ async function main() {
     await fs.cp("examples/npm/failing", folder, { recursive: true });
     await fs.cp("examples/npm/guarded", path.join(folder, "guarded"), { recursive: true });
     await fs.cp("examples/esm/contracts", path.join(folder, "linked"), { recursive: true });
+    await fs.cp("examples/npm/quote", path.join(folder, "quote"), { recursive: true });
+    const quote = await fs.readFile("examples/npm/emitted/quote-renamed.mjs", "utf8");
+    const changed = quote.replace("return s - 4n", "return o - 4n");
+    assert.notEqual(changed, quote);
+    await fs.writeFile(path.join(folder, "quote-renamed.mjs"), quote);
+    await fs.writeFile(path.join(folder, "quote-changed.mjs"), changed);
     const sub = path.join(folder, "guarded", "src", "share.mjs");
     const original = await fs.readFile(sub, "utf8");
     assert.ok(original.includes("x && divide(x)"));

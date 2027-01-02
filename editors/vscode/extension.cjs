@@ -2,7 +2,7 @@
 const vscode = require("vscode");
 const { execFile } = require("node:child_process");
 const path = require("node:path");
-const { plan, allowed, current } = require("./inputs.cjs");
+const { plan, routes, compare, allowed, current } = require("./inputs.cjs");
 
 const name = "javascript-lean";
 const { workspace, window, commands, languages, Uri, DiagnosticSeverity } = vscode;
@@ -41,11 +41,11 @@ function publish(collection, request, issues) {
     d.code = item.code;
     const other = range(request, item.related);
     if (other) {
-      const label = item.code === "postcondition"
-        ? "Expected result"
-        : "Required precondition";
+      const label = item.primary.origin === "emitted" ? "Corresponding code in the package"
+        : item.code === "postcondition" ? "Expected result"
+        : item.code === "call-precondition" ? "Required precondition" : "Declared here";
       d.relatedInformation = [new vscode.DiagnosticRelatedInformation(other, label)];
-      // The condition itself may be correct. Mark it as a reference.
+      // The related code may be correct. Mark it as a reference.
       const note = new vscode.Diagnostic(other.range, label + "\n" + item.message, DiagnosticSeverity.Information);
       note.source = name;
       note.code = item.code;
@@ -83,6 +83,25 @@ function run(executable, args, signal) {
   });
 }
 
+async function selectOutput(request, folder, output) {
+  const paths = await routes(request);
+  const subpath = paths.length === 1 ? paths[0] : await window.showQuickPick(paths, {
+    title: "Choose a public package subpath to compare"
+  });
+  if (!subpath) return;
+  if (!output) {
+    const picked = await window.showOpenDialog({
+      title: "Select the emitted JavaScript file for " + subpath, defaultUri: folder,
+      filters: { JavaScript: ["js", "mjs"] }, canSelectFiles: true,
+      canSelectFolders: false, canSelectMany: false, openLabel: "Compare"
+    });
+    if (!picked?.length) return;
+    output = picked[0];
+  }
+  if (output.scheme !== "file") throw Error("Choose a local output file.");
+  return compare(request, folder.fsPath, output.fsPath, subpath);
+}
+
 function activate(context) {
   const collection = languages.createDiagnosticCollection(name);
   let epoch = 0;
@@ -92,7 +111,7 @@ function activate(context) {
     epoch++;
     collection.clear();
     session?.cancel.abort();
-    session?.watcher.dispose();
+    session?.watchers.forEach(w => w.dispose());
     session = undefined;
   }
   function changed(uri) {
@@ -101,7 +120,7 @@ function activate(context) {
   function dirty(request) {
     return workspace.textDocuments.some(d => d.isDirty && d.uri.scheme === "file" && request.relevant(d.uri.fsPath));
   }
-  async function check(asPackage) {
+  async function check(mode, output) {
     const config = workspace.getConfiguration(name);
     const uri = window.activeTextEditor?.document.uri;
     const folder = uri && workspace.getWorkspaceFolder(uri);
@@ -112,8 +131,12 @@ function activate(context) {
     clear();
     const id = epoch;
     try {
-      const request = await plan(uri.fsPath, folder.uri.fsPath, asPackage);
+      let request = await plan(uri.fsPath, folder.uri.fsPath, mode !== "file");
       if (epoch !== id) return;
+      if (mode === "compare") {
+        request = await selectOutput(request, folder.uri, output);
+        if (!request || epoch !== id) return;
+      }
       const executable = config.get("executable", "js-proof");
       if (executable !== "js-proof" && !path.isAbsolute(executable)) {
         throw Error("Use an absolute path for javascript-lean.executable.");
@@ -122,12 +145,18 @@ function activate(context) {
         void window.showWarningMessage("Save the files and their contracts before checking.");
         return;
       }
-      const watcher = workspace.createFileSystemWatcher(new vscode.RelativePattern(request.root, "**/*"));
       const cancel = new AbortController();
-      session = { request, cancel, watcher };
-      watcher.onDidChange(changed);
-      watcher.onDidDelete(changed);
-      watcher.onDidCreate(changed);
+      const watchers = [];
+      session = { request, cancel, watchers };
+      const watch = (root, glob) => {
+        const watcher = workspace.createFileSystemWatcher(new vscode.RelativePattern(root, glob));
+        watchers.push(watcher);
+        watcher.onDidChange(changed);
+        watcher.onDidDelete(changed);
+        watcher.onDidCreate(changed);
+      };
+      watch(request.root, request.manifest ? "**/*" : "*");
+      if (request.emitted) watch(path.dirname(request.emitted), "*");
       const response = await window.withProgress({
         title: "Checking JavaScript contracts",
         location: vscode.ProgressLocation.Notification, cancellable: true
@@ -151,7 +180,9 @@ function activate(context) {
         return;
       }
       if (code === 0) {
-        void window.showInformationMessage("JavaScript contracts proved.");
+        void window.showInformationMessage(request.emitted
+          ? "JavaScript contracts proved. The emitted module matches " + request.subpath + "."
+          : "JavaScript contracts proved.");
       } else {
         publish(collection, request, result.diagnostics);
       }
@@ -168,8 +199,9 @@ function activate(context) {
     workspace.onDidChangeTextDocument(event => {
       if (event.contentChanges.length) changed(event.document.uri);
     }),
-    commands.registerCommand(name + ".verify", () => check(false)),
-    commands.registerCommand(name + ".verifyPackage", () => check(true)),
+    commands.registerCommand(name + ".verify", () => check("file")),
+    commands.registerCommand(name + ".verifyPackage", () => check("package")),
+    commands.registerCommand(name + ".compare", output => check("compare", output)),
     commands.registerCommand(name + ".clear", clear)
   );
 }

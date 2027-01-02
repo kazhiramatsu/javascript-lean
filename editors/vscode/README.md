@@ -36,7 +36,17 @@ previous result. Save and run the command again. The extension checks the
 reported input hashes before showing a proof or counterexample. It never
 runs JavaScript from the package or a user-supplied Lean proof.
 
-A bundled file is underlined in its own coordinates. The extension does
-not map the result back to a pre-transformation TypeScript file.
+To compare a package with a build, open a file in the package and run
+`JavaScript Lean: Compare Package with Emitted JavaScript`. Select a public
+subpath if prompted, then select the emitted `.js` or `.mjs` file. Keep it
+in the same workspace folder and outside the source package. For example,
+open `examples/npm/quote/index.js` and select
+`examples/npm/emitted/quote-renamed.mjs`. A consistent rename is accepted.
+If you change `return s - 4n` to `return o - 4n` in a copy of the output,
+the warning highlights `o` and links back to `gross` in `index.js`.
+A failed structural comparison leaves equivalence undecided.
+
+Positions refer to the actual JavaScript files and contracts. The extension
+does not map the result to pre-transformation TypeScript.
 
 [Examples, scope and CLI instructions](https://github.com/kazhiramatsu/javascript-lean/tree/main/examples/npm)

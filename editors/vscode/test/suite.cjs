@@ -64,6 +64,34 @@ async function run() {
   assert.deepEqual(results(mapped.doc.uri), []);
   assert.deepEqual(results(mapped.spec.uri), []);
   console.log("Editing source or contract clears both sides, including imported callbacks");
+
+  const input = await open("quote/index.js");
+  const renamed = await open("quote-renamed.mjs");
+  const different = await open("quote-changed.mjs");
+  await window.showTextDocument(input);
+  const compare = file => commands.executeCommand("javascript-lean.compare", file.uri);
+  assert.equal(await compare(renamed), 0, "Consistent renaming must verify");
+  assert.deepEqual(results(input.uri), []);
+  assert.equal(await compare(different), 2, "A failed comparison is inconclusive");
+  const [warning] = results(different.uri);
+  assert.equal(warning.code, "program-mismatch");
+  assert.equal(warning.severity, DiagnosticSeverity.Warning);
+  assert.equal(different.getText(warning.range), "o");
+  assert.equal(warning.range.start.line, 6);
+  assert.ok(warning.message.includes("expected variable s (source gross), found variable o"));
+  const [original] = warning.relatedInformation;
+  assert.equal(original.message, "Corresponding code in the package");
+  assert.equal(original.location.uri.fsPath, input.uri.fsPath);
+  assert.equal(input.getText(original.location.range), "gross");
+  const [link] = results(input.uri);
+  assert.equal(link.severity, DiagnosticSeverity.Information);
+  assert.ok(link.range.isEqual(original.location.range));
+  const repair = new vscode.WorkspaceEdit();
+  repair.replace(different.uri, warning.range, "s");
+  assert.equal(await workspace.applyEdit(repair), true);
+  assert.deepEqual(results(different.uri), []);
+  assert.deepEqual(results(input.uri), []);
+  console.log("Checked emitted identifier and original binding", warning.range, original.location.range);
 }
 
 module.exports = { run };

@@ -2,7 +2,7 @@
   "name": "javascript-lean",
   "displayName": "JavaScript Lean",
   "publisher": "kazhiramatsu",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Check JavaScript contracts with js-proof and underline counterexamples at their source.",
   "repository": {
     "type": "git",
@@ -34,6 +34,11 @@
       {
         "command": "javascript-lean.verifyPackage",
         "title": "Check This Package",
+        "category": "JavaScript Lean"
+      },
+      {
+        "command": "javascript-lean.compare",
+        "title": "Compare Package with Emitted JavaScript",
         "category": "JavaScript Lean"
       },
       {
