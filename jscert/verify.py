@@ -224,3 +224,5 @@ import source_call_order
 source_call_order.check(audit)
 import source_call_position
 source_call_position.check(audit)
+import source_call_diagnostic
+source_call_diagnostic.check(audit)

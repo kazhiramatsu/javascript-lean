@@ -131,6 +131,8 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [Diagnosing a rejection](source-call-diagnostic.md) connects the
+  English label and source ranges to the first rejected request.
 * [Source positions for requests](source-call-position.md) distinguish
   repeated calls, loop commands and tests before and after an update.
 * [The first rejected request](source-call-order.md) has an index

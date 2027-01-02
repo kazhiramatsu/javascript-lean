@@ -116,6 +116,7 @@ python3 source_call_reader.py --write
 python3 source_call_visit.py --write
 python3 source_call_order.py --write
 python3 source_call_position.py --write
+python3 source_call_diagnostic.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"
 python3 flow_audit.py
