@@ -67,7 +67,7 @@ inductive Loop (r : Region) (e : Element) (le : Bool) (b : Block) :
     Level → Nat → Column → Prop where
   | stop {c : Level} {i : Nat} : Done r e le b c → Loop r e le b c i []
   | item {c : Level} {v : V} {z : Int} {i : Nat} {vs : Column} : Delivery r e le b c v → Trace (convert v) () (.value z) () →
-      (∀ p : Column, Trace (append i (.big z)) (p,i) () (p ++ [.big z],i+1)) →
+      (∀ p : Column, Trace (append i (.big z)) (p,i) () (p ++ [Values.Datum.big z],i+1)) →
       Loop r e le b (Indexed.emit layout (Indexed.advance c c.cursor.index) v false).2
         (i+1) vs → Loop r e le b c i (.big z :: vs)
 

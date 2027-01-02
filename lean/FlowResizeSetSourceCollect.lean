@@ -34,11 +34,11 @@ def step (v : V) (i : Nat) (p : Column) : Code Level Column :=
     | _ => .blocked "failed BigInt conversion"
 
 theorem step_ok (cast : Trace (convert v) () (.value z) ())
-    (p : Column) (written : Trace (append i (.big z)) (p,i) () (p ++ [.big z],i+1)) :
-    Runs machine (step v i p) c (p ++ [.big z]) c := by
+    (p : Column) (written : Trace (append i (.big z)) (p,i) () (p ++ [Values.Datum.big z],i+1)) :
+    Runs machine (step v i p) c (p ++ [Values.Datum.big z]) c := by
   rw [step,Runs.bind_iff]
   exact ⟨(.value z,()),c,isolate_iff.mpr ⟨Flow.VM.execution_iff.mp cast,rfl⟩,
-    Runs.bind_iff.mpr ⟨((),p ++ [.big z],i+1),c,
+    Runs.bind_iff.mpr ⟨((),p ++ [Values.Datum.big z],i+1),c,
       isolate_iff.mpr ⟨Flow.VM.execution_iff.mp written,rfl⟩,.done⟩⟩
 
 def collect (r : Region) (e : Element) (le : Bool) (b : Block) :
@@ -69,7 +69,7 @@ theorem collected (loop : Loop r e le b c i vs) (p : Column) :
     let a := Indexed.emit layout u v false
     have read : Runs machine (advance r e le b) c (some v) a.2 :=
       advance_run (out:=a) got (Indexed.emitted layout u v false).2
-    obtain ⟨last,ran,closed⟩ := ih (p ++ [.big z])
+    obtain ⟨last,ran,closed⟩ := ih (p ++ [Values.Datum.big z])
     rw [List.append_assoc,List.singleton_append] at ran
     refine ⟨last,?_,closed⟩
     rw [Trace,Flow.VM.execution_iff,List.length_cons,collect,Runs.bind_iff]

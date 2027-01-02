@@ -40,7 +40,7 @@ inductive Loop (ys : Column) : Level → Column → Prop where
       Created c.heap layout.object v false out.1 out.2.heap →
       Trace (convert v) () (.value z) () →
       (∀ p : Column, Trace (append c.cursor.index (.big z)) (p,c.cursor.index) ()
-        (p ++ [.big z],c.cursor.index+1)) →
+        (p ++ [Values.Datum.big z],c.cursor.index+1)) →
       Loop ys out.2 rest → Loop ys c (.big z :: rest)
 
 theorem loop_iff : Loop ys c vs ↔ TypedRABSetTarget.Input.Converted ys c vs := by
