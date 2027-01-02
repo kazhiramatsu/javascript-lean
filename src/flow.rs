@@ -483,6 +483,7 @@ const MODEL: &[Module] = embedded!(
     FlowArrayBrandMatch,
     FlowObjectTagMatch,
     FlowScreen,
+    FlowAdequacy,
     FlowSpecs,
     Test262Reflexivity,
 );
@@ -591,6 +592,7 @@ const INTEGER_MODEL: &[Module] = inference_modules! {
         JFlowCallLift,
         JFlowLinkCalls,
         JFlowAssembly,
+        JFlowObligations,
     ]
 };
 const INTEGER_AUDIT: &str = include_str!("../lean/FlowIntegerAudit.lean");
@@ -837,6 +839,7 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
     bind_sources(build, cwd, &req.dependencies)
         .map_err(|e| Error::new(&e.code, format!("{}: {}", input.module, e.message)))?;
     if build.gates.contains_key(INTEGER_GATE) {
+        compile(build, cwd, "FlowLinkedInput", LINKED_INPUT)?;
         compile(build, cwd, "FlowIntegerInput", INTEGER_INPUT)?;
     }
     let input_ms = input_start.elapsed().as_millis();

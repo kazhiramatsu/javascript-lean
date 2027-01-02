@@ -53,8 +53,27 @@ and fails the independent check at a zero divisor.
   --trusted-proof examples/flow/Arithmetic.lean
 ```
 
-The optional model supplies `FlowIntegerInput.verified` to prove a
-`Verified` goal from arithmetic obligations. You can use `--integers` with
+For a linked example, [domains.mjs](domains.mjs) allows every BigInt at
+the public entry point and requires a nonzero argument at the private
+`divide` helper. [Domains.lean](Domains.lean) proves that the guard
+excludes zero before the call. It also checks a call skipped because
+an earlier argument throws.
+
+```sh
+./js-proof flow check --integers examples/flow/domains.mjs \
+  --trusted-proof examples/flow/Domains.lean
+```
+
+Use `FlowLinkedInput.verified` with `Obligations.All` to prove a
+`Verified` goal from the entry conditions of reached calls and equations
+for results. [The equivalence theorem](../../jscert/JFlowObligations.lean)
+covers contracts whose preconditions supply BigInt values for every
+declared parameter. They may impose further restrictions, including
+conditions on the heap. [A counterexample](../../jscert/JFlowReached.lean)
+proves that an exact public result can still violate a helper's contract.
+
+The call-free interface `FlowIntegerInput.verified` remains available
+for arithmetic proofs using `Require.All`. You can use `--integers` with
 `flow batch` to share its build across independent single-module proofs.
 Each proof uses a fresh source binding. Graph inputs with `--with` and
 ordinary Flow checks use the standard model without this extension.

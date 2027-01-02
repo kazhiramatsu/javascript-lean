@@ -87,11 +87,53 @@ def Permitted (m : Module) (cs : Contracts) : Prop :=
   ∀ i fn, Module.functionAt m i = some fn → ∀ (s : World) (input : InputsByName) (extra : List Val),
     permit m cs (.invoke i .undef (pack fn.params input ++ extra)) s
 
+/-- A continuation contributes an obligation only after normal completion. -/
+def after {E A : Type} (result : Except E A) (next : A → Prop) : Prop :=
+  match result with
+  | .error _ => True
+  | .ok x => next x
+
+theorem after_iff {E A : Type} {result : Except E A} {next : A → Prop} :
+    after result next ↔ ∀ x, result = .ok x → next x := by
+  cases result with
+  | error => exact ⟨fun _ _ h => (by cases h),fun _ => trivial⟩
+  | ok x => exact ⟨fun first _ h => (by cases h; exact first),fun all => all x rfl⟩
+
+def Access (cs : Contracts) (heap : Heap) (address : Nat) (label : String) (xs : List Int) : Prop :=
+  match contractAt cs address with
+  | none => False
+  | some c => c.name = label ∧ c.pre heap .undef (xs.map big)
+
+theorem access_iff (found : Module.functionAt m i = some fn) :
+    Access cs s.heap i fn.name xs ↔ permit m cs (.invoke i .undef (xs.map big)) s := by
+  rw [permit,found]
+  unfold Access
+  cases hit : contractAt cs i with
+  | none =>
+    exact ⟨False.elim,fun ⟨_,eq,_⟩ => by cases eq⟩
+  | some c =>
+    exact ⟨fun h => ⟨c,rfl,h⟩,fun ⟨_,eq,h⟩ => by cases eq; exact h⟩
+
 structure Calculation (m : Module) (keys : List String) (e : Flow.Expr) where
   compute : InputsByName → Integers.Answer
   literal : Option {x : Int // ∀ f, compute f = .ok x} := none
-  runs : ∀ {cs}, Permitted m cs → ∀ {s input}, Local m s keys input →
+  needs : Contracts → Heap → InputsByName → Prop
+  covered : ∀ {cs}, Permitted m cs → ∀ h input, needs cs h input
+  runs : ∀ {cs s input}, needs cs s.heap input → Local m s keys input →
     Runs (guarded m cs) (eval m e) s (Exponent.result (compute input)) s
+  required : ∀ {cs s input out t}, Local m s keys input →
+    Runs (guarded m cs) (eval m e) s out t → needs cs s.heap input
+
+theorem Calculation.iff (code : Calculation m keys e) (frame : Local m s keys input)
+    {out : Reply} {t : World} :
+    Runs (guarded m cs) (eval m e) s out t ↔
+      code.needs cs s.heap input ∧ out = Exponent.result (code.compute input) ∧ t = s := by
+  constructor
+  · intro run
+    have need := code.required frame run
+    exact ⟨need,run.deterministic (code.runs need frame)⟩
+  · rintro ⟨need,rfl,rfl⟩
+    exact code.runs need frame
 
 def leaf {t : ReadFormula.Term} (compiled : source id t = e)
     (bound : ∀ key ∈ names t, key ∈ keys) (legal : allowed t = true) : Calculation m keys e where
@@ -99,8 +141,11 @@ def leaf {t : ReadFormula.Term} (compiled : source id t = e)
   literal := match eq : Integers.literal t with
     | some x => some ⟨x,fun _ => static_value eq⟩
     | none => none
+  needs _ _ _ := True
+  covered := by intro _ _ _ _; trivial
+  required := by intro _ _ _ _ _ _ _; trivial
   runs := by
-    intro cs _ s input frame
+    intro cs s input _ frame
     cases compiled
     have ready : Ready m s t :=
       fun _ member => ⟨_,.int _,frame.read _ (bound _ member)⟩

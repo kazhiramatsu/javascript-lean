@@ -28,6 +28,7 @@ import FlowCoercionReference
 import FlowCoercionArithmetic
 import FlowObjectTagMatch
 import FlowScreen
+import FlowAdequacy
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
 set_option Elab.async false

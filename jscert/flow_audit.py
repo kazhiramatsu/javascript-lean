@@ -17,7 +17,8 @@ UNITS = ("JFlowOrdinary", "JFlowFinally", "JFlowSource", "JFlowSymbols",
          "JFlowIntegers", "JFlowArguments", "JFlowAnalyze", "JFlowGenerated",
          "JFlowRequire", "JFlowClaims",
          "JFlowApplication", "JFlowFrames", "JFlowCallArguments", "JFlowCallLift",
-         "JFlowLinkCalls", "JFlowAssembly", "JFlowLinkedExamples")
+         "JFlowLinkCalls", "JFlowAssembly", "JFlowLinkedExamples",
+         "JFlowObligations", "JFlowReached")
 AUDIT = "JFlowAudit"
 
 

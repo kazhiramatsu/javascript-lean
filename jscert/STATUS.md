@@ -325,6 +325,22 @@ heap, receiver and list of extra values. The example derives
 `RangeError` for a zero divisor, a normal return for a guard that skips
 that call, and `TypeError` if a failed unary plus comes first.
 
+[FlowAdequacy](../lean/FlowAdequacy.lean) proves that `ModuleResult` is
+equivalent to source binding and `Verified` for any Flow program. The
+reverse implication recovers guarded executions using the permissions
+of every reached call and construction in the ordinary semantics.
+
+[Obligations](JFlowObligations.lean) uses that equivalence to check
+user specifications on linked BigInt functions. `Obligations.exact`
+states necessity and sufficiency of the generated conditions for
+contracts supplying BigInts to every declared parameter. Each
+precondition needs a witness. A selected call checks the actual arguments
+against its own contract. An exception or an unselected branch skips
+any later obligations. [Reached](JFlowReached.lean) proves a guarded
+program for all inputs. Its second example has the exact public result
+for every input but fails the whole-module specification at zero because
+an internal call violates a private helper's precondition.
+
 [JFlowPrograms](JFlowPrograms.lean) verifies a complete three-function
 source string against named contracts. `divide` covers every BigInt,
 including the exceptional result at zero. `twice` cancels two complements

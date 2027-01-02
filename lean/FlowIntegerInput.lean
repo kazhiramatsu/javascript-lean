@@ -1,10 +1,9 @@
-import FlowInput
-import JFlowRequire
+import FlowLinkedInput
 
 /-!
-For an ordinary Flow input, derive the BigInt report and bind it to the
-actual source. The diagnostics help locate unsupported syntax. They are
-independent of the closed kernel equality that authorizes the report.
+Compatibility interface for arithmetic proofs that use Require.All.
+A module with calls can use FlowLinkedInput directly. The old analyzer
+is required to succeed only when consuming its report.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -15,41 +14,42 @@ set_option maxHeartbeats 12000000
 namespace FlowIntegerInput
 open JsProof.Flow JsProof.JSCert.FlowBridge Analyze
 
-def depth := 256
+def depth := FlowLinkedInput.depth
 
-run_cmd do
-  for fn in FlowInput.program do
-    let some t := ReadFormula.function depth fn
-      | throwError "{fn.name} needs one supported numeric return expression within depth {depth}"
-    if !Arguments.inScope fn t then
-      throwError "{fn.name} reads a name outside its parameters"
-    if !Integers.allowed t then
-      throwError "{fn.name} needs BigInt literals and supported exponent and shift counts"
+def entries : Report := (analyze depth FlowInput.source).getD []
 
-theorem supported : (analyze depth FlowInput.source).isSome = true := by
-  unfold analyze
-  rw [FlowInput.binding]
-  kernel_rfl
+def Supported := (analyze depth FlowInput.source).isSome = true
 
-def entries : Report := (analyze depth FlowInput.source).get supported
+theorem supported (ok : Supported := by
+    unfold FlowIntegerInput.Supported JsProof.JSCert.FlowBridge.Analyze.analyze
+    rw [FlowInput.binding]
+    kernel_rfl) : (analyze depth FlowInput.source).isSome = true := ok
 
-theorem complete : Analysis FlowInput.source depth entries :=
-  Analyze.sound (Option.some_get supported).symm
+theorem complete (ok : Supported := by exact FlowIntegerInput.supported) :
+    Analysis FlowInput.source depth entries := by
+  apply Analyze.sound
+  unfold entries
+  cases hit : analyze depth FlowInput.source with
+  | none =>
+    unfold Supported at ok
+    rw [hit] at ok
+    cases ok
+  | some => rfl
 
-theorem same : program entries = FlowInput.program :=
-  Except.ok.inj (complete.binding.symm.trans FlowInput.binding)
+theorem same (ok : Supported := by exact FlowIntegerInput.supported) : program entries = FlowInput.program :=
+  Except.ok.inj ((complete ok).binding.symm.trans FlowInput.binding)
 
-theorem inferred : ModuleResult FlowInput.source FlowInput.program (specs entries) := by
-  rw [← same]
-  exact complete.certificate.checked
+theorem inferred (ok : Supported := by exact FlowIntegerInput.supported) :
+    ModuleResult FlowInput.source FlowInput.program (specs entries) := by
+  rw [← same ok]
+  exact (complete ok).certificate.checked
 
-/-- Prove a caller-supplied list of contracts by stating the equations
-on the inferred arithmetic for every function in declaration order. -/
-theorem verified {cs : Contracts} (claims : Require.All FlowInput.program entries cs) :
-    Verified FlowInput.program cs := by
-  rw [← same] at claims ⊢
+theorem verified {cs : Contracts} (claims : Require.All FlowInput.program entries cs)
+    (ok : Supported := by exact FlowIntegerInput.supported) : Verified FlowInput.program cs := by
+  rw [← same ok] at claims ⊢
+  have report := complete ok
   have cert : Certificate.File FlowInput.source depth (program entries) cs :=
-    ⟨complete.binding,complete.nonempty,complete.distinct,Require.aligned claims complete.complete⟩
+    ⟨report.binding,report.nonempty,report.distinct,Require.aligned claims report.complete⟩
   exact cert.verified
 
 end FlowIntegerInput

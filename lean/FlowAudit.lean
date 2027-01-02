@@ -1255,6 +1255,12 @@ import FlowSpecs
 #print axioms JsProof.Flow.Screen.local_run
 #print axioms JsProof.Flow.Screen.postcondition
 #print axioms JsProof.Flow.Screen.observed
+#print axioms JsProof.Flow.CorrectCall.guarded_wp
+#print axioms JsProof.Flow.CorrectCall.iff
+#print axioms JsProof.Flow.ModuleResult.satisfies
+#print axioms JsProof.Flow.Checks.of_entries
+#print axioms JsProof.Flow.ModuleResult.verified
+#print axioms JsProof.Flow.ModuleResult.iff
 #print axioms JsProof.Flow.single_live
 #print axioms JsProof.Flow.bigint_live
 #print axioms JsProof.Flow.single_body

@@ -26,6 +26,8 @@ import JFlowCallLift
 import JFlowLinkCalls
 import JFlowAssembly
 import JFlowLinkedExamples
+import JFlowObligations
+import JFlowReached
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -197,6 +199,10 @@ import JFlowLinkedExamples
 #print axioms JsProof.JSCert.FlowBridge.Application.invoke
 #print axioms JsProof.JSCert.FlowBridge.Application.returned
 #print axioms JsProof.JSCert.FlowBridge.Application.next_iff
+#print axioms JsProof.JSCert.FlowBridge.Application.prefix_run
+#print axioms JsProof.JSCert.FlowBridge.Application.returned_prefix
+#print axioms JsProof.JSCert.FlowBridge.Application.invoked_prefix
+#print axioms JsProof.JSCert.FlowBridge.Application.named_prefix
 #print axioms JsProof.JSCert.FlowBridge.Application.invoke_iff
 #print axioms JsProof.JSCert.FlowBridge.Application.requires
 #print axioms JsProof.JSCert.FlowBridge.Frames.put_here
@@ -204,8 +210,15 @@ import JFlowLinkedExamples
 #print axioms JsProof.JSCert.FlowBridge.Frames.packed
 #print axioms JsProof.JSCert.FlowBridge.Frames.absent
 #print axioms JsProof.JSCert.FlowBridge.Frames.entered
+#print axioms JsProof.JSCert.FlowBridge.Frames.after_iff
+#print axioms JsProof.JSCert.FlowBridge.Frames.access_iff
+#print axioms JsProof.JSCert.FlowBridge.Frames.Calculation.iff
+#print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.enter
+#print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.required
 #print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.runs
+#print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.permitted
 #print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.called
+#print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.allowed
 #print axioms JsProof.JSCert.FlowBridge.CallLift.fits_right
 #print axioms JsProof.JSCert.FlowBridge.LinkCalls.not_shadowed
 #print axioms JsProof.JSCert.FlowBridge.Assembly.destination
@@ -231,3 +244,22 @@ import JFlowLinkedExamples
 #print axioms JsProof.JSCert.FlowBridge.LinkedExamples.zero_guard
 #print axioms JsProof.JSCert.FlowBridge.LinkedExamples.unused
 #print axioms JsProof.JSCert.FlowBridge.LinkedExamples.first_error
+#print axioms JsProof.JSCert.FlowBridge.Obligations.Claim.satisfies
+#print axioms JsProof.JSCert.FlowBridge.Obligations.checks
+#print axioms JsProof.JSCert.FlowBridge.Obligations.verified
+#print axioms JsProof.JSCert.FlowBridge.Obligations.checked
+#print axioms JsProof.JSCert.FlowBridge.Obligations.necessary
+#print axioms JsProof.JSCert.FlowBridge.Obligations.Claim.iff
+#print axioms JsProof.JSCert.FlowBridge.Obligations.All.domains
+#print axioms JsProof.JSCert.FlowBridge.Obligations.All.of_checks
+#print axioms JsProof.JSCert.FlowBridge.Obligations.exact
+#print axioms JsProof.JSCert.FlowBridge.Obligations.row_necessary
+#print axioms JsProof.JSCert.FlowBridge.Obligations.reached
+#print axioms JsProof.JSCert.FlowBridge.Obligations.unary
+#print axioms JsProof.JSCert.FlowBridge.Obligations.binary
+#print axioms JsProof.JSCert.FlowBridge.Reached.supported
+#print axioms JsProof.JSCert.FlowBridge.Reached.goals
+#print axioms JsProof.JSCert.FlowBridge.Reached.checked
+#print axioms JsProof.JSCert.FlowBridge.Reached.recognized
+#print axioms JsProof.JSCert.FlowBridge.Reached.result_only
+#print axioms JsProof.JSCert.FlowBridge.Reached.forbidden

@@ -114,6 +114,39 @@ theorem next_iff {A B : Type} {p : Action A} {k : A → Action B} {out : Exit B}
     exact two
   · exact first.thenDo
 
+theorem prefix_run {A B : Type} {p : Action A} {k : A → Action B} {out : Exit B}
+    (ran : Runs sys (Act.bind p k) s out t) :
+    ∃ a u, Runs sys p s a u := by
+  obtain ⟨a,u,first,_⟩ := Runs.bind_iff.mp ran
+  exact ⟨a,u,first⟩
+
+theorem returned_prefix (ran : Runs sys (body m [.ret arg]) s r t) :
+    ∃ a u, Runs sys (eval m arg) s a u := by
+  obtain ⟨_,_,stmts,_⟩ := Runs.bind_iff.mp ran
+  rw [execList] at stmts
+  obtain ⟨_,_,stmt⟩ := prefix_run stmts
+  rw [exec] at stmt
+  exact prefix_run stmt
+
+theorem invoked_prefix (found : Module.functionAt m i = some fn)
+    (ran : Runs (guarded m cs) (.send (.invoke i v vs)) s r t) :
+    ∃ out last, Runs (guarded m cs) (body m fn.body)
+      (Certificate.entry fn s.heap v vs) out last := by
+  have proof : wp (guarded m cs) (expand m (.invoke i v vs)) (fun _ _ => True) s :=
+    ⟨_,_,(Runs.send_iff.mp ran).2,trivial⟩
+  rw [expand,found] at proof
+  obtain ⟨o,u,inside,_⟩ := wp.enter.mp proof
+  exact ⟨o,u,inside⟩
+
+theorem named_prefix (read : Module.lookup m s name = some (.object i))
+    (ran : Runs sys (eval m (.call (.ident name) es)) s r t) :
+    Runs sys (Act.bind (arguments m es) (fun vs => .send (.invoke i .undef vs))) s r t := by
+  have lookup : Runs sys (evaluate m (.ident name)) s (.ok (.ref (.localVar name))) s := .done
+  have get : Runs sys (Operand.get m (.ref (.localVar name))) s (.ok (.object i)) s :=
+    Runs.localValue read
+  rw [eval,evaluate,Runs.force_bind_iff,next_iff lookup,callTarget,next_iff get] at ran
+  exact ran
+
 theorem invoke_iff (lookup : Runs sys (evaluate m callee) s (.ok target) u)
     (read : Runs sys (target.get m) u (.ok (.object i)) w)
     (args : Runs sys (arguments m es) w (.ok vs) z) :

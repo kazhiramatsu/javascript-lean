@@ -1,5 +1,5 @@
 import FlowInput
-import JFlowAssembly
+import JFlowObligations
 
 /-! Certify every body, including private helpers, against the source
 bound by FlowInput. The search only diagnoses failures. The equality
@@ -27,5 +27,16 @@ def entries := collection supported
 
 theorem inferred : ModuleResult FlowInput.source FlowInput.program (specs entries) :=
   (closed supported).result FlowInput.binding
+
+/-- A separate contract can restrict the domain of any helper.
+Every selected call must meet all preconditions at its entry heap. -/
+theorem verified {cs : Contracts} (goals : Obligations.All cs entries cs) :
+    Verified FlowInput.program cs :=
+  Obligations.verified supported goals
+
+theorem exact {cs : Contracts} :
+    Obligations.All cs entries cs ↔ ModuleResult FlowInput.source FlowInput.program cs ∧
+      Obligations.Domains FlowInput.program cs :=
+  Obligations.exact FlowInput.binding supported
 
 end FlowLinkedInput

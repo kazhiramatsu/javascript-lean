@@ -330,6 +330,20 @@ fn check_inference(build: &mut Build) -> Result<()> {
     assert_eq!(functions[6]["name"], "divide");
     assert_eq!(functions[6]["exported"], false);
 
+    let mut domains = request(
+        "check",
+        args(&[
+            "examples/flow/domains.mjs",
+            "--trusted-proof",
+            "examples/flow/Domains.lean",
+        ]),
+    )?;
+    assert_eq!(one(build, &domains)?["goal"], GOAL);
+    // Without the guard the helper receives zero on a reachable path.
+    domains.input.source = domains.input.source.replace("x && divide(x)", "divide(x)");
+    assert!(infer(build, &domains.input, Instant::now()).is_ok());
+    assert!(one(build, &domains).is_err());
+
     for source in [
         "function f(x) { return x + 1; }",
         "function f(x) { return h(x); }",
