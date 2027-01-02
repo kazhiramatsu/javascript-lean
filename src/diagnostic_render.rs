@@ -18,6 +18,7 @@ fn flag(args: &mut Vec<String>, name: &str) -> bool {
 pub(crate) struct Options {
     human: bool,
     details: bool,
+    linked: bool,
     root: Option<PathBuf>,
     emitted: Option<PathBuf>,
     labels: Vec<(String, String, String)>,
@@ -40,6 +41,7 @@ impl Options {
         let mut options = Self {
             human: human || (!report_only && !json && io::stdout().is_terminal()),
             details,
+            linked: args.first().is_some_and(|a| a == "linked"),
             ..Self::default()
         };
         options.labels(args);
@@ -176,7 +178,7 @@ impl Options {
         };
         let help = if let Some(var) = nonzero(&issue["condition"]) {
             if issue["callback"].is_string() {
-                format!("Handle zero elements in the callback before calling {target}.")
+                format!("Map an imported helper that handles 0n before calling {target}.")
             } else if issue["directArgument"] == var {
                 format!("Handle the case where {var} === 0n before calling {target}.")
             } else {
@@ -341,6 +343,14 @@ impl Options {
                 "The verifier cannot model this syntax or type",
                 "Check the supported grammar. An unsupported program has no proof verdict.",
             ),
+            "missing-module" if self.linked => (
+                "The imported module was not supplied",
+                "Pass the sibling JavaScript file and its contract as another MODULE CONTRACT pair to linked verify.",
+            ),
+            "invalid-import" if self.linked => (
+                "The import path is unsupported",
+                "Use a relative path to a sibling .js or .mjs file, including the extension.",
+            ),
             "missing-module" | "invalid-import" => (
                 "The imported module could not be resolved",
                 "Use an explicit relative .js or .mjs path inside the package.",
@@ -407,7 +417,7 @@ impl Options {
         if extra
             && !msg.is_empty()
             && (!internal(code) || self.details)
-            && code != "usage"
+            && (code != "usage" || !msg.contains(['\n', '\r']))
             && (!code.starts_with("flow-")
                 || matches!(code, "flow-free" | "flow-tdz" | "flow-private"))
         {
@@ -421,7 +431,17 @@ impl Options {
         if !label.is_empty() && !issue["primary"].is_object() {
             notes.push(safe(label));
         }
-        (safe(title), safe(label), notes, help.into())
+        let help = if code == "module-mismatch"
+            && let Some(module) = issue["primary"]["module"].as_str()
+        {
+            format!(
+                "Set \"module\" to {} in this contract.",
+                json!(safe(module))
+            )
+        } else {
+            help.to_owned()
+        };
+        (safe(title), safe(label), notes, help)
     }
 
     fn describe(&self, d: &mut Value) {

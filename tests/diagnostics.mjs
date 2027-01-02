@@ -17,6 +17,14 @@ const run = (args, status) => {
   return result;
 };
 try {
+  for (const [name, value, expected] of [
+    ["--budget", "513", "--budget must be in 0..=512"],
+    ["--timeout-ms", "0", "--timeout-ms must be in 1..=300000"],
+  ]) {
+    const option = run(["verify", source, "--spec", spec, name, value, "--human"], 2);
+    assert.ok(option.stderr.includes(expected), option.stderr);
+    assert.ok(!option.stderr.includes("js-proof suite"));
+  }
   const human = run(["artifact", "verify", source, spec, "--human", "--bundle", dir], 1);
   assert.equal(human.stdout, "");
   console.log(human.stderr);
@@ -105,6 +113,7 @@ try {
   const moduleIssue = JSON.parse(invalid.stdout).diagnostics[0];
   assert.equal(moduleIssue.code, "module-mismatch");
   assert.equal(moduleIssue.primary.file, wrong);
+  assert.ok(moduleIssue.help.includes('"module" to "calls.mjs"'));
   assert.equal(range(wrong, moduleIssue.primary), '"earlier.mjs"');
 
   const fixed = join(temp, "calls.mjs");
@@ -113,10 +122,14 @@ try {
   assert.equal(JSON.parse(corrected.stdout).allProved, true);
 
   const linked = "examples/esm/contracts/";
+  const missing = run(["linked", "verify", linked+"entry.mjs", linked+"entry.spec.json", "--human"], 2);
+  assert.ok(missing.stderr.includes("MODULE CONTRACT pair"));
+  assert.ok(!missing.stderr.includes("inside the package"));
   const mapped = run(["linked", "verify", linked+"unsafe-batch.mjs", linked+"unsafe-batch.spec.json",
     linked+"math.mjs", linked+"math.spec.json", "--human"], 1);
   console.log(mapped.stderr);
   assert.ok(mapped.stderr.includes("quotients([0n])"));
+  assert.ok(mapped.stderr.includes("Map an imported helper that handles 0n before calling quotient."));
   assert.ok(mapped.stderr.includes("array element [0] is 0n"));
   assert.ok(mapped.stderr.includes("unsafe-batch.mjs:4:10"));
   assert.ok(mapped.stderr.includes("math.spec.json:9:14"));
@@ -133,6 +146,7 @@ try {
   assert.ok(callback.stderr.includes("entry.mjs:4:10"));
   assert.ok(callback.stderr.includes("batch.mjs:4:10"));
   assert.ok(callback.stderr.includes("called from quotients"));
+  assert.ok(!callback.stderr.includes("Map an imported helper"));
   assert.ok(callback.stderr.includes("~".repeat("xs.map(guarded)".length)));
   assert.ok(callback.stderr.includes("calls  quotients → guarded → divide"));
 

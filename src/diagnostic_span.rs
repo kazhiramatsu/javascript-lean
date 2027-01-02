@@ -77,30 +77,39 @@ fn line_at(text: &str, at: usize) -> (usize, usize, usize) {
     (line, start, text.len())
 }
 
-fn crop(text: &str, start: usize, len: usize) -> (String, String) {
-    let left = start.saturating_sub(60);
-    let right = left + 128;
+// start and end are byte offsets in the expanded line. Individual scalar
+// widths are only a bound for choosing nearby context. A sequence such as
+// an emoji joined with ZWJ can occupy fewer cells than its components.
+fn crop(text: &str, start: usize, end: usize) -> (String, String) {
     let mut from = 0;
+    if width(&text[..start]) > 60 {
+        let mut cells = 0;
+        for (pos, ch) in text[..start].char_indices().rev() {
+            cells += unicode_width::UnicodeWidthChar::width(ch).unwrap_or(0);
+            if cells > 60 {
+                from = pos + ch.len_utf8();
+                break;
+            }
+        }
+    }
+    let before = width(&text[from..start]);
     let mut to = text.len();
-    let mut col = 0;
-    let mut indent = 0;
-    for (pos, ch) in text.char_indices() {
-        if col <= left {
-            from = pos;
-            indent = col;
+    if width(&text[from..]) > 128 {
+        let mut cells = before;
+        for (pos, ch) in text[start..].char_indices() {
+            cells += unicode_width::UnicodeWidthChar::width(ch).unwrap_or(0);
+            if cells > 128 {
+                to = start + pos;
+                break;
+            }
         }
-        if col >= right {
-            to = pos;
-            break;
-        }
-        col += unicode_width::UnicodeWidthChar::width(ch).unwrap_or(0);
     }
     let lead = if from > 0 { "…" } else { "" };
     let tail = if to < text.len() { "…" } else { "" };
     let shown = format!("{lead}{}{tail}", &text[from..to]);
-    let pad = start.saturating_sub(indent) + width(lead);
-    let mark = len
-        .min(width(&shown).saturating_sub(pad + width(tail)))
+    let pad = width(lead) + before;
+    let mark = width(&text[from..end.min(to)])
+        .saturating_sub(before)
         .max(1);
     (shown, format!("{}{}", " ".repeat(pad), "~".repeat(mark)))
 }
@@ -117,9 +126,9 @@ pub(super) fn range(
     let (end_line, last, end_stop) = line_at(source, end);
     let start = offset.min(stop);
     let prefix = &source[base..start];
-    let col = width(&expanded(prefix));
-    let len = width(&expanded(&source[base..end.min(stop)])).saturating_sub(col);
-    let (source_line, underline) = crop(&expanded(&source[base..stop]), col, len);
+    let first = expanded(prefix).len();
+    let last_byte = expanded(&source[base..end.min(stop)]).len();
+    let (source_line, underline) = crop(&expanded(&source[base..stop]), first, last_byte);
     Some(Span {
         file: if origin == "contract" {
             format!("{module}.contract.json")

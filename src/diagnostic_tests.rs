@@ -31,6 +31,25 @@ fn package_source_positions_distinguish_bytes_utf16_and_display_cells() {
 }
 
 #[test]
+fn package_cropped_diagnostic_measures_the_visible_text() {
+    use unicode_width::UnicodeWidthStr;
+    for prefix in [
+        "👩‍💻".repeat(100),
+        format!("/*👩‍💻{}*/ ", " ".repeat(80)),
+        format!("{}\t// 👨‍👩‍👧‍👦 漢", "a".repeat(128)),
+    ] {
+        let text = format!("{prefix}@{}", "z".repeat(200));
+        let span = span::token("demo.js", &text, prefix.len()).unwrap();
+        let (left, _) = span.source_line.split_once('@').unwrap();
+        assert!(left.starts_with('…'));
+        assert!(span.source_line.ends_with('…'));
+        assert_eq!(span.underline, format!("{}~", " ".repeat(left.width())));
+        assert_eq!(span.column, prefix.encode_utf16().count() + 1);
+        assert_eq!(&text[span.offset..span.end_offset], "@");
+    }
+}
+
+#[test]
 fn package_contract_location_honors_repeated_expressions() {
     let text = r#"{"functions":[
         {"name":"first","pre":true,"post":{"return":"$x"}},
@@ -66,6 +85,30 @@ fn package_cli_hides_proof_internals_and_preserves_classification() -> Result<()
     assert_eq!(brief.json["status"], detail.json["status"]);
     assert_eq!(brief.code, detail.code);
     assert!(Options::parse(&mut vec!["--human".into(), "--json".into()]).is_err());
+    Ok(())
+}
+
+#[test]
+fn package_contract_names_include_package_relative_directories() -> Result<()> {
+    let module = "internal/math.mjs";
+    let spec = r#"{"module":"math.mjs"}"#;
+    let place = span::range(module, "contract", spec, 10, 20).unwrap();
+    let mut report = Report {
+        code: 2,
+        json: json!({
+            "errors":[{"code":"module-mismatch", "message":"wrong module name","location":place}]
+        }),
+    };
+    let opts = Options::parse(&mut vec![
+        "package".into(),
+        "verify".into(),
+        "dist".into(),
+        "--human".into(),
+    ])?;
+    opts.enrich(&mut report);
+    let output = opts.human_report(&report);
+    assert!(output.contains("dist/internal/math.mjs.contract.json"));
+    assert!(output.contains(r#"Set "module" to "internal/math.mjs""#));
     Ok(())
 }
 
