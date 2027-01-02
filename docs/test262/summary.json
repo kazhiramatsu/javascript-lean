@@ -3,9 +3,113 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 32752,
-    "variants": 63569,
+    "files": 32894,
+    "variants": 63832,
     "profiles": {
+      "evalSyntax": {
+        "files": 11,
+        "variants": 22
+      },
+      "evalStrictness": {
+        "files": 4,
+        "variants": 8
+      },
+      "evalStrictnessSloppy": {
+        "files": 3,
+        "variants": 3
+      },
+      "evalStrictnessStrict": {
+        "files": 7,
+        "variants": 7
+      },
+      "evalScopes": {
+        "files": 13,
+        "variants": 26
+      },
+      "evalScopesSloppy": {
+        "files": 4,
+        "variants": 4
+      },
+      "evalScopesStrict": {
+        "files": 1,
+        "variants": 1
+      },
+      "evalPreflight": {
+        "files": 9,
+        "variants": 18
+      },
+      "evalPreflightSloppy": {
+        "files": 4,
+        "variants": 4
+      },
+      "evalPreflightStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "annexNested": {
+        "files": 0,
+        "variants": 0
+      },
+      "stringPatternSearch": {
+        "files": 11,
+        "variants": 22
+      },
+      "stringPatternMatch": {
+        "files": 7,
+        "variants": 14
+      },
+      "stringPatternCursor": {
+        "files": 9,
+        "variants": 18
+      },
+      "stringPatternTemplate": {
+        "files": 14,
+        "variants": 28
+      },
+      "stringPatternCallback": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedWindowAliasValues": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedJoin": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedJoinDetach": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedJoinGrowth": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedJoinOnce": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedWindowDiff": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedSliceDetach": {
+        "files": 12,
+        "variants": 24
+      },
+      "typedSubDetach": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedSliceAlias": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedSliceCast": {
+        "files": 2,
+        "variants": 4
+      },
       "annexLocal": {
         "files": 4,
         "variants": 4

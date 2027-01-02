@@ -599,6 +599,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Checked match allocation, eval scopes and observable view copies](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53236107071) | `194116f9` | 142 matching files with 263 observations. The four declaration preflight files and one nested binding disagreement account for seven separate observations. |
+| [Counterexamples for caller obligations and exported behavior](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53232158627) | `ab0607bf` | Kernel and driver gates passed. The controls distinguish a reached forbidden call, a wrong postcondition across linked files and an infinite execution. |
 | [Local declarations, string callbacks and typed ranges](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53233816237) | `e4365042` | 263 files and 491 observations. No new disagreement. Includes getter dispatch and receiver-sensitive string operations on the verified profiles. |
 | [Call-depth bounds and recursion](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53230546810) | `e11ab7bb` | Driver, kernel and negative controls passed. The unwind example has exact minimum depth for every nonnegative BigInt argument. |
 | [Annex B contexts, regular expression replacement and resizable transfers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53231513500) | `0e1fe83c` | 307 files and 366 modes. Checks cover captured bindings, RegExp match collection before substitution, and reads from changing backing stores. |

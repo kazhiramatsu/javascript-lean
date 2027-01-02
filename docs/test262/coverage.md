@@ -263,10 +263,36 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **32,752 files** (63,569 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **32,894 files** (63,832 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `evalSyntax` | 11 | 22 |
+| `evalStrictness` | 4 | 8 |
+| `evalStrictnessSloppy` | 3 | 3 |
+| `evalStrictnessStrict` | 7 | 7 |
+| `evalScopes` | 13 | 26 |
+| `evalScopesSloppy` | 4 | 4 |
+| `evalScopesStrict` | 1 | 1 |
+| `evalPreflight` | 9 | 18 |
+| `evalPreflightSloppy` | 4 | 4 |
+| `evalPreflightStrict` | 2 | 2 |
+| `annexNested` | 0 | 0 |
+| `stringPatternSearch` | 11 | 22 |
+| `stringPatternMatch` | 7 | 14 |
+| `stringPatternCursor` | 9 | 18 |
+| `stringPatternTemplate` | 14 | 28 |
+| `stringPatternCallback` | 4 | 8 |
+| `typedWindowAliasValues` | 4 | 8 |
+| `typedJoin` | 10 | 20 |
+| `typedJoinDetach` | 2 | 4 |
+| `typedJoinGrowth` | 2 | 4 |
+| `typedJoinOnce` | 1 | 2 |
+| `typedWindowDiff` | 4 | 8 |
+| `typedSliceDetach` | 12 | 24 |
+| `typedSubDetach` | 1 | 2 |
+| `typedSliceAlias` | 1 | 2 |
+| `typedSliceCast` | 2 | 4 |
 | `annexLocal` | 4 | 4 |
 | `annexCollision` | 1 | 1 |
 | `annexRealm` | 1 | 2 |
