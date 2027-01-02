@@ -39,6 +39,21 @@ import JFlowModify
 import JFlowUpdates
 import JFlowLogicalWrites
 import JFlowExpressionStmt
+import JFlowReaders
+import JFlowActions
+import JFlowActionBind
+import JFlowActionValue
+import JFlowActionStore
+import JFlowActionOperators
+import JFlowActionChoice
+import JFlowActionArguments
+import JFlowActionCall
+import JFlowActionThen
+import JFlowActionFinish
+import JFlowActionBranch
+import JFlowActionDeclare
+import JFlowActionReader
+import JFlowActionScan
 import JFlowLinkCalls
 import JFlowAssembly
 import JFlowLinkedExamples
@@ -50,6 +65,7 @@ import JFlowWriteExamples
 import JFlowUpdateExamples
 import JFlowGuardedWrites
 import JFlowBlockExamples
+import JFlowActionExamples
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -295,6 +311,23 @@ import JFlowBlockExamples
 #print axioms JsProof.JSCert.FlowBridge.ExpressionStmt.normal
 #print axioms JsProof.JSCert.FlowBridge.LinkCalls.not_shadowed
 #print axioms JsProof.JSCert.FlowBridge.LinkCalls.strict_eager
+#print axioms JsProof.JSCert.FlowBridge.Effects.heap
+#print axioms JsProof.JSCert.FlowBridge.Effects.height
+#print axioms JsProof.JSCert.FlowBridge.Effects.Checked.iff
+#print axioms JsProof.JSCert.FlowBridge.Effects.Checked.next_iff
+#print axioms JsProof.JSCert.FlowBridge.Effects.Checked.value_world
+#print axioms JsProof.JSCert.FlowBridge.Effects.updated
+#print axioms JsProof.JSCert.FlowBridge.Effects.interrupted
+#print axioms JsProof.JSCert.FlowBridge.Effects.skipped
+#print axioms JsProof.JSCert.FlowBridge.Effects.Arguments.length
+#print axioms JsProof.JSCert.FlowBridge.Effects.enter_iff
+#print axioms JsProof.JSCert.FlowBridge.Effects.Checked.then_iff
+#print axioms JsProof.JSCert.FlowBridge.Effects.finish_iff
+#print axioms JsProof.JSCert.FlowBridge.Effects.branch_iff
+#print axioms JsProof.JSCert.FlowBridge.Effects.initialized
+#print axioms JsProof.JSCert.FlowBridge.Effects.denied_target
+#print axioms JsProof.JSCert.FlowBridge.Effects.inferred_iff
+#print axioms JsProof.JSCert.FlowBridge.LinkCalls.parameter_distinct
 #print axioms JsProof.JSCert.FlowBridge.Assembly.destination
 #print axioms JsProof.JSCert.FlowBridge.Assembly.permitted
 #print axioms JsProof.JSCert.FlowBridge.Assembly.satisfies
@@ -368,3 +401,12 @@ import JFlowBlockExamples
 #print axioms JsProof.JSCert.FlowBridge.BlockExamples.failed
 #print axioms JsProof.JSCert.FlowBridge.BlockExamples.adjusted
 #print axioms JsProof.JSCert.FlowBridge.BlockExamples.reserved
+#print axioms JsProof.JSCert.FlowBridge.ActionExamples.supported
+#print axioms JsProof.JSCert.FlowBridge.ActionExamples.checked
+#print axioms JsProof.JSCert.FlowBridge.ActionExamples.steps
+#print axioms JsProof.JSCert.FlowBridge.ActionExamples.compound
+#print axioms JsProof.JSCert.FlowBridge.ActionExamples.order
+#print axioms JsProof.JSCert.FlowBridge.ActionExamples.saved
+#print axioms JsProof.JSCert.FlowBridge.ActionExamples.ordered_difference
+#print axioms JsProof.JSCert.FlowBridge.ActionExamples.branch
+#print axioms JsProof.JSCert.FlowBridge.ActionExamples.locked

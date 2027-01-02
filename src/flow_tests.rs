@@ -313,6 +313,8 @@ fn inference_binds_the_full_source_and_model() -> Result<()> {
     inference_receipt(&format!("{audit}inferred {invalid}"), "source")?;
     invalid["functions"][0]["body"] = json!("x ??= (y ? 1n : 2n); return x;");
     inference_receipt(&format!("{audit}inferred {invalid}"), "source")?;
+    invalid["functions"][0]["body"] = json!("return (x ?? (x = 42n));");
+    inference_receipt(&format!("{audit}inferred {invalid}"), "source")?;
     invalid["functions"][0]["body"] = json!("x ??= ?; return x;");
     assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
     invalid["functions"][0]["body"] = json!("<unsupported>");
@@ -459,8 +461,19 @@ fn check_inference(build: &mut Build) -> Result<()> {
         assert_eq!(report.json["inference"]["functions"][0]["body"], first);
     }
 
+    let (_, effects) = infer_request(args(&["examples/flow/action-values.mjs"]))?;
+    let report = infer(build, &effects, Instant::now())?;
+    let functions = &report.json["inference"]["functions"];
+    assert_eq!(functions[0]["expression"], "(x++ + ++x)");
+    assert_eq!(functions[1]["expression"], "((x += (x = 5n)) + x)");
+    assert_eq!(functions[2]["expression"], "subtract(x++, ++x)");
+    assert_eq!(functions[5]["body"], "const y = 0n; return (y = (5n / x));");
+
     for source in [
         "function f(x) { return x + 1; }",
+        "function f(x) { return y++; }",
+        "function f(x) { let y = y++; return y; }",
+        "function f(x) { return g(x++, y++); } function g(x) { return x; }",
         "function f(x) { return h(x); }",
         "function f(x) { const a = b; const b = x; return a; }",
         "function f(x) { if (x) { return x; } }",

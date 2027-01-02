@@ -620,6 +620,21 @@ const INTEGER_MODEL: &[Module] = inference_modules! {
         JFlowUpdates,
         JFlowLogicalWrites,
         JFlowExpressionStmt,
+        JFlowReaders,
+        JFlowActions,
+        JFlowActionBind,
+        JFlowActionValue,
+        JFlowActionStore,
+        JFlowActionOperators,
+        JFlowActionChoice,
+        JFlowActionArguments,
+        JFlowActionCall,
+        JFlowActionThen,
+        JFlowActionFinish,
+        JFlowActionBranch,
+        JFlowActionDeclare,
+        JFlowActionReader,
+        JFlowActionScan,
         JFlowLinkCalls,
         JFlowAssembly,
         JFlowObligations,
@@ -1111,7 +1126,8 @@ impl InferredFunction {
         !text.trim().is_empty()
             && !text.contains("<unsupported>")
             && text.matches('?').count()
-                == text.matches(" ? ").count() + 2 * text.matches(" ??= ").count()
+                == text.matches(" ? ").count()
+                    + 2 * (text.matches(" ??= ").count() + text.matches(" ?? ").count())
             && text.matches(" ? ").count() == text.matches(" : ").count()
     }
 }

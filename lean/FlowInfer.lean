@@ -53,11 +53,14 @@ private def display : Nat → JsProof.Flow.Expr → String
       | .pos => "+"
       | .complement => "~"
       | _ => "<unsupported>"
-    "(" ++ sign ++ display n a ++ ")"
+    let inner := display n a
+    match a with
+    | .update _ false _ => "(" ++ sign ++ "(" ++ inner ++ "))"
+    | _ => "(" ++ sign ++ inner ++ ")"
   | n+1, .binary op a b =>
     "(" ++ display n a ++ " " ++ operator op ++ " " ++ display n b ++ ")"
-  | n+1, .assign (.ident name) rhs => name ++ " = " ++ display n rhs
-  | n+1, .modify op (.ident name) rhs => name ++ " " ++ operator op ++ "= " ++ display n rhs
+  | n+1, .assign (.ident name) rhs => "(" ++ name ++ " = " ++ display n rhs ++ ")"
+  | n+1, .modify op (.ident name) rhs => "(" ++ name ++ " " ++ operator op ++ "= " ++ display n rhs ++ ")"
   | _+1, .update inc post (.ident name) =>
     let sign := if inc then "++" else "--"
     if post then name ++ sign else sign ++ name
@@ -72,6 +75,9 @@ private def statement : Nat → JsProof.Flow.Stmt → String
   | _+1, .ret e => "return " ++ display depth e ++ ";"
   | _+1, .declare writable name value =>
     (if writable then "let " else "const ") ++ name ++ " = " ++ display depth value ++ ";"
+  | _+1, .expr (.assign (.ident name) rhs) => name ++ " = " ++ display (depth-1) rhs ++ ";"
+  | _+1, .expr (.modify op (.ident name) rhs) =>
+    name ++ " " ++ operator op ++ "= " ++ display (depth-1) rhs ++ ";"
   | _+1, .expr e => display depth e ++ ";"
   | _+1, .skip => ";"
   | n+1, .block ss => "{ " ++ String.intercalate " " (ss.map (statement n)) ++ " }"

@@ -22,6 +22,7 @@ Lean code. The report lists every declaration, including the local helper.
 ./js-proof flow infer examples/flow/guarded-locals.mjs --json
 ./js-proof flow infer examples/flow/writes.mjs --json
 ./js-proof flow infer examples/flow/updates.mjs --json
+./js-proof flow infer examples/flow/action-values.mjs --json
 ./js-proof flow infer examples/flow/blocks.mjs --json
 ```
 
@@ -110,7 +111,7 @@ also cover a return inside a conditional and a write to an inner constant. The t
 `!`, `&&` and `||`. Supported expressions include parameter and local
 references, BigInt literals, unary `+`, `-` and `~`, binary arithmetic,
 bitwise operations, short-circuiting, comma and conditional expressions.
-An expression statement can assign a parameter or a visible local with
+An expression can assign a parameter or a visible local with
 `=`, arithmetic or bitwise compound operators, `&&=`, `||=`, `??=`,
 or a prefix or postfix update. A failed right operand takes precedence
 over a write to a constant. In [writes.mjs](writes.mjs) the assignment
@@ -118,6 +119,17 @@ over a write to a constant. In [writes.mjs](writes.mjs) the assignment
 otherwise. The [proof](../../jscert/JFlowWriteExamples.lean) also covers
 a mutable binding shadowing an outer constant. [updates.mjs](updates.mjs)
 shows a discarded expression whose exception still reaches the caller.
+[action-values.mjs](action-values.mjs) uses these operations as values.
+The [all-input proofs](../../jscert/JFlowActionExamples.lean) account for
+the complete sequence of writes inside each expression.
+
+| Expression | Consequence for every BigInt `x` |
+| --- | --- |
+| `subtract(x++, ++x)` | The arguments are the initial value and that value plus two. The difference is always `-2n`. |
+| `(x += (x = 5n)) + x` | The compound assignment saves the old left operand. Both summands equal the initial value plus five. |
+| `if (x++ < 0n) return x` | The test uses the old value. The selected arm sees the increment. |
+| `return y = 5n / x` for a constant `y` | Zero raises `RangeError`. Otherwise the assignment raises `TypeError`. |
+
 A binding read before initialization requires a separate proof.
 Inference also supports direct calls to
 functions in the same module. The call graph must be acyclic. Each call
@@ -125,10 +137,10 @@ must provide at least the declared arguments and resolve to an unshadowed
 function name. Signed shifts require a literal count
 with magnitude at most 4,096. Exponentiation requires a statically negative
 exponent. A positive exponent, a dynamic shift count, a Number literal,
-a free variable, an unresolved call or a nested assignment prevents inference.
+a free variable, an unresolved call or a property write prevents inference.
 A translation budget of 256 limits expression depth and statement traversal. These limits do not
 constrain input values or count execution steps. Use the ordinary Flow
-rules for functions with effects or other input domains.
+rules for effects outside direct local bindings or for other input domains.
 
 ## Start with one function
 

@@ -363,6 +363,19 @@ use that result for blocks with local declarations, branches and early
 returns. [BlockExamples](JFlowBlockExamples.lean) proves how an update
 of an intermediate binding survives the innermost block.
 
+[Action composition](JFlowActions.lean) also carries the value of an
+expression alongside the ordered local writes. The [bind rule](JFlowActionBind.lean)
+passes the updated world to the next operand and retains the exact
+prefix on failure. [Call entry](JFlowActionCall.lean) and
+[return](JFlowActionFinish.lean) prove necessity as well as sufficiency.
+[ActionScan](JFlowActionScan.lean) applies these rules when the
+[read-only compiler](JFlowReaders.lean) alone cannot translate an
+expression. [ActionExamples](JFlowActionExamples.lean) certifies the
+complete [source](../examples/flow/action-values.mjs) including
+`subtract(x++, ++x)`, compound assignment to an operand also written on
+the right, and writes in shadowing declarations and branch conditions.
+Object mutation and escaping bindings require the ordinary Flow rules.
+
 [FlowAdequacy](../lean/FlowAdequacy.lean) proves that `ModuleResult` is
 equivalent to source binding and `Verified` for any Flow program. The
 reverse implication recovers guarded executions using the permissions
