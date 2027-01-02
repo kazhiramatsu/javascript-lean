@@ -13,6 +13,11 @@ theorem evaluated : ResourceStack.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ResourceStack.Pass strict (script strict raw) :=
   ResourceStack.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, Disposable.Source strict (script strict raw) :=
+  fun strict => Disposable.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

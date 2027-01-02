@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncWaitBoundary
 import Test262AsyncAtomicBoundary
 
 set_option Elab.async false

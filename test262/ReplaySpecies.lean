@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayCaptureFile
 import JModelArrayProbeFile
 import JModelArraySpeciesFile
 import Test262SpeciesCapture

@@ -361,6 +361,19 @@ test("Preserve constructor probes, accessor effects and timer replies on these p
   }
 });
 
+test("Trace disposable stack calls, constructor arguments and both atomic byte orders", () => {
+  const profiles = [
+    "arraySpeciesCapture", "resourceStack", "asyncAtomicBoundary",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

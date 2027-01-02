@@ -29,6 +29,14 @@ theorem evaluated : SpeciesCaptures.check program = true := by kernel_rfl
 theorem proved : ∀ strict, SpeciesCaptures.Pass strict (script strict raw) :=
   SpeciesCaptures.pass_cut bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    ∃ a b, Accepted JsProof.Flow.Linear.machine w (AccessorScan.lexCut a b)
+      SpeciesCaptures.parse strict (script strict raw) SpeciesCaptureVM.Checked :=
+  fun strict _ w =>
+    (SpeciesCaptureVM.file (sys := JsProof.Flow.Linear.machine) (s := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

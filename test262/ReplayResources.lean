@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelResourceFile
 import Test262ResourceSymbolsProperties
 import Test262ResourceSymbolsRealm
 import Test262ResourceSymbols
