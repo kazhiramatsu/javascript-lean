@@ -263,10 +263,29 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **33,541 files** (64,960 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **33,731 files** (65,340 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `forOfValues` | 6 | 12 |
+| `forOfAbrupt` | 23 | 46 |
+| `forOfClose` | 17 | 34 |
+| `forOfSuspend` | 8 | 16 |
+| `forOfTyped` | 18 | 36 |
+| `forOfResult` | 8 | 16 |
+| `stringHook` | 9 | 18 |
+| `stringMutation` | 7 | 14 |
+| `stringSurface` | 8 | 16 |
+| `stringSurfaceHelper` | 5 | 10 |
+| `stringExotic` | 12 | 24 |
+| `stringExoticPower` | 2 | 4 |
+| `stringExoticProperties` | 1 | 2 |
+| `stringAnnexSubstr` | 10 | 20 |
+| `iteratorAttempt` | 11 | 22 |
+| `typedAttempt` | 11 | 22 |
+| `typedAnswer` | 22 | 44 |
+| `typedAnswerAny` | 4 | 8 |
+| `typedAnswerBool` | 8 | 16 |
 | `classicForCount` | 3 | 6 |
 | `classicForContinue` | 2 | 4 |
 | `classicForLet` | 5 | 5 |

@@ -3,9 +3,85 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 33541,
-    "variants": 64960,
+    "files": 33731,
+    "variants": 65340,
     "profiles": {
+      "forOfValues": {
+        "files": 6,
+        "variants": 12
+      },
+      "forOfAbrupt": {
+        "files": 23,
+        "variants": 46
+      },
+      "forOfClose": {
+        "files": 17,
+        "variants": 34
+      },
+      "forOfSuspend": {
+        "files": 8,
+        "variants": 16
+      },
+      "forOfTyped": {
+        "files": 18,
+        "variants": 36
+      },
+      "forOfResult": {
+        "files": 8,
+        "variants": 16
+      },
+      "stringHook": {
+        "files": 9,
+        "variants": 18
+      },
+      "stringMutation": {
+        "files": 7,
+        "variants": 14
+      },
+      "stringSurface": {
+        "files": 8,
+        "variants": 16
+      },
+      "stringSurfaceHelper": {
+        "files": 5,
+        "variants": 10
+      },
+      "stringExotic": {
+        "files": 12,
+        "variants": 24
+      },
+      "stringExoticPower": {
+        "files": 2,
+        "variants": 4
+      },
+      "stringExoticProperties": {
+        "files": 1,
+        "variants": 2
+      },
+      "stringAnnexSubstr": {
+        "files": 10,
+        "variants": 20
+      },
+      "iteratorAttempt": {
+        "files": 11,
+        "variants": 22
+      },
+      "typedAttempt": {
+        "files": 11,
+        "variants": 22
+      },
+      "typedAnswer": {
+        "files": 22,
+        "variants": 44
+      },
+      "typedAnswerAny": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedAnswerBool": {
+        "files": 8,
+        "variants": 16
+      },
       "classicForCount": {
         "files": 3,
         "variants": 6
