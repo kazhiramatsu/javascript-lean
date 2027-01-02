@@ -83,6 +83,7 @@ import JModelEvalAndTrace
 import JModelCallsAndCopies
 import JModelResolutionAndIterations
 import JModelScopedCallsAndCollections
+import JModelParametersAndConversions
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -937,3 +938,10 @@ import JModelScopedCallsAndCollections
 #print axioms JsProof.JSCert.Registered.Files.string_method_realm
 #print axioms JsProof.JSCert.Registered.Files.resize_batch
 #print axioms JsProof.JSCert.Registered.Files.resize_origin
+#print axioms JsProof.JSCert.Registered.Files.dynamic_parameters
+#print axioms JsProof.JSCert.Registered.Files.sloppy_parameter
+#print axioms JsProof.JSCert.Registered.Files.comparator
+#print axioms JsProof.JSCert.Registered.Files.string_factory
+#print axioms JsProof.JSCert.Registered.Files.string_gate
+#print axioms JsProof.JSCert.Registered.Files.string_hint
+#print axioms JsProof.JSCert.Registered.Files.resize_set_source

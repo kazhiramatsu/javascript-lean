@@ -96,7 +96,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelEvalAndTrace",
          "JModelCallsAndCopies",
          "JModelResolutionAndIterations",
-         "JModelScopedCallsAndCollections")
+         "JModelScopedCallsAndCollections",
+         "JModelParametersAndConversions")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -3178,6 +3179,34 @@ def mapped(r):
         return "scoped-calls-and-collections", NAMESPACE + "Files.resize_origin", (
             "typed array sources and origins"), (
             "the ordered alias and conversion probes")
+    if r.judgment == "OrdinaryDynamic.Pass":
+        return "parameter-conversions", NAMESPACE + "Files.dynamic_parameters", (
+            "dynamic scope in function calls"), (
+            "the selected mode, scope and post-call globals")
+    if r.judgment == "CallParameter.Pass":
+        return "parameter-conversions", NAMESPACE + "Files.sloppy_parameter", (
+            "non-strict parameter initialization"), (
+            "the formal, rest and external observations")
+    if r.judgment == "CallbackOrder.Pass":
+        return "parameter-conversions", NAMESPACE + "Files.comparator", (
+            "ordered comparator calls"), (
+            "the callback schedule and final realm")
+    if r.judgment == "StringFactory.Pass":
+        return "parameter-conversions", NAMESPACE + "Files.string_factory", (
+            "String construction"), (
+            "the input coercions and returned wrapper")
+    if r.judgment == "StringGate.Pass":
+        return "parameter-conversions", NAMESPACE + "Files.string_gate", (
+            "conversion order in String"), (
+            "the observed result and completion")
+    if r.judgment == "StringHint.Pass":
+        return "parameter-conversions", NAMESPACE + "Files.string_hint", (
+            "primitive hints in String"), (
+            "the requested hint and its conversion effects")
+    if r.judgment == "TypedRABSetSource.Staged.Pass":
+        return "parameter-conversions", NAMESPACE + "Files.resize_set_source", (
+            "resizing set sources"), (
+            "the grouped source and buffer obligations")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -3330,6 +3359,7 @@ def ledgers(rows, definitions):
                        "calls-and-copies": "Check the call mode, alias lifetimes, heap changes and selected edition before resuming the consumer.",
                        "resolution-and-iterations": "Invocation mode and argument changes, match effects and iterator updates after resizing.",
                        "scoped-calls-and-collections": "Scope-sensitive calls, match collection progress, string method lookup and typed array mutation order.",
+                       "parameter-conversions": "Register dynamic calls, comparator scheduling, string conversion and resized set sources.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3471,7 +3501,8 @@ def verify_tables(ledger, judgments, names):
             and counts["calls-and-copies"] == 16
             and counts["resolution-and-iterations"] == 13
             and counts["scoped-calls-and-collections"] == 9
-            and counts[""] == 1217, "program adapters")
+            and counts["parameter-conversions"] == 9
+            and counts[""] == 1208, "program adapters")
     return counts
 
 
