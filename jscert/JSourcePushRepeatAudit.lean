@@ -1,0 +1,31 @@
+import JSourcePushRepeatAgreement
+
+#print axioms JsProof.JSCert.Source.Spin.Check.unique
+#print axioms JsProof.JSCert.Source.Spin.Update.unique
+#print axioms JsProof.JSCert.Source.Spin.Turn.unique
+#print axioms JsProof.JSCert.Source.Spin.Prefix.unique
+#print axioms JsProof.JSCert.Source.Spin.Trace.at_turn
+#print axioms JsProof.JSCert.Source.Spin.Trace.unique
+#print axioms JsProof.JSCert.Source.Push.written_child
+#print axioms JsProof.JSCert.Source.Push.written_parent
+#print axioms JsProof.JSCert.Source.Push.retained
+#print axioms JsProof.JSCert.Source.Push.written_slots
+#print axioms JsProof.JSCert.Source.Push.repeated_body
+#print axioms JsProof.JSCert.Source.Push.repeated_read
+#print axioms JsProof.JSCert.Source.Push.repeated_statement
+#print axioms JsProof.JSCert.Source.Push.repeated_effect
+#print axioms JsProof.JSCert.Source.Push.zero_clean
+#print axioms JsProof.JSCert.Source.Push.loop_trace
+#print axioms JsProof.JSCert.Source.Push.loop_source
+#print axioms JsProof.JSCert.Source.Push.loop_infinite
+#print axioms JsProof.JSCert.Source.Push.loop_never
+#print axioms JsProof.JSCert.Source.Push.modern_again
+#print axioms JsProof.JSCert.Source.Push.more_steps
+#print axioms JsProof.JSCert.Source.Push.modern_repeated_get
+#print axioms JsProof.JSCert.Source.Push.modern_trace
+#print axioms JsProof.JSCert.Source.Push.modern_trace_iff
+#print axioms JsProof.JSCert.Source.Push.modern_fields_at
+#print axioms JsProof.JSCert.Source.Push.fields_at
+#print axioms JsProof.JSCert.Source.Push.after_turns
+#print axioms JsProof.JSCert.Source.Push.canonical
+#print axioms JsProof.JSCert.Source.Push.trace_agreement

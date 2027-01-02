@@ -127,6 +127,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   call for an ordinary receiver with a read-only numeric length. At
   positive zero it agrees on the exception and property observations
   with both frozen and length-locked arrays in the pinned Edit profile.
+* [An infinite getter loop](source-push-repeat.md) changes the child on
+  its first turn. Every later turn invokes the inherited method and
+  rewrites the same value. Both models agree at every prefix, including
+  the first turn on which the own property becomes observable.
 * [Productive for loops](source-for-spin.md) have a trace of complete
   iterations. A finite proof through any prefix must exceed six times
   the number of completed rounds in height. Infinite traces preclude
