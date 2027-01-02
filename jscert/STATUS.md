@@ -127,6 +127,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   call for an ordinary receiver with a read-only numeric length. At
   positive zero it agrees on the exception and property observations
   with both frozen and length-locked arrays in the pinned Edit profile.
+* [Productive for loops](source-for-spin.md) have a trace of complete
+  iterations. A finite proof through any prefix must exceed six times
+  the number of completed rounds in height. Infinite traces preclude
+  every finite outcome of the repaired statement judgment.
 * [An exception during for initialization](source-for-init.md) gives two
   complete derivations of one statement in the original typed relation.
   The corrected rules preserve the throw through the entire declaration
