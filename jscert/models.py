@@ -88,7 +88,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelIterationAndEdits",
          "JModelIterationAndHandlers",
          "JModelSelection",
-         "JModelArraySources")
+         "JModelArraySources",
+         "JModelErrorEffects")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2714,6 +2715,58 @@ def mapped(r):
         return "constructor-effects", NAMESPACE + "Files.iterator_build", (
             "Array.from constructor effects"), (
             "the source helper and final state after descriptor checks")
+    if r.judgment == "TryErrors.Pass":
+        return "error-effects", NAMESPACE + "Files.try_errors", (
+            "errors inside exception handlers"), (
+            "the catch result and the finalizer effects")
+    if r.judgment == "ErrorRender.Pass":
+        return "error-effects", NAMESPACE + "Files.error_render", (
+            "Error.prototype.toString"), (
+            "the observed message and name with their access order")
+    if r.judgment == "ErrorAbrupt.Pass":
+        return "error-effects", NAMESPACE + "Files.error_abrupt", (
+            "abrupt error rendering"), (
+            "the thrown value and the state at the first failed operation")
+    if r.judgment == "ErrorIntegrity.Pass":
+        return "error-effects", NAMESPACE + "Files.error_integrity", (
+            "error property integrity"), (
+            "the resulting property attributes and object identity")
+    if r.judgment == "ErrorIdentity.Pass":
+        return "error-effects", NAMESPACE + "Files.error_identity", (
+            "error identity across constructors and realms"), (
+            "the profile, selected receiver and identity checks")
+    if r.judgment == "ErrorPrototype.Pass":
+        return "error-effects", NAMESPACE + "Files.error_prototype", (
+            "error prototype observations"), (
+            "the chosen descriptor helper and final property observations")
+    if r.judgment == "RegExpRecompile.Pass":
+        return "error-effects", NAMESPACE + "Files.reg_exp_recompile", (
+            "RegExp recompilation"), (
+            "the selected instance, pattern, flags and lastIndex")
+    if r.judgment == "RegExpCompileAlias.Pass":
+        return "error-effects", NAMESPACE + "Files.reg_exp_alias", (
+            "RegExp.compile with aliases"), (
+            "the aliased receiver and matching final cells")
+    if r.judgment == "RegExpCompileGuard.Pass":
+        return "error-effects", NAMESPACE + "Files.reg_exp_compile_guard", (
+            "RegExp.compile guard failures"), (
+            "the brand, arguments and observed TypeError")
+    if r.judgment == "RegExpCompileCoercion.Pass":
+        return "error-effects", NAMESPACE + "Files.reg_exp_poison", (
+            "abrupt RegExp argument conversion"), (
+            "the first exception and the post-conversion heap")
+    if r.judgment == "IteratorCells.Pass":
+        return "error-effects", NAMESPACE + "Files.iterator_cells", (
+            "Array.from element checks"), (
+            "the comparison helper and all final cells")
+    if r.judgment == "IteratorMutate.Pass":
+        return "error-effects", NAMESPACE + "Files.iterator_mutate", (
+            "Array.from with mutation"), (
+            "the iterable and callback state at completion")
+    if r.judgment == "HTMLDDAFrom.Pass":
+        return "error-effects", NAMESPACE + "Files.html_dda_from", (
+            "array construction with IsHTMLDDA"), (
+            "the Array or TypedArray branch and resulting values")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2858,6 +2911,7 @@ def ledgers(rows, definitions):
                        "iteration-and-handlers": "extension to arbitrary control flow, source grammars and callback effects",
                        "selection-file": "registered extraction, clause and indexed update cases",
                        "constructor-effects": "error, Unicode and array construction scripts",
+                       "error-effects": "Full call behavior outside the source profiles and the selected host branch.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2991,7 +3045,8 @@ def verify_tables(ledger, judgments, names):
             and counts["iteration-and-handlers"] == 24
             and counts["selection-file"] == 20
             and counts["constructor-effects"] == 18
-            and counts[""] == 1356, "program adapters")
+            and counts["error-effects"] == 19
+            and counts[""] == 1337, "program adapters")
     return counts
 
 

@@ -75,6 +75,7 @@ import JModelIterationAndEdits
 import JModelIterationAndHandlers
 import JModelSelection
 import JModelArraySources
+import JModelErrorEffects
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -801,3 +802,16 @@ import JModelArraySources
 #print axioms JsProof.JSCert.Registered.Files.stable_sort_term
 #print axioms JsProof.JSCert.Registered.Files.typed_sort_stable
 #print axioms JsProof.JSCert.Registered.Files.iterator_map
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_recompile
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_alias
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_compile_guard
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_poison
+#print axioms JsProof.JSCert.Registered.Files.try_errors
+#print axioms JsProof.JSCert.Registered.Files.error_render
+#print axioms JsProof.JSCert.Registered.Files.error_abrupt
+#print axioms JsProof.JSCert.Registered.Files.error_integrity
+#print axioms JsProof.JSCert.Registered.Files.error_identity
+#print axioms JsProof.JSCert.Registered.Files.error_prototype
+#print axioms JsProof.JSCert.Registered.Files.iterator_cells
+#print axioms JsProof.JSCert.Registered.Files.iterator_mutate
+#print axioms JsProof.JSCert.Registered.Files.html_dda_from
