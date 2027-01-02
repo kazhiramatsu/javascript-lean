@@ -483,7 +483,9 @@ const MODEL: &[Module] = embedded!(
     FlowArrayBrandMatch,
     FlowObjectTagMatch,
     FlowScreen,
+    FlowConditions,
     FlowAdequacy,
+    FlowConditionFile,
     FlowSpecs,
     Test262Reflexivity,
 );

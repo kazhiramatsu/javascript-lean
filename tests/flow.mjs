@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { sync } from "../scripts/flow-model.mjs";
+import { relay as relayValue, failed as throwFromFinally } from "../examples/flow/conditions.mjs";
 import { id } from "../examples/flow/identity.mjs";
 import { install, receiver, reject } from "../examples/flow/install.mjs";
 import { ratios } from "../examples/flow/map.mjs";
@@ -61,7 +62,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "KeyedInput", "RoundedKey", "Present", "Exact", "Detached", "Fallback", "Maybe", "Power", "Bits", "Linked"];
+const fixtures = ["Identity", "Conditions", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "KeyedInput", "RoundedKey", "Present", "Exact", "Detached", "Fallback", "Maybe", "Power", "Bits", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -95,6 +96,15 @@ const arbitrary = [undefined, null, true, false, 0, -0, NaN, Infinity, -Infinity
   0n, 10n ** 200n, "", "\ud800", Symbol("x"), {}, id];
 for (const x of arbitrary) {
   assert(Object.is(x, id(x)));
+  assert(Object.is(x, relayValue.call(x, x)));
+  let thrown = false;
+  try {
+    throwFromFinally.call(x, x);
+  } catch (error) {
+    thrown = true;
+    assert(Object.is(error, x));
+  }
+  assert(thrown);
   if (typeof x === "bigint") assert.equal(twice(x), x);
   if (typeof x === "bigint") assert.equal(squared(x), x * x);
   assert(Object.is(maybeOwner.call(x, 0), x));
@@ -527,6 +537,6 @@ const boundaries = [
 for (const x of boundaries)
   assert.equal(exact(x), Number.isSafeInteger(x) ? BigInt(x) : null);
 const exactCalls = arbitrary.length + 3 + boundaries.length;
-const observations = compared + proxyCalls + membershipCalls + catchCalls + keyCalls + presentCalls + exactCalls + detachedCalls + maybeCalls + fallbackCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
+const observations = 2 * arbitrary.length + compared + proxyCalls + membershipCalls + catchCalls + keyCalls + presentCalls + exactCalls + detachedCalls + maybeCalls + fallbackCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

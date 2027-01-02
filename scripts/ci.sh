@@ -78,6 +78,7 @@ check_driver() {
     || { cat "$artifacts/flow.json"; return 1; }
   ./js-proof flow batch \
     examples/flow/identity.mjs --trusted-proof examples/flow/Identity.lean \
+    examples/flow/conditions.mjs --trusted-proof examples/flow/Conditions.lean \
     examples/flow/quotient.mjs --trusted-proof examples/flow/Quotient.lean \
     examples/flow/replace.mjs --trusted-proof examples/flow/Replace.lean \
     examples/flow/count.mjs --trusted-proof examples/flow/Count.lean \
@@ -288,9 +289,11 @@ if [[ ${JS_PROOF_PARALLEL:-0} == 1 ]]; then
   done
   while IFS= read -r name; do
     case "$name" in
-      flow::tests::*) group=check_bindings ;;
-      modules::tests::*) group=check_metadata_and_json ;;
-      value_tests::*|descent_tests::*) group=check_values_and_descent ;;
+      # Keep the large kernel build isolated. The other Flow tests and
+      # linked-file cases still run exactly once in shorter groups.
+      flow::tests::kernel_accepts_only_bound_files_with_all_contracts) group=check_bindings ;;
+      flow::tests::*|modules::tests::*) group=check_metadata_and_json ;;
+      linked::*|value_tests::*|descent_tests::*) group=check_values_and_descent ;;
       *) group=check_driver ;;
     esac
     echo "$name" >> "$artifacts/$group.tests"

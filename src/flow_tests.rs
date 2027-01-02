@@ -782,7 +782,23 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
         assert_eq!(init.matches(&format!("name := \"{name}\"")).count(), 1);
     }
     assert_eq!(init.matches("Contract.live").count(), 4);
+    assert!(init.contains("apply Conditions.verified.mp"));
+    assert_eq!(init.matches("intro heap receiver args pre").count(), 4);
     assert!(check(&build, draft.path(), &init).is_err());
+
+    // The caller reuses a helper's contract. Dropping its allocation or
+    // suppressing the last throw invalidates an otherwise identical file.
+    let conditions = include_str!("../examples/flow/conditions.mjs");
+    let spec = include_str!("../examples/flow/Conditions.lean");
+    for modified in [
+        conditions.replace("const side = {};", ""),
+        conditions.replace("finally {\n    throw x;", "finally {\n    return x;"),
+        conditions.replace("return through(x);", "return x;"),
+    ] {
+        assert_ne!(modified, conditions);
+        let bad = setup(&modified)?;
+        assert!(check(&build, bad.path(), spec).is_err());
+    }
 
     // A proof of the same contract for a different file is insufficient.
     let wrong = setup("export function id(x) { return false; }")?;

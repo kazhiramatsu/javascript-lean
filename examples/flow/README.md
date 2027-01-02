@@ -153,10 +153,48 @@ For a new module, generate a draft in a fresh file.
 Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 `initialized` for a new draft. Unfilled holes cannot pass `flow check`.
 
+## Derive conditions from the parsed program
+
+```sh
+./js-proof flow check examples/flow/conditions.mjs \
+  --trusted-proof examples/flow/Conditions.lean
+```
+
+[This module](conditions.mjs) accepts any single JavaScript value. The
+helper throws the argument, catches it and returns it. A `finally` clause
+reassigns the parameter and allocates a fresh object. The proof shows
+that the caller gets the original value and the exact enlarged heap.
+The last function throws its argument from `finally`, overriding a pending
+return. [Conditions.lean](Conditions.lean) uses the helper's contract at
+the call site without expanding its implementation again.
+
+The [condition generator](../../lean/FlowConditions.lean) follows Flow
+reads, writes and requests. It substitutes the current state at each read
+and carries writes into the continuation. A blocked operation produces a
+false obligation. A JavaScript exception follows the program's handlers.
+
+- `Conditions.bounded n` permits up to `n` nested request expansions. A
+  sequence of ordinary local operations can use zero. A depth that is
+  too small leaves a proof obligation unsatisfied.
+- `Conditions.obligation` lets the depth depend on the heap, receiver
+  and arguments. There is no fixed bound for the entire module.
+- `Conditions.with_summary` can stop expansion at selected requests.
+  Use `Conditions.call` with an established contract, its entry
+  precondition and a proof for the rest of the program.
+
+For every module accepted by the Flow parser,
+[`Conditions.module_iff`](../../lean/FlowConditionFile.lean) proves that
+the generated file conditions are necessary and sufficient for
+`ModuleResult`. This includes a live witness for every contract and
+the preconditions of all reached calls and constructions. The theorem
+ranges over finite executions in this model. The user supplies contracts
+and proofs, including any invariants needed to establish termination.
+
 ## Examples
 
 | Source | Proof | All-input claim |
 |---|---|---|
+| [conditions](conditions.mjs) | [Conditions](Conditions.lean) | The helper returns its input with one allocation. An abrupt `finally` overrides a pending return. |
 | [identity](identity.mjs) | [Identity](Identity.lean) | The result is the input, with the same heap. |
 | [quotient](quotient.mjs) | [Quotient](Quotient.lean) | For every BigInt, `safe` returns zero at zero and the truncated quotient of 120 otherwise. The callback accepts nonzero BigInts. |
 | [replace](replace.mjs) | [Replace](Replace.lean) | An own writable data property receives the argument. Its flags, the other keys, other objects, prototype and extensibility are preserved. |

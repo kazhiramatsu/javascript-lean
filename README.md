@@ -44,7 +44,11 @@ The [integration plan](docs/design/javascript-lean/compiler-output.md) explains 
 ## Composing proofs across statements
 
 Use [Flow](examples/flow/README.md) to prove a contract for every function in
-one source file. The [example proof](examples/flow/Quotient.lean) establishes
+one source file. Its [verification conditions](examples/flow/README.md#derive-conditions-from-the-parsed-program)
+can expand a call or reuse a proved contract. The [exception example](examples/flow/Conditions.lean)
+tracks an allocation through `finally` for every input value.
+
+The [example proof](examples/flow/Quotient.lean) establishes
 a nonzero divisor across an indirect call for every BigInt input.
 Its `fromUnknown` entry point takes any argument list, checks the first
 value at runtime, and returns `null` for a missing or non-BigInt value.
