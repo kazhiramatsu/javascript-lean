@@ -1245,6 +1245,92 @@ import JModelTypedOtherFile
 import JModelTypedMixAlias
 import JModelTypedMixTransfer
 import JModelTypedMixFile
+import JModelSpelling
+import JModelUnicodeRun
+import JModelUnicodeFile
+import JModelHtmlEffects
+import JModelHtmlCreate
+import JModelHtmlFile
+import JModelConstantProbe
+import JModelConstantFile
+import JModelProxyNamesValues
+import JModelProxyNamesRoute
+import JModelProxyNamesOrder
+import JModelProxyNamesClient
+import JModelProxyNamesCollect
+import JModelProxyNamesReadback
+import JModelProxyNamesCompare
+import JModelProxyNamesObservation
+import JModelProxyNamesFile
+import JModelProxyCallSlot
+import JModelProxyCallTrap
+import JModelProxyCallDispatch
+import JModelProxyCallReads
+import JModelProxyActiveBody
+import JModelProxyActiveRun
+import JModelProxyActiveExecute
+import JModelProxyActiveConstruct
+import JModelProxyActiveWitness
+import JModelProxyActiveFile
+import JModelIteratorPolicy
+import JModelIteratorAdapterInspect
+import JModelIteratorAdapterConvert
+import JModelIteratorAdapterClass
+import JModelIteratorAdapterSource
+import JModelIteratorAdapterInvalid
+import JModelIteratorAdapterContrast
+import JModelIteratorAdapterPlan
+import JModelIteratorAdapterFile
+import JModelIteratorSchedule
+import JModelIteratorLiveBody
+import JModelIteratorLiveMethod
+import JModelIteratorLiveSetup
+import JModelIteratorLiveReplace
+import JModelIteratorLivePerform
+import JModelIteratorLiveInstalled
+import JModelIteratorLiveMutation
+import JModelIteratorLiveExpect
+import JModelIteratorLiveCommand
+import JModelIteratorLivePlan
+import JModelIteratorLiveFile
+import JModelIteratorBorrowReceiver
+import JModelIteratorBorrowBrand
+import JModelIteratorBorrowRequest
+import JModelIteratorBorrowCapture
+import JModelIteratorBorrowValue
+import JModelIteratorBorrowSuite
+import JModelIteratorBorrowPlan
+import JModelIteratorBorrowAccessor
+import JModelIteratorBorrowFile
+import JModelForInOrderSetup
+import JModelForInOrderFile
+import JModelForInCarry
+import JModelForInRegion
+import JModelForInReturnFile
+import JModelForInVisit
+import JModelForInEvalTape
+import JModelForInEvalFile
+import JModelForInAccumulateBody
+import JModelForInAccumulateFile
+import JModelIsolatedRead
+import JModelForInNames
+import JModelForInGuardFile
+import JModelForInScopeCells
+import JModelForInScopeMembers
+import JModelForInScopeFile
+import JModelForInHeadSource
+import JModelForInHeadSetter
+import JModelForInHeadFile
+import JModelTemplateRegistry
+import JModelTemplateRead
+import JModelTemplateVisit
+import JModelTemplateValueFile
+import JModelTemplateSubstitution
+import JModelTemplateExpressionFile
+import JModelTemplateArguments
+import JModelTemplateOrder
+import JModelTemplateDivision
+import JModelTemplateStepFile
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.consequence
@@ -7187,3 +7273,333 @@ import JModelTypedMixFile
 #print axioms JsProof.JSCert.Registered.TypedMixFile.schedule_iff
 #print axioms JsProof.JSCert.Registered.TypedMixFile.evidence_iff
 #print axioms JsProof.JSCert.Registered.TypedMixFile.file
+#print axioms JsProof.JSCert.Registered.ReadProgram.spelling
+#print axioms JsProof.JSCert.Registered.ReadProgram.blocked_spelling
+#print axioms JsProof.JSCert.Registered.ReadProgram.actual_spelled
+#print axioms JsProof.JSCert.Registered.BindingCommands.observed
+#print axioms JsProof.JSCert.Registered.BindingCommands.assigned
+#print axioms JsProof.JSCert.Registered.BindingCommands.body
+#print axioms JsProof.JSCert.Registered.BindingCommands.split
+#print axioms JsProof.JSCert.Registered.BindingCommands.trace_iff
+#print axioms JsProof.JSCert.Registered.BindingCommands.outcome
+#print axioms JsProof.JSCert.Registered.BindingCommands.file
+#print axioms JsProof.JSCert.Registered.HtmlCall.complete
+#print axioms JsProof.JSCert.Registered.HtmlCall.rejected
+#print axioms JsProof.JSCert.Registered.HtmlCall.receiver_error
+#print axioms JsProof.JSCert.Registered.HtmlCall.no_attribute
+#print axioms JsProof.JSCert.Registered.HtmlCall.attribute_error
+#print axioms JsProof.JSCert.Registered.HtmlCall.conversion
+#print axioms JsProof.JSCert.Registered.HtmlCall.created
+#print axioms JsProof.JSCert.Registered.HtmlCall.checked
+#print axioms JsProof.JSCert.Registered.HtmlCall.series
+#print axioms JsProof.JSCert.Registered.HtmlCall.file
+#print axioms JsProof.JSCert.Registered.ConstantHelper.probe_iff
+#print axioms JsProof.JSCert.Registered.ConstantHelper.final_heap
+#print axioms JsProof.JSCert.Registered.ConstantHelper.invoke
+#print axioms JsProof.JSCert.Registered.ConstantHelper.enter
+#print axioms JsProof.JSCert.Registered.ConstantHelper.realized
+#print axioms JsProof.JSCert.Registered.ConstantHelper.file
+#print axioms JsProof.JSCert.Registered.ProxyListing.rows_iff
+#print axioms JsProof.JSCert.Registered.ProxyListing.supplied_iff
+#print axioms JsProof.JSCert.Registered.ProxyListing.read_iff
+#print axioms JsProof.JSCert.Registered.ProxyListing.result_iff
+#print axioms JsProof.JSCert.Registered.ProxyListing.trap_iff
+#print axioms JsProof.JSCert.Registered.ProxyListing.run_iff
+#print axioms JsProof.JSCert.Registered.ProxyListing.listed
+#print axioms JsProof.JSCert.Registered.ProxyListing.returned
+#print axioms JsProof.JSCert.Registered.ProxyListing.yielded
+#print axioms JsProof.JSCert.Registered.ProxyListing.unique
+#print axioms JsProof.JSCert.Registered.ProxyListing.measured
+#print axioms JsProof.JSCert.Registered.ProxyListing.setup_iff
+#print axioms JsProof.JSCert.Registered.ProxyListing.selected
+#print axioms JsProof.JSCert.Registered.ProxyListing.passive
+#print axioms JsProof.JSCert.Registered.ProxyListing.collected
+#print axioms JsProof.JSCert.Registered.ProxyListing.enumerable_only
+#print axioms JsProof.JSCert.Registered.ProxyListing.test_iff
+#print axioms JsProof.JSCert.Registered.ProxyListing.demanded
+#print axioms JsProof.JSCert.Registered.ProxyListing.entries_iff
+#print axioms JsProof.JSCert.Registered.ProxyListing.start_read
+#print axioms JsProof.JSCert.Registered.ProxyListing.compared
+#print axioms JsProof.JSCert.Registered.ProxyListing.by_name
+#print axioms JsProof.JSCert.Registered.ProxyListing.observed
+#print axioms JsProof.JSCert.Registered.ProxyListing.execution
+#print axioms JsProof.JSCert.Registered.ProxyListing.checked
+#print axioms JsProof.JSCert.Registered.ProxyListing.file
+#print axioms JsProof.JSCert.Registered.ProxyCaller.produced
+#print axioms JsProof.JSCert.Registered.ProxyCaller.handles
+#print axioms JsProof.JSCert.Registered.ProxyCaller.object_iff
+#print axioms JsProof.JSCert.Registered.ProxyCaller.constructed
+#print axioms JsProof.JSCert.Registered.ProxyCaller.not_object
+#print axioms JsProof.JSCert.Registered.ProxyCaller.applies
+#print axioms JsProof.JSCert.Registered.ProxyCaller.builds
+#print axioms JsProof.JSCert.Registered.ProxyCaller.call_iff
+#print axioms JsProof.JSCert.Registered.ProxyCaller.construct_iff
+#print axioms JsProof.JSCert.Registered.ProxyCaller.dispatch
+#print axioms JsProof.JSCert.Registered.ProxyCaller.applied
+#print axioms JsProof.JSCert.Registered.ProxyCaller.built
+#print axioms JsProof.JSCert.Registered.ProxyCaller.forwarded_call
+#print axioms JsProof.JSCert.Registered.ProxyCaller.forwarded_build
+#print axioms JsProof.JSCert.Registered.ProxyCaller.preserved
+#print axioms JsProof.JSCert.Registered.ProxyCaller.get_eq
+#print axioms JsProof.JSCert.Registered.ProxyCaller.get_iff
+#print axioms JsProof.JSCert.Registered.ProxyActive.total_eq
+#print axioms JsProof.JSCert.Registered.ProxyActive.trap_eq
+#print axioms JsProof.JSCert.Registered.ProxyActive.performs
+#print axioms JsProof.JSCert.Registered.ProxyActive.entered
+#print axioms JsProof.JSCert.Registered.ProxyActive.read_both
+#print axioms JsProof.JSCert.Registered.ProxyActive.invoked
+#print axioms JsProof.JSCert.Registered.ProxyActive.method_eq
+#print axioms JsProof.JSCert.Registered.ProxyActive.build_eq
+#print axioms JsProof.JSCert.Registered.ProxyActive.small
+#print axioms JsProof.JSCert.Registered.ProxyActive.caller_eq
+#print axioms JsProof.JSCert.Registered.ProxyActive.prepared
+#print axioms JsProof.JSCert.Registered.ProxyActive.constructed_eq
+#print axioms JsProof.JSCert.Registered.ProxyActive.execute_eq
+#print axioms JsProof.JSCert.Registered.ProxyActive.path
+#print axioms JsProof.JSCert.Registered.ProxyActive.call_iff
+#print axioms JsProof.JSCert.Registered.ProxyActive.build_iff
+#print axioms JsProof.JSCert.Registered.ProxyActive.delivered
+#print axioms JsProof.JSCert.Registered.ProxyActive.observation
+#print axioms JsProof.JSCert.Registered.ProxyActive.checked
+#print axioms JsProof.JSCert.Registered.ProxyActive.file
+#print axioms JsProof.JSCert.Registered.IteratorPolicy.verified
+#print axioms JsProof.JSCert.Registered.IteratorPolicy.equivalent
+#print axioms JsProof.JSCert.Registered.IteratorPolicy.replay
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.iterable_eq
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.query_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.inspect_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.strict_probe
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.projected
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.unavailable
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.convert_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.convert_checked
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.project
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.success
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.define_eq
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.define_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.prototype_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.instance_eq'
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.instance_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.fresh
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.install_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.ready_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.construct_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.array_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.input_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.rejected
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.reject_checked
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.same_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.same_checked
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.compare_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.compare_checked
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.original_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.check_iff
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.errors
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.conservative
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.file
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.exact_pass
+#print axioms JsProof.JSCert.Registered.IteratorAdapters.replay
+#print axioms JsProof.JSCert.Registered.IteratorSchedule.same_proposal
+#print axioms JsProof.JSCert.Registered.IteratorSchedule.project
+#print axioms JsProof.JSCert.Registered.IteratorSchedule.fold
+#print axioms JsProof.JSCert.Registered.IteratorSchedule.all
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.raise_eq
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.answer_eq
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.update_eq
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.invoke_eq
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.invoke_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.invocation
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.fire_eq
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.dispatch
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.clean
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.method_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.methods_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.start_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.capture_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.capture_checked
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.prepare_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.replaced
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.replace_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.fresh_method
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.perform_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.perform_checked
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.performed
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.next
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.leave
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.own_read
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.installed_data
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.installed_write
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.installed
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.replaced_read
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.retains
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.fresh_lookup
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.invoked
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.next_uses
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.cached
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.after
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.current
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.observe_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.observe_checked
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.weaker
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.step_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.step_checked
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.project
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.steps
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.run_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.original_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.check_iff
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.conservative
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.absent_slot
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.file
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.exact_pass
+#print axioms JsProof.JSCert.Registered.IteratorReplacement.replay
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.acquire_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.isolated
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.absent
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.wrong
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.refused_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.reject_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.denied_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.deny_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.made_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.make_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.project
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.borrowed_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.borrow_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.ordinary
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.singleton
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.lookup
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.trace
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.forwards
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.unchanged
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.return_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.passed_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.entry_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.ordinary_entry
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.groups
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.borrows_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.checks
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.checkList_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.all_forwarded
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.inspect
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.original_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.check_iff
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.conservative
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.identity
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.lookup_only
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.file
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.exact_pass
+#print axioms JsProof.JSCert.Registered.IteratorBorrow.replay
+#print axioms JsProof.JSCert.Registered.ForInOrderSetup.installed
+#print axioms JsProof.JSCert.Registered.ForInOrderSetup.changed
+#print axioms JsProof.JSCert.Registered.ForInOrderSetup.prepared
+#print axioms JsProof.JSCert.Registered.ForInOrderSetup.joined
+#print axioms JsProof.JSCert.Registered.ForInOrderFile.acts
+#print axioms JsProof.JSCert.Registered.ForInOrderFile.keys
+#print axioms JsProof.JSCert.Registered.ForInOrderFile.observed_iff
+#print axioms JsProof.JSCert.Registered.ForInOrderFile.stable
+#print axioms JsProof.JSCert.Registered.ForInOrderFile.file
+#print axioms JsProof.JSCert.Registered.ForInCarry.effect_eq
+#print axioms JsProof.JSCert.Registered.ForInCarry.reached_iff
+#print axioms JsProof.JSCert.Registered.ForInCarry.trace_iff
+#print axioms JsProof.JSCert.Registered.ForInRegion.op_effect
+#print axioms JsProof.JSCert.Registered.ForInRegion.handle_effect
+#print axioms JsProof.JSCert.Registered.ForInRegion.models
+#print axioms JsProof.JSCert.Registered.ForInReturnFile.execution_iff
+#print axioms JsProof.JSCert.Registered.ForInReturnFile.stopped
+#print axioms JsProof.JSCert.Registered.ForInReturnFile.file
+#print axioms JsProof.JSCert.Registered.ForInVisit.models
+#print axioms JsProof.JSCert.Registered.ForInVisit.reads
+#print axioms JsProof.JSCert.Registered.ForInEvalTape.replay
+#print axioms JsProof.JSCert.Registered.ForInEvalTape.effect_eq
+#print axioms JsProof.JSCert.Registered.ForInEvalTape.queries
+#print axioms JsProof.JSCert.Registered.ForInEvalFile.observed
+#print axioms JsProof.JSCert.Registered.ForInEvalFile.file
+#print axioms JsProof.JSCert.Registered.ForInAccumulateBody.row_models
+#print axioms JsProof.JSCert.Registered.ForInAccumulateBody.prunes
+#print axioms JsProof.JSCert.Registered.ForInAccumulateBody.remove_models
+#print axioms JsProof.JSCert.Registered.ForInAccumulateBody.models
+#print axioms JsProof.JSCert.Registered.ForInAccumulateFile.seeded
+#print axioms JsProof.JSCert.Registered.ForInAccumulateFile.verified
+#print axioms JsProof.JSCert.Registered.ForInAccumulateFile.observed
+#print axioms JsProof.JSCert.Registered.ForInAccumulateFile.file
+#print axioms JsProof.JSCert.Registered.IsolatedRead.trace
+#print axioms JsProof.JSCert.Registered.IsolatedRead.box
+#print axioms JsProof.JSCert.Registered.IsolatedRead.asked
+#print axioms JsProof.JSCert.Registered.IsolatedRead.finish
+#print axioms JsProof.JSCert.Registered.IsolatedRead.link
+#print axioms JsProof.JSCert.Registered.IsolatedRead.demand_link
+#print axioms JsProof.JSCert.Registered.IsolatedRead.subtrace
+#print axioms JsProof.JSCert.Registered.ForInNames.still_eq
+#print axioms JsProof.JSCert.Registered.ForInNames.scanned
+#print axioms JsProof.JSCert.Registered.ForInNames.enumerated
+#print axioms JsProof.JSCert.Registered.ForInNames.single_eq
+#print axioms JsProof.JSCert.Registered.ForInNames.one_eq
+#print axioms JsProof.JSCert.Registered.ForInGuardFile.counts_eq
+#print axioms JsProof.JSCert.Registered.ForInGuardFile.bypass_eq
+#print axioms JsProof.JSCert.Registered.ForInGuardFile.invoke_eq
+#print axioms JsProof.JSCert.Registered.ForInGuardFile.observed
+#print axioms JsProof.JSCert.Registered.ForInGuardFile.file
+#print axioms JsProof.JSCert.Registered.ForInScopeCells.step_effect
+#print axioms JsProof.JSCert.Registered.ForInScopeCells.probe_eq
+#print axioms JsProof.JSCert.Registered.ForInScopeCells.pair_eq
+#print axioms JsProof.JSCert.Registered.ForInScopeCells.tdz_eq
+#print axioms JsProof.JSCert.Registered.ForInScopeMembers.keys_eq
+#print axioms JsProof.JSCert.Registered.ForInScopeMembers.fill_eq
+#print axioms JsProof.JSCert.Registered.ForInScopeMembers.members_eq
+#print axioms JsProof.JSCert.Registered.ForInScopeFile.digits_eq
+#print axioms JsProof.JSCert.Registered.ForInScopeFile.trial_eq
+#print axioms JsProof.JSCert.Registered.ForInScopeFile.observed
+#print axioms JsProof.JSCert.Registered.ForInScopeFile.file
+#print axioms JsProof.JSCert.Registered.ForInHeadSource.literal_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadSource.source_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadSource.count_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadSource.capture_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadSetter.write_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadSetter.invoked
+#print axioms JsProof.JSCert.Registered.ForInHeadSetter.begin_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadSetter.again_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadSetter.both_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadSetter.answers_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadFile.after_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadFile.action_eq
+#print axioms JsProof.JSCert.Registered.ForInHeadFile.observed
+#print axioms JsProof.JSCert.Registered.ForInHeadFile.file
+#print axioms JsProof.JSCert.Registered.TemplateRegistry.created
+#print axioms JsProof.JSCert.Registered.TemplateRegistry.effect_eq
+#print axioms JsProof.JSCert.Registered.TemplateRegistry.issued
+#print axioms JsProof.JSCert.Registered.TemplateRegistry.retained
+#print axioms JsProof.JSCert.Registered.TemplateRegistry.registry
+#print axioms JsProof.JSCert.Registered.TemplateRead.load_eq
+#print axioms JsProof.JSCert.Registered.TemplateRead.effect_eq
+#print axioms JsProof.JSCert.Registered.TemplateRead.reads
+#print axioms JsProof.JSCert.Registered.TemplateVisit.visit
+#print axioms JsProof.JSCert.Registered.TemplateVisit.visits
+#print axioms JsProof.JSCert.Registered.TemplateVisit.counts
+#print axioms JsProof.JSCert.Registered.TemplateValueFile.basic
+#print axioms JsProof.JSCert.Registered.TemplateValueFile.last
+#print axioms JsProof.JSCert.Registered.TemplateValueFile.effects
+#print axioms JsProof.JSCert.Registered.TemplateValueFile.file
+#print axioms JsProof.JSCert.Registered.TemplateSubstitution.proceed_eq
+#print axioms JsProof.JSCert.Registered.TemplateSubstitution.hole_eq
+#print axioms JsProof.JSCert.Registered.TemplateSubstitution.spans_eq
+#print axioms JsProof.JSCert.Registered.TemplateSubstitution.rendered
+#print axioms JsProof.JSCert.Registered.TemplateExpressionFile.declarations
+#print axioms JsProof.JSCert.Registered.TemplateExpressionFile.primitive
+#print axioms JsProof.JSCert.Registered.TemplateExpressionFile.expression
+#print axioms JsProof.JSCert.Registered.TemplateExpressionFile.effects
+#print axioms JsProof.JSCert.Registered.TemplateExpressionFile.evidence
+#print axioms JsProof.JSCert.Registered.TemplateExpressionFile.file
+#print axioms JsProof.JSCert.Registered.TemplateArguments.collected
+#print axioms JsProof.JSCert.Registered.TemplateArguments.arguments_iff
+#print axioms JsProof.JSCert.Registered.TemplateOrder.increments
+#print axioms JsProof.JSCert.Registered.TemplateOrder.setup_iff
+#print axioms JsProof.JSCert.Registered.TemplateOrder.execution_iff
+#print axioms JsProof.JSCert.Registered.TemplateOrder.observed
+#print axioms JsProof.JSCert.Registered.TemplateDivision.models
+#print axioms JsProof.JSCert.Registered.TemplateDivision.term_eq
+#print axioms JsProof.JSCert.Registered.TemplateDivision.install_eq
+#print axioms JsProof.JSCert.Registered.TemplateDivision.verify_eq
+#print axioms JsProof.JSCert.Registered.TemplateDivision.run_eq
+#print axioms JsProof.JSCert.Registered.TemplateStepFile.effects
+#print axioms JsProof.JSCert.Registered.TemplateStepFile.file

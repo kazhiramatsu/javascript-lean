@@ -1258,7 +1258,93 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelTypedOtherFile",
          "JModelTypedMixAlias",
          "JModelTypedMixTransfer",
-         "JModelTypedMixFile")
+         "JModelTypedMixFile",
+         "JModelSpelling",
+         "JModelUnicodeRun",
+         "JModelUnicodeFile",
+         "JModelHtmlEffects",
+         "JModelHtmlCreate",
+         "JModelHtmlFile",
+         "JModelConstantProbe",
+         "JModelConstantFile",
+         "JModelProxyNamesValues",
+         "JModelProxyNamesRoute",
+         "JModelProxyNamesOrder",
+         "JModelProxyNamesClient",
+         "JModelProxyNamesCollect",
+         "JModelProxyNamesReadback",
+         "JModelProxyNamesCompare",
+         "JModelProxyNamesObservation",
+         "JModelProxyNamesFile",
+         "JModelProxyCallSlot",
+         "JModelProxyCallTrap",
+         "JModelProxyCallDispatch",
+         "JModelProxyCallReads",
+         "JModelProxyActiveBody",
+         "JModelProxyActiveRun",
+         "JModelProxyActiveExecute",
+         "JModelProxyActiveConstruct",
+         "JModelProxyActiveWitness",
+         "JModelProxyActiveFile",
+         "JModelIteratorPolicy",
+         "JModelIteratorAdapterInspect",
+         "JModelIteratorAdapterConvert",
+         "JModelIteratorAdapterClass",
+         "JModelIteratorAdapterSource",
+         "JModelIteratorAdapterInvalid",
+         "JModelIteratorAdapterContrast",
+         "JModelIteratorAdapterPlan",
+         "JModelIteratorAdapterFile",
+         "JModelIteratorSchedule",
+         "JModelIteratorLiveBody",
+         "JModelIteratorLiveMethod",
+         "JModelIteratorLiveSetup",
+         "JModelIteratorLiveReplace",
+         "JModelIteratorLivePerform",
+         "JModelIteratorLiveInstalled",
+         "JModelIteratorLiveMutation",
+         "JModelIteratorLiveExpect",
+         "JModelIteratorLiveCommand",
+         "JModelIteratorLivePlan",
+         "JModelIteratorLiveFile",
+         "JModelIteratorBorrowReceiver",
+         "JModelIteratorBorrowBrand",
+         "JModelIteratorBorrowRequest",
+         "JModelIteratorBorrowCapture",
+         "JModelIteratorBorrowValue",
+         "JModelIteratorBorrowSuite",
+         "JModelIteratorBorrowPlan",
+         "JModelIteratorBorrowAccessor",
+         "JModelIteratorBorrowFile",
+         "JModelForInOrderSetup",
+         "JModelForInOrderFile",
+         "JModelForInCarry",
+         "JModelForInRegion",
+         "JModelForInReturnFile",
+         "JModelForInVisit",
+         "JModelForInEvalTape",
+         "JModelForInEvalFile",
+         "JModelForInAccumulateBody",
+         "JModelForInAccumulateFile",
+         "JModelIsolatedRead",
+         "JModelForInNames",
+         "JModelForInGuardFile",
+         "JModelForInScopeCells",
+         "JModelForInScopeMembers",
+         "JModelForInScopeFile",
+         "JModelForInHeadSource",
+         "JModelForInHeadSetter",
+         "JModelForInHeadFile",
+         "JModelTemplateRegistry",
+         "JModelTemplateRead",
+         "JModelTemplateVisit",
+         "JModelTemplateValueFile",
+         "JModelTemplateSubstitution",
+         "JModelTemplateExpressionFile",
+         "JModelTemplateArguments",
+         "JModelTemplateOrder",
+         "JModelTemplateDivision",
+         "JModelTemplateStepFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2603,6 +2689,78 @@ def mapped(r):
         return "typed-overlap", NAMESPACE + "TypedMixFile.file", (
             "staged source, byte-order probe, shared buffer and receiver construction, initial alias write, overlap-safe typed transfer and final index reads for every selected factory"), (
             "distinct numeric views on one buffer with the existing sample, non-NaN and expected-table restrictions under both byte orders")
+    if r.judgment == "Unicode.Read.Pass":
+        return "binding-spelling", NAMESPACE + "BindingCommands.file", (
+            "exact name spelling, global declarations, initializers and reads in order"), (
+            "all extensible initial environments with fresh declared names, plus the empty witness")
+    if r.judgment == "AnnexHtml.Pass":
+        return "legacy-markup", NAMESPACE + "HtmlCall.file", (
+            "coercibility, conversion order, tag content, quote escaping and the first thrown result"), (
+            "admitted receiver, explicit argument and declared variable references. All original assertion events remain ordered")
+    if r.judgment == "Constants.Pass":
+        return "constant-helper", NAMESPACE + "ConstantHelper.file", (
+            "the actual property-helper write trial, readback, restoration and deletion or an unchanged heap"), (
+            "every matching heap, callable interpretation and intrinsic address map with a concrete representative")
+    if r.judgment == "ProxyNames.Pass":
+        return "proxy-names", NAMESPACE + "ProxyListing.file", (
+            "ordered ownKeys dispatch and checked array-like reads, post-read target validation, enumerable string filtering and paired observations on one VM trace"), (
+            "proxy reflection with a forwarding chain or an ordinary active target and the helper's dense key-array reads")
+    if r.judgment == "ProxyForward.Pass":
+        return "proxy-forward", NAMESPACE + "ProxyActive.file", (
+            "selected apply and construct endpoints, distinct receiver and newTarget, fresh argument arrays and the trap's actual counter, saved value and indexed sum"), (
+            "direct and reflective invocation with the client's three represented trap bodies")
+    if r.judgment == "IteratorAdapt.Pass":
+        return "iterator-adapters", NAMESPACE + "IteratorAdapters.file", (
+            "Allocate derived and ordinary classes, optional identity method and counter, convert class and array inputs, compare identities and iterability, and evaluate all invalid arguments from the evolving state."), (
+            "The fixed realm and supplied hooks are explicit. The exact checker replay requires the inherited static from and prototype slots and a successful walk in both answer cases.")
+    if r.judgment == "IteratorLive.Pass":
+        return "iterator-live", NAMESPACE + "IteratorReplacement.file", (
+            "Class or literal setup, captured next, replacement writes, current return lookup, dedicated method invocations and ordered assertion traces retain exact receiver, method table and heap."), (
+            "Fixed ordinary hooks and validity guards. Calling cached next uses an earlier registered function ID. A return replacement must call its newly installed body with no arguments.")
+    if r.judgment == "IteratorPass.Pass":
+        return "iterator-pass", NAMESPACE + "IteratorBorrow.file", (
+            "Dense array enumeration and isolated wrapper calls preserve each captured value and the post-factory heap. Borrowed methods evaluate a primitive, ordinary object or boxed Number before a non-mutating TypeError."), (
+            "Fresh fixed factories for each test and a shared wrapper for each isolated receiver group. Accessors can only supply the checked method through the ordinary lookup policy.")
+    if r.judgment == "ForInOrder.Pass":
+        return "for-in-history", NAMESPACE + "ForInOrderFile.file", (
+            "mutation plan and key-order observations over a live ordinary-object heap"), (
+            "literal or named-key array projection with the original traversal bound and optional delayed write")
+    if r.judgment == "ForInReturn.Pass":
+        return "for-in-history", NAMESPACE + "ForInReturnFile.file", (
+            "key assignment and protected control transfer with the returned number and counter"), (
+            "single visible property and one cursor step with the existing direct, try, catch and finally regions")
+    if r.judgment == "ForInEval.Pass":
+        return "for-in-accumulator", NAMESPACE + "ForInEvalFile.file", (
+            "direct eval loop with caller or nested index cell, data reads, string accumulation and query tape"), (
+            "decoded literal argument, 12 cursor steps at most and the represented primitive values")
+    if r.judgment == "ForInAccumulate.Pass":
+        return "for-in-accumulator", NAMESPACE + "ForInAccumulateFile.file", (
+            "constructed object, nested row or destructive helper enumeration with the observed output checks"), (
+            "10 outer steps with 8 per row or 7 per deleting helper and the original stable-order conditions")
+    if r.judgment == "ForInGuard.Pass":
+        return "for-in-bindings", NAMESPACE + "ForInGuardFile.file", (
+            "own-hit counts after method fetch, a nullish head exit or copying an emitted name through globals"), (
+            "bounded ordinary receiver traversal and the hoisted-cell projection")
+    if r.judgment == "ForInScope.Pass":
+        return "for-in-bindings", NAMESPACE + "ForInScopeFile.file", (
+            "captured head and body bindings, member closure cells, disjunction counts, TDZ and digit reads"), (
+            "original mode guard, singleton or two and three name layouts and the three-digit for-of variant")
+    if r.judgment == "ForInHead.Pass":
+        return "for-in-bindings", NAMESPACE + "ForInHeadFile.file", (
+            "subject acquisition, target writes, array prototype setter invocation and empty or null outcomes"), (
+            "mode-specific sources, singleton targets and the retained semicolon boundary")
+    if r.judgment == "TemplateValues.Pass":
+        return "template-values", NAMESPACE + "TemplateValueFile.file", (
+            "literal and direct eval observations or cooked and raw array reads with site registration and optional counters"), (
+            "bounded parts and a valid initial registry with fresh sites for the counted and arrow series")
+    if r.judgment == "TemplateExpressions.Pass":
+        return "template-steps", NAMESPACE + "TemplateExpressionFile.file", (
+            "declarations and nested interpolations with ordered conversion, propagated abrupt results and error constructor checks"), (
+            "represented expressions with the initial string heap and representable cooked prefixes")
+    if r.judgment == "TemplateSteps.Pass":
+        return "template-steps", NAMESPACE + "TemplateStepFile.file", (
+            "division terms and array allocation or counter order across plain and tagged templates"), (
+            "numeric slots with explicit reset and a fresh registry for the second literal")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5980,6 +6138,19 @@ def ledgers(rows, definitions):
                        "iterator-finalizers": "require IteratorFinalizers.replay for actual descriptor lookup. IteratorFinalizers.missing_value separates a missing value property from a present undefined result at Test262IteratorReleaseEvents.lean:50–66.",
                        "typed-other-receiver": "arbitrary effectful receiver descriptor reads are outside the selected profiles. The backend is the existing receiver implementation for each place.",
                        "typed-overlap": "the model deliberately keeps the original numeric fixtures and non-NaN input restrictions. It does not cover arbitrary ranges or floating-point payloads.",
+                       "binding-spelling": "the pinned reader allows only its declaration and assertion forms. Each declared name has to be fresh in the initial extensible environment.",
+                       "legacy-markup": "the specified Annex B string methods, primitive receiver and argument conversions and the registered throwing hook. Other conversion clients have conditional host rules.",
+                       "constant-helper": "standard single-site data descriptors with the specified target and key, trial value, mutable flag and original value at the supplied address map.",
+                       "proxy-names": "general callback bodies beyond this grammar or reads exceeding the input budget",
+                       "proxy-forward": "general callable bodies and targets outside the forwarding profile",
+                       "iterator-adapters": "the checker must finish its prototype walk. A missing receiver witnesses the strictly weaker negative reachability test in Test262IteratorAdaptCore.lean. Require IteratorAdapters.replay.",
+                       "iterator-live": "require IteratorReplacement.replay for checked static data slots. IteratorReplacement.absent_slot identifies the missing value case in Test262IteratorLiveMethods.lean:63–86.",
+                       "iterator-pass": "require IteratorBorrow.replay for static method reads. IteratorBorrow.lookup_only isolates the effect of an accessor in Test262IteratorPassObject.lean lines 32–41.",
+                       "for-in-history": "ordinary cursor and counter regions cover the modeled layouts and handlers.",
+                       "for-in-accumulator": "the lexical and search projections are restricted to the literal eval and accumulation grammars.",
+                       "for-in-bindings": "head effects rely on the supported small receiver layouts and binding forms.",
+                       "template-values": "the supported lexeme and eval forms and initial realm determine the comparison domain.",
+                       "template-steps": "the fragment-specific conversion operations and numeric models bound the substitution forms.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -6269,7 +6440,20 @@ def verify_tables(ledger, judgments, names):
             and counts["iterator-finalizers"] == 1
             and counts["typed-other-receiver"] == 1
             and counts["typed-overlap"] == 1
-            and counts[""] == 741, "program adapters")
+            and counts["binding-spelling"] == 1
+            and counts["legacy-markup"] == 1
+            and counts["constant-helper"] == 1
+            and counts["proxy-names"] == 2
+            and counts["proxy-forward"] == 1
+            and counts["iterator-adapters"] == 1
+            and counts["iterator-live"] == 1
+            and counts["iterator-pass"] == 1
+            and counts["for-in-history"] == 2
+            and counts["for-in-accumulator"] == 2
+            and counts["for-in-bindings"] == 5
+            and counts["template-values"] == 1
+            and counts["template-steps"] == 2
+            and counts[""] == 720, "program adapters")
     return counts
 
 
