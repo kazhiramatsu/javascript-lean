@@ -131,6 +131,9 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   its first turn. Every later turn invokes the inherited method and
   rewrites the same value. Both models agree at every prefix, including
   the first turn on which the own property becomes observable.
+* [For loops from source text](source-for-flow.md) recognize two loop
+  bodies after module parsing, invoke the exported function in Flow and
+  pair a nonempty machine trace with each typed JSCert iteration.
 * [Productive for loops](source-for-spin.md) have a trace of complete
   iterations. A finite proof through any prefix must exceed six times
   the number of completed rounds in height. Infinite traces preclude

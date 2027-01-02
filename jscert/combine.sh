@@ -24,6 +24,7 @@ r=${rule_dirs[0]}
 p=${model_dirs[0]}
 cmp "$r/dependencies.log" "$p/dependencies.log"
 test -s "$p/flow-dependencies.log"
+python3 source_for_flow.py compare "$r/machine-dependencies.log" "$p/flow-dependencies.log"
 for file in "$p"/*.lean "$p"/*.csv; do
   cmp "$file" "$r/${file##*/}"
 done

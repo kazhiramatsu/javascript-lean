@@ -97,6 +97,7 @@ python3 source_named.py --write
 python3 source_for_init.py --write
 python3 source_for_spin.py --write
 python3 source_push_repeat.py --write
+python3 source_for_flow.py --write
 for f in JSource*.lean JSourceCheck.v source-*.csv; do cmp "$f" "../$f"; done
 python3 test_source_projection.py "$js"
 python3 flow_audit.py
@@ -112,6 +113,8 @@ python3 sites_tests.py
 python3 test_repair.py
 if [[ $part == all ]]; then
   python3 flow_audit.py build ../.. >flow-dependencies.log
+else
+  python3 source_for_flow.py build ../.. >machine-dependencies.log
 fi
 bash ../proofs.sh "$part"
 if [[ $part == all ]]; then
