@@ -650,6 +650,9 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Dynamic object environments and enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53241749964) | `8ac8b834` | 148 files and 180 modes across 12 profiles, including the two enumeration continuations. All composed judgments and comparisons passed. |
+| [Lexical scope, RegExp and typed properties](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53240531886) | `47fbfc58` | 125 files and 234 modes across 15 profiles. No disagreements. |
+| [Contract refutation and hosted parallel checks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53239592311) | `9e0eb21e` | 43 Rust tests, 1,364 core kernel audit entries and 4,780 Node observations. The 60 Flow fixtures took 342 seconds on four hosted workers. |
 | [Eval environments, pattern calls and locale methods](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53238098926) | `2f796d67` | 126 files and 231 execution modes across 24 profiles. Both the pinned judgments and their composed counterparts passed. The focused comparison found no differences. |
 | [Argument evaluation and update expressions](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53237709357) | `3a54a269` | 43 Rust tests passed once. Lean checked 1,356 core audit entries, 59 fixture files and the source-bound inference examples. Node supplied 4,780 observations. |
 | [Checked match allocation, eval scopes and observable view copies](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53236107071) | `194116f9` | 142 matching files with 263 observations. The four declaration preflight files and one nested binding disagreement account for seven separate observations. |

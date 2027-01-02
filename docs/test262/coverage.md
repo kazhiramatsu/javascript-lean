@@ -263,10 +263,37 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **33,020 files** (64,063 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **33,293 files** (64,477 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `withScope` | 106 | 106 |
+| `withScopeTail` | 2 | 2 |
+| `lexicalCapture` | 3 | 6 |
+| `lexicalDynamic` | 7 | 14 |
+| `lexicalDynamicStrict` | 2 | 2 |
+| `lexicalDirectSloppy` | 1 | 1 |
+| `lexicalNamesSloppy` | 3 | 3 |
+| `lexicalFor` | 5 | 10 |
+| `regExpSplitDynamic` | 13 | 26 |
+| `arrayHas` | 2 | 4 |
+| `typedOwnDetach` | 2 | 4 |
+| `typedOwnInfinity` | 2 | 2 |
+| `evalLexical` | 12 | 24 |
+| `lexicalInit` | 17 | 34 |
+| `lexicalSwitch` | 6 | 12 |
+| `evalDefaultSloppy` | 11 | 11 |
+| `asyncEvalDefaultSloppy` | 5 | 5 |
+| `lexicalShadow` | 4 | 8 |
+| `regExpDirectional` | 14 | 28 |
+| `regExpDirectionalVar` | 2 | 4 |
+| `regExpParts` | 11 | 22 |
+| `typedIterCore` | 10 | 20 |
+| `typedIterPair` | 2 | 4 |
+| `typedGetter` | 15 | 30 |
+| `typedOwnKeys` | 8 | 16 |
+| `typedOwnResize` | 4 | 8 |
+| `typedHas` | 4 | 8 |
 | `evalGlobal` | 5 | 10 |
 | `evalGlobalMulti` | 1 | 2 |
 | `evalGlobalSloppy` | 5 | 5 |

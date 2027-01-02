@@ -3,9 +3,117 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 33020,
-    "variants": 64063,
+    "files": 33293,
+    "variants": 64477,
     "profiles": {
+      "withScope": {
+        "files": 106,
+        "variants": 106
+      },
+      "withScopeTail": {
+        "files": 2,
+        "variants": 2
+      },
+      "lexicalCapture": {
+        "files": 3,
+        "variants": 6
+      },
+      "lexicalDynamic": {
+        "files": 7,
+        "variants": 14
+      },
+      "lexicalDynamicStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "lexicalDirectSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "lexicalNamesSloppy": {
+        "files": 3,
+        "variants": 3
+      },
+      "lexicalFor": {
+        "files": 5,
+        "variants": 10
+      },
+      "regExpSplitDynamic": {
+        "files": 13,
+        "variants": 26
+      },
+      "arrayHas": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedOwnDetach": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedOwnInfinity": {
+        "files": 2,
+        "variants": 2
+      },
+      "evalLexical": {
+        "files": 12,
+        "variants": 24
+      },
+      "lexicalInit": {
+        "files": 17,
+        "variants": 34
+      },
+      "lexicalSwitch": {
+        "files": 6,
+        "variants": 12
+      },
+      "evalDefaultSloppy": {
+        "files": 11,
+        "variants": 11
+      },
+      "asyncEvalDefaultSloppy": {
+        "files": 5,
+        "variants": 5
+      },
+      "lexicalShadow": {
+        "files": 4,
+        "variants": 8
+      },
+      "regExpDirectional": {
+        "files": 14,
+        "variants": 28
+      },
+      "regExpDirectionalVar": {
+        "files": 2,
+        "variants": 4
+      },
+      "regExpParts": {
+        "files": 11,
+        "variants": 22
+      },
+      "typedIterCore": {
+        "files": 10,
+        "variants": 20
+      },
+      "typedIterPair": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedGetter": {
+        "files": 15,
+        "variants": 30
+      },
+      "typedOwnKeys": {
+        "files": 8,
+        "variants": 16
+      },
+      "typedOwnResize": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedHas": {
+        "files": 4,
+        "variants": 8
+      },
       "evalGlobal": {
         "files": 5,
         "variants": 10
