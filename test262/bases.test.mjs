@@ -43,6 +43,15 @@ test("only known template names select a proof prelude", () => {
   assert.notEqual(basisFor("StringObserver"), basisFor("BigIntWidth"));
 });
 
+test("resizable array searches use a separate proof process from the callback machines", () => {
+  const name = basisFor("IteratorLocate");
+  assert.notEqual(name, basisFor("IteratorResize"));
+  assert.notEqual(name, basisFor("IteratorResizeCallback"));
+  const code = readFileSync(new URL("./" + name + ".lean", import.meta.url), "utf8");
+  assert.match(code, /^import Test262IteratorLocateStage$/m);
+  assert.doesNotMatch(code, /^import (FlowIteratorResize|FlowIteratorAttempt|FlowTypedRABAttempt)/m);
+});
+
 test("each replay prelude has a single registry entry", () => {
   const code = readFileSync(new URL("./bases.mjs",import.meta.url),"utf8");
   const labels = [...code.matchAll(/^  (Replay\w+): \[/gm)].map(m => m[1]);
