@@ -10,6 +10,9 @@ import FlowClassRegExpUnicodeRowsFile
 #print axioms JsProof.Test262.RegExpUnicodeMatch.MatcherFlow.link_models
 #print axioms JsProof.Test262.RegExpUnicodeMatch.MatcherFlow.query_iff
 #print axioms JsProof.Test262.RegExpUnicodeMatch.MatcherFlow.replace_iff
+#print axioms JsProof.Test262.RegExpUnicodeMatch.MatcherFlow.text_continuation
+#print axioms JsProof.Test262.RegExpUnicodeMatch.MatcherFlow.intrinsic_array
+#print axioms JsProof.Test262.RegExpUnicodeMatch.MatcherFlow.intrinsic_result
 #print axioms JsProof.Test262.RegExpUnicodeMatch.MatcherFlow.intrinsic
 #print axioms JsProof.Test262.RegExpUnicodeMatch.MatcherFlow.classified
 #print axioms JsProof.Test262.RegExpUnicodeMatch.MatcherFlow.result_iff

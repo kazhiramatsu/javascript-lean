@@ -21,44 +21,67 @@ open RegExpItems.ItemFlow (table table_valid Native native existsAt exists_effec
   goals goals_iff goals_effect prepared_iff)
 open RegExpUnicode (library)
 
-theorem intrinsic {c p h j t} (ready : Native c p.source.flags h)
-    (ran : Runs machine (invoke c p) h (.normal (.object j)) t) :
-    RegExpUnicode.array (driver c p.source.flags) h c.id (input p) =
-      some (.normal (.object j),t) := by
-  let d := driver c p.source.flags
-  let lib := library d
-  have yes := Objects.RegExpMatches.run_iff.mpr (invoked.mp ran)
-  have asText (s : Text) :
-      Strings.toText lib.exec.strings h (.primitive (.text s)) =
-        if Strings.allowed s then some (.normal s,h) else none := by
+/-- A primitive text conversion never changes the heap. If it is
+    supported, only the single continuation at the input pair matters. -/
+theorem text_continuation {S A : Type} {ops : Strings.Ops S} {h : Heap S} {s : Text}
+    {k l : Text → Heap S → Option (Outcome S A)} (same : k s h = l s h) :
+    Outcome.after (Strings.toText ops h (.primitive (.text s))) k =
+      Outcome.after (Strings.toText ops h (.primitive (.text s))) l := by
+  have value : Strings.toText ops h (.primitive (.text s)) =
+      if Strings.allowed s then some (.normal s,h) else none := by
     change (if Strings.allowed s then some (Objects.Completion.normal s) else none).map
       (fun r => (r,h)) = _
     cases Strings.allowed s <;> rfl
-  obtain ⟨f,read⟩ := ready.1
-  have flags : RegExpFlags.access lib.exec.getter lib.flagsGetter lib.exec.fuel h c.id
-    Strings.Protocol.flags = some (.normal (.primitive (.text f)),h) := read
-  have ordinaryAt : RegExpUnicode.ordinary d c.id h = true := ordinary ready
-  change Objects.RegExpMatches.run lib h (.object c.id) (input p) = _ at yes
-  change RegExpUnicode.array d h c.id (input p) = _
-  rw [Objects.RegExpMatches.run,input,asText] at yes
-  rw [RegExpUnicode.array,input,asText]
-  cases valid : Strings.allowed p.subject
-  · rw [valid] at yes; cases yes
-  rw [valid] at yes
-  change Objects.RegExpMatches.flags lib c.id p.subject h = _ at yes
-  rw [Objects.RegExpMatches.flags] at yes
-  erw [flags] at yes
-  rw [ite_eq_left rfl]
-  dsimp only [Outcome.after,Outcome.bind,Option.bind_eq_bind,Option.bind_some] at yes ⊢
-  rw [asText] at yes
-  erw [flags]
-  dsimp only [Outcome.bind,Option.bind_some]
-  rw [asText]
-  cases validFlags : Strings.allowed f
-  · rw [validFlags] at yes; cases yes
-  rw [validFlags] at yes
-  change RegExpUnicode.probe d c.id p.subject f h = _
-  rw [RegExpUnicode.probe,ordinaryAt,Bool.or_true]
-  exact yes
+  rw [value]
+  cases Strings.allowed s with
+  | false => rfl
+  | true => exact same
+
+/-- For any driver whose flags access is an effect-free text read
+    and whose dynamic exec path is intrinsic, the guarded and standard
+    programs have identical outcomes, including abrupt completions. -/
+theorem intrinsic_array {S : Type} {d : RegExpArrayResult.Driver S} {h : Heap S}
+    {i : ObjectId} {f : Text} (s : Text)
+    (read : RegExpFlags.access d.ops.exec.getter d.flagsGetter
+      d.ops.exec.fuel h i Strings.Protocol.flags =
+        some (.normal (.primitive (.text f)),h))
+    (native : RegExpUnicode.ordinary d i h = true) :
+    RegExpUnicode.array d h i (.primitive (.text s)) =
+      Objects.RegExpMatches.run (library d) h (.object i) (.primitive (.text s)) := by
+  rw [RegExpUnicode.array,Objects.RegExpMatches.run]
+  apply text_continuation
+  rw [Objects.RegExpMatches.flags]
+  have getFlags : (library d).flagsGetter = d.flagsGetter := rfl
+  -- Project to native first. Comparing the two dispatch records by
+  -- reduction also unfolds both regex engines, including their matchers.
+  have get : (library d).exec.getter = d.ops.exec.getter :=
+    Eq.trans (b := d.native.getter) rfl rfl
+  have fuel : (library d).exec.fuel = d.ops.exec.fuel :=
+    Eq.trans (b := d.native.fuel) rfl rfl
+  rw [getFlags,get,fuel,read]
+  change Outcome.after (Strings.toText (library d).exec.strings h (.primitive (.text f)))
+      (RegExpUnicode.probe d i s) =
+    Outcome.after (Strings.toText (library d).exec.strings h (.primitive (.text f)))
+      (Objects.RegExpMatches.choose (library d) i s)
+  apply text_continuation
+  rw [RegExpUnicode.probe,native,Bool.or_true,ite_eq_left rfl]
+
+theorem intrinsic_result {S : Type} {d : RegExpArrayResult.Driver S} {h : Heap S}
+    {i : ObjectId} {s : Text} {out : Outcome S Objects.Value}
+    (read : ∃ f, RegExpFlags.access d.ops.exec.getter d.flagsGetter
+        d.ops.exec.fuel h i Strings.Protocol.flags =
+          some (.normal (.primitive (.text f)),h))
+    (native : RegExpUnicode.ordinary d i h = true)
+    (ok : Objects.RegExpMatches.Executed (library d) h (.object i) (.primitive (.text s)) out) :
+    RegExpUnicode.array d h i (.primitive (.text s)) = some out := by
+  obtain ⟨_,hit⟩ := read
+  exact (intrinsic_array s hit native).trans (Objects.RegExpMatches.run_iff.mpr ok)
+
+theorem intrinsic {c p h j t} (ready : Native c p.source.flags h)
+    (ran : Runs machine (invoke c p) h (.normal (.object j)) t) :
+    RegExpUnicode.array (driver c p.source.flags) h c.id (input p) =
+      some (.normal (.object j),t) :=
+  intrinsic_result (d := driver c p.source.flags) (s := p.subject)
+    ready.1 (ordinary ready) (invoked.mp ran)
 
 end JsProof.Test262.RegExpUnicodeMatch.MatcherFlow
