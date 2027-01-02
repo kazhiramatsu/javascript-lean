@@ -115,6 +115,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   `Object.preventExtensions` on the assigned object. The child can still
   invoke the inherited setter after extensions are disabled. Both models
   inspect the parent and the child with `isExtensible`.
+* [Writable length updates](source-push-effect.md) characterize the
+  store change and prove exactly when the ES5 conversion agrees with
+  modern length normalization for every Number. The parsed borrowed
+  calls agree on undefined and disagree at negative one.
 * [A zero-argument push](source-push.md) derives the complete builtin
   call for an ordinary receiver with a read-only numeric length. At
   positive zero it agrees on the exception and property observations
