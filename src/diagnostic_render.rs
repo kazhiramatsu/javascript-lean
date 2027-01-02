@@ -111,6 +111,10 @@ impl Options {
         let Some(module) = span["module"].as_str() else {
             return;
         };
+        if span["origin"] == "proof" {
+            span["file"] = json!(safe(text(span, "file")));
+            return;
+        }
         let contract = span["origin"] == "contract";
         let file = if span["origin"] == "emitted" {
             self.emitted
@@ -228,6 +232,10 @@ impl Options {
         let msg = text(issue, "detail");
         let mut extra = true;
         let (title, help) = match code {
+            "flow-proof" => (
+                "The supplied proof is incomplete or invalid",
+                "Check this step against the current code and contract. No JavaScript counterexample was established.",
+            ),
             "flow-comment" => (
                 "A block comment is still open at the end of the file",
                 "Close the comment with */.",
@@ -380,7 +388,7 @@ impl Options {
         };
         let mut notes = vec![];
         let label = match code {
-            "flow-syntax" => msg,
+            "flow-syntax" | "flow-proof" => msg,
             "flow-comment" => "end of file",
             _ => "",
         };
@@ -675,6 +683,7 @@ fn category(code: &str) -> &'static str {
                 | "not-proved"
                 | "proof-limit"
                 | "flow-limit"
+                | "flow-proof"
                 | "program-mismatch"
                 | "contract-mismatch"
                 | "invalid-pruning"

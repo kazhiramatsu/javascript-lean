@@ -33,6 +33,13 @@ In `--json` output, `diagnostics[].primary` gives the byte range and
 the editor position. For `flow batch`, `caseIndex` is the zero-based
 index into `cases`. Use `--lean-details` for the internal error.
 
+A failure while compiling a trusted proof has a different meaning. When
+Lean identifies the failing step, `not proved[flow-proof]` points to the
+`.lean` file passed with `--trusted-proof`. Its range has `origin: "proof"`.
+The input JavaScript remains unverified. The driver reads the diagnostic
+from the original compilation and never runs the proof again to locate
+the error.
+
 ## Infer BigInt expression behavior
 
 Run the built-in proof on [arithmetic.mjs](arithmetic.mjs) with no user

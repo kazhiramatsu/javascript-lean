@@ -612,6 +612,64 @@ fn check_partial(build: &Build) -> Result<()> {
     Ok(())
 }
 
+// Keep this independent of the full Flow build. The package check also
+// exercises the real pinned compiler's JSON protocol on every driver edit.
+#[test]
+fn package_trusted_proof_diagnostic_uses_the_reviewed_file_only() -> Result<()> {
+    let build = Build::for_modules(
+        Duration::from_secs(90),
+        &[(
+            "DiagnosticInput",
+            "theorem diagnosticInput : True := True.intro\n",
+        )],
+        "import DiagnosticInput\n#print axioms diagnosticInput\n",
+        &["diagnosticInput"],
+    )?;
+    let job = build.job(&Snapshot {
+        module: "test.mjs".into(),
+        source: String::new(),
+        spec: String::new(),
+        paths: None,
+    })?;
+    compile(
+        &build,
+        job.path(),
+        "UserProof",
+        "import DiagnosticInput\ntheorem ok : True := diagnosticInput\n",
+    )?;
+    let text = "import DiagnosticInput\r\n/- 🎲 -/ def checkMe : Bool := missingProofName\r\n";
+    let error = compile(&build, job.path(), "UserProof", text).unwrap_err();
+    let path = Path::new("proofs/Check.lean");
+    let error = proof_error(error, path);
+    assert_eq!(error.code, "flow-proof", "{error:?}");
+    let mark = error.location.as_ref().unwrap();
+    assert_eq!(mark.origin, "proof");
+    assert_eq!(mark.file, "proofs/Check.lean");
+    assert_eq!(mark.module, "Check.lean");
+    assert_eq!(mark.line, 2);
+    assert_eq!(&text[mark.offset..mark.end_offset], "missingProofName");
+    let mut report = failed(error);
+    let options = crate::diagnostics::Options::parse(&mut args(&[
+        "flow",
+        "check",
+        "js/test.mjs",
+        "--trusted-proof",
+        "proofs/Check.lean",
+        "--human",
+    ]))?;
+    options.enrich(&mut report);
+    let rendered = options.human_report(&report);
+    println!("{rendered}");
+    assert!(rendered.contains("proofs/Check.lean:2:"));
+    assert!(rendered.contains("unknown name in the proof"));
+    assert!(!rendered.contains("js/test.mjs"));
+    assert_eq!(report.json["diagnostics"][0]["kind"], "unknown");
+    assert_eq!(report.code, 2);
+    assert!(!report.json.to_string().contains("UserProof.lean"));
+    assert!(!report.json.to_string().contains("leanDetails"));
+    Ok(())
+}
+
 fn check_diagnostic_readers(build: &Build) -> Result<()> {
     // These projections run separately from the binding and proof goals.
     for (name, model, audit) in [

@@ -118,6 +118,18 @@ pub(crate) fn audit(lines: &str, expected: &[&str]) -> Result<Audit> {
 }
 
 pub fn execute(cmd: &mut Command, cwd: &Path, timeout: Duration, stage: &str) -> Result<String> {
+    execute_with(cmd, cwd, timeout, stage, |_| None)
+}
+
+// A structured message can explain an ordinary compiler failure. It
+// can never convert a failed command into successful output.
+fn execute_with(
+    cmd: &mut Command,
+    cwd: &Path,
+    timeout: Duration,
+    stage: &str,
+    explain: impl FnOnce(&str) -> Option<Error>,
+) -> Result<String> {
     // Files instead of pipes so a full stderr pipe cannot defeat the deadline.
     let stdout = cwd.join("stdout.log");
     let stderr = cwd.join("stderr.log");
@@ -148,6 +160,12 @@ pub fn execute(cmd: &mut Command, cwd: &Path, timeout: Duration, stage: &str) ->
     let out = fs::read_to_string(stdout)?;
     let err = fs::read_to_string(stderr)?;
     if !status.success() || !err.is_empty() {
+        if status.code() == Some(1)
+            && err.is_empty()
+            && let Some(e) = explain(&out)
+        {
+            return Err(e);
+        }
         let code = if status.code().is_none() {
             "interrupted"
         } else if matches!(
@@ -272,6 +290,16 @@ impl Build {
     }
 
     pub fn lean(&self, cwd: &Path, stage: &str, args: &[&str]) -> Result<String> {
+        self.lean_with(cwd, stage, args, |_| None)
+    }
+
+    pub(crate) fn lean_with(
+        &self,
+        cwd: &Path,
+        stage: &str,
+        args: &[&str],
+        explain: impl FnOnce(&str) -> Option<Error>,
+    ) -> Result<String> {
         let mut cmd = Command::new("lean");
         let path = std::env::join_paths([self.dir.path(), cwd])
             .map_err(|_| Error::new("unsafe-path", "invalid build directory"))?;
@@ -281,7 +309,7 @@ impl Build {
             .env("LEAN_PATH", path)
             .env_remove("LEAN_SRC_PATH")
             .env_remove("LEAN_SYSROOT");
-        execute(&mut cmd, cwd, self.timeout, stage)
+        execute_with(&mut cmd, cwd, self.timeout, stage, explain)
     }
 
     pub fn job(&self, input: &Snapshot) -> Result<TempDir> {

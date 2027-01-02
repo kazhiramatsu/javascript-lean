@@ -6,6 +6,8 @@ mod calls;
 mod contract;
 #[path = "diagnostic_flow.rs"]
 mod flow_issue;
+#[path = "diagnostic_proof.rs"]
+mod proof;
 #[path = "diagnostic_render.rs"]
 mod render;
 #[path = "diagnostic_return.rs"]
@@ -20,6 +22,7 @@ mod tests;
 
 use crate::{Error, Snapshot};
 pub(crate) use flow_issue::{flow, flow_parse};
+pub(crate) use proof::proof_script;
 pub(crate) use render::Options;
 use serde_json::{Value, json};
 pub(crate) use span::Span;

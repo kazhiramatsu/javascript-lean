@@ -866,7 +866,16 @@ fn write_template(path: &Path, text: &str) -> Result<()> {
 fn compile(build: &Build, cwd: &Path, name: &str, text: &str) -> Result<()> {
     let file = format!("./{name}.lean");
     fs::write(cwd.join(&file), text)?;
-    let output = build.lean(cwd, name, &["-o", &format!("{name}.olean"), &file])?;
+    let target = format!("{name}.olean");
+    let output = if name == "UserProof" {
+        // Ask for positions on the original invocation. Never execute a
+        // trusted script twice for the sake of a diagnostic.
+        build.lean_with(cwd, name, &["--json", "-o", &target, &file], |log| {
+            crate::diagnostics::proof_script(text, log)
+        })?
+    } else {
+        build.lean(cwd, name, &["-o", &target, &file])?
+    };
     if !output.is_empty() {
         return Err(Error::new(
             "audit",
@@ -1027,6 +1036,23 @@ fn sources(req: &Request) -> Vec<serde_json::Value> {
         })).collect()
 }
 
+fn proof_error(mut error: Error, path: &Path) -> Error {
+    if let Some(mark) = &mut error.location
+        && mark.origin == "proof"
+    {
+        // Only the caller's explicit proof path can be displayed.
+        mark.file = path.display().to_string();
+        mark.module = path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("proof")
+            .to_owned();
+    } else {
+        error.message = format!("{}: {}", path.display(), error.message);
+    }
+    error
+}
+
 fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
     let input = &req.input;
     let path = &req.path;
@@ -1048,8 +1074,8 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
             .trusted_proof
             .as_deref()
             .ok_or_else(|| Error::new("usage", HELP))?;
-        let (audit, entry, reason) = check_refutation(build, cwd, proof, graph)
-            .map_err(|e| Error::new(&e.code, format!("{}: {}", path.display(), e.message)))?;
+        let (audit, entry, reason) =
+            check_refutation(build, cwd, proof, graph).map_err(|e| proof_error(e, path))?;
         counterexample = Some((entry, reason));
         (
             "refuted",
@@ -1062,8 +1088,8 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
             }),
         )
     } else if let Some(proof) = &req.trusted_proof {
-        let (audit, goal) = check_proof(build, cwd, proof, graph, req.purpose)
-            .map_err(|e| Error::new(&e.code, format!("{}: {}", path.display(), e.message)))?;
+        let (audit, goal) =
+            check_proof(build, cwd, proof, graph, req.purpose).map_err(|e| proof_error(e, path))?;
         (
             if req.purpose == Purpose::Partial {
                 "partial-correctness"
