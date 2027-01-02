@@ -329,7 +329,42 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelMethodAttempt",
          "JModelMethodAction",
          "JModelMethodProgram",
-         "JModelMethodFile")
+         "JModelMethodFile",
+         "JModelArrayLengthVM",
+         "JModelArrayLengthEffects",
+         "JModelArrayLengthCalls",
+         "JModelArrayLengthCallback",
+         "JModelArrayLengthOrder",
+         "JModelArrayLengthRejection",
+         "JModelArrayLengthRestore",
+         "JModelArrayConfigGuard",
+         "JModelGeneratorLiteralFrame",
+         "JModelGeneratorLiteralBody",
+         "JModelGeneratorLiteralCall",
+         "JModelGeneratorAwaitGlobal",
+         "JModelGeneratorAwaitNested",
+         "JModelGeneratorAwaitObserve",
+         "JModelGeneratorAwaitFrame",
+         "JModelGeneratorAwaitStatic",
+         "JModelGeneratorAwaitFile",
+         "JModelGeneratorGoalThrow",
+         "JModelGeneratorGoalResume",
+         "JModelGeneratorGoalRealm",
+         "JModelGeneratorGoalDefer",
+         "JModelGeneratorGoalFile",
+         "JModelEnumerationPhase",
+         "JModelEnumerationCall",
+         "JModelEnumerationFile",
+         "JModelLiteralInstall",
+         "JModelLiteralObservation",
+         "JModelLiteralSetter",
+         "JModelLiteralStatic",
+         "JModelLiteralNames",
+         "JModelLiteralReceiver",
+         "JModelLiteralTriple",
+         "JModelLiteralSpecial",
+         "JModelLiteralPromise",
+         "JModelLiteralMethodFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -962,6 +997,38 @@ def mapped(r):
         return "method-actions", NAMESPACE + "MethodProfile.readonly_file", (
             "a failed trial write followed by readback of the original length on the same heap"), (
             "the verifyNotWritable helper enters the standard intrinsic method projection")
+    if r.judgment == "ArraySize.Pass":
+        return "array-length", NAMESPACE + "LengthCalls.file", (
+            "local length submissions with unique final heaps or a fresh RangeError from the executing realm"), (
+            "registered descriptor shapes, initial lock and local or cross-realm receiver")
+    if r.judgment == "ArraySizeOrder.Pass":
+        return "array-length", NAMESPACE + "LengthOrder.file", (
+            "two live conversions, callback lock and count or hint log, TypeError followed by Reflect false"), (
+            "registered method family, separate fresh targets and inherited post-call state")
+    if r.judgment == "ArrayLengthRestore.Pass":
+        return "array-length", NAMESPACE + "LengthRestore.file", (
+            "same refusal on both descriptor surfaces, retained index, restored length and removed suffix"), (
+            "nonconfigurable element in the constructed literal and direct reads or a fresh descriptor snapshot")
+    if r.judgment == "ArrayConfigGuard.Pass":
+        return "array-length", NAMESPACE + "ConfigGuard.file", (
+            "every failed reconfiguration preserves the array and appends precisely one fresh descriptor object"), (
+            "registered length reconfiguration requests in source order")
+    if r.judgment == "GeneratorAwait.Pass":
+        return "generator-await", NAMESPACE + "AwaitBinding.file", (
+            "receiver and defaults, generator suspension, ordered phase observations, global assignment and nested promise settlement"), (
+            "registered synchronous closures and subscriber-free nested clients, implicit global only in the sloppy Script")
+    if r.judgment == "GeneratorGoal.Pass":
+        return "generator-goal", NAMESPACE + "DynamicGoal.file", (
+            "family-specific constructor lookup and probe, dynamic grammar sites, deferred allocation, exact successive exceptions and resumed generator throw"), (
+            "compile strings allowed on the registered fragments, constructor and SyntaxError observations on separate projections of the fresh realm")
+    if r.judgment == "Enumerate.Pass":
+        return "enumeration-effects", NAMESPACE + "Enumeration.file", (
+            "a key snapshot followed by live descriptor and getter requests with a post-query heap"), (
+            "the program contains a real enumeration and the fresh harness retains its reported completion")
+    if r.judgment == "LiteralMethod.Pass":
+        return "literal-method", NAMESPACE + "LiteralPlan.file", (
+            "method installation, frame entry and optional suspension, property and receiver effects, empty async settlement, ordered probes and Script completion"), (
+            "registered literal and static block programs on the initial realm with shorthand, detached and yield references restricted to sloppy mode")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -4225,6 +4292,11 @@ def ledgers(rows, definitions):
                        "array-sorting": "other receiver forms, comparator programs and layouts outside the registered sorting scripts",
                        "math-special-cases": "unrestricted real arithmetic and Math operations outside the signed exact and special cases",
                        "method-actions": "paths, descriptors, argument effects and catch handlers outside the intrinsic method grammar",
+                       "array-length": "other conversion hooks, layouts and length operations outside the registered array scripts",
+                       "generator-await": "other function grammars, direct eval, dynamic scope and arbitrary promise subscribers",
+                       "generator-goal": "different compile-string policies, unrecognized dynamic fragments, arbitrary bodies, or combined observations across the two realm projections",
+                       "enumeration-effects": "exotic receivers and custom key lists beyond the ordinary getters and boxing operations",
+                       "literal-method": "bodies beyond the registered literal and static block forms, dynamic scopes, arbitrary setters or asynchronous bodies",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -4400,7 +4472,12 @@ def verify_tables(ledger, judgments, names):
             and counts["array-sorting"] == 6
             and counts["math-special-cases"] == 1
             and counts["method-actions"] == 2
-            and counts[""] == 980, "program adapters")
+            and counts["array-length"] == 6
+            and counts["generator-await"] == 2
+            and counts["generator-goal"] == 2
+            and counts["enumeration-effects"] == 2
+            and counts["literal-method"] == 2
+            and counts[""] == 966, "program adapters")
     return counts
 
 
