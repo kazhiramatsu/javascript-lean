@@ -16,7 +16,7 @@ open IteratorCells (Memory)
 open GeneratorMeta (unpack guarded)
 variable {h z : Memory} {a : ArrayFlatTyped.Attempt} {i f j : Nat}
 
-def admit (i f : Nat) (t : Memory) : Option Memory := do
+def prepareAccess (i f : Nat) (t : Memory) : Option Memory := do
   guard (decide (f ≠ lengthFn))
   let g ← ArrayFlatLike.enter t
   guard (disjoint g i)
@@ -28,7 +28,7 @@ def Admitted (a : ArrayFlatTyped.Attempt) (i f : Nat) (t g : Memory) :=
   ArrayFlatLike.Entered t g ∧ (∀ n, Objects.ArraySpecies.create ArrayFlat.species g i n =
     ArrayFlat.species.fresh g n)
 
-theorem admitted (ok : admit i f h = some z) : Admitted a i f h z := by
+theorem admitted (ok : prepareAccess i f h = some z) : Admitted a i f h z := by
   obtain ⟨_,different,ok⟩ := unpack ok
   obtain ⟨g,enter,ok⟩ := unpack ok
   obtain ⟨_,apart,ok⟩ := unpack ok
@@ -67,7 +67,7 @@ def direct (a : ArrayFlatTyped.Attempt) : Part Memory :=
   deliver (fun h => ArrayFlatTyped.allocate h a.input)
     (fun h => Allocated h a.input) (fun ok => allocated ok) fun i =>
   deliver (fun u => poisonCtor u i) (fun u => Poisoned u i) (fun ok => poisoned ok) fun f =>
-  thenNext (update (admit i f) (Admitted a i f) (fun ok => admitted ok)) (scan a i f)
+  thenNext (update (prepareAccess i f) (Admitted a i f) (fun ok => admitted ok)) (scan a i f)
 
 theorem direct_iff : (direct a).seen h z ↔ a.Done h z := by
   constructor
@@ -81,7 +81,7 @@ theorem direct_iff : (direct a).seen h z ↔ a.Done h z := by
 theorem direct_run : (direct a).run h = a.run h := by
   change (do let (i,u) ← ArrayFlatTyped.allocate h a.input
              let (f,t) ← poisonCtor u i
-             let g ← admit i f t
+             let g ← prepareAccess i f t
              (scan a i f).run g) = _
   unfold ArrayFlatTyped.Attempt.run
   cases ArrayFlatTyped.allocate h a.input with
@@ -93,7 +93,7 @@ theorem direct_run : (direct a).run h = a.run h := by
     | none => rfl
     | some pair =>
       obtain ⟨f,t⟩ := pair
-      dsimp only [admit,Option.bind,bind,Bind.bind]
+      dsimp only [prepareAccess,Option.bind,bind,Bind.bind]
       cases (guard (decide (f ≠ lengthFn)) : Option Unit) with
       | none => rfl
       | some v =>
