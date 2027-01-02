@@ -3,9 +3,57 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 30785,
-    "variants": 60416,
+    "files": 30914,
+    "variants": 60674,
     "profiles": {
+      "keyedInsert": {
+        "files": 19,
+        "variants": 38
+      },
+      "keyedInsertProperties": {
+        "files": 8,
+        "variants": 16
+      },
+      "keyedInsertConstructors": {
+        "files": 4,
+        "variants": 8
+      },
+      "keyedShape": {
+        "files": 8,
+        "variants": 16
+      },
+      "keyedShapeProperties": {
+        "files": 12,
+        "variants": 24
+      },
+      "keyedShapeConstructors": {
+        "files": 6,
+        "variants": 12
+      },
+      "regexpFlagAccess": {
+        "files": 30,
+        "variants": 60
+      },
+      "regexpFlagDescriptor": {
+        "files": 11,
+        "variants": 22
+      },
+      "regexpFlagProperty": {
+        "files": 22,
+        "variants": 44
+      },
+      "regexpFlagWrite": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedCtorObject": {
+        "files": 5,
+        "variants": 10
+      },
+      "typedCtorPop": {
+        "files": 1,
+        "variants": 2
+      },
       "keyedCombine": {
         "files": 18,
         "variants": 36

@@ -263,10 +263,22 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **30,785 files** (60,416 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **30,914 files** (60,674 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `keyedInsert` | 19 | 38 |
+| `keyedInsertProperties` | 8 | 16 |
+| `keyedInsertConstructors` | 4 | 8 |
+| `keyedShape` | 8 | 16 |
+| `keyedShapeProperties` | 12 | 24 |
+| `keyedShapeConstructors` | 6 | 12 |
+| `regexpFlagAccess` | 30 | 60 |
+| `regexpFlagDescriptor` | 11 | 22 |
+| `regexpFlagProperty` | 22 | 44 |
+| `regexpFlagWrite` | 3 | 6 |
+| `typedCtorObject` | 5 | 10 |
+| `typedCtorPop` | 1 | 2 |
 | `keyedCombine` | 18 | 36 |
 | `keyedCombineArray` | 41 | 82 |
 | `keyedRequest` | 33 | 66 |
