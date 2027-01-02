@@ -18,6 +18,14 @@ theorem evaluated : proposal.2.both = true :=
 theorem proved : ∀ strict, IteratorBox.Pass strict (script strict raw) :=
   IteratorBox.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w IteratorBox.lexAll IteratorBox.parse strict (script strict raw)
+      (IteratorBoxing.Complete strict) :=
+  fun strict _ w =>
+    (IteratorBoxing.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
