@@ -3,9 +3,57 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 30914,
-    "variants": 60674,
+    "files": 31072,
+    "variants": 60986,
     "profiles": {
+      "keyedEach": {
+        "files": 27,
+        "variants": 54
+      },
+      "keyedEachSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "keyedEachStrict": {
+        "files": 2,
+        "variants": 2
+      },
+      "keyedIterator": {
+        "files": 16,
+        "variants": 32
+      },
+      "keyedResume": {
+        "files": 16,
+        "variants": 32
+      },
+      "keyedResumeMetadata": {
+        "files": 6,
+        "variants": 12
+      },
+      "regexpFlags": {
+        "files": 13,
+        "variants": 26
+      },
+      "regexpFlagRealm": {
+        "files": 8,
+        "variants": 16
+      },
+      "stringBuild": {
+        "files": 28,
+        "variants": 56
+      },
+      "typedCtorBacked": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedCtorSubclass": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedStaticGate": {
+        "files": 37,
+        "variants": 74
+      },
       "keyedInsert": {
         "files": 19,
         "variants": 38
