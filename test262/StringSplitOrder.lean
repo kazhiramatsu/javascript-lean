@@ -29,6 +29,10 @@ theorem evaluated : StringSplitOrder.check program = true := by kernel_rfl
 theorem proved : ∀ strict, StringSplitOrder.Pass strict (script strict raw) :=
   fun strict => StringSplitOrder.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, StringSplitOrder.OrderFlow.Pass strict (script strict raw) :=
+  fun mode => StringSplitOrder.OrderFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

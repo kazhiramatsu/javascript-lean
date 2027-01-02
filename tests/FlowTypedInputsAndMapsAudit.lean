@@ -1,0 +1,95 @@
+import FlowTypedStaticCustomFile
+import FlowTypedStaticAbruptFile
+import FlowTypedInputFile
+import FlowTypedInputCellsFile
+import FlowTypedInputHooksFile
+import FlowTypedInputBigFile
+import FlowTypedInputWidthFile
+
+#print axioms JsProof.Test262.TypedSequencePlans.transfer_iff
+#print axioms JsProof.Test262.TypedSequencePlans.transferred_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.models
+#print axioms JsProof.Test262.TypedStaticCustomComposition.resolved_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.completed_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.short_no_write
+#print axioms JsProof.Test262.TypedStaticCustomComposition.kept
+#print axioms JsProof.Test262.TypedStaticCustomComposition.bytes_preserved
+#print axioms JsProof.Test262.TypedStaticCustomComposition.contents_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.setup_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.reused_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.sequence_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.all_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.table_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.checked_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.pass_iff
+#print axioms JsProof.Test262.TypedStaticCustomComposition.passBoth
+#print axioms JsProof.Test262.TypedPrimitiveComposition.raw_effect
+#print axioms JsProof.Test262.TypedPrimitiveComposition.raw_iff
+#print axioms JsProof.Test262.TypedPrimitiveComposition.after_effect
+#print axioms JsProof.Test262.TypedPrimitiveComposition.after_throw
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.write_effect
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.raised
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.models
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.writes_iff
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.resolved_iff
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.marker_iff
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.result_iff
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.trial_iff
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.one_write
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.replays_iff
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.checked_iff
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.pass_iff
+#print axioms JsProof.Test262.TypedStaticAbruptComposition.passBoth
+#print axioms JsProof.Test262.TypedInputComposition.fits
+#print axioms JsProof.Test262.TypedInputComposition.segment_iff
+#print axioms JsProof.Test262.TypedInputComposition.drive_result
+#print axioms JsProof.Test262.TypedInputComposition.suspends
+#print axioms JsProof.Test262.TypedInputComposition.update_iff
+#print axioms JsProof.Test262.TypedInputComposition.size_effect
+#print axioms JsProof.Test262.TypedInputComposition.models
+#print axioms JsProof.Test262.TypedInputComposition.derived_iff
+#print axioms JsProof.Test262.TypedInputComposition.one_iff
+#print axioms JsProof.Test262.TypedInputComposition.empty
+#print axioms JsProof.Test262.TypedInputComposition.cons
+#print axioms JsProof.Test262.TypedInputComposition.append
+#print axioms JsProof.Test262.TypedInputComposition.chain_iff
+#print axioms JsProof.Test262.TypedInputComposition.checked_iff
+#print axioms JsProof.Test262.TypedInputComposition.pass_iff
+#print axioms JsProof.Test262.TypedInputComposition.passBoth
+#print axioms JsProof.Test262.TypedInputCellsComposition.size_effect
+#print axioms JsProof.Test262.TypedInputCellsComposition.write_effect
+#print axioms JsProof.Test262.TypedInputCellsComposition.put_effect
+#print axioms JsProof.Test262.TypedInputCellsComposition.models
+#print axioms JsProof.Test262.TypedInputCellsComposition.assign_iff
+#print axioms JsProof.Test262.TypedInputCellsComposition.prepare_iff
+#print axioms JsProof.Test262.TypedInputCellsComposition.image_iff
+#print axioms JsProof.Test262.TypedInputCellsComposition.raised_iff
+#print axioms JsProof.Test262.TypedInputCellsComposition.trial_iff
+#print axioms JsProof.Test262.TypedInputCellsComposition.checked_iff
+#print axioms JsProof.Test262.TypedInputCellsComposition.pass_iff
+#print axioms JsProof.Test262.TypedInputCellsComposition.passBoth
+#print axioms JsProof.Test262.TypedInputHooksComposition.install_iff
+#print axioms JsProof.Test262.TypedInputHooksComposition.reads_iff
+#print axioms JsProof.Test262.TypedInputHooksComposition.array_iff
+#print axioms JsProof.Test262.TypedInputHooksComposition.trial_iff
+#print axioms JsProof.Test262.TypedInputHooksComposition.routed_iff
+#print axioms JsProof.Test262.TypedInputHooksComposition.failed_inside
+#print axioms JsProof.Test262.TypedInputHooksComposition.helpers_iff
+#print axioms JsProof.Test262.TypedInputHooksComposition.checked_iff
+#print axioms JsProof.Test262.TypedInputHooksComposition.pass_iff
+#print axioms JsProof.Test262.TypedInputHooksComposition.passBoth
+#print axioms JsProof.Test262.TypedInputBigComposition.primitive_effect
+#print axioms JsProof.Test262.TypedInputBigComposition.write_effect
+#print axioms JsProof.Test262.TypedInputBigComposition.type_error
+#print axioms JsProof.Test262.TypedInputBigComposition.models
+#print axioms JsProof.Test262.TypedInputBigComposition.answered_iff
+#print axioms JsProof.Test262.TypedInputBigComposition.literal_iff
+#print axioms JsProof.Test262.TypedInputBigComposition.derived_iff
+#print axioms JsProof.Test262.TypedInputBigComposition.commands_iff
+#print axioms JsProof.Test262.TypedInputBigComposition.table_iff
+#print axioms JsProof.Test262.TypedInputBigComposition.checked_iff
+#print axioms JsProof.Test262.TypedInputBigComposition.pass_iff
+#print axioms JsProof.Test262.TypedInputBigComposition.passBoth
+#print axioms JsProof.Test262.TypedInputWidthComposition.checked_iff
+#print axioms JsProof.Test262.TypedInputWidthComposition.pass_iff
+#print axioms JsProof.Test262.TypedInputWidthComposition.passBoth

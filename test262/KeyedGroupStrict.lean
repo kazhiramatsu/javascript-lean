@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.strictOnly = true := by kernel_rfl
 theorem proved : KeyedGroup.Pass .strictOnly true (script true raw) :=
   KeyedGroup.passStrict bind comment lex parse evaluated
 
+theorem composed : KeyedGroupComposition.Pass .strictOnly true (script true raw) :=
+  KeyedGroupComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

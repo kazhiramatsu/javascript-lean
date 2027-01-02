@@ -15,6 +15,10 @@ theorem evaluated : TypedInputBig.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedInputBig.Pass strict (script strict raw) :=
   TypedInputBig.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedInputBigComposition.Pass strict (script strict raw) :=
+  fun mode => TypedInputBigComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

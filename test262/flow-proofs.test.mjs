@@ -1268,6 +1268,23 @@ test("Map and set construction, typed static mapping, code units and pattern exe
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("Live collection effects and grouping, pattern compilation, string split order and typed array sources", () => {
+  const profiles = [
+    "keyedEffects", "keyedEffectsArray", "keyedGroup", "keyedGroupArray", "keyedGroupStrict",
+    "regExpFold", "regExpLine", "stringSplitOrder", "typedStaticCustom", "typedStaticAbrupt",
+    "typedInput", "typedInputCells", "typedInputHooks", "typedInputBig", "typedInputWidth",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",
