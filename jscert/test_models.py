@@ -48,6 +48,11 @@ def message := "import body"
 
 
 class ProfileBoundary(unittest.TestCase):
+    def test_reviewed_interfaces_are_pinned(self):
+        interfaces = set(flow_audit.INTERFACES)
+        self.assertTrue({"Test262TypedRelativeState", "Test262TypedSortStableGrade"} <= interfaces)
+        self.assertFalse(interfaces - set(build.pinned_targets()))
+
     def test_reviewed_arithmetic_is_private(self):
         old = {"Test262CompoundNumbers": flow_audit.OLD, "Private": "v1"}
         now = {"Test262CompoundNumbers": flow_audit.WRAPPER, "Private": "v1",

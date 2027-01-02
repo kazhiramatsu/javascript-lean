@@ -1,7 +1,7 @@
 """Fresh [pinned, current] dependency builds with a deterministic digest ledger.
 
-Only imports from the actual adapters induce pinned targets. Current code
-can reuse a dependency only after a byte-for-byte source comparison.
+Build the baseline, adapter imports and every reviewed interface from
+the pinned tree. Reuse requires a byte-for-byte source comparison.
 """
 from hashlib import sha256
 from pathlib import Path
@@ -21,6 +21,14 @@ ROOTS = (
     "Test262CallbackBranch", "Test262Accessor", "Test262TypedSetPrimitive",
     "Test262BindingCorrect", "Test262AsyncBinding", "Test262AsyncForBinding",
     "Test262WriteCorrect",
+)
+
+
+# The current proof graph stops at these modules. The pinned graph
+# builds each one with its original transitive dependencies.
+PINNED_INTERFACES = (
+    "Test262CompoundArithmetic", "Test262StringExoticKey",
+    "Test262TypedRelativeState", "Test262TypedSortStableGrade",
 )
 
 
@@ -66,6 +74,7 @@ def imports(source):
 
 def pinned_targets():
     yield from ROOTS
+    yield from PINNED_INTERFACES
     for file in ("JModelRejects", "JModelAssertions", "JModelClass",
                  "JModelRuntime", "JModelModule"):
         for module in imports(Path(file + ".lean").read_text()):
@@ -106,8 +115,10 @@ def compile_all(src, targets, out, pinned=None, interfaces=()):
     if os.environ.get("LEAN_PATH") != str(out):
         raise ValueError("replay imports must be confined to this fresh directory")
     digests, edges = graph(src, targets, interfaces)
-    if not set(interfaces) <= (digests.keys() & (pinned or {}).keys()):
-        raise ValueError("interface absent from pinned or current graph")
+    for group, graph_nodes in (("pinned", pinned or {}), ("current", digests)):
+        missing = sorted(set(interfaces) - graph_nodes.keys())
+        if missing:
+            raise ValueError(f"interface absent from {group} graph: {', '.join(missing)}")
     shared = set()
     for name, digest in digests.items():
         obj = out / (name + ".olean")
