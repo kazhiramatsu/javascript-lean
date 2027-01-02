@@ -688,6 +688,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Iteration bindings, patterns and typed replacements](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53250639857) | `df0d861a` | 109 files and 212 matching modes over 22 profiles. The three registered typedWithResize differences reproduced in six additional modes and remain excluded. |
+| [Getter dispatch and heap agreement](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53247275487) | `52644bbd` | Both pinned source checks and the aggregate audit passed. |
 | [Iterator exits, string properties and buffer callbacks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53248536057) | `4e014f78` | 190 files and 380 modes across 19 profiles. All observations matched. |
 | [Loop scopes, species and staged resize callbacks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53246724875) | `57dc173d` | 87 files, 165 modes and 11 profiles. All observations matched the staged or whole-source proof for the corresponding template. |
 | [JSCert projection and program rebuild](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53243491515) | `45bb1eae` | All 938 constructor rows and both erasure inventories matched. The combined audit covered 361 Flow and 621 model declarations. |

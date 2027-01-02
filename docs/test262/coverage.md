@@ -263,10 +263,32 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **33,731 files** (65,340 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **33,840 files** (65,552 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `forOfLive` | 14 | 28 |
+| `forOfArguments` | 6 | 6 |
+| `forOfArray` | 5 | 10 |
+| `forOfAssign` | 7 | 14 |
+| `forOfResize` | 5 | 10 |
+| `stringSplitProbe` | 9 | 18 |
+| `regExpKind` | 8 | 16 |
+| `regExpBirth` | 9 | 18 |
+| `regExpHierarchy` | 8 | 16 |
+| `typedTransform` | 12 | 24 |
+| `typedFilterOrder` | 4 | 8 |
+| `typedTransformCompare` | 4 | 8 |
+| `typedFilterDetach` | 2 | 4 |
+| `typedFilterDraftDetach` | 1 | 2 |
+| `typedFilterDraftShrink` | 1 | 2 |
+| `typedWithValues` | 3 | 6 |
+| `typedWithCalls` | 3 | 6 |
+| `typedWithEdit` | 2 | 4 |
+| `typedWithResize` | 1 | 2 |
+| `typedWithExtend` | 1 | 2 |
+| `typedWithShrink` | 2 | 4 |
+| `typedWithDraftShrink` | 2 | 4 |
 | `forOfValues` | 6 | 12 |
 | `forOfAbrupt` | 23 | 46 |
 | `forOfClose` | 17 | 34 |

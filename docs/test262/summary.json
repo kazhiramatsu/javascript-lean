@@ -3,9 +3,97 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 33731,
-    "variants": 65340,
+    "files": 33840,
+    "variants": 65552,
     "profiles": {
+      "forOfLive": {
+        "files": 14,
+        "variants": 28
+      },
+      "forOfArguments": {
+        "files": 6,
+        "variants": 6
+      },
+      "forOfArray": {
+        "files": 5,
+        "variants": 10
+      },
+      "forOfAssign": {
+        "files": 7,
+        "variants": 14
+      },
+      "forOfResize": {
+        "files": 5,
+        "variants": 10
+      },
+      "stringSplitProbe": {
+        "files": 9,
+        "variants": 18
+      },
+      "regExpKind": {
+        "files": 8,
+        "variants": 16
+      },
+      "regExpBirth": {
+        "files": 9,
+        "variants": 18
+      },
+      "regExpHierarchy": {
+        "files": 8,
+        "variants": 16
+      },
+      "typedTransform": {
+        "files": 12,
+        "variants": 24
+      },
+      "typedFilterOrder": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedTransformCompare": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedFilterDetach": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedFilterDraftDetach": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedFilterDraftShrink": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedWithValues": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedWithCalls": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedWithEdit": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedWithResize": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedWithExtend": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedWithShrink": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedWithDraftShrink": {
+        "files": 2,
+        "variants": 4
+      },
       "forOfValues": {
         "files": 6,
         "variants": 12
