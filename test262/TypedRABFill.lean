@@ -11,6 +11,10 @@ theorem comment : headerOK header = true := by kernel_rfl
 theorem proved : ∀ strict, TypedRABFill.Staged.Pass strict (script strict raw) :=
   TypedRABFill.Staged.passBoth proposal bind comment
 
+theorem composed : ∀ strict, ResizeFill.Pass strict (script strict raw) :=
+  fun mode => ResizeFill.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

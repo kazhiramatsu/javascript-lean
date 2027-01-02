@@ -13,6 +13,9 @@ import Test262FunctionAlias
 import Test262FunctionReturn
 import Test262FunctionNew
 import Test262FunctionAccess
+import FlowFunctionNewFile
+import FlowFunctionReturnFile
+import FlowFunctionAliasFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

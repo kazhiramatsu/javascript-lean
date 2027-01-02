@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262TypedRABFill
 import Test262ReplayFragments
+import FlowResizeFillFile
 set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxHeartbeats 6000000

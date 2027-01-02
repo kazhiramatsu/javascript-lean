@@ -46,6 +46,10 @@ theorem evaluated : FunctionAlias.check proposal.program = true := by kernel_rfl
 theorem proved : ∀ strict, FunctionAlias.Pass .both strict (script strict raw) :=
   FunctionAlias.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, FunctionAliasComposition.Pass .both strict (script strict raw) :=
+  fun mode => FunctionAliasComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

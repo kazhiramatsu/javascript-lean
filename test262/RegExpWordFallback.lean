@@ -29,6 +29,10 @@ theorem evaluated : RegExpWordFallback.check program = true := by kernel_rfl
 theorem proved : ∀ strict, RegExpWordFallback.Pass strict (script strict raw) :=
   fun strict => RegExpWordFallback.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, RegExpWordFallback.BindingFlow.Pass strict (script strict raw) :=
+  fun mode => RegExpWordFallback.BindingFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
