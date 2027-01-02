@@ -17,7 +17,7 @@ theorem proved : ∀ strict, ComputedAsync.Pass strict (script strict raw) :=
 open JsProof.JSCert.Registered in
 theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
     Accepted JsProof.Flow.Linear.machine w ComputedAsync.lex ComputedAsync.parse strict (script strict raw)
-      ComputedLiteral.Success :=
+      JsProof.Test262.Classes.ComputedFlow.Success :=
   fun strict _ w =>
     (ComputedLiteral.file JsProof.Flow.Linear.machine w).mp (proved strict)
 
