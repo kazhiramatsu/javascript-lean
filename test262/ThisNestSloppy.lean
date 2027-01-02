@@ -14,6 +14,14 @@ theorem evaluated : ThisNest.succeeds false proposal.2 = true := by kernel_rfl
 theorem proved : ThisNest.Pass false (script false raw) :=
   ThisNest.pass_sloppy bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ThisNest.lex ThisNest.parse false (script false raw)
+      (ThisPath.Result false) :=
+  fun _ w =>
+    (ThisPath.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

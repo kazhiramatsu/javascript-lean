@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncMaskFile
 import JModelAsyncNameFile
 import JModelAsyncYield
 import JModelAsyncYieldIdentifier

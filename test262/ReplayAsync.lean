@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelAsyncHelperFile
 import JModelAsyncScriptFile
 import JModelAsyncClose
 import JModelAsyncForYield

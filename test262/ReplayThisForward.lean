@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelThisClient
 import Test262ThisForward
 
 set_option Elab.async false

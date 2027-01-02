@@ -37,9 +37,13 @@ theorem dormant_iff : Dormant strict d ↔ Normal strict d :=
   ⟨fun h => ⟨rfl,rfl,rfl,fun host s => walk_iff.mp (h host s)⟩,
     fun h _ host s => walk_iff.mpr (h.unchanged host s)⟩
 
+def Observation (sys : System W Q R) (s : W) (strict : Bool) (src : String) : Prop :=
+  ∃ d, Reader sys s strict src d ∧ Dormant strict d
+
 theorem file (sys : System W Q R) (s : W) (strict : Bool) (src : String) :
     DynamicYieldStar.Pass strict src ↔
-      ∃ d, Reader sys s strict src d ∧ Dormant strict d := by
+    Observation sys s strict src := by
+  unfold Observation
   constructor
   · rintro ⟨d,r,h⟩; exact ⟨d,reader_iff.mpr r,dormant_iff.mpr h⟩
   · rintro ⟨d,r,h⟩; exact ⟨d,reader_iff.mp r,dormant_iff.mp h⟩

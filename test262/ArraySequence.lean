@@ -14,6 +14,13 @@ theorem evaluated : ArraySequence.verify false proposal.2 = true := by kernel_rf
 theorem proved : ∀ strict, ArraySequence.Pass false strict (script strict raw) :=
   ArraySequence.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ArraySequence.lexAll ArraySequence.parse strict (script strict raw) (ArraySequenceVM.Checked false) :=
+  fun strict _ w =>
+    (ArraySequenceVM.file (sys := JsProof.Flow.Linear.machine) (s := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

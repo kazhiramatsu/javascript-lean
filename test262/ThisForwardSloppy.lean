@@ -14,6 +14,14 @@ theorem evaluated : ThisForward.succeeds false proposal.2 = true := by kernel_rf
 theorem proved : ThisForward.Pass false (script false raw) :=
   ThisForward.pass_sloppy bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ThisForward.lex ThisForward.parse false (script false raw)
+      (ThisClient.Result false) :=
+  fun _ w =>
+    (ThisClient.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

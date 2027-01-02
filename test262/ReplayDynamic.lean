@@ -1,4 +1,7 @@
 import ReplayBasis
+import JModelModuleAbruptArgument
+import JModelModuleIntrinsic
+import JModelModuleDelegated
 import JModelModuleInvoke
 import JModelModuleReuse
 import JModelModuleOnce

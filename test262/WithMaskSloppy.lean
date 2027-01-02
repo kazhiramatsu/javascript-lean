@@ -14,6 +14,14 @@ theorem evaluated : AsyncWithMask.check false proposal.2 = true := by kernel_rfl
 theorem proved : AsyncWithMask.Pass false (script false raw) :=
   AsyncWithMask.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w AsyncWithMask.lexAll AsyncWithMask.parse false (script false raw)
+      (fun p => p.form.asynchronous = false ∧ Masked.Result w p) :=
+  fun _ w =>
+    (Masked.file (sys := JsProof.Flow.Linear.machine) (w := w)).mp proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArraySequenceFile
 import JModelArrayOfFile
 import JModelArrayLockFile
 import JModelArrayLengthCalls

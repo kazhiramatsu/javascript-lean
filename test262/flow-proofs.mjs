@@ -27,6 +27,11 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "dynamicArgumentAbrupt", "dynamicIntrinsic", "dynamicYieldStar",
+  "asyncFromHelpers", "withMaskSloppy", "asyncWithMaskSloppy",
+  "arrayPrimitive", "arraySequence", "arraySequenceConstructor",
+  "thisForward", "thisForwardSloppy", "thisNestSloppy",
+  "thisNestStrict",
   "asyncClassBare", "dynamicInvoke", "dynamicFresh",
   "asyncDynamicReuse", "moduleAsyncReuse", "asyncDynamicOnce",
   "moduleAsyncDynamicOnce", "asyncDynamicOnceScript", "asyncDynamicForAwait",

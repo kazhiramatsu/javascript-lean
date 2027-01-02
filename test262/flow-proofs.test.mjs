@@ -258,6 +258,23 @@ test("array constructors, radix effects, async scripts and module streams use co
   }
 });
 
+test("callee frames, array sequences, import argument effects and async scopes retain their source", () => {
+  const profiles = [
+    "dynamicArgumentAbrupt", "dynamicIntrinsic", "dynamicYieldStar",
+    "asyncFromHelpers", "withMaskSloppy", "asyncWithMaskSloppy",
+    "arrayPrimitive", "arraySequence", "arraySequenceConstructor",
+    "thisForward", "thisForwardSloppy", "thisNestSloppy",
+    "thisNestStrict",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

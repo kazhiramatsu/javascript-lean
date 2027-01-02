@@ -72,10 +72,14 @@ theorem evidence_iff : Evidence sys s strict src p ↔ Completed strict src p :=
   · intro h
     exact ⟨GoalRead.read_iff.mpr ⟨h.parsed,rfl⟩,h.absent,setup_iff.mpr h.ready,distinct h⟩
 
+def Observation (sys : System W Q R) (s : W) (strict : Bool) (src : String) : Prop :=
+  ∃ p, Evidence sys s strict src p ∧
+    ∀ store, Runs machine (AbruptCatch.execute p) (store,realm p) .undef (store,afterBoth p)
+
 theorem file (sys : System W Q R) (s : W) (strict : Bool) (src : String) :
     DynamicArgumentAbrupt.Pass strict src ↔
-    ∃ p, Evidence sys s strict src p ∧
-      ∀ store, Runs machine (AbruptCatch.execute p) (store,realm p) .undef (store,afterBoth p) := by
+    Observation sys s strict src := by
+  unfold Observation
   constructor
   · rintro ⟨p,h⟩
     have shape : Evidence sys s strict src p := evidence_iff.mpr h

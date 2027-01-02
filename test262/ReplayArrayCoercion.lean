@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelArrayPrimitiveFile
 import Test262ArrayPrimitive
 
 set_option Elab.async false

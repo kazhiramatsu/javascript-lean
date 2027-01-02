@@ -41,9 +41,13 @@ theorem evidence_iff : Evidence sys s strict root dep p m ↔ Completed strict r
   · intro h
     exact ⟨h.parsed,h.normal,h.path,h.graph,h.replies,h.settled⟩
 
+def Observation (sys : System W Q R) (s : W) (strict : Bool) (files : List File) : Prop :=
+  ∃ root dep p m, files = [root,dep] ∧ Evidence sys s strict root dep p m
+
 theorem file (sys : System W Q R) (s : W) (strict : Bool) (files : List File) :
     DynamicIntrinsic.Pass strict files ↔
-      ∃ root dep p m, files = [root,dep] ∧ Evidence sys s strict root dep p m := by
+    Observation sys s strict files := by
+  unfold Observation
   constructor
   · rintro ⟨root,dep,p,m,eq,h⟩; exact ⟨_,_,_,_,eq,evidence_iff.mpr h⟩
   · rintro ⟨root,dep,p,m,eq,h⟩; exact ⟨_,_,_,_,eq,evidence_iff.mp h⟩

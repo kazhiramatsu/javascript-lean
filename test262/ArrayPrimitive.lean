@@ -14,6 +14,13 @@ theorem evaluated : ArrayPrimitive.verify false proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, ArrayPrimitive.Pass false strict (script strict raw) :=
   ArrayPrimitive.passBoth bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w ArrayPrimitive.lexAll ArrayPrimitive.parse strict (script strict raw) (ArrayPrimitiveVM.Checked false) :=
+  fun strict _ w =>
+    (ArrayPrimitiveVM.file (sys := JsProof.Flow.Linear.machine) (s := w)).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
