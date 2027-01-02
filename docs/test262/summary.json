@@ -3,9 +3,73 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34559,
-    "variants": 66973,
+    "files": 34624,
+    "variants": 67100,
     "profiles": {
+      "ordinaryNew": {
+        "files": 13,
+        "variants": 26
+      },
+      "ordinaryNewProperty": {
+        "files": 2,
+        "variants": 4
+      },
+      "ordinaryReturn": {
+        "files": 16,
+        "variants": 32
+      },
+      "ordinaryReturnSloppy": {
+        "files": 1,
+        "variants": 1
+      },
+      "ordinaryAlias": {
+        "files": 15,
+        "variants": 30
+      },
+      "ordinaryAliasSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "regExpWordIterator": {
+        "files": 2,
+        "variants": 4
+      },
+      "regExpWordFallback": {
+        "files": 1,
+        "variants": 2
+      },
+      "regExpMatchPoison": {
+        "files": 2,
+        "variants": 4
+      },
+      "regExpMatchSnapshot": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABSlice": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABSpecies": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedRABMapSpecies": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABCopy": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedRABFill": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedRABFillOne": {
+        "files": 1,
+        "variants": 2
+      },
       "blockAbrupt": {
         "files": 2,
         "variants": 4

@@ -267,10 +267,26 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **34,559 files** (66,973 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **34,624 files** (67,100 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `ordinaryNew` | 13 | 26 |
+| `ordinaryNewProperty` | 2 | 4 |
+| `ordinaryReturn` | 16 | 32 |
+| `ordinaryReturnSloppy` | 1 | 1 |
+| `ordinaryAlias` | 15 | 30 |
+| `ordinaryAliasSloppy` | 2 | 2 |
+| `regExpWordIterator` | 2 | 4 |
+| `regExpWordFallback` | 1 | 2 |
+| `regExpMatchPoison` | 2 | 4 |
+| `regExpMatchSnapshot` | 2 | 4 |
+| `typedRABSlice` | 2 | 4 |
+| `typedRABSpecies` | 1 | 2 |
+| `typedRABMapSpecies` | 2 | 4 |
+| `typedRABCopy` | 2 | 4 |
+| `typedRABFill` | 1 | 2 |
+| `typedRABFillOne` | 1 | 2 |
 | `blockAbrupt` | 2 | 4 |
 | `blockKeys` | 3 | 6 |
 | `evalSpread` | 0 | 0 |
