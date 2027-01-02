@@ -100,7 +100,50 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelParametersAndConversions",
          "JModelCallersAndSlices",
          "JModelGlobalsAndNaN",
-         "JModelGlobalsAndImmutable")
+         "JModelGlobalsAndImmutable",
+         "JModelSeries",
+         "JModelSeriesData",
+         "JModelStackVisit",
+         "JModelStackPrograms",
+         "JModelStackTables",
+         "JModelStackAccessors",
+         "JModelStackWrites",
+         "JModelArraySegment",
+         "JModelArraySource",
+         "JModelConcatResult",
+         "JModelConcatPhases",
+         "JModelConcatArguments",
+         "JModelConcatWalk",
+         "JModelArrayContinuation",
+         "JModelFlatCalls",
+         "JModelFlatSpeciesStep",
+         "JModelFlatSpecies",
+         "JModelFlatProxy",
+         "JModelFlatEach",
+         "JModelFlatLike",
+         "JModelFlatTypedStep",
+         "JModelFlatTyped",
+         "JModelModuleRead",
+         "JModelModuleStep",
+         "JModelModuleDelivery",
+         "JModelModuleClientSteps",
+         "JModelModuleClient",
+         "JModelModuleImportCatch",
+         "JModelModuleTree",
+         "JModelModuleImportValues",
+         "JModelModuleImportAbort",
+         "JModelModuleImportFailure",
+         "JModelAsyncMachine",
+         "JModelAsyncEntry",
+         "JModelAsyncEntryFile",
+         "JModelAsyncConstructor",
+         "JModelAsyncCommands",
+         "JModelAsyncRealm",
+         "JModelAsyncForeign",
+         "JModelAsyncFactoryFile",
+         "JModelAsyncCounter",
+         "JModelAsyncResume",
+         "JModelAsyncCounterFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -257,6 +300,122 @@ def mapped(r):
         return "screen", NAMESPACE + "rejects_" + r.name, (
             "isolated violation, no accepted parse under the necessary rule and immediate VM halt"), (
             "the grammar must entail the local Permitted rule")
+    if r.judgment == "StackAccess.Pass":
+        return "stack-calls", NAMESPACE + "StackAccessors.Access.file", (
+            "eight primitive receiver throws, failed construction or protected prototype writes"), (
+            "selected built-in accessor, fixed realm and every renderer")
+    if r.judgment == "StackProbe.Pass":
+        return "stack-calls", NAMESPACE + "StackPrograms.Inspect.file", (
+            "allocations, inherited accessor lookup, enumeration and descriptor deletion on the final store"), (
+            "error family order and native descriptor helper")
+    if r.judgment == "StackGuard.Pass":
+        return "stack-calls", NAMESPACE + "StackPrograms.Guard.file", (
+            "the store before and after every family of refused writes and the final integrity constraints"), (
+            "installed stack setter, assertion helpers and selected initial scope")
+    if r.judgment == "StackData.Pass":
+        return "stack-calls", NAMESPACE + "StackPrograms.Data.file", (
+            "the literal request sequence or all native instances and their final heap frame"), (
+            "selected helper vocabulary and prototype environment")
+    if r.judgment == "StackBorrow.Pass":
+        return "stack-calls", NAMESPACE + "StackPrograms.Borrow.file", (
+            "cross-realm writes or successive deletion and assignment effects, including the final TypeError"), (
+            "initial intrinsic accessors and the supported borrowed descriptor setup")
+    if r.judgment == "StackTable.Pass":
+        return "stack-calls", NAMESPACE + "StackTables.Table.file", (
+            "ordered object identities paired with error kinds, setter probes and the final plain object"), (
+            "fixed native constructors, prototype selection and helper descriptors")
+    if r.judgment == "StackNative.Pass":
+        return "stack-calls", NAMESPACE + "StackTables.Native.file", (
+            "constructor and shadowing steps, rendered strings, ordered instance pairs or prototype reads"), (
+            "native error constructors, renderer parameters and configured stack accessors")
+    if r.judgment == "StackGetter.Pass":
+        return "stack-calls", NAMESPACE + "StackAccessors.Reads.file", (
+            "cross-realm calls, sixteen ordinary receivers or one forwarding trap and its counter"), (
+            "specified getter identity, initial error brands and supported proxy setup")
+    if r.judgment == "StackProxy.Pass":
+        return "stack-calls", NAMESPACE + "StackWrites.file", (
+            "setter results in order, distinct thrown identities, trap logs and the final proxy heap"), (
+            "profiled handlers and the supplied strict call and reflection modes")
+    if r.judgment == "ArrayConcatItems.Pass":
+        return "concat-observations", NAMESPACE + "ConcatArguments.file", (
+            "descriptor edits, argument links, repeated comparisons or the getter throw and final heap"), (
+            "eligible script mode, formal list, directive and escaped arguments realm")
+    if r.judgment == "ArrayConcatCreate.Pass":
+        return "concat-observations", NAMESPACE + "ConcatResult.Inherited.file", (
+            "absent built-in prototype or inherited index installation, returned identity and inspected heap"), (
+            "helper choice and ordinary prototype realm of the creation profile")
+    if r.judgment == "ArrayConcatClass.Pass":
+        return "concat-observations", NAMESPACE + "ConcatResult.Receiver.file", (
+            "constructed receiver, concat result identity, assertion reads and final heap"), (
+            "registered class constructor, receiver and argument grammar")
+    if r.judgment == "ArrayConcatAccess.Pass":
+        return "concat-observations", NAMESPACE + "ConcatPhases.Logs.file", (
+            "getter order and calls log identity in both visits with a fresh second log"), (
+            "profile accessors and the first log installed in the initial script realm")
+    if r.judgment == "ArrayConcatSparse.Pass":
+        return "concat-observations", NAMESPACE + "ConcatPhases.Sparse.file", (
+            "spread flag and length writes interleaved with sparse reads on the same receiver"), (
+            "initial length, receiver and symbol bindings of the sparse profile")
+    if r.judgment == "ArrayConcatProxy.Pass":
+        return "concat-observations", NAMESPACE + "ConcatWalk.Proxies.file", (
+            "registry and heap transitions, proxy revocation and every reached assertion"), (
+            "empty initial proxy registry, supported trap bodies and an observed call")
+    if r.judgment == "ArrayConcatProto.Pass":
+        return "concat-observations", NAMESPACE + "ConcatWalk.Prototype.file", (
+            "writes, deletions and tested results followed by restoration of the prototype node"), (
+            "validated first binding, fixed prototype kind and at least one test")
+    if r.judgment == "ArrayFlat.Pass":
+        return "flat-observations", NAMESPACE + "FlatCalls.file", (
+            "ordered writes, calls, compared operands and handled exceptions with the resulting heap"), (
+            "admissible argument aliases, assertion helper and strict-only script mode")
+    if r.judgment == "ArrayFlatSpecies.Pass":
+        return "flat-observations", NAMESPACE + "FlatSpecies.file", (
+            "constructor installations, getter counters and the actual completion passed to assertions"), (
+            "profile flavor, initial flatMap method and supported species bodies")
+    if r.judgment == "ArrayFlatProxy.Pass":
+        return "flat-observations", NAMESPACE + "FlatProxy.file", (
+            "distinct proxy targets and consecutive get and has log observations of one invocation"), (
+            "registered handler, task and traversal budgets")
+    if r.judgment == "ArrayFlatLike.Pass":
+        return "flat-observations", NAMESPACE + "FlatLike.file", (
+            "length rejection for every traversal budget or the full sparse derivation and returned prototype"), (
+            "matching helper choice, supported receiver faults and sparse mapper")
+    if r.judgment == "ArrayFlatTyped.Pass":
+        return "flat-observations", NAMESPACE + "FlatTyped.file", (
+            "physical typed access and result lineage or shared nested identities and wrapped receiver effects"), (
+            "supported buffer images, fixed accessors and the profile realm")
+    if r.judgment == "ModuleClient.Pass":
+        return "module-delivery", NAMESPACE + "ModuleClients.file", (
+            "completion helper and call count, inherited error constructor, allocated declarations, skipped catches and resume queue"), (
+            "single strict module, selected helper set, plain declaration realm and closed reaction engine")
+    if r.judgment == "ModuleImportCatch.Pass":
+        return "module-delivery", NAMESPACE + "ImportCatch.file", (
+            "one resume job, a normal value on fulfillment or undefined on a caught rejection, then an empty queue"), (
+            "one linked caller, any supported settled host outcome and either reaction registration order")
+    if r.judgment == "ModuleImportValues.Pass":
+        return "module-delivery", NAMESPACE + "ImportValues.file", (
+            "root and FIFO turns, exact terminal store, resolved export cells and direct or chained reporting"), (
+            "ordered caller and single nonthenable dependency, no nested imports, pure top-level await body")
+    if r.judgment == "ModuleImportFailure.Pass":
+        return "module-delivery", NAMESPACE + "ImportAbort.file", (
+            "cell initializations before the first rejected await, untouched suffix, exact TypeError, message and normal report"), (
+            "two distinct linked files in supplied order, initial environment, declaration grammar and pristine error realm")
+    if r.judgment == "AsyncGenEnter.Pass":
+        return "async-construction", NAMESPACE + "GeneratorEntry.file", (
+            "ordered prototype changes, generator allocation, suspended identities and final realm"), (
+            "profile-specific call form and initial function realm")
+    if r.judgment == "AsyncIntrinsic.Pass":
+        return "async-construction", NAMESPACE + "AsyncConstructor.file", (
+            "intrinsic discovery, constructability check and fresh generator function with its prototype"), (
+            "registered expression form, constructor source and initial generator realm")
+    if r.judgment == "AsyncFactory.Pass":
+        return "async-construction", NAMESPACE + "FactoryScript.file", (
+            "dynamic binding and command observations, missing global, intrinsic construction or foreign target trials"), (
+            "registered helper policy, dynamic body grammar and ordinary or foreign initial realm")
+    if r.judgment == "AsyncConstruct.Foreign.Pass":
+        return "async-construction", NAMESPACE + "AsyncCounter.file", (
+            "foreign prototype trials or suspended heap, creator counter update and final native promise state"), (
+            "checked realm count, target replacement grammar and single next for the increment body")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -3490,6 +3649,11 @@ def ledgers(rows, definitions):
                        "callers-and-slices": "Expose exact string allocations, typed writes and strict caller observations.",
                        "global-numeric-file": "Reconstruct the admitted mode, global binding effects, receiver conversions and typed NaN observations from source.",
                        "globals-and-immutable-file": "Supply the same global store, string hooks or immutable array factories to later operations.",
+                       "stack-calls": "Extend the error realms, allowed proxy handlers and stack formatting callbacks beyond the registered profiles.",
+                       "concat-observations": "general receivers, proxy handlers, constructors and accessors outside the registered array grammars",
+                       "flat-observations": "general receivers, mapper closures, constructor behavior and unbounded traversal beyond the registered profiles",
+                       "module-delivery": "arbitrary module graphs, additional host jobs, thenable namespaces and liveness of pending imports",
+                       "async-construction": "other dynamic bodies and target realms, arbitrary host jobs and subsequent generator requests",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -3635,7 +3799,12 @@ def verify_tables(ledger, judgments, names):
             and counts["callers-and-slices"] == 12
             and counts["global-numeric-file"] == 15
             and counts["globals-and-immutable-file"] == 15
-            and counts[""] == 1166, "program adapters")
+            and counts["stack-calls"] == 21
+            and counts["concat-observations"] == 10
+            and counts["flat-observations"] == 10
+            and counts["module-delivery"] == 8
+            and counts["async-construction"] == 11
+            and counts[""] == 1106, "program adapters")
     return counts
 
 

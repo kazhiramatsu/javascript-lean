@@ -15,7 +15,7 @@ repaired rules.
 | 2. Call domains | [6,525 uses](calls.csv) in the reference and [6,519](sites-execution.csv) in execution. Every rule participates in [input propagation](sites-plain.csv). | A candidate-level proof is still conditional or unavailable in some cases. The derivation-level result below needs clean, symbol-free inputs and a parser condition. |
 | 3. Semantics | [Open composition](JComposition.lean) and finite proof search cover all five judgments. [Loop repair](JPreservationForUse.lean) proves existence and exclusivity for the example. | General heap preservation, progress and determinism of the entire repaired ES5 relation are open. Unsupported syntax can lack any derivation. |
 | 4. Correspondence | Lean erasure and restoration cover all 938 constructor shapes under the stated transports. [Coq](coq) checks 943 explicit source declarations, [6,415 binder comparisons](coq/binders.csv) and [87 dependency reports](coq/probe-dependencies.tsv). | Cross-prover correspondence is partial. A matched signature does not equate two evaluators. Source lemmas can depend on historical assumptions. |
-| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,063 local projections, 1,166 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
+| 5. Model integration | [2,229 registrations](models.csv), [1,710 distinct primary judgments](model-judgments.csv), 2,111 templates. 1,123 local projections, 1,106 inventory entries. | Use each row's `required_stage` and `remaining` fields. A projected profile still needs a state and continuation compatible with its consumer. |
 | 6. Delivery | Public sources, generator checks, negative controls and [workflow artifacts](https://github.com/kazhiramatsu/javascript-lean/actions) document reproducibility. | Full integration and its final clean replay are pending. |
 
 ## Execution and safety
@@ -241,13 +241,46 @@ are byte-identical in both trees. The audit checks every remaining
 private dependency against the pinned tree and rejects unreviewed
 changes. Each profile still has its own property hook assumptions.
 
-The 1,063 registry projections include 19 isolated parse violations and 1,044
+The 1,123 registry projections include 19 isolated parse violations and 1,104
 execution or linking projections. The [Test262 proof selector](../test262/flow-proofs.mjs)
 requires the original theorem and an additional composition theorem for
 selected profiles. Both use the same case and source echo. The additional
 theorem contributes **zero** extra files to the Test262 coverage numerator.
 A single proof of profile agreement does not establish equivalence of
 the full source grammars or all heap representations.
+
+[The integration chart](../docs/benchmarks/models.md) separates registered
+profiles from distinct source judgments. The [series rules](JModelSeries.lean)
+require a proof of each transition on the state received from the previous
+request. [Rows](JModelSeriesData.lean) preserve the order of both inputs and
+outputs across an arbitrary split. The proof of the converse retains all
+permission checks.
+
+* **Error stack accessors** cover 21 registrations. [Accessor calls](JModelStackAccessors.lean)
+  distinguish primitive receivers, foreign objects and an intercepted read.
+  [Program executions](JModelStackPrograms.lean) and [table creation](JModelStackTables.lean)
+  retain the allocated identities and the terminal stores.
+  [Proxy setters](JModelStackWrites.lean) have a unique terminal heap for a
+  fixed sequence of calls. This includes creation of three distinct thrown values.
+* **Array concatenation and flattening** cover 20 registrations. Each
+  [segment](JModelArraySegment.lean) has a relational observation and a
+  partial runner. A successful runner supplies a trace. Completeness of
+  that runner would require a separate proof. The [continuation](JModelArrayContinuation.lean)
+  preserves the parsed program and the exact state at handoff.
+  The examples include [proxy revocation](JModelConcatWalk.lean),
+  [getter logs](JModelConcatPhases.lean) and [caught exceptions](JModelFlatCalls.lean).
+* **ES module jobs** cover eight registrations. The [module reader](JModelModuleRead.lean)
+  and [delivery rules](JModelModuleDelivery.lean) retain initialized cells,
+  the selected dependency and the order of the callback queue.
+  [A rejected await](JModelModuleImportAbort.lean) leaves the suffix untouched.
+* **Async construction** covers eleven registrations. The
+  [factory](JModelAsyncFactoryFile.lean) handles the selected generator
+  bodies and realms. The [counter proof](JModelAsyncCounter.lean) follows
+  suspension, the write in the creator's realm and the first request through
+  native promise settlement.
+
+The module and async projections use extensions of the shared machine.
+JSCert's historical ES5 rules do not define these operations.
 
 [Property and bound-function adapters](JModelProperties.lean) cover three
 descriptor tables, two descriptor-script registrations and seven bound
