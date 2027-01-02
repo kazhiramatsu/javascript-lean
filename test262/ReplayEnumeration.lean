@@ -82,6 +82,12 @@ import FlowLexicalShadowFile
 import FlowLexicalCaptureFile
 import FlowLexicalDynamicFile
 import FlowLexicalForFile
+import FlowClassicForFile
+import FlowLexicalUpdateFile
+import FlowClassicForLabelFile
+import FlowClassicForTrapFile
+import FlowClassicForDeepFile
+import FlowClassicForUpdateFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

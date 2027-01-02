@@ -27,6 +27,10 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "classicFor", "lexicalUpdate", "classicForLabel", "classicForTrap", "classicForDeep",
+  "classicForDeepSloppy", "classicForUpdate", "regExpItems", "regExpCharacterClasses",
+  "regExpDelimiter", "typedDefineOrdinary", "typedDefineNumeric", "typedDefineClosed",
+  "typedDefineResize",
   "withScope", "withScopeTail", "lexicalCapture", "lexicalDynamic", "lexicalDynamicStrict",
   "lexicalDirectSloppy", "lexicalNamesSloppy", "lexicalFor", "regExpSplitDynamic", "arrayHas",
   "typedOwnDetach", "typedOwnInfinity",

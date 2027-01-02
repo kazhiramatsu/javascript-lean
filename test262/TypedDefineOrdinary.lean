@@ -15,6 +15,10 @@ theorem evaluated : TypedDefine.verify .ordinary proposal.2 = true := by kernel_
 theorem proved : ∀ strict, TypedDefine.Pass .ordinary strict (script strict raw) :=
   TypedDefine.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedDefineComposition.Pass .ordinary strict (script strict raw) :=
+  fun mode => TypedDefineComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

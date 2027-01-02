@@ -13,6 +13,7 @@ import Test262RegExpModifierParts
 import FlowClassRegExpModifierPartsFile
 import FlowClassRegExpGuardFile
 import FlowClassRegExpFoldFile
+import FlowClassRegExpDelimiterFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

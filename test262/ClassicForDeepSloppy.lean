@@ -14,6 +14,10 @@ theorem evaluated : ClassicForDeep.check proposal.2 = true := by kernel_rfl
 theorem proved : ClassicForDeep.Pass .sloppy false (script false raw) :=
   ClassicForDeep.pass_sloppy bind comment lex parse evaluated
 
+theorem composed : ClassicForDeepComposition.Pass .sloppy false (script false raw) :=
+  ClassicForDeepComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -24,6 +24,7 @@ import FlowClassRegExpQueryFile
 import FlowClassRegExpMatchesFile
 import FlowClassRegExpCustomFile
 import FlowClassRegExpNamedFile
+import FlowClassRegExpItemsFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
