@@ -67,7 +67,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelBufferViews",
          "JModelKeyedState",
          "JModelStringIndices",
-         "JModelKeyedRequests")
+         "JModelKeyedRequests",
+         "JModelPropertyChecks")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1557,6 +1558,38 @@ def mapped(r):
         return "keyed-callbacks", NAMESPACE + "Files.typed_ctor_index", (
             "typed index conversion"), (
             "all offset and length paths")
+    if r.judgment == "KeyedInsert.Pass":
+        return "property-checks", NAMESPACE + "Files.keyed_insert", (
+            "receivers and descriptors for insertion helpers"), (
+            "the requested constructor and property checks")
+    if r.judgment == "KeyedShape.Pass":
+        return "property-checks", NAMESPACE + "Files.keyed_shape", (
+            "keyed constructors, methods and shape probes"), (
+            "all descriptor and shape observations")
+    if r.judgment == "RegexpFlagAccess.Pass":
+        return "property-checks", NAMESPACE + "Files.regexp_flag_access", (
+            "flag access and borrowed receivers"), (
+            "the complete observed access")
+    if r.judgment == "RegexpFlagDescriptor.Pass":
+        return "property-checks", NAMESPACE + "Files.regexp_flag_descriptor", (
+            "observable regular expression flag descriptors"), (
+            "the property probes and their state")
+    if r.judgment == "RegexpFlagProperty.Pass":
+        return "property-checks", NAMESPACE + "Files.regexp_flag_property", (
+            "the result of a flag property read"), (
+            "the observed receiver and property")
+    if r.judgment == "RegexpFlagWrite.Pass":
+        return "property-checks", NAMESPACE + "Files.regexp_flag_write", (
+            "strict and sloppy writes to flag accessors"), (
+            "the complete write trace")
+    if r.judgment == "TypedCtorObject.Pass":
+        return "property-checks", NAMESPACE + "Files.typed_ctor_object", (
+            "iteration and value conversion during typed array creation"), (
+            "the selected bytes and reads")
+    if r.judgment == "TypedCtorPop.Pass":
+        return "property-checks", NAMESPACE + "Files.typed_ctor_pop", (
+            "popping values to construct a typed array"), (
+            "all next calls including completion")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1680,6 +1713,7 @@ def ledgers(rows, definitions):
                        "keyed-observations": "Keyed state, byte conversions and modifier scope",
                        "string-indices": "String observations, record access and constructor realms",
                        "keyed-callbacks": "Keyed callbacks and string and typed array observations",
+                       "property-checks": "Keyed and regular expression properties and typed iteration",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1792,7 +1826,8 @@ def verify_tables(ledger, judgments, names):
             and counts["keyed-observations"] == 6
             and counts["string-indices"] == 8
             and counts["keyed-callbacks"] == 9
-            and counts[""] == 1708, "program adapters")
+            and counts["property-checks"] == 12
+            and counts[""] == 1696, "program adapters")
     return counts
 
 
