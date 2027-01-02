@@ -1,4 +1,4 @@
-import JFlowFrames
+import JFlowBlocks
 
 /-!
 An argument list is evaluated in order. A failed argument cannot
@@ -115,31 +115,30 @@ def gather (read : (e : Flow.Expr) → Option (Calculation m keys e)) :
 
 structure Procedure (m : Module) (fn : Flow.Decl) where
   distinct : fn.params.Nodup
-  expr : Flow.Expr
-  single : fn.body = [.ret expr]
-  code : Calculation m fn.params expr
+  code : Blocks.Program m fn.params fn.body
 
 theorem Procedure.enter (p : Procedure m fn)
     (h : Heap) (r : Val) (input : InputsByName) (extra : List Val)
     (legal : p.code.needs cs h input) :
     let s := Certificate.entry fn h r (Arguments.pack fn.params input ++ extra)
-    Runs (guarded m cs) (body m fn.body) s (Exponent.result (p.code.compute input)) s := by
-  rw [p.single]
-  exact Application.returned (p.code.runs legal (entered m fn h r input extra))
+    ∃ t, Runs (guarded m cs) (body m fn.body) s (Exponent.result (p.code.compute input)) t ∧
+      t.heap = h :=
+  p.code.body (s := Certificate.entry fn h r (Arguments.pack fn.params input ++ extra))
+    legal (entered m fn h r input extra)
 
 theorem Procedure.required (p : Procedure m fn)
     {h : Heap} {r : Val} {input : InputsByName} {extra : List Val} {out : Reply} {last : World}
     (ran : Runs (guarded m cs) (body m fn.body)
       (Certificate.entry fn h r (Arguments.pack fn.params input ++ extra)) out last) :
-    p.code.needs cs h input := by
-  rw [p.single] at ran
-  obtain ⟨_,_,step⟩ := Application.returned_prefix ran
-  exact p.code.required (entered m fn h r input extra) step
+    p.code.needs cs h input :=
+  p.code.required_body (s := Certificate.entry fn h r (Arguments.pack fn.params input ++ extra))
+    (entered m fn h r input extra) ran
 
 theorem Procedure.runs (p : Procedure m fn) (permit : Permitted m cs)
     (h : Heap) (r : Val) (input : InputsByName) (extra : List Val) :
     let s := Certificate.entry fn h r (Arguments.pack fn.params input ++ extra)
-    Runs (guarded m cs) (body m fn.body) s (Exponent.result (p.code.compute input)) s :=
+    ∃ t, Runs (guarded m cs) (body m fn.body) s (Exponent.result (p.code.compute input)) t ∧
+      t.heap = h :=
   p.enter _ _ _ _ (p.code.covered permit h input)
 
 def Allowed (p : Procedure m fn) (cs : Contracts) (h : Heap) (i : Nat) (xs : List Int) : Prop :=
@@ -158,9 +157,10 @@ theorem Procedure.called (p : Procedure m fn)
     (size : fn.params.length ≤ xs.length) (ok : Allowed p cs s.heap i xs) :
     Runs (guarded m cs) (.send (.invoke i .undef (xs.map big))) s
       (Exponent.result (p.code.compute (assign fn.params xs))) s := by
-  have ran := p.enter s.heap .undef _ ((xs.drop fn.params.length).map big) ok.2
+  obtain ⟨t,ran,same⟩ := p.enter s.heap .undef _ ((xs.drop fn.params.length).map big) ok.2
   rw [packed p.distinct size] at ran
   have step := Application.invoke whereAt ((access_iff (s := s) whereAt).mp ok.1) ran
+  rw [same] at step
   exact step
 
 theorem Procedure.allowed (p : Procedure m fn)

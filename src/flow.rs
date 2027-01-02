@@ -588,8 +588,13 @@ const INTEGER_MODEL: &[Module] = inference_modules! {
         JFlowRequire,
         JFlowApplication,
         JFlowFrames,
+        JFlowLocals,
+        JFlowBlocks,
         JFlowCallArguments,
         JFlowCallLift,
+        JFlowCondition,
+        JFlowBranches,
+        JFlowControl,
         JFlowLinkCalls,
         JFlowAssembly,
         JFlowObligations,
@@ -996,7 +1001,23 @@ struct InferredFunction {
     name: String,
     parameters: Vec<String>,
     exported: bool,
-    expression: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    expression: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    body: Option<String>,
+}
+
+impl InferredFunction {
+    fn valid_display(&self) -> bool {
+        let text = match (&self.expression, &self.body) {
+            (Some(text), None) | (None, Some(text)) => text,
+            _ => return false,
+        };
+        !text.trim().is_empty()
+            && !text.contains("<unsupported>")
+            && text.matches('?').count() == text.matches(" ? ").count()
+            && text.matches(" ? ").count() == text.matches(" : ").count()
+    }
 }
 
 #[derive(serde::Deserialize)]
@@ -1018,12 +1039,10 @@ fn inference_receipt(output: &str, source: &str) -> Result<(Audit, Inference)> {
     if report.source != source
         || report.depth == 0
         || report.functions.is_empty()
-        || report.functions.iter().any(|f| {
-            f.name.is_empty()
-                || !names.insert(&f.name)
-                || f.expression.is_empty()
-                || f.expression.contains('?')
-        })
+        || report
+            .functions
+            .iter()
+            .any(|f| f.name.is_empty() || !names.insert(&f.name) || !f.valid_display())
     {
         return Err(Error::new(
             "audit",

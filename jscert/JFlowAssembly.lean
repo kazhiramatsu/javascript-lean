@@ -81,10 +81,10 @@ theorem satisfies (p : Procedure m fn) (gate : Permitted m cs) :
     refine Contract.witness (args := Arguments.pack fn.params zero) (Arguments.valid _) ?_
     exact ⟨zero,[],(List.append_nil _).symm⟩
   · rintro heap r _ ⟨input,more,rfl⟩
-    have ran := p.runs gate heap r input more
-    refine ⟨_,_,ran,rfl,?_⟩
+    obtain ⟨t,ran,same⟩ := p.runs gate heap r input more
+    refine ⟨_,_,ran,same,?_⟩
     intro other rest equal
-    have also := p.runs gate heap r other rest
+    obtain ⟨_,also,_⟩ := p.runs gate heap r other rest
     rw [← equal] at also
     exact (ran.deterministic also).1
 
@@ -102,7 +102,6 @@ theorem checked {src : String} (parsed : Flow.parse src = .ok m) (all : Collecti
     (nonempty : m ≠ []) (distinct : (m.map Flow.Decl.name).Nodup) :
     ModuleResult src m (specs all) :=
   (verified all nonempty distinct).result parsed
-
 
 def accepts (n : Nat) (m : Module) : Bool :=
   (!m.isEmpty && decide (m.map Flow.Decl.name).Nodup) && (compile n m).isSome
@@ -134,7 +133,6 @@ theorem binding {src : String} (ok : accepts n (declarations src) = true) :
 theorem automatic {src : String} (ok : accepts n (declarations src) = true) :
     ModuleResult src (declarations src) (specs (collection ok)) :=
   (closed ok).result (binding ok)
-
 
 /-- Each row contains the actual positional arguments, in declaration
 order, and the corresponding predicted completion. -/

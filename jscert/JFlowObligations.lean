@@ -30,7 +30,8 @@ theorem Claim.satisfies (goal : Claim cs p c) : Satisfies m cs fn c := by
   refine ⟨goal.named,goal.live,?_⟩
   intro h r args pre
   obtain ⟨input,more,rfl,calls,post⟩ := goal.answer h r args pre
-  exact ⟨_,_,p.enter h r input more calls,post⟩
+  obtain ⟨_,ran,same⟩ := p.enter h r input more calls
+  exact ⟨_,_,ran,by dsimp only; rwa [same]⟩
 
 inductive All {m : Module} (cs : Contracts) : {ds : Module} → Collection m ds → Contracts → Prop where
   | nil : All cs .nil []
@@ -61,8 +62,9 @@ theorem necessary (sat : Satisfies m cs fn c) (proc : Procedure m fn)
       (Exponent.result (proc.code.compute input)) h := by
   obtain ⟨out,last,ran,post⟩ := sat.body h r _ pre
   have need := proc.required (h := h) (input := input) (extra := more) ran
-  have actual := proc.enter h r input more need
+  obtain ⟨t,actual,same⟩ := proc.enter h r input more need
   obtain ⟨rfl,rfl⟩ := ran.deterministic actual
+  rw [same] at post
   exact ⟨need,post⟩
 
 theorem Claim.iff :

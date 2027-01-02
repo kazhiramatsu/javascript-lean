@@ -19,6 +19,7 @@ Lean code. The report lists every declaration, including the local helper.
 ```sh
 ./js-proof flow infer examples/flow/arithmetic.mjs --json
 ./js-proof flow infer examples/flow/helpers.mjs --json
+./js-proof flow infer examples/flow/guarded-locals.mjs --json
 ```
 
 The goal `InferredFlow.module_result` binds the whole source to an inferred
@@ -36,7 +37,12 @@ throws a `TypeError` for every BigInt and the division is skipped. The
 [all-input proofs](../../jscert/JFlowLinkedExamples.lean) also show
 that `guard(0n)` returns `0n` without calling `quotient`.
 
-The report shows a parenthesized expression for each function. The Lean
+[locals.mjs](locals.mjs) declares local values and calls a helper twice.
+[guarded-locals.mjs](guarded-locals.mjs) checks a divisor before initializing
+a local, computes an absolute value with a conditional expression and skips a
+call when the left side of a comma expression throws. The report shows
+`expression` for a single return or `body` for a sequence of statements.
+Both are normalized displays of the parsed code. The Lean
 [integer semantics](../../jscert/JFlowIntegers.lean) give each operator its
 meaning, including evaluation order, abrupt exits and short-circuiting.
 The proof connects those results to the Test262 expression evaluator and the
@@ -62,6 +68,8 @@ an earlier argument throws.
 ```sh
 ./js-proof flow check --integers examples/flow/domains.mjs \
   --trusted-proof examples/flow/Domains.lean
+./js-proof flow check --integers examples/flow/guarded-locals.mjs \
+  --trusted-proof examples/flow/GuardedLocals.lean
 ```
 
 Use `FlowLinkedInput.verified` with `Obligations.All` to prove a
@@ -78,16 +86,21 @@ for arithmetic proofs using `Require.All`. You can use `--integers` with
 Each proof uses a fresh source binding. Graph inputs with `--with` and
 ordinary Flow checks use the standard model without this extension.
 
-Each function needs a single return expression. The supported forms are
-parameters, BigInt literals, unary `+`, `-` and `~`, binary arithmetic,
-bitwise operations, `&&` and `||`. Inference also supports direct calls to
+All paths must return a BigInt or throw. Inference handles initialized
+`const` and `let` bindings, early returns and returning blocks in `if` and
+`else` arms. The tests can compare BigInts and combine predicates with
+`!`, `&&` and `||`. Supported expressions include parameter and local
+references, BigInt literals, unary `+`, `-` and `~`, binary arithmetic,
+bitwise operations, short-circuiting, comma and conditional expressions.
+A binding read before initialization requires a separate proof.
+Inference also supports direct calls to
 functions in the same module. The call graph must be acyclic. Each call
 must provide at least the declared arguments and resolve to an unshadowed
 function name. Signed shifts require a literal count
 with magnitude at most 4,096. Exponentiation requires a statically negative
 exponent. A positive exponent, a dynamic shift count, a Number literal,
 a free variable, an unresolved call or an update prevents inference.
-A translation budget of 256 limits syntax depth only. These limits do not
+A translation budget of 256 limits expression depth and statement traversal. These limits do not
 constrain input values or count execution steps. Use the ordinary Flow
 rules for functions with effects or other input domains.
 

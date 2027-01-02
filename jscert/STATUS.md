@@ -296,7 +296,7 @@ five independent requirements, including the short-circuit behavior of
 `Claims.mutation` refutes the original specification for every possible
 module at input `(0n, 0n)` by deriving a range error from the call rules.
 
-The automatic fragment permits a single return expression per function,
+The original arithmetic analyzer permits a single return expression per function,
 parameter references, BigInt constants, unary signs, complement, integer
 arithmetic and bitwise operations, and short-circuit selection. Signed
 shifts require a literal count of magnitude at most 4,096. Exponentiation
@@ -324,6 +324,18 @@ and restores the original world. The proof works with every incoming
 heap, receiver and list of extra values. The example derives
 `RangeError` for a zero divisor, a normal return for a guard that skips
 that call, and `TypeError` if a failed unary plus comes first.
+
+[Locals](JFlowLocals.lean) and [Blocks](JFlowBlocks.lean) extend the
+linked analyzer to initialized local declarations and statement lists.
+Temporary frames can change inside a function. The outgoing heap stays
+the same and the caller's frames are restored. [Condition](JFlowCondition.lean),
+[Branches](JFlowBranches.lean) and [Control](JFlowControl.lean) check
+comparisons, ordered comma expressions, conditionals and early returns.
+Both branches share the same compiled suffix. A return bypasses it.
+[Scoped](JFlowScoped.lean) covers a helper used in an initializer and
+again in the final expression. [GuardedLocals](JFlowGuardedLocals.lean)
+discharges the precondition of a private division after an early return
+and proves an independent absolute-value specification.
 
 [FlowAdequacy](../lean/FlowAdequacy.lean) proves that `ModuleResult` is
 equivalent to source binding and `Verified` for any Flow program. The

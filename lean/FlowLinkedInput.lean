@@ -19,7 +19,7 @@ run_cmd do
   let table := discover depth FlowInput.program.length (m := FlowInput.program) []
   for fn in FlowInput.program do
     if (LinkCalls.procedure depth table fn).isNone then
-      throwError "{fn.name} needs a supported BigInt return expression and resolved, unshadowed, acyclic calls with enough arguments"
+      throwError "{fn.name} needs supported BigInt declarations, tests and a return on every path and resolved, unshadowed, acyclic calls with enough arguments"
 
 theorem supported : accepts depth FlowInput.program = true := by kernel_rfl
 

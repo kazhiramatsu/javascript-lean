@@ -274,6 +274,17 @@ fn inference_binds_the_full_source_and_model() -> Result<()> {
     invalid["functions"][0]["expression"] = json!("f(?)");
     assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
     invalid["functions"][0]["expression"] = json!("x");
+    invalid["functions"][0]["body"] = json!("return x;");
+    assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
+    invalid["functions"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("expression");
+    invalid["functions"][0]["body"] = json!("return (x ? 1n : 2n);");
+    inference_receipt(&format!("{audit}inferred {invalid}"), "source")?;
+    invalid["functions"][0]["body"] = json!("<unsupported>");
+    assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
+    invalid["functions"][0]["body"] = json!("return x;");
     let f = invalid["functions"][0].clone();
     invalid["functions"] = json!([f, f]);
     assert!(inference_receipt(&format!("{audit}inferred {invalid}"), "source").is_err());
@@ -344,9 +355,44 @@ fn check_inference(build: &mut Build) -> Result<()> {
     assert!(infer(build, &domains.input, Instant::now()).is_ok());
     assert!(one(build, &domains).is_err());
 
+    let mut guarded = request(
+        "check",
+        args(&[
+            "examples/flow/guarded-locals.mjs",
+            "--trusted-proof",
+            "examples/flow/GuardedLocals.lean",
+        ]),
+    )?;
+    let report = infer(build, &guarded.input, Instant::now())?;
+    let functions = &report.json["inference"]["functions"];
+    assert_eq!(
+        functions[0]["body"],
+        "if ((x === 0n)) { return 0n; } const q = divide(x); return q;"
+    );
+    assert!(functions[0].get("expression").is_none());
+    assert_eq!(
+        functions[1]["body"],
+        "const y = ((x < 0n) ? (-x) : x); return y;"
+    );
+    assert_eq!(functions[2]["expression"], "((+x), divide(0n))");
+    assert_eq!(one(build, &guarded)?["goal"], GOAL);
+    guarded.input.source = guarded.input.source.replace("x === 0n", "x !== 0n");
+    assert!(infer(build, &guarded.input, Instant::now()).is_ok());
+    assert!(one(build, &guarded).is_err());
+
+    let (_, locals) = infer_request(args(&["examples/flow/locals.mjs"]))?;
+    let report = infer(build, &locals, Instant::now())?;
+    assert_eq!(
+        report.json["inference"]["functions"][0]["body"],
+        "const y = twice(x); let z = (y + 3n); return twice(z);"
+    );
+
     for source in [
         "function f(x) { return x + 1; }",
         "function f(x) { return h(x); }",
+        "function f(x) { const a = b; const b = x; return a; }",
+        "function f(x) { if (x) { return x; } }",
+        "function f(x) { return x ? x : external(x); }",
         "function f(x) { return g(x); } function g(x) { return f(x); }",
         "function f(x) { return x; } function g(f) { return f(1n); }",
         "function f(x) { return x; } function g() { return f(); }",

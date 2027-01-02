@@ -31,33 +31,58 @@ private def operator : Binary → String
   | .band => "&"
   | .bor => "|"
   | .bxor => "^"
+  | .eq => "==="
+  | .ne => "!=="
+  | .loose invert => if invert then "!=" else "=="
+  | .lt => "<"
+  | .gt => ">"
+  | .le => "<="
+  | .ge => ">="
   | .andOp => "&&"
   | .orOp => "||"
-  | _ => "?"
+  | _ => "<unsupported>"
 
 private def display : Nat → JsProof.Flow.Expr → String
   | _+1, .lit (.primitive (.big z)) => toString z ++ "n"
+  | _+1, .lit (.primitive (.flag b)) => if b then "true" else "false"
   | _+1, .ident key => key
   | n+1, .unary op a =>
     let sign := match op with
+      | .not => "!"
       | .neg => "-"
       | .pos => "+"
       | .complement => "~"
-      | _ => "?"
+      | _ => "<unsupported>"
     "(" ++ sign ++ display n a ++ ")"
   | n+1, .binary op a b =>
     "(" ++ display n a ++ " " ++ operator op ++ " " ++ display n b ++ ")"
+  | n+1, .choose c a b =>
+    "(" ++ display n c ++ " ? " ++ display n a ++ " : " ++ display n b ++ ")"
+  | n+1, .comma a b => "(" ++ display n a ++ ", " ++ display n b ++ ")"
   | n+1, .call (.ident name) args =>
     name ++ "(" ++ String.intercalate ", " (args.map (display n)) ++ ")"
-  | _, _ => "?"
+  | _, _ => "<unsupported>"
+
+private def statement : Nat → JsProof.Flow.Stmt → String
+  | _+1, .ret e => "return " ++ display depth e ++ ";"
+  | _+1, .declare writable name value =>
+    (if writable then "let " else "const ") ++ name ++ " = " ++ display depth value ++ ";"
+  | _+1, .skip => ";"
+  | n+1, .block ss => "{ " ++ String.intercalate " " (ss.map (statement n)) ++ " }"
+  | n+1, .branch c yes no =>
+    let first := "if (" ++ display depth c ++ ") " ++ statement n yes
+    match no with
+    | .skip => first
+    | _ => first ++ " else " ++ statement n no
+  | _, _ => "<unsupported>"
 
 private def claim (fn : JsProof.Flow.Decl) : Json :=
-  let expression := match fn.body with
-    | [.ret e] => display depth e
-    | _ => "?"
+  let behavior := match fn.body with
+    | [.ret e] => ("expression",toJson (display depth e))
+    | stmts => ("body",toJson (String.intercalate " " (stmts.map (statement depth))))
   Json.mkObj [
     ("name",toJson fn.name),("parameters",toJson fn.params),
-    ("exported",toJson fn.exported),("expression",toJson expression)]
+    ("exported",toJson fn.exported),behavior]
 
 #eval IO.println ("inferred " ++ (Json.mkObj [
   ("source",toJson FlowInput.source),("depth",toJson depth),

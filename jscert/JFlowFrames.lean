@@ -66,6 +66,7 @@ theorem absent (distinct : name ∉ keys) :
     exact ih (fun member => distinct (.tail _ member))
 
 structure Local (m : Module) (s : World) (keys : List String) (input : InputsByName) : Prop where
+  active : ∃ frame tail, s.frames = frame :: tail
   read : ∀ key ∈ keys, Module.lookup m s key = some (big (input key))
   parent : ∀ key ∉ keys, ∀ id, Module.resolve m key = some id →
     Module.lookup m s key = some (.object id)
@@ -73,7 +74,7 @@ structure Local (m : Module) (s : World) (keys : List String) (input : InputsByN
 theorem entered (m : Module) (fn : Flow.Decl) (heap : Heap) (v : Val)
     (input : InputsByName) (more : List Val) :
     Local m (entry fn heap v (pack fn.params input ++ more)) fn.params input := by
-  refine ⟨fun _ member => Arguments.lookup heap v member,?_⟩
+  refine ⟨⟨_,_,rfl⟩,fun _ member => Arguments.lookup heap v member,?_⟩
   intro key free id found
   rw [Module.lookup,Module.reference]
   dsimp only [entry]

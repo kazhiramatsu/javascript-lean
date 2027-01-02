@@ -21,13 +21,20 @@ import JFlowRequire
 import JFlowClaims
 import JFlowApplication
 import JFlowFrames
+import JFlowLocals
+import JFlowBlocks
 import JFlowCallArguments
 import JFlowCallLift
+import JFlowCondition
+import JFlowBranches
+import JFlowControl
 import JFlowLinkCalls
 import JFlowAssembly
 import JFlowLinkedExamples
 import JFlowObligations
 import JFlowReached
+import JFlowScoped
+import JFlowGuardedLocals
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -213,6 +220,12 @@ import JFlowReached
 #print axioms JsProof.JSCert.FlowBridge.Frames.after_iff
 #print axioms JsProof.JSCert.FlowBridge.Frames.access_iff
 #print axioms JsProof.JSCert.FlowBridge.Frames.Calculation.iff
+#print axioms JsProof.JSCert.FlowBridge.Locals.entered
+#print axioms JsProof.JSCert.FlowBridge.Locals.lookup
+#print axioms JsProof.JSCert.FlowBridge.Locals.extended
+#print axioms JsProof.JSCert.FlowBridge.Blocks.finish
+#print axioms JsProof.JSCert.FlowBridge.Blocks.Program.body
+#print axioms JsProof.JSCert.FlowBridge.Blocks.Program.required_body
 #print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.enter
 #print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.required
 #print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.runs
@@ -220,6 +233,12 @@ import JFlowReached
 #print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.called
 #print axioms JsProof.JSCert.FlowBridge.CallArguments.Procedure.allowed
 #print axioms JsProof.JSCert.FlowBridge.CallLift.fits_right
+#print axioms JsProof.JSCert.FlowBridge.Condition.Comparison.eager
+#print axioms JsProof.JSCert.FlowBridge.Condition.Comparison.value
+#print axioms JsProof.JSCert.FlowBridge.Branches.pick_big
+#print axioms JsProof.JSCert.FlowBridge.Branches.skip_both
+#print axioms JsProof.JSCert.FlowBridge.Control.layered
+#print axioms JsProof.JSCert.FlowBridge.Control.push
 #print axioms JsProof.JSCert.FlowBridge.LinkCalls.not_shadowed
 #print axioms JsProof.JSCert.FlowBridge.Assembly.destination
 #print axioms JsProof.JSCert.FlowBridge.Assembly.permitted
@@ -263,3 +282,12 @@ import JFlowReached
 #print axioms JsProof.JSCert.FlowBridge.Reached.recognized
 #print axioms JsProof.JSCert.FlowBridge.Reached.result_only
 #print axioms JsProof.JSCert.FlowBridge.Reached.forbidden
+#print axioms JsProof.JSCert.FlowBridge.Scoped.supported
+#print axioms JsProof.JSCert.FlowBridge.Scoped.checked
+#print axioms JsProof.JSCert.FlowBridge.Scoped.affine
+#print axioms JsProof.JSCert.FlowBridge.Scoped.failed
+#print axioms JsProof.JSCert.FlowBridge.Scoped.shadowed
+#print axioms JsProof.JSCert.FlowBridge.Scoped.temporal
+#print axioms JsProof.JSCert.FlowBridge.GuardedLocals.supported
+#print axioms JsProof.JSCert.FlowBridge.GuardedLocals.goals
+#print axioms JsProof.JSCert.FlowBridge.GuardedLocals.checked

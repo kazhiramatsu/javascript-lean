@@ -1,4 +1,4 @@
-import JFlowCallLift
+import JFlowControl
 
 /-!
 Compile expressions using only already proved destinations. A lookup
@@ -84,33 +84,95 @@ def binary (op : Binary) (left : Calculation m keys a) (right : Calculation m ke
 abbrev Reader (m : Module) (context : Flow.Decl) :=
   (e : Flow.Expr) → Option (Calculation m context.params e)
 
-def nested (table : Table m) (context : Flow.Decl) (read : Reader m context) :
-    Reader m context
+abbrev Guard (m : Module) (context : Flow.Decl) :=
+  (e : Flow.Expr) → Option (Condition.Test m context.params e)
+
+def nested (table : Table m) (context : Flow.Decl) (read : Reader m context)
+    (test : Guard m context) : Reader m context
   | .unary op e => do unary op (← read e)
   | .binary op l r => do binary op (← read l) (← read r)
   | .call (.ident key) args => do named table key (← gather read args)
+  | .choose c a b => do return Branches.conditional (← test c) (← read a) (← read b)
+  | .comma a b => do return Branches.comma (← test a) (← read b)
   | _ => none
 
-/-- Maximal call-free subtrees still have a direct Test262 trace. -/
-def expression (table : Table m) (context : Flow.Decl) : Nat → Reader m context
-  | 0, _ => none
-  | n+1, e =>
-    match hit : translate (n+1) e with
-    | none => nested table context (expression table context n) e
-    | some t =>
-      if inside : Arguments.inScope context t then
-        if safe : Integers.allowed t then
-          some (Frames.leaf (accepted hit) (fun _ i => Arguments.local_name inside i) safe)
+def predicate (context : Flow.Decl) (read : Reader m context) (test : Guard m context)
+    (numeric : Reader m context) : Guard m context
+  | .lit (.primitive (.flag b)) => some (Condition.literal b)
+  | .unary .not a => do return Branches.negate (← test a)
+  | .binary .andOp a b => do return Branches.logical true (← test a) (← test b)
+  | .binary .orOp a b => do return Branches.logical false (← test a) (← test b)
+  | .binary .eq a b => do return Condition.comparison .eq (← read a) (← read b)
+  | .binary .ne a b => do return Condition.comparison .ne (← read a) (← read b)
+  | .binary .lt a b => do return Condition.comparison .lt (← read a) (← read b)
+  | .binary .le a b => do return Condition.comparison .le (← read a) (← read b)
+  | .binary .gt a b => do return Condition.comparison .gt (← read a) (← read b)
+  | .binary .ge a b => do return Condition.comparison .ge (← read a) (← read b)
+  | .binary (.loose inv) a b => do return Condition.comparison (.loose inv) (← read a) (← read b)
+  | e => do return Condition.integer (← numeric e)
+
+/-- Maximal call-free arithmetic subtrees still have a direct Test262 trace. -/
+def readers (table : Table m) (context : Flow.Decl) : Nat → Reader m context × Guard m context
+  | 0 => (fun _ => none,fun _ => none)
+  | n+1 =>
+    let prev := readers table context n
+    let read : Reader m context := fun e =>
+      match hit : translate (n+1) e with
+      | none => nested table context prev.1 prev.2 e
+      | some t =>
+        if inside : Arguments.inScope context t then
+          if safe : Integers.allowed t then
+            some (Frames.leaf (accepted hit) (fun _ i => Arguments.local_name inside i) safe)
+          else none
         else none
-      else none
+    (read,predicate context prev.1 prev.2 read)
+
+def expression (table : Table m) (context : Flow.Decl) (depth : Nat) : Reader m context :=
+  (readers table context depth).1
+
+mutual
+  /-- The suffix is compiled once and shared by both arms. A returning
+  arm does not need a continuation. A fallthrough arm must supply one. -/
+  def sequence (depth : Nat) (table : Table m) (context : Flow.Decl) :
+      Nat → (ss : List Flow.Stmt) → Option (Blocks.Program m context.params ss)
+    | 0, _ => none
+    | _+1, [.ret e] => do return Blocks.returned (← expression table context depth e)
+    | n+1, .declare w name rhs :: rest => do
+      let init ← expression table context depth rhs
+      let next := {context with params := name :: context.params}
+      let more ← sequence depth table next n rest
+      return Blocks.declare w name init more
+    | n+1, .skip :: rest => do return Control.skip (← sequence depth table context n rest)
+    | n+1, [.block ss] => do return Control.block (← sequence depth table context n ss) []
+    | n+1, .branch e a b :: rest => do
+      let test ← (readers table context depth).2 e
+      let next := sequence depth table context n rest
+      let yes ← arm depth table context n rest next a
+      let no ← arm depth table context n rest next b
+      return Control.branch test yes no
+    | _, _ => none
+
+  def arm (depth : Nat) (table : Table m) (context : Flow.Decl) :
+      Nat → (rest : List Flow.Stmt) → Option (Blocks.Program m context.params rest) →
+        (stmt : Flow.Stmt) → Option (Blocks.Program m context.params (stmt :: rest))
+    | 0, _, _, _ => none
+    | _+1, _, next, .skip => do return Control.skip (← next)
+    | _+1, rest, _, .ret e => do return Blocks.returned (← expression table context depth e) rest
+    | n+1, rest, _, .block ss => do return Control.block (← sequence depth table context n ss) rest
+    | n+1, rest, next, .branch e a b => do
+      let test ← (readers table context depth).2 e
+      let yes ← arm depth table context n rest next a
+      let no ← arm depth table context n rest next b
+      return Control.branch test yes no
+    | _, _, _, _ => none
+end
+
+def statements (depth : Nat) (table : Table m) (context : Flow.Decl) :=
+  sequence depth table context depth
 
 def procedure (depth : Nat) (table : Table m) (fn : Flow.Decl) : Option (Procedure m fn) :=
-  if distinct : fn.params.Nodup then
-    match eq : fn.body with
-    | [.ret e] => do
-      let code ← expression table fn depth e
-      return ⟨distinct,e,eq,code⟩
-    | _ => none
+  if distinct : fn.params.Nodup then do
+    return ⟨distinct,← statements depth table fn fn.body⟩
   else none
 
 end JsProof.JSCert.FlowBridge.LinkCalls
