@@ -14,6 +14,10 @@ theorem evaluated : FunctionAccess.check proposal.2 = true := by kernel_rfl
 theorem proved : FunctionAccess.Pass .sloppy false (script false raw) :=
   FunctionAccess.pass bind comment lex parse evaluated rfl
 
+theorem composed : FunctionAccessComposition.Pass .sloppy false (script false raw) :=
+  FunctionAccessComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

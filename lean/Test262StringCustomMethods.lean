@@ -51,7 +51,7 @@ theorem hoisted (hit : find ms fn = some .localFunction) (h : World) (r : Object
     ∃ i p t, (realm ms).ops.conversion.call h fn r [] = some (.normal (.object i),t) ∧
       Declared h i p t ∧ h.node i = none ∧ (i ≠ p) := by
   have declaration := StringOverride.declared (h:=h) rfl
-  exact ⟨_,_,_,(entered hit h r).2,declaration,declaration.1,declaration.2.1⟩
+  exact ⟨_,_,_,(entered hit h r).2,declaration,declaration.1.1,declaration.1.2.1⟩
 
 theorem thrown (hit : find ms fn = some (.closed (.throwText s))) (h : World) (r : Objects.Value) :
     (realm ms).ops.conversion.call h fn r [] = some (.throwValue (.primitive (.text s)),h) :=

@@ -13,6 +13,10 @@ theorem accepted : StrictCaller.check FORWARD_DYNAMIC proposal.2 = true := by ke
 theorem proved : StrictCaller.Pass FORWARD_DYNAMIC (script true raw) :=
   StrictCaller.pass bind comment lex parse accepted
 
+theorem composed : StrictCallerComposition.Pass FORWARD_DYNAMIC (script true raw) :=
+  StrictCallerComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

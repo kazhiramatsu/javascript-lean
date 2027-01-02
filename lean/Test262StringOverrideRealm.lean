@@ -24,13 +24,20 @@ def declare (h : World) :=
   let (fn,p,t) := Factory.declare keys 0 h
   (fn,p,t.setNode fn (functionNode p))
 
-def Declared (h : World) (fn p : ObjectId) (u : World) :=
+/-- The two required links alone do not constrain any other object. -/
+def Linked (h : World) (fn p : ObjectId) (u : World) :=
   h.node fn = none ∧ fn ≠ p ∧ u.node fn = some (functionNode p) ∧
     u.node p = some (Factory.prototypeNode keys 0 fn) ∧
     Factory.Read getter keys u fn p u ∧
     Get getter u p keys.constructor (.object p) 3 (.normal (.object fn),u)
 
+/-- A declaration makes the links and preserves the rest of the heap
+    through the same paired allocation used by the evaluator. -/
+def Declared (h : World) (fn p : ObjectId) (u : World) :=
+  Linked h fn p u ∧ declare h = (fn,p,u)
+
 theorem declared (ok : declare h = (fn,p,u)) : Declared h fn p u := by
+  refine ⟨?_,ok⟩
   rw [declare] at ok
   cases run : Factory.declare keys 0 h with
   | mk i pair =>

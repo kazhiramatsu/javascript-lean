@@ -27,6 +27,9 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "ordinarySine", "functionAccess", "functionAccessStrict", "functionAccessSloppy",
+  "strictCaller", "strictCallerEval", "legacyCaller", "stringOverride", "stringCustom",
+  "typedRABSetTarget", "iteratorResizeSlice", "iteratorSavedSlice",
   "ordinaryDynamic", "ordinaryDynamicSloppy", "ordinaryDynamicStrict", "ordinaryParameterSloppy",
   "ordinaryComparator", "stringFactory", "stringGate", "stringHint", "typedRABSetSource",
   "withEval", "withCapture", "withCaptureEval", "ordinaryWithSloppy", "regExpCollect",

@@ -1,4 +1,4 @@
-import Test262CompoundNumbers
+import NumberArithmetic
 import Test262FunctionAliasParse
 
 /-!
@@ -11,7 +11,7 @@ set_option exponentiation.threshold 4096
 
 namespace JsProof.Test262.SineClosure
 open Values (Text Number)
-open Compound.ArithmeticNumber (sum quotient)
+open Compound.BinaryArithmetic (sum quotient)
 open GeneratorMeta (unpack repack)
 open NumberOps (numerator scale scale_pos)
 
@@ -64,7 +64,7 @@ theorem divide_total (x : Number) : ∃ z, quotient x delta = some z := by
   by_cases nan : (x.isNaN || delta.isNaN) = true
   · exact ⟨.nan,by rw [quotient,ite_eq_left nan]; rfl⟩
   by_cases left : (!x.isFinite) = true
-  · refine ⟨if !delta.isFinite then Number.nan else Compound.ArithmeticNumber.infinity (ObjectBox.sign x != ObjectBox.sign delta),?_⟩
+  · refine ⟨if !delta.isFinite then Number.nan else Compound.BinaryArithmetic.infinity (ObjectBox.sign x != ObjectBox.sign delta),?_⟩
     rw [quotient,ite_eq_right nan]
     dsimp only
     rw [ite_eq_left left]

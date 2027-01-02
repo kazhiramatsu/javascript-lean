@@ -5,6 +5,8 @@ import Test262IteratorSavedSliceStage
 import Test262IteratorResizeSlice
 import Test262ReplayFragments
 import FlowResizeEditFile
+import FlowResizeBorrowedSliceFile
+import FlowResizeSavedSliceFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

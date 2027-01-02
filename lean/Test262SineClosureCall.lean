@@ -13,7 +13,7 @@ open Objects (Object ObjectId Heap Descriptor Get)
 open GeneratorMeta (V key str num fn hidden ascii unpack repack)
 open FunctionReturn (Frame Env enter fetch)
 open FunctionNew (base ordinary ordinaryFunction deny)
-open Compound.ArithmeticNumber (sum quotient)
+open Compound.BinaryArithmetic (sum quotient)
 open Values (Number Text)
 
 structure Sample where

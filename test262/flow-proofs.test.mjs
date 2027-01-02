@@ -1775,6 +1775,23 @@ test("Compose dynamic functions, iterator arguments, primitive conversion and ty
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("Add caller visibility, observable method lookup and resized slice effects.", () => {
+  const profiles = [
+    "ordinarySine", "functionAccess", "functionAccessStrict", "functionAccessSloppy",
+    "strictCaller", "strictCallerEval", "legacyCaller", "stringOverride", "stringCustom",
+    "typedRABSetTarget", "iteratorResizeSlice", "iteratorSavedSlice",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

@@ -23,6 +23,8 @@ import FlowCallWithFile
 import FlowOrdinaryDynamicFile
 import FlowCallParameterFile
 import FlowCallbackOrderFile
+import FlowSineClosureFile
+import FlowFunctionAccessFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
