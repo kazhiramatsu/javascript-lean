@@ -524,7 +524,111 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelYieldLiteralFrame",
          "JModelYieldLiteralChoice",
          "JModelYieldLiteralFile",
-         "JModelYieldLiteralCanonical")
+         "JModelYieldLiteralCanonical",
+         "JModelRequestLayer",
+         "JModelAsiMachine",
+         "JModelAsiForward",
+         "JModelAsiBudget",
+         "JModelAsiStatement",
+         "JModelAsiComplete",
+         "JModelAsiCompose",
+         "JModelAsiFile",
+         "JModelAsiExample",
+         "JModelArrayLocaleVM",
+         "JModelArrayBareBind",
+         "JModelArrayBareGuard",
+         "JModelArrayBareMethods",
+         "JModelArrayBareStop",
+         "JModelArrayBareCall",
+         "JModelArrayBareFile",
+         "JModelArrayIteratorEntry",
+         "JModelArrayIteratorObserve",
+         "JModelArrayIteratorTag",
+         "JModelArrayIteratorProperty",
+         "JModelModuleEvalText",
+         "JModelModuleEvalFrame",
+         "JModelModuleNativePromise",
+         "JModelModuleHandledThen",
+         "JModelModuleEvalClaims",
+         "JModelModuleEvalClient",
+         "JModelModuleEval",
+         "JModelModuleIndirectCell",
+         "JModelModuleIndirectRead",
+         "JModelModuleIndirectLaunch",
+         "JModelModuleIndirectSteps",
+         "JModelModuleIndirect",
+         "JModelYieldProtocol",
+         "JModelYieldProtocolVisits",
+         "JModelYieldDelivery",
+         "JModelYieldRequest",
+         "JModelYieldRequestVisits",
+         "JModelYieldCommands",
+         "JModelYieldCommandTrace",
+         "JModelYieldCommandVisits",
+         "JModelYieldDelegateFile",
+         "JModelRequestEval",
+         "JModelRequestChain",
+         "JModelAsiDispatch",
+         "JModelAsiDepth",
+         "JModelAsiDeclarations",
+         "JModelAsiLines",
+         "JModelAsiHoist",
+         "JModelAsiSplit",
+         "JModelAsiCallFile",
+         "JModelYieldAssignmentSlot",
+         "JModelYieldAssignmentLocate",
+         "JModelYieldAssignmentClose",
+         "JModelYieldAssignmentKey",
+         "JModelYieldAssignmentEnter",
+         "JModelYieldAssignmentResume",
+         "JModelYieldAssignmentRequest",
+         "JModelYieldAssignmentFile",
+         "JModelArrayJoinBorrow",
+         "JModelArrayJoinGrowth",
+         "JModelArrayJoinCells",
+         "JModelArrayJoinTrials",
+         "JModelArrayJoinGrowthFile",
+         "JModelIteratorDraftMetadata",
+         "JModelIteratorDraftConstruct",
+         "JModelIteratorDraftFile",
+         "JModelUpdateSubject",
+         "JModelUpdateCommand",
+         "JModelUpdateSeries",
+         "JModelUpdateFile",
+         "JModelUpdateContext",
+         "JModelModuleUpdateOpen",
+         "JModelModuleUpdateProvider",
+         "JModelModuleUpdateConsumer",
+         "JModelModuleUpdateReply",
+         "JModelModuleUpdateSchedule",
+         "JModelModuleUpdateEvidence",
+         "JModelModuleUpdate",
+         "JModelModuleCycleRead",
+         "JModelModuleCycleJob",
+         "JModelModuleCycleVisit",
+         "JModelModuleCycleFault",
+         "JModelModuleCycleRoot",
+         "JModelModuleCycleReentry",
+         "JModelModuleCycleChecks",
+         "JModelModuleCycleRun",
+         "JModelModuleCycle",
+         "JModelIteratorReceipt",
+         "JModelIteratorReturn",
+         "JModelIteratorDispose",
+         "JModelIteratorPropertyAccess",
+         "JModelIteratorPropsDiscover",
+         "JModelIteratorPropsMetadata",
+         "JModelIteratorPropsElements",
+         "JModelIteratorPropsIdentity",
+         "JModelIteratorPropsRecord",
+         "JModelIteratorPropsInspect",
+         "JModelIteratorPropsCallback",
+         "JModelIteratorPropsDispose",
+         "JModelIteratorPropsAccessor",
+         "JModelIteratorPropsReject",
+         "JModelIteratorPropsConvert",
+         "JModelIteratorPropsWrite",
+         "JModelIteratorPropsFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1373,6 +1477,66 @@ def mapped(r):
         return "yield-literal", NAMESPACE + "LiteralClient.file", (
             "two ordered generator requests surrounding interpolation or RegExp.test with the suspended continuation, result fields and ten visible observations"), (
             "mode-specific source, literal grammar and pristine intrinsics, explicit optional choice for the four unframed regexp metadata fields in Examined.test")
+    if r.judgment == "Asi.Reported":
+        return "asi-statement", NAMESPACE + "AsiMachine.file", (
+            "unbounded VM traces preserve jump targets, completion values, variable bindings and stable finite evaluator budgets"), (
+            "the ASI statement grammar and normal source report with all declared bindings")
+    if r.judgment == "ArrayBare.Staged.Pass":
+        return "array-bare", NAMESPACE + "BareArray.file", (
+            "global declaration and getter installation traces with sequential bare calls, exact receiver, operands and method rejection on each heap"), (
+            "registered array intrinsic scripts with protected accessors, global var bindings and already evaluated arguments")
+    if r.judgment == "ArrayIteratorTag.Pass":
+        return "array-iterator", NAMESPACE + "ArrayIteratorVM.tag_file", (
+            "fresh source and iterator with separate own and inherited symbol receivers and exact borrowed rendering"), (
+            "registered array iterator prototype and toString observations on the projected intrinsic heap")
+    if r.judgment == "ArrayIteratorProperty.Pass":
+        return "array-iterator", NAMESPACE + "ArrayIteratorVM.property_file", (
+            "symbol read and verifyProperty on the same heap, write refusal, deletion and preservation of next"), (
+            "registered Array iterator descriptor checks with a named prototype and fixed helper trial")
+    if r.judgment == "DynamicEval.Pass":
+        return "module-indirect", NAMESPACE + "EvalFile.file", (
+            "exact caller and decoded eval source, direct frame push and pop, promise identity, visited assertion count and terminal callback"), (
+            "host permits direct evaluation of this ASCII string, unmodified eval, one passive module")
+    if r.judgment == "DynamicIndirect.Pass":
+        return "module-indirect", NAMESPACE + "IndirectFile.file", (
+            "caller and two dependency texts, single default overlay write, identity of the second promise, four job orders and actual scalar comparison from the terminal notice"), (
+            "one default import expression in the intermediary, one passive leaf and the bounded adoption timings")
+    if r.judgment == "YieldDelegate.Pass":
+        return "yield-delegate", NAMESPACE + "Delegation.file", (
+            "initial declarations, all delegate property and call events in order, bypass or cleanup, response identities, comparison heaps and request and assertion witnesses"), (
+            "accepted synchronous Script and modeled host operations, structural phase height and required request and assertion")
+    if r.judgment == "Asi.Call.Reported":
+        return "asi-invocation", NAMESPACE + "AsiCall.file", (
+            "one declaration pass and composable statement traces preserve the heap, completion, global bindings and call count"), (
+            "ASI functions and normal reports in the expression and call grammar")
+    if r.judgment == "Destructuring.Yielding.Pass":
+        return "yield-assignment", NAMESPACE + "YieldAssignment.file", (
+            "Exact heap and globals across setup, suspension, result objects, assertions, resumed writes and ordered iterator closing with exception priority."), (
+            "Same effective Script, parsed task, declared variables, pattern budget and strictness. The saved generator locals remain separate from the caller.")
+    if r.judgment == "ArrayJoinGrowth.Pass":
+        return "array-join-growth", NAMESPACE + "BorrowedJoin.file", (
+            "borrowed join with inherited length, single separator coercion, resize and typed post-state reads over two constructor loops"), (
+            "fixed and tracking scripted joins with successful bounded resize and the projected zero-filled storage")
+    if r.judgment == "IteratorDraft.Pass":
+        return "iterator-draft", NAMESPACE + "IteratorProposal.file", (
+            "Read each installed method before descriptor mutation, and observe join on a newly allocated array iterator ending in TypeError for new."), (
+            "Exact lexing and parser, separate property and constructor harnesses, proposal intrinsics and getter behavior for any call hook.")
+    if r.judgment == "Update.Pass":
+        return "expression-update", NAMESPACE + "Postfix.file", (
+            "shared update traces resolve one reference before conversion, write and prefix or postfix result selection"), (
+            "ordinary mutable bindings and nested own data targets with successful reports")
+    if r.judgment == "DynamicUpdate.Pass":
+        return "module-live-reentry", NAMESPACE + "UpdateFile.file", (
+            "caller and dependency reads, capture and invocation against the same live slot, preservation outside it, two promises and three assertions in every settlement order"), (
+            "one provider, one consumer and the standard host global, synchronous module bodies and two literal requests")
+    if r.judgment == "DynamicCycle.Pass":
+        return "module-live-reentry", NAMESPACE + "CycleFile.file", (
+            "five static modules and the caller, directed dependency visits, Error allocation and prototype walk, identity at both catches, cache reuse and empty listener queues"), (
+            "fixed five-vertex plan with one throw, top-level awaits and a recorded cycle root in ES2025 and the compared draft")
+    if r.judgment == "IteratorProps.Pass":
+        return "iterator-props", NAMESPACE + "IteratorClients.file", (
+            "Two prototype reads, descriptor trials and restoration, identity checks, freeze and setter attempts, or disposal including return lookup, callback writes and argument count."), (
+            "Same Script, profile edition, helper flag and parser. Each selected branch starts with its specified iterator realm.")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -4661,6 +4825,18 @@ def ledgers(rows, definitions):
                        "module-reactions": "other error constructors, interleaved assertions, thenable namespaces, side-effectful coercions and unsupported numeric conversions",
                        "yield-client": "generator operands, method lookup and inner delegation are restricted to the respective modeled hosts.",
                        "yield-literal": "the legacy regexp constructor fixes only the heap and three data fields. The ordinary executable checker preserves the iterator identity, next method, flags scope and pattern too.",
+                       "asi-statement": "the admitted ASI grammar, finite successful derivations and available numeric operations in the statement profile",
+                       "array-bare": "other intrinsic maps, arguments requiring evaluation and non-Script globals",
+                       "array-iterator": "other Array iterator realms, descriptor probes, tags, and next calls",
+                       "module-indirect": "other eval programs and host compile policies, general promise-valued exports or callback and adoption schedules",
+                       "yield-delegate": "the finite synchronous delegate grammar does not cover concurrent clients or arbitrary JavaScript host callbacks.",
+                       "asi-invocation": "the supported ASI call grammar, function allocation and primitive property and arithmetic operations",
+                       "yield-assignment": "the generator has two requests, a single suspension in the supported assignment or loop forms and the existing finite pattern budget.",
+                       "array-join-growth": "other contents, separator callbacks, resize failure or lengths outside the registered scripts",
+                       "iterator-draft": "these are proposal realm method descriptors and constructor rejection. No host implementation or execution of the join and zip bodies is assumed.",
+                       "expression-update": "the supported update targets, own mutable slots, numeric conversions and assertion syntax",
+                       "module-live-reentry": "other host globals, concurrent writes, unbounded module topologies, alternative scheduling policies and general edition agreement",
+                       "iterator-props": "restricted scripts over the profile's ordinary and disposal realms. Probe observations retain the local heap, including accessor or callback effects, without modeling other host resources.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -4861,7 +5037,19 @@ def verify_tables(ledger, judgments, names):
             and counts["module-reactions"] == 2
             and counts["yield-client"] == 3
             and counts["yield-literal"] == 1
-            and counts[""] == 902, "program adapters")
+            and counts["asi-statement"] == 1
+            and counts["array-bare"] == 1
+            and counts["array-iterator"] == 2
+            and counts["module-indirect"] == 2
+            and counts["yield-delegate"] == 1
+            and counts["asi-invocation"] == 1
+            and counts["yield-assignment"] == 1
+            and counts["array-join-growth"] == 1
+            and counts["iterator-draft"] == 2
+            and counts["expression-update"] == 1
+            and counts["module-live-reentry"] == 2
+            and counts["iterator-props"] == 4
+            and counts[""] == 883, "program adapters")
     return counts
 
 
