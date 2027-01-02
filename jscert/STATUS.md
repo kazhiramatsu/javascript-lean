@@ -305,6 +305,26 @@ a resource cutoff from being classified as a JavaScript exception.
 The depth argument limits translation only. It imposes no bound on input
 integers and supplies no execution fuel.
 
+[Assembly](JFlowAssembly.lean) also handles direct calls within the same
+module. [LinkCalls](JFlowLinkCalls.lean) discovers acyclic dependencies
+in either declaration order. [Frames](JFlowFrames.lean) proves parameter
+lookup, the absence of shadowing and argument packing.
+[CallArguments](JFlowCallArguments.lean) evaluates all supplied arguments
+from left to right before entry, even when a formal is unused.
+[Application](JFlowApplication.lean) and [CallLift](JFlowCallLift.lean)
+propagate the first exception and skip unselected operands. Acceptance
+requires a proof for every declaration. An unknown destination, a
+parameter hiding a function name, too few arguments or a dependency
+cycle prevents certification.
+
+[LinkedExamples](JFlowLinkedExamples.lean) checks a seven-function
+module including forward references and an extra argument that throws.
+`Assembly.execution` gives the exact reply in the ordinary call semantics
+and restores the original world. The proof works with every incoming
+heap, receiver and list of extra values. The example derives
+`RangeError` for a zero divisor, a normal return for a guard that skips
+that call, and `TypeError` if a failed unary plus comes first.
+
 [JFlowPrograms](JFlowPrograms.lean) verifies a complete three-function
 source string against named contracts. `divide` covers every BigInt,
 including the exceptional result at zero. `twice` cancels two complements
