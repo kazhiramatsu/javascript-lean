@@ -672,6 +672,8 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Loop scopes, species and staged resize callbacks](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53246724875) | `57dc173d` | 87 files, 165 modes and 11 profiles. All observations matched the staged or whole-source proof for the corresponding template. |
+| [JSCert projection and program rebuild](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53243491515) | `45bb1eae` | All 938 constructor rows and both erasure inventories matched. The combined audit covered 361 Flow and 621 model declarations. |
 | [Iteration cells, RegExp hooks and resized views](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53244514615) | `e8138566` | 70 files and 138 modes across 14 profiles. All observations matched. |
 | [All-prefix proof and cyclic imports](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53244017095) | `cfe606bb` | 43 Rust tests, 1,419 core kernel audit entries and 4,808 Node observations. The 61 Flow fixtures took 412 seconds on four hosted workers. |
 | [Full replay including inherited scope effects](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53238002257) | `9851e03d` | All 16 Test262 workers, the driver and the collector passed. The combined receipt covers 32,894 composed files in 63,832 modes across 678 profiles. |

@@ -3,9 +3,53 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 33454,
-    "variants": 64795,
+    "files": 33541,
+    "variants": 64960,
     "profiles": {
+      "classicForCount": {
+        "files": 3,
+        "variants": 6
+      },
+      "classicForContinue": {
+        "files": 2,
+        "variants": 4
+      },
+      "classicForLet": {
+        "files": 5,
+        "variants": 5
+      },
+      "forOfScope": {
+        "files": 13,
+        "variants": 26
+      },
+      "forOfScopeSloppy": {
+        "files": 3,
+        "variants": 3
+      },
+      "forOfScopeEval": {
+        "files": 1,
+        "variants": 1
+      },
+      "regExpSplitSpecies": {
+        "files": 5,
+        "variants": 10
+      },
+      "stringFlags": {
+        "files": 4,
+        "variants": 8
+      },
+      "stringPoison": {
+        "files": 7,
+        "variants": 14
+      },
+      "iteratorResizeCallback": {
+        "files": 22,
+        "variants": 44
+      },
+      "typedRABCallback": {
+        "files": 22,
+        "variants": 44
+      },
       "classicForEmpty": {
         "files": 2,
         "variants": 4
