@@ -88,6 +88,10 @@ import FlowClassicForLabelFile
 import FlowClassicForTrapFile
 import FlowClassicForDeepFile
 import FlowClassicForUpdateFile
+import FlowClassicForEmptyFile
+import FlowClassicForCellsFile
+import FlowClassicForCellsEvalFile
+import FlowClassicForInEvalFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

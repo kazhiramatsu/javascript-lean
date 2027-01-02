@@ -13,6 +13,10 @@ theorem accepted : TypedFreeze.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedFreeze.Pass strict (script strict raw) :=
   TypedFreeze.pass bind comment lex parse accepted
 
+theorem composed : ∀ strict, TypedFreezeComposition.Pass strict (script strict raw) :=
+  fun mode => TypedFreezeComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

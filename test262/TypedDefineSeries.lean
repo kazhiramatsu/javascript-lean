@@ -10,6 +10,10 @@ theorem comment : headerOK header = true := by kernel_rfl
 theorem proved : ∀ strict, TypedDefineSeries.Pass strict (script strict raw) :=
   TypedDefineSeries.pass proposal bind comment
 
+theorem composed : ∀ strict, TypedDefineSeriesComposition.Pass strict (script strict raw) :=
+  fun mode => TypedDefineSeriesComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

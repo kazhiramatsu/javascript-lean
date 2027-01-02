@@ -13,6 +13,8 @@ import Test262RegExpSubstitution
 import FlowClassRegExpSubstitutionFile
 import FlowClassRegExpResultFile
 import FlowClassRegExpPartsFile
+import FlowClassRegExpCallbackFile
+import FlowClassRegExpReplaceStateFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

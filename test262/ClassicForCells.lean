@@ -14,6 +14,10 @@ theorem evaluated : ClassicForCells.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ClassicForCells.Pass strict (script strict raw) :=
   ClassicForCells.pass_both bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ClassicForCellsComposition.Pass strict (script strict raw) :=
+  fun mode => ClassicForCellsComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
