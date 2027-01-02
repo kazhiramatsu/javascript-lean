@@ -14,6 +14,14 @@ theorem evaluated : BufferProtect.approved .protect proposal.2 = true := by kern
 theorem proved : ∀ strict, BufferProtect.Verified .protect strict (script strict raw) :=
   BufferProtect.verified bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ (strict : Bool) (W : Type) (w : W),
+    Accepted JsProof.Flow.Linear.machine w BufferProtect.lex BufferProtect.parse strict (script strict raw)
+      (fun p => p.profile = .protect ∧ ∃ os, ImmutableProtectFile.Evidence p os) :=
+  fun strict _ w =>
+    (ImmutableProtectFile.file JsProof.Flow.Linear.machine w).mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

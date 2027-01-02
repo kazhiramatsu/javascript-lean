@@ -14,6 +14,11 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, ProtoRealm.Pass strict (script strict raw) :=
   ProtoRealm.pass bind comment lex parse evaluated
 
+open JsProof.JSCert.Registered in
+theorem composed : ∀ strict, RealmConstructor.Source strict (script strict raw) :=
+  fun strict => RealmConstructor.file.mp (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

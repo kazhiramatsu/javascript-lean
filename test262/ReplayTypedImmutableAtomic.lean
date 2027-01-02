@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelImmutableAtomicFile
 import Test262TypedImmutableAtomic
 set_option backward.match.sparseCases false
 set_option Elab.async false

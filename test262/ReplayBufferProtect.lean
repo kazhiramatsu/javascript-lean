@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelImmutableProtectFile
 import Test262BufferProtect
 
 set_option Elab.async false

@@ -423,6 +423,23 @@ test("Link any two accepted default-parameter Scripts and retain setter, iterato
   }
 });
 
+test("tie newTarget construction, iterator helper cursors and immutable buffer observations to the same accepted source", () => {
+  const profiles = [
+    "protoRealm", "iteratorInner", "iteratorCounter",
+    "iteratorCounterArray", "iteratorLimit", "iteratorLimitArray",
+    "typedImmutableBufferBrand", "typedImmutableBufferMethod", "typedImmutableBufferSurface",
+    "typedImmutableBufferConstructor", "typedImmutableBufferProtect", "typedImmutableBufferDetach",
+    "typedImmutableBufferReentry", "typedImmutableAtomic",
+  ];
+  for (const profile of profiles) {
+    const row = { ...source, profile };
+    assert.deepEqual(theoremNames(row, 31, "proofs", profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(profile, true));
+    assert.equal(compositionCoverage([row], []).profiles[profile].files, 1);
+    assert.throws(() => compositionCoverage([{ ...row, audit: { "Case31.proved": [] } }], []));
+  }
+});
+
 test("array clients retain the original verdict and the heap available to a continuation", () => {
   const profiles = [
     "arrayFlat", "arrayFlatCompare", "arrayFlatStrict",

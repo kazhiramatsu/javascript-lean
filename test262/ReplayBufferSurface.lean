@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelImmutableSurfaceFile
 import Test262BufferSurface
 
 set_option Elab.async false

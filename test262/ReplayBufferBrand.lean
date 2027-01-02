@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelImmutableBrandFile
 import Test262BufferBrand
 
 set_option Elab.async false

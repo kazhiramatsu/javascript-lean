@@ -1,4 +1,7 @@
 import ReplayBasis
+import JModelIteratorInnerFile
+import JModelIteratorActionsFile
+import JModelIteratorLimitFile
 import JModelIteratorObserverFile
 import JModelIteratorFromFile
 import JModelIteratorBoxFile

@@ -1,4 +1,5 @@
 import ReplayBasis
+import JModelRealmFile
 import JModelHeritageScript
 import Test262FunctionOrigin
 import Test262ProtoRealm
