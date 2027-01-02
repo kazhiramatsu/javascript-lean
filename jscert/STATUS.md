@@ -792,6 +792,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Binding resolution and repeated iteration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53282595132) | `7a896b57` | 80 files and 141 mode observations agreed. |
 | [Ordinary call frames, match identities and resize copies](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53269318954) | `bafde003` | 65 files and 127 observations across both modes agreed with no differences. |
 | [A repeating inherited push getter](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53266751374) | `344548c0` | Both JSCert builds and their combined audit passed, including the first write and the recurring store transition. |
 | [Cross-realm eval and regular expression traces](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53267934574) | `05ae0101` | 45 files and 87 mode observations agreed. The known eval spread case is tracked separately in both modes. |

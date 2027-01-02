@@ -267,10 +267,23 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
 
-For **34,624 files** (67,100 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **34,704 files** (67,241 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `ordinaryResolution` | 21 | 42 |
+| `ordinaryResolutionSloppy` | 3 | 3 |
+| `ordinaryCompute` | 12 | 24 |
+| `ordinaryArguments` | 8 | 16 |
+| `ordinaryArgumentsSloppy` | 16 | 16 |
+| `regExpMatchOrder` | 1 | 2 |
+| `regExpZero` | 5 | 10 |
+| `regExpCount` | 4 | 8 |
+| `regExpSeries` | 4 | 8 |
+| `typedRABBound` | 1 | 2 |
+| `typedRABZero` | 1 | 2 |
+| `typedCopyOffset` | 1 | 2 |
+| `iteratorResizeEdit` | 3 | 6 |
 | `ordinaryNew` | 13 | 26 |
 | `ordinaryNewProperty` | 2 | 4 |
 | `ordinaryReturn` | 16 | 32 |

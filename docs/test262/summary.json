@@ -3,9 +3,61 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 34624,
-    "variants": 67100,
+    "files": 34704,
+    "variants": 67241,
     "profiles": {
+      "ordinaryResolution": {
+        "files": 21,
+        "variants": 42
+      },
+      "ordinaryResolutionSloppy": {
+        "files": 3,
+        "variants": 3
+      },
+      "ordinaryCompute": {
+        "files": 12,
+        "variants": 24
+      },
+      "ordinaryArguments": {
+        "files": 8,
+        "variants": 16
+      },
+      "ordinaryArgumentsSloppy": {
+        "files": 16,
+        "variants": 16
+      },
+      "regExpMatchOrder": {
+        "files": 1,
+        "variants": 2
+      },
+      "regExpZero": {
+        "files": 5,
+        "variants": 10
+      },
+      "regExpCount": {
+        "files": 4,
+        "variants": 8
+      },
+      "regExpSeries": {
+        "files": 4,
+        "variants": 8
+      },
+      "typedRABBound": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedRABZero": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedCopyOffset": {
+        "files": 1,
+        "variants": 2
+      },
+      "iteratorResizeEdit": {
+        "files": 3,
+        "variants": 6
+      },
       "ordinaryNew": {
         "files": 13,
         "variants": 26

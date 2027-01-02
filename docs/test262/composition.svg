@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="848" height="309" viewBox="0 0 848 309" role="img" aria-labelledby="title desc">
 <title id="title">Test262 files with a second proof on the Flow machine</title>
-<desc id="desc">From 2026-12-27 to 2027-01-02 JST. Lean checked both derivations for 34624 of 45996 proved files after parsing, covering 67100 of 88848 mode variants. All 77 milestones appear in order.</desc>
+<desc id="desc">From 2026-12-27 to 2027-01-02 JST. Lean checked both derivations for 34704 of 45996 proved files after parsing, covering 67241 of 88848 mode variants. All 78 milestones appear in order.</desc>
 <style>
     svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
     @media(prefers-color-scheme: dark) {
@@ -17,11 +17,11 @@
     </style>
 <rect width="100%" height="100%" fill="var(--bg)"/>
 <text x="25" y="31" class="heading">Test262 · Composed executions</text>
-<text x="25" y="71" class="green number">34,624 / 45,996</text>
-<text x="25" y="93" class="label">proved files after parsing (75.28%)</text>
-<text x="354" y="71" class="number">67,100 / 88,848</text>
+<text x="25" y="71" class="green number">34,704 / 45,996</text>
+<text x="25" y="93" class="label">proved files after parsing (75.45%)</text>
+<text x="354" y="71" class="number">67,241 / 88,848</text>
 <text x="354" y="93" class="label">required mode variants</text>
-<text x="650" y="71" class="number">11,372</text>
+<text x="650" y="71" class="number">11,292</text>
 <text x="650" y="93" class="label">files awaiting Flow</text>
 <path d="M94 240H810" class="grid"/>
 <text x="82" y="245" class="label" text-anchor="end">0</text>
@@ -29,86 +29,87 @@
 <text x="82" y="183.5" class="label" text-anchor="end">22,998</text>
 <path d="M94 117H810" class="grid"/>
 <text x="82" y="122" class="label" text-anchor="end">45,996</text>
-<polyline points="94,240 103.42,237.22 112.84,237.02 122.26,225.1 131.68,221.18 141.11,219.74 150.53,218.43 159.95,218.25 169.37,218.05 178.79,218.04 188.21,218.03 197.63,191.56 207.05,185.33 216.47,183.83 225.89,181.67 235.32,178.88 244.74,177.54 254.16,176.36 263.58,175.62 273,174.91 282.42,174.62 291.84,174.28 301.26,173.92 310.68,173.65 320.11,173.34 329.53,172.85 338.95,172.31 348.37,172.14 357.79,171.41 367.21,171.21 376.63,170.97 386.05,170.73 395.47,170.09 404.89,168.87 414.32,168 423.74,166.7 433.16,165.67 442.58,165.07 452,164.38 461.42,163.97 470.84,163.49 480.26,163.17 489.68,162.58 499.11,162.34 508.53,162.12 517.95,161.9 527.37,161.38 536.79,160.45 546.21,159.5 555.63,158.32 565.05,157.68 574.47,157.33 583.89,156.91 593.32,156.42 602.74,156.07 612.16,155.83 621.58,155.45 631,153.94 640.42,153.12 649.84,152.42 659.26,152.04 668.68,151.7 678.11,150.97 687.53,150.73 696.95,150.54 706.37,150.31 715.79,149.8 725.21,149.51 734.63,149.19 744.05,148.92 753.47,148.54 762.89,148.34 772.32,148.15 781.74,147.95 791.16,147.7 800.58,147.58 810,147.41" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="94,240 103.3,237.22 112.6,237.02 121.9,225.1 131.19,221.18 140.49,219.74 149.79,218.43 159.09,218.25 168.39,218.05 177.69,218.04 186.99,218.03 196.29,191.56 205.58,185.33 214.88,183.83 224.18,181.67 233.48,178.88 242.78,177.54 252.08,176.36 261.38,175.62 270.68,174.91 279.97,174.62 289.27,174.28 298.57,173.92 307.87,173.65 317.17,173.34 326.47,172.85 335.77,172.31 345.06,172.14 354.36,171.41 363.66,171.21 372.96,170.97 382.26,170.73 391.56,170.09 400.86,168.87 410.16,168 419.45,166.7 428.75,165.67 438.05,165.07 447.35,164.38 456.65,163.97 465.95,163.49 475.25,163.17 484.55,162.58 493.84,162.34 503.14,162.12 512.44,161.9 521.74,161.38 531.04,160.45 540.34,159.5 549.64,158.32 558.94,157.68 568.23,157.33 577.53,156.91 586.83,156.42 596.13,156.07 605.43,155.83 614.73,155.45 624.03,153.94 633.32,153.12 642.62,152.42 651.92,152.04 661.22,151.7 670.52,150.97 679.82,150.73 689.12,150.54 698.42,150.31 707.71,149.8 717.01,149.51 726.31,149.19 735.61,148.92 744.91,148.54 754.21,148.34 763.51,148.15 772.81,147.95 782.1,147.7 791.4,147.58 800.7,147.41 810,147.2" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>
 <circle cx="94" cy="240" r="2" fill="var(--green)"><title>#0 · 2026-12-27 JST · 0 files · 0 modes</title></circle>
-<circle cx="103.42" cy="237.22" r="2" fill="var(--green)"><title>#1 · 2027-01-01 JST · 1,039 files · 2,078 modes · reconstructed from registry</title></circle>
-<circle cx="112.84" cy="237.02" r="2" fill="var(--green)"><title>#2 · 2027-01-01 JST · 1,115 files · 2,228 modes · reconstructed from registry</title></circle>
-<circle cx="122.26" cy="225.1" r="2" fill="var(--green)"><title>#3 · 2027-01-01 JST · 5,573 files · 11,144 modes · reconstructed from registry</title></circle>
-<circle cx="131.68" cy="221.18" r="2" fill="var(--green)"><title>#4 · 2027-01-01 JST · 7,037 files · 14,072 modes · reconstructed from registry</title></circle>
-<circle cx="141.11" cy="219.74" r="2" fill="var(--green)"><title>#5 · 2027-01-01 JST · 7,577 files · 15,152 modes · reconstructed from registry</title></circle>
-<circle cx="150.53" cy="218.43" r="2" fill="var(--green)"><title>#6 · 2027-01-01 JST · 8,065 files · 16,031 modes · reconstructed from registry</title></circle>
-<circle cx="159.95" cy="218.25" r="2" fill="var(--green)"><title>#7 · 2027-01-01 JST · 8,134 files · 16,169 modes</title></circle>
-<circle cx="169.37" cy="218.05" r="2" fill="var(--green)"><title>#8 · 2027-01-01 JST · 8,207 files · 16,286 modes</title></circle>
-<circle cx="178.79" cy="218.04" r="2" fill="var(--green)"><title>#9 · 2027-01-01 JST · 8,213 files · 16,298 modes</title></circle>
-<circle cx="188.21" cy="218.03" r="2" fill="var(--green)"><title>#10 · 2027-01-01 JST · 8,215 files · 16,300 modes</title></circle>
-<circle cx="197.63" cy="191.56" r="2" fill="var(--green)"><title>#11 · 2027-01-02 JST · 18,115 files · 35,923 modes</title></circle>
-<circle cx="207.05" cy="185.33" r="2" fill="var(--green)"><title>#12 · 2027-01-02 JST · 20,444 files · 40,551 modes</title></circle>
-<circle cx="216.47" cy="183.83" r="2" fill="var(--green)"><title>#13 · 2027-01-02 JST · 21,004 files · 41,561 modes</title></circle>
-<circle cx="225.89" cy="181.67" r="2" fill="var(--green)"><title>#14 · 2027-01-02 JST · 21,814 files · 43,153 modes</title></circle>
-<circle cx="235.32" cy="178.88" r="2" fill="var(--green)"><title>#15 · 2027-01-02 JST · 22,856 files · 45,065 modes</title></circle>
-<circle cx="244.74" cy="177.54" r="2" fill="var(--green)"><title>#16 · 2027-01-02 JST · 23,357 files · 45,972 modes</title></circle>
-<circle cx="254.16" cy="176.36" r="2" fill="var(--green)"><title>#17 · 2027-01-02 JST · 23,797 files · 46,852 modes</title></circle>
-<circle cx="263.58" cy="175.62" r="2" fill="var(--green)"><title>#18 · 2027-01-02 JST · 24,074 files · 47,406 modes</title></circle>
-<circle cx="273" cy="174.91" r="2" fill="var(--green)"><title>#19 · 2027-01-02 JST · 24,342 files · 47,938 modes</title></circle>
-<circle cx="282.42" cy="174.62" r="2" fill="var(--green)"><title>#20 · 2027-01-02 JST · 24,449 files · 48,150 modes</title></circle>
-<circle cx="291.84" cy="174.28" r="2" fill="var(--green)"><title>#21 · 2027-01-02 JST · 24,577 files · 48,406 modes</title></circle>
-<circle cx="301.26" cy="173.92" r="2" fill="var(--green)"><title>#22 · 2027-01-02 JST · 24,710 files · 48,670 modes</title></circle>
-<circle cx="310.68" cy="173.65" r="2" fill="var(--green)"><title>#23 · 2027-01-02 JST · 24,813 files · 48,876 modes</title></circle>
-<circle cx="320.11" cy="173.34" r="2" fill="var(--green)"><title>#24 · 2027-01-02 JST · 24,926 files · 49,070 modes</title></circle>
-<circle cx="329.53" cy="172.85" r="2" fill="var(--green)"><title>#25 · 2027-01-02 JST · 25,111 files · 49,440 modes</title></circle>
-<circle cx="338.95" cy="172.31" r="2" fill="var(--green)"><title>#26 · 2027-01-02 JST · 25,313 files · 49,774 modes</title></circle>
-<circle cx="348.37" cy="172.14" r="2" fill="var(--green)"><title>#27 · 2027-01-02 JST · 25,378 files · 49,881 modes</title></circle>
-<circle cx="357.79" cy="171.41" r="2" fill="var(--green)"><title>#28 · 2027-01-02 JST · 25,649 files · 50,210 modes</title></circle>
-<circle cx="367.21" cy="171.21" r="2" fill="var(--green)"><title>#29 · 2027-01-02 JST · 25,723 files · 50,358 modes</title></circle>
-<circle cx="376.63" cy="170.97" r="2" fill="var(--green)"><title>#30 · 2027-01-02 JST · 25,815 files · 50,522 modes</title></circle>
-<circle cx="386.05" cy="170.73" r="2" fill="var(--green)"><title>#31 · 2027-01-02 JST · 25,904 files · 50,700 modes</title></circle>
-<circle cx="395.47" cy="170.09" r="2" fill="var(--green)"><title>#32 · 2027-01-02 JST · 26,142 files · 51,176 modes</title></circle>
-<circle cx="404.89" cy="168.87" r="2" fill="var(--green)"><title>#33 · 2027-01-02 JST · 26,600 files · 52,088 modes</title></circle>
-<circle cx="414.32" cy="168" r="2" fill="var(--green)"><title>#34 · 2027-01-02 JST · 26,925 files · 52,738 modes</title></circle>
-<circle cx="423.74" cy="166.7" r="2" fill="var(--green)"><title>#35 · 2027-01-02 JST · 27,409 files · 53,706 modes</title></circle>
-<circle cx="433.16" cy="165.67" r="2" fill="var(--green)"><title>#36 · 2027-01-02 JST · 27,796 files · 54,480 modes</title></circle>
-<circle cx="442.58" cy="165.07" r="2" fill="var(--green)"><title>#37 · 2027-01-02 JST · 28,021 files · 54,930 modes</title></circle>
-<circle cx="452" cy="164.38" r="2" fill="var(--green)"><title>#38 · 2027-01-02 JST · 28,280 files · 55,432 modes</title></circle>
-<circle cx="461.42" cy="163.97" r="2" fill="var(--green)"><title>#39 · 2027-01-02 JST · 28,432 files · 55,736 modes</title></circle>
-<circle cx="470.84" cy="163.49" r="2" fill="var(--green)"><title>#40 · 2027-01-02 JST · 28,611 files · 56,094 modes</title></circle>
-<circle cx="480.26" cy="163.17" r="2" fill="var(--green)"><title>#41 · 2027-01-02 JST · 28,732 files · 56,312 modes</title></circle>
-<circle cx="489.68" cy="162.58" r="2" fill="var(--green)"><title>#42 · 2027-01-02 JST · 28,951 files · 56,750 modes</title></circle>
-<circle cx="499.11" cy="162.34" r="2" fill="var(--green)"><title>#43 · 2027-01-02 JST · 29,042 files · 56,932 modes</title></circle>
-<circle cx="508.53" cy="162.12" r="2" fill="var(--green)"><title>#44 · 2027-01-02 JST · 29,122 files · 57,092 modes</title></circle>
-<circle cx="517.95" cy="161.9" r="2" fill="var(--green)"><title>#45 · 2027-01-02 JST · 29,204 files · 57,256 modes</title></circle>
-<circle cx="527.37" cy="161.38" r="2" fill="var(--green)"><title>#46 · 2027-01-02 JST · 29,399 files · 57,646 modes</title></circle>
-<circle cx="536.79" cy="160.45" r="2" fill="var(--green)"><title>#47 · 2027-01-02 JST · 29,749 files · 58,346 modes</title></circle>
-<circle cx="546.21" cy="159.5" r="2" fill="var(--green)"><title>#48 · 2027-01-02 JST · 30,104 files · 59,056 modes</title></circle>
-<circle cx="555.63" cy="158.32" r="2" fill="var(--green)"><title>#49 · 2027-01-02 JST · 30,546 files · 59,940 modes</title></circle>
-<circle cx="565.05" cy="157.68" r="2" fill="var(--green)"><title>#50 · 2027-01-02 JST · 30,785 files · 60,416 modes</title></circle>
-<circle cx="574.47" cy="157.33" r="2" fill="var(--green)"><title>#51 · 2027-01-02 JST · 30,914 files · 60,674 modes</title></circle>
-<circle cx="583.89" cy="156.91" r="2" fill="var(--green)"><title>#52 · 2027-01-02 JST · 31,072 files · 60,986 modes</title></circle>
-<circle cx="593.32" cy="156.42" r="2" fill="var(--green)"><title>#53 · 2027-01-02 JST · 31,254 files · 61,346 modes</title></circle>
-<circle cx="602.74" cy="156.07" r="2" fill="var(--green)"><title>#54 · 2027-01-02 JST · 31,385 files · 61,606 modes</title></circle>
-<circle cx="612.16" cy="155.83" r="2" fill="var(--green)"><title>#55 · 2027-01-02 JST · 31,474 files · 61,784 modes</title></circle>
-<circle cx="621.58" cy="155.45" r="2" fill="var(--green)"><title>#56 · 2027-01-02 JST · 31,617 files · 62,070 modes</title></circle>
-<circle cx="631" cy="153.94" r="2" fill="var(--green)"><title>#57 · 2027-01-02 JST · 32,182 files · 62,712 modes</title></circle>
-<circle cx="640.42" cy="153.12" r="2" fill="var(--green)"><title>#58 · 2027-01-02 JST · 32,489 files · 63,078 modes</title></circle>
-<circle cx="649.84" cy="152.42" r="2" fill="var(--green)"><title>#59 · 2027-01-02 JST · 32,752 files · 63,569 modes</title></circle>
-<circle cx="659.26" cy="152.04" r="2" fill="var(--green)"><title>#60 · 2027-01-02 JST · 32,894 files · 63,832 modes</title></circle>
-<circle cx="668.68" cy="151.7" r="2" fill="var(--green)"><title>#61 · 2027-01-02 JST · 33,020 files · 64,063 modes</title></circle>
-<circle cx="678.11" cy="150.97" r="2" fill="var(--green)"><title>#62 · 2027-01-02 JST · 33,293 files · 64,477 modes</title></circle>
-<circle cx="687.53" cy="150.73" r="2" fill="var(--green)"><title>#63 · 2027-01-02 JST · 33,384 files · 64,657 modes</title></circle>
-<circle cx="696.95" cy="150.54" r="2" fill="var(--green)"><title>#64 · 2027-01-02 JST · 33,454 files · 64,795 modes</title></circle>
-<circle cx="706.37" cy="150.31" r="2" fill="var(--green)"><title>#65 · 2027-01-02 JST · 33,541 files · 64,960 modes</title></circle>
-<circle cx="715.79" cy="149.8" r="2" fill="var(--green)"><title>#66 · 2027-01-02 JST · 33,731 files · 65,340 modes</title></circle>
-<circle cx="725.21" cy="149.51" r="2" fill="var(--green)"><title>#67 · 2027-01-02 JST · 33,840 files · 65,552 modes</title></circle>
-<circle cx="734.63" cy="149.19" r="2" fill="var(--green)"><title>#68 · 2027-01-02 JST · 33,959 files · 65,785 modes</title></circle>
-<circle cx="744.05" cy="148.92" r="2" fill="var(--green)"><title>#69 · 2027-01-02 JST · 34,061 files · 65,986 modes</title></circle>
-<circle cx="753.47" cy="148.54" r="2" fill="var(--green)"><title>#70 · 2027-01-02 JST · 34,202 files · 66,262 modes</title></circle>
-<circle cx="762.89" cy="148.34" r="2" fill="var(--green)"><title>#71 · 2027-01-02 JST · 34,276 files · 66,410 modes</title></circle>
-<circle cx="772.32" cy="148.15" r="2" fill="var(--green)"><title>#72 · 2027-01-02 JST · 34,348 files · 66,554 modes</title></circle>
-<circle cx="781.74" cy="147.95" r="2" fill="var(--green)"><title>#73 · 2027-01-02 JST · 34,422 files · 66,702 modes</title></circle>
-<circle cx="791.16" cy="147.7" r="2" fill="var(--green)"><title>#74 · 2027-01-02 JST · 34,514 files · 66,886 modes</title></circle>
-<circle cx="800.58" cy="147.58" r="2" fill="var(--green)"><title>#75 · 2027-01-02 JST · 34,559 files · 66,973 modes</title></circle>
-<circle cx="810" cy="147.41" r="4" fill="var(--green)"><title>#76 · 2027-01-02 JST · 34,624 files · 67,100 modes</title></circle>
+<circle cx="103.3" cy="237.22" r="2" fill="var(--green)"><title>#1 · 2027-01-01 JST · 1,039 files · 2,078 modes · reconstructed from registry</title></circle>
+<circle cx="112.6" cy="237.02" r="2" fill="var(--green)"><title>#2 · 2027-01-01 JST · 1,115 files · 2,228 modes · reconstructed from registry</title></circle>
+<circle cx="121.9" cy="225.1" r="2" fill="var(--green)"><title>#3 · 2027-01-01 JST · 5,573 files · 11,144 modes · reconstructed from registry</title></circle>
+<circle cx="131.19" cy="221.18" r="2" fill="var(--green)"><title>#4 · 2027-01-01 JST · 7,037 files · 14,072 modes · reconstructed from registry</title></circle>
+<circle cx="140.49" cy="219.74" r="2" fill="var(--green)"><title>#5 · 2027-01-01 JST · 7,577 files · 15,152 modes · reconstructed from registry</title></circle>
+<circle cx="149.79" cy="218.43" r="2" fill="var(--green)"><title>#6 · 2027-01-01 JST · 8,065 files · 16,031 modes · reconstructed from registry</title></circle>
+<circle cx="159.09" cy="218.25" r="2" fill="var(--green)"><title>#7 · 2027-01-01 JST · 8,134 files · 16,169 modes</title></circle>
+<circle cx="168.39" cy="218.05" r="2" fill="var(--green)"><title>#8 · 2027-01-01 JST · 8,207 files · 16,286 modes</title></circle>
+<circle cx="177.69" cy="218.04" r="2" fill="var(--green)"><title>#9 · 2027-01-01 JST · 8,213 files · 16,298 modes</title></circle>
+<circle cx="186.99" cy="218.03" r="2" fill="var(--green)"><title>#10 · 2027-01-01 JST · 8,215 files · 16,300 modes</title></circle>
+<circle cx="196.29" cy="191.56" r="2" fill="var(--green)"><title>#11 · 2027-01-02 JST · 18,115 files · 35,923 modes</title></circle>
+<circle cx="205.58" cy="185.33" r="2" fill="var(--green)"><title>#12 · 2027-01-02 JST · 20,444 files · 40,551 modes</title></circle>
+<circle cx="214.88" cy="183.83" r="2" fill="var(--green)"><title>#13 · 2027-01-02 JST · 21,004 files · 41,561 modes</title></circle>
+<circle cx="224.18" cy="181.67" r="2" fill="var(--green)"><title>#14 · 2027-01-02 JST · 21,814 files · 43,153 modes</title></circle>
+<circle cx="233.48" cy="178.88" r="2" fill="var(--green)"><title>#15 · 2027-01-02 JST · 22,856 files · 45,065 modes</title></circle>
+<circle cx="242.78" cy="177.54" r="2" fill="var(--green)"><title>#16 · 2027-01-02 JST · 23,357 files · 45,972 modes</title></circle>
+<circle cx="252.08" cy="176.36" r="2" fill="var(--green)"><title>#17 · 2027-01-02 JST · 23,797 files · 46,852 modes</title></circle>
+<circle cx="261.38" cy="175.62" r="2" fill="var(--green)"><title>#18 · 2027-01-02 JST · 24,074 files · 47,406 modes</title></circle>
+<circle cx="270.68" cy="174.91" r="2" fill="var(--green)"><title>#19 · 2027-01-02 JST · 24,342 files · 47,938 modes</title></circle>
+<circle cx="279.97" cy="174.62" r="2" fill="var(--green)"><title>#20 · 2027-01-02 JST · 24,449 files · 48,150 modes</title></circle>
+<circle cx="289.27" cy="174.28" r="2" fill="var(--green)"><title>#21 · 2027-01-02 JST · 24,577 files · 48,406 modes</title></circle>
+<circle cx="298.57" cy="173.92" r="2" fill="var(--green)"><title>#22 · 2027-01-02 JST · 24,710 files · 48,670 modes</title></circle>
+<circle cx="307.87" cy="173.65" r="2" fill="var(--green)"><title>#23 · 2027-01-02 JST · 24,813 files · 48,876 modes</title></circle>
+<circle cx="317.17" cy="173.34" r="2" fill="var(--green)"><title>#24 · 2027-01-02 JST · 24,926 files · 49,070 modes</title></circle>
+<circle cx="326.47" cy="172.85" r="2" fill="var(--green)"><title>#25 · 2027-01-02 JST · 25,111 files · 49,440 modes</title></circle>
+<circle cx="335.77" cy="172.31" r="2" fill="var(--green)"><title>#26 · 2027-01-02 JST · 25,313 files · 49,774 modes</title></circle>
+<circle cx="345.06" cy="172.14" r="2" fill="var(--green)"><title>#27 · 2027-01-02 JST · 25,378 files · 49,881 modes</title></circle>
+<circle cx="354.36" cy="171.41" r="2" fill="var(--green)"><title>#28 · 2027-01-02 JST · 25,649 files · 50,210 modes</title></circle>
+<circle cx="363.66" cy="171.21" r="2" fill="var(--green)"><title>#29 · 2027-01-02 JST · 25,723 files · 50,358 modes</title></circle>
+<circle cx="372.96" cy="170.97" r="2" fill="var(--green)"><title>#30 · 2027-01-02 JST · 25,815 files · 50,522 modes</title></circle>
+<circle cx="382.26" cy="170.73" r="2" fill="var(--green)"><title>#31 · 2027-01-02 JST · 25,904 files · 50,700 modes</title></circle>
+<circle cx="391.56" cy="170.09" r="2" fill="var(--green)"><title>#32 · 2027-01-02 JST · 26,142 files · 51,176 modes</title></circle>
+<circle cx="400.86" cy="168.87" r="2" fill="var(--green)"><title>#33 · 2027-01-02 JST · 26,600 files · 52,088 modes</title></circle>
+<circle cx="410.16" cy="168" r="2" fill="var(--green)"><title>#34 · 2027-01-02 JST · 26,925 files · 52,738 modes</title></circle>
+<circle cx="419.45" cy="166.7" r="2" fill="var(--green)"><title>#35 · 2027-01-02 JST · 27,409 files · 53,706 modes</title></circle>
+<circle cx="428.75" cy="165.67" r="2" fill="var(--green)"><title>#36 · 2027-01-02 JST · 27,796 files · 54,480 modes</title></circle>
+<circle cx="438.05" cy="165.07" r="2" fill="var(--green)"><title>#37 · 2027-01-02 JST · 28,021 files · 54,930 modes</title></circle>
+<circle cx="447.35" cy="164.38" r="2" fill="var(--green)"><title>#38 · 2027-01-02 JST · 28,280 files · 55,432 modes</title></circle>
+<circle cx="456.65" cy="163.97" r="2" fill="var(--green)"><title>#39 · 2027-01-02 JST · 28,432 files · 55,736 modes</title></circle>
+<circle cx="465.95" cy="163.49" r="2" fill="var(--green)"><title>#40 · 2027-01-02 JST · 28,611 files · 56,094 modes</title></circle>
+<circle cx="475.25" cy="163.17" r="2" fill="var(--green)"><title>#41 · 2027-01-02 JST · 28,732 files · 56,312 modes</title></circle>
+<circle cx="484.55" cy="162.58" r="2" fill="var(--green)"><title>#42 · 2027-01-02 JST · 28,951 files · 56,750 modes</title></circle>
+<circle cx="493.84" cy="162.34" r="2" fill="var(--green)"><title>#43 · 2027-01-02 JST · 29,042 files · 56,932 modes</title></circle>
+<circle cx="503.14" cy="162.12" r="2" fill="var(--green)"><title>#44 · 2027-01-02 JST · 29,122 files · 57,092 modes</title></circle>
+<circle cx="512.44" cy="161.9" r="2" fill="var(--green)"><title>#45 · 2027-01-02 JST · 29,204 files · 57,256 modes</title></circle>
+<circle cx="521.74" cy="161.38" r="2" fill="var(--green)"><title>#46 · 2027-01-02 JST · 29,399 files · 57,646 modes</title></circle>
+<circle cx="531.04" cy="160.45" r="2" fill="var(--green)"><title>#47 · 2027-01-02 JST · 29,749 files · 58,346 modes</title></circle>
+<circle cx="540.34" cy="159.5" r="2" fill="var(--green)"><title>#48 · 2027-01-02 JST · 30,104 files · 59,056 modes</title></circle>
+<circle cx="549.64" cy="158.32" r="2" fill="var(--green)"><title>#49 · 2027-01-02 JST · 30,546 files · 59,940 modes</title></circle>
+<circle cx="558.94" cy="157.68" r="2" fill="var(--green)"><title>#50 · 2027-01-02 JST · 30,785 files · 60,416 modes</title></circle>
+<circle cx="568.23" cy="157.33" r="2" fill="var(--green)"><title>#51 · 2027-01-02 JST · 30,914 files · 60,674 modes</title></circle>
+<circle cx="577.53" cy="156.91" r="2" fill="var(--green)"><title>#52 · 2027-01-02 JST · 31,072 files · 60,986 modes</title></circle>
+<circle cx="586.83" cy="156.42" r="2" fill="var(--green)"><title>#53 · 2027-01-02 JST · 31,254 files · 61,346 modes</title></circle>
+<circle cx="596.13" cy="156.07" r="2" fill="var(--green)"><title>#54 · 2027-01-02 JST · 31,385 files · 61,606 modes</title></circle>
+<circle cx="605.43" cy="155.83" r="2" fill="var(--green)"><title>#55 · 2027-01-02 JST · 31,474 files · 61,784 modes</title></circle>
+<circle cx="614.73" cy="155.45" r="2" fill="var(--green)"><title>#56 · 2027-01-02 JST · 31,617 files · 62,070 modes</title></circle>
+<circle cx="624.03" cy="153.94" r="2" fill="var(--green)"><title>#57 · 2027-01-02 JST · 32,182 files · 62,712 modes</title></circle>
+<circle cx="633.32" cy="153.12" r="2" fill="var(--green)"><title>#58 · 2027-01-02 JST · 32,489 files · 63,078 modes</title></circle>
+<circle cx="642.62" cy="152.42" r="2" fill="var(--green)"><title>#59 · 2027-01-02 JST · 32,752 files · 63,569 modes</title></circle>
+<circle cx="651.92" cy="152.04" r="2" fill="var(--green)"><title>#60 · 2027-01-02 JST · 32,894 files · 63,832 modes</title></circle>
+<circle cx="661.22" cy="151.7" r="2" fill="var(--green)"><title>#61 · 2027-01-02 JST · 33,020 files · 64,063 modes</title></circle>
+<circle cx="670.52" cy="150.97" r="2" fill="var(--green)"><title>#62 · 2027-01-02 JST · 33,293 files · 64,477 modes</title></circle>
+<circle cx="679.82" cy="150.73" r="2" fill="var(--green)"><title>#63 · 2027-01-02 JST · 33,384 files · 64,657 modes</title></circle>
+<circle cx="689.12" cy="150.54" r="2" fill="var(--green)"><title>#64 · 2027-01-02 JST · 33,454 files · 64,795 modes</title></circle>
+<circle cx="698.42" cy="150.31" r="2" fill="var(--green)"><title>#65 · 2027-01-02 JST · 33,541 files · 64,960 modes</title></circle>
+<circle cx="707.71" cy="149.8" r="2" fill="var(--green)"><title>#66 · 2027-01-02 JST · 33,731 files · 65,340 modes</title></circle>
+<circle cx="717.01" cy="149.51" r="2" fill="var(--green)"><title>#67 · 2027-01-02 JST · 33,840 files · 65,552 modes</title></circle>
+<circle cx="726.31" cy="149.19" r="2" fill="var(--green)"><title>#68 · 2027-01-02 JST · 33,959 files · 65,785 modes</title></circle>
+<circle cx="735.61" cy="148.92" r="2" fill="var(--green)"><title>#69 · 2027-01-02 JST · 34,061 files · 65,986 modes</title></circle>
+<circle cx="744.91" cy="148.54" r="2" fill="var(--green)"><title>#70 · 2027-01-02 JST · 34,202 files · 66,262 modes</title></circle>
+<circle cx="754.21" cy="148.34" r="2" fill="var(--green)"><title>#71 · 2027-01-02 JST · 34,276 files · 66,410 modes</title></circle>
+<circle cx="763.51" cy="148.15" r="2" fill="var(--green)"><title>#72 · 2027-01-02 JST · 34,348 files · 66,554 modes</title></circle>
+<circle cx="772.81" cy="147.95" r="2" fill="var(--green)"><title>#73 · 2027-01-02 JST · 34,422 files · 66,702 modes</title></circle>
+<circle cx="782.1" cy="147.7" r="2" fill="var(--green)"><title>#74 · 2027-01-02 JST · 34,514 files · 66,886 modes</title></circle>
+<circle cx="791.4" cy="147.58" r="2" fill="var(--green)"><title>#75 · 2027-01-02 JST · 34,559 files · 66,973 modes</title></circle>
+<circle cx="800.7" cy="147.41" r="2" fill="var(--green)"><title>#76 · 2027-01-02 JST · 34,624 files · 67,100 modes</title></circle>
+<circle cx="810" cy="147.2" r="4" fill="var(--green)"><title>#77 · 2027-01-02 JST · 34,704 files · 67,241 modes</title></circle>
 <text x="94" y="263" class="label">2026-12-27</text>
 <text x="810" y="263" text-anchor="end" class="label">2027-01-02</text>
 <text x="25" y="293" class="label">Files by milestone · equal spacing · JST · excludes parse rejections</text>
-<text x="810" y="293" text-anchor="end" class="label">993 registered profiles</text>
+<text x="810" y="293" text-anchor="end" class="label">1,006 registered profiles</text>
 </svg>
