@@ -78,6 +78,11 @@ import JFlowDispute
 #print axioms JsProof.JSCert.Registered.Numbers.bitwise
 #print axioms JsProof.JSCert.Registered.Numbers.binary
 #print axioms JsProof.JSCert.Registered.Numbers.sum
+#print axioms JsProof.JSCert.Registered.Numbers.product
+#print axioms JsProof.JSCert.Registered.Numbers.quotient
+#print axioms JsProof.JSCert.Registered.Numbers.truncate
+#print axioms JsProof.JSCert.Registered.Numbers.unsigned
+#print axioms JsProof.JSCert.Registered.Numbers.signed
 #print axioms JsProof.JSCert.Registered.Numbers.add
 #print axioms JsProof.JSCert.Registered.Numbers.subtract
 #print axioms JsProof.JSCert.Registered.Numbers.multiply
