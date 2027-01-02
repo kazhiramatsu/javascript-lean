@@ -15,6 +15,10 @@ theorem evaluated : TypedInPlaceSurface.verify .props proposal.2 = true := by ke
 theorem proved : ∀ strict, TypedInPlaceSurface.Pass .props strict (script strict raw) :=
   TypedInPlaceSurface.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedInPlaceSurfaceComposition.Pass .props strict (script strict raw) :=
+  fun mode => TypedInPlaceSurfaceComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

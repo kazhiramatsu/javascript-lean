@@ -1574,6 +1574,25 @@ test("using loops, nested exits, regexp escapes and typed copies retain their so
   assert.equal(totals.variants, 2 * profiles.length);
 });
 
+test("composed catch and switch bindings, regular expressions and in-place typed arrays", () => {
+  const profiles = [
+    "tryBindings", "tryScope", "tryScopeEval", "parameterScope", "regExpStatement",
+    "regExpTemplate", "trySwitch", "switchMatch", "switchScope", "switchScopeEval", "typedSort",
+    "typedSortExplicit", "typedSortValues", "typedReverse", "typedReverseViews",
+    "typedReverseLength", "typedSortLength", "typedReverseProps", "typedSortPrimitive",
+    "typedSortGate",
+  ];
+  const rows = profiles.map(profile => ({ ...source, profile, path: profile + ".js" }));
+  for (const row of rows) {
+    for (const lane of ["proofs", "differences"])
+      assert.deepEqual(theoremNames(row, 31, lane, row.profile), Object.keys(row.audit));
+    assert.throws(() => extraTheorems(row.profile, true));
+  }
+  const totals = compositionCoverage(rows, []);
+  assert.equal(totals.files, profiles.length);
+  assert.equal(totals.variants, 2 * profiles.length);
+});
+
 test("all destructuring helpers require the additional machine proof", () => {
   const profiles = ["binding", "bindingCompare", "bindingProperties",
     "write", "writeCompare", "writeProperties", "writeCompareProperties",

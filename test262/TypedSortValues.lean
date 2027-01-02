@@ -23,6 +23,10 @@ theorem evaluated : TypedSort.verify .values proposal.2 = true :=
 theorem proved : ∀ strict, TypedSort.Pass .values strict (script strict raw) :=
   TypedSort.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedSortComposition.Pass .values strict (script strict raw) :=
+  fun mode => TypedSortComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

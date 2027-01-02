@@ -15,6 +15,10 @@ theorem evaluated : TypedInPlaceLength.verify .sort proposal.2 = true := by kern
 theorem proved : ∀ strict, TypedInPlaceLength.Pass .sort strict (script strict raw) :=
   TypedInPlaceLength.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedInPlaceLengthComposition.Pass .sort strict (script strict raw) :=
+  fun mode => TypedInPlaceLengthComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

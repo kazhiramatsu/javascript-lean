@@ -101,6 +101,13 @@ import FlowTryFinallyFile
 import FlowTryForInFile
 import FlowTryCatchFile
 import FlowTryReceiverFile
+import FlowTryBindingsFile
+import FlowTryScopeFile
+import FlowTryScopeEvalFile
+import FlowTrySwitchFile
+import FlowSwitchMatchFile
+import FlowSwitchScopeFile
+import FlowSwitchScopeEvalFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

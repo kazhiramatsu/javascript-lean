@@ -14,6 +14,10 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, ParameterScope.Pass strict (script strict raw) :=
   ParameterScope.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ParameterScopeComposition.Pass strict (script strict raw) :=
+  fun mode => ParameterScopeComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

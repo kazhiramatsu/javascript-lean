@@ -12,6 +12,7 @@ import Test262RegExpAccessor
 import Test262RegExpRelation
 import Test262RegExpColumns
 import FlowClassRegExpHierarchyFile
+import FlowClassRegExpTemplateFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -15,6 +15,10 @@ theorem evaluated : TypedSort.verify .explicit proposal.2 = true := by kernel_rf
 theorem proved : ∀ strict, TypedSort.Pass .explicit strict (script strict raw) :=
   TypedSort.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedSortComposition.Pass .explicit strict (script strict raw) :=
+  fun mode => TypedSortComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

@@ -15,6 +15,10 @@ theorem evaluated : TypedReverse.verify .identity proposal.2 = true := by kernel
 theorem proved : ∀ strict, TypedReverse.Pass .identity strict (script strict raw) :=
   TypedReverse.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedReverseComposition.Pass .identity strict (script strict raw) :=
+  fun mode => TypedReverseComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

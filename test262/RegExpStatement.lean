@@ -29,6 +29,10 @@ theorem evaluated : RegExpStatement.check program = true := by kernel_rfl
 theorem proved : ∀ strict, RegExpStatement.Pass strict (script strict raw) :=
   fun strict => RegExpStatement.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, RegExpStatement.StatementFlow.Pass strict (script strict raw) :=
+  fun mode => RegExpStatement.StatementFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

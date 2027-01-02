@@ -15,6 +15,10 @@ theorem evaluated : TypedReverse.verify .views proposal.2 = true := by kernel_rf
 theorem proved : ∀ strict, TypedReverse.Pass .views strict (script strict raw) :=
   TypedReverse.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedReverseComposition.Pass .views strict (script strict raw) :=
+  fun mode => TypedReverseComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
