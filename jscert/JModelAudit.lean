@@ -66,6 +66,7 @@ import JModelLocalEvaluation
 import JModelPatternsAndEval
 import JModelBoundEval
 import JModelLexicalCases
+import JModelDynamicEnvironments
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -667,3 +668,12 @@ import JModelLexicalCases
 #print axioms JsProof.JSCert.Registered.Files.typed_own_keys
 #print axioms JsProof.JSCert.Registered.Files.typed_own_resize
 #print axioms JsProof.JSCert.Registered.Files.typed_has
+#print axioms JsProof.JSCert.Registered.Files.with_scope
+#print axioms JsProof.JSCert.Registered.Files.with_scope_tail
+#print axioms JsProof.JSCert.Registered.Files.lexical_dynamic
+#print axioms JsProof.JSCert.Registered.Files.typed_own_infinity
+#print axioms JsProof.JSCert.Registered.Files.reg_exp_split_dynamic
+#print axioms JsProof.JSCert.Registered.Files.lexical_capture
+#print axioms JsProof.JSCert.Registered.Files.lexical_for
+#print axioms JsProof.JSCert.Registered.Files.array_has
+#print axioms JsProof.JSCert.Registered.Files.typed_own_detach

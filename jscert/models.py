@@ -79,7 +79,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelLocalEvaluation",
          "JModelPatternsAndEval",
          "JModelBoundEval",
-         "JModelLexicalCases")
+         "JModelLexicalCases",
+         "JModelDynamicEnvironments")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2233,6 +2234,42 @@ def mapped(r):
         return "lexical-typed-entries", NAMESPACE + "Files.typed_has", (
             "typed property presence"), (
             "the proxy response and the invariant check on the resulting heap")
+    if r.judgment == "WithScope.Pass":
+        return "with-lexical-steps", NAMESPACE + "Files.with_scope", (
+            "with statement execution"), (
+            "the sloppy entry, lexical store, continuation stack and final events")
+    if r.judgment == "WithScopeTail.Pass":
+        return "with-lexical-steps", NAMESPACE + "Files.with_scope_tail", (
+            "with enumeration after a deletion"), (
+            "the suspended continuation and observations for every surviving order")
+    if r.judgment == "LexicalCapture.Pass":
+        return "with-lexical-steps", NAMESPACE + "Files.lexical_capture", (
+            "lexical capture"), (
+            "the retained binding when the stored function is called")
+    if r.judgment == "LexicalFor.Pass":
+        return "with-lexical-steps", NAMESPACE + "Files.lexical_for", (
+            "lexical loop closures"), (
+            "the saved cells after all iterations including the final test")
+    if r.judgment == "LexicalDynamic.Pass":
+        return "with-lexical-steps", NAMESPACE + "Files.lexical_dynamic", (
+            "lexical code generation"), (
+            "the selected mode and distinction between creating and executing the body")
+    if r.judgment == "RegExpSplitDynamic.Pass":
+        return "with-lexical-steps", NAMESPACE + "Files.reg_exp_split_dynamic", (
+            "dynamic split hooks"), (
+            "the pinned split witness with its species and match effects")
+    if r.judgment == "ArrayHas.Pass":
+        return "with-lexical-steps", NAMESPACE + "Files.array_has", (
+            "array element presence"), (
+            "the saved length and has calls after argument conversion")
+    if r.judgment == "TypedOwnDetach.Pass":
+        return "with-lexical-steps", NAMESPACE + "Files.typed_own_detach", (
+            "typed own keys after detachment"), (
+            "the active storage and outstanding names at each iteration")
+    if r.judgment == "TypedOwnInfinity.Pass":
+        return "with-lexical-steps", NAMESPACE + "Files.typed_own_infinity", (
+            "typed own infinity property"), (
+            "the sloppy script restriction and visibility of the outer binding")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -2368,6 +2405,7 @@ def ledgers(rows, definitions):
                        "patterns-and-eval": "Nested eval modes, pattern and cursor observations, typed joins, aliasing and species-dependent copies.",
                        "eval-pattern-locale": "the selected eval environment, string processing or locale method profile",
                        "lexical-typed-entries": "the selected lexical binding, split or typed property execution",
+                       "with-lexical-steps": "the projected ordinary environments, schedules or per-index property effects",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2492,7 +2530,8 @@ def verify_tables(ledger, judgments, names):
             and counts["patterns-and-eval"] == 25
             and counts["eval-pattern-locale"] == 22
             and counts["lexical-typed-entries"] == 13
-            and counts[""] == 1506, "program adapters")
+            and counts["with-lexical-steps"] == 12
+            and counts[""] == 1494, "program adapters")
     return counts
 
 
