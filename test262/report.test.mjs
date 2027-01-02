@@ -156,6 +156,37 @@ test("the kernel-only gate keeps the composed iterator-close proof outside the m
     assert.throws(() => check({ ...row, audit }), /unexpected kernel-only audit/);
 });
 
+test("paired disagreements require both registered goals on distinct source identities", () => {
+  const script = readFileSync(coverage, "utf8");
+  const prelude = script.slice(script.indexOf("def stopsBeforeEntry:"), script.indexOf("def checkedEarlyErrors:"));
+  const composition = compositionCoverage([], []);
+  assert.deepEqual(composition.profiles.typedSpeciesRegionArgs, { files: 0, variants: 0 });
+  for (const [profile, modes] of [
+    ["typedSpeciesRegionArgs", ["sloppy", "strict"]], ["templateTailStrict", ["strict"]],
+  ]) {
+    const rule = `pairedDifferences($registry; "${profile}"; ${JSON.stringify(modes)})`;
+    assert.ok(script.includes("and " + rule));
+    const composed = Object.hasOwn(composition.profiles, profile);
+    const row = id => ({
+      profile, path: "test/" + id + ".js", modes,
+      audit: { ["Case" + id + ".proved"]: [], ...(composed ? { ["Case" + id + ".composed"]: ["propext"] } : {}) },
+    });
+    const a = row(12), b = row(13);
+    const samples = [
+      [a, b], [a], [a, b, row(14)], [a, { ...b, path: a.path }], [a, { ...b, audit: a.audit }],
+      [a, { ...b, modes: ["sloppy"] }],
+      [a, { ...b, audit: { ...b.audit, "Case13.proved": ["sorryAx"] } }],
+      [a, { ...b, audit: { "Case13.proved": [], "Case14.composed": [] } }],
+      [a, { ...b, audit: composed ? { "Case13.proved": [] } : { ...b.audit, "Case13.composed": [] } }],
+    ];
+    const filter = prelude + ".profiles as $registry | .samples | map({differences:{proofs:.}} | " + rule + ")";
+    const accepted = JSON.parse(execFileSync("jq", ["-c", filter], {
+      input: JSON.stringify({ profiles: composition.profiles, samples }),
+    }));
+    assert.deepEqual(accepted, samples.map((_, i) => i === 0));
+  }
+});
+
 test("the CI gate checks universal and per-mode disagreement receipts", () => {
   const script = readFileSync(coverage, "utf8");
   const gate = script.match(/^  and (\(\.summary\.composition\.profiles as \$flow \| all\(\.differences\.proofs\[\];\n[\s\S]*?)(?=\n  and )/m);

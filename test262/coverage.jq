@@ -22,6 +22,14 @@ def sourceEvidence($flow):
    else $keys == [($id + ".proved")] end) and
   all(.audit[]; . == [] or . == ["propext"]);
 
+# Some discrepancy profiles have exactly two files. Their path and
+# source identity must remain distinct as new proof goals are added.
+def pairedDifferences($flow; $family; $modes):
+  [.differences.proofs[] | select(.profile == $family)] as $rows |
+  ($rows | length) == 2 and ([$rows[].path] | unique | length) == 2 and
+  ([$rows[].audit | keys[0] | split(".")[0]] | unique | length) == 2 and
+  all($rows[]; .modes == $modes and sourceEvidence($flow));
+
 # Unobserved programs have the same proof obligations. The per-profile
 # clauses below pin the mode, path, count and dependency restrictions.
 def kernelEvidence($flow):
@@ -4289,6 +4297,7 @@ def modesAndDiagnostics:
   else .timing.usage == null end);
 
 def comparisonsAndAudits:
+  .summary.composition.profiles as $registry |
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
   and .assignmentChecks == 15702 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
@@ -4310,15 +4319,12 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "atomicCapturedDetach")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "atomicRevalidate")] | length) == 9
   and ([.differences.proofs[] | select(.profile == "typedWithResize")] | length) == 3
-  and ([.differences.proofs[] | select(.profile == "typedSpeciesRegionArgs")] as $region
-    | ($region | length) == 2 and all($region[]; .modes == ["sloppy","strict"] and (.audit | keys | length) == 1
-        and (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))))
+  and ($registry | has("typedSpeciesRegionArgs"))
+  and pairedDifferences($registry; "typedSpeciesRegionArgs"; ["sloppy","strict"])
   and ([.differences.proofs[] | select(.profile == "tailPositionStrict")] | length) == 26
   and ([.differences.proofs[] | select(.profile == "callTailStrict")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "callTailSloppy")] | length) == 4
-  and ([.differences.proofs[] | select(.profile == "templateTailStrict")] as $tail
-    | ($tail | length) == 2 and all($tail[]; .modes == ["strict"] and (.audit | keys | length) == 1
-        and (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))))
+  and pairedDifferences($registry; "templateTailStrict"; ["strict"])
   and ([.differences.proofs[] | select(.profile == "methodConstructors") | .path] ==
     ["test/built-ins/Math/sumPrecise/not-a-constructor.js"])
   and ([.differences.proofs[] | select(.profile == "editionMetadata")] | length) == 3
@@ -4342,15 +4348,15 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "intlCaseList") | .path] | sort) ==
     ["test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js","test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js"]
   and ([.differences.proofs[] | select(.profile == "smTypedFixed") |
-    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
+    select(.modes == ["sloppy","strict"] and sourceEvidence($registry)) | [.path,.sha256]] | sort) ==
     [["test/staging/sm/TypedArray/test-integrity-level.js","c12cf18fed97b6c830dbcd2faac4601549d82d9c067f8be0f4b178be4867177a"]]
   and ([.differences.proofs[] | select(.profile == "smTypedFixedDetach") |
-    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
+    select(.modes == ["sloppy","strict"] and sourceEvidence($registry)) | [.path,.sha256]] | sort) ==
     [["test/staging/sm/TypedArray/test-integrity-level-detached.js","8b2ed79e5a9465c88c970f79a79bc6f3c553995f2100eea8bceb7d1171f1c0af"]]
   and ([.differences.proofs[] | select(.profile == "smTypedSeal") |
-    select(.modes == ["strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
+    select(.modes == ["strict"] and sourceEvidence($registry)) | [.path,.sha256]] | sort) ==
     [["test/staging/sm/TypedArray/seal-and-freeze.js","fc1c857e81d7704a428ce5852b18c5f573d982448f7d3a8e7ce2b794e19becfb"]]
-  and ([.differences.proofs[] | select(.profile == "intlNamedZoneDifference" and .modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]]) ==
+  and ([.differences.proofs[] | select(.profile == "intlNamedZoneDifference" and .modes == ["sloppy","strict"] and sourceEvidence($registry)) | [.path,.sha256]]) ==
     [["test/intl402/DateTimeFormat/timezone-legacy-non-iana.js","f60559ed86015c8cdb16875d41a43789cb29bf3c263b8af4f9835972a3b882fe"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationSplit" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js","f7118abbb3a8718adbf473ef2ce373d04da10542dabdb81668e70e2663657656"]]
