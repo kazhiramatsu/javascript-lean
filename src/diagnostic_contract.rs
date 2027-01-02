@@ -391,7 +391,8 @@ fn locate(file: &File, code: &str, message: &str, at: Option<usize>) -> Option<S
         | "undefined-post" => {
             let name = function(file, message)?;
             if code == "open-precondition"
-                && word(root.get("schema")?).as_deref() == Some("js-lean.map-contract/1")
+                && root.get("schema").and_then(|s| word(s)).as_deref()
+                    == Some("js-lean.map-contract/1")
             {
                 (word(root.get("function")?)? == name).then_some(root.get("pre")?.get())?
             } else {
@@ -444,7 +445,9 @@ mod tests {
     }
 
     fn target(file: &File, code: &str, msg: &str, at: Option<usize>) -> Span {
-        contract_problem(file, code, msg, at).unwrap().unwrap()
+        contract_problem(file, code, msg, at)
+            .flatten()
+            .unwrap_or_else(|| panic!("no range for {code} {msg:?} at {at:?}"))
     }
 
     fn highlighted<'a>(file: &'a File, code: &str, msg: &str) -> &'a str {
@@ -552,6 +555,8 @@ mod tests {
              {"name":"f","args":{"z":"bigint"},"pre":false,"post":{"return":"$z"}}]}"#.into();
         let args = target(&f, "argument-mismatch", "x", at);
         assert_eq!(&f.2[args.offset..args.end_offset], r#"{"z":"bigint"}"#);
+        assert_eq!(highlighted(&f, "open-precondition", "math.js::f"), "false");
+        f.2.insert_str(1, r#""schema":"js-lean.contract/1","#);
         assert_eq!(highlighted(&f, "open-precondition", "math.js::f"), "false");
         assert!(matches!(
             contract_problem(&f, "open-precondition", "other.js::f", at),
