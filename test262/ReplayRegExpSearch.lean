@@ -48,6 +48,10 @@ import FlowClassRegExpBirthFile
 import FlowClassRegExpStatementFile
 import FlowClassRegExpCellFile
 import FlowClassRegExpSetFiles
+import FlowClassRegExpChangeFile
+import FlowClassRegExpAliasFile
+import FlowClassRegExpDenialFile
+import FlowClassRegExpPoisonFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

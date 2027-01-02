@@ -14,6 +14,10 @@ theorem evaluated : ErrorIdentity.approved .ctor proposal.2 = true := by kernel_
 theorem proved : ∀ strict, ErrorIdentity.Pass .ctor strict (script strict raw) :=
   ErrorIdentity.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ErrorBrandComposition.Pass .ctor strict (script strict raw) :=
+  fun mode => ErrorBrandComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

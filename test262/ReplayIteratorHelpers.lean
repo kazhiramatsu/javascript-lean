@@ -36,6 +36,8 @@ import Test262IteratorGuard
 import FlowArrayFromCopyFile
 import FlowArrayFromMapFile
 import FlowArrayFromBuildFile
+import FlowArrayFromCellsFile
+import FlowArrayFromMutateFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

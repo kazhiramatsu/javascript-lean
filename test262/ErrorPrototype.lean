@@ -14,6 +14,10 @@ theorem evaluated : ErrorPrototype.approved false proposal.2 = true := by kernel
 theorem proved : ∀ strict, ErrorPrototype.Pass false strict (script strict raw) :=
   ErrorPrototype.verified bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ErrorPrototypeComposition.Pass false strict (script strict raw) :=
+  fun mode => ErrorPrototypeComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

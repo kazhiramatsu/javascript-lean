@@ -13,6 +13,10 @@ theorem accepted : ErrorIntegrity.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, ErrorIntegrity.Pass strict (script strict raw) :=
   ErrorIntegrity.pass bind comment lex parse accepted
 
+theorem composed : ∀ strict, ErrorIntegrityComposition.Pass strict (script strict raw) :=
+  fun mode => ErrorIntegrityComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
