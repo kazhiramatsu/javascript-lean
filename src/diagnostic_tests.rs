@@ -83,3 +83,46 @@ fn package_ambiguous_site_falls_back_to_a_declaration() {
     assert_eq!(d["primary"]["offset"], 9);
     assert!(d["related"].is_null());
 }
+
+#[test]
+fn package_flow_output_respects_the_scope_and_source_names() -> Result<()> {
+    let mut args = [
+        "flow",
+        "refute",
+        "--with",
+        "src/lib.mjs",
+        "src/main.mjs",
+        "--trusted-proof",
+        "Wrong.lean",
+        "--human",
+    ]
+    .map(String::from)
+    .to_vec();
+    let options = Options::parse(&mut args)?;
+    let mark = span::token("lib.mjs", "export function run(x) {}", 16);
+    let mut report = Report {
+        code: 1,
+        json: json!({
+            "counterexample":{"entry":4,"reason":"divergence"},
+            "diagnostics":[{"kind":"counterexample", "code":"flow-divergence", "entry":4,
+                "primary":mark, "function":"run"}]
+        }),
+    };
+    options.enrich(&mut report);
+    let rendered = options.human_report(&report);
+    assert!(rendered.contains("An allowed call to run does not terminate"));
+    assert!(rendered.contains("src/lib.mjs:1:17"));
+    assert!(rendered.contains("~~~  Execution starts here"));
+    assert!(!rendered.contains("Wrong.lean"));
+    assert!(!rendered.contains("timeout"));
+    let partial = Report {
+        code: 0,
+        json: json!({"status":"partial-correctness"}),
+    };
+    assert!(
+        options
+            .human_report(&partial)
+            .contains("Termination remains open")
+    );
+    Ok(())
+}

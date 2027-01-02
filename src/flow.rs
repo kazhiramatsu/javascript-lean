@@ -517,6 +517,7 @@ const GRAPH_PARTIAL_GOAL: &str = "CheckedFlow.graph_partial";
 const PARTIAL_GOALS: &[&str] = &["FlowInput.binding", PARTIAL_GOAL];
 const GRAPH_PARTIAL_GOALS: &[&str] = &["FlowInput.binding", GRAPH_PARTIAL_GOAL];
 const ISSUE: &str = include_str!("../lean/FlowIssue.lean");
+const ISSUE_SITE: &str = include_str!("../lean/FlowIssueSite.lean");
 const REFUTE: &str = include_str!("../lean/FlowRefute.lean");
 const GRAPH_REFUTE: &str = include_str!("../lean/FlowGraphRefute.lean");
 const REFUTE_GOAL: &str = "CheckedFlow.module_refutation";
@@ -942,7 +943,7 @@ fn check_refutation(
     cwd: &Path,
     proof: &str,
     graph: bool,
-) -> Result<(Audit, serde_json::Value)> {
+) -> Result<(Audit, u32, String)> {
     compile(build, cwd, "UserProof", proof)?;
     fs::write(cwd.join("FlowIssue.lean"), ISSUE)?;
     let proposed = build.lean(cwd, "FlowIssue", &["./FlowIssue.lean"])?;
@@ -956,7 +957,32 @@ fn check_refutation(
         .replace("ENTRY_SLOT", &entry.to_string())
         .replace("ISSUE_KIND", reason);
     let audit = final_proof(build, cwd, &checked, &["FlowInput.binding", goal])?;
-    Ok((audit, json!({"entry":entry,"reason":reason})))
+    Ok((audit, entry, reason.to_owned()))
+}
+
+// Only the checked entry and one of the three literal issue tags enter
+// the display driver. Build from the original snapshots in another job.
+// UserProof is never imported by the locator.
+fn refutation_site(build: &Build, req: &Request, entry: u32, reason: &str) -> Result<String> {
+    let reader = if req.dependencies.is_empty() {
+        "single FlowInput.source"
+    } else {
+        "graph FlowInput.files"
+    };
+    let tag = match reason {
+        "precondition" => ".precondition",
+        "postcondition" => ".postcondition",
+        "divergence" => ".divergence",
+        _ => return Err(Error::new("audit", "unknown Flow issue")),
+    };
+    let job = build.job(&req.input)?;
+    let cwd = job.path();
+    bind_sources(build, cwd, &req.dependencies)?;
+    let driver = format!(
+        "import FlowInput\n{ISSUE_SITE}\nopen JsProof.Flow.IssueSite\n#eval IO.println (render ({reader} {entry} {tag}))\n"
+    );
+    fs::write(cwd.join("FlowDiagnostic.lean"), driver)?;
+    build.lean(cwd, "FlowDiagnostic", &["./FlowDiagnostic.lean"])
 }
 
 fn sources(req: &Request) -> Vec<serde_json::Value> {
@@ -988,9 +1014,9 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
             .trusted_proof
             .as_deref()
             .ok_or_else(|| Error::new("usage", HELP))?;
-        let (audit, witness) = check_refutation(build, cwd, proof, graph)
+        let (audit, entry, reason) = check_refutation(build, cwd, proof, graph)
             .map_err(|e| Error::new(&e.code, format!("{}: {}", path.display(), e.message)))?;
-        counterexample = Some(witness);
+        counterexample = Some((entry, reason));
         (
             "refuted",
             proof,
@@ -1033,8 +1059,18 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
         data["terminationProved"] = json!(req.purpose == Purpose::Total);
         data["prefixSafetyProved"] = json!(true);
     }
-    if let Some(witness) = counterexample {
-        data["counterexample"] = witness;
+    if let Some((entry, reason)) = counterexample {
+        data["counterexample"] = json!({"entry":entry, "reason":reason});
+        // Failure to recover an unambiguous source position cannot
+        // invalidate a counterexample already checked by the kernel.
+        let receipt = refutation_site(build, req, entry, &reason).ok();
+        data["diagnostics"] = json!([crate::diagnostics::flow(
+            input,
+            &req.dependencies,
+            entry,
+            &reason,
+            receipt.as_deref()
+        )]);
     }
     Ok(data)
 }

@@ -62,6 +62,10 @@ impl Options {
         let replay = args.get(i - 1).is_some_and(|s| s == "replay");
         let mut sources = !replay;
         while let Some(value) = args.get(i) {
+            if kind == "flow" && value == "--integers" {
+                i += 1;
+                continue;
+            }
             if value == "--source" {
                 sources = true;
             } else if value.starts_with("--") {
@@ -70,6 +74,7 @@ impl Options {
                     match value.as_str() {
                         "--spec" => spec = Some(path),
                         "--emitted" => self.emitted = Some(path.into()),
+                        "--with" if kind == "flow" => values.push(path),
                         _ => {}
                     }
                 }
@@ -77,6 +82,15 @@ impl Options {
                 values.push(value);
             }
             i += 1;
+        }
+        if kind == "flow" {
+            for src in values {
+                if let Some(name) = Path::new(src).file_name().and_then(|p| p.to_str()) {
+                    self.labels
+                        .push((name.to_owned(), src.clone(), String::new()));
+                }
+            }
+            return;
         }
         if kind == "package" {
             self.root = values.first().map(|s| PathBuf::from(*s));
@@ -374,6 +388,7 @@ impl Options {
                 )
             }
             "postcondition" => self.post(d),
+            "flow-precondition" | "flow-postcondition" | "flow-divergence" => flow_issue(d),
             _ => self.problem(d),
         };
         d["message"] = json!(message);
@@ -475,10 +490,14 @@ impl Options {
             }
         }
         if lines.is_empty() {
-            let message = if report.code == 0 {
-                "Verification succeeded"
-            } else {
+            let message = if report.code != 0 {
                 "Verification is incomplete"
+            } else if report.json["status"] == "partial-correctness" {
+                "Partial correctness proved. Termination remains open."
+            } else if report.json["command"] == "init" {
+                "Created the proof template. Verification is still required."
+            } else {
+                "Verification succeeded"
             };
             lines.push(message.into());
             if let Some(n) = report.json["coverage"]["functions"].as_u64() {
@@ -507,6 +526,39 @@ impl Options {
 fn text<'a>(v: &'a Value, key: &str) -> &'a str {
     v[key].as_str().unwrap_or("")
 }
+fn flow_issue(issue: &Value) -> (String, String, Vec<String>, String) {
+    let slot = issue["entry"].as_u64().unwrap_or_default();
+    let entry = issue["function"]
+        .as_str()
+        .map(str::to_owned)
+        .unwrap_or_else(|| format!("exported entry #{slot}"));
+    let (message, help) = match text(issue, "code") {
+        "flow-precondition" => (
+            format!("A call or construction inside {entry} violates a precondition"),
+            "Trace this entry's calls and check the arguments and receiver required by each target.",
+        ),
+        "flow-postcondition" => (
+            format!("The result or final state of {entry} violates its postcondition"),
+            "Compare the return value, exception and final heap with the contract for this entry.",
+        ),
+        _ => (
+            format!("An allowed call to {entry} does not terminate"),
+            "Check how loops and recursive calls make progress on every allowed input.",
+        ),
+    };
+    let label = if issue["returnExpression"] == true {
+        "Return expression of the checked entry"
+    } else {
+        "Execution starts here"
+    };
+    (
+        message,
+        label.into(),
+        vec![format!("entry  #{slot} in declaration order")],
+        help.into(),
+    )
+}
+
 fn internal(code: &str) -> bool {
     matches!(
         code,

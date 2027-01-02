@@ -387,6 +387,28 @@ each must have at least one admissible input. There are three reasons.
   --trusted-proof examples/flow/Loop.lean
 ```
 
+Use `--human` to read a counterexample in the terminal. For example,
+the last command above reports an infinite execution.
+
+```text
+error[flow-divergence]  An allowed call to loop does not terminate
+  --> examples/flow/loop.mjs:1:17
+   |
+ 1 | export function loop() {
+   |                 ~~~~  Execution starts here
+   = entry  #1 in declaration order
+   = help  Check how loops and recursive calls make progress on every allowed input.
+```
+
+The entry can call several helpers or change the heap before a violation.
+An underline on its name identifies the start of the execution. For
+a postcondition with a single explicit return statement the diagnostic
+can highlight the returned expression. The counterexample may also
+concern the heap. If the [reader](../../lean/FlowIssueSite.lean) cannot
+associate a precise range with the original bytes, the report retains
+the checked entry number and reason. In JSON, the original
+`counterexample` and the display-only `diagnostics` are separate.
+
 The [inspection procedure](../../lean/FlowInspect.lean) distinguishes a
 returned completion, an unresolved request at the depth limit, and the
 first fault. An unsupported instruction carries its exact location in the

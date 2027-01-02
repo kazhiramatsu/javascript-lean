@@ -2,6 +2,8 @@
 //! upgrade an unknown result or alter a certificate or an exit status.
 #[path = "diagnostic_contract.rs"]
 mod contract;
+#[path = "diagnostic_flow.rs"]
+mod flow_issue;
 #[path = "diagnostic_render.rs"]
 mod render;
 #[path = "diagnostic_return.rs"]
@@ -15,6 +17,7 @@ mod span;
 mod tests;
 
 use crate::{Error, Snapshot};
+pub(crate) use flow_issue::flow;
 pub(crate) use render::Options;
 use serde_json::{Value, json};
 pub(crate) use span::Span;

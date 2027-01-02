@@ -367,6 +367,17 @@ fn check_argument_contracts(build: &Build) -> Result<()> {
             evidence.json["counterexample"],
             json!({"entry":1, "reason":reason})
         );
+        let mark = &evidence.json["diagnostics"][0]["primary"];
+        let text = &req.input.source[mark["offset"].as_u64().unwrap() as usize
+            ..mark["endOffset"].as_u64().unwrap() as usize];
+        assert_eq!(
+            text,
+            if reason == "postcondition" {
+                "divide(x &&= 1n)"
+            } else {
+                "normalized"
+            }
+        );
         // A successful base-model inference does not authorize a
         // counterexample once the actual argument has been corrected.
         req.input.source = req.input.source.replace("x &&= 1n", "x ||= 1n");
@@ -602,6 +613,19 @@ fn check_partial(build: &Build) -> Result<()> {
 }
 
 fn check_refutations(build: &Build) -> Result<()> {
+    // Audit the independent display reader without making it a premise
+    // of any refutation. Its compilation also checks the module imports.
+    let audit = include_str!("../lean/FlowIssueSiteAudit.lean");
+    let dir = tempdir()?;
+    fs::write(dir.path().join("lean-toolchain"), lean::TOOLCHAIN)?;
+    compile(build, dir.path(), "FlowIssueSite", ISSUE_SITE)?;
+    fs::write(dir.path().join("FlowIssueSiteAudit.lean"), audit)?;
+    let output = build.lean(
+        dir.path(),
+        "FlowIssueSiteAudit",
+        &["./FlowIssueSiteAudit.lean"],
+    )?;
+    lean::audit(&output, &gates(audit)?)?;
     let source = [
         "examples/flow/unguarded.mjs",
         "--trusted-proof",
@@ -635,9 +659,29 @@ fn check_refutations(build: &Build) -> Result<()> {
         ),
     ] {
         let req = request("refute", args(input))?;
-        let evidence = single_report(build, Instant::now(), "refute", &req)?;
+        let mut evidence = single_report(build, Instant::now(), "refute", &req)?;
         assert_eq!(evidence.code, 1);
+        let mut cli = args(&["flow", "refute"]);
+        cli.extend(args(input));
+        let options = crate::diagnostics::Options::parse(&mut cli)?;
+        options.enrich(&mut evidence);
         let row = evidence.json;
+        let note = &row["diagnostics"][0];
+        let name = match reason {
+            "precondition" => "unguarded",
+            "postcondition" => "safe",
+            _ => "loop",
+        };
+        assert_eq!(note["kind"], "counterexample");
+        assert_eq!(note["code"], format!("flow-{reason}"));
+        assert_eq!(note["function"], name);
+        assert!(note["message"].as_str().unwrap().contains(name));
+        assert_eq!(note["label"], "Execution starts here");
+        assert_eq!(note["primary"]["file"], input[0]);
+        let start =
+            req.input.source.find(&format!("function {name}(")).unwrap() + "function ".len();
+        assert_eq!(note["primary"]["offset"], start);
+        assert_eq!(note["primary"]["endOffset"], start + name.len());
         assert_eq!(row["command"], "refute");
         assert_eq!(row["status"], "refuted");
         assert_eq!(row["ok"], false);
