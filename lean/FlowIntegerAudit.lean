@@ -80,6 +80,7 @@ import JFlowDispute
 #print axioms JsProof.JSCert.Registered.Numbers.sum
 #print axioms JsProof.JSCert.Registered.Numbers.product
 #print axioms JsProof.JSCert.Registered.Numbers.quotient
+#print axioms JsProof.JSCert.Registered.Numbers.rawRemainder
 #print axioms JsProof.JSCert.Registered.Numbers.truncate
 #print axioms JsProof.JSCert.Registered.Numbers.unsigned
 #print axioms JsProof.JSCert.Registered.Numbers.signed

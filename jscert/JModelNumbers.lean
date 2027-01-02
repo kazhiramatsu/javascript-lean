@@ -43,6 +43,10 @@ theorem product (x y : Number) :
 theorem quotient (x y : Number) :
     BinaryArithmetic.quotient x y = ArithmeticNumber.quotient x y := rfl
 
+/-- Eager iterator callbacks use the remainder helper directly. -/
+theorem rawRemainder (x y : Number) :
+    BinaryArithmetic.remainder x y = ArithmeticNumber.remainder x y := rfl
+
 theorem truncate (x : Number) :
     BinaryArithmetic.truncate x = ArithmeticNumber.truncate x := rfl
 

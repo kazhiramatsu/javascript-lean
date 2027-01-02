@@ -1002,7 +1002,58 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelImmutableSurfaceFile",
          "JModelImmutableTransfer",
          "JModelImmutableProtectStep",
-         "JModelImmutableProtectFile")
+         "JModelImmutableProtectFile",
+         "JModelBoxMethod",
+         "JModelNumberConversion",
+         "JModelNumberInvoke",
+         "JModelNumberResolve",
+         "JModelNumberRequest",
+         "JModelNumberStatement",
+         "JModelNumberSeries",
+         "JModelNumberFile",
+         "JModelAssignPrefix",
+         "JModelAssignLocate",
+         "JModelAssignStrict",
+         "JModelAssignWrite",
+         "JModelAssignDelivery",
+         "JModelAssignSeries",
+         "JModelAssignCallback",
+         "JModelAssignOrdinary",
+         "JModelAssignEntry",
+         "JModelAssignInput",
+         "JModelAssignPrepare",
+         "JModelAssignInvoke",
+         "JModelAssignCommand",
+         "JModelAssignFile",
+         "JModelImmutableDataViewGate",
+         "JModelImmutableDataViewRead",
+         "JModelImmutableDataViewWrite",
+         "JModelImmutableDataViewFile",
+         "JModelImmutableCopyPaint",
+         "JModelImmutableCopyBytes",
+         "JModelImmutableCopyCell",
+         "JModelImmutableCopyFile",
+         "JModelImmutableWindowGate",
+         "JModelImmutableWindowHooks",
+         "JModelImmutableWindowCall",
+         "JModelImmutableWindowSteps",
+         "JModelImmutableWindowFile",
+         "JModelIteratorApplySelect",
+         "JModelIteratorApplyDispatch",
+         "JModelIteratorApplyDemand",
+         "JModelIteratorApplyHelper",
+         "JModelIteratorConsumerStart",
+         "JModelIteratorConsumerBuild",
+         "JModelIteratorConsumerAllocated",
+         "JModelIteratorConsumerWitness",
+         "JModelIteratorConsumerBoundary",
+         "JModelIteratorConsumerTry",
+         "JModelIteratorConsumerAttempt",
+         "JModelIteratorConsumerStep",
+         "JModelIteratorConsumerChecked",
+         "JModelIteratorConsumerRelations",
+         "JModelIteratorConsumerOriginal",
+         "JModelIteratorConsumerFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2195,6 +2246,30 @@ def mapped(r):
         return "immutable-protect", NAMESPACE + "ImmutableProtectFile.file", (
             "stateful length conversion on the transfer source before commit, detached and frozen reads, resize denial and error transcripts under reentrant detachment"), (
             "immutable proposal, bounded lengths, fixed resize rejection, separate underlying buffers in the three reentry checks")
+    if r.judgment == "NumberFormat.Pass":
+        return "number-methods", NAMESPACE + "NumberMethod.file", (
+            "Run receiver lookup, argument evaluation, ToPrimitive, method dispatch and formatting on one heap."), (
+            "Decimal method forms supported by the pinned parser and conversion model.")
+    if r.judgment == "Assignments.Pass":
+        return "assign-transfer", NAMESPACE + "AssignVM.file", (
+            "indexed Object.assign calls, live descriptor and value reads before writes, and caught setter effects on the shared VM heap"), (
+            "ordinary targets with closed construction, wrapper identities and optional comparison logs")
+    if r.judgment == "TypedImmutableDataView.Pass":
+        return "immutable-view", NAMESPACE + "ImmutableDataViewFile.file", (
+            "paired frozen and control reads, the replaced call array, early locked setter refusal and TypeError constructor with surviving prior log"), (
+            "immutable proposal on DataViews, all getter formats using the registered offset and value hooks")
+    if r.judgment == "BufferCopy.Pass":
+        return "immutable-copy", NAMESPACE + "ImmutableCopyFile.file", (
+            "ordered fixed and resizable creation schedules, byte painting, optional snapshot, source detachment and immutable copying under both byte orders"), (
+            "bounded even source lengths, fresh local buffers and all accessible bytes on each allowed allocation")
+    if r.judgment == "BufferWindow.Verified":
+        return "immutable-window", NAMESPACE + "ImmutableWindowFile.file", (
+            "captured byte length, sequential bounds callbacks, updated receiver checks, expected throws, destination copy and later comparisons with complete heaps and logs"), (
+            "immutable slice proposal with bounded input, registered marker callbacks, separate detached helper profile")
+    if r.judgment == "IteratorConsumer.Pass":
+        return "iterator-consumer", NAMESPACE + "IteratorConsumerVM.file", (
+            "fixed realm to final heap, local reference, and symbol supply through class or factory creation, method guard, reduce or map plus next, and expected consuming TypeError"), (
+            "Source lexer and attempt parser. The pinned Built class branch omits heap preservation, witnessed by IteratorConsumerVM.Example.legacy and conflict. IteratorConsumerVM.replay recovers exact allocation from the executable checker.")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -5540,6 +5615,12 @@ def ledgers(rows, definitions):
                        "atomic-immutable": "immutable buffers are a proposal. This evidence is for the modeled private transfer and its helper selection, with no worker or engine availability claim.",
                        "immutable-surface": "only the supported helper and intrinsic shapes are represented. Host support for the immutable proposal remains separate.",
                        "immutable-protect": "only the registered transfer and resize requests are represented. The host supplies the detachment facility. A successful transfer needs an available destination.",
+                       "number-methods": "additional expression forms, number radices, user code and formatting paths outside the pinned model",
+                       "assign-transfer": "proxy and array receivers, arbitrary accessor bodies and host objects outside this assignment grammar",
+                       "immutable-view": "the modeled getter reads zero-filled view bytes. The independent mutable setter contrast reaches conversion, without asserting an unobserved write.",
+                       "immutable-copy": "the allocation contract constrains destination bytes only inside its live range. Each scheduled row has fresh independent buffers.",
+                       "immutable-window": "the resize, detachment and custom species cases follow these scripts. Arbitrary hooks require their own conversion correspondence.",
+                       "iterator-consumer": "class allocation is weak in the pinned relation, see Test262IteratorConsumerSource.lean lines 68-75 and IteratorConsumerVM.Example.conflict. Require the additional exact checker replay for allocation and static-slot guarantees.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -5797,7 +5878,13 @@ def verify_tables(ledger, judgments, names):
             and counts["atomic-immutable"] == 1
             and counts["immutable-surface"] == 4
             and counts["immutable-protect"] == 3
-            and counts[""] == 792, "program adapters")
+            and counts["number-methods"] == 1
+            and counts["assign-transfer"] == 2
+            and counts["immutable-view"] == 1
+            and counts["immutable-copy"] == 1
+            and counts["immutable-window"] == 2
+            and counts["iterator-consumer"] == 1
+            and counts[""] == 784, "program adapters")
     return counts
 
 
