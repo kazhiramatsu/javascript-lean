@@ -30,8 +30,9 @@ generalizes the observation to arbitrary clean length values and
 abrupt terminal receipts.
 
 This witness starts after the write. It does not parse the snippet or
-derive the write from an array literal. The comparisons with Test262
-above identify the intended observation independently.
+derive the write from an array literal. [The separate push proof](source-push.md) supplies a
+concrete calling context and derives the failed write and its outcome
+for an ordinary object with a read-only length.
 
 ## Seven sites
 

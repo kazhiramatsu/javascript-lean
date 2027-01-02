@@ -172,5 +172,7 @@ import source_abrupt
 source_abrupt.check(audit)
 import source_discard
 source_discard.check(audit)
+import source_push
+source_push.check(audit)
 import source_named
 source_named.check(audit)

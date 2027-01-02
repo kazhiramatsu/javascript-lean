@@ -115,6 +115,10 @@ and exclusion of stale results in [the local lemmas](JPreservationLocalLaws.lean
   `Object.preventExtensions` on the assigned object. The child can still
   invoke the inherited setter after extensions are disabled. Both models
   inspect the parent and the child with `isExtensible`.
+* [A zero-argument push](source-push.md) derives the complete builtin
+  call for an ordinary receiver with a read-only numeric length. At
+  positive zero it agrees on the exception and property observations
+  with both frozen and length-locked arrays in the pinned Edit profile.
 * [Abrupt operands](source-abrupt.md) preserve all effects of resolving
   assignment targets. After a failure, every outer write is skipped.
   The examples distinguish a throwing getter, a throwing setter and
