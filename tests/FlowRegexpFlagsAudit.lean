@@ -1,0 +1,65 @@
+import FlowClassRegExpFlagAccessFile
+import FlowClassRegExpFlagDescriptorFile
+import FlowClassRegExpFlagPropertyFile
+import FlowClassRegExpFlagWriteFile
+
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.obtainRecord_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.read_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.capture_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.snapshot_iff
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.forward_effect
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.forwarded_iff
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.denotes
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.borrowed_iff
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.valueAt_effect
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.answer_iff
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.direct_iff
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.rejection_iff
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.command_iff
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.standard_step
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.append
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.trace_iff
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.complete_iff
+#print axioms JsProof.Test262.RegexpFlagAccess.AccessFlow.pass_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.equal_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.getter_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.follow_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.probe_iff
+#print axioms JsProof.Flow.Linear.adapter_fits
+#print axioms JsProof.Flow.Linear.inject_iff
+#print axioms JsProof.Flow.Linear.inject_trace
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.probes_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.beforeHelper_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.continue_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.property_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.presence_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.remove_result
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.frame
+#print axioms JsProof.Test262.RegexpFlagDescriptor.DescriptorFlow.countFrom_effect
+#print axioms JsProof.Test262.RegexpFlagDescriptor.DescriptorFlow.count_effect
+#print axioms JsProof.Test262.RegexpFlagDescriptor.DescriptorFlow.loop_iff
+#print axioms JsProof.Test262.RegexpFlagDescriptor.DescriptorFlow.erase_iff
+#print axioms JsProof.Test262.RegexpFlagDescriptor.DescriptorFlow.loop_trace
+#print axioms JsProof.Test262.RegexpFlagDescriptor.DescriptorFlow.complete_iff
+#print axioms JsProof.Test262.RegexpFlagDescriptor.DescriptorFlow.pass_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.slot_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.guardThen_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.supplied_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.subject_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.helper_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.tested_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.trace_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.complete_iff
+#print axioms JsProof.Test262.RegexpFlagProperty.FlagFlow.pass_iff
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.checked
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.legal_iff
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.read_effect
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.attempted
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.strict_error
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.restored
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.trial_effect
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.validate_iff
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.trace_iff
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.same_trial
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.complete_iff
+#print axioms JsProof.Test262.RegexpFlagWrite.WriteFlow.pass_iff

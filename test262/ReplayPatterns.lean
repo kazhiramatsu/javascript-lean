@@ -29,6 +29,10 @@ import Test262StringSplit
 import Test262StringEdition
 import Test262StringReplace
 import FlowClassStringSplitFile
+import FlowClassRegExpFlagAccessFile
+import FlowClassRegExpFlagDescriptorFile
+import FlowClassRegExpFlagPropertyFile
+import FlowClassRegExpFlagWriteFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

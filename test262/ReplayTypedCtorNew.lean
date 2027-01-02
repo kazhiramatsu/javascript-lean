@@ -13,6 +13,8 @@ import Test262TypedOfEdit
 import Test262TypedFromEdit
 import Test262TypedCtorNew
 import FlowTypedCtorNewFile
+import FlowTypedCtorObjectFile
+import FlowTypedCtorPopFile
 
 set_option backward.match.sparseCases false
 set_option Elab.async false

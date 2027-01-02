@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.constructors = true := by kernel_rfl
 theorem proved : ∀ strict, KeyedShape.Pass .construct strict (script strict raw) :=
   KeyedShape.passBoth (use := .construct) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, KeyedShapeComposition.Pass .construct strict (script strict raw) :=
+  fun mode => KeyedShapeComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

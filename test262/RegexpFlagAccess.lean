@@ -29,6 +29,10 @@ theorem evaluated : RegexpFlagAccess.check program = true := by kernel_rfl
 theorem proved : ∀ strict, RegexpFlagAccess.Pass strict (script strict raw) :=
   fun strict => RegexpFlagAccess.pass_cut (strict := strict) bind comment lex parse evaluated
 
+theorem composed : ∀ strict, RegexpFlagAccess.AccessFlow.Pass strict (script strict raw) :=
+  fun mode => RegexpFlagAccess.AccessFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw
