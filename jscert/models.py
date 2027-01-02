@@ -73,7 +73,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelCollectionConstruction",
          "JModelLiveCollections",
          "JModelKeyedValidation",
-         "JModelConversionSchedule")
+         "JModelConversionSchedule",
+         "JModelAnnexAndTransfers")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1823,6 +1824,78 @@ def mapped(r):
         return "conversion-schedule", NAMESPACE + "Files.typed_set_tables", (
             "typed transfer cases"), (
             "aliasing, element conversion and the final destination")
+    if r.judgment == "AnnexEval.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.annex_eval", (
+            "Annex B direct eval"), (
+            "the selected home, outer bindings and resulting assertions")
+    if r.judgment == "AnnexConflict.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.annex_conflict", (
+            "Annex B conflicts"), (
+            "the declaration location and all visible updates")
+    if r.judgment == "AnnexBarrier.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.annex_barrier", (
+            "Annex B lexical barriers"), (
+            "the exact stopping scope and observable declarations")
+    if r.judgment == "AnnexBinding.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.annex_binding", (
+            "Annex B binding capture"), (
+            "the receiver scope, local variables and escape checks")
+    if r.judgment == "StringRaw.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.string_raw", (
+            "raw template processing"), (
+            "all substitutions and the completed property reads")
+    if r.judgment == "StringCodes.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.string_codes", (
+            "character code construction"), (
+            "the selected method and each conversion")
+    if r.judgment == "StringCodeUnits.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.string_code_units", (
+            "string unit observations"), (
+            "the requested index and the exact sequence of code units")
+    if r.judgment == "StringCodeZero.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.string_code_zero", (
+            "string numeric conversion"), (
+            "the ordered conversions at zero and out-of-range positions")
+    if r.judgment == "StringCodeAlias.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.string_code_alias", (
+            "string code aliases"), (
+            "the receiver, call target and observed output")
+    if r.judgment == "StringCodeHooks.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.string_code_hooks", (
+            "string conversion hooks"), (
+            "every coercion and abrupt result")
+    if r.judgment == "StringCodeGetter.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.string_code_getter", (
+            "string code getters"), (
+            "the lookup path and the effect of each getter")
+    if r.judgment == "TypedSetSlots.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.typed_set_slots", (
+            "typed transfer slots"), (
+            "the chosen source and receiver slots")
+    if r.judgment == "TypedSetPrimitive.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.typed_set_primitive", (
+            "primitive transfer sources"), (
+            "coercion effects and the destination bytes")
+    if r.judgment == "TypedSetBigInt.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.typed_set_big_int", (
+            "BigInt typed transfers"), (
+            "the actual element conversions and final storage")
+    if r.judgment == "TypedSetWidth.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.typed_set_width", (
+            "typed transfer widths"), (
+            "the selected width and converted representation")
+    if r.judgment == "TypedSetContent.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.typed_set_content", (
+            "typed transfer content categories"), (
+            "the element domains and any rejected copy")
+    if r.judgment == "TypedSetOffset.Staged.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.typed_set_offset", (
+            "typed transfer offsets"), (
+            "the exact source fragments and each transfer outcome")
+    if r.judgment == "TypedSetCoerce.Pass":
+        return "annex-and-transfers", NAMESPACE + "Files.typed_set_coerce", (
+            "typed offset conversion"), (
+            "the coercion and validation order")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1952,6 +2025,7 @@ def ledgers(rows, definitions):
                        "live-collections": "Grouping, pattern evaluation and typed inputs",
                        "key-validation": "Key validation, RegExp identity and typed transfer",
                        "conversion-schedule": "Conversions, accessor effects and ordered transfers",
+                       "annex-and-transfers": "The results cover the admitted Script scopes, string operations and transfer schedules.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -2070,7 +2144,8 @@ def verify_tables(ledger, judgments, names):
             and counts["live-collections"] == 15
             and counts["key-validation"] == 15
             and counts["conversion-schedule"] == 18
-            and counts[""] == 1623, "program adapters")
+            and counts["annex-and-transfers"] == 18
+            and counts[""] == 1605, "program adapters")
     return counts
 
 

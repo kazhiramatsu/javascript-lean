@@ -60,6 +60,7 @@ import JModelCollectionConstruction
 import JModelLiveCollections
 import JModelKeyedValidation
 import JModelConversionSchedule
+import JModelAnnexAndTransfers
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -557,3 +558,24 @@ import JModelConversionSchedule
 #print axioms JsProof.JSCert.Registered.Files.typed_set_late
 #print axioms JsProof.JSCert.Registered.Files.typed_set_payload
 #print axioms JsProof.JSCert.Registered.Files.typed_set_tables
+#print axioms JsProof.JSCert.Registered.Files.annex_eval
+#print axioms JsProof.JSCert.Registered.Files.annex_conflict
+#print axioms JsProof.JSCert.Registered.Files.annex_barrier
+#print axioms JsProof.JSCert.Registered.Files.annex_binding
+#print axioms JsProof.JSCert.Registered.Files.string_raw
+#print axioms JsProof.JSCert.Registered.Files.string_raw_getter
+#print axioms JsProof.JSCert.Registered.Files.string_raw_assign
+#print axioms JsProof.JSCert.Registered.Files.string_codes
+#print axioms JsProof.JSCert.Registered.Files.string_code_units
+#print axioms JsProof.JSCert.Registered.Files.string_code_zero
+#print axioms JsProof.JSCert.Registered.Files.string_code_alias
+#print axioms JsProof.JSCert.Registered.Files.string_code_hooks
+#print axioms JsProof.JSCert.Registered.Files.string_code_getter
+#print axioms JsProof.JSCert.Registered.Files.grouped_source_iff
+#print axioms JsProof.JSCert.Registered.Files.typed_set_offset
+#print axioms JsProof.JSCert.Registered.Files.typed_set_slots
+#print axioms JsProof.JSCert.Registered.Files.typed_set_primitive
+#print axioms JsProof.JSCert.Registered.Files.typed_set_big_int
+#print axioms JsProof.JSCert.Registered.Files.typed_set_width
+#print axioms JsProof.JSCert.Registered.Files.typed_set_content
+#print axioms JsProof.JSCert.Registered.Files.typed_set_coerce
