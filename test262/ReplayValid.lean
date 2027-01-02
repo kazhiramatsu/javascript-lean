@@ -1,5 +1,7 @@
 import ReplayBasis
 import Test262KeyedValidChunks
+import FlowKeyedValidFile
+import FlowKeyedValidNaN
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

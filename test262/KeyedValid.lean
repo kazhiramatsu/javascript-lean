@@ -13,6 +13,10 @@ theorem evaluated : KeyedValid.Segments.check [] false
 theorem proved : ∀ strict, KeyedValid.Chunks.Pass strict (script strict raw) :=
   KeyedValid.Chunks.passBoth proposal.tree bind comment evaluated
 
+theorem composed : ∀ strict, KeyedValidComposition.Pass strict (script strict raw) :=
+  fun mode => KeyedValidComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

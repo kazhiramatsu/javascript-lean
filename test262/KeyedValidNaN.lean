@@ -14,6 +14,10 @@ theorem parse : KeyedValid.NanInputs.parse proposal.1 = some proposal.2 := by ke
 theorem proved : ∀ strict, KeyedValid.NanInputs.Pass strict (script strict raw) :=
   KeyedValid.NanInputs.passBoth bind comment lex parse
 
+theorem composed : ∀ strict, KeyedValidComposition.NaNPass strict (script strict raw) :=
+  fun mode => KeyedValidComposition.nan_pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

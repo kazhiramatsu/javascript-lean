@@ -15,6 +15,9 @@ import Test262TypedCtorNew
 import FlowTypedCtorNewFile
 import FlowTypedCtorObjectFile
 import FlowTypedCtorPopFile
+import FlowTypedFromEditFile
+import FlowTypedOfEditFile
+import FlowTypedFromTruncateFile
 
 set_option backward.match.sparseCases false
 set_option Elab.async false

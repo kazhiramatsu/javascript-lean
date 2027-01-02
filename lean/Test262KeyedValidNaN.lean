@@ -1,6 +1,6 @@
 import ObjectKeyedNaN
 import Test262KeyedScan
-import Test262CompoundNumbers
+import NumberArithmetic
 import Test262RealmNames
 import NumberOrder
 import Test262NumberExponent
@@ -27,9 +27,9 @@ namespace NanInputs
 
 def inputs : Option (List Number) := do
   let z := Number.posZero
-  let product ← Compound.ArithmeticNumber.product .nan z
-  let zeroRatio ← Compound.ArithmeticNumber.quotient z z
-  let infRatio ← Compound.ArithmeticNumber.quotient .posInfinity .posInfinity
+  let product ← Compound.BinaryArithmetic.product .nan z
+  let zeroRatio ← Compound.BinaryArithmetic.quotient z z
+  let infRatio ← Compound.BinaryArithmetic.quotient .posInfinity .posInfinity
   let half ← Decimal.ofRatio false 1 2
   let root ← NumberExponent.run (Number.ofNat 1).negate half
   let text ← NumericText.toNumber (GeneratorMeta.ascii "Not-a-Number")
@@ -40,7 +40,7 @@ def arithmetic (i : Nat) : Bool :=
   decide (Number.posZero.lt n = decide (0 < i)) &&
     match i with
     | 0 => true
-    | i+1 => decide (Compound.ArithmeticNumber.sum n (Number.ofNat 1).negate =
+    | i+1 => decide (Compound.BinaryArithmetic.sum n (Number.ofNat 1).negate =
         some (Number.ofNat i))
 
 theorem inputs_nan : inputs = some (List.replicate 9 .nan) := by kernel_rfl
