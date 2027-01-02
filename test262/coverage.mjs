@@ -964,7 +964,7 @@ export function validateLabel(label) {
   assert.match(label, /^[a-zA-Z0-9 .+/-]{1,44}$/, "invalid milestone name");
 }
 
-function checkDate(day, prior) {
+export function checkDate(day, prior) {
   assert.match(day, /^\d{4}-\d{2}-\d{2}$/, "invalid milestone date");
   const time = Date.parse(day + "T00:00:00Z");
   assert.ok(Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === day,

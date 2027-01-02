@@ -263,6 +263,10 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
+![Files with both a Test262 proof and a Flow execution](composition.svg)
+
+The [milestones](../../test262/composition-history.json) count proved files after parsing, including module resolution. Parse rejections have their own proof below. The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.
+
 For **33,840 files** (65,552 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |

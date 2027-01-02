@@ -1,0 +1,555 @@
+{
+  "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
+  "points": [
+    {
+      "date": "2026-12-27",
+      "files": 0,
+      "variants": 0,
+      "eligibleFiles": 0,
+      "eligibleVariants": 0,
+      "profiles": 0
+    },
+    {
+      "date": "2027-01-01",
+      "files": 1039,
+      "variants": 2078,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 3,
+      "registry": "8501cd5efdc424b6ed1c4a1990e24fb77d2370cb"
+    },
+    {
+      "date": "2027-01-01",
+      "files": 1115,
+      "variants": 2228,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 7,
+      "registry": "927bc2f672f54d6326497bbd7e9e597020a214ef"
+    },
+    {
+      "date": "2027-01-01",
+      "files": 5573,
+      "variants": 11144,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 10,
+      "registry": "2b31c252003cfed95a898320a2fe63eca2e0241f"
+    },
+    {
+      "date": "2027-01-01",
+      "files": 7037,
+      "variants": 14072,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 13,
+      "registry": "04651b04816e652488016fa1adeff1cf9ed0f8ae"
+    },
+    {
+      "date": "2027-01-01",
+      "files": 7577,
+      "variants": 15152,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 15,
+      "registry": "752ec35ac6059e5aed450090dbfea38ca6a3d7ad"
+    },
+    {
+      "date": "2027-01-01",
+      "files": 8065,
+      "variants": 16031,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 19,
+      "registry": "fd25f2586f42c227461d20689556cbe25628bb6b"
+    },
+    {
+      "date": "2027-01-01",
+      "files": 8134,
+      "variants": 16169,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 20
+    },
+    {
+      "date": "2027-01-01",
+      "files": 8207,
+      "variants": 16286,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 31
+    },
+    {
+      "date": "2027-01-01",
+      "files": 8213,
+      "variants": 16298,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 33
+    },
+    {
+      "date": "2027-01-01",
+      "files": 8215,
+      "variants": 16300,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 35
+    },
+    {
+      "date": "2027-01-02",
+      "files": 18115,
+      "variants": 35923,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 94
+    },
+    {
+      "date": "2027-01-02",
+      "files": 20444,
+      "variants": 40551,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 129
+    },
+    {
+      "date": "2027-01-02",
+      "files": 21004,
+      "variants": 41561,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 147
+    },
+    {
+      "date": "2027-01-02",
+      "files": 21814,
+      "variants": 43153,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 172
+    },
+    {
+      "date": "2027-01-02",
+      "files": 22856,
+      "variants": 45065,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 226
+    },
+    {
+      "date": "2027-01-02",
+      "files": 23357,
+      "variants": 45972,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 251
+    },
+    {
+      "date": "2027-01-02",
+      "files": 23797,
+      "variants": 46852,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 275
+    },
+    {
+      "date": "2027-01-02",
+      "files": 24074,
+      "variants": 47406,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 286
+    },
+    {
+      "date": "2027-01-02",
+      "files": 24342,
+      "variants": 47938,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 297
+    },
+    {
+      "date": "2027-01-02",
+      "files": 24449,
+      "variants": 48150,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 306
+    },
+    {
+      "date": "2027-01-02",
+      "files": 24577,
+      "variants": 48406,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 313
+    },
+    {
+      "date": "2027-01-02",
+      "files": 24710,
+      "variants": 48670,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 322
+    },
+    {
+      "date": "2027-01-02",
+      "files": 24813,
+      "variants": 48876,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 326
+    },
+    {
+      "date": "2027-01-02",
+      "files": 24926,
+      "variants": 49070,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 331
+    },
+    {
+      "date": "2027-01-02",
+      "files": 25111,
+      "variants": 49440,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 336
+    },
+    {
+      "date": "2027-01-02",
+      "files": 25313,
+      "variants": 49774,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 341
+    },
+    {
+      "date": "2027-01-02",
+      "files": 25378,
+      "variants": 49881,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 349
+    },
+    {
+      "date": "2027-01-02",
+      "files": 25649,
+      "variants": 50210,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 356
+    },
+    {
+      "date": "2027-01-02",
+      "files": 25723,
+      "variants": 50358,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 361
+    },
+    {
+      "date": "2027-01-02",
+      "files": 25815,
+      "variants": 50522,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 371
+    },
+    {
+      "date": "2027-01-02",
+      "files": 25904,
+      "variants": 50700,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 379
+    },
+    {
+      "date": "2027-01-02",
+      "files": 26142,
+      "variants": 51176,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 387
+    },
+    {
+      "date": "2027-01-02",
+      "files": 26600,
+      "variants": 52088,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 394
+    },
+    {
+      "date": "2027-01-02",
+      "files": 26925,
+      "variants": 52738,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 401
+    },
+    {
+      "date": "2027-01-02",
+      "files": 27409,
+      "variants": 53706,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 404
+    },
+    {
+      "date": "2027-01-02",
+      "files": 27796,
+      "variants": 54480,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 407
+    },
+    {
+      "date": "2027-01-02",
+      "files": 28021,
+      "variants": 54930,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 412
+    },
+    {
+      "date": "2027-01-02",
+      "files": 28280,
+      "variants": 55432,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 420
+    },
+    {
+      "date": "2027-01-02",
+      "files": 28432,
+      "variants": 55736,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 428
+    },
+    {
+      "date": "2027-01-02",
+      "files": 28611,
+      "variants": 56094,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 434
+    },
+    {
+      "date": "2027-01-02",
+      "files": 28732,
+      "variants": 56312,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 442
+    },
+    {
+      "date": "2027-01-02",
+      "files": 28951,
+      "variants": 56750,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 451
+    },
+    {
+      "date": "2027-01-02",
+      "files": 29042,
+      "variants": 56932,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 457
+    },
+    {
+      "date": "2027-01-02",
+      "files": 29122,
+      "variants": 57092,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 464
+    },
+    {
+      "date": "2027-01-02",
+      "files": 29204,
+      "variants": 57256,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 470
+    },
+    {
+      "date": "2027-01-02",
+      "files": 29399,
+      "variants": 57646,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 473
+    },
+    {
+      "date": "2027-01-02",
+      "files": 29749,
+      "variants": 58346,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 484
+    },
+    {
+      "date": "2027-01-02",
+      "files": 30104,
+      "variants": 59056,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 490
+    },
+    {
+      "date": "2027-01-02",
+      "files": 30546,
+      "variants": 59940,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 499
+    },
+    {
+      "date": "2027-01-02",
+      "files": 30785,
+      "variants": 60416,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 508
+    },
+    {
+      "date": "2027-01-02",
+      "files": 30914,
+      "variants": 60674,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 520
+    },
+    {
+      "date": "2027-01-02",
+      "files": 31072,
+      "variants": 60986,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 532
+    },
+    {
+      "date": "2027-01-02",
+      "files": 31254,
+      "variants": 61346,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 545
+    },
+    {
+      "date": "2027-01-02",
+      "files": 31385,
+      "variants": 61606,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 560
+    },
+    {
+      "date": "2027-01-02",
+      "files": 31474,
+      "variants": 61784,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 575
+    },
+    {
+      "date": "2027-01-02",
+      "files": 31617,
+      "variants": 62070,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 594
+    },
+    {
+      "date": "2027-01-02",
+      "files": 32182,
+      "variants": 62712,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 614
+    },
+    {
+      "date": "2027-01-02",
+      "files": 32489,
+      "variants": 63078,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 630
+    },
+    {
+      "date": "2027-01-02",
+      "files": 32752,
+      "variants": 63569,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 652
+    },
+    {
+      "date": "2027-01-02",
+      "files": 32894,
+      "variants": 63832,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 678
+    },
+    {
+      "date": "2027-01-02",
+      "files": 33020,
+      "variants": 64063,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 702
+    },
+    {
+      "date": "2027-01-02",
+      "files": 33293,
+      "variants": 64477,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 729
+    },
+    {
+      "date": "2027-01-02",
+      "files": 33384,
+      "variants": 64657,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 743
+    },
+    {
+      "date": "2027-01-02",
+      "files": 33454,
+      "variants": 64795,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 757
+    },
+    {
+      "date": "2027-01-02",
+      "files": 33541,
+      "variants": 64960,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 768
+    },
+    {
+      "date": "2027-01-02",
+      "files": 33731,
+      "variants": 65340,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 787
+    },
+    {
+      "date": "2027-01-02",
+      "files": 33840,
+      "variants": 65552,
+      "eligibleFiles": 45996,
+      "eligibleVariants": 88848,
+      "profiles": 809
+    }
+  ]
+}

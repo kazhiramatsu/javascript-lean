@@ -34,6 +34,8 @@ fi
 test -s "$TEST262_OUT/replay.svg"
 if [[ ${1:-} == --preview ]]; then
   test -s "$TEST262_OUT/proposal/test262/history.json"
+  test -s "$TEST262_OUT/proposal/test262/composition-history.json"
+  test -s "$TEST262_OUT/proposal/docs/test262/composition.svg"
   test -s "$TEST262_OUT/proposal/docs/test262/coverage.md"
   test -s "$TEST262_OUT/proposal/docs/benchmarks/areas.json"
 fi

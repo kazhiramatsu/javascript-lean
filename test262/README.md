@@ -39,6 +39,12 @@ The milestone graph requires both an audited Lean proof and a matching engine ob
 
 The two denominators answer different questions. File coverage counts a test once after all required modes pass. Variant coverage counts each required mode separately. The pending groups assign a file to the first applicable category for planning. A file can depend on other missing features as well.
 
+## Composed executions
+
+The [Flow chart](../docs/test262/composition.svg) measures how many matched files have a second Lean derivation on the [shared machine](../examples/flow/README.md#test262-script-agreement). Each point includes the number of registered profiles, even ones with no credited file. It counts a file only once after all of its modes qualify. The denominator includes matched positive tests, runtime exceptions and module resolution failures. Parse rejections are tracked separately. An increase can therefore leave total Test262 coverage unchanged.
+
+The [history](composition-history.json) begins on the same day as the Test262 graph. Milestones are equally spaced in Japan Standard Time. The first six nonzero points predate the first [published composition counts](https://github.com/kazhiramatsu/javascript-lean/commit/33bcee6cc). Each carries a `registry` commit. To reconstruct one, sum the first report's file and mode counts for the names in that commit's `composed` set in [flow-proofs.mjs](flow-proofs.mjs). The seventh registry reproduces the first published counts. Later points come from published summaries. A replay of the same counts preserves the date, including across midnight. Collection checks both the latest point and the generated SVG.
+
 ## Syntax errors before execution
 
 [Early error checks](early-proofs.mjs) record both a syntax violation

@@ -90,6 +90,7 @@ import { exportConflict, exportMessage } from "./source-native.mjs";
 import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
 import { differenceMetadata, format, percent } from "./coverage.mjs";
 import { graph, outcomeGraph, outcomes } from "./graph.mjs";
+import { compositionGraph, compositionHistory } from "./composition-progress.mjs";
 
 function table(name, data) {
   const lines = [
@@ -676,6 +677,10 @@ export function markdown(summary, series, pages) {
     ...table("Outcome", Object.fromEntries(Object.entries(outcomes).map(([phase, name]) => [name, phases[phase]]))), "",
     ...(summary.composition?.files ? [
       "## Composed executions", "",
+      "![Files with both a Test262 proof and a Flow execution](composition.svg)", "",
+      "The [milestones](../../test262/composition-history.json) count proved files after parsing, " +
+        "including module resolution. Parse rejections have their own proof below. " +
+        "The [method](../../test262/README.md#composed-executions) explains the first six reconstructed points.", "",
       "For **" + format(summary.composition.files) + " files** (" + format(summary.composition.variants) +
         " mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) " +
         "on the same source. Each file contributes once to the totals above.", "",
@@ -1922,7 +1927,13 @@ export function publish({ summary, rows }, series, report, folder, record, propo
     }
   }
   const json = x => JSON.stringify(x, null, 2) + "\n";
+  const historyPath = "test262/composition-history.json";
+  const previous = JSON.parse(readFileSync(join(project, historyPath), "utf8"));
+  const flow = compositionHistory(previous, summary, record || proposal);
+  assert.equal(flow.points[0].date, series.points[0].date, "Test262 and Flow baselines differ");
   const tracked = [
+    [historyPath, json(flow)],
+    ["docs/test262/composition.svg", compositionGraph(flow)],
     ["test262/history.json", json(series)],
     ["docs/test262/summary.json", json(summary)],
     ["docs/test262/coverage.md", doc],
