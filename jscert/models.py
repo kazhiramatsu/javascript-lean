@@ -484,7 +484,47 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelAsyncHelperProbes",
          "JModelAsyncHelperLoop",
          "JModelAsyncHelperDispatch",
-         "JModelAsyncHelperFile")
+         "JModelAsyncHelperFile",
+         "JModelAtomicGate",
+         "JModelAtomicTrial",
+         "JModelAtomicLoop",
+         "JModelAtomicFile",
+         "JModelAtomicDenied",
+         "JModelAtomicReceiverFile",
+         "JModelAtomicEvents",
+         "JModelAtomicWaitLoop",
+         "JModelAtomicWaitFile",
+         "JModelArrayBoundarySchedule",
+         "JModelArrayBoundaryPush",
+         "JModelArrayBoundaryExtend",
+         "JModelArrayBoundaryTag",
+         "JModelArrayBoundaryFile",
+         "JModelModuleFailureRead",
+         "JModelModuleFailureChecks",
+         "JModelModuleFailureCache",
+         "JModelModuleFailureTurn",
+         "JModelModuleFailureSeries",
+         "JModelModuleFailureNotice",
+         "JModelModuleErrored",
+         "JModelModuleAwaitLiteral",
+         "JModelModuleAwaitObject",
+         "JModelModuleCoerceRead",
+         "JModelModuleCoerceCast",
+         "JModelModuleCoerceChecks",
+         "JModelModuleCoerceClient",
+         "JModelModuleCoerce",
+         "JModelYieldControl",
+         "JModelYieldSeries",
+         "JModelYieldStart",
+         "JModelYieldOperand",
+         "JModelYieldRelation",
+         "JModelYieldForward",
+         "JModelYieldLiteralFields",
+         "JModelYieldLiteralRegExp",
+         "JModelYieldLiteralFrame",
+         "JModelYieldLiteralChoice",
+         "JModelYieldLiteralFile",
+         "JModelYieldLiteralCanonical")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1297,6 +1337,42 @@ def mapped(r):
         return "async-observer", NAMESPACE + "Helper.file", (
             "opening counter before dequeue, subscriber identities, ordered reactions, requests and checks, fulfilled main, one empty report and drained queue"), (
             "accepted helper grammar and realm constructors, native or plain payloads, fresh tasks with a deterministic FIFO")
+    if r.judgment == "AtomicAccess.PassAs":
+        return "atomic-gates", NAMESPACE + "AtomicGate.file", (
+            "all expanded factory and operand trials stop before any data operation and preserve the external store"), (
+            "registered index conversion hooks and fixed witness bounds before revalidation")
+    if r.judgment == "AtomicWaitReceiver.PassAs":
+        return "atomic-gates", NAMESPACE + "WaitReceiver.file", (
+            "TypeError precedes arbitrary index effects on invalid receivers, with or without the Float16 trials"), (
+            "registered view layouts, transfer helper and argument preparation")
+    if r.judgment == "AtomicWaitGate.Pass":
+        return "atomic-gates", NAMESPACE + "WaitEvents.file", (
+            "calls produce exact error or private notification results for any observer and wait continuation"), (
+            "events only through argument conversion and the wait boundary")
+    if r.judgment == "ArrayBoundary.Pass":
+        return "array-boundary", NAMESPACE + "ArrayBoundaryVM.file", (
+            "locked pushes with exact reservation and refused writes, indexed prototype growth and unchanged Array tag"), (
+            "registered Array factories, closed push receiver and intrinsic prototype extension with fixed brands")
+    if r.judgment == "DynamicErrored.Pass":
+        return "module-reactions", NAMESPACE + "ErroredFile.file", (
+            "parsed caller and thrown Error dependency, one cached top-level rejection, independent import promises, per-index helper and final callback queues"), (
+            "two or more sequential assertions with one specifier, arbitrary projected helper adoption timing and the specified Error realm")
+    if r.judgment == "DynamicCoerce.Pass":
+        return "module-reactions", NAMESPACE + "CoerceFile.file", (
+            "two live namespace reads, awaited imports in order, four explicit primitive conversions with ordered lookup and receiver traces, exact callback and final tasks"), (
+            "two distinct passive modules exporting constant-result coercion methods and supported number and string conversions")
+    if r.judgment == "YieldOperand.Pass":
+        return "yield-client", NAMESPACE + "OperandClient.file", (
+            "each next method lookup and resumed continuation, value and done fields, getter count or caught error and closed final state"), (
+            "profile grammar, strictness and initialized operand realm, including the sloppy-only with body")
+    if r.judgment == "YieldRelation.Pass":
+        return "yield-client", NAMESPACE + "RelationClient.file", (
+            "ordered membership suspension, actual sent values, intermediate assignment and completion observed after each resume"), (
+            "profile grammar, selected ownership, mode-specific receiver and inner iterator operations")
+    if r.judgment == "YieldLiteral.Pass":
+        return "yield-literal", NAMESPACE + "LiteralClient.file", (
+            "two ordered generator requests surrounding interpolation or RegExp.test with the suspended continuation, result fields and ten visible observations"), (
+            "mode-specific source, literal grammar and pristine intrinsics, explicit optional choice for the four unframed regexp metadata fields in Examined.test")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -4580,6 +4656,11 @@ def ledgers(rows, definitions):
                        "array-primitive": "other computed keys, conversion methods and trial worlds outside ArrayPrimitive",
                        "module-requests": "other mutable globals, import argument and delegation bodies or out-of-model host states",
                        "async-observer": "other scope builders, helper programs, user thenables and ambient task interleavings remain outside these clients.",
+                       "atomic-gates": "parallel interleavings, data operations after validation, real waiter queues and calls beyond the registered receiver and argument profiles",
+                       "array-boundary": "other factories, indexed prototype edits and push variants outside ArrayBoundary",
+                       "module-reactions": "other error constructors, interleaved assertions, thenable namespaces, side-effectful coercions and unsupported numeric conversions",
+                       "yield-client": "generator operands, method lookup and inner delegation are restricted to the respective modeled hosts.",
+                       "yield-literal": "the legacy regexp constructor fixes only the heap and three data fields. The ordinary executable checker preserves the iterator identity, next method, flags scope and pattern too.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -4775,7 +4856,12 @@ def verify_tables(ledger, judgments, names):
             and counts["array-primitive"] == 1
             and counts["module-requests"] == 3
             and counts["async-observer"] == 3
-            and counts[""] == 916, "program adapters")
+            and counts["atomic-gates"] == 7
+            and counts["array-boundary"] == 1
+            and counts["module-reactions"] == 2
+            and counts["yield-client"] == 3
+            and counts["yield-literal"] == 1
+            and counts[""] == 902, "program adapters")
     return counts
 
 
