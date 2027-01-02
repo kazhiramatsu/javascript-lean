@@ -318,7 +318,8 @@ for (const n of depths) {
 const controls = [
   "FlowArrayTests", "FlowClosureTests", "FlowLexicalTests", "FlowFunctionDataTests",
   "FlowDeleteTests", "FlowOrdinaryTests", "FlowForwardTests", "FlowBoundTests", "FlowConstructTests",
-  "FlowSuperTests", "FlowHeritageTests", "FlowPrivateTests", "FlowPrivateInstallTests",
+  "FlowSuperTests", "FlowHeritageTests", "FlowHeritageBindingTests", "FlowHeritageParentTests",
+  "FlowPrivateTests", "FlowPrivateInstallTests",
   "FlowProxyTests", "FlowProxyWriteTests", "FlowProxyKeyTests", "FlowProxyAssignTests", "FlowProxyProtoTests",
   "FlowProxyCallTests", "FlowProxyConstructTests", "FlowProxyBindTests",
   "FlowProxyParentTests", "FlowProxyParentWriteTests", "FlowProxyParentClassTests",

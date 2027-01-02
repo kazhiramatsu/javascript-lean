@@ -774,6 +774,14 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
             include_str!("../tests/FlowHeritageTests.lean"),
         ),
         (
+            "FlowHeritageBindingTests",
+            include_str!("../tests/FlowHeritageBindingTests.lean"),
+        ),
+        (
+            "FlowHeritageParentTests",
+            include_str!("../tests/FlowHeritageParentTests.lean"),
+        ),
+        (
             "FlowPrivateTests",
             include_str!("../tests/FlowPrivateTests.lean"),
         ),

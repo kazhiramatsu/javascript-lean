@@ -590,7 +590,7 @@ with 4. Node throws TypeError after the prototype becomes null. The
 [differential harness](../../tests/flow.mjs) checks the precise sources
 and records those observations separately from matches.
 
-One [constructor regression](../../tests/FlowHeritageTests.lean) changes
+One [constructor regression](../../tests/FlowHeritageParentTests.lean) changes
 the parent during argument evaluation. The [SuperCall steps](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-super-keyword-runtime-semantics-evaluation)
 read the parent before the arguments. Flow records 12, encoding the old
 parent on the first call and the new parent on the second. Node 25.2.1
