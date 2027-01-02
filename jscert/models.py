@@ -1344,7 +1344,50 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelTemplateArguments",
          "JModelTemplateOrder",
          "JModelTemplateDivision",
-         "JModelTemplateStepFile")
+         "JModelTemplateStepFile",
+         "JModelReceiverSetup",
+         "JModelReceiverCall",
+         "JModelReceiverGlobal",
+         "JModelReceiverInspect",
+         "JModelReceiverProgram",
+         "JModelReceiverFile",
+         "JModelProxyDelegateEntry",
+         "JModelProxyDelegateList",
+         "JModelProxyDelegatePair",
+         "JModelProxyDelegateDense",
+         "JModelProxyDelegateGenerator",
+         "JModelProxyDelegateAncestry",
+         "JModelProxyDelegateObservation",
+         "JModelProxyDelegateBuild",
+         "JModelProxyDelegatePairBuild",
+         "JModelProxyDelegateGetter",
+         "JModelProxyDelegateFile",
+         "JModelProxyDelegateSeparation",
+         "JModelProxyRevokeObserve",
+         "JModelProxyRevokeTransition",
+         "JModelProxyRevokeFile",
+         "JModelProxyLineageSetup",
+         "JModelProxyLineageInstall",
+         "JModelProxyLineageWalk",
+         "JModelProxyLineageEvent",
+         "JModelProxyLineageFile",
+         "JModelIteratorThrownHeritage",
+         "JModelIteratorThrownMethod",
+         "JModelIteratorThrownLayout",
+         "JModelIteratorThrownSteps",
+         "JModelIteratorThrownClose",
+         "JModelIteratorThrownCall",
+         "JModelIteratorThrownTrace",
+         "JModelIteratorThrownPlan",
+         "JModelIteratorThrownFile",
+         "JModelTemplateInvocation",
+         "JModelTemplateCacheFile",
+         "JModelTemplateLoopFile",
+         "JModelTemplateRealmFile",
+         "JModelTemplateTagApply",
+         "JModelTemplateTagReceiver",
+         "JModelTemplateTagFile",
+         "JModelTemplateFrozenFile")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -2761,6 +2804,46 @@ def mapped(r):
         return "template-steps", NAMESPACE + "TemplateStepFile.file", (
             "division terms and array allocation or counter order across plain and tagged templates"), (
             "numeric slots with explicit reset and a fresh registry for the second literal")
+    if r.judgment == "ForwardReceiver.Pass":
+        return "forwarded-receiver", NAMESPACE + "Forwarded.file", (
+            "target strictness, implicit globals, receiver allocation and assignment, result binding and ordered reads"), (
+            "a fresh projected realm, distinct names, supported target forms, no unhandled abrupt completion and at least one observation")
+    if r.judgment == "ProxyDelegate.Pass":
+        return "proxy-delegate", NAMESPACE + "ProxyDelegated.file", (
+            "fallback routes, bound calls, generator consumption, newTarget, ancestry and field reads on the constructed identities"), (
+            "the registered evaluator, with a separate inherited accessor check for full source observations")
+    if r.judgment == "ProxyRevoke.Pass":
+        return "proxy-revoke", NAMESPACE + "ProxyRevocation.file", (
+            "separate scan of the foreign Script, ordered release and slot clearing, revoked call failure before dispatch, fresh exception identity and reads on both realm globals"), (
+            "one strict caller, a foreign non-strict function and revocation of a callable proxy")
+    if r.judgment == "ProxyLineage.Pass":
+        return "proxy-lineage", NAMESPACE + "ProxyHierarchy.file", (
+            "ordered handler installation, every getPrototypeOf trace with its input and successor store, a unique logged trap hop and budget extension"), (
+            "a fresh receiver and a proxy whose getPrototypeOf body returns a reference or null")
+    if r.judgment == "IteratorInnerThrow.Pass":
+        return "iterator-thrown", NAMESPACE + "IteratorThrown.file", (
+            "Allocate class and error prototypes, install the inner next method, suspend flatMap, inspect the field, resume to the thrown object, then check its constructor and the updated field in the final heap."), (
+            "The historical outer constructor checks the new node and initialization. The stronger replay fixes the allocator and data reads. Closing preserves the exception under the explicit premises of after_failure.")
+    if r.judgment == "TemplateCache.Pass":
+        return "template-cache", NAMESPACE + "TemplateCacheFile.file", (
+            "registry request before argument lookup, saved globals and reentry with the selected compilation path"), (
+            "same-site reuse or a distinct site for the ordinary and dynamic modes")
+    if r.judgment == "TemplateCacheLoop.Pass":
+        return "template-cache", NAMESPACE + "TemplateLoopFile.file", (
+            "accumulated tag pointers after each pair of iterations and the cross-compilation pattern"), (
+            "exactly two visits normally or two visits in each of two direct evaluations")
+    if r.judgment == "TemplateCacheRealm.Pass":
+        return "template-cache", NAMESPACE + "TemplateRealmFile.file", (
+            "local and foreign tag calls linked by intrinsic eval selection, saved globals and distinct array prototypes"), (
+            "the two-realm heap and literal source grammar")
+    if r.judgment == "TemplateTags.Pass":
+        return "template-call", NAMESPACE + "TemplateTagFile.file", (
+            "tagged argument evaluation and arity, counter and receiver observations"), (
+            "the selected mode and the separate plain, arrow and member receivers")
+    if r.judgment == "TemplateFrozen.Pass":
+        return "template-call", NAMESPACE + "TemplateFrozenFile.file", (
+            "registry allocation, lookup of raw and ordered descriptor probes or rejected extensions"), (
+            "the selected mode and the actual pair of frozen arrays")
     if r.judgment == "Positive.Pass":
         return "assertions", NAMESPACE + "Assertions.positive", (
             "all closed assertions pass; caller state unchanged"), (
@@ -6151,6 +6234,13 @@ def ledgers(rows, definitions):
                        "for-in-bindings": "head effects rely on the supported small receiver layouts and binding forms.",
                        "template-values": "the supported lexeme and eval forms and initial realm determine the comparison domain.",
                        "template-steps": "the fragment-specific conversion operations and numeric models bound the substitution forms.",
+                       "forwarded-receiver": "the caller uses no positional arguments. Require Forwarded.replay for the registered files. It checks that subject creation and a surrounding constructor cannot overlap. Forwarded.overlap_witness proves the pinned setup can omit a binding on other program records.",
+                       "proxy-delegate": "the pinned evaluator alone omits the isBar lookup on non-array construction. Require ProxyDelegated.strengthen in each replay. The local separation witness makes no source reachability claim. General proxy handlers remain outside the grammar.",
+                       "proxy-revoke": "proper tail transfers, other revocation programs and unrestricted host evaluation",
+                       "proxy-lineage": "other prototype queries and arbitrary JavaScript callback bodies",
+                       "iterator-thrown": "require IteratorThrown.replay to fix the exact outer allocation. IteratorThrown.missing_constraint and IteratorTrial.Example.conflict witness the wider relation at Test262IteratorLazyClass.lean lines 36–40.",
+                       "template-cache": "the registry and eval engines only model the supplied realm and compilation configurations.",
+                       "template-call": "the callback and receiver behavior is limited to the represented tags and frozen descriptor probes.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -6453,7 +6543,14 @@ def verify_tables(ledger, judgments, names):
             and counts["for-in-bindings"] == 5
             and counts["template-values"] == 1
             and counts["template-steps"] == 2
-            and counts[""] == 720, "program adapters")
+            and counts["forwarded-receiver"] == 4
+            and counts["proxy-delegate"] == 2
+            and counts["proxy-revoke"] == 1
+            and counts["proxy-lineage"] == 1
+            and counts["iterator-thrown"] == 1
+            and counts["template-cache"] == 5
+            and counts["template-call"] == 6
+            and counts[""] == 700, "program adapters")
     return counts
 
 

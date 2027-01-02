@@ -50,6 +50,18 @@ def check(audit):
 
 
 TARGETS = ("FlowSpecs",
+           "Test262ForwardReceiver",
+           "Test262ProxyDelegate",
+           "FlowArrayFromDrive",
+           "Test262ProxyRevoke",
+           "Test262ProxyLineage",
+           "FlowClassProxyLinkExpr",
+           "Test262IteratorInnerThrow",
+           "Test262TemplateCache",
+           "Test262TemplateCacheLoop",
+           "Test262TemplateCacheRealm",
+           "Test262TemplateTags",
+           "Test262TemplateFrozen",
            "Test262UnicodeScript",
            "Test262AnnexHtml",
            "Test262Constants",
