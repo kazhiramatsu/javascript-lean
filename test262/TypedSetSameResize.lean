@@ -15,6 +15,10 @@ theorem evaluated : TypedSetSameResize.verify false proposal.2 = true := by kern
 theorem proved : ∀ strict, TypedSetSameResize.Pass false strict (script strict raw) :=
   TypedSetSameResize.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedSetSameResizeComposition.Pass false strict (script strict raw) :=
+  fun mode => TypedSetSameResizeComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

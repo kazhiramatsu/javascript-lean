@@ -1,4 +1,5 @@
 import Test262ArrowBindingsParameters
+import NumberArithmetic
 
 /-!
 ECMA-262 (2025) §§13.2, 13.7–8, 14.5, 14.10, 15.3. Returning
@@ -51,7 +52,7 @@ def Atom.eval (scope : Scope) (h : Store) : Atom → Option V
 def arithmetic (mul : Bool) (a b : V) : Option V := do
   let .primitive (.number x) := a | none
   let .primitive (.number y) := b | none
-  let z ← if mul then Compound.ArithmeticNumber.product x y else Compound.ArithmeticNumber.sum x y
+  let z ← if mul then Compound.BinaryArithmetic.product x y else Compound.BinaryArithmetic.sum x y
   pure (.primitive (.number z))
 
 def Term.eval (s : Scope) (h : Store) : Term → Option (V × Store)

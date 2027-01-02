@@ -1,5 +1,5 @@
 import Test262IteratorResizeEditSyntax
-import Test262CompoundNumbers
+import NumberArithmetic
 
 /-!
 ReadDataFromBuffer derives an element count by dividing byteLength by
@@ -32,7 +32,7 @@ open ForOf.Resize (scalar conversion load)
 open TypedArrays (SetRead)
 
 
-open Compound.ArithmeticNumber (quotient)
+open Compound.BinaryArithmetic (quotient)
 
 def divisions (width : Nat) : Nat → Bool
   | 0 => true

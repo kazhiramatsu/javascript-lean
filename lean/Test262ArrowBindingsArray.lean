@@ -1,7 +1,6 @@
 import ObjectIteratorDenseList
 import Test262FunctionReturnFrame
 import Test262VariableGlobalStore
-import Test262CompoundNumbers
 import Test262FunctionNewRead
 import Test262ValueChoiceRead
 import Test262WriteSyntax

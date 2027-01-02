@@ -10,6 +10,8 @@ import Test262RegExpResult
 import Test262RegExpReplaceState
 import Test262RegExpGlobalPrint
 import Test262RegExpSubstitution
+import FlowClassRegExpSubstitutionFile
+import FlowClassRegExpResultFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

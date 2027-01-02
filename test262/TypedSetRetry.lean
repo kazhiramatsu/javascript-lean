@@ -15,6 +15,10 @@ theorem evaluated : TypedSetRetry.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TypedSetRetry.Pass strict (script strict raw) :=
   TypedSetRetry.passBoth bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TypedSetRetryComposition.Pass strict (script strict raw) :=
+  fun mode => TypedSetRetryComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

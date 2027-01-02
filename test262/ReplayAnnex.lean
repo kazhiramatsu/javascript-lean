@@ -13,6 +13,9 @@ import Test262AnnexCatch
 import FlowAnnexEvalFile
 import FlowAnnexConflictFile
 import FlowAnnexBindingFile
+import FlowAnnexPropertyFile
+import FlowAnnexClosureFile
+import FlowAnnexOverwriteFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

@@ -1,5 +1,6 @@
 import ReplayBasis
 import Test262TypedSetResize
+import FlowTypedSetResizeFile
 set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxHeartbeats 6000000

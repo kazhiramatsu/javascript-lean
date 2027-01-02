@@ -63,7 +63,7 @@ def gather (s : Buffer) (xs : List Datum) : Bool :=
   | _ => false
 
 structure Gathered (e : Element) (le : Bool) (s : Buffer) (b : Block) (xs : List Datum) : Prop where
-  length : Compound.ArithmeticNumber.quotient (.ofNat b.size) (.ofNat e.bytes) = some (.ofNat s.size)
+  length : Compound.BinaryArithmetic.quotient (.ofNat b.size) (.ofNat e.bytes) = some (.ofNat s.size)
   created : ((fixed s.size).view e).offset % e.bytes = 0 ∧
     ((fixed s.size).view e).Fits (s.size*e.bytes)
   borrowed : IteratorIndexed.invoke IteratorResize.heap true owner

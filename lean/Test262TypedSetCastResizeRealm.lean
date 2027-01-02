@@ -1,6 +1,6 @@
 import Test262TypedSetCastResizeRead
 import Test262TypedPrimitive
-import Test262CompoundNumbers
+import NumberArithmetic
 import ObjectUpdate
 import Test262TypedArrayWriteSet
 import ObjectTypedTransferLaws
@@ -26,7 +26,7 @@ open Assign (lengthKey indexKey)
 open Assignments (ascii)
 open TypedArrays.Transfer (Context Ops End Runs)
 open Objects.Update (Direction Operation)
-open Compound.ArithmeticNumber (sum)
+open Compound.BinaryArithmetic (sum)
 open DataViews (Bytes zeros)
 open TypedArrayIndex (Snapshot)
 

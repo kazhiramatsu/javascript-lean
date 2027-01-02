@@ -20,6 +20,8 @@ import Test262RegExpCount
 import FlowClassRegExpArrayFile
 import FlowClassRegExpTwiceFile
 import FlowClassRegExpBorrowFile
+import FlowClassRegExpQueryFile
+import FlowClassRegExpMatchesFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

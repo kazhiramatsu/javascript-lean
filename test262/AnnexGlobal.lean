@@ -14,6 +14,10 @@ theorem evaluated : AnnexGlobal.checkKind false proposal.2 = true := by kernel_r
 theorem proved : AnnexGlobal.Pass false false (script false raw) :=
   AnnexGlobal.pass_sloppy bind comment lex parse evaluated
 
+theorem composed : AnnexGlobalComposition.Pass false false (script false raw) :=
+  AnnexGlobalComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

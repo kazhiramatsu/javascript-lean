@@ -44,6 +44,7 @@ import FlowClassStringChainFile
 import FlowClassStringBuildFile
 import FlowClassStringCaseLegacyFile
 import FlowClassStringCaseFile
+import FlowClassStringRegExpFile
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

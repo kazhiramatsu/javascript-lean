@@ -1,5 +1,5 @@
 import Test262LexicalInitAccess
-import Test262CompoundNumbers
+import NumberArithmetic
 
 /-!
 The right operand of addition and the store update are reachable only after a successful access. Captured environments keep an address and always use the store present at call time. A successful setter has no explicit return statement.
@@ -29,7 +29,7 @@ def plusOne (v : Atom) : Option Atom := do
     | .primitive .undef => some Number.nan
     | .primitive (.number x) => some x
     | _ => none
-  let z ← Compound.ArithmeticNumber.sum n (.ofNat 1)
+  let z ← Compound.BinaryArithmetic.sum n (.ofNat 1)
   pure (.primitive (.number z))
 
 def applyValue (op : Expression) (out : Outcome) : Option Outcome := do

@@ -14,6 +14,10 @@ theorem evaluated : AnnexProperty.check proposal.2 = true := by kernel_rfl
 theorem proved : AnnexProperty.Pass false (script false raw) :=
   AnnexProperty.pass_sloppy bind comment lex parse evaluated
 
+theorem composed : AnnexPropertyComposition.Pass false (script false raw) :=
+  AnnexPropertyComposition.pass_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

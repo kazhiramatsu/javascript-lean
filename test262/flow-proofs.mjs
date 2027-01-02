@@ -27,6 +27,10 @@ export function queueTheorems(profile, diagnostic) {
 }
 
 const composed = new Set([
+  "annexScript", "annexGlobal", "annexProperty", "annexParameter", "annexClosure",
+  "annexOverwrite", "annexCapture", "stringRegExp", "regExpSubstitution", "regExpResult",
+  "regExpQuery", "regExpMatches", "typedSetResize", "typedSetCastResize", "typedSetRetry",
+  "typedSetSameResize",
   "annexEval", "annexConflict", "annexBarrier", "annexBinding", "stringRaw", "stringRawGetter",
   "stringRawAssign", "stringCodes", "stringCodeUnits", "stringCodeZero", "stringCodeAlias",
   "stringCodeHooks", "stringCodeGetter", "typedSetSlots", "typedSetPrimitive", "typedSetBigInt",

@@ -19,6 +19,8 @@ import FlowTypedFromEditFile
 import FlowTypedOfEditFile
 import FlowTypedFromTruncateFile
 import FlowTypedSetCoerceFile
+import FlowTypedSetCastResizeFile
+import FlowTypedSetRetryFile
 
 set_option backward.match.sparseCases false
 set_option Elab.async false
