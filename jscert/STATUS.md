@@ -1,6 +1,6 @@
 # JSCert port verification status
 
-The latest driver evidence covers `cfe606bb9a9ac0cbdc1186fa630cf11fc23cc233`.
+The latest driver evidence covers `7504e13baf309a25b09907804a49c60e803df9de`.
 Evidence is tied to the revisions in the run table. The latest extensions
 are awaiting the combined replay. [Earlier results and failure
 diagnoses](REPLAY-HISTORY.md) include the initial bundle and the first
@@ -764,6 +764,9 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [JSCert replay on main](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53263683968) | `7504e13b` | Rules, program dependencies and their combined audit passed, including all 34 reviewed repairs and 914 registered projections. |
+| [Historical Coq on main](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53263683975) | `7504e13b` | Both pinned Coq builds passed. |
+| [JSCert rule replay and program audit](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53261762834) | `3d32dedb` | Both clean builds and the combined audit passed after repairing the source comments and constructor projections. |
 | [Resizable view searches, Unicode matches and lexical transfers](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53263307864) | `06b6b455` | 74 files and 148 mode observations. All outcomes agreed. |
 | [Length-tracking replay](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53261608610) | `f3029b13` | All 10 files and 20 mode observations passed with the isolated length prelude and the original memory limit. |
 | [Error causes, aggregate iteration, string conversions and jumps](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53260423792) | `176d2cc0` | 72 files and 144 mode observations. All outcomes agreed. |
