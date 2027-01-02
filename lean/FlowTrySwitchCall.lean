@@ -1,4 +1,4 @@
-import FlowCaseBlockRun
+import FlowTryCaseBlockRun
 import FlowTryFunctionCaller
 import Test262TrySwitchGuard
 

@@ -47,7 +47,7 @@ def body (x : V) : Body → Block World Atom
   | .update p => execute p
   | .nested cs tail => TryFlowComposition.follow (inside x cs) (execute tail)
 
-theorem body_eq (x : V) : CaseBlockComposition.Bodies (body x) (SwitchMatch.body x) := by
+theorem body_eq (x : V) : CaseBlockComposition.Arms (body x) (SwitchMatch.body x) := by
   intro b
   cases b with
   | update p => exact execute_eq p

@@ -3,6 +3,10 @@ import FlowSwitchMatchFile
 import FlowSwitchScopeFile
 import FlowSwitchScopeEvalFile
 
+#print axioms JsProof.Test262.CaseBlockComposition.thrown
+#print axioms JsProof.Test262.CaseBlockComposition.deferred
+#print axioms JsProof.Test262.CaseBlockComposition.break_unlabelled
+#print axioms JsProof.Test262.CaseBlockComposition.stages
 #print axioms JsProof.Test262.TrySwitchComposition.dispatch_eq
 #print axioms JsProof.Test262.TrySwitchComposition.give_eq
 #print axioms JsProof.Test262.TrySwitchComposition.body_eq
