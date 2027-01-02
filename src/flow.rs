@@ -517,6 +517,7 @@ const GRAPH_PARTIAL_GOAL: &str = "CheckedFlow.graph_partial";
 const PARTIAL_GOALS: &[&str] = &["FlowInput.binding", PARTIAL_GOAL];
 const GRAPH_PARTIAL_GOALS: &[&str] = &["FlowInput.binding", GRAPH_PARTIAL_GOAL];
 const ISSUE: &str = include_str!("../lean/FlowIssue.lean");
+const PARSE_SITE: &str = include_str!("../lean/FlowParseSite.lean");
 const ISSUE_SITE: &str = include_str!("../lean/FlowIssueSite.lean");
 const REFUTE: &str = include_str!("../lean/FlowRefute.lean");
 const GRAPH_REFUTE: &str = include_str!("../lean/FlowGraphRefute.lean");
@@ -875,10 +876,28 @@ fn compile(build: &Build, cwd: &Path, name: &str, text: &str) -> Result<()> {
     Ok(())
 }
 
-fn bind_sources(build: &Build, cwd: &Path, dependencies: &[Snapshot]) -> Result<()> {
-    if dependencies.is_empty() {
-        return compile(build, cwd, "FlowInput", INPUT);
-    }
+// On an input failure, ask the same reader for a source location. The
+// embedded projection runs before any trusted proof can be imported.
+// A failed or missing projection cannot change a verification outcome.
+fn parse_site(build: &Build, cwd: &Path, includes: &str) -> Result<String> {
+    let reader = if includes.is_empty() {
+        r#"single (include_str "source.mjs")"#.to_owned()
+    } else {
+        format!(r#"graph [⟨include_str "module.txt", include_str "source.mjs"⟩{includes}]"#)
+    };
+    let driver = format!(
+        "import Lean.Elab.Term\n{PARSE_SITE}\nopen JsProof.Flow.ParseSite\n#eval IO.println (render ({reader}))\n"
+    );
+    fs::write(cwd.join("FlowParseDiagnostic.lean"), driver)?;
+    build.lean(cwd, "FlowParseDiagnostic", &["./FlowParseDiagnostic.lean"])
+}
+
+fn bind_sources(
+    build: &Build,
+    cwd: &Path,
+    input: &Snapshot,
+    dependencies: &[Snapshot],
+) -> Result<()> {
     // Only indices from this loop enter the Lean template. Names and sources
     // are read from the snapshots by include_str, never interpolated as code.
     let mut includes = String::new();
@@ -889,11 +908,27 @@ fn bind_sources(build: &Build, cwd: &Path, dependencies: &[Snapshot]) -> Result<
             r#",⟨include_str "name{i}.txt", include_str "file{i}.mjs"⟩"#
         ));
     }
-    let template = GRAPH_INPUT.replace("-- DEPENDENCIES", &includes).replace(
-        "flowImage% 0",
-        &format!("flowImage% {}", dependencies.len()),
-    );
-    compile(build, cwd, "FlowInput", &template)
+    let graph;
+    let template = if dependencies.is_empty() {
+        INPUT
+    } else {
+        graph = GRAPH_INPUT.replace("-- DEPENDENCIES", &includes).replace(
+            "flowImage% 0",
+            &format!("flowImage% {}", dependencies.len()),
+        );
+        &graph
+    };
+    compile(build, cwd, "FlowInput", template).map_err(|mut e| {
+        if e.code == "tool-failure"
+            && let Ok(receipt) = parse_site(build, cwd, &includes)
+            && let Some(mut error) = crate::diagnostics::flow_parse(input, dependencies, &receipt)
+        {
+            error.lean_details = Some(e.message);
+            return error;
+        }
+        e.message = format!("{}: {}", input.module, e.message);
+        e
+    })
 }
 
 // Select the final theorem independently of the proof file. A partial
@@ -977,7 +1012,7 @@ fn refutation_site(build: &Build, req: &Request, entry: u32, reason: &str) -> Re
     };
     let job = build.job(&req.input)?;
     let cwd = job.path();
-    bind_sources(build, cwd, &req.dependencies)?;
+    bind_sources(build, cwd, &req.input, &req.dependencies)?;
     let driver = format!(
         "import FlowInput\n{ISSUE_SITE}\nopen JsProof.Flow.IssueSite\n#eval IO.println (render ({reader} {entry} {tag}))\n"
     );
@@ -1000,8 +1035,7 @@ fn one(build: &Build, req: &Request) -> Result<serde_json::Value> {
     let job = build.job(input)?;
     let cwd = job.path();
     let graph = !req.dependencies.is_empty();
-    bind_sources(build, cwd, &req.dependencies)
-        .map_err(|e| Error::new(&e.code, format!("{}: {}", input.module, e.message)))?;
+    bind_sources(build, cwd, input, &req.dependencies)?;
     if build.gates.contains_key(INTEGER_GATE) {
         compile(build, cwd, "FlowLinkedInput", LINKED_INPUT)?;
         compile(build, cwd, "FlowIntegerInput", INTEGER_INPUT)?;
@@ -1258,7 +1292,7 @@ fn infer(build: &Build, input: &Snapshot, start: Instant) -> Result<Report> {
     let input_start = Instant::now();
     let job = build.job(input)?;
     let cwd = job.path();
-    bind_sources(build, cwd, &[])?;
+    bind_sources(build, cwd, input, &[])?;
     let input_ms = input_start.elapsed().as_millis();
     let proof_start = Instant::now();
     compile(build, cwd, "FlowLinkedInput", LINKED_INPUT)?;

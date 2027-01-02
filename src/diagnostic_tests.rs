@@ -171,3 +171,45 @@ fn package_caller_links_require_a_matching_chain_and_binding() {
         assert!(d["caller"].is_null());
     }
 }
+
+#[test]
+fn package_batch_positions_stay_with_the_correct_source_and_hide_lean_output() -> Result<()> {
+    let mut args = [
+        "flow",
+        "batch",
+        "--integers",
+        "a/test.mjs",
+        "--trusted-proof",
+        "a/Test.lean",
+        "b/test.mjs",
+        "--trusted-proof",
+        "b/Test.lean",
+        "--human",
+    ]
+    .map(String::from)
+    .to_vec();
+    let mut error = crate::Error::new("flow-syntax", "const needs an initializer");
+    error.location = span::token("test.mjs", "const y;", 7).map(Box::new);
+    error.lean_details = Some("FlowInput.lean:24: internal message".to_owned());
+    let make = || Report {
+        code: 2,
+        json: json!({"schema":"js-lean.flow-batch/1","cases":[
+        {"ok":true,"module":"test.mjs","sources":[{}]},
+        {"ok":false,"module":"test.mjs","sources":[{}],"errors":[error]}]}),
+    };
+    let mut report = make();
+    let options = Options::parse(&mut args)?;
+    options.enrich(&mut report);
+    let output = options.human_report(&report);
+    assert!(output.contains("b/test.mjs:1:8"));
+    assert!(output.contains("const needs an initializer"));
+    assert!(!output.contains("a/test.mjs"));
+    assert_eq!(report.json["diagnostics"][0]["caseIndex"], 1);
+    assert!(!report.json.to_string().contains("FlowInput.lean"));
+    let mut report = make();
+    args.push("--lean-details".to_owned());
+    let detailed = Options::parse(&mut args)?;
+    detailed.enrich(&mut report);
+    assert!(detailed.human_report(&report).contains("FlowInput.lean"));
+    Ok(())
+}

@@ -612,20 +612,94 @@ fn check_partial(build: &Build) -> Result<()> {
     Ok(())
 }
 
-fn check_refutations(build: &Build) -> Result<()> {
-    // Audit the independent display reader without making it a premise
-    // of any refutation. Its compilation also checks the module imports.
-    let audit = include_str!("../lean/FlowIssueSiteAudit.lean");
-    let dir = tempdir()?;
-    fs::write(dir.path().join("lean-toolchain"), lean::TOOLCHAIN)?;
-    compile(build, dir.path(), "FlowIssueSite", ISSUE_SITE)?;
-    fs::write(dir.path().join("FlowIssueSiteAudit.lean"), audit)?;
-    let output = build.lean(
-        dir.path(),
-        "FlowIssueSiteAudit",
-        &["./FlowIssueSiteAudit.lean"],
+fn check_diagnostic_readers(build: &Build) -> Result<()> {
+    // These projections run separately from the binding and proof goals.
+    for (name, model, audit) in [
+        (
+            "FlowIssueSite",
+            ISSUE_SITE,
+            include_str!("../lean/FlowIssueSiteAudit.lean"),
+        ),
+        (
+            "FlowParseSite",
+            PARSE_SITE,
+            include_str!("../lean/FlowParseSiteAudit.lean"),
+        ),
+    ] {
+        let dir = tempdir()?;
+        fs::write(dir.path().join("lean-toolchain"), lean::TOOLCHAIN)?;
+        compile(build, dir.path(), name, model)?;
+        let file = format!("./{name}Audit.lean");
+        fs::write(dir.path().join(&file), audit)?;
+        let output = build.lean(dir.path(), &format!("{name}Audit"), &[&file])?;
+        lean::audit(&output, &gates(audit)?)?;
+    }
+    let mut broken = request(
+        "check",
+        args(&[
+            "examples/flow/identity.mjs",
+            "--trusted-proof",
+            "examples/flow/Identity.lean",
+        ]),
     )?;
-    lean::audit(&output, &gates(audit)?)?;
+    broken.input.source =
+        "// 日本語\r\nexport function id(x) {\r\n  const y;\r\n  return x;\r\n}".into();
+    let error = one(build, &broken).unwrap_err();
+    assert_eq!(error.code, "flow-syntax", "{error:?}");
+    let mut report = failed(error);
+    let options = crate::diagnostics::Options::parse(&mut args(&[
+        "flow",
+        "check",
+        "examples/flow/identity.mjs",
+        "--human",
+    ]))?;
+    options.enrich(&mut report);
+    assert_eq!(report.code, 2);
+    assert_eq!(report.json["status"], "unknown");
+    let output = options.human_report(&report);
+    println!("{output}");
+    assert!(output.contains("examples/flow/identity.mjs:3:10"));
+    assert!(output.contains("~  const needs an initializer"));
+    assert!(!report.json.to_string().contains("FlowInput.lean"));
+    assert!(!report.json.to_string().contains("FlowParseDiagnostic.lean"));
+
+    // The entry parses. Only the second included file has the invalid character.
+    let mut bad_graph = request(
+        "check",
+        args(&[
+            "examples/flow/linked.mjs",
+            "--with",
+            "examples/flow/ratio.mjs",
+            "--with",
+            "examples/flow/invoke.mjs",
+            "--trusted-proof",
+            "examples/flow/Linked.lean",
+        ]),
+    )?;
+    bad_graph.dependencies[1].source =
+        "// dependency\nexport function invoke(x) {return @;}".into();
+    let error = one(build, &bad_graph).unwrap_err();
+    assert_eq!(error.code, "flow-token", "{error:?}");
+    let at = error.location.as_ref().unwrap();
+    assert_eq!(at.module, "invoke.mjs");
+    assert_eq!(
+        at.offset,
+        bad_graph.dependencies[1].source.find('@').unwrap()
+    );
+    assert_eq!(at.line, 2);
+    assert!(error.lean_details.is_some());
+
+    broken.input.source = "export function id(x) {return x;} /* open".into();
+    let error = one(build, &broken).unwrap_err();
+    assert_eq!(error.code, "flow-comment", "{error:?}");
+    let mark = error.location.unwrap();
+    assert_eq!(mark.offset, broken.input.source.len());
+    assert_eq!(mark.end_offset, mark.offset);
+    assert_eq!(mark.underline.trim(), "~");
+    Ok(())
+}
+
+fn check_refutations(build: &Build) -> Result<()> {
     let source = [
         "examples/flow/unguarded.mjs",
         "--trusted-proof",
@@ -1193,6 +1267,7 @@ fn kernel_accepts_only_bound_files_with_all_contracts() -> Result<()> {
     );
     assert!(setup("export function bad(x) { return undeclared(x); }").is_err());
     check_partial(&build)?;
+    check_diagnostic_readers(&build)?;
     check_refutations(&build)?;
     check_inference(&mut build)
 }

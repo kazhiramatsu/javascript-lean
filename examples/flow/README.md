@@ -11,6 +11,28 @@ commands can run code with your permissions. The driver provides no sandbox.
 Review the contract itself, too. A weak postcondition can be provable and
 still say very little about the result.
 
+## Find an input error
+
+Use `--human` to see an English diagnostic on the JavaScript source.
+For example, a missing initializer can produce this excerpt.
+
+```text
+unsupported[flow-syntax]  Flow could not parse this JavaScript
+  --> identity.mjs:3:10
+   |
+ 3 |   const y;
+   |          ~  const needs an initializer
+```
+
+The underline marks where the parser stopped. It can be in a module
+listed with `--with`. An unclosed block comment points to the end of
+the file. When no source position is available, the verifier omits the
+underline. A parse failure leaves the result unknown and exits with 2.
+
+In `--json` output, `diagnostics[].primary` gives the byte range and
+the editor position. For `flow batch`, `caseIndex` is the zero-based
+index into `cases`. Use `--lean-details` for the internal error.
+
 ## Infer BigInt expression behavior
 
 Run the built-in proof on [arithmetic.mjs](arithmetic.mjs) with no user

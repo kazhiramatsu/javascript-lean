@@ -228,6 +228,34 @@ impl Options {
         let msg = text(issue, "detail");
         let mut extra = true;
         let (title, help) = match code {
+            "flow-comment" => (
+                "A block comment is still open at the end of the file",
+                "Close the comment with */.",
+            ),
+            "flow-private" => (
+                "Expected a private name after #",
+                "Check the name and the class that declares it.",
+            ),
+            "flow-string" => (
+                "Flow could not read this string literal",
+                "Check the closing quote and escape sequences.",
+            ),
+            "flow-number" => (
+                "Flow could not read this numeric literal",
+                "Check the digits, separators and any BigInt suffix.",
+            ),
+            "flow-token" => (
+                "Flow does not support this character here",
+                "Check the highlighted character and the supported JavaScript syntax.",
+            ),
+            "flow-limit" => (
+                "Flow reached the parser limit",
+                "Check a smaller module. No counterexample was established.",
+            ),
+            "flow-syntax" => (
+                "Flow could not parse this JavaScript",
+                "Check this token and the preceding syntax. Some valid JavaScript is outside the supported subset.",
+            ),
             "budget-exhausted" => (
                 "The step budget ran out before execution finished",
                 "Increase --budget up to 512. No counterexample was established.",
@@ -351,10 +379,25 @@ impl Options {
             }
         };
         let mut notes = vec![];
-        if extra && !msg.is_empty() && (!internal(code) || self.details) && code != "usage" {
+        let label = match code {
+            "flow-syntax" => msg,
+            "flow-comment" => "end of file",
+            _ => "",
+        };
+        if extra
+            && !msg.is_empty()
+            && (!internal(code) || self.details)
+            && code != "usage"
+            && !code.starts_with("flow-")
+        {
             notes.push(safe(msg));
         }
-        (safe(title), String::new(), notes, help.into())
+        if self.details
+            && let Some(details) = issue["leanDetails"].as_str()
+        {
+            notes.push(safe(details));
+        }
+        (safe(title), safe(label), notes, help.into())
     }
 
     fn describe(&self, d: &mut Value) {
@@ -402,19 +445,7 @@ impl Options {
         d["help"] = json!(help);
     }
 
-    pub(crate) fn enrich(&self, report: &mut Report) {
-        let data = &mut report.json;
-        let mut diagnostics = data
-            .get_mut("diagnostics")
-            .map(Value::take)
-            .and_then(|v| {
-                if let Value::Array(arr) = v {
-                    Some(arr)
-                } else {
-                    None
-                }
-            })
-            .unwrap_or_default();
+    fn errors(&self, data: &Value, diagnostics: &mut Vec<Value>) {
         if let Some(errors) = data.get("errors").and_then(Value::as_array) {
             for e in errors {
                 let code = text(e, "code");
@@ -430,10 +461,67 @@ impl Options {
                 if self.details || !internal(code) {
                     d["detail"] = json!(text(e, "message"));
                 }
+                if self.details
+                    && let Some(details) = e.get("leanDetails")
+                {
+                    d["leanDetails"] = details.clone();
+                }
                 diagnostics.push(d);
             }
         }
-        if diagnostics.is_empty() && report.code != 0 {
+    }
+
+    // A batch can contain different files with the same basename. Limit
+    // each lookup to the source paths of that invocation, in CLI order.
+    fn batch_errors(&self, data: &Value) -> Vec<Value> {
+        let mut collected = vec![];
+        let mut start = 0;
+        if data["schema"] == "js-lean.flow-batch/1"
+            && let Some(rows) = data["cases"].as_array()
+        {
+            for (index, row) in rows.iter().enumerate() {
+                let end = start + row["sources"].as_array().map_or(0, Vec::len);
+                let options = Self {
+                    details: self.details,
+                    labels: self.labels.get(start..end).unwrap_or_default().to_vec(),
+                    ..Self::default()
+                };
+                start = end;
+                let mut issues = vec![];
+                options.errors(row, &mut issues);
+                for mut d in issues {
+                    options.describe(&mut d);
+                    d["caseIndex"] = json!(index);
+                    let file = options
+                        .labels
+                        .first()
+                        .map_or_else(|| text(row, "module"), |item| item.1.as_str());
+                    if let Some(notes) = d["notes"].as_array_mut() {
+                        notes.push(json!(format!("batch entry {}  {}", index + 1, safe(file))));
+                    }
+                    collected.push(d);
+                }
+            }
+        }
+        collected
+    }
+
+    pub(crate) fn enrich(&self, report: &mut Report) {
+        let data = &mut report.json;
+        let mut diagnostics = data
+            .get_mut("diagnostics")
+            .map(Value::take)
+            .and_then(|v| {
+                if let Value::Array(arr) = v {
+                    Some(arr)
+                } else {
+                    None
+                }
+            })
+            .unwrap_or_default();
+        self.errors(data, &mut diagnostics);
+        let batch = self.batch_errors(data);
+        if diagnostics.is_empty() && batch.is_empty() && report.code != 0 {
             let code = if report.code == 1 {
                 "counterexample"
             } else {
@@ -446,6 +534,7 @@ impl Options {
         for issue in &mut diagnostics {
             self.describe(issue);
         }
+        diagnostics.extend(batch);
         if !diagnostics.is_empty() {
             data["diagnostics"] = Value::Array(diagnostics);
         }
@@ -585,6 +674,7 @@ fn category(code: &str) -> &'static str {
                 | "call-precondition"
                 | "not-proved"
                 | "proof-limit"
+                | "flow-limit"
                 | "program-mismatch"
                 | "contract-mismatch"
                 | "invalid-pruning"
@@ -597,7 +687,16 @@ fn category(code: &str) -> &'static str {
         )
     {
         "unknown"
-    } else if code.starts_with("unsupported-") || matches!(code, "recursive-call" | "parser-limit")
+    } else if code.starts_with("unsupported-")
+        || matches!(
+            code,
+            "recursive-call"
+                | "parser-limit"
+                | "flow-syntax"
+                | "flow-token"
+                | "flow-number"
+                | "flow-string"
+        )
     {
         "unsupported"
     } else {
@@ -608,6 +707,9 @@ fn category(code: &str) -> &'static str {
 fn redact(data: &mut Value, options: &Options) {
     match data {
         Value::Object(obj) => {
+            if obj.contains_key("code") {
+                obj.remove("leanDetails");
+            }
             if let Some(code) = obj.get("code").and_then(Value::as_str)
                 && internal(code)
                 && !obj.contains_key("kind")

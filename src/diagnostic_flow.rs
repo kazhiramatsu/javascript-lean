@@ -1,8 +1,46 @@
-//! The checked Flow witness identifies an entry point. It need not
-//! identify the offending instruction or the final heap location.
-use super::{Snapshot, Span, span};
+//! Reader errors and checked counterexamples have different evidence.
+//! An executed entry need not identify the offending instruction.
+use super::{Error, Snapshot, Span, span};
 use serde::Deserialize;
 use serde_json::{Value, json};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct ParseSite {
+    file_index: usize,
+    code: String,
+    message: String,
+    offset: usize,
+}
+
+// Only the embedded reader emits this record. A missing position,
+// unrelated failure or unusable byte index leaves the original error alone.
+pub(crate) fn flow_parse(entry: &Snapshot, others: &[Snapshot], receipt: &str) -> Option<Error> {
+    let site: ParseSite = serde_json::from_str(receipt.trim_end().strip_prefix("site ")?).ok()?;
+    if !matches!(
+        site.code.as_str(),
+        "flow-syntax"
+            | "flow-comment"
+            | "flow-string"
+            | "flow-private"
+            | "flow-token"
+            | "flow-number"
+            | "flow-limit"
+    ) || site.message.is_empty()
+        || !site.message.bytes().all(|b| (32..=126).contains(&b))
+    {
+        return None;
+    }
+    let file = std::iter::once(entry).chain(others).nth(site.file_index)?;
+    let at_end = site.offset == file.source.len();
+    if at_end && site.code != "flow-comment" {
+        return None;
+    }
+    let mark = span::token(&file.module, &file.source, site.offset)?;
+    let mut error = Error::new(&site.code, site.message);
+    error.location = Some(Box::new(mark));
+    Some(error)
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -79,6 +117,35 @@ mod tests {
             source: "export function m(x) { return x; }".into(),
             paths: None,
             spec: String::new(),
+        }
+    }
+
+    #[test]
+    fn package_flow_parser_rejects_invalid_or_unbound_positions() {
+        let mut main = input("entry.mjs");
+        main.source = "💭 @".to_owned();
+        let receipt = |i, offset, code: &str| {
+            format!(
+                "site {}",
+                json!({
+                    "fileIndex":i,"offset":offset,"code":code,"message":"unsupported character"
+                })
+            )
+        };
+        let actual = flow_parse(&main, &[], &receipt(0, 0, "flow-token")).unwrap();
+        let at = actual.location.unwrap();
+        assert_eq!(at.end_offset, 4);
+        assert_eq!(at.end_column, 3);
+        for invalid in [
+            receipt(0, 1, "flow-token"),
+            receipt(0, 7, "flow-syntax"),
+            receipt(0, 6, "flow-token"),
+            receipt(0, 0, "tool-failure"),
+            receipt(1, 0, "flow-token"),
+            "site null".to_owned(),
+            "site {}\nsite {}".to_owned(),
+        ] {
+            assert!(flow_parse(&main, &[], &invalid).is_none());
         }
     }
 

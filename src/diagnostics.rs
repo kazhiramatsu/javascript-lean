@@ -19,7 +19,7 @@ mod span;
 mod tests;
 
 use crate::{Error, Snapshot};
-pub(crate) use flow_issue::flow;
+pub(crate) use flow_issue::{flow, flow_parse};
 pub(crate) use render::Options;
 use serde_json::{Value, json};
 pub(crate) use span::Span;
