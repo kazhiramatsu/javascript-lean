@@ -3,9 +3,613 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 37213,
-    "variants": 71753,
+    "files": 38646,
+    "variants": 74576,
     "profiles": {
+      "dateSetter": {
+        "files": 33,
+        "variants": 66
+      },
+      "iteratorClosure": {
+        "files": 11,
+        "variants": 22
+      },
+      "iteratorLazy": {
+        "files": 4,
+        "variants": 8
+      },
+      "uint8Guard": {
+        "files": 4,
+        "variants": 8
+      },
+      "uint8GuardConstructor": {
+        "files": 6,
+        "variants": 12
+      },
+      "uint8GuardDetach": {
+        "files": 4,
+        "variants": 8
+      },
+      "uint8Brand": {
+        "files": 2,
+        "variants": 4
+      },
+      "uint8Encode": {
+        "files": 4,
+        "variants": 8
+      },
+      "uint8Decode": {
+        "files": 2,
+        "variants": 4
+      },
+      "uint8DecodeArray": {
+        "files": 12,
+        "variants": 24
+      },
+      "assignProxy": {
+        "files": 3,
+        "variants": 6
+      },
+      "assignProxyCompare": {
+        "files": 1,
+        "variants": 2
+      },
+      "dateGetter": {
+        "files": 36,
+        "variants": 72
+      },
+      "iteratorInputs": {
+        "files": 16,
+        "variants": 32
+      },
+      "uint8Hex": {
+        "files": 5,
+        "variants": 10
+      },
+      "uint8HexArray": {
+        "files": 5,
+        "variants": 10
+      },
+      "typedImmutableUint8": {
+        "files": 0,
+        "variants": 0
+      },
+      "typedImmutableBufferConversions": {
+        "files": 2,
+        "variants": 4
+      },
+      "assignArray": {
+        "files": 1,
+        "variants": 2
+      },
+      "assign": {
+        "files": 27,
+        "variants": 54
+      },
+      "assignCompare": {
+        "files": 1,
+        "variants": 2
+      },
+      "numberFormat": {
+        "files": 37,
+        "variants": 74
+      },
+      "iteratorConsumer": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedImmutableDataView": {
+        "files": 11,
+        "variants": 22
+      },
+      "typedImmutableBufferCopy": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedImmutableBufferSlice": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedImmutableBufferSliceDetach": {
+        "files": 4,
+        "variants": 8
+      },
+      "protoRealm": {
+        "files": 38,
+        "variants": 76
+      },
+      "iteratorInner": {
+        "files": 4,
+        "variants": 8
+      },
+      "iteratorCounter": {
+        "files": 2,
+        "variants": 4
+      },
+      "iteratorCounterArray": {
+        "files": 1,
+        "variants": 2
+      },
+      "iteratorLimit": {
+        "files": 1,
+        "variants": 2
+      },
+      "iteratorLimitArray": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedImmutableBufferBrand": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedImmutableBufferMethod": {
+        "files": 6,
+        "variants": 12
+      },
+      "typedImmutableBufferSurface": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedImmutableBufferConstructor": {
+        "files": 2,
+        "variants": 4
+      },
+      "typedImmutableBufferProtect": {
+        "files": 3,
+        "variants": 6
+      },
+      "typedImmutableBufferDetach": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedImmutableBufferReentry": {
+        "files": 1,
+        "variants": 2
+      },
+      "typedImmutableAtomic": {
+        "files": 9,
+        "variants": 18
+      },
+      "arraySetter": {
+        "files": 9,
+        "variants": 18
+      },
+      "syncEvalParams": {
+        "files": 40,
+        "variants": 40
+      },
+      "iteratorBrand": {
+        "files": 3,
+        "variants": 6
+      },
+      "iteratorProperty": {
+        "files": 7,
+        "variants": 14
+      },
+      "iteratorLineage": {
+        "files": 2,
+        "variants": 4
+      },
+      "atomicLockFreeBig": {
+        "files": 1,
+        "variants": 2
+      },
+      "atomicLockFree": {
+        "files": 0,
+        "variants": 0
+      },
+      "atomicLockFreeStable": {
+        "files": 1,
+        "variants": 2
+      },
+      "atomicPauseConstructor": {
+        "files": 1,
+        "variants": 2
+      },
+      "atomicPause": {
+        "files": 1,
+        "variants": 2
+      },
+      "atomicRetry": {
+        "files": 4,
+        "variants": 8
+      },
+      "arrayLiteral": {
+        "files": 10,
+        "variants": 20
+      },
+      "iteratorObserver": {
+        "files": 3,
+        "variants": 6
+      },
+      "labelAwait": {
+        "files": 2,
+        "variants": 4
+      },
+      "labelYield": {
+        "files": 2,
+        "variants": 2
+      },
+      "labelBreak": {
+        "files": 1,
+        "variants": 2
+      },
+      "descriptorFlow": {
+        "files": 18,
+        "variants": 36
+      },
+      "descriptorFlowHelper": {
+        "files": 14,
+        "variants": 28
+      },
+      "descriptorRecoveryHelper": {
+        "files": 43,
+        "variants": 86
+      },
+      "uriReject": {
+        "files": 46,
+        "variants": 92
+      },
+      "atomicCellTyped": {
+        "files": 18,
+        "variants": 36
+      },
+      "atomicCell": {
+        "files": 10,
+        "variants": 20
+      },
+      "atomicReject": {
+        "files": 9,
+        "variants": 18
+      },
+      "atomicRevalidate": {
+        "files": 0,
+        "variants": 0
+      },
+      "atomicPermit": {
+        "files": 2,
+        "variants": 4
+      },
+      "atomicCapturedDetach": {
+        "files": 0,
+        "variants": 0
+      },
+      "atomicCaptured": {
+        "files": 0,
+        "variants": 0
+      },
+      "atomicViews": {
+        "files": 16,
+        "variants": 32
+      },
+      "atomicStoreViews": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayJoin": {
+        "files": 17,
+        "variants": 34
+      },
+      "operatorTables": {
+        "files": 46,
+        "variants": 92
+      },
+      "iteratorFrom": {
+        "files": 7,
+        "variants": 14
+      },
+      "iteratorFromArray": {
+        "files": 4,
+        "variants": 8
+      },
+      "computedAsync": {
+        "files": 9,
+        "variants": 18
+      },
+      "computedCoerce": {
+        "files": 4,
+        "variants": 8
+      },
+      "computedNumeric": {
+        "files": 1,
+        "variants": 2
+      },
+      "arraySpeciesCapture": {
+        "files": 7,
+        "variants": 14
+      },
+      "resourceStack": {
+        "files": 49,
+        "variants": 98
+      },
+      "asyncAtomicBoundary": {
+        "files": 2,
+        "variants": 4
+      },
+      "arraySpeciesProbe": {
+        "files": 5,
+        "variants": 10
+      },
+      "iteratorBox": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncAtomicFast": {
+        "files": 8,
+        "variants": 16
+      },
+      "asyncAtomicExpiry": {
+        "files": 2,
+        "variants": 4
+      },
+      "arraySpeciesProperty": {
+        "files": 4,
+        "variants": 8
+      },
+      "arraySpeciesEditProperty": {
+        "files": 4,
+        "variants": 8
+      },
+      "memberIdentifier": {
+        "files": 49,
+        "variants": 98
+      },
+      "iteratorConcatSequence": {
+        "files": 3,
+        "variants": 6
+      },
+      "iteratorConcatArray": {
+        "files": 2,
+        "variants": 4
+      },
+      "iteratorConcatSteps": {
+        "files": 2,
+        "variants": 4
+      },
+      "numericPrefix": {
+        "files": 51,
+        "variants": 102
+      },
+      "atomicNotify": {
+        "files": 1,
+        "variants": 2
+      },
+      "atomicNotifyNaN": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncAtomicNotify": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncAtomicDeadline": {
+        "files": 1,
+        "variants": 2
+      },
+      "atomicAgent": {
+        "files": 8,
+        "variants": 16
+      },
+      "asyncAtomicAgent": {
+        "files": 10,
+        "variants": 20
+      },
+      "arrayIntrinsic": {
+        "files": 1,
+        "variants": 2
+      },
+      "legacyAccessors": {
+        "files": 38,
+        "variants": 76
+      },
+      "legacyAccessorsHelper": {
+        "files": 16,
+        "variants": 32
+      },
+      "dateBrand": {
+        "files": 52,
+        "variants": 104
+      },
+      "iteratorConcat": {
+        "files": 18,
+        "variants": 36
+      },
+      "iteratorConcatOpen": {
+        "files": 6,
+        "variants": 12
+      },
+      "iteratorConcatShape": {
+        "files": 5,
+        "variants": 10
+      },
+      "iteratorConcatMeta": {
+        "files": 3,
+        "variants": 6
+      },
+      "iteratorArrayMeta": {
+        "files": 4,
+        "variants": 8
+      },
+      "iteratorArrayCtor": {
+        "files": 1,
+        "variants": 2
+      },
+      "iteratorMembers": {
+        "files": 1,
+        "variants": 2
+      },
+      "iteratorMembersProperties": {
+        "files": 13,
+        "variants": 26
+      },
+      "iteratorAsyncMeta": {
+        "files": 3,
+        "variants": 6
+      },
+      "iteratorAsyncCtor": {
+        "files": 1,
+        "variants": 2
+      },
+      "atomicImmediate": {
+        "files": 4,
+        "variants": 8
+      },
+      "asyncAtomicImmediate": {
+        "files": 8,
+        "variants": 16
+      },
+      "arrayCoercion": {
+        "files": 8,
+        "variants": 16
+      },
+      "arraySigned": {
+        "files": 3,
+        "variants": 6
+      },
+      "asyncSourceIndirect": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncSourceRefusal": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncSourceAwait": {
+        "files": 1,
+        "variants": 2
+      },
+      "iteratorDraftMethods": {
+        "files": 0,
+        "variants": 0
+      },
+      "iteratorJoinConstructor": {
+        "files": 0,
+        "variants": 0
+      },
+      "asiCall": {
+        "files": 11,
+        "variants": 22
+      },
+      "asiFlow": {
+        "files": 56,
+        "variants": 112
+      },
+      "yieldAssignment": {
+        "files": 48,
+        "variants": 96
+      },
+      "yieldDelegate": {
+        "files": 39,
+        "variants": 78
+      },
+      "update": {
+        "files": 56,
+        "variants": 112
+      },
+      "asyncDynamicIndirect": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncDynamicEval": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncDynamicUpdate": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncDynamicCycle": {
+        "files": 0,
+        "variants": 0
+      },
+      "arrayIteratorTag": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayIteratorProperty": {
+        "files": 1,
+        "variants": 2
+      },
+      "iteratorProps": {
+        "files": 6,
+        "variants": 12
+      },
+      "iteratorMetadata": {
+        "files": 4,
+        "variants": 8
+      },
+      "iteratorDispose": {
+        "files": 3,
+        "variants": 6
+      },
+      "iteratorDisposeMetadata": {
+        "files": 3,
+        "variants": 6
+      },
+      "arrayJoinGrowth": {
+        "files": 2,
+        "variants": 4
+      },
+      "arrayBare": {
+        "files": 1,
+        "variants": 2
+      },
+      "yieldRelation": {
+        "files": 2,
+        "variants": 4
+      },
+      "yieldWith": {
+        "files": 1,
+        "variants": 1
+      },
+      "yieldOperand": {
+        "files": 2,
+        "variants": 4
+      },
+      "yieldLiteral": {
+        "files": 2,
+        "variants": 4
+      },
+      "asyncDynamicErrored": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncDynamicCoerce": {
+        "files": 1,
+        "variants": 2
+      },
+      "atomicAccessBoth": {
+        "files": 18,
+        "variants": 36
+      },
+      "atomicAccessHelpers": {
+        "files": 16,
+        "variants": 32
+      },
+      "atomicAccessTyped": {
+        "files": 25,
+        "variants": 50
+      },
+      "atomicAccess": {
+        "files": 1,
+        "variants": 2
+      },
+      "atomicWaitGate": {
+        "files": 35,
+        "variants": 70
+      },
+      "atomicWaitReceiver": {
+        "files": 17,
+        "variants": 34
+      },
+      "atomicWaitReceiverDetach": {
+        "files": 6,
+        "variants": 12
+      },
+      "arrayBoundary": {
+        "files": 2,
+        "variants": 4
+      },
       "dynamicArgumentAbrupt": {
         "files": 1,
         "variants": 2
