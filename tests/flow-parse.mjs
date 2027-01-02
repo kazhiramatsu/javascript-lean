@@ -37,6 +37,8 @@ for (const [args, status, files, functions] of [
   } else {
     assert.equal(result.diagnostics[0].code, "flow-link");
     assert.ok(!result.diagnostics[0].primary, "a link error cannot blame the first file");
+    assert.equal(result.diagnostics[0].sourceModule, undefined);
+    assert.match(result.diagnostics[0].help, /--with/);
   }
   console.log("Flow reader", args, status, result.run);
 }
@@ -50,6 +52,30 @@ try {
   assert.ok(!stderr.includes("FlowInput.lean"));
   assert.ok(!stderr.includes("counterexample"));
   console.log(stderr);
+
+  // A scope error can identify the first rejected input without a token.
+  const lib = join(dir, "lib.mjs");
+  const late = join(dir, "later.mjs");
+  writeFileSync(path, 'import { f } from "./lib.mjs";\nexport function g(x) {return f(x);}');
+  writeFileSync(lib, "export function f(x) { return typo; }");
+  writeFileSync(late, "export function later(x) { return @; }");
+  const inputs = [path, "--with", lib, "--with", late];
+  const scope = JSON.parse(execute([...inputs, "--json"], 2).stdout);
+  const [problem] = scope.diagnostics;
+  assert.equal(problem.code, "flow-free");
+  assert.equal(problem.sourceModule, "lib.mjs");
+  assert.ok(!problem.primary);
+  assert.ok(problem.notes.includes("source  " + lib));
+  assert.ok(!JSON.stringify(scope.diagnostics).includes(late));
+
+  // The EOF hint is distinct from a parser token, including with CRLF.
+  writeFileSync(lib, "// 日本語\r\nexport function f(x) {\r\n  return x;\r\n");
+  const block = execute([...inputs, "--human"], 2).stderr;
+  console.log(block);
+  assert.ok(block.includes(lib + ":4:1"));
+  assert.ok(block.includes("~  unterminated block"));
+  assert.ok(block.includes("Check for a missing closing brace"));
+  assert.ok(!block.includes(late));
 } finally {
   rmSync(dir, {recursive:true, force:true});
 }

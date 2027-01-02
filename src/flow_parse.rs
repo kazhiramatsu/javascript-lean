@@ -107,6 +107,13 @@ const AUDIT: &str = include_str!("../lean/FlowParseReportAudit.lean");
 const REPORT: &str = include_str!("../lean/FlowParseReport.lean");
 
 #[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Owner {
+    file_index: usize,
+    eof: Option<usize>,
+}
+
+#[derive(serde::Deserialize)]
 #[serde(tag = "status", rename_all = "lowercase", deny_unknown_fields)]
 enum Receipt {
     Parsed {
@@ -117,6 +124,7 @@ enum Receipt {
         code: String,
         message: String,
         site: Value,
+        owner: Option<Owner>,
     },
 }
 
@@ -135,6 +143,7 @@ fn decode(input: &Snapshot, others: &[Snapshot], raw: &str) -> Result<Outcome> {
             code,
             message,
             site,
+            owner,
         } if matches!(
             code.as_str(),
             "flow-binding"
@@ -160,7 +169,29 @@ fn decode(input: &Snapshot, others: &[Snapshot], raw: &str) -> Result<Outcome> {
                 | "flow-write"
         ) && !message.is_empty() =>
         {
-            let err = if site.is_null() {
+            // A rejected file may have no token. Never move a linking
+            // failure to the entry or use the end of a different file.
+            let err = if let Some(owner) = owner {
+                if !site.is_null() || code == "flow-link" {
+                    return Err(invalid());
+                }
+                let src = std::iter::once(input)
+                    .chain(others)
+                    .nth(owner.file_index)
+                    .ok_or_else(invalid)?;
+                let unclosed = code == "flow-syntax" && message == "unterminated block";
+                if owner.eof != unclosed.then_some(src.source.len()) {
+                    return Err(invalid());
+                }
+                let mut error = Error::new(&code, message);
+                if let Some(end) = owner.eof {
+                    let mark = crate::diagnostics::end_of_input(src, end).ok_or_else(invalid)?;
+                    error.location = Some(Box::new(mark));
+                } else {
+                    error.source_module = Some(src.module.clone());
+                }
+                error
+            } else if site.is_null() {
                 Error::new(&code, message)
             } else {
                 if site["code"] != code || site["message"] != message {
@@ -185,7 +216,7 @@ fn read_report(
 ) -> Result<Outcome> {
     let reader = reader_call(includes);
     let driver = format!(
-        "import Lean.Elab.Term\n{header}\nopen JsProof.Flow.ParseReport\n#eval IO.println (render ({reader}))\n"
+        "import Lean.Elab.Term\n{header}\nopen JsProof.Flow.ParseReport\n#eval IO.println ({reader})\n"
     );
     fs::write(cwd.join("FlowParseDiagnostic.lean"), driver)?;
     let raw = build.lean(cwd, "FlowParseDiagnostic", &["./FlowParseDiagnostic.lean"])?;
@@ -280,10 +311,19 @@ mod tests {
             r#"{"status":"parsed","files":2,"functions":0}"#,
             r#"{"status":"parsed","files":1,"functions":0,"proof":true}"#,
             r#"{"status":"rejected","code":"flow-postcondition","message":"test","site":null}"#,
+            r#"{"status":"rejected","code":"flow-link","message":"missing","site":null,"owner":{"fileIndex":0,"eof":null}}"#,
+            r#"{"status":"rejected","code":"flow-free","message":"name","site":null,"owner":{"fileIndex":1,"eof":null}}"#,
+            r#"{"status":"rejected","code":"flow-free","message":"name","site":null,"owner":{"fileIndex":0,"eof":1}}"#,
+            r#"{"status":"rejected","code":"flow-syntax","message":"unterminated block","site":null,"owner":{"fileIndex":0,"eof":0}}"#,
+            r#"{"status":"rejected","code":"flow-token","message":"bad","site":{"fileIndex":0,"offset":0,"code":"flow-token","message":"bad"},"owner":{"fileIndex":0,"eof":null}}"#,
             r#"{"status":"rejected","code":"flow-token","message":"bad","site":{"fileIndex":0,"offset":0,"code":"flow-syntax","message":"bad"}}"#,
         ] {
             assert!(decode_one(raw).is_err());
         }
+        let owner = r#"{"status":"rejected","code":"flow-free","message":"unresolved name typo","site":null,"owner":{"fileIndex":0,"eof":null}}"#;
+        assert!(
+            matches!(decode_one(owner), Ok(Outcome::Rejected(e)) if e.location.is_none() && e.source_module.as_deref() == Some("demo.mjs"))
+        );
         let unknown = r#"{"status":"rejected","code":"flow-link","message":"missing","site":null}"#;
         assert!(matches!(decode_one(unknown),Ok(Outcome::Rejected(e)) if e.location.is_none()));
     }

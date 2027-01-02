@@ -29,6 +29,13 @@ pub(crate) use span::Span;
 
 type File = (String, String, String);
 
+pub(crate) fn end_of_input(source: &Snapshot, end: usize) -> Option<Span> {
+    if end != source.source.len() {
+        return None;
+    }
+    span::range(&source.module, "source", &source.source, end, end)
+}
+
 // The alignment proof compares two independently parsed modules. Source
 // and output offsets are never interchangeable, even for identical names.
 fn difference_span(

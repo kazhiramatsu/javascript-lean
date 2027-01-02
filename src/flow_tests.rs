@@ -747,6 +747,23 @@ fn check_diagnostic_readers(build: &Build) -> Result<()> {
     assert_eq!(at.line, 2);
     assert!(error.lean_details.is_some());
 
+    // The first dependency now fails without a token. The later @ must
+    // not become its location and the proof must remain unexecuted.
+    bad_graph.dependencies[0].source = "export function ratio(x) {return typo;}".into();
+    let error = one(build, &bad_graph).unwrap_err();
+    assert_eq!(error.code, "flow-free", "{error:?}");
+    assert_eq!(error.source_module.as_deref(), Some("ratio.mjs"));
+    assert!(error.location.is_none());
+
+    bad_graph.dependencies[0].source =
+        "// 日本語\r\nexport function ratio(x) {return x;\r\n".into();
+    let error = one(build, &bad_graph).unwrap_err();
+    assert_eq!(error.code, "flow-syntax", "{error:?}");
+    let at = error.location.as_ref().unwrap();
+    assert_eq!(at.module, "ratio.mjs");
+    assert_eq!(at.offset, bad_graph.dependencies[0].source.len());
+    assert_eq!((at.end_offset, at.line, at.column), (at.offset, 3, 1));
+
     broken.input.source = "export function id(x) {return x;} /* open".into();
     let error = one(build, &broken).unwrap_err();
     assert_eq!(error.code, "flow-comment", "{error:?}");

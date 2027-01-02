@@ -895,9 +895,9 @@ fn compile(build: &Build, cwd: &Path, name: &str, text: &str) -> Result<()> {
 
 fn reader_call(includes: &str) -> String {
     if includes.is_empty() {
-        r#"single (include_str "source.mjs")"#.to_owned()
+        r#"emitSingle (include_str "source.mjs")"#.to_owned()
     } else {
-        format!(r#"graph [⟨include_str "module.txt", include_str "source.mjs"⟩{includes}]"#)
+        format!(r#"emitGraph [⟨include_str "module.txt", include_str "source.mjs"⟩{includes}]"#)
     }
 }
 

@@ -15,4 +15,17 @@ import FlowParseReport
 #print axioms JsProof.Flow.ParseReport.single_without_offset
 #print axioms JsProof.Flow.ParseReport.graph_without_offset
 #print axioms JsProof.Flow.ParseReport.graph_link_error
+#print axioms JsProof.Flow.ParseReport.OpenBlock
+#print axioms JsProof.Flow.ParseReport.marker
+#print axioms JsProof.Flow.ParseReport.marker_exact
+#print axioms JsProof.Flow.ParseReport.block_eof
+#print axioms JsProof.Flow.ParseReport.singleOwner
+#print axioms JsProof.Flow.ParseReport.graphOwner
+#print axioms JsProof.Flow.ParseReport.single_owner
+#print axioms JsProof.Flow.ParseReport.graph_owner
+#print axioms JsProof.Flow.ParseReport.single_owner_complete
+#print axioms JsProof.Flow.ParseReport.graph_owner_complete
+#print axioms JsProof.Flow.ParseReport.no_link_owner
 #print axioms JsProof.Flow.ParseReport.render
+#print axioms JsProof.Flow.ParseReport.emitSingle
+#print axioms JsProof.Flow.ParseReport.emitGraph

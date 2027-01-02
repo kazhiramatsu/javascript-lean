@@ -274,6 +274,18 @@ impl Options {
                 "Flow reached the parser limit",
                 "Check a smaller module. No counterexample was established.",
             ),
+            "flow-link" => (
+                "Flow could not link the supplied modules",
+                "Check each named export and include the required sibling modules with --with.",
+            ),
+            "flow-syntax" if msg == "unterminated block" && issue["primary"].is_object() => (
+                "A block is still open at the end of the file",
+                "Check for a missing closing brace (}).",
+            ),
+            "flow-syntax" if !issue["primary"].is_object() => (
+                "Flow could not parse this JavaScript",
+                "Check the module syntax. Some valid JavaScript is outside the supported subset.",
+            ),
             "flow-syntax" => (
                 "Flow could not parse this JavaScript",
                 "Check this token and the preceding syntax. Some valid JavaScript is outside the supported subset.",
@@ -409,6 +421,14 @@ impl Options {
             }
         };
         let mut notes = vec![];
+        if let Some(module) = issue["sourceModule"].as_str() {
+            let source = self
+                .labels
+                .iter()
+                .find(|f| f.0 == module)
+                .map_or(module, |f| &f.1);
+            notes.push(format!("source  {}", safe(source)));
+        }
         let label = match code {
             "flow-syntax" | "flow-proof" => msg,
             "flow-comment" => "end of file",
@@ -494,6 +514,12 @@ impl Options {
             for e in errors {
                 let code = text(e, "code");
                 let mut d = json!({"code":code,"kind":category(code),"primary":e.get("location")});
+                if code.starts_with("flow-")
+                    && !d["primary"].is_object()
+                    && let Some(module) = e["sourceModule"].as_str()
+                {
+                    d["sourceModule"] = json!(module);
+                }
                 if e["related"].is_object() {
                     d["related"] = e["related"].clone();
                 }

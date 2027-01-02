@@ -89,6 +89,8 @@ struct Error {
     message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     location: Option<Box<diagnostics::Span>>,
+    #[serde(rename = "sourceModule", skip_serializing_if = "Option::is_none")]
+    source_module: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     related: Option<Box<diagnostics::Span>>,
     #[serde(rename = "leanDetails", skip_serializing_if = "Option::is_none")]
@@ -101,6 +103,7 @@ impl Error {
             code: code.into(),
             message: message.into(),
             location: None,
+            source_module: None,
             related: None,
             lean_details: None,
         }

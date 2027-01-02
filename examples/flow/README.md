@@ -42,9 +42,14 @@ unsupported[flow-syntax]  Flow could not parse this JavaScript
 ```
 
 The underline marks where the parser stopped. It can be in a module
-listed with `--with`. An unclosed block comment points to the end of
-the file. When no source position is available, the verifier omits the
-underline. A parse failure leaves the result unknown and exits with 2.
+listed with `--with`. An unclosed block comment or a block missing its
+closing brace can point to the end of the file. For a scope error without
+a token, the [reader](../../lean/FlowParseReport.lean) identifies the first
+rejected module in input order. The CLI prints its path and the JSON
+diagnostic provides `sourceModule`, without inventing a range. A failure
+during linking after every file parsed cannot be assigned to a parser
+token or to one rejected file. A failed read leaves the proof open and
+exits with 2.
 
 In `--json` output, `diagnostics[].primary` gives the byte range and
 the editor position. For `flow batch`, `caseIndex` is the zero-based
